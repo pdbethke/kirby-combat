@@ -536,6 +536,7 @@ class Brief:
     def render(
         self, *, doctrine: bool | None = None,
         extra_doctrine: "Sequence[str]" = (),
+        extra_drives: "Sequence[str]" = (),
     ) -> str:
         """The page, as one string.
 
@@ -558,6 +559,14 @@ class Brief:
         extras too (see below --- the override can only ever REMOVE, or
         an A/B arm stops being an arm). With extras and no doctrine of
         its own, the section opens with the extras alone.
+
+        `extra_drives` are lines from outside the engine about WHO this
+        character is --- what their published write-up or the GM's notes
+        say they want and will not do --- printed under "What drives you"
+        after the complications. They are part of the drives, NOT advice:
+        the doctrine switch never removes them and they never appear in
+        the doctrine section. With no complications, they open the section
+        themselves. Blank lines are dropped.
         """
         situation = self._situation
         lines = [
@@ -589,10 +598,11 @@ class Brief:
         # NO HEADING OVER NOTHING. Most combatants carry no complications,
         # and an empty section is noise on a page something pays by the
         # token to read.
-        if self.drives:
+        drives = [*self.drives, *(d for d in extra_drives if str(d).strip())]
+        if drives:
             lines.append("")
             lines.append("What drives you:")
-            lines.extend(f"  {drive}" for drive in self.drives)
+            lines.extend(f"  {drive}" for drive in drives)
 
         import os as _os
 
