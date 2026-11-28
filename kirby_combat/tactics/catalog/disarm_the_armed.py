@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
+from kirby_combat.weapons import attacks_in_sight
 
 
 def _is_a_weapon(attack) -> bool:
@@ -54,7 +55,9 @@ def _armed_enemies(situation: Situation) -> list:
         # `dodge_under_fire` carries, and for the same reason.
         if getattr(e, "current_stun", 1) <= 0:
             continue
-        if any(_is_a_weapon(a) for a in getattr(e, "attacks", [])):
+        # WHAT HE CAN SEE (`weapons.attacks_in_sight`): a gun in an
+        # Inobvious Focus is not "his weapon is the threat" to anybody.
+        if any(_is_a_weapon(a) for a in attacks_in_sight(e)):
             out.append(e)
     return out
 
@@ -84,7 +87,7 @@ class DisarmTheArmed(Tactic):
         # The biggest gun among the men who can actually be reached.
         loudest = max(close or armed, key=lambda e: max(
             (getattr(a, "damage_dice", 0) or 0)
-            for a in e.attacks if _is_a_weapon(a)))
+            for a in attacks_in_sight(e) if _is_a_weapon(a)))
         name = getattr(loudest, "name", None) or getattr(loudest, "id", "him")
 
         # NAMED AGAIN. This tactic shipped target-less because

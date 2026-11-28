@@ -80,14 +80,28 @@ def _plans():
     """Every tactic that can execute, with its plan. A tactic that raises
     on this deliberately-minimal situation is skipped rather than failed
     --- this test is about what the steps SAY, not about coverage."""
+    from contextlib import ExitStack
+    from unittest import mock
+
     situation = _situation()
-    for tactic in all_tactics():
-        for where in (situation, _situation_with_cover()):
-            try:
-                yield tactic, tactic.execute(where)
-                break
-            except Exception:                            # pragma: no cover
-                continue
+    # THE STUBS' GUNS ARE IN SIGHT. `_Fighter` has no build, so it owns no
+    # Focus for `weapons.attacks_in_sight` to see, and the tactics that ask
+    # whether an enemy is armed raised here and dropped out of this file
+    # without a word (2026-11-28). Patched only while the plans are made.
+    with ExitStack() as patches:
+        for module in ("disarm_the_armed", "grab_the_gun_arm"):
+            patches.enter_context(mock.patch(
+                f"kirby_combat.tactics.catalog.{module}.attacks_in_sight",
+                lambda man: list(getattr(man, "attacks", []))))
+        plans = []
+        for tactic in all_tactics():
+            for where in (situation, _situation_with_cover()):
+                try:
+                    plans.append((tactic, tactic.execute(where)))
+                    break
+                except Exception:                        # pragma: no cover
+                    continue
+    yield from plans
 
 
 def _situation_with_cover():

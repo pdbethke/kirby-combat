@@ -29,6 +29,22 @@ from __future__ import annotations
 from kirby_combat.tactics.base import Situation
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _every_stub_gun_is_in_plain_sight(monkeypatch):
+    """These men are stubs with no build, so they own no Focus for
+    `weapons.attacks_in_sight` to read: here every attack they carry is
+    taken as seen. What is and is not in sight (an Obvious Focus, not an
+    Inobvious one) is tested on real builds in
+    `test_the_brief_says_who_is_armed.py`."""
+    import kirby_combat.tactics.catalog.grab_the_gun_arm as tactic
+
+    monkeypatch.setattr(tactic, "attacks_in_sight",
+                        lambda man: list(getattr(man, "attacks", [])))
+
+
 class _Stats:
     ocv = dcv = 8
     omcv = dmcv = 5

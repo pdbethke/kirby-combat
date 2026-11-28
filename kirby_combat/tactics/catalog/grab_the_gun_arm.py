@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
+from kirby_combat.weapons import attacks_in_sight
 
 
 def _armed(enemy) -> bool:
@@ -37,7 +38,7 @@ def _armed(enemy) -> bool:
     hand holding a Colt.
     """
     return any((getattr(a, "range_m", 0) or 0) > 0
-               for a in getattr(enemy, "attacks", []))
+               for a in attacks_in_sight(enemy))
 
 
 def _grabbable(situation: Situation) -> list:
@@ -80,7 +81,7 @@ class GrabTheGunArm(Tactic):
         # The heaviest weapon in reach: the arm worth holding is the one
         # that does the most damage if it is left free.
         target = max(candidates, key=lambda e: max(
-            (getattr(a, "damage_dice", 0) or 0) for a in e.attacks
+            (getattr(a, "damage_dice", 0) or 0) for a in attacks_in_sight(e)
             if (getattr(a, "range_m", 0) or 0) > 0))
         name = getattr(target, "name", None) or getattr(target, "id", "him")
         return Plan(

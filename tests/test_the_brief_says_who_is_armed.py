@@ -54,3 +54,22 @@ def test_an_inobvious_weapon_is_not_seen():
     page = _situation_for(session_of(wyatt, gambler, template=RAW_HEROIC), "wyatt").brief().render()
     block = _enemy_block(page, "gambler")
     assert "Derringer" not in block and "no weapon in sight" in block, page
+
+
+def test_doctrine_does_not_see_a_hidden_gun_either():
+    """The page said "no weapon in sight" and the doctrine under it said
+    the gambler "carries the heaviest weapon on the field": an Inobvious
+    Focus leaked through `disarm_the_armed` (and `grab_the_gun_arm`)."""
+    hidden = {**gun("d", "Derringer"), "modifiers": [IAF]}
+    wyatt = gunman("wyatt", gun("colt", "Colt"), side="law")
+    gambler = gunman("gambler", hidden, side="cow")
+    page = _situation_for(session_of(wyatt, gambler, template=RAW_HEROIC), "wyatt").brief().render()
+    doctrine = page.split("What your doctrine says", 1)[1].split("Legal actions", 1)[0]
+    assert "disarm_the_armed" not in doctrine and "grab_the_gun_arm" not in doctrine, doctrine
+
+
+def test_doctrine_still_sees_an_obvious_gun():
+    wyatt = gunman("wyatt", gun("colt", "Colt"), side="law")
+    frank = gunman("frank", gun("colt2", "Colt"), side="cow")
+    page = _situation_for(session_of(wyatt, frank, template=RAW_HEROIC), "wyatt").brief().render()
+    assert "disarm_the_armed" in page.split("What your doctrine says", 1)[1], page

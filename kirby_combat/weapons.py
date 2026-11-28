@@ -426,3 +426,19 @@ __all__ = [
     "disarm_contest", "wrench_contest", "disarm_landing", "knock_away",
     "str_body",
 ]
+
+
+def attacks_in_sight(combatant) -> list:
+    """His attacks that come out of a weapon anyone can see: an Obvious
+    Accessible Focus (6E1 Focus: Obvious is readily apparent, Inobvious is
+    not). What another man can know he is armed with --- the page's
+    "carries" line (`judgement.weapons_in_sight`) and every tactic that
+    asks whether an ENEMY is armed read this, so the doctrine never names a
+    derringer the page says nobody can see.
+    """
+    seen: set[str] = set()
+    for w in accessible_foci(combatant):
+        if w.focus == "OAF":
+            seen |= w.power_ids
+    return [a for a in (getattr(combatant, "attacks", None) or [])
+            if str(getattr(a, "source_id", "")) in seen]
