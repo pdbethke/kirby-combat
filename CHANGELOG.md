@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.41.0 — 2026-11-29
+
+**Gritty Western Hero lethality, and the O.K. Corral fought as it was.** Rulings are Peter's (2026-11-27); each rule cites its page.
+
+### Added — lethality options (all off except in `GRITTY_HEROIC`; every template states each flag)
+- Template flags `use_wounding`, `use_impairing_disabling`, `use_knockdown`, `use_critical_hits`, `use_bleeding_rules`, `use_hit_locations`, and template `GRITTY_HEROIC`.
+- Critical Hits (6E2 p120). Wounding: EGO Roll or flinch, no offence that Phase (6E2 p110).
+- Impairing and Disabling by location, and Knockdown (6E2 p113-115). Not built: the Disabling long-term table, Running halved by a leg wound, the Knockdown retreat.
+
+### Added — weapons and hands
+- `kirby_combat.grips`: which hand holds each weapon, stated at fight start (`GripChanged`); a holstered gun is off his attack list.
+- `kirby_combat.holster` (draw, holster, drop; Fast Draw) and `kirby_combat.reload` (change Clips, 6E1 p371, p76). Doctrine drops an empty shotgun and draws.
+
+### Added — nerve, sides, horses
+- `kirby_combat.nerve`: a PRE Roll when his side breaks; failing, he flees or surrenders (Western Hero p128; 6E2 p139). `NerveRolled` event; `nerve_state` returns `HELD`, `FLED` or `SURRENDERED`.
+- Doctrine `abort_or_stand` for the Abort question.
+- Neutral sides (`Side.neutral`), Large read off the sheet, standing bodies as cover (6E2 p45), horses that spook (Western Hero p113) and bolt from the fight.
+
+### Added — the Brief
+- `Brief.render(extra_drives=...)`; each doctrine line says why; the page says what is in his hands, and each enemy's weapons in sight (OAF only).
+
+### Fixed
+- Area attacks: each victim gets his own Hit Location; no firing through your own side.
+- With Hit Locations, cover costs no OCV (6E2 p45).
+- Complication severity read from `assigned_adders`, where kirby-cost keeps it.
+- Telemetry states the corral's fight terms.
+
+### Changed — the O.K. Corral benchmark
+- Each man fights as his own named build (`KIRBY_CORRAL_BUILDS`, licensed, never in the repo), Gritty, every grip stated, Doc's 10-gauge, on the lot as it was from the map, with two horses on a neutral side.
+
 ## 0.40.0 — 2026-11-27
 
 **The end of a fight: its terms, a question to the GM, and one event in the log.** Two-databases spec §6a; plan `kirby/docs/superpowers/plans/2026-11-24-fight-end.md`.
