@@ -521,6 +521,8 @@ def area_use(session, attack, template, *, roller, declaration_event_id,
             "effective_ocv": to_hit.effective_ocv,
             "target_dcv": to_hit.effective_dcv,
             "margin": to_hit.margin,
+            # The roll itself, for a published log (test_the_log_shows_the_dice).
+            "to_hit_roll": to_hit.roll,
             "target_point": list(geo.point) if geo is not None else None,
             "deviated_m": deviated_m,
             "victims": [c for c, _ in victims],

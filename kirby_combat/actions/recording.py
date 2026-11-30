@@ -115,6 +115,14 @@ def _apply_damage(session: CombatSession, target_id: str, *, stun: int, body: in
     return session
 
 
+def _dice_rolled(attack: AttackInput) -> dict[str, list[int]]:
+    """Every die an attack drew, by what it was drawn for (`DiceValues`)."""
+    dice = attack.dice
+    return {name: [int(v) for v in getattr(dice, name)]
+            for name in ("to_hit", "damage", "hit_location", "stun_multiplier",
+                         "knockback")}
+
+
 def _impact_stunned(landed: dict) -> bool:
     """Did a Knockback impact or a fall, on its own, beat his CON?
 
@@ -1010,6 +1018,14 @@ def resolve_attack_in_session(
         "effective_ocv": result.to_hit.effective_ocv,
         "target_dcv": result.to_hit.effective_dcv,
         "margin": result.to_hit.margin,
+        # THE DICE THEMSELVES. The keys above say what the roll was made
+        # against; these say what came up, so a published log can show the
+        # roll and not just its margin. Every die the attack DREW: the
+        # resolvers roll the location and STUN Multiplier whether or not the
+        # campaign reads them (`loop/resolvers._attack_dice`), and `location`
+        # above says whether one counted. tests/test_the_log_shows_the_dice.py
+        "to_hit_roll": result.to_hit.roll,
+        "dice_rolled": _dice_rolled(attack),
     }
 
     if rolled_with is not None:

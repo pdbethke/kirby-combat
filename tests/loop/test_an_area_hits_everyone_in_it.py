@@ -243,3 +243,15 @@ def test_a_real_build_carries_its_area():
     assert storms, "Ravel's Area powers reached combat without their Area"
     radius = [a.area for a in storms if a.area.shape is AreaShape.RADIUS]
     assert any(r.size_m == 8.0 for r in radius)
+
+
+def test_the_use_row_carries_its_to_hit_roll():
+    """The published log shows the roll, not only its margin
+    (tests/test_the_log_shows_the_dice.py has the single-target row)."""
+    enc, power = _fight(area())
+    s = enc.sessions[0]
+    dice = Dice(face=3, queue=[[6, 6, 6], [1, 1, 1, 1], [3, 3, 3], [3], [1]])
+    resolved = resolve_chosen(s, s.combatants["a"], _offer(power),
+                              template=TEMPLATE, roller=dice)
+    use = payloads(resolved.session, area_use=True)[0]
+    assert use["to_hit_roll"] == 18
