@@ -115,3 +115,16 @@ def test_the_page_says_who_he_is_at_truce_with_and_who_called_one():
     wyatt = truce_lines(session, session.combatants["wyatt"])
     assert any("At truce with" in line and "billy" in line for line in wyatt), wyatt
     assert truce_lines(session, session.combatants["drago"]) == []
+
+
+def test_the_offer_says_who_is_in_it_and_who_is_not():
+    """A model accepted Tom McLaury's truce because it "stops Frank from
+    shooting at us"; Frank never accepted, so he was still their enemy
+    (Opus run, 2026-11-30). The offer names both lists."""
+    session = _say(_fight(), "billy", OFFER, LAW)
+    accept = next(a for a in truce_offers(session, session.combatants["wyatt"])
+                  if a.kind == ACCEPT)
+    in_it, _, out_of_it = accept.summary.partition("Not in it")
+    assert "In it: billy" in in_it and "frank" not in in_it
+    assert "frank" in out_of_it
+    assert "virgil" in out_of_it, "his own side's men not in it are named too"

@@ -101,9 +101,10 @@ def truce_offers(session: CombatSession, actor: Any) -> list:
             out.append(LegalAction(
                 action_id=f"{ACCEPT}:{side_id}", kind=ACCEPT, target_id=None,
                 power_xmlid=None, power_name=None,
-                summary=(f"Accept the truce {theirs.name} called: you and each of "
-                         f"them in it stop being enemies. Free speech, a Zero Phase "
-                         f"Action (ruling)."),
+                summary=(f"Accept the truce {theirs.name} called: you stop being "
+                         f"enemies with the men in it, and only them. "
+                         f"{_who_is_in(session, actor, mine.id, side_id, inside)} "
+                         f"Free speech, a Zero Phase Action (ruling)."),
             ))
         else:
             out.append(LegalAction(
@@ -114,6 +115,31 @@ def truce_offers(session: CombatSession, actor: Any) -> list:
                          f"Phase Action (ruling)."),
             ))
     return out
+
+
+def _name(c: Any) -> str:
+    return getattr(getattr(c, "hero", None), "name", None) or c.id
+
+
+def _who_is_in(session, actor: Any, mine: str, theirs: str, inside: frozenset[str]) -> str:
+    """"In it: ... Not in it: ...", over the men of both sides still up.
+
+    A model accepted a truce because it "stops Frank from shooting at us";
+    Frank had never accepted, so he was still their enemy (2026-11-30). The
+    offer names both lists, so nobody has to infer them.
+    """
+    from kirby_combat.enumeration import is_down
+
+    both = [c for c in session.combatants.values()
+            if c.id != actor.id and not is_down(c) and Side.of(c).id in (mine, theirs)]
+
+    def listed(men) -> str:
+        return ", ".join(f"{_name(c)} ({Side.of(c).name})" for c in men) or "nobody"
+
+    in_it = [c for c in both if c.id in inside]
+    out_of_it = [c for c in both if c.id not in inside]
+    return (f"In it: {listed(in_it)}. Not in it, so still enemies until each "
+            f"accepts: {listed(out_of_it)}.")
 
 
 def _say(session, actor_id: str, event_cls, **fields):
