@@ -756,6 +756,17 @@ class Brief:
                     self._combatant_block(enemy, seen, actor=False))
             lines.extend(f"  {row}" for row in rows)
 
+        # A TRUCE (`truce`, ruling 2026-11-30): who is no longer his enemy,
+        # and who has called one to him.
+        if situation.session is not None:
+            from kirby_combat.truce import truce_lines
+
+            said = truce_lines(situation.session, situation.actor)
+            if said:
+                lines.append("")
+                lines.append("Truce:")
+                lines.extend(f"  {row}" for row in said)
+
         lines.append("")
         lines.append(self.terrain.render())
 

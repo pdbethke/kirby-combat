@@ -154,3 +154,23 @@ class _Raw:
         self.adder_string = ""
         self.adders = []
         self.name = ""
+
+
+# ---- A truce shares the evidence (`truce`, ruling 2026-11-30) ----
+
+def test_men_at_truce_watch_each_other_s_bullets_bounce_off():
+    """The pool was the SIDE: "an enemy's failure teaches you nothing,
+    since he is a man you are trying to kill". A man at truce is not one.
+    Billy Clanton, at truce with Wyatt, lands three blows on the monster
+    for nothing, and the Earps have seen it."""
+    from types import SimpleNamespace
+
+    law, cow = Side.named("law"), Side.named("cowboys")
+    men = [_man("wyatt", down=True), _man("virgil"), _man("morgan"), _man("doc")]
+    billy = fighter("billy", side=cow)
+    log = _Log([SimpleNamespace(kind="TruceOffered", combatant_id="wyatt", to_side_id=cow.id),
+                SimpleNamespace(kind="TruceAccepted", combatant_id="billy", with_side_id=law.id)]
+               + _futile("billy", "monster") * 3)
+    log.combatants = {m.id: m for m in [*men, billy]}
+    assert side_morale(_Log(), men) is UnitMorale.STEADY
+    assert side_morale(log, men) is UnitMorale.SHAKEN

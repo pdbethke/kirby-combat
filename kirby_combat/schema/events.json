@@ -5681,6 +5681,124 @@
       "title": "Surface",
       "type": "object"
     },
+    "TruceAccepted": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "TruceAccepted",
+          "enum": [
+            "TruceAccepted"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "TruceAccepted",
+          "enum": [
+            "TruceAccepted"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "with_side_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "with_side_id"
+      ],
+      "title": "TruceAccepted",
+      "type": "object"
+    },
+    "TruceOffered": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "TruceOffered",
+          "enum": [
+            "TruceOffered"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "TruceOffered",
+          "enum": [
+            "TruceOffered"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "to_side_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "to_side_id"
+      ],
+      "title": "TruceOffered",
+      "type": "object"
+    },
     "VitalsChanged": {
       "additionalProperties": false,
       "properties": {
@@ -6153,6 +6271,12 @@
     },
     {
       "$ref": "#/$defs/StructureBroughtDown"
+    },
+    {
+      "$ref": "#/$defs/TruceAccepted"
+    },
+    {
+      "$ref": "#/$defs/TruceOffered"
     },
     {
       "$ref": "#/$defs/VitalsChanged"

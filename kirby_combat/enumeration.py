@@ -930,6 +930,8 @@ ALL_ACTION_KINDS = frozenset({
     # `holster`, `reload` (offered by the loop, which knows grips and ammunition)
     "draw_weapon", "fast_draw_weapon", "holster_weapon", "fast_holster_weapon",
     "drop_weapon", "reload", "fast_reload",
+    # `truce` (offered by the loop, which knows who has said what)
+    "offer_truce", "accept_truce",
     "rapid_fire", "reallocate", "reconfigure_vpp", "recover",
     "release_held", "reposition", "reposition_push", "reposition_strike",
     "stabilize", "stand_up",

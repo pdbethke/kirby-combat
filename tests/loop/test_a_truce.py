@@ -1,0 +1,117 @@
+"""Two sides stop shooting each other to face a third (`kirby_combat.truce`).
+
+HERO has no truce rule. Peter's rulings, 2026-11-30, after a lone villain
+walked onto the O.K. Corral lot and beat the Earps and the Cowboys in every
+fight while they went on shooting each other ("the earps and the cowboys
+realize that they need to team up or die anyway"):
+
+* ANY man may call a truce, as free speech: a Zero Phase Action.
+* EACH MAN ACCEPTS FOR HIMSELF, on his own Phase. The truce holds only
+  between men who are in it (the one who called it, and each who
+  accepted); a man who has not accepted is still everybody's enemy.
+
+Before this the engine had no way for two sides to stop being enemies
+(`Side.hostile_to`: any two different sides that are not neutral).
+"""
+from __future__ import annotations
+
+from conftest import fighter, session_of  # tests/loop/conftest.py
+
+from kirby_combat.action_time import ActionTime, time_of
+from kirby_combat.loop.registry import resolve_chosen
+from kirby_combat.roster import Roster
+from kirby_combat.side import Side
+from kirby_combat.truce import ACCEPT, OFFER, truce_offers
+
+LAW, COW = Side.named("law"), Side.named("cowboys")
+
+
+def _fight():
+    return session_of(
+        fighter("wyatt", side=LAW), fighter("virgil", side=LAW),
+        fighter("billy", side=COW), fighter("frank", side=COW),
+        fighter("drago"),                      # a side of his own
+    )
+
+
+def _say(session, who, kind, side):
+    offers = {a.action_id: a for a in truce_offers(session, session.combatants[who])}
+    action = offers[f"{kind}:{side.id}"]
+    return resolve_chosen(session, session.combatants[who], action,
+                          template=session.template, roller=None).session
+
+
+def _enemies(session, who):
+    return sorted(c.id for c in Roster(session).enemies_of(session.combatants[who]))
+
+
+def test_anyone_may_call_a_truce_to_any_side_against_him():
+    session = _fight()
+    ids = {a.action_id for a in truce_offers(session, session.combatants["wyatt"])}
+    assert f"{OFFER}:{COW.id}" in ids
+    assert f"{OFFER}:{Side.solo('drago').id}" in ids
+    assert not any(i.startswith(ACCEPT) for i in ids), "nobody has offered him one"
+
+
+def test_calling_it_is_free_speech():
+    session = _fight()
+    offer = next(a for a in truce_offers(session, session.combatants["wyatt"])
+                 if a.action_id == f"{OFFER}:{COW.id}")
+    assert time_of(offer) is ActionTime.ZERO
+
+
+def test_the_truce_holds_only_between_the_men_in_it():
+    session = _say(_fight(), "wyatt", OFFER, COW)
+    # Called but not yet answered: nothing has changed.
+    assert _enemies(session, "wyatt") == ["billy", "drago", "frank"]
+
+    session = _say(session, "billy", ACCEPT, LAW)
+    assert _enemies(session, "wyatt") == ["drago", "frank"]
+    assert _enemies(session, "billy") == ["drago", "virgil"], (
+        "Virgil never called or accepted it: he is still Billy's enemy")
+    assert _enemies(session, "frank") == ["drago", "virgil", "wyatt"]
+
+
+def test_a_man_is_offered_the_truce_his_enemies_called():
+    session = _say(_fight(), "wyatt", OFFER, COW)
+    billy = {a.action_id for a in truce_offers(session, session.combatants["billy"])}
+    assert f"{ACCEPT}:{LAW.id}" in billy
+    session = _say(session, "billy", ACCEPT, LAW)
+    billy = {a.action_id for a in truce_offers(session, session.combatants["billy"])}
+    assert f"{ACCEPT}:{LAW.id}" not in billy, "he is already in it"
+    assert f"{OFFER}:{LAW.id}" not in billy
+
+
+def test_a_truce_is_on_the_log():
+    session = _say(_say(_fight(), "wyatt", OFFER, COW), "billy", ACCEPT, LAW)
+    said = [(e.kind, e.combatant_id) for e in session.event_log
+            if e.kind in ("TruceOffered", "TruceAccepted")]
+    assert said == [("TruceOffered", "wyatt"), ("TruceAccepted", "billy")]
+
+
+def test_the_fight_is_over_when_nobody_standing_is_anybody_s_enemy():
+    from dataclasses import replace
+
+    from kirby_combat.ending import StopKind, condition_for
+
+    session = _say(_say(_fight(), "wyatt", OFFER, COW), "billy", ACCEPT, LAW)
+    for gone in ("virgil", "frank", "drago"):
+        man = session.combatants[gone]
+        session.combatants[gone] = replace(man, state=replace(man.state, current_stun=0))
+    verdict = Roster(session).decide(condition_for(StopKind.LAST_SIDE_STANDING))
+    assert verdict.over
+    assert verdict.winner is None, "two sides stood: neither won alone"
+    assert set(verdict.together) == {LAW, COW}
+
+
+def test_the_page_says_who_he_is_at_truce_with_and_who_called_one():
+    from kirby_combat.truce import truce_lines
+
+    session = _say(_fight(), "wyatt", OFFER, COW)
+    billy = truce_lines(session, session.combatants["billy"])
+    assert any("wyatt" in line and "called a truce" in line for line in billy), billy
+
+    session = _say(session, "billy", ACCEPT, LAW)
+    wyatt = truce_lines(session, session.combatants["wyatt"])
+    assert any("At truce with" in line and "billy" in line for line in wyatt), wyatt
+    assert truce_lines(session, session.combatants["drago"]) == []

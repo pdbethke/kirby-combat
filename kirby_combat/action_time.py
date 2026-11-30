@@ -112,6 +112,8 @@ KIND_TIMES: dict[str, tuple[ActionTime, str]] = {
     "fast_draw_weapon": (_T.ZERO, "Fast Draw: draw as a Zero Phase Action (6E1 p.76)"),
     "holster_weapon": (_T.HALF, "RULING: put a weapon away as drawing one (Peter, 2026-11-27)"),
     "fast_holster_weapon": (_T.ZERO, "RULING: with Fast Draw, as drawing (Peter, 2026-11-27)"),
+    "offer_truce": (_T.ZERO, "RULING: calling a truce is free speech, a Zero Phase Action (Peter, 2026-11-30)"),
+    "accept_truce": (_T.ZERO, "RULING: accepting a truce is free speech, a Zero Phase Action (Peter, 2026-11-30)"),
     "drop_weapon": (_T.ZERO, "RULING: let a weapon fall, a Zero Phase Action (Peter, 2026-11-27)"),
     "reload": (_T.FULL, "Change Clips: a Full Phase (6E1 p.371)"),
     "fast_reload": (_T.ROLLED, "Change Clips with Fast Draw: Half Phase on a made roll (6E1 p.76)"),

@@ -407,6 +407,8 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         "BreakoutRolled", "RageRolled", "RageTargeted", "SelfDestructRolled",
         # A nerve check and its outcome: folded by `kirby_combat/nerve.py`.
         "NerveRolled",
+        # A truce called and answered: folded by `kirby_combat/truce.py`.
+        "TruceOffered", "TruceAccepted",
         "FightRead",
         # A Dive for Cover's roll and its outcome: folded by
         # `kirby_combat/statuses.py` (prone, in the air); the move rides on

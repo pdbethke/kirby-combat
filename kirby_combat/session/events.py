@@ -793,6 +793,31 @@ class PresenceYielded(BaseEvent):
 
 
 @dataclass
+class TruceOffered(BaseEvent):
+    """A man calls out a truce to another side (`kirby_combat.truce`).
+
+    HERO has no truce rule. Peter's ruling, 2026-11-30: any man may call one,
+    as free speech (a Zero Phase Action), and calling it puts HIM in it.
+    ``to_side_id`` is the side he called it to.
+    """
+    kind: Literal["TruceOffered"] = field(default="TruceOffered", init=False)
+    combatant_id: str = ""
+    to_side_id: str = ""
+
+
+@dataclass
+class TruceAccepted(BaseEvent):
+    """A man accepts a truce another side called (`kirby_combat.truce`).
+
+    Each man accepts for himself (Peter, 2026-11-30): the truce holds between
+    the men who are in it, and ``with_side_id`` is the side that called it.
+    """
+    kind: Literal["TruceAccepted"] = field(default="TruceAccepted", init=False)
+    combatant_id: str = ""
+    with_side_id: str = ""
+
+
+@dataclass
 class NerveRolled(BaseEvent):
     """A man's PRE Roll to stand when his side is breaking (`kirby_combat.nerve`).
 
@@ -1398,6 +1423,8 @@ CombatEvent = (
     | EnduranceReserveChanged
     | RageRolled
     | NerveRolled
+    | TruceOffered
+    | TruceAccepted
     | SelfDestructRolled
     | FightRead
     | RageTargeted

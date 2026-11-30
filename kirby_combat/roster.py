@@ -53,6 +53,9 @@ class Verdict:
 
     over: bool
     winner: Side | None = None
+    #: The sides still standing when it ended at TRUCE (`kirby_combat.truce`):
+    #: nobody standing was anybody's enemy, and no one side won alone.
+    together: tuple[Side, ...] = ()
 
     def __bool__(self) -> bool:
         return self.over
@@ -83,6 +86,11 @@ class LastSideStanding:
     def decide(self, roster: "Roster") -> Verdict:
         standing = roster.standing
         if len(standing) > 1:
+            # AT TRUCE (`kirby_combat.truce`): several sides stand, but no
+            # man standing is any other's enemy. Over, and nobody won alone.
+            if not roster.any_enemies_standing():
+                return Verdict(over=True, winner=None,
+                               together=tuple(sorted(standing, key=lambda s: s.id)))
             return Verdict(over=False)
         if not standing:
             return Verdict(over=True, winner=None)
@@ -195,6 +203,8 @@ class Roster:
         `movement_reach` correctly refuses, so he stood still walking
         after a ghost until the stalemate guard fired.
         """
+        from kirby_combat.truce import at_truce
+
         mine = Side.of(actor)
         return [
             c for c in self.combatants
@@ -202,7 +212,15 @@ class Roster:
             and self.on_the_board(c.id)
             # Nobody is offered a shot at a man who surrendered (`nerve`).
             and not self.has_surrendered(c.id)
+            # Nor at a man he is at truce with (`truce`, ruling 2026-11-30).
+            and not at_truce(self._session, actor, c)
         ]
+
+    def any_enemies_standing(self) -> bool:
+        """Is any man still in the fight some other such man's enemy?"""
+        ids = {i for members in self.standing.values() for i in members}
+        up = [c for c in self.combatants if c.id in ids]
+        return any(e.id in ids for c in up for e in self.enemies_of(c))
 
     def the_fight_around(self, actor) -> list:
         """Everyone still up, still here and on a side that fights: what a

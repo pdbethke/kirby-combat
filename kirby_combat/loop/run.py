@@ -764,6 +764,12 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         menu = (menu + half_move_offers(session, actor, menu)
                 + snap_out_offers(session, actor, allies)
                 + attack_entangle_offers(session, actor, allies, menu, reach_m))
+        # A TRUCE, CALLED OR ANSWERED (`truce`; ruling 2026-11-30): free
+        # speech. Not to a man in an Entangle or Mental Paralysis, whose
+        # menu IS his escape ladder (a conservative call, not a ruling).
+        from kirby_combat.truce import truce_offers
+
+        menu = menu + truce_offers(session, actor)
     else:
         menu = ladder_for(session, actor_id, menu)
     # A LAST RESORT, and only then (squad tactics spec 7): a Self Only damaging

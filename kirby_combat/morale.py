@@ -121,6 +121,17 @@ def _futility_proved(session: Any, members: list) -> bool:
     ids = tuple(getattr(m, "id", "") for m in members)
     if not ids:
         return False
+    # AND THE MEN AT TRUCE WITH THEM (`truce`, ruling 2026-11-30). The pool
+    # is the side because "an enemy's failure teaches you nothing"; a man at
+    # truce is no enemy, and he fought beside them.
+    if getattr(session, "combatants", None):
+        from kirby_combat.truce import members as truce_members
+
+        mine = set(ids)
+        for inside in truce_members(session).values():
+            if inside & mine:
+                ids = ids + tuple(sorted(inside - mine))
+                mine |= inside
     pooled = futile_hits(session, ids[0], also=ids[1:])
     return any(count >= FUTILITY_THRESHOLD for count in pooled.values())
 
