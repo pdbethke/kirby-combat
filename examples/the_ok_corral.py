@@ -128,7 +128,11 @@ LAWMEN = [("Wyatt Earp", "Wyatt Earp", ["Colt Peacemaker"]),
 # benchmark unwinnable for the Earps. Ike Clanton --- who had spent the
 # night threatening them --- was carrying nothing when it started; Wyatt
 # told him so and let him go, and he ran into Fly's. Billy Claiborne ran
-# with him. Nine men stood in the lot and seven guns were among them.
+# with him. Tom McLaury carried nothing either: Spicer found credible
+# evidence he was unarmed, and no weapon was found on him. The Cowboys'
+# Winchesters stayed in the saddle scabbards, unused (a rifle riding on a
+# horse is not modelled, so they are left out). Nine men stood in the lot
+# and six of them were armed.
 #
 # Handing the pair a Peacemaker each looked like rounding the roster up. It
 # is two extra shooters on the side that already had the better rifles, and
@@ -137,7 +141,7 @@ LAWMEN = [("Wyatt Earp", "Wyatt Earp", ["Colt Peacemaker"]),
 # exactly the actor who ought to be running.
 COWBOYS = [("Billy Clanton", "Billy Clanton", ["Colt Frontier .44-40"]),
            ("Frank McLaury", "Frank McLaury", ["Colt Frontier .44-40"]),
-           ("Tom McLaury", "Tom McLaury", ["Winchester '73"]),
+           ("Tom McLaury", "Tom McLaury", []),
            ("Ike Clanton", "Ike Clanton", []),
            ("Billy Claiborne", "Billy Claibourne", [])]
 
@@ -152,16 +156,32 @@ RULES = GRITTY_HEROIC
 #: WHICH HAND HOLDS EACH GUN, stated, never assumed (`grips`; Peter's
 #: ruling, 2026-11-27). An Impairing arm wound spoils the gun in that hand
 #: (6E2 p.113). No account of the fight records anybody's handedness, so
-#: every man is stated right-handed. Doc's shotgun and Tom McLaury's
-#: Winchester are both bought Two-Handed (REQUIREDHANDS), so both hands.
+#: every man is stated right-handed. Doc's shotgun is bought Two-Handed
+#: (REQUIREDHANDS), so both hands.
+#:
+#: WHERE EACH GUN STARTS is the record (Peter, 2026-11-29: the Cowboys open
+#: drawn, or on a Held Action, only if they were expecting the Earps; they
+#: were not). So nobody holds an action, and a holstered gun costs a Half
+#: Phase to draw (6E1 p.76), a Zero Phase with Fast Draw:
+#:   * Billy Clanton, Frank McLaury: holstered. The Cowboys' witnesses at the
+#:     Spicer hearing had them leaving town, hands empty or raised.
+#:   * Wyatt: in his overcoat pocket, drawn as from a holster (True West,
+#:     after Jeff Morey).
+#:   * Virgil: holstered, with Doc's cane in his gun hand ("throwing both
+#:     hands up, with the cane in my right hand", his testimony, Nov 19-22,
+#:     1881). The cane is not modelled: letting it fall is a Zero Phase
+#:     Action (`holster` ruling), so it costs him no time.
+#:   * Morgan: holstered. No account has his gun out before the shooting.
+#:   * Doc: Virgil's shotgun in both hands under his long coat; his Colt
+#:     holstered.
 GRIPS: dict[str, dict[str, str]] = {
-    "Wyatt Earp": {"Colt Peacemaker": "right"},
-    "Virgil Earp": {"Colt Peacemaker": "right"},
-    "Morgan Earp": {"Colt Peacemaker": "right"},
+    "Wyatt Earp": {"Colt Peacemaker": "holstered"},
+    "Virgil Earp": {"Colt Peacemaker": "holstered"},
+    "Morgan Earp": {"Colt Peacemaker": "holstered"},
     "Doc Holliday": {"10 Gauge Double-Barrel Shotgun": "both", "Colt Peacemaker": "holstered"},
-    "Billy Clanton": {"Colt Frontier .44-40": "right"},
-    "Frank McLaury": {"Colt Frontier .44-40": "right"},
-    "Tom McLaury": {"Winchester '73": "both"},
+    "Billy Clanton": {"Colt Frontier .44-40": "holstered"},
+    "Frank McLaury": {"Colt Frontier .44-40": "holstered"},
+    "Tom McLaury": {},
     "Ike Clanton": {},
     "Billy Claiborne": {},
 }
