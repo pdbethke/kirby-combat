@@ -3324,14 +3324,21 @@ def _defense_type_for_power(power, xmlid: str) -> str:
     MENTAL comes from the power: Main6E states `DEFENSE="MENTAL"` and
     kirby-cost now carries it.
 
-    THE PD/ED SPLIT DOES NOT, and that is not an engine gap. Main6E says
-    `DEFENSE="NORMAL"` for an HKA and for an Energy Blast alike -- the
-    distinction is special effect, which the build does not record. So the
-    heuristic below stays, and stays labelled: it is combat's guess, not a
-    fact the engine declined to publish.
+    THE PD/ED SPLIT IS THE BUILD'S INPUT. Main6E says `DEFENSE="NORMAL"` for
+    an HKA and an Energy Blast alike; the choice is saved per purchase in
+    INPUT ("PD" or "ED"). This docstring once said the build "does not
+    record" it, and the guess below ran for every attack: all 117 of the
+    corral's Ranged Killing Attacks saved against PD were resolved against
+    ED (tests/test_the_build_says_which_defence.py, 2026-11-30).
+
+    The guess remains ONLY for a build that does not say, and stays labelled
+    as one.
     """
     if (getattr(power, "defense", "") or "").upper() == "MENTAL":
         return "mental"
+    stated = (getattr(power, "input", "") or "").strip().upper()
+    if stated in ("PD", "ED"):
+        return stated.lower()
     if xmlid in {"EGOATTACK", "MENTALBLAST"}:      # stub fallback
         return "mental"
     if xmlid in {"HKA", "KILLINGATTACKHTH", "STR", "HANDTOHANDATTACK",
