@@ -3114,9 +3114,21 @@ def enumerate_actions(
                 # move is worth offering when the landing `movement_reach`
                 # found is genuinely closer; where it stops (short, or at a
                 # wall) is the resolver's honest answer, the same call.
+                #
+                # AND PROGRESS ONLY, TO WHERE THE MOVE REALLY STOPS. This read
+                # `reachable or closer`, with `closer` measured to the
+                # enemy's own spot, which `movement_reach` calls reachable.
+                # The move never ends there: it stops at the edge of his
+                # personal space (`placement.PERSONAL_SPACE_M`, Peter's
+                # 2026-10-31 ruling; `placement.landing_of` acts on it). A
+                # man already inside that edge was offered the whole Phase to
+                # cover no ground, and doctrine took it 190 times in one
+                # fight (tests/loop/test_no_move_to_nowhere.py).
+                from kirby_combat.placement import PERSONAL_SPACE_M
+
                 closer = (_xyz_dist(actor_pos, enemy_pos)
-                          - _xyz_dist(repos.landing, enemy_pos))
-                if repos.reachable or closer >= _SAME_SPACE_M:
+                          - max(_xyz_dist(repos.landing, enemy_pos), PERSONAL_SPACE_M))
+                if closer >= _SAME_SPACE_M:
                     aid = (
                         f"move:{enemy.id}" if is_running
                         else f"move:{mode}:{enemy.id}"

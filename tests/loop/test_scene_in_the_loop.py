@@ -144,8 +144,13 @@ def test_a_scene_adds_movement():
 
 
 def test_the_move_and_attack_maneuvers_appear_when_they_could_land():
+    """Move By and Move Through, a metre apart. NOT a plain Full Move toward
+    him: that stops within Reach (Peter's ruling, 2026-10-31), he is already
+    there, and offering a Phase that covers no ground was the defect in
+    tests/loop/test_no_move_to_nowhere.py. This asserted it until 2026-11-30."""
     gained = _menu_kinds(_apart(1.0)) - _menu_kinds(None)
-    assert {"move", "move_by", "move_through"} <= gained, sorted(gained)
+    assert {"move_by", "move_through"} <= gained, sorted(gained)
+    assert "move" not in gained, sorted(gained)
 
 
 def test_a_scene_GATES_melee_that_a_void_offered_freely():

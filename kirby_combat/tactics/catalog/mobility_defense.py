@@ -85,8 +85,15 @@ class MobilityDefense(Tactic):
                 "Movement advantage converts into defensive distance."
             ),
             steps=[
+                # `move_to_cover`, NOT `move`. The chooser reads a step's
+                # kind and nothing else, so `move` took the first Full Move
+                # on the menu, which runs AT the first enemy listed: a man
+                # with bought Running "moved toward" Virgil Earp 190 times in
+                # one fight (tests/loop/test_mobility_defense_takes_cover.py).
+                # No cover on the menu: the tactic is skipped and the Phase
+                # goes to the next one.
                 PlanStep(
-                    kind="move",
+                    kind="move_to_cover",
                     notes=(
                         f"Use {move_name} to reposition. Priority order: "
                         "1) break current LoS if being targeted, "
