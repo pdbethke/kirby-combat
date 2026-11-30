@@ -128,3 +128,62 @@ def test_the_offer_says_who_is_in_it_and_who_is_not():
     assert "In it: billy" in in_it and "frank" not in in_it
     assert "frank" in out_of_it
     assert "virgil" in out_of_it, "his own side's men not in it are named too"
+
+
+# ---- Breaking it (Peter, 2026-11-30: an attack on a partner is offered like
+# any other attack, and it ends the WHOLE truce for everyone in it) ----
+
+def _menu(session, who):
+    from kirby_combat.loop.run import _situation_for
+
+    return _situation_for(session, who).menu
+
+
+def _at_truce():
+    return _say(_say(_say(_fight(), "wyatt", OFFER, COW), "billy", ACCEPT, LAW),
+                "virgil", ACCEPT, COW)
+
+
+def test_he_may_still_shoot_his_partner_and_the_offer_says_what_it_breaks():
+    session = _at_truce()
+    at_billy = [a for a in _menu(session, "wyatt")
+                if a.kind == "attack" and a.target_id == "billy"]
+    assert at_billy, "betrayal is on the menu like any attack"
+    assert all("BREAKS THE TRUCE" in a.summary for a in at_billy)
+    # Only attacks: nothing else is offered against a partner.
+    assert not [a for a in _menu(session, "wyatt")
+                if a.target_id == "billy" and a.kind in ("move", "move_strike_toward")]
+
+
+def test_he_is_still_not_his_partner_s_enemy_until_he_shoots():
+    session = _at_truce()
+    assert _enemies(session, "wyatt") == ["drago", "frank"]
+
+
+def test_shooting_a_partner_ends_the_truce_for_everyone_in_it():
+    from kirby_combat.truce import break_if_betrayal
+
+    session = _at_truce()
+    shot = next(a for a in _menu(session, "wyatt")
+                if a.kind == "attack" and a.target_id == "billy")
+    session = break_if_betrayal(session, session.combatants["wyatt"], shot)
+    assert [e.kind for e in session.event_log][-1] == "TruceBroken"
+    assert _enemies(session, "wyatt") == ["billy", "drago", "frank"]
+    assert _enemies(session, "virgil") == ["billy", "drago", "frank"], (
+        "Virgil did not fire, but the whole truce is gone")
+
+
+def test_a_shot_at_an_enemy_breaks_nothing():
+    from kirby_combat.truce import break_if_betrayal
+
+    session = _at_truce()
+    shot = next(a for a in _menu(session, "wyatt")
+                if a.kind == "attack" and a.target_id == "drago")
+    assert break_if_betrayal(session, session.combatants["wyatt"], shot) is session
+
+
+def test_the_page_says_a_truce_holds_only_while_it_is_kept():
+    from kirby_combat.truce import truce_lines
+
+    session = _at_truce()
+    assert any("only while" in line for line in truce_lines(session, session.combatants["wyatt"]))

@@ -5740,6 +5740,65 @@
       "title": "TruceAccepted",
       "type": "object"
     },
+    "TruceBroken": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "TruceBroken",
+          "enum": [
+            "TruceBroken"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "TruceBroken",
+          "enum": [
+            "TruceBroken"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "with_side_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "with_side_id"
+      ],
+      "title": "TruceBroken",
+      "type": "object"
+    },
     "TruceOffered": {
       "additionalProperties": false,
       "properties": {
@@ -6274,6 +6333,9 @@
     },
     {
       "$ref": "#/$defs/TruceAccepted"
+    },
+    {
+      "$ref": "#/$defs/TruceBroken"
     },
     {
       "$ref": "#/$defs/TruceOffered"

@@ -818,6 +818,19 @@ class TruceAccepted(BaseEvent):
 
 
 @dataclass
+class TruceBroken(BaseEvent):
+    """A man in a truce attacked one of its partners (`kirby_combat.truce`).
+
+    Peter's ruling, 2026-11-30: the betrayal is offered like any other
+    attack, and it ends the WHOLE truce, for everyone in it.
+    ``with_side_id`` is the other side of the truce he broke.
+    """
+    kind: Literal["TruceBroken"] = field(default="TruceBroken", init=False)
+    combatant_id: str = ""
+    with_side_id: str = ""
+
+
+@dataclass
 class NerveRolled(BaseEvent):
     """A man's PRE Roll to stand when his side is breaking (`kirby_combat.nerve`).
 
@@ -1425,6 +1438,7 @@ CombatEvent = (
     | NerveRolled
     | TruceOffered
     | TruceAccepted
+    | TruceBroken
     | SelfDestructRolled
     | FightRead
     | RageTargeted

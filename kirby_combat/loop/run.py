@@ -564,8 +564,9 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     roster = Roster(session)
     # MIND CONTROL. The order he is obeying decides who his enemies are (and
     # whether he may attack anybody at all); see `mental/continuing.obey`.
+    own_enemies = roster.enemies_of(actor)
     obeyed = obey(
-        session, actor, roster.enemies_of(actor),
+        session, actor, own_enemies,
         roster.allies_of(actor) + roster.fallen_allies_of(actor),
     )
     enemies = obeyed.enemies
@@ -603,7 +604,19 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     # Bound once rather than computed inline: the PhaseSituation below
     # hands the SAME measurements to the tactic layer, and measuring
     # twice is how a tactic and the offer it names come to disagree.
-    distances, reach_m = board_facts(scene, actor, enemies)
+    # HIS TRUCE PARTNERS TOO (`truce`; ruling 2026-11-30): not his enemies,
+    # but a shot at one is offered like any other attack, so the menu is
+    # built against them as well and `betrayal_offers` keeps only the
+    # attacks, labelled as breaking the truce. Not while he obeys a Mind
+    # Control order or a rage, which decide his targets for him.
+    from kirby_combat.truce import betrayal_offers, truce_partners_of
+
+    partners = ([] if rage is not None or obeyed.withdraw
+                or [e.id for e in obeyed.enemies] != [e.id for e in own_enemies]
+                else [c for c in truce_partners_of(session, actor)
+                      if roster.on_the_board(c.id) and not is_down(c)])
+    targets = list(enemies) + [c for c in partners if c not in enemies]
+    distances, reach_m = board_facts(scene, actor, targets)
     # WHO THIS ACTOR IS HOLDING. `held_target_ids` gates the `throw`
     # offer and its own comment says the driver should pre-compute it:
     # "lets the driver pre-compute who's eligible without this function
@@ -625,7 +638,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     from kirby_combat.weapons import weapons_in_play
 
     menu = enumerate_actions(
-        actor, enemies,
+        actor, targets,
         has_scene=scene is not None,
         scene=scene,
         # Authored constructs AND the scene's own destructible walls ---
@@ -756,6 +769,11 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         observer_flashed_groups=frozenset(
             Flash.is_flashed(session, actor_id)[1]),
     )
+    if partners:
+        partner_ids = {c.id for c in partners}
+        aimed = [a for a in menu if a.target_id in partner_ids]
+        menu = ([a for a in menu if a.target_id not in partner_ids]
+                + betrayal_offers(session, actor, aimed))
     if physical_hold is None and paralysis_hold is None:
         # WHAT A PHASE IN HALVES ADDS: a Half Move (6E2 p.26), calling a
         # raging friend back (6E1 p.424), and breaking a friend's Entangle
@@ -1312,6 +1330,12 @@ def run_phase(
         )
 
     action = validate_choice(chooser.choose(situation), menu)
+    # A SHOT AT A TRUCE PARTNER ends the truce before anything else happens
+    # (`truce.break_if_betrayal`; ruling 2026-11-30), so the man shot at is
+    # an enemy again for his Abort, the attack, and everything after.
+    from kirby_combat.truce import break_if_betrayal
+
+    session = break_if_betrayal(session, actor, action)
 
     # THE TARGET MAY ABORT, NOW: "when an attacker announces he's attacking
     # that character, but before any rolls are made" (6E2 p.24). His own
@@ -1508,6 +1532,10 @@ def _resolve_out_of_turn(
     holder = session.combatants[holder_id]
     if is_down(holder):
         return session, f"{holder_id} went down before his Held Action"
+    # A Held shot at a truce partner breaks the truce too (`truce`).
+    from kirby_combat.truce import break_if_betrayal
+
+    session = break_if_betrayal(session, holder, action)
     try:
         resolved = resolve_chosen(
             session, holder, action, template=template, roller=roller,

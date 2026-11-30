@@ -20,9 +20,14 @@ that are not neutral).
 State is folded from the log (`TruceOffered`, `TruceAccepted`), never kept
 on a combatant, so a replay lands on the same truce.
 
-NOT BUILT: breaking a truce. A man in a truce is not offered his partners
-as targets (`Roster.enemies_of`), so nothing on the menu can break one. Nor
-is hearing checked: a lot is within earshot (`pre_attacks.violence` makes
+BREAKING IT (ruling, 2026-11-30): a man in a truce is still offered an
+attack on a partner, like any other attack and labelled as what it breaks
+(`betrayal_offers`). Taking it ends the WHOLE truce, for everyone in it,
+before the attack resolves (`break_if_betrayal`), so the man he shoots is an
+enemy again for everything downstream. Partners stay off `Roster.enemies_of`
+until then: a truce nobody has broken is a truce.
+
+NOT BUILT: hearing. A lot is within earshot (`pre_attacks.violence` makes
 the same simplification and says so).
 """
 from __future__ import annotations
@@ -50,13 +55,18 @@ def members(session: CombatSession) -> dict[frozenset[str], frozenset[str]]:
     out: dict[frozenset[str], set[str]] = {}
     for event in session.event_log:
         kind = getattr(event, "kind", "")
-        if kind not in ("TruceOffered", "TruceAccepted"):
+        if kind not in ("TruceOffered", "TruceAccepted", "TruceBroken"):
             continue
         man = session.combatants.get(event.combatant_id)
         if man is None:
             continue
         other = event.to_side_id if kind == "TruceOffered" else event.with_side_id
-        out.setdefault(_pair(Side.of(man).id, other), set()).add(man.id)
+        pair = _pair(Side.of(man).id, other)
+        if kind == "TruceBroken":
+            # The whole truce, for everyone in it (ruling 2026-11-30).
+            out.pop(pair, None)
+            continue
+        out.setdefault(pair, set()).add(man.id)
     return {k: frozenset(v) for k, v in out.items()}
 
 
@@ -182,6 +192,13 @@ def truce_lines(session: CombatSession, actor: Any) -> list[str]:
         out.append("At truce with: " + ", ".join(
             f"{name(c)} ({Side.of(c).name})" for c in partners)
             + ". Neither of you is the other's enemy while it holds.")
+        out.append("A truce holds only while everyone in it keeps it: any man in it "
+                   "may still shoot a partner, which ends it for everyone.")
+    for event in session.event_log:
+        if getattr(event, "kind", "") == "TruceBroken" and event.combatant_id in session.combatants:
+            traitor = session.combatants[event.combatant_id]
+            out.append(f"{name(traitor)} ({Side.of(traitor).name}) broke a truce "
+                       f"by attacking a partner.")
     mine = Side.of(actor).id
     for pair, inside in sorted(members(session).items(), key=lambda kv: sorted(kv[0])):
         if mine not in pair or actor.id in inside:
@@ -193,3 +210,39 @@ def truce_lines(session: CombatSession, actor: Any) -> list[str]:
                        + " called a truce to your side. You may accept it: the men in "
                          "it stop being enemies; anyone not in it still is.")
     return out
+
+
+def betrayal_offers(session: CombatSession, actor: Any, offers: list) -> list:
+    """Of ``offers`` aimed at his truce partners, the ones that threaten a
+    man (`defences.threatens_a_man`), each labelled as breaking the truce.
+    Nothing else is offered against a partner: you do not Move By a friend."""
+    from dataclasses import replace
+
+    from kirby_combat.defences import threatens_a_man
+
+    partners = {c.id: c for c in truce_partners_of(session, actor)}
+    out = []
+    for offer in offers:
+        target = partners.get(offer.target_id or "")
+        if target is None or not threatens_a_man(offer.kind):
+            continue
+        out.append(replace(offer, summary=(
+            f"BREAKS THE TRUCE with {Side.of(target).name}, for everyone in it: "
+            + offer.summary)))
+    return out
+
+
+def break_if_betrayal(session: CombatSession, actor: Any, action: Any) -> CombatSession:
+    """The truce ends, on the log, if ``action`` threatens one of his partners.
+    The same session back when it does not."""
+    from kirby_combat.defences import threatens_a_man
+    from kirby_combat.session.events import TruceBroken
+
+    target = session.combatants.get(getattr(action, "target_id", None) or "")
+    # Partner first: only a shot at a partner needs its kind classified, so
+    # an unknown kind aimed at anyone else reaches the loop's own policy for
+    # it (`on_unresolvable`) instead of raising here.
+    if (target is None or not at_truce(session, actor, target)
+            or not threatens_a_man(action.kind)):
+        return session
+    return _say(session, actor.id, TruceBroken, with_side_id=Side.of(target).id)
