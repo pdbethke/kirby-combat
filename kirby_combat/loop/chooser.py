@@ -488,6 +488,25 @@ class TacticChooser:
 
             situation = _replace(situation, menu=clear)
 
+        # NOR AT A MAN HE IS AT TRUCE WITH (`truce`). Doctrine never calls or
+        # accepts a truce, so it never breaks one: betrayal is the judgement
+        # of whoever made the truce. Found when a model seat's service went
+        # down mid-fight and doctrine, taking over, shot Wyatt's truce partner
+        # (2026-11-30). Unlike the Area rule above, this holds even when it
+        # leaves nothing: an empty menu ends his Phase, it does not betray.
+        if situation.session is not None:
+            from dataclasses import replace as _replace
+
+            from kirby_combat.truce import truce_partners_of
+
+            partners = {c.id for c in truce_partners_of(situation.session, situation.actor)}
+            if partners:
+                kept = [a for a in situation.menu if a.target_id not in partners]
+                if not kept:
+                    raise InvalidChoice("<only truce partners to attack>",
+                                        [a.action_id for a in situation.menu])
+                situation = _replace(situation, menu=kept)
+
         by_kind: dict[str, list[LegalAction]] = {}
         # Scenery last here too: a tactic that names a kind but no target
         # takes `offers[0]`, and `attack` offers include every wall on the

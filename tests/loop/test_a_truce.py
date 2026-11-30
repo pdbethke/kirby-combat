@@ -187,3 +187,24 @@ def test_the_page_says_a_truce_holds_only_while_it_is_kept():
 
     session = _at_truce()
     assert any("only while" in line for line in truce_lines(session, session.combatants["wyatt"]))
+
+
+def test_doctrine_never_breaks_a_truce():
+    """Doctrine never calls or accepts a truce, so it does not break one
+    either: betrayal is a judgement for whoever made the truce (a model
+    seat). Found when a model run's service went down and doctrine, taking
+    over Wyatt's seat, shot the man he had agreed a truce with (2026-11-30)."""
+    from kirby_combat.loop import TacticChooser
+    from kirby_combat.loop.run import _situation_for
+
+    from dataclasses import replace
+
+    session = _at_truce()
+    # Nobody left to shoot but his truce partner: the case that broke it.
+    for gone in ("frank", "drago"):
+        man = session.combatants[gone]
+        session.combatants[gone] = replace(man, state=replace(man.state, current_stun=0))
+    situation = _situation_for(session, "wyatt")
+    assert any(a.target_id == "billy" for a in situation.menu), "betrayal is on his menu"
+    picked = TacticChooser().choose(situation)
+    assert ":billy" not in picked, picked
