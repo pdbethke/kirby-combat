@@ -309,20 +309,30 @@ def _hands_of_power(session, owner_id: str, source_id) -> str | None:
 
 
 def presented_side(session, combatant_id: str) -> str | None:
-    """The side he stands with toward his target: his gun hand."""
-    from kirby_combat.grips import stated_grips
+    """The side he stands with toward his target: his gun hand.
+
+    A HOLSTERED gun is in no hand, so it is never the answer. Until he
+    draws, his gun hand is the one the draw would put it in
+    (`grips.hand_for_draw`). Before 2026-11-30 a man whose guns were all
+    holstered presented the side "holstered", and an arm wound there spoiled
+    no gun he later drew (tests/test_impairing.py)."""
+    from kirby_combat.grips import HOLSTERED, grip_of, hand_for_draw, stated_grips
 
     last = _last_attack(session, combatant_id)
     if last is not None and last.get("power_source_id") is not None:
         hands = _hands_of_power(session, combatant_id, last["power_source_id"])
-        if hands is not None:
+        if hands is not None and hands != HOLSTERED:
             return hands
-    from kirby_combat.grips import grip_of
-
-    for weapon_id in stated_grips(session, combatant_id):
+    grips = stated_grips(session, combatant_id)
+    for weapon_id in grips:
         hands = grip_of(session, combatant_id, weapon_id)
-        if hands is not None:
+        if hands is not None and hands != HOLSTERED:
             return hands
+    for weapon_id in grips:
+        if grip_of(session, combatant_id, weapon_id) == HOLSTERED:
+            hands = hand_for_draw(session, combatant_id, weapon_id)
+            if hands is not None:
+                return hands
     return None
 
 

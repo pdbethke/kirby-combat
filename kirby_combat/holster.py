@@ -111,20 +111,14 @@ def _grip_changed(session, actor_id: str, weapon_id: str, hands: str):
 def _resolve_draw(session, actor, action, *, template, roller) -> ResolvedAction:
     """Into his free hand(s): both for a Two-Handed weapon, else the right
     if it is free (the pickup ruling, `grips`)."""
-    from kirby_combat.grips import BOTH, HOLSTERED, LEFT, RIGHT, _purchase, free_hands, grip_of, hands_needed
+    from kirby_combat.grips import HOLSTERED, grip_of, hand_for_draw
 
     weapon_id = _weapon_id(action)
     if grip_of(session, actor.id, weapon_id) != HOLSTERED:
         raise UnresolvableAction(action.kind, action.action_id)
-    free = free_hands(session, actor.id)
-    if hands_needed(_purchase(actor, weapon_id)) == 2:
-        if len(free) < 2:
-            raise UnresolvableAction(action.kind, action.action_id)
-        hands = BOTH
-    else:
-        if not free:
-            raise UnresolvableAction(action.kind, action.action_id)
-        hands = RIGHT if RIGHT in free else LEFT
+    hands = hand_for_draw(session, actor.id, weapon_id)
+    if hands is None:
+        raise UnresolvableAction(action.kind, action.action_id)
     after = _grip_changed(session, actor.id, weapon_id, hands)
     return ResolvedAction(session=after, kind=action.kind, action_id=action.action_id,
                           result=None, events=_events_since(session, after))

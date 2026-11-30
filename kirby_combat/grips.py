@@ -177,6 +177,18 @@ def free_hands(session: "CombatSession", owner_id: str) -> frozenset[str]:
     return frozenset({RIGHT, LEFT}) - busy
 
 
+def hand_for_draw(session: "CombatSession", owner_id: str, weapon_id: str) -> str | None:
+    """Where drawing this weapon would put it: both hands for a Two-Handed
+    weapon, else the right if it is free, else the left (the pickup ruling).
+    None when the hands it needs are full."""
+    free = free_hands(session, owner_id)
+    if hands_needed(_purchase(_owner(session, owner_id), weapon_id)) == 2:
+        return BOTH if len(free) == 2 else None
+    if not free:
+        return None
+    return RIGHT if RIGHT in free else LEFT
+
+
 def holstered_weapon_ids(session: "CombatSession", owner_id: str) -> frozenset[str]:
     """His weapons in their holsters now: off his sheet until drawn."""
     return frozenset(w for w in stated_grips(session, owner_id)

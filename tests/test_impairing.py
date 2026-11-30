@@ -24,7 +24,7 @@ from kirby_dice import FakeRoller
 from tests.conftest_grips import gun, gunman, session_of, weapon_id
 from kirby_combat.actions.recording import _fold_session_cvs, resolve_attack_in_session
 from kirby_combat.cv_modifiers import effective_dcv_for
-from kirby_combat.grips import Grip, LEFT, RIGHT, state_grips
+from kirby_combat.grips import HOLSTERED, Grip, LEFT, RIGHT, state_grips
 from kirby_combat.models import AttackInput, DiceValues
 from kirby_combat.statuses import PRONE, statuses_for
 from kirby_combat.template import RAW_HEROIC
@@ -66,6 +66,21 @@ def test_an_arm_wound_over_half_his_body_is_impaired():
     assert result.body_dealt == 6
     assert row[WOUND]["severity"] == "impaired" and row[WOUND]["took_effect"]
     assert row[WOUND]["side"] == RIGHT, "no attack yet: he presents his first gun's hand"
+
+
+def test_a_holstered_gun_presents_the_hand_he_will_draw_with():
+    """The corral opens with Colts holstered (kirby-combat 8390c64f). His
+    side toward the shooter is the hand a draw would put the gun in (the
+    pickup ruling: a free hand, right first), never "holstered" --- an arm
+    wound on the side "holstered" spoiled no gun, ever."""
+    shooter = gunman("shooter", gun("big", "Big Gun", levels=4), side="b")
+    hit = gunman("hit", gun("colt", "Colt"), gun("derringer", "Derringer"))
+    session = session_of(shooter, hit, template=RULES)
+    session = state_grips(session, "shooter", [Grip(weapon_id(shooter, "Big Gun"), RIGHT)])
+    session = state_grips(session, "hit", [Grip(weapon_id(hit, "Colt"), HOLSTERED),
+                                           Grip(weapon_id(hit, "Derringer"), HOLSTERED)])
+    _, _, row = _shoot(session, "Arm", [3, 3, 3, 3], [[2]])
+    assert row[WOUND]["side"] == RIGHT
 
 
 def test_under_half_is_no_wound():
