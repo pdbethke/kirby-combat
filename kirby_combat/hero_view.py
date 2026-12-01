@@ -1886,6 +1886,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
                 _walk(parts_of(power))
 
         _walk(self._build().powers)
+        _walk(getattr(self._build(), "equipment", None))   # worn gear
         return items
 
     def movement_view(self) -> list[MovementCapability]:
@@ -3075,6 +3076,24 @@ def compose_defences(cv_pd: int, cv_ed: int, t: "DefenceTerms") -> tuple:
     )
 
 
+def _equipment_purchases(hero) -> list:
+    """Every purchase in ``hero.equipment``, those inside a List included,
+    each once."""
+    out: list = []
+    seen: set[int] = set()
+
+    def walk(objects) -> None:
+        for obj in objects or ():
+            if id(obj) in seen:
+                continue
+            seen.add(id(obj))
+            out.append(obj)
+            walk(parts_of(obj))
+
+    walk(getattr(hero, "equipment", None))
+    return out
+
+
 def _compute_stats_from_hero(
     hero: "LoadedHero",
     ctx: ActivationContext | None = None,
@@ -3145,6 +3164,12 @@ def _compute_stats_from_hero(
     # been split passes them at the points the split gave (6E1 p.404-406).
     # None is the build as written (setup, before any opening).
     for p in (hero.powers if powers is None else powers):
+        terms = terms + defence_terms(p)
+    # Worn gear. Equipment never sits in a framework, so it needs no split;
+    # it is walked whole, Lists included, as `attacks` walks it. Until
+    # 2026-12-01 only ``hero.powers`` was read, and a bodysuit bought as
+    # Equipment gave its wearer rPD 0 (6E2 p.105: bought defenses add).
+    for p in _equipment_purchases(hero):
         terms = terms + defence_terms(p)
     pd, ed, rpd, red, md, powd, flashd = compose_defences(
         cv("PD"), cv("ED"), terms)
