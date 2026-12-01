@@ -1903,7 +1903,9 @@ class HeroCombatant(Stunnable, CombatParticipant):
             return self._recorded_split(
                 self._recorded().movement, lambda e: e.movement)
         return _movement_from(
-            self._build(), self._powers_fitted(_MOVE_POWER_XMLIDS))
+            self._build(), self._powers_fitted(_MOVE_POWER_XMLIDS),
+            ctx=ActivationContext(in_hero_id=self.state.in_hero_id),
+            slots=self._held_slots())
 
     def movement_outside(self, framework_id: str) -> list[MovementCapability]:
         """`movement_view` with every slot of ``framework_id`` left out,
@@ -1935,7 +1937,15 @@ class HeroCombatant(Stunnable, CombatParticipant):
                    != framework_id]
         fitted = [f for f in (self._fitted(p, _MOVE_POWER_XMLIDS) for p in outside)
                   if f is not None]
-        return _movement_from(self._build(), fitted)
+        # Its Running/Leaping slots hold nothing, whatever the split.
+        off = {str(p.id): None for p in self._build().powers or []
+               if str(getattr(getattr(p, "parent", None), "id", "") or "")
+               == framework_id
+               and (getattr(p, "xmlid", "") or "").upper() in _MOVE_CHARACTERISTICS}
+        return _movement_from(
+            self._build(), fitted,
+            ctx=ActivationContext(in_hero_id=self.state.in_hero_id),
+            slots={**self._held_slots(), **off})
 
     def senses(self) -> list["SenseCapability"]:
         """The character's Targeting Senses (spec §1a). Normal Sight always
@@ -2498,8 +2508,10 @@ _MOVE_XMLID_TO_MODE: dict[str, str] = {
 
 
 def _movement_capabilities(hero) -> list[MovementCapability]:
-    """Every movement mode the hero has as BOUGHT (see `_movement_from`)."""
-    return _movement_from(hero, getattr(hero, "powers", []) or [])
+    """Every movement mode the hero has as BOUGHT (see `_movement_from`):
+    in his Hero identity, every framework read as written."""
+    return _movement_from(hero, getattr(hero, "powers", []) or [],
+                          ctx=ActivationContext(in_hero_id=True), slots={})
 
 
 def _power_movement(p) -> MovementCapability | None:
@@ -2530,7 +2542,8 @@ def _power_movement(p) -> MovementCapability | None:
     )
 
 
-def _movement_from(hero, powers) -> list[MovementCapability]:
+def _movement_from(hero, powers, *, ctx: ActivationContext,
+                   slots: dict) -> list[MovementCapability]:
     """Enumerate every movement mode available to the hero.
 
     ``powers`` are the purchases to read the power-derived modes from: the
@@ -2538,9 +2551,12 @@ def _movement_from(hero, powers) -> list[MovementCapability]:
     framework slot at the points its split gave it (6E1 p.404-406).
 
     Emits one ``MovementCapability`` per mode that has combat_m > 0:
-    - RUNNING and LEAPING come from ``hero.characteristic_value()``; these
-      are the cost-engine figured characteristics (STR-derived for LEAPING),
-      already in metres.
+    - RUNNING and LEAPING are the characteristic's TOTAL, read through the
+      cost engine's activation wheel as the stat block reads STR: the
+      characteristic plus every purchase HD counts toward it (a speedster's
+      Running power, 6E1 p.160), with ``slots`` saying how his frameworks
+      hold their slots (6E1 p.404-406) and ``ctx`` his identity. A hero
+      with no purchase walk (the test stubs) gives ``characteristic_value``.
     - FLIGHT/TELEPORTATION/SWIMMING/TUNNELING are powers — walk hero.powers
       for each xmlid and convert levels → metres via ``_MOVE_M_PER_LEVEL``.
 
@@ -2550,8 +2566,12 @@ def _movement_from(hero, powers) -> list[MovementCapability]:
     out: list[MovementCapability] = []
 
     # ── Characteristic-derived modes ────────────────────────────────────────
+    read_states = getattr(hero, "characteristic_states", None)
+    states = (read_states(_MOVE_CHARACTERISTICS, slots=slots)
+              if read_states is not None else None)
     for xmlid, mode in (("RUNNING", "running"), ("LEAPING", "leaping")):
-        combat_m = float(hero.characteristic_value(xmlid))
+        combat_m = (float(states[xmlid].value(ctx)) if states is not None
+                    else float(hero.characteristic_value(xmlid)))
         if combat_m <= 0:
             continue
         char = next((c for c in getattr(hero, "characteristics", []) or []
@@ -2851,7 +2871,9 @@ _STAT_XMLIDS = (
 #: are left out: bought as Powers they are already totalled at the split as
 #: defence terms (`defence_terms`, `_STAT_POWER_XMLIDS`), and kirby-cost
 #: reads them as written, as it did before splits existed.
-_CHARACTERISTIC_SLOT_XMLIDS = frozenset(_STAT_XMLIDS) - {"PD", "ED"}
+#: The movement characteristics a purchase can add to (6E1 p.160).
+_MOVE_CHARACTERISTICS = ("RUNNING", "LEAPING")
+_CHARACTERISTIC_SLOT_XMLIDS = (frozenset(_STAT_XMLIDS) - {"PD", "ED"}) | set(_MOVE_CHARACTERISTICS)
 
 
 def _characteristic_value(
