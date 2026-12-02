@@ -754,12 +754,15 @@ _START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsSt
 def _check_ending_event(session, event) -> None:
     """Refuse an ending-family event the live fight would not have written,
     so a replay refuses it too (`kirby_combat.ending`)."""
+    from kirby_cost.builder import GearEconomy
+
     from kirby_combat.ending import EndMode, Ending, StopKind, ended, open_proposal
 
     kind = event.kind
     if kind == "FightTermsStated":
         StopKind(event.stop)
         EndMode(event.end_mode)
+        GearEconomy(event.gear)
         if any(getattr(e, "kind", None) == "FightTermsStated"
                for e in session.event_log):
             raise ValueError(

@@ -60,6 +60,7 @@ deterministic and needs nothing external. The benchmark proper drives the
 same encounter from a chooser that asks a language model instead; that
 seat lives outside this repo, and `--seat` names it.
 """
+from kirby_cost.builder import GearEconomy
 import json
 import os
 import pathlib
@@ -82,7 +83,9 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.AUTO_STOP)
+TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
+                   end_mode=EndMode.AUTO_STOP,
+                   gear=GearEconomy.POINTS)  # MONEY in Task 8
 
 
 #: Where the builds and the weapon prefabs live on THIS machine. Both

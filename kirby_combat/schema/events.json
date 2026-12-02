@@ -2343,6 +2343,9 @@
         "end_mode": {
           "type": "string"
         },
+        "gear": {
+          "type": "string"
+        },
         "id": {
           "type": "string"
         },
@@ -2377,7 +2380,8 @@
         "author",
         "kind",
         "stop",
-        "end_mode"
+        "end_mode",
+        "gear"
       ],
       "title": "FightTermsStated",
       "type": "object"

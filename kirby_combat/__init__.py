@@ -200,6 +200,7 @@ from kirby_combat.loop import (  # noqa: E402
 from kirby_combat.ending import (  # noqa: E402
     Ending, EndMode, FightTerms, FightTermsMissing, StopKind,
     answer_end, call_fight, ended, open_proposal, state_terms, terms_of,
+    gear_economy,
 )
 
 # The readable projection of a fight, imported after the loop for the same
@@ -250,6 +251,7 @@ __all__ = [
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "StopKind",
     "answer_end", "call_fight", "ended", "open_proposal", "state_terms",
     "terms_of",
+    "gear_economy",
     "Brief", "CombatantLine",
     "Finding", "critique",
     # Combatants

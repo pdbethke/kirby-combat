@@ -54,6 +54,8 @@ Run with:
 """
 from __future__ import annotations
 
+from kirby_cost.builder import GearEconomy
+
 import uuid
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -79,7 +81,9 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.AUTO_STOP)
+TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
+                   end_mode=EndMode.AUTO_STOP,
+                   gear=GearEconomy.POINTS)
 
 
 
