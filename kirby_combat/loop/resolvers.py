@@ -3100,8 +3100,9 @@ def _resolve_pick_up_weapon(
     The offer says whether he must move first (``reposition_dest`` is the
     weapon's spot): a Half Move to it, then the pick-up. Back in its owner's
     hand it is his again (`apply_event` folds it back onto his sheet); in
-    anybody else's it is out of the owner's reach and no use to the holder
-    (`kirby_combat.weapons`' ruling, 6E1 p.382).
+    anybody else's it is out of the owner's reach, and no use to the holder
+    unless it is a money weapon in a money fight (`kirby_combat.weapons`'
+    ruling, 6E1 p.382; 6E2 p.200, `held_gear`).
     """
     from kirby_combat import weapons as W
     from kirby_combat.placement import move_toward

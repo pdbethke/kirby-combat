@@ -268,12 +268,24 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     if kind == "WeaponMoved":
         # Out of his hand is off for him, for every reader: the same fold a
-        # Dispel takes (`kirby_combat.weapons`). The holder gains nothing
-        # (6E1 p.382; see the module's ruling), so only the owner is folded.
+        # Dispel takes (`kirby_combat.weapons`). In a MONEY fight a money
+        # weapon in another man's hand is his (6E2 p.200, `held_gear`), so
+        # the man it went to and the man it left are refolded too; in a
+        # POINTS fight their folds add nothing (6E1 p.382 ruling).
         from kirby_combat.actions.dispel import fold_dispel
+        from kirby_combat.weapons import InHand, locations
 
-        return fold_dispel(replace(session, event_log=new_log, updated_at=now),
-                           event.owner_id)
+        was = locations(session).get((event.owner_id, event.weapon_id),
+                                     InHand(event.owner_id))
+        refold = [event.owner_id]
+        for who in (event.holder_id,
+                    was.holder_id if isinstance(was, InHand) else ""):
+            if who and who not in refold:
+                refold.append(who)
+        session = replace(session, event_log=new_log, updated_at=now)
+        for who in refold:
+            session = fold_dispel(session, who)
+        return session
 
     if kind == "BarrierRaised":
         return _fold_barrier(session, new_log, now, event)

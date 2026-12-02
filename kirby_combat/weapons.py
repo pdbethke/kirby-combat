@@ -29,14 +29,22 @@ for every reader: `apply_event` folds the out-of-hand set into his build the
 way a Dispel's is (`actions/dispel.py`, `HeroWithPowersOff`), so his attacks,
 defences and movement are read without it and nothing else needs telling.
 
-RULING, labelled: a weapon in somebody else's hand is useless to him. 6E1
-p.382 lets a player make a Focus Personal ("only the character can use it - if
-someone else Grabs it, it's useless to that person") or Universal, says "the
-cost is identical", and HD records no choice. Handing one man's power to
-another would also mean re-costing it on his STR and his sheet, which this
-engine does not do. So the man holding it denies it to its owner and fights
-with it no better than without it. Its owner gets it back by taking it back
-(Disarm or Takeaway against the holder) or picking it up off the ground.
+RULING, labelled: in a POINTS fight, and for a Focus bought with points in
+any fight, a weapon in somebody else's hand is useless to him. 6E1 p.382 lets
+a player make a Focus usable by its owner alone or by anyone, at the same
+cost, and HD records no choice; a points-bought Focus is its owner's Power.
+So the man holding it denies it to its owner and fights with it no better
+than without it.
+
+IN A MONEY FIGHT a money weapon (one bought in the build's Equipment,
+``Weapon.money``) is an object, not anyone's Power (6E2 p.200), so it works
+for whoever holds it: `held_gear.held_purchases` puts it on the holder's
+sheet under namespaced ids, at his STR. The fight's terms say which economy
+it is (`ending.gear_economy`). Ownership does not move: it is still its
+owner's to take back.
+
+Either way its owner gets it back by taking it back (Disarm or Takeaway
+against the holder) or picking it up off the ground.
 
 NOT MODELLED: a Knocked Out man letting go ("he usually lets go of the Focus",
 6E1 p.379: usually, the GM's call); breaking a Focus by attacking it; Fast

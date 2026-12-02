@@ -65,16 +65,22 @@ _CHARACTERISTICS = frozenset({
 
 
 class HeroWithPowersOff:
-    """A build with some of its powers switched off.
+    """A build with some of its powers switched off, and anything he holds
+    that is not his.
 
     Everything is the build's own except ``powers`` and ``equipment``, which
-    leave the dispelled ones out. ``original`` is the build itself, which
-    is what a restart and a snapshot go back to.
+    leave the off ones out; ``equipment`` then adds ``held``, the money
+    weapons of other men's in his hand (`kirby_combat.held_gear`, 6E2
+    p.200; empty in a POINTS fight). ``original`` is the build itself, which
+    is what a restart, a snapshot and the question "what does he OWN"
+    (`weapons.accessible_foci`) go back to, so a held weapon is never owned
+    twice.
     """
 
-    def __init__(self, original, off: frozenset[str]):
+    def __init__(self, original, off: frozenset[str], held: tuple):
         self.original = original
         self.off = frozenset(off)
+        self.held = tuple(held)
 
     def _on(self, items):
         return _without(items, self.off)
@@ -85,7 +91,7 @@ class HeroWithPowersOff:
 
     @property
     def equipment(self):
-        return self._on(getattr(self.original, "equipment", None))
+        return self._on(getattr(self.original, "equipment", None)) + list(self.held)
 
     def __getattr__(self, name):
         # Only reached for what this class does not define; `original` is
@@ -180,20 +186,24 @@ def dispelled_ids(session: "CombatSession", combatant_id: str) -> frozenset[str]
 
 
 def fold_dispel(session: "CombatSession", combatant_id: str) -> "CombatSession":
-    """Swap the combatant's build for one with his dispelled powers off (or
-    back to the build when none are). What `apply_event` calls."""
+    """Swap the combatant's build for one with his dispelled powers and
+    out-of-hand weapons off and other men's money weapons in his hand added
+    (or back to the build when there are none). What `apply_event` calls."""
     from dataclasses import replace
 
     combatant = session.combatants.get(combatant_id)
     if combatant is None:
         raise ValueError(
             f"{combatant_id!r} is not a combatant in session {session.id!r}")
-    # A weapon out of his hand is off the same way (`kirby_combat.weapons`).
+    # A weapon out of his hand is off the same way (`kirby_combat.weapons`);
+    # another man's money weapon in it is his to fight with (`held_gear`).
+    from kirby_combat.held_gear import held_purchases
     from kirby_combat.weapons import out_of_hand_ids
 
     off = dispelled_ids(session, combatant_id) | out_of_hand_ids(session, combatant_id)
+    held = held_purchases(session, combatant_id)
     base = original_hero(combatant.hero)
-    hero = HeroWithPowersOff(base, off) if off else base
+    hero = HeroWithPowersOff(base, off, held) if off or held else base
     combatants = {**session.combatants, combatant_id: replace(combatant, hero=hero)}
     return replace(session, combatants=combatants)
 
