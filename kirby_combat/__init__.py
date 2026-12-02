@@ -202,6 +202,9 @@ from kirby_combat.ending import (  # noqa: E402
     answer_end, call_fight, ended, gear_economy, open_proposal, state_terms,
     terms_of,
 )
+from kirby_combat.weapon_groups import (  # noqa: E402
+    WeaponGroup, WeaponGroupMissing, WeaponGroupWrong, state_weapon_groups,
+)
 
 # The readable projection of a fight, imported after the loop for the same
 # reason the loop is imported last: it reads `next_actor_id` and
@@ -251,6 +254,8 @@ __all__ = [
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "StopKind",
     "answer_end", "call_fight", "ended", "open_proposal", "state_terms",
     "terms_of", "gear_economy",
+    # Weapon Familiarity groups of money weapons (kirby_combat.weapon_groups)
+    "WeaponGroup", "WeaponGroupMissing", "WeaponGroupWrong", "state_weapon_groups",
     "Brief", "CombatantLine",
     "Finding", "critique",
     # Combatants

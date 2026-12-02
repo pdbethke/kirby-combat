@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from fixtures.familiarity import groups_stated, wf_group
 from fixtures.terms import (
     MONEY_LAST_SIDE_STANDING_AUTO,
     POINTS_LAST_SIDE_STANDING_AUTO,
@@ -76,14 +77,14 @@ def _template_needed():
     require_template()
 
 
-def _man(id_, side, *, strength=10, powers=(), equipment=()):
+def _man(id_, side, *, strength=10, powers=(), equipment=(), skills=()):
     from kirby_cost.io.build_json import build_from_json
 
     hero = build_from_json({
         "name": id_, "template": "builtIn.Heroic6E.hdt", "base_points": 175,
         "disad_points": 50, "experience": 0,
         "characteristics": [{"xmlid": "STR", "levels": strength - 10}] + _CHARS,
-        "powers": list(powers), "skills": [], "perks": [], "talents": [],
+        "powers": list(powers), "skills": list(skills), "perks": [], "talents": [],
         "martial_arts": [], "disadvantages": [], "equipment": list(equipment),
     })
     return replace(HeroCombatant.from_build(hero, id=id_), side=Side.named(side))
@@ -292,9 +293,13 @@ def test_a_gun_keeps_no_unaugmented_dice():
 # ---------------------------------------------------------------------------
 
 def test_the_door_folds_the_deltas():
-    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
-                     _man("m", "a", strength=8, equipment=[_pistol("12")]),
-                     _man("o", "b"))
+    # Familiar with the pistol (WF Small Arms), so the door's other money
+    # rule, Weapon Familiarity's -3 (6E2 p.200), is not in the difference.
+    session = groups_stated(_fight(
+        MONEY_LAST_SIDE_STANDING_AUTO,
+        _man("m", "a", strength=8, equipment=[_pistol("12")],
+             skills=wf_group("SMALLARMS")),
+        _man("o", "b")), {"Pistol": "HANDGUNS"})
     power = _attack(session, "m", "Pistol")
     bare = replace(power, source_id=None)       # what a hand-built one reads
     def fold(p):
@@ -393,8 +398,13 @@ def test_an_area_weapon_rolls_against_its_point_with_the_penalty():
         bomb = {"id": "880320", "xmlid": "RKA", "name": "Bomb", "levels": 1,
                 "modifiers": [OAF, _str_min("12"),
                               {"xmlid": "AOE", "option_id": "RADIUS", "levels": 2}]}
-        session = _fight(terms, _man("m", "a", strength=8, equipment=[bomb]),
+        # Familiar with it (WF Small Arms covers Thrown Grenades), so only
+        # the STR Minimum separates the two fights.
+        session = _fight(terms, _man("m", "a", strength=8, equipment=[bomb],
+                                     skills=wf_group("SMALLARMS")),
                          _man("o", "b"))
+        if terms is MONEY_LAST_SIDE_STANDING_AUTO:
+            session = groups_stated(session, {"Bomb": "THROWNGRENADES"})
         power = _attack(session, "m", "Bomb")
         assert power.area is not None
         attack = AttackInput(attacker=session.combatants["m"],

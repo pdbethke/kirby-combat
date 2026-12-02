@@ -587,6 +587,11 @@ def _fold_session_cvs(
 
     str_min_ocv, str_min_dc = str_minimum_deltas(session, attacker_id, attack.power)
     ocv_delta += str_min_ocv
+    # WEAPON FAMILIARITY (6E2 p.200), likewise money gear in a money fight
+    # only: -3 OCV with a weapon whose stated group he is not familiar with.
+    from kirby_combat.money_gear import familiarity_ocv_delta
+
+    ocv_delta += familiarity_ocv_delta(session, attacker_id, attack.power)
     # A BIG TARGET (`size`): "+2 OCV for others to hit", off his own sheet.
     from kirby_combat.size import ocv_to_hit
 

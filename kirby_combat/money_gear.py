@@ -179,6 +179,63 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     return -short, dc
 
 
+#: 6E2 p.200: a weapon he has no Weapon Familiarity with is -3 OCV.
+UNFAMILIAR_OCV = -3
+
+
+def money_weapon_of(session: CombatSession, attacker_id: str,
+                    power: AttackPower):
+    """``(owner id, Weapon)`` for the money weapon this attack was built from
+    (his own, or one held in his hand under its namespaced id), or None
+    when it is not money gear."""
+    from kirby_combat.held_gear import owner_of_held_id
+    from kirby_combat.weapons import money_weapons
+
+    combatant = session.combatants.get(attacker_id)
+    if combatant is None:
+        return None
+    source_id = getattr(power, "source_id", None)
+    if _money_purchase(combatant, source_id) is None:
+        return None
+    key = str(source_id)
+    held = owner_of_held_id(key, reader_id=attacker_id,
+                            combatant_ids=session.combatants)
+    owner_id, original = held if held is not None else (attacker_id, key)
+    owner = session.combatants.get(owner_id)
+    if owner is None:
+        return None
+    weapon = next((w for w in money_weapons(owner) if original in w.power_ids),
+                  None)
+    return None if weapon is None else (owner_id, weapon)
+
+
+def familiarity_ocv_delta(session: CombatSession, attacker_id: str,
+                          power: AttackPower) -> int:
+    """-3 when a MONEY fight's money weapon is fired by a man with no Weapon
+    Familiarity covering its stated group (6E2 p.200), else 0.
+
+    The weapon's group is its OWNER's statement (`weapon_groups.group_of`,
+    `WeaponGroupMissing` if there is none); the familiarity is the FIRER's,
+    read off his build as bought (`dispel.original_hero`) through kirby-cost's
+    `weapon_familiarities`, which counts a group's kinds and the four free
+    kinds (6E1 p.96). Ruling 2 (Peter, 2026-12-02): the owner is checked too.
+    """
+    found = money_weapon_of(session, attacker_id, power)
+    # As in `str_minimum_deltas`: the economy is asked only for money gear.
+    if found is None or not _is_money_fight(session):
+        return 0
+    from kirby_cost.engine.familiarity import weapon_familiarities
+
+    from kirby_combat.actions.dispel import original_hero
+    from kirby_combat.weapon_groups import group_of, wf_template
+
+    owner_id, weapon = found
+    group = group_of(session, owner_id, weapon.weapon_id)
+    attacker = session.combatants[attacker_id]
+    familiar = weapon_familiarities(original_hero(attacker.hero), wf_template())
+    return 0 if group in familiar else UNFAMILIAR_OCV
+
+
 def check_str_minimums(session: CombatSession) -> None:
     """Refuse a MONEY fight in which any fighter's money gear has a STR
     Minimum whose number cannot be read. Raises `StrMinimumUnreadable`
@@ -204,5 +261,13 @@ def check_str_minimums(session: CombatSession) -> None:
                 raise StrMinimumUnreadable(f"fighter {cid!r}: {err}") from None
 
 
-__all__ = ["StrMinimumUnreadable", "cannot_add_of", "check_str_minimums",
-           "str_minimum_deltas", "str_minimum_of"]
+__all__ = [
+    "UNFAMILIAR_OCV",
+    "StrMinimumUnreadable",
+    "cannot_add_of",
+    "check_str_minimums",
+    "familiarity_ocv_delta",
+    "money_weapon_of",
+    "str_minimum_deltas",
+    "str_minimum_of",
+]

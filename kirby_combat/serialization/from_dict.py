@@ -67,6 +67,11 @@ def _ensure_registry() -> None:
     # What a `RulingsStated` row carries (`kirby_combat.rulings`).
     from kirby_combat.rulings import Ruling
     _register(Ruling)
+    # What a `GripsStated` / `WeaponGroupsStated` row carries.
+    from kirby_combat.grips import Grip
+    from kirby_combat.weapon_groups import WeaponGroup
+    _register(Grip)
+    _register(WeaponGroup)
     for cls in [
         Scene, SceneBounds, Position, AmbientConditions,
         Surface, Wall, Hazard, HazardEffect,

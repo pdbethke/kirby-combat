@@ -929,8 +929,10 @@ def _end_of_the_fight(encounter: "Encounter", log_before: int) -> "PhaseResult |
     # A money weapon's unreadable STR Minimum refuses the fight here, never
     # mid-swing (`money_gear`; a no-op in a POINTS fight).
     from kirby_combat.money_gear import check_str_minimums
+    from kirby_combat.weapon_groups import check_weapon_groups
 
     check_str_minimums(session)
+    check_weapon_groups(session)  # WeaponGroupMissing: an unstated WF group
     if ended(session) is not None:
         return PhaseResult(encounter=encounter, kind="ended",
                            notes=["the fight has ended"])
@@ -1607,6 +1609,9 @@ def run_encounter(
     from kirby_combat.money_gear import check_str_minimums
 
     check_str_minimums(encounter.sessions[0])  # StrMinimumUnreadable, likewise
+    from kirby_combat.weapon_groups import check_weapon_groups
+
+    check_weapon_groups(encounter.sessions[0])  # WeaponGroupMissing, likewise
     skipped: dict[str, int] = {}
 
     phases = 0

@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from fixtures.familiarity import groups_stated
 from fixtures.terms import (
     MONEY_LAST_SIDE_STANDING_AUTO,
     POINTS_LAST_SIDE_STANDING_AUTO,
@@ -74,10 +75,21 @@ def _man(id_, side, *, strength=10, powers=(), equipment=()):
     return replace(HeroCombatant.from_build(hero, id=id_), side=Side.named(side))
 
 
+#: Each test weapon's Weapon Familiarity group, stated in a MONEY fight
+#: (`weapon_groups`; a MONEY fight refuses to step without them). Nobody
+#: here buys a familiarity, so every shot is -3 OCV (6E2 p.200); the shots
+#: these tests take roll 3s, which always hit (6E2 p.37).
+GROUPS = {"Pistol": "HANDGUNS", "Knife": "BLADES", "Gun Kit": "RIFLES",
+          "Kit": "HANDGUNS", "Derringer": "HANDGUNS", "Rifle": "RIFLES"}
+
+
 def _fight(terms, *combatants, scene=None):
-    return terms_stated(CombatSession.create(
+    session = terms_stated(CombatSession.create(
         id="s", combatants=list(combatants), scene=scene, template=TEMPLATE,
         dice_roller=RandomRoller(seed=1)).start(), terms)
+    if terms is MONEY_LAST_SIDE_STANDING_AUTO:
+        session = groups_stated(session, GROUPS)
+    return session
 
 
 def _weapon(session, owner_id, name):

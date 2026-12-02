@@ -325,6 +325,29 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         return fold_dispel(replace(session, event_log=new_log, updated_at=now),
                            event.combatant_id)
 
+    if kind == "WeaponGroupsStated":
+        # Read from the log (`weapon_groups.group_of`). Once per fighter, a
+        # fighter in the fight, in the start window, in a MONEY fight, and
+        # only his money weapons, each with a group HD defines.
+        from kirby_combat.weapon_groups import WeaponGroupWrong, check_statement
+
+        late = next((e for e in session.event_log
+                     if getattr(e, "kind", None) not in _START_WINDOW), None)
+        if late is not None:
+            raise ValueError(
+                f"WeaponGroupsStated for {event.combatant_id!r} after a "
+                f"{late.kind} row (sequence {late.sequence}): weapon groups "
+                "are stated as the fight starts")
+        if event.combatant_id not in session.combatants:
+            raise KeyError(f"WeaponGroupsStated for {event.combatant_id!r}: "
+                           "no such combatant")
+        if any(getattr(e, "kind", None) == "WeaponGroupsStated"
+               and e.combatant_id == event.combatant_id for e in session.event_log):
+            raise WeaponGroupWrong(
+                f"WeaponGroupsStated for {event.combatant_id!r}: already stated")
+        check_statement(session, event.combatant_id, event.groups)
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "GripChanged":
         # Drawn or holstered (`kirby_combat.holster`): refold his sheet.
         from kirby_combat.actions.dispel import fold_dispel
@@ -760,7 +783,8 @@ def _enforce_lightning_reflexes_phase_restriction(
 
 #: Rows that may precede a fight's terms: the opening, and other statements
 #: made as it starts. The first row of any other kind closes the window.
-_START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated")
+_START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated",
+                 "WeaponGroupsStated")
 
 
 def _check_ending_event(session, event) -> None:
