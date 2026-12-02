@@ -926,6 +926,11 @@ def _end_of_the_fight(encounter: "Encounter", log_before: int) -> "PhaseResult |
 
     session = encounter.sessions[0]
     terms_of(session)  # FightTermsMissing: no terms, no step
+    # A money weapon's unreadable STR Minimum refuses the fight here, never
+    # mid-swing (`money_gear`; a no-op in a POINTS fight).
+    from kirby_combat.money_gear import check_str_minimums
+
+    check_str_minimums(session)
     if ended(session) is not None:
         return PhaseResult(encounter=encounter, kind="ended",
                            notes=["the fight has ended"])
@@ -1599,6 +1604,9 @@ def run_encounter(
     from kirby_combat.ending import Ending, conclude, terms_of
 
     terms_of(encounter.sessions[0])  # FightTermsMissing before anything runs
+    from kirby_combat.money_gear import check_str_minimums
+
+    check_str_minimums(encounter.sessions[0])  # StrMinimumUnreadable, likewise
     skipped: dict[str, int] = {}
 
     phases = 0

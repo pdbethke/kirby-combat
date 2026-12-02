@@ -3597,12 +3597,17 @@ def _build_attack_power(
     defense_type = _defense_type_for_power(power, xmlid)
 
     uses_str = xmlid in _STR_USING_XMLIDS
+    # The pre-STR dice, kept whenever STR is added: a money weapon's STR
+    # Minimum (6E2 p.201) adds only the STR above it, which
+    # `money_gear.str_minimum_deltas` works out from these. None when no STR
+    # is added (`AttackPower.unaugmented`).
+    unaugmented = None
     if uses_str and str_for_augmentation > 0:
         from kirby_cost.engine.damage import Dice
+        unaugmented = Dice(full=full_dice, half=half_die, plus_one=plus_one,
+                           minus_one=minus_one)
         full_dice, half_die, plus_one, minus_one = _str_augment_dice(
-            Dice(full=full_dice, half=half_die, plus_one=plus_one,
-                 minus_one=minus_one),
-            damage_type, str_for_augmentation,
+            unaugmented, damage_type, str_for_augmentation,
         )
 
     # Modifiers
@@ -3695,6 +3700,7 @@ def _build_attack_power(
         # Identity, so consumers can find this power again without guessing
         # from xmlid + name. See AttackPower.source_id.
         source_id=getattr(power, "id", None),
+        unaugmented=unaugmented,
         xmlid=xmlid,
         name=name,
         damage_dice=full_dice,

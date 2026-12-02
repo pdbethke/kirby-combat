@@ -91,6 +91,10 @@ def _ensure_registry() -> None:
     for cls in (AreaSpec, DamageOverTimeSpec, SideEffectsSpec, IncreasedEnd,
                 AreaShape, AreaTargeting, SideEffectSeverity):
         _TYPE_REGISTRY[cls.__name__] = cls  # type: ignore[assignment]
+    # kirby-cost's damage `Dice` (`AttackPower.unaugmented`): a NamedTuple,
+    # so it crosses the wire as a list and `_coerce_field` rebuilds it.
+    from kirby_cost.engine.damage import Dice
+    _TYPE_REGISTRY["Dice"] = Dice  # type: ignore[assignment]
     # Enums register too so we can rehydrate enum-valued fields if needed.
     _TYPE_REGISTRY["UnitMorale"] = UnitMorale  # type: ignore[assignment]
     _TYPE_REGISTRY["TieRule"] = TieRule  # type: ignore[assignment]
@@ -129,6 +133,11 @@ def _coerce_field(field_type: Any, value: Any) -> Any:
             return resolved(value)
         except (ValueError, KeyError):
             return value
+    # A NamedTuple went over the wire as a list (`to_dict`); its own
+    # fields, in order, rebuild it.
+    if (isinstance(resolved, type) and issubclass(resolved, tuple)
+            and hasattr(resolved, "_fields") and isinstance(value, list)):
+        return resolved(*value)
     if resolved is datetime and isinstance(value, str):
         try:
             return datetime.fromisoformat(value)

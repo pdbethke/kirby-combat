@@ -1,0 +1,208 @@
+"""STR Minimum: what a money weapon asks of the man holding it (6E2 p.201).
+
+A weapon bought with money states the STR it was made for. Below that
+minimum, the wielder is -1 OCV and -1 DC for every 5 STR (or fraction) he
+is short. A melee weapon adds damage only for STR above the minimum (the
+Doubling Rule still caps it). A gun never adds STR. The Heroic template's
+CANNOTADD adder ("STR Min. Cannot Add/Subtract Damage") means STR adds
+nothing at all.
+
+WHEN IT IS READ. Only in a MONEY fight (`ending.gear_economy`), and only on
+money gear, meaning a purchase in the build's Equipment section
+(`weapons.Weapon.money`; a held weapon is the owner's Equipment folded into
+the holder's, `held_gear`). A points-bought Focus in Powers gets no STR
+Minimum check, and a POINTS fight never calls the parser. That keeps every
+POINTS fight what it was (controller ruling R2, 2026-12-02).
+
+THE NUMBER. HD's STRMINIMUM option is only a cost band ("9-13"); the
+minimum itself is the option's alias, which HD and kirby-arsenal write as
+the exact number (kirby-cost `AliasedPick`). The number is never guessed
+from the band. If it is missing or is not a whole number,
+`StrMinimumUnreadable` is raised. `check_str_minimums` raises it when the
+fight starts (beside `terms_of` in `loop/run.py`), so an unreadable number
+never comes up mid-fight (rulings R1, R3).
+
+WHERE IT ACTS. `actions/recording._fold_session_cvs`, the one door every
+attack takes, adds the two deltas beside the impaired arm and the climbing
+penalty. An Area attack rolls against its point in `area_attack._aim`, which
+adds the OCV delta itself; its damage reaches each victim through the door.
+
+ALTERNATIVE CONSIDERED: reading STR Minimum in `hero_view._build_attack_power`
+into `AttackPower.str_min`. Rejected (R2): that runs in every fight, POINTS
+included, so a POINTS fight would call a parser that can raise. Reading it
+off the purchase, here and only in a MONEY fight, keeps it out of the POINTS
+path. `AttackPower.str_min` stays 0.
+"""
+from __future__ import annotations
+
+import math
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from kirby_combat.models import AttackPower
+    from kirby_combat.session.combat_session import CombatSession
+
+#: Every 5 STR (or fraction) short is one step of -1 OCV / -1 DC (6E2 p.201).
+_STEP = 5
+
+
+class StrMinimumUnreadable(ValueError):
+    """A purchase carries STR Minimum, but its number cannot be read."""
+
+
+def _str_minimum_modifier(purchase: Any):
+    from kirby_cost.model.modifiers import find_modifier
+
+    return find_modifier(purchase, "STRMINIMUM")
+
+
+def _name(purchase: Any) -> str:
+    for attr in ("name", "alias", "xmlid"):
+        value = getattr(purchase, attr, None)
+        if value:
+            return str(value)
+    return "purchase"
+
+
+def str_minimum_of(purchase: Any) -> int:
+    """The STR Minimum this purchase was bought with: the integer in
+    STRMINIMUM's option alias. 0 if it has no STR Minimum.
+
+    Raises `StrMinimumUnreadable`, naming the purchase and what it found,
+    when the alias is missing, empty or not a whole number. The cost band
+    ("9-13") is never used to guess it.
+    """
+    mod = _str_minimum_modifier(purchase)
+    if mod is None:
+        return 0
+    found = (getattr(mod, "source_option_alias", "") or "").strip()
+    try:
+        return int(found)
+    except ValueError:
+        band = getattr(mod, "option_id", None) or "?"
+        raise StrMinimumUnreadable(
+            f"{_name(purchase)!r} (id {getattr(purchase, 'id', None)}) has STR "
+            f"Minimum (band {band}) but its number reads {found!r}; the option "
+            f"alias must be the minimum's whole number") from None
+
+
+def cannot_add_of(purchase: Any) -> bool:
+    """True when its STR Minimum bought "STR Min. Cannot Add/Subtract
+    Damage" (the Heroic template's CANNOTADD adder)."""
+    mod = _str_minimum_modifier(purchase)
+    if mod is None:
+        return False
+    return any((getattr(a, "xmlid", "") or "").upper() == "CANNOTADD"
+               for a in (getattr(mod, "assigned_adders", None) or []))
+
+
+def _walk(purchases):
+    """Each purchase and every part under it, once."""
+    from kirby_combat.parts import parts_of
+
+    stack, seen = list(purchases or []), set()
+    while stack:
+        p = stack.pop()
+        if id(p) in seen:
+            continue
+        seen.add(id(p))
+        yield p
+        stack.extend(parts_of(p))
+
+
+def _money_purchase(combatant: Any, source_id: Any):
+    """The Equipment purchase (his own, or one held in his hand) this
+    attack was built from, or None when it is not money gear."""
+    if source_id in (None, ""):
+        return None
+    hero = getattr(combatant, "hero", None)
+    if hero is None:
+        return None
+    key = str(source_id)
+    for p in _walk(getattr(hero, "equipment", None)):
+        if str(getattr(p, "id", "")) == key:
+            return p
+    return None
+
+
+def _is_money_fight(session: CombatSession) -> bool:
+    from kirby_cost.builder import GearEconomy
+
+    from kirby_combat.ending import gear_economy
+
+    return gear_economy(session) is GearEconomy.MONEY
+
+
+def str_minimum_deltas(session: CombatSession, attacker_id: str,
+                       power: AttackPower) -> tuple[int, int]:
+    """``(ocv_delta, dc_delta)`` for this attack's STR Minimum (6E2 p.201).
+
+    ``(0, 0)`` unless the fight is MONEY and the attack comes from money gear
+    with a STR Minimum. With STR ``s`` and minimum ``m``:
+
+    * ``short = ceil(max(0, m - s) / 5)``: -short OCV, -short DC;
+    * a weapon that adds STR (``uses_str``) adds only ``s - m`` of it (none
+      with CANNOTADD). The DC delta takes away what ``hero_view`` added
+      beyond that, re-adding from the pre-STR dice so the Doubling Rule is
+      `kirby_cost.engine.damage`'s, not a second copy;
+    * a gun never adds STR, so only ``short`` applies.
+    """
+    combatant = session.combatants.get(attacker_id)
+    if combatant is None:
+        return 0, 0
+    purchase = _money_purchase(combatant, getattr(power, "source_id", None))
+    # The fight's economy is asked only for money gear that carries a STR
+    # Minimum, so every other attack reads the fight exactly as before (the
+    # stance `held_gear.held_purchases` takes); for such gear, a fight with
+    # no terms raises `FightTermsMissing` (no default).
+    if (purchase is None or _str_minimum_modifier(purchase) is None
+            or not _is_money_fight(session)):
+        return 0, 0
+    minimum = str_minimum_of(purchase)
+    if minimum <= 0:
+        return 0, 0
+    strength = int(combatant.combat_stats().str_)
+    short = math.ceil(max(0, minimum - strength) / _STEP)
+    dc = -short
+    if power.uses_str:
+        from kirby_cost.engine.damage import Dice, augment_with_str, damage_classes
+
+        kind = power.damage_type
+        base = power.unaugmented
+        if base is None:        # hero_view added no STR: these are the dice
+            base = Dice(full=power.damage_dice, half=power.half_die,
+                        plus_one=power.plus_one, minus_one=power.minus_one)
+        counts = 0 if cannot_add_of(purchase) else max(0, strength - minimum)
+        added = max(0, strength)          # what hero_view added (none at <= 0)
+        dc += (damage_classes(augment_with_str(base, kind, counts), kind)
+               - damage_classes(augment_with_str(base, kind, added), kind))
+    return -short, dc
+
+
+def check_str_minimums(session: CombatSession) -> None:
+    """Refuse a MONEY fight in which any fighter's money gear has a STR
+    Minimum whose number cannot be read. Raises `StrMinimumUnreadable`
+    naming the fighter and the weapon. A no-op in a POINTS fight.
+
+    Every Equipment purchase is read, including a framework's slots: the
+    same set `str_minimum_deltas` would read mid-fight. Read off the build
+    as bought (`dispel.original_hero`), so a held weapon is read once, as
+    its owner's.
+    """
+    if not _is_money_fight(session):
+        return
+    from kirby_combat.actions.dispel import original_hero
+
+    for cid, combatant in session.combatants.items():
+        hero = getattr(combatant, "hero", None)
+        if hero is None:
+            continue
+        for purchase in _walk(getattr(original_hero(hero), "equipment", None)):
+            try:
+                str_minimum_of(purchase)
+            except StrMinimumUnreadable as err:
+                raise StrMinimumUnreadable(f"fighter {cid!r}: {err}") from None
+
+
+__all__ = ["StrMinimumUnreadable", "cannot_add_of", "check_str_minimums",
+           "str_minimum_deltas", "str_minimum_of"]

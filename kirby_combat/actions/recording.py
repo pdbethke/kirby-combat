@@ -580,6 +580,13 @@ def _fold_session_cvs(
     from kirby_combat.wounds import arm_ocv_delta
 
     ocv_delta += arm_ocv_delta(session, attacker_id, attack.power)
+    # STR MINIMUM (6E2 p.201), a money fight's money weapon only: -1 OCV and
+    # -1 DC per 5 STR short, and a melee weapon adds only the STR above it.
+    # (0, 0) in a POINTS fight (`money_gear`).
+    from kirby_combat.money_gear import str_minimum_deltas
+
+    str_min_ocv, str_min_dc = str_minimum_deltas(session, attacker_id, attack.power)
+    ocv_delta += str_min_ocv
     # A BIG TARGET (`size`): "+2 OCV for others to hit", off his own sheet.
     from kirby_combat.size import ocv_to_hit
 
@@ -640,7 +647,8 @@ def _fold_session_cvs(
         surprise=surprise,
         ocv_modifier=attack.ocv_modifier + ocv_delta,
         dcv_modifier=attack.dcv_modifier + dcv_delta,
-        dc_modifier=attack.dc_modifier + climbing_dc_penalty(session, attacker_id),
+        dc_modifier=(attack.dc_modifier + climbing_dc_penalty(session, attacker_id)
+                     + str_min_dc),
     )
 
 

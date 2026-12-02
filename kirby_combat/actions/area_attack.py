@@ -398,6 +398,12 @@ def _aim(session, attack, combat_type) -> _Aim:
     ocv_delta = effective_ocv_for(
         session, attacker.id, against=named.id, combat_type=combat_type,
     ) - int(attacker.combat_stats().ocv)
+    # STR MINIMUM (6E2 p.201): this roll against the point does not take
+    # the attack door (`recording._fold_session_cvs`), so its OCV delta is
+    # added here. The DC delta reaches each victim through that door.
+    from kirby_combat.money_gear import str_minimum_deltas
+
+    ocv_delta += str_minimum_deltas(session, attacker.id, attack.power)[0]
     roll_input = replace(
         attack, target=_TargetPoint(dcv=point_dcv),
         distance_m=range_m if not no_range else None,
