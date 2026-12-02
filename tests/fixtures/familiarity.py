@@ -41,11 +41,12 @@ def wf_kind(group: str, xmlid: str) -> list[dict]:
 
 
 def groups_stated(session, by_name: dict[str, str]):
-    """``session`` with every fighter's money weapons' groups stated, each
+    """``session`` with every fighter's money weapons' groups stated
+    (`weapons.money_attack_sources`: Equipment that makes an attack), each
     looked up by the weapon's name in ``by_name`` (a weapon it does not
     name raises KeyError: no group is assumed)."""
     for cid, combatant in session.combatants.items():
-        groups = tuple(WeaponGroup(w.weapon_id, by_name[w.name])
-                       for w in W.money_weapons(combatant))
+        groups = tuple(WeaponGroup(w.source_id, by_name[w.name])
+                       for w in W.money_attack_sources(combatant))
         session = state_weapon_groups(session, cid, groups)
     return session

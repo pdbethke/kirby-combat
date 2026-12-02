@@ -95,8 +95,8 @@ def _fight(terms, *combatants, groups=None):
         scene=_scene(*(c.id for c in combatants)), template=TEMPLATE,
         dice_roller=RandomRoller(seed=1)).start(), terms)
     for cid, named in (groups or {}).items():
-        foci = {w.name: w.weapon_id
-                for w in W.accessible_foci(session.combatants[cid])}
+        foci = {w.name: w.source_id
+                for w in W.money_attack_sources(session.combatants[cid])}
         session = state_weapon_groups(
             session, cid, tuple(WeaponGroup(foci[n], wf) for n, wf in named.items()))
     return session
@@ -418,3 +418,129 @@ def test_a_grips_row_round_trips_too():
     session = state_grips(session, "m", (Grip("770401", "right"),))
     row = next(e for e in session.event_log if e.kind == "GripsStated")
     assert from_dict(to_dict(row)) == row
+
+
+# ---------------------------------------------------------------------------
+# One definition of a money weapon for the rules (final review F1, F2, F4)
+# ---------------------------------------------------------------------------
+
+OIF = {"xmlid": "FOCUS", "option_id": "OIF", "base_cost": -0.5}
+#: Bought in Equipment, Accessible, but no attack: needs no WF group.
+BINOCULARS = {"id": "770409", "xmlid": "TELESCOPIC", "name": "Binoculars",
+              "levels": 4, "modifiers": [OAF]}
+#: Bought in Equipment, Inaccessible (6E1 p.379): not takeable, still a gun.
+MOUNTED = {"id": "770410", "xmlid": "RKA", "name": "Mounted Gun", "levels": 1,
+           "modifiers": [OIF]}
+
+
+def test_binoculars_need_no_group_and_the_fight_runs():
+    """F1: only Equipment that makes an attack needs a WF group (6E2 p.200
+    is about using a weapon); binoculars are money gear, not a weapon."""
+    from kirby_combat.loop.run import check_fight_ready
+
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", equipment=[PISTOL, BINOCULARS]), _man("o", "b"),
+                     groups={"m": {"Pistol": "HANDGUNS"}})
+    assert [s.name for s in W.money_attack_sources(session.combatants["m"])] == ["Pistol"]
+    check_fight_ready(session)
+    run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
+
+
+def test_a_group_for_binoculars_is_refused():
+    from kirby_combat.weapon_groups import (
+        WeaponGroup,
+        WeaponGroupWrong,
+        state_weapon_groups,
+    )
+
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", equipment=[BINOCULARS]), _man("o", "b"))
+    with pytest.raises(WeaponGroupWrong, match="770409"):
+        state_weapon_groups(session, "m", (WeaponGroup("770409", "HANDGUNS"),))
+
+
+def test_an_inaccessible_money_gun_needs_a_group():
+    """F1: 6E2 p.200 is not limited to Accessible Foci. An OIF gun bought
+    in Equipment needs its group stated, and its owner is -3 without WF."""
+    from kirby_combat.weapon_groups import WeaponGroupMissing, check_weapon_groups
+
+    bare = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                  _man("m", "a", equipment=[MOUNTED]), _man("o", "b"))
+    with pytest.raises(WeaponGroupMissing, match="Mounted Gun"):
+        check_weapon_groups(bare)
+    stated = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                    _man("m", "a", equipment=[MOUNTED]), _man("o", "b"),
+                    groups={"m": {"Mounted Gun": "HANDGUNS"}})
+    check_weapon_groups(stated)
+    assert _delta(stated, "m", "770410") == -3
+    familiar = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                      _man("m", "a", skills=wf_group("SMALLARMS"), equipment=[MOUNTED]),
+                      _man("o", "b"), groups={"m": {"Mounted Gun": "HANDGUNS"}})
+    assert _delta(familiar, "m", "770410") == 0
+
+
+def test_an_inaccessible_money_gun_does_not_change_hands():
+    """Transfer stays Accessible Foci only: what cannot be taken is not
+    takeable, though its rules apply."""
+    man = _man("m", "a", equipment=[MOUNTED])
+    assert W.money_weapons(man) == []
+    assert [s.name for s in W.money_attack_sources(man)] == ["Mounted Gun"]
+
+
+def test_a_partial_statement_is_refused():
+    """F2: a statement covers every money weapon he has, or none is taken
+    (a partial one could never be completed: a second is refused)."""
+    from kirby_combat.weapon_groups import (
+        WeaponGroup,
+        WeaponGroupWrong,
+        state_weapon_groups,
+    )
+
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", equipment=[PISTOL, RIFLE, CLUB]), _man("o", "b"))
+    with pytest.raises(WeaponGroupWrong, match="Rifle.*Club|Club.*Rifle"):
+        state_weapon_groups(session, "m", (WeaponGroup("770401", "HANDGUNS"),))
+
+
+def test_an_empty_statement_is_refused():
+    from kirby_combat.weapon_groups import WeaponGroupWrong, state_weapon_groups
+
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", equipment=[PISTOL]), _man("o", "b"))
+    with pytest.raises(WeaponGroupWrong, match="Pistol"):
+        state_weapon_groups(session, "m", ())
+
+
+def test_a_snapshot_rebuilt_fighter_refuses_a_money_fight():
+    """F4: a combatant restored from a snapshot has no build, so no money
+    rule could read him. A MONEY fight refuses to step, naming him."""
+    from kirby_combat.loop.run import check_fight_ready, run_encounter
+    from kirby_combat.money_gear import MoneyRulesNeedTheBuild
+    from kirby_combat.serialization.from_dict import from_dict
+    from kirby_combat.serialization.to_dict import to_dict
+
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", equipment=[PISTOL]), _man("o", "b"),
+                     groups={"m": {"Pistol": "HANDGUNS"}})
+    restored = from_dict(to_dict(session.combatants["o"]))
+    assert restored.snapshot is not None
+    session = replace(session, combatants={**session.combatants, "o": restored})
+    with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
+        check_fight_ready(session)
+    with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
+        run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
+    with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
+        run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
+                      max_turns=1)
+
+
+def test_a_snapshot_rebuilt_fighter_in_a_points_fight_is_unchanged():
+    from kirby_combat.loop.run import check_fight_ready
+    from kirby_combat.serialization.from_dict import from_dict
+    from kirby_combat.serialization.to_dict import to_dict
+
+    session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", equipment=[PISTOL]), _man("o", "b"))
+    restored = from_dict(to_dict(session.combatants["o"]))
+    session = replace(session, combatants={**session.combatants, "o": restored})
+    check_fight_ready(session)

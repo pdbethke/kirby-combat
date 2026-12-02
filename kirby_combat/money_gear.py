@@ -7,10 +7,10 @@ Doubling Rule still caps it). A gun never adds STR. The Heroic template's
 CANNOTADD adder ("STR Min. Cannot Add/Subtract Damage") means STR adds
 nothing at all.
 
-WHEN IT IS READ. Only in a MONEY fight (`ending.gear_economy`), and only on
-money gear, meaning a purchase in the build's Equipment section
-(`weapons.Weapon.money`; a held weapon is the owner's Equipment folded into
-the holder's, `held_gear`). A points-bought Focus in Powers gets no STR
+WHEN IT IS READ. Only in a MONEY fight (`ending.is_money_fight`), and only
+on a money weapon: a top-level Equipment purchase that makes an attack,
+whatever its Focus (`weapons.money_attack_sources`, the one definition
+every money rule reads; a held weapon is read as its owner's). A points-bought Focus in Powers gets no STR
 Minimum check, and a POINTS fight never calls the parser. That keeps every
 POINTS fight what it was (controller ruling R2, 2026-12-02).
 
@@ -19,7 +19,7 @@ minimum itself is the option's alias, which HD and kirby-arsenal write as
 the exact number (kirby-cost `AliasedPick`). The number is never guessed
 from the band. If it is missing or is not a whole number,
 `StrMinimumUnreadable` is raised. `check_str_minimums` raises it when the
-fight starts (beside `terms_of` in `loop/run.py`), so an unreadable number
+fight starts (`loop.run.check_fight_ready`), so an unreadable number
 never comes up mid-fight (rulings R1, R3).
 
 WHERE IT ACTS. `actions/recording._fold_session_cvs`, the one door every
@@ -110,27 +110,40 @@ def _walk(purchases):
         stack.extend(parts_of(p))
 
 
-def _money_purchase(combatant: Any, source_id: Any):
-    """The Equipment purchase (his own, or one held in his hand) this
-    attack was built from, or None when it is not money gear."""
-    if source_id in (None, ""):
-        return None
-    hero = getattr(combatant, "hero", None)
-    if hero is None:
+def money_source_of(session: CombatSession, attacker_id: str,
+                    power: AttackPower):
+    """``(owner id, MoneyAttackSource, purchase)`` for the money weapon this
+    attack was built from, or None when it is not money gear.
+
+    The weapon is one of its OWNER's `weapons.money_attack_sources` (the
+    one definition every money rule reads, final review F1): his own, or
+    one in his hand under its namespaced id (`held_gear.owner_of_held_id`).
+    ``purchase`` is the owner's own purchase the attack was built from,
+    read off his build as bought, where its STR Minimum is read (a slot
+    inherits its framework's through kirby-cost's `find_modifier`).
+    """
+    from kirby_combat.actions.dispel import original_hero
+    from kirby_combat.held_gear import owner_of_held_id
+    from kirby_combat.weapons import money_attack_sources
+
+    source_id = getattr(power, "source_id", None)
+    if source_id in (None, "") or attacker_id not in session.combatants:
         return None
     key = str(source_id)
-    for p in _walk(getattr(hero, "equipment", None)):
-        if str(getattr(p, "id", "")) == key:
-            return p
-    return None
-
-
-def _is_money_fight(session: CombatSession) -> bool:
-    from kirby_cost.builder import GearEconomy
-
-    from kirby_combat.ending import gear_economy
-
-    return gear_economy(session) is GearEconomy.MONEY
+    held = owner_of_held_id(key, reader_id=attacker_id,
+                            combatant_ids=session.combatants)
+    owner_id, original = held if held is not None else (attacker_id, key)
+    owner = session.combatants.get(owner_id)
+    if owner is None:
+        return None
+    source = next((s for s in money_attack_sources(owner)
+                   if original in s.power_ids), None)
+    if source is None:
+        return None
+    purchase = next((p for p in _walk(getattr(original_hero(owner.hero),
+                                              "equipment", None))
+                     if str(getattr(p, "id", "")) == original), None)
+    return None if purchase is None else (owner_id, source, purchase)
 
 
 def str_minimum_deltas(session: CombatSession, attacker_id: str,
@@ -147,17 +160,18 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
       `kirby_cost.engine.damage`'s, not a second copy;
     * a gun never adds STR, so only ``short`` applies.
     """
-    combatant = session.combatants.get(attacker_id)
-    if combatant is None:
-        return 0, 0
-    purchase = _money_purchase(combatant, getattr(power, "source_id", None))
+    from kirby_combat.ending import is_money_fight
+
+    found = money_source_of(session, attacker_id, power)
+    purchase = None if found is None else found[2]
     # The fight's economy is asked only for money gear that carries a STR
     # Minimum, so every other attack reads the fight exactly as before (the
     # stance `held_gear.held_purchases` takes); for such gear, a fight with
     # no terms raises `FightTermsMissing` (no default).
     if (purchase is None or _str_minimum_modifier(purchase) is None
-            or not _is_money_fight(session)):
+            or not is_money_fight(session)):
         return 0, 0
+    combatant = session.combatants[attacker_id]
     minimum = str_minimum_of(purchase)
     if minimum <= 0:
         return 0, 0
@@ -183,91 +197,104 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
 UNFAMILIAR_OCV = -3
 
 
-def money_weapon_of(session: CombatSession, attacker_id: str,
-                    power: AttackPower):
-    """``(owner id, Weapon)`` for the money weapon this attack was built from
-    (his own, or one held in his hand under its namespaced id), or None
-    when it is not money gear."""
-    from kirby_combat.held_gear import owner_of_held_id
-    from kirby_combat.weapons import money_weapons
-
-    combatant = session.combatants.get(attacker_id)
-    if combatant is None:
-        return None
-    source_id = getattr(power, "source_id", None)
-    if _money_purchase(combatant, source_id) is None:
-        return None
-    key = str(source_id)
-    held = owner_of_held_id(key, reader_id=attacker_id,
-                            combatant_ids=session.combatants)
-    owner_id, original = held if held is not None else (attacker_id, key)
-    owner = session.combatants.get(owner_id)
-    if owner is None:
-        return None
-    weapon = next((w for w in money_weapons(owner) if original in w.power_ids),
-                  None)
-    return None if weapon is None else (owner_id, weapon)
-
-
 def familiarity_ocv_delta(session: CombatSession, attacker_id: str,
                           power: AttackPower) -> int:
     """-3 when a MONEY fight's money weapon is fired by a man with no Weapon
     Familiarity covering its stated group (6E2 p.200), else 0.
 
-    The weapon's group is its OWNER's statement (`weapon_groups.group_of`,
+    The weapon is one of its owner's `weapons.money_attack_sources`, whatever
+    its Focus. Its group is its OWNER's statement (`weapon_groups.group_of`,
     `WeaponGroupMissing` if there is none); the familiarity is the FIRER's,
     read off his build as bought (`dispel.original_hero`) through kirby-cost's
     `weapon_familiarities`, which counts a group's kinds and the four free
     kinds (6E1 p.96). Ruling 2 (Peter, 2026-12-02): the owner is checked too.
     """
-    found = money_weapon_of(session, attacker_id, power)
+    from kirby_combat.ending import is_money_fight
+
+    found = money_source_of(session, attacker_id, power)
     # As in `str_minimum_deltas`: the economy is asked only for money gear.
-    if found is None or not _is_money_fight(session):
+    if found is None or not is_money_fight(session):
         return 0
     from kirby_cost.engine.familiarity import weapon_familiarities
 
     from kirby_combat.actions.dispel import original_hero
     from kirby_combat.weapon_groups import group_of, wf_template
 
-    owner_id, weapon = found
-    group = group_of(session, owner_id, weapon.weapon_id)
+    owner_id, source, _purchase = found
+    group = group_of(session, owner_id, source.source_id)
     attacker = session.combatants[attacker_id]
     familiar = weapon_familiarities(original_hero(attacker.hero), wf_template())
     return 0 if group in familiar else UNFAMILIAR_OCV
 
 
 def check_str_minimums(session: CombatSession) -> None:
-    """Refuse a MONEY fight in which any fighter's money gear has a STR
+    """Refuse a MONEY fight in which any fighter's money weapon has a STR
     Minimum whose number cannot be read. Raises `StrMinimumUnreadable`
     naming the fighter and the weapon. A no-op in a POINTS fight.
 
-    Every Equipment purchase is read, including a framework's slots: the
-    same set `str_minimum_deltas` would read mid-fight. Read off the build
-    as bought (`dispel.original_hero`), so a held weapon is read once, as
-    its owner's.
+    Every purchase under each of his `weapons.money_attack_sources` is
+    read, including a framework's slots: the same set `str_minimum_deltas`
+    would read mid-fight. Equipment that makes no attack (binoculars,
+    armor) is not a weapon and is not read. Read off the build as bought
+    (`dispel.original_hero`), so a held weapon is read once, as its owner's.
     """
-    if not _is_money_fight(session):
+    from kirby_combat.ending import is_money_fight
+
+    if not is_money_fight(session):
         return
     from kirby_combat.actions.dispel import original_hero
+    from kirby_combat.weapons import money_attack_sources
 
     for cid, combatant in session.combatants.items():
         hero = getattr(combatant, "hero", None)
         if hero is None:
             continue
+        ids = {i for s in money_attack_sources(combatant) for i in s.power_ids}
         for purchase in _walk(getattr(original_hero(hero), "equipment", None)):
+            if str(getattr(purchase, "id", "")) not in ids:
+                continue
             try:
                 str_minimum_of(purchase)
             except StrMinimumUnreadable as err:
                 raise StrMinimumUnreadable(f"fighter {cid!r}: {err}") from None
 
 
+class MoneyRulesNeedTheBuild(RuntimeError):
+    """A MONEY fight with a combatant rebuilt from a snapshot."""
+
+
+def check_builds_present(session: CombatSession) -> None:
+    """Refuse a MONEY fight in which any combatant was rebuilt from a
+    snapshot (``combatant.snapshot is not None``). Raises
+    `MoneyRulesNeedTheBuild` naming him. A no-op in a POINTS fight.
+
+    A snapshot carries his stats, not his build, so no money rule could
+    read him: he would have no money weapons, no STR Minimum and no Weapon
+    Familiarity, and his money weapons could not change hands. Refusing
+    is the rule; carrying on without them would be a different fight
+    (final review F4, 2026-12-02).
+    """
+    from kirby_combat.ending import is_money_fight
+
+    if not is_money_fight(session):
+        return
+    for cid, combatant in session.combatants.items():
+        if getattr(combatant, "snapshot", None) is not None:
+            raise MoneyRulesNeedTheBuild(
+                f"fighter {cid!r} was restored from a snapshot, which has no "
+                "build: a MONEY fight's rules read every fighter's build. "
+                "Rebuild him from his build to fight for money")
+
+
 __all__ = [
     "UNFAMILIAR_OCV",
+    "MoneyRulesNeedTheBuild",
     "StrMinimumUnreadable",
     "cannot_add_of",
+    "check_builds_present",
     "check_str_minimums",
     "familiarity_ocv_delta",
-    "money_weapon_of",
+    "money_source_of",
     "str_minimum_deltas",
     "str_minimum_of",
 ]

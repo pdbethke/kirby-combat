@@ -203,8 +203,95 @@ def accessible_foci(combatant) -> list[Weapon]:
 
 
 def money_weapons(combatant) -> list[Weapon]:
-    """His Accessible Foci that are money gear (bought as Equipment)."""
+    """His Accessible Foci that are money gear (bought as Equipment): what
+    can change hands in a MONEY fight, and so the only money gear whose
+    Charges travel (`held_gear`, `charges`). Not the set the money RULES
+    read; that is `money_attack_sources`."""
     return [w for w in accessible_foci(combatant) if w.money]
+
+
+@dataclass(frozen=True)
+class MoneyAttackSource:
+    """One purchase in his Equipment that makes at least one attack: a
+    weapon in the sense 6E2 p.200-201 (Weapon Familiarity, STR Minimum)
+    read. A framework is one source with its slots under it."""
+
+    owner_id: str
+    #: The top-level Equipment purchase's id. A takeable weapon's
+    #: `Weapon.weapon_id` is the same id when its Focus is on this purchase.
+    source_id: str
+    name: str
+    #: This purchase's id and every purchase under it.
+    power_ids: frozenset[str]
+
+
+def money_attack_sources(combatant) -> list[MoneyAttackSource]:
+    """His top-level Equipment purchases that make an attack: THE money
+    weapons, for every money rule (final review F1, 2026-12-02).
+
+    Top-level: a framework's slots belong to their framework (kirby-cost
+    also lists them in the section; they are counted once, under it).
+    Makes an attack: the purchase or a part under it has an attack xmlid,
+    the same test `HeroCombatant._attacks_from_build` builds attacks with.
+    Read off his build as bought (``dispel.original_hero``), in the
+    identity he is in, as `accessible_foci` reads it; a snapshot-rebuilt
+    combatant has no build and so none (a MONEY fight refuses him,
+    `money_gear.check_builds_present`).
+
+    Whatever its Focus, or none: 6E2 p.200 asks about a weapon, not about
+    whether it can be taken. Binoculars or armor bought in Equipment make
+    no attack and are not here. What can change HANDS is the narrower
+    `money_weapons` (Accessible Foci only).
+
+    ALTERNATIVE CONSIDERED: one definition for both (Accessible Foci in
+    Equipment). Rejected: an OIF gun then had no Weapon Familiarity, while
+    OAF binoculars were refused for lacking a group.
+    """
+    from kirby_combat.actions.dispel import original_hero
+    from kirby_combat.hero_view import _ATTACK_XMLIDS
+    from kirby_combat.identity import in_play
+
+    if getattr(combatant, "snapshot", None) is not None:
+        return []
+    state = getattr(combatant, "state", None)
+    hero = getattr(combatant, "hero", None)
+    if state is None or hero is None:
+        return []
+    equipment = list(getattr(original_hero(hero), "equipment", None) or [])
+    inside = {id(part) for p in equipment for part in _parts_below(p)}
+
+    def makes_an_attack(purchase) -> bool:
+        stack, seen = [purchase], set()
+        while stack:
+            p = stack.pop()
+            if id(p) in seen:
+                continue
+            seen.add(id(p))
+            if not in_play(p, in_hero_id=state.in_hero_id):
+                continue
+            if (getattr(p, "xmlid", None) or "").upper() in _ATTACK_XMLIDS:
+                return True
+            stack.extend(_children(p))
+        return False
+
+    owner = str(combatant.id)
+    return [MoneyAttackSource(owner_id=owner, source_id=str(p.id), name=_label(p),
+                              power_ids=_ids_under(p))
+            for p in equipment
+            if id(p) not in inside and makes_an_attack(p)]
+
+
+def _parts_below(purchase) -> list:
+    """Every purchase under ``purchase``, at any depth (not itself)."""
+    out, stack, seen = [], list(_children(purchase)), set()
+    while stack:
+        p = stack.pop()
+        if id(p) in seen:
+            continue
+        seen.add(id(p))
+        out.append(p)
+        stack.extend(_children(p))
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -439,7 +526,7 @@ def knock_away(session: "CombatSession", weapon: Weapon, *, attacker_id: str,
 __all__ = [
     "ACCESSIBLE_FOCI", "DISARMED", "TAKEN", "PICKED_UP",
     "Weapon", "OnGround", "InHand", "WeaponsInPlay",
-    "accessible_foci", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
+    "MoneyAttackSource", "accessible_foci", "money_attack_sources", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
     "find_weapon", "holder_of", "on_ground", "ground_position", "move_weapon",
     "disarm_contest", "wrench_contest", "disarm_landing", "knock_away",
     "str_body",

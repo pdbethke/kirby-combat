@@ -9,11 +9,13 @@ what each WEAPON is.
 
 RULINGS (Peter, 2026-12-02):
   1. The group is STATED at the start of the fight, per fighter, for each of
-     his money weapons, as HD's WF adder XMLID (``HANDGUNS``, ``RIFLES``,
+     his money weapons (`weapons.money_attack_sources`: each top-level
+     Equipment purchase that makes an attack, whatever its Focus), as HD's
+     WF adder XMLID (``HANDGUNS``, ``RIFLES``,
      ``SHOTGUNS``, ``BLADES``...). It is never guessed from the weapon's name
      or its power. A MONEY fight in which any money weapon has no stated
-     group refuses to step (`check_weapon_groups`, beside `terms_of` in
-     `loop/run.py`), the stance `grips` and `money_gear.check_str_minimums`
+     group refuses to step (`check_weapon_groups`, in
+     `loop.run.check_fight_ready`), the stance `grips` and `money_gear.check_str_minimums`
      take.
   2. Familiarity applies to everyone firing a money weapon, its owner
      included (`money_gear.familiarity_ocv_delta`).
@@ -51,10 +53,20 @@ class WeaponGroupWrong(ValueError):
 
 @dataclass(frozen=True)
 class WeaponGroup:
-    """One money weapon (its purchase id) and its WF adder XMLID."""
+    """One money weapon and its WF adder XMLID. ``weapon_id`` is the
+    `weapons.MoneyAttackSource.source_id`: the top-level Equipment
+    purchase (a framework for its slots); for a takeable weapon focused on
+    that purchase, its `weapons.Weapon.weapon_id` too."""
 
     weapon_id: str
     wf: str
+
+
+#: (template path, mtime) -> its WEAPON_FAMILIARITY entry. A provider is
+#: built once per template, not once per shot; keyed like kirby-cost's own
+#: parse cache (`hdt_provider._parse_cached`), so an edited template is read
+#: afresh.
+_WF_TEMPLATES: dict[tuple[str, float], Any] = {}
 
 
 def wf_template() -> Any:
@@ -62,37 +74,45 @@ def wf_template() -> Any:
     reads a template. Without a configured template kirby-cost raises
     `FileNotFoundError` naming ``KIRBY_COST_HDT``; a template without the
     skill raises here. Neither ever quietly skips the -3."""
+    import os
+    from pathlib import Path
+
     from kirby_cost.template.hdt_provider import HDTTemplateProvider
 
+    raw = os.environ.get(HDTTemplateProvider.ENV_VAR)
+    path = Path(raw) if raw else None
+    key = ((str(path), path.stat().st_mtime)
+           if path is not None and path.is_file() else None)
+    if key is not None and key in _WF_TEMPLATES:
+        return _WF_TEMPLATES[key]
     found = HDTTemplateProvider().get_template_data("WEAPON_FAMILIARITY")
     if found is None:
         raise LookupError("the configured template defines no WEAPON_FAMILIARITY "
                           "skill; a money fight cannot read Weapon Familiarity")
+    if key is not None:
+        _WF_TEMPLATES[key] = found
     return found
-
-
-def _is_money_fight(session: CombatSession) -> bool:
-    from kirby_cost.builder import GearEconomy
-
-    from kirby_combat.ending import gear_economy
-
-    return gear_economy(session) is GearEconomy.MONEY
 
 
 def check_statement(session: CombatSession, combatant_id: str,
                     groups: Iterable[WeaponGroup]) -> None:
     """Refuse a statement the fight cannot accept: one in a POINTS fight, a
-    weapon that is not one of his money weapons, a group HD does not define,
-    or one weapon stated twice. Raises `WeaponGroupWrong`."""
+    weapon that is not one of his money weapons
+    (`weapons.money_attack_sources`), a group HD does not define, one weapon
+    stated twice, or a statement that leaves any of his money weapons out
+    (a statement is made once, so a partial one could never be completed).
+    Raises `WeaponGroupWrong`."""
     from kirby_cost.engine.familiarity import wf_xmlids
 
-    from kirby_combat.weapons import money_weapons
+    from kirby_combat.ending import is_money_fight
+    from kirby_combat.weapons import money_attack_sources
 
-    if not _is_money_fight(session):
+    if not is_money_fight(session):
         raise WeaponGroupWrong(
             f"WeaponGroupsStated for {combatant_id!r} in a POINTS fight: "
             "groups are stated only for money gear, in a MONEY fight")
-    mine = {w.weapon_id for w in money_weapons(session.combatants[combatant_id])}
+    mine = {s.source_id: s
+            for s in money_attack_sources(session.combatants[combatant_id])}
     known = wf_xmlids(wf_template())
     seen: set[str] = set()
     for group in groups:
@@ -107,6 +127,12 @@ def check_statement(session: CombatSession, combatant_id: str,
             raise WeaponGroupWrong(
                 f"{combatant_id!r}'s {group.weapon_id!r} is stated twice")
         seen.add(group.weapon_id)
+    missing = [s for sid, s in mine.items() if sid not in seen]
+    if missing:
+        named = ", ".join(f"{s.name!r} (id {s.source_id})" for s in missing)
+        raise WeaponGroupWrong(
+            f"{combatant_id!r}'s statement leaves out {named}: state every "
+            "money weapon's group at once (6E2 p.200)")
 
 
 def state_weapon_groups(session: CombatSession, combatant_id: str,
@@ -147,23 +173,26 @@ def group_of(session: CombatSession, owner_id: str, weapon_id: str) -> str:
 
 
 def check_weapon_groups(session: CombatSession) -> None:
-    """Refuse a MONEY fight in which any fighter's money weapon has no stated
-    group. Raises `WeaponGroupMissing` naming the fighter and the weapon. A
-    no-op in a POINTS fight. Reads the WF template when there is a money
-    weapon, so a template-less MONEY fight fails here, by name."""
-    if not _is_money_fight(session):
+    """Refuse a MONEY fight in which any fighter's money weapon
+    (`weapons.money_attack_sources`) has no stated group. Raises
+    `WeaponGroupMissing` naming the fighter and the weapon. A no-op in a
+    POINTS fight. Reads the WF template when there is a money weapon, so a
+    template-less MONEY fight fails here, by name."""
+    from kirby_combat.ending import is_money_fight
+
+    if not is_money_fight(session):
         return
-    from kirby_combat.weapons import money_weapons
+    from kirby_combat.weapons import money_attack_sources
 
     any_weapon = False
     for cid, combatant in session.combatants.items():
         stated = stated_groups(session, cid)
-        for weapon in money_weapons(combatant):
+        for weapon in money_attack_sources(combatant):
             any_weapon = True
-            if weapon.weapon_id not in stated:
+            if weapon.source_id not in stated:
                 raise WeaponGroupMissing(
                     f"fighter {cid!r}: money weapon {weapon.name!r} (id "
-                    f"{weapon.weapon_id}) has no stated Weapon Familiarity "
+                    f"{weapon.source_id}) has no stated Weapon Familiarity "
                     "group (6E2 p.200); state it as the fight starts")
     if any_weapon:
         wf_template()

@@ -210,13 +210,13 @@ def state_the_weapon_groups(session):
     (`WEAPON_GROUPS`). A money weapon it does not name stops the script
     (KeyError): a group is stated, never assumed."""
     from kirby_combat import WeaponGroup, state_weapon_groups
-    from kirby_combat.weapons import money_weapons
+    from kirby_combat.weapons import money_attack_sources
 
     for c in session.combatants.values():
-        guns = money_weapons(c)
+        guns = money_attack_sources(c)
         if guns:
             session = state_weapon_groups(session, c.id, tuple(
-                WeaponGroup(w.weapon_id, WEAPON_GROUPS[w.name]) for w in guns))
+                WeaponGroup(w.source_id, WEAPON_GROUPS[w.name]) for w in guns))
     return session
 
 

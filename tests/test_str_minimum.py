@@ -414,3 +414,32 @@ def test_an_area_weapon_rolls_against_its_point_with_the_penalty():
 
     assert aimed_ocv(MONEY_LAST_SIDE_STANDING_AUTO) - aimed_ocv(
         POINTS_LAST_SIDE_STANDING_AUTO) == -1
+
+
+# ---------------------------------------------------------------------------
+# One definition of a money weapon (final review F1)
+# ---------------------------------------------------------------------------
+
+OIF = {"xmlid": "FOCUS", "option_id": "OIF", "base_cost": -0.5}
+
+
+def test_an_inaccessible_money_gun_has_its_str_minimum():
+    """6E2 p.201 is about money weapons, not only Accessible ones: an OIF
+    gun bought in Equipment takes the short penalty too."""
+    mounted = {"id": "880320", "xmlid": "RKA", "name": "Mounted Gun", "levels": 1,
+               "modifiers": [OIF, _str_min("12")]}
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", strength=8, equipment=[mounted]), _man("o", "b"))
+    assert _deltas(session, "m", "Mounted Gun") == (-1, -1)
+
+
+def test_equipment_that_makes_no_attack_is_not_read():
+    """Binoculars are money gear but no weapon: their STR Minimum is never
+    read, so an unreadable one does not refuse the fight."""
+    from kirby_combat.money_gear import check_str_minimums
+
+    binoculars = {"id": "880321", "xmlid": "TELESCOPIC", "name": "Binoculars",
+                  "levels": 4, "modifiers": [OAF, _str_min("")]}
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", equipment=[binoculars]), _man("o", "b"))
+    check_str_minimums(session)

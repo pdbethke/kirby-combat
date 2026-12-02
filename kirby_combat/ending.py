@@ -159,6 +159,29 @@ def gear_economy(session: "CombatSession") -> GearEconomy:
     return terms_of(session).gear
 
 
+def is_money_fight(session: "CombatSession") -> bool:
+    """True when the fight's gear was bought with money (`gear_economy`).
+    Raises `FightTermsMissing` if the fight has no terms (no default). The
+    one predicate every money rule asks (`money_gear`, `weapon_groups`)."""
+    return gear_economy(session) is GearEconomy.MONEY
+
+
+def predates_gear_economy(session: "CombatSession") -> bool:
+    """True when the log carries no `FightTermsStated` at all.
+
+    A HISTORICAL FACT, not a default (2026-12-02, money-gear final review):
+    money gear arrived in 0.40, with the economy stated in the terms, so a
+    log with no terms was written before it, when every fight's gear was
+    bought with points. The same reasoning upgrades a format-1 terms row to
+    points (`session.event_formats`). Only the folds that replay such logs
+    read it (`held_gear.held_purchases`, `charges.spent_charges`); a live
+    fight cannot get there, because `loop.run.check_fight_ready` refuses a
+    fight with no terms.
+    """
+    return not any(getattr(e, "kind", None) == "FightTermsStated"
+                   for e in (getattr(session, "event_log", None) or []))
+
+
 def ended(session: "CombatSession") -> "SessionEnded | None":
     """The event that ended the fight, or None while it goes on."""
     for event in reversed(session.event_log):
@@ -271,6 +294,7 @@ __all__ = [
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "FirstBlood",
     "GmOnly", "StopKind", "answer_end", "call_fight", "conclude",
     "condition_for", "declined_verdicts", "end_fight", "ended",
-    "gear_economy", "gear_of", "open_proposal", "propose_end", "state_terms",
+    "gear_economy", "gear_of", "is_money_fight", "open_proposal",
+    "predates_gear_economy", "propose_end", "state_terms",
     "terms_of", "verdict_of",
 ]
