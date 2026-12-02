@@ -300,3 +300,111 @@ def test_offered_resolved_folded():
     assert rows and rows[-1]["power_source_id"] == "own/990202"
     assert rows[-1]["target_id"] == "own"
     assert parity.divergence(after) == []
+
+
+# ---------------------------------------------------------------------------
+# A money weapon's Charges are the weapon's (6E2 p.200; 6E1 p.334, p.409)
+# ---------------------------------------------------------------------------
+
+CHARGES_SIX = {"xmlid": "CHARGES", "option_id": "SIX"}
+SIXGUN = {**PISTOL, "modifiers": [OAF, CHARGES_SIX]}
+
+
+def _offered(session, who, source):
+    return [a for a in _situation_for(session, who).menu
+            if a.kind == "attack" and str(a._attack_view.source_id) == source]
+
+
+def _shoot(session, who, source, times=1):
+    for _ in range(times):
+        (offer, *_rest) = [a for a in _offered(session, who, source)
+                           if a.target_id != who]
+        session = resolve_chosen(session, session.combatants[who], offer,
+                                 template=TEMPLATE,
+                                 roller=_AlwaysLow(seed=1)).session
+    return session
+
+
+def _left(session, who, source, capacity=6):
+    from kirby_combat.charges import spent_charges
+
+    return capacity - spent_charges(session, who).get(source, 0)
+
+
+def _drop_and_pick_up(session, owner, holder, weapon):
+    session = W.move_weapon(session, weapon, by_id=owner, cause=W.DROPPED,
+                            holder_id=None, position=None)
+    return W.move_weapon(session, weapon, by_id=holder, cause=W.PICKED_UP,
+                         holder_id=holder, position=None)
+
+
+def test_the_shots_left_travel_with_the_gun():
+    """Owner fires 2 of 6 and drops it; the man who picks it up has 4, and
+    is not offered it once they are gone; its owner takes it back with what
+    he left --- live and on replay."""
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("own", "a", equipment=[SIXGUN]), _man("hold", "b"))
+    gun = _weapon(session, "own", "Pistol")
+    session = _shoot(session, "own", "990202", times=2)
+    assert _left(session, "own", "990202") == 4
+
+    session = _drop_and_pick_up(session, "own", "hold", gun)
+    assert _left(session, "hold", "own/990202") == 4
+    session = _shoot(session, "hold", "own/990202", times=4)
+    assert _left(session, "hold", "own/990202") == 0
+    assert _offered(session, "hold", "own/990202") == []
+
+    session = _take(session, gun, "own")
+    assert _left(session, "own", "990202") == 0
+    assert _offered(session, "own", "990202") == []
+    replay = parity.rebuilt(session)
+    assert _left(replay, "own", "990202") == 0
+    assert parity.divergence(session) == []
+
+
+def test_the_owner_gets_back_what_the_holder_left():
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("own", "a", equipment=[SIXGUN]), _man("hold", "b"))
+    gun = _weapon(session, "own", "Pistol")
+    session = _shoot(session, "own", "990202", times=1)
+    session = _take(session, gun, "hold")
+    session = _shoot(session, "hold", "own/990202", times=2)
+    session = _take(session, gun, "own")
+    assert _left(session, "own", "990202") == 3
+    assert len(_offered(session, "own", "990202")) >= 1
+
+
+def test_a_charged_multipower_taken_whole_is_one_supply():
+    """6E1 p.409: the reserve's Charges are one supply for every slot ---
+    and in a money fight that supply is the weapon's, whoever fires it."""
+    mp = {"id": "MP", "xmlid": "MULTIPOWER", "name": "Gun Kit", "base_cost": 30.0,
+          "modifiers": [OAF, {"xmlid": "CHARGES", "option_id": "FOUR"}]}
+    s1 = {"id": "S1", "xmlid": "RKA", "name": "Rifle", "levels": 2, "parent": "MP"}
+    s2 = {"id": "S2", "xmlid": "RKA", "name": "Pistol", "levels": 1, "parent": "MP"}
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("own", "a", equipment=[mp, s1, s2]), _man("hold", "b"))
+    slots = {a.name: str(a.source_id) for a in session.combatants["own"].attacks}
+    (kit,) = W.money_weapons(session.combatants["own"])
+    session = _shoot(session, "own", slots["Rifle"])
+    session = _take(session, kit, "hold")
+    assert _left(session, "hold", f"own/{kit.weapon_id}", capacity=4) == 3
+    session = _shoot(session, "hold", f"own/{slots['Pistol']}")
+    assert _left(session, "hold", f"own/{kit.weapon_id}", capacity=4) == 2
+    session = _take(session, kit, "own")
+    assert _left(session, "own", kit.weapon_id, capacity=4) == 2
+    assert parity.divergence(session) == []
+
+
+def test_points_fight_shots_stay_the_firers():
+    """POINTS: the holder gains nothing, so there is nothing to draw on, and
+    the owner's count is his own as before."""
+    from kirby_combat.charges import spent_charges
+
+    session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                     _man("own", "a", equipment=[SIXGUN]), _man("hold", "b"))
+    gun = _weapon(session, "own", "Pistol")
+    session = _shoot(session, "own", "990202", times=2)
+    session = _drop_and_pick_up(session, "own", "hold", gun)
+    assert spent_charges(session, "hold") == {}
+    assert _offered(session, "hold", "own/990202") == []
+    assert spent_charges(session, "own") == {"990202": 2}

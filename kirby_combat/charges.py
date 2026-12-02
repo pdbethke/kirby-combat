@@ -94,52 +94,104 @@ def has_charges_left(source: Any, spent: dict[str, int] | None) -> bool:
 
 
 def _pools_of(combatant: Any) -> dict[str, str]:
-    """`power id -> pool id` for every build power that draws on a pool
-    other than its own: the slots of a charged framework."""
-    from kirby_combat.identity import build_in_play
+    """`power id -> pool id` for every purchase on his build AS BOUGHT that
+    draws on a pool other than its own: the slots of a charged framework.
+
+    The build as bought (`dispel.original_hero`), at any depth, not the
+    build in play: which pool a slot draws on is structure, and a use
+    fired while the slot was in his hand still counts against its reserve
+    after the weapon has left it.
+    """
+    from kirby_combat.actions.dispel import original_hero
+    from kirby_combat.parts import parts_of
 
     out: dict[str, str] = {}
-    build = build_in_play(combatant) if combatant is not None else None
-    for power in [*(getattr(build, "powers", None) or []),
-                  *(getattr(build, "equipment", None) or [])]:
+    hero = getattr(combatant, "hero", None) if combatant is not None else None
+    if hero is None:
+        return out
+    build = original_hero(hero)
+    stack = [*(getattr(build, "powers", None) or []),
+             *(getattr(build, "equipment", None) or [])]
+    seen: set[int] = set()
+    while stack:
+        power = stack.pop()
+        if id(power) in seen:
+            continue
+        seen.add(id(power))
         pool = charge_pool(power)
         if pool is not None and pool[0] != str(getattr(power, "id", "")):
             out[str(getattr(power, "id", ""))] = pool[0]
+        stack.extend(parts_of(power))
     return out
 
 
-def spent_charges(session: Any, combatant_id: str) -> dict[str, int]:
-    """`pool id -> how many Charges this combatant has used from it`: a
-    power's own id, or its framework's when the reserve carries the
-    Charges (`charge_pool`).
+class _Supplies:
+    """Who a use is counted against: ``(owner id, pool id)``.
+
+    A MONEY WEAPON'S CHARGES ARE THE WEAPON'S. In a money fight a gun is an
+    object (6E2 p.200, `held_gear`), so a shot from it comes out of the
+    gun, whoever fires it: its owner's shots and every holder's draw on one
+    supply, keyed by the owner and the pool's own id (the reserve's when
+    the reserve carries the Charges, 6E1 p.409). A holder fires it under
+    its `held_gear.held_id`, which this reads back to the owner's key.
+    Only a held money weapon is ever fired under a held id, so in a POINTS
+    fight every supply is the firer's own, as before.
+    """
+
+    def __init__(self, session: Any):
+        self.combatants = getattr(session, "combatants", None) or {}
+        self._pools: dict[str, dict[str, str]] = {}
+
+    def pools(self, owner_id: str) -> dict[str, str]:
+        if owner_id not in self._pools:
+            self._pools[owner_id] = _pools_of(self.combatants.get(owner_id))
+        return self._pools[owner_id]
+
+    def of(self, user_id: str, key: str) -> tuple[str, str]:
+        from kirby_combat.held_gear import owner_of_held_id
+
+        held = owner_of_held_id(key, reader_id=user_id,
+                                combatant_ids=self.combatants)
+        owner, raw = held if held is not None else (user_id, key)
+        return owner, self.pools(owner).get(raw, raw)
+
+    @staticmethod
+    def as_seen_by(reader_id: str, supply: tuple[str, str]) -> str:
+        from kirby_combat.held_gear import held_id
+
+        owner, pool = supply
+        return pool if owner == reader_id else held_id(owner, pool)
+
+
+def _uses(session: Any) -> dict[tuple[str, str], int]:
+    """`(owner id, pool id) -> uses gone`, for every supply in the fight.
 
     Folded from the log rather than tracked, like everything else in this
     engine that a caller would otherwise have to keep in step by hand.
     Attribution needs both halves the resolvers emit: `ActionDeclared`
     carries who, `ActionResolved` carries what.
     """
-    out: dict[str, int] = {}
-    mine: set[str] = set()
-    pools = _pools_of((getattr(session, "combatants", None) or {}).get(combatant_id))
+    supplies = _Supplies(session)
+    out: dict[tuple[str, str], int] = {}
+    declared_by: dict[str, str] = {}
     for event in list(getattr(session, "event_log", None) or []):
         kind = getattr(event, "kind", "")
         if kind == "ChargeSpent":
             # Keeping a Charged Constant power up (`upkeep`, 6E1 p.403).
-            if getattr(event, "combatant_id", "") == combatant_id:
-                source = str(getattr(event, "power_source_id", "") or "")
-                key = pools.get(source, source)
-                out[key] = out.get(key, 0) + 1
+            supply = supplies.of(str(getattr(event, "combatant_id", "")),
+                                 str(getattr(event, "power_source_id", "") or ""))
+            out[supply] = out.get(supply, 0) + 1
             continue
         if kind == "ClipChanged":
             # A FRESH CLIP (6E1 p.371, `reload`): uses restart from here.
-            if getattr(event, "combatant_id", "") == combatant_id:
-                out[str(getattr(event, "pool_id", ""))] = 0
+            out[supplies.of(str(getattr(event, "combatant_id", "")),
+                            str(getattr(event, "pool_id", "")))] = 0
             continue
         if kind == "ActionDeclared":
-            if getattr(event, "combatant_id", "") == combatant_id:
-                mine.add(getattr(event, "id", ""))
+            declared_by[getattr(event, "id", "")] = str(getattr(event, "combatant_id", ""))
         elif kind == "ActionResolved":
-            if getattr(event, "declaration_event_id", "") not in mine:
+            user = declared_by.get(getattr(event, "declaration_event_id", ""))
+            if user is None:
                 continue
             payload = getattr(event, "result_payload", None) or {}
             source = payload.get("power_source_id")
@@ -149,9 +201,48 @@ def spent_charges(session: Any, combatant_id: str) -> dict[str, int]:
                 # (`actions/autofire_attack.py`). Every other use is one.
                 shots = payload.get("shots_fired")
                 used = 1 if shots is None else int(shots)
-                key = pools.get(str(source), str(source))
-                out[key] = out.get(key, 0) + used
+                supply = supplies.of(user, str(source))
+                out[supply] = out.get(supply, 0) + used
     return out
+
+
+def spent_charges(session: Any, combatant_id: str) -> dict[str, int]:
+    """`pool id -> how many Charges are gone from it`, keyed as this
+    combatant's own views key it: a power's own id, or its framework's when
+    the reserve carries the Charges (`charge_pool`); a held money weapon's
+    under its `held_gear.held_id`. A supply is the weapon's, not the
+    firer's (`_Supplies`): in a money fight what its owner and every other
+    holder fired is gone for him too.
+    """
+    combatant = (getattr(session, "combatants", None) or {}).get(combatant_id)
+    in_hand = _held_pools(combatant)
+    out: dict[str, int] = {}
+    for supply, used in _uses(session).items():
+        key = _Supplies.as_seen_by(combatant_id, supply)
+        if supply[0] == combatant_id or key in in_hand:
+            out[key] = used
+    return out
+
+
+def _held_pools(combatant: Any) -> frozenset[str]:
+    """The pool ids, as he sees them, of the other men's money weapons in
+    his hand now (`dispel.HeroWithPowersOff.held`): the only supplies not
+    his own that he can draw on."""
+    from kirby_combat.parts import parts_of
+
+    stack = list(getattr(getattr(combatant, "hero", None), "held", None) or [])
+    out: set[str] = set()
+    seen: set[int] = set()
+    while stack:
+        power = stack.pop()
+        if id(power) in seen:
+            continue
+        seen.add(id(power))
+        pool = charge_pool(power)
+        if pool is not None:
+            out.add(pool[0])
+        stack.extend(parts_of(power))
+    return frozenset(out)
 
 
 # ---------------------------------------------------------------------------
@@ -200,8 +291,12 @@ def increased_reload(power: Any) -> str | None:
 
 
 def clips_changed(session: Any, combatant_id: str, pool_id: str) -> int:
-    """How many fresh clips he has put in that pool this fight."""
+    """How many fresh clips have gone into that pool this fight. Counted
+    against its supply (`_Supplies`): a money weapon's clips are part of
+    the weapon, whoever changed them."""
+    supplies = _Supplies(session)
+    supply = supplies.of(combatant_id, pool_id)
     return sum(1 for e in (getattr(session, "event_log", None) or [])
                if getattr(e, "kind", "") == "ClipChanged"
-               and getattr(e, "combatant_id", "") == combatant_id
-               and str(getattr(e, "pool_id", "")) == pool_id)
+               and supplies.of(str(getattr(e, "combatant_id", "")),
+                               str(getattr(e, "pool_id", ""))) == supply)

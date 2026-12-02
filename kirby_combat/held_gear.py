@@ -89,7 +89,7 @@ class HeldPurchase:
             # that need one (`hero_view._slot_id_of`) fall back to the view
             # object's own, which is already unique.
             return raw
-        return f"{self.owner_id}/{raw}"
+        return held_id(self.owner_id, raw)
 
     def _view(self, purchase: Any) -> HeldPurchase:
         if type(purchase) is HeldPurchase:
@@ -169,6 +169,27 @@ class HeldPurchase:
         return f"HeldPurchase({self.original!r}, owner_id={self.owner_id!r})"
 
 
+def held_id(owner_id: str, original_id: Any) -> str:
+    """The id a purchase of ``owner_id``'s reads in another man's hand."""
+    return f"{owner_id}/{original_id}"
+
+
+def owner_of_held_id(key: str, *, reader_id: str,
+                     combatant_ids) -> tuple[str, str] | None:
+    """``(owner id, original id)`` when ``key`` is a `held_id` as
+    ``reader_id`` (the man who fired or reloaded it) saw it; None for a key
+    of his own. Only another combatant can own a held purchase, so a key
+    is read as held only when its prefix names one --- kirby-cost's own ids
+    are numbers and never do.
+    """
+    owners = [str(o) for o in combatant_ids
+              if str(o) != reader_id and key.startswith(f"{o}/")]
+    if not owners:
+        return None
+    owner = max(owners, key=len)        # the most specific prefix
+    return owner, key[len(owner) + 1:]
+
+
 def held_purchases(session: CombatSession, combatant_id: str) -> tuple:
     """Each money weapon of someone else's in his hand, as a `HeldPurchase`,
     in the order they came into it. ``()`` in a POINTS fight.
@@ -199,4 +220,4 @@ def held_purchases(session: CombatSession, combatant_id: str) -> tuple:
                  for owner, weapon_id in theirs)
 
 
-__all__ = ["HeldPurchase", "held_purchases"]
+__all__ = ["HeldPurchase", "held_id", "held_purchases", "owner_of_held_id"]
