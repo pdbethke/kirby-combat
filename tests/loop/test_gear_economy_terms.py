@@ -22,6 +22,7 @@ from kirby_combat.ending import (
     EndMode, FightTerms, FightTermsMissing, StopKind, gear_economy,
     state_terms, terms_of,
 )
+from kirby_combat.serialization import from_dict, to_dict
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import FightTermsStated, make_author_engine
 from kirby_combat.session.parity import divergence, rebuilt
@@ -83,3 +84,37 @@ def test_a_replay_of_a_money_fight_reads_money():
     live = _bare(terms=MONEY_LAST_SIDE_STANDING_AUTO)
     assert divergence(live) == []
     assert gear_economy(rebuilt(live)) is GearEconomy.MONEY
+
+
+def _stored_row(session, *, fmt):
+    """The stored (serialized) FightTermsStated row, as written at ``fmt``
+    (before money gear there was no ``gear`` key)."""
+    event = next(e for e in session.event_log if e.kind == "FightTermsStated")
+    row = to_dict(event)
+    del row["gear"]
+    row["__format__"] = fmt
+    return row
+
+
+def test_a_format_1_row_is_a_points_fight_and_its_log_replays():
+    session = _bare(terms=POINTS_LAST_SIDE_STANDING_AUTO)
+    old = from_dict(_stored_row(session, fmt=1))
+    assert old.gear == "points"
+    stored = replace(session, event_log=[
+        old if e.kind == "FightTermsStated" else e for e in session.event_log])
+    assert gear_economy(stored) is GearEconomy.POINTS
+    assert gear_economy(rebuilt(stored)) is GearEconomy.POINTS
+
+
+def test_an_unstamped_pre_stamping_row_is_also_a_points_fight():
+    row = _stored_row(_bare(terms=POINTS_LAST_SIDE_STANDING_AUTO), fmt=1)
+    del row["__format__"]
+    assert from_dict(row).gear == "points"
+
+
+def test_a_format_2_row_without_gear_is_refused_naming_the_field():
+    session = _bare(terms=POINTS_LAST_SIDE_STANDING_AUTO)
+    row = _stored_row(session, fmt=FightTermsStated.FORMAT)
+    event = from_dict(row)
+    with pytest.raises(ValueError, match=r"gear is missing or invalid.*points"):
+        apply_event(_without_terms(session), event)

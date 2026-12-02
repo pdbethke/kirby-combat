@@ -127,13 +127,27 @@ def condition_for(stop: StopKind) -> StopCondition:
 
 # ---- reading the log -----------------------------------------------------
 
+def gear_of(value: object, *, where: str) -> GearEconomy:
+    """``value`` (a stored ``gear``) as a `GearEconomy`, or a refusal that
+    says what is wrong and what to pass. No default for a missing value."""
+    try:
+        return GearEconomy(value)
+    except ValueError:
+        allowed = ", ".join(repr(g.value) for g in GearEconomy)
+        raise ValueError(
+            f"{where}: gear is missing or invalid ({value!r}); state the "
+            f"economy the fight's gear was bought in, one of {allowed}"
+        ) from None
+
+
 def terms_of(session: "CombatSession") -> FightTerms:
     """The fight's terms, from its log. Raises `FightTermsMissing` if none."""
     for event in session.event_log:
         if getattr(event, "kind", None) == "FightTermsStated":
             return FightTerms(stop=StopKind(event.stop),
                               end_mode=EndMode(event.end_mode),
-                              gear=GearEconomy(event.gear))
+                              gear=gear_of(event.gear,
+                                         where="FightTermsStated"))
     raise FightTermsMissing(
         f"session {session.id!r} has no FightTermsStated: state its terms "
         "(kirby_combat.ending.state_terms) as the fight starts")
@@ -257,5 +271,6 @@ __all__ = [
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "FirstBlood",
     "GmOnly", "StopKind", "answer_end", "call_fight", "conclude",
     "condition_for", "declined_verdicts", "end_fight", "ended",
-    "gear_economy", "open_proposal", "propose_end", "state_terms", "terms_of", "verdict_of",
+    "gear_economy", "gear_of", "open_proposal", "propose_end", "state_terms",
+    "terms_of", "verdict_of",
 ]

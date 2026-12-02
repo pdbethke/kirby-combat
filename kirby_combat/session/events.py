@@ -1344,10 +1344,11 @@ class ClipChanged(BaseEvent):
 class FightTermsStated(BaseEvent):
     """The fight's terms (`kirby_combat.ending`): which stop condition decides
     it (``stop``, a `StopKind` value) and who confirms its end (``end_mode``,
-    an `EndMode` value), and which economy its gear was bought in (``gear``, a
-    kirby-cost `GearEconomy` value, "points" or "money"). Stated once as the fight starts, in the same window
+    an `EndMode` value), and which economy its gear was bought in (``gear``,
+    a kirby-cost `GearEconomy` value, "points" or "money"). Stated once as the fight starts, in the same window
     as `RulingsStated`; ``run_phase`` reads it and refuses a fight without
     it. Data only: nothing on the snapshot holds it."""
+    FORMAT: ClassVar[int] = 2  # 2: gained `gear` (2026-12-02)
     kind: Literal["FightTermsStated"] = field(default="FightTermsStated", init=False)
     stop: str = ""
     end_mode: str = ""
