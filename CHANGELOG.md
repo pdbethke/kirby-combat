@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.42.0 — 2026-12-02
+
+**Money gear in a fight.** Modern-arsenal spec build step 3; a held money weapon works for whoever holds it, with STR Minimum and Weapon Familiarity.
+
+### BREAKING
+- `FightTerms.gear` (`GearEconomy.POINTS` or `GearEconomy.MONEY`) is required; no default. Anything that states `FightTerms` must now state `gear`.
+- `FightTermsStated` is FORMAT 2. Format-1 rows upgrade on read, stating `gear=points` (money gear did not exist before this release). `gear_economy(session)` reads it.
+
+### Added
+- `Weapon.money` and `money_weapons`. In a MONEY fight a held money weapon works for its holder (`held_gear.py`; held ids are namespaced `"{owner}/{id}"`, since builder ids collide across builds). A money weapon's Charges and Clips travel with it.
+- STR Minimum in MONEY fights (`money_gear.py`, 6E2 p201); `check_str_minimums` refuses an unreadable or unstated minimum at fight start. `AttackPower.unaugmented` (appears in snapshots; numbers unchanged).
+- `WeaponGroupsStated` / `weapon_groups.py`: -3 OCV without Weapon Familiarity for the weapon (6E2 p200), owner included; `check_weapon_groups` at fight start.
+- The corral examples fight for MONEY with weapon groups stated.
+
+### Fixed
+- `GripsStated` now round-trips through `from_dict`.
+- POINTS Charges edge case: past Charges uses of a dispelled or out-of-identity slot dropped out of its reserve's count, and Compound/List children under a charged parent never ran dry.
+
+### Downstream
+- kirby-ai `tests/terms.py` states `FightTerms` and must add `gear` when it moves to 0.42.0. The parked kirby-api is untouched.
+- Requires kirby-cost >= 0.12.0, which must be released first (then kirby-arsenal, then this).
+
 ## 0.41.0 — 2026-11-29
 
 **Gritty Western Hero lethality, and the O.K. Corral fought as it was.** Rulings are Peter's (2026-11-27); each rule cites its page.
