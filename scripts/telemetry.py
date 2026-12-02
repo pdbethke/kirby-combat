@@ -56,7 +56,7 @@ def _fight(seed: int, with_power_lad: bool, make_chooser=None):
 
     from the_ok_corral import (
         COWBOYS, LAWMEN, RULES, TERMS, arm, arsenal, state_the_grips,
-        the_fight_lot, the_horses, the_interloper, the_sides,
+        state_the_weapon_groups, the_fight_lot, the_horses, the_interloper, the_sides,
     )
     from kirby_combat.encounter import Encounter
     from kirby_combat.ending import state_terms
@@ -107,6 +107,8 @@ def _fight(seed: int, with_power_lad: bool, make_chooser=None):
     session = state_terms(session, TERMS)
     # Which hand holds each gun (`the_ok_corral.GRIPS`).
     session = state_the_grips(session)
+    # Each gun's Weapon Familiarity group (`the_ok_corral.WEAPON_GROUPS`).
+    session = state_the_weapon_groups(session)
     result = run_encounter(
         Encounter(id=f"t-{seed}", turn=1, segment=12, sessions=[session],
                   # ON THE ENCOUNTER TOO, and this is not belt-and-braces.
