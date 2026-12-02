@@ -77,6 +77,11 @@ class Weapon:
     focus: str
     #: This purchase's id and every purchase under it (a Multipower's slots).
     power_ids: frozenset[str]
+    #: True when it was found in the build's Equipment section, False in its
+    #: Powers. RULING (spec 2026-12-02 money gear): Equipment is money gear,
+    #: Powers is points gear. Derived from the build, so it is stable and part
+    #: of equality; nothing in a POINTS fight reads it.
+    money: bool
 
 
 @dataclass(frozen=True)
@@ -166,7 +171,7 @@ def accessible_foci(combatant) -> list[Weapon]:
     out: list[Weapon] = []
     seen: set[int] = set()
 
-    def walk(purchases: Iterable[Any]) -> None:
+    def walk(purchases: Iterable[Any], money: bool) -> None:
         for p in purchases or []:
             # A slot is reachable both under its framework and in the
             # build's own list; it is one object.
@@ -179,14 +184,19 @@ def accessible_foci(combatant) -> list[Weapon]:
             if focus is not None and getattr(p, "id", None) not in (None, ""):
                 out.append(Weapon(
                     owner_id=owner, weapon_id=str(p.id), name=_label(p),
-                    focus=focus, power_ids=_ids_under(p),
+                    focus=focus, power_ids=_ids_under(p), money=money,
                 ))
                 continue          # the whole purchase goes as one object
-            walk(_children(p))
+            walk(_children(p), money)
 
-    walk(getattr(build, "powers", None))
-    walk(getattr(build, "equipment", None))
+    walk(getattr(build, "powers", None), False)
+    walk(getattr(build, "equipment", None), True)
     return out
+
+
+def money_weapons(combatant) -> list[Weapon]:
+    """His Accessible Foci that are money gear (bought as Equipment)."""
+    return [w for w in accessible_foci(combatant) if w.money]
 
 
 # ---------------------------------------------------------------------------
@@ -421,7 +431,7 @@ def knock_away(session: "CombatSession", weapon: Weapon, *, attacker_id: str,
 __all__ = [
     "ACCESSIBLE_FOCI", "DISARMED", "TAKEN", "PICKED_UP",
     "Weapon", "OnGround", "InHand", "WeaponsInPlay",
-    "accessible_foci", "locations", "out_of_hand_ids", "weapons_in_play",
+    "accessible_foci", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
     "find_weapon", "holder_of", "on_ground", "ground_position", "move_weapon",
     "disarm_contest", "wrench_contest", "disarm_landing", "knock_away",
     "str_body",
