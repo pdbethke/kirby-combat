@@ -195,13 +195,16 @@ def held_purchases(session: CombatSession, combatant_id: str) -> tuple:
     in the order they came into it. ``()`` in a POINTS fight.
 
     The fight's gear economy is asked only when there is such a weapon, so a
-    fight with only points-bought Foci moving is read exactly as before;
-    when there is one and the fight has no terms, `FightTermsMissing` is
-    raised (no default).
-    """
-    from kirby_cost.builder import GearEconomy
+    fight with only points-bought Foci moving is read exactly as before.
 
-    from kirby_combat.ending import gear_economy
+    A LOG WITH NO TERMS AT ALL predates money gear, so it is folded as the
+    POINTS fight it was (`ending.predates_gear_economy`; 2026-12-02, the
+    reasoning that upgrades a format-1 terms row to points). Replaying such
+    a log, a money-shaped weapon changing hands gives the holder nothing,
+    as it did when the log was written. A live fight never gets here
+    without terms: `loop.run.check_fight_ready` refuses it.
+    """
+    from kirby_combat.ending import is_money_fight, predates_gear_economy
     from kirby_combat.grips import _purchase
     from kirby_combat.weapons import InHand, find_weapon, locations
 
@@ -214,7 +217,8 @@ def held_purchases(session: CombatSession, combatant_id: str) -> tuple:
         if weapon is None or not weapon.money:
             continue
         theirs.append((session.combatants[owner_id], weapon_id))
-    if not theirs or gear_economy(session) is not GearEconomy.MONEY:
+    if (not theirs or predates_gear_economy(session)
+            or not is_money_fight(session)):
         return ()
     return tuple(HeldPurchase(_purchase(owner, weapon_id), str(owner.id))
                  for owner, weapon_id in theirs)

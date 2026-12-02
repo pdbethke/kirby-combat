@@ -420,3 +420,129 @@ def test_points_fight_shots_stay_the_firers():
     assert spent_charges(session, "hold") == {}
     assert _offered(session, "hold", "own/990202") == []
     assert spent_charges(session, "own") == {"990202": 2}
+
+
+# ---------------------------------------------------------------------------
+# Final review: termless logs, Clips, held framework shapes (F3b, F5, F6)
+# ---------------------------------------------------------------------------
+
+def test_a_termless_log_moves_a_money_weapon_as_points():
+    """F3b: a log with no FightTermsStated at all predates money gear
+    (0.40), so its gear was bought with points: the holder gains nothing
+    and nothing asks for the terms it never stated."""
+    session = CombatSession.create(
+        id="s", combatants=[_man("own", "a", equipment=[PISTOL]), _man("hold", "b")],
+        scene=None, template=TEMPLATE, dice_roller=RandomRoller(seed=1)).start()
+    after = _take(session, _weapon(session, "own", "Pistol"), "hold")
+    assert "own/990202" not in _sources(after, "hold")
+    assert "990202" not in _sources(after, "own")
+    assert parity.divergence(after) == []
+
+
+SIX_IN_TWO_CLIPS = {"xmlid": "CHARGES", "option_id": "SIX",
+                    "adders": [{"xmlid": "CLIPS", "levels": 1, "selected": True}]}
+
+
+def test_the_clips_travel_with_the_gun():
+    """F5: a money weapon's Clips are part of the weapon (6E1 p.371). The
+    holder changes a clip; its owner takes it back with the fresh clip in
+    and no spare left."""
+    from kirby_combat.charges import clips_changed, clips_on
+    from kirby_combat.reload import RELOAD, reload_offers
+
+    gun = {**PISTOL, "modifiers": [OAF, SIX_IN_TWO_CLIPS]}
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("own", "a", equipment=[gun]), _man("hold", "b"))
+    assert clips_on(session.combatants["own"].hero.equipment[0]) == 2
+    pistol = _weapon(session, "own", "Pistol")
+    session = _shoot(session, "own", "990202", times=2)
+    session = _take(session, pistol, "hold")
+    session = _shoot(session, "hold", "own/990202")
+    assert _left(session, "hold", "own/990202") == 3
+    (offer,) = [o for o in reload_offers(session, session.combatants["hold"])
+                if o.kind == RELOAD]
+    session = resolve_chosen(session, session.combatants["hold"], offer,
+                             template=TEMPLATE, roller=_AlwaysLow(seed=1)).session
+    assert _left(session, "hold", "own/990202") == 6
+    assert clips_changed(session, "hold", "own/990202") == 1
+
+    session = _take(session, pistol, "own")
+    assert clips_changed(session, "own", "990202") == 1
+    assert _left(session, "own", "990202") == 6
+    session = _shoot(session, "own", "990202")
+    assert reload_offers(session, session.combatants["own"]) == [], "no spare clip"
+    assert parity.divergence(session) == []
+
+
+def test_a_focused_slot_taken_alone_from_an_unfocused_framework():
+    """F6a: a slot with its own Accessible Focus under an Equipment framework
+    with none goes alone. The holder fires it under its namespaced id, his
+    menu builds, and its WF group is the one its owner stated for the
+    framework he bought it in (`weapons.money_attack_sources`)."""
+    from kirby_combat.money_gear import familiarity_ocv_delta
+
+    mp = {"id": "MP", "xmlid": "MULTIPOWER", "name": "Kit", "base_cost": 30.0}
+    s1 = {"id": "S1", "xmlid": "RKA", "name": "Derringer", "levels": 1,
+          "parent": "MP", "modifiers": [OAF]}
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("own", "a", equipment=[mp, s1]), _man("hold", "b"))
+    (derringer,) = W.money_weapons(session.combatants["own"])
+    (kit,) = W.money_attack_sources(session.combatants["own"])
+    assert kit.name == "Kit" and derringer.weapon_id in kit.power_ids
+
+    after = _take(session, derringer, "hold")
+    held = f"own/{derringer.weapon_id}"
+    assert held in _sources(after, "hold")
+    assert derringer.weapon_id not in _sources(after, "own")
+    assert _offered(after, "hold", held)
+    shot = _attack(after.combatants["hold"], held)
+    assert familiarity_ocv_delta(after, "hold", shot) == -3
+    shot_after = _shoot(after, "hold", held)
+    assert parity.divergence(shot_after) == []
+
+
+def test_a_held_money_multipower_answers_to_its_owner():
+    """F6b: the holder fires a slot of a held money Multipower as
+    ``own/<slot>``; its -3 reads the group its OWNER stated for the
+    framework, and its Charges come off the owner's one supply."""
+    from fixtures.familiarity import wf_kind
+
+    from kirby_combat.money_gear import familiarity_ocv_delta
+
+    mp = {"id": "MP", "xmlid": "MULTIPOWER", "name": "Gun Kit", "base_cost": 30.0,
+          "modifiers": [OAF, {"xmlid": "CHARGES", "option_id": "FOUR"}]}
+    s1 = {"id": "S1", "xmlid": "RKA", "name": "Rifle", "levels": 2, "parent": "MP"}
+    s2 = {"id": "S2", "xmlid": "RKA", "name": "Pistol", "levels": 1, "parent": "MP"}
+
+    def holding(holder_skills):
+        from kirby_cost.io.build_json import build_from_json
+
+        hero = build_from_json({
+            "name": "hold", "template": "builtIn.Heroic6E.hdt", "base_points": 175,
+            "disad_points": 50, "experience": 0,
+            "characteristics": [{"xmlid": "STR", "levels": 0}] + _CHARS,
+            "powers": [], "skills": list(holder_skills), "perks": [],
+            "talents": [], "martial_arts": [], "disadvantages": [], "equipment": [],
+        })
+        holder = replace(HeroCombatant.from_build(hero, id="hold"),
+                         side=Side.named("b"))
+        session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                         _man("own", "a", equipment=[mp, s1, s2]), holder)
+        (kit,) = W.money_weapons(session.combatants["own"])
+        return _take(session, kit, "hold"), kit
+
+    session, kit = holding(())
+    slots = {a.name: str(a.source_id) for a in session.combatants["hold"].attacks}
+    assert set(slots.values()) == {f"own/{i}" for i in kit.power_ids - {kit.weapon_id}}
+    pistol = _attack(session.combatants["hold"], slots["Pistol"])
+    assert familiarity_ocv_delta(session, "hold", pistol) == -3   # RIFLES, unfamiliar
+    familiar, _ = holding(wf_kind("SMALLARMS", "RIFLES"))
+    (its_pistol,) = [a for a in familiar.combatants["hold"].attacks
+                     if a.name == "Pistol"]
+    assert familiarity_ocv_delta(familiar, "hold", its_pistol) == 0
+
+    session = _shoot(session, "hold", slots["Pistol"])
+    assert _left(session, "hold", f"own/{kit.weapon_id}", capacity=4) == 3
+    session = _take(session, kit, "own")
+    assert _left(session, "own", kit.weapon_id, capacity=4) == 3
+    assert parity.divergence(session) == []
