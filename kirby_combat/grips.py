@@ -97,6 +97,30 @@ def hands_needed(purchase: Any) -> int:
     return 2 if required is not None and _option(required) == "TWO" else 1
 
 
+#: Required Hands options (6E2 p.202): One-Handed is the book's -0 case, so a
+#: weapon with no REQUIREDHANDS modifier is ONE; this is the book's reading,
+#: not a default of ours.
+ONE, ONEANDAHALF, TWO = "ONE", "ONEANDAHALF", "TWO"
+
+
+def required_hands(purchase: Any) -> str:
+    """``"ONE"``, ``"ONEANDAHALF"`` or ``"TWO"``: the purchase's Required
+    Hands (6E2 p.201-202). A purchase with no REQUIREDHANDS is One-Handed,
+    the -0 case of the table on 6E2 p.202. Any other option is refused."""
+    from kirby_cost.model.modifiers import find_modifier
+
+    from kirby_combat.power_modifiers import _option
+
+    required = find_modifier(purchase, "REQUIREDHANDS", inherited=True)
+    if required is None:
+        return ONE
+    option = _option(required)
+    if option not in (ONE, ONEANDAHALF, TWO):
+        raise GripsWrong(f"{getattr(purchase, 'id', None)!r}: Required Hands "
+                         f"option {option!r} is not ONE, ONEANDAHALF or TWO")
+    return option
+
+
 def _sides(hands: str | None) -> frozenset[str]:
     """The hands a grip occupies: none for a holstered or absent weapon."""
     if hands is None or hands == HOLSTERED:

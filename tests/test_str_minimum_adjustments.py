@@ -1,0 +1,156 @@
+"""STR Minimum follows the hands on the weapon (6E2 p.201-202), money fights.
+
+Two hands on a One-Handed weapon lower its STR Minimum by 3; one hand on a
+One-and-a-Half-Handed weapon that adds STR to damage raises it by 2; where
+STR adds nothing (a gun) that one hand is -1 OCV instead. A POINTS fight is
+unchanged. The grip is the fight's statement (`grips`), never assumed.
+Peter's own hand-built purchases; no book items.
+"""
+from __future__ import annotations
+
+import pytest
+from fixtures.familiarity import groups_stated, wf_group
+from fixtures.terms import MONEY_LAST_SIDE_STANDING_AUTO, POINTS_LAST_SIDE_STANDING_AUTO
+from test_str_minimum import OAF, _attack, _fight, _knife, _man, _pistol, _str_min
+
+from kirby_combat.actions.recording import _fold_session_cvs
+from kirby_combat.grips import GripsMissing, GripsWrong
+from kirby_combat.models import AttackInput, DiceValues
+from kirby_combat.money_gear import (
+    effective_str_minimum,
+    hands_ocv_delta,
+    money_source_of,
+    str_minimum_deltas,
+)
+
+@pytest.fixture(autouse=True)
+def _template_needed():
+    from tests.corpus import require_template
+    require_template()
+
+
+HALF = {"xmlid": "REQUIREDHANDS", "option_id": "ONEANDAHALF", "base_cost": -0.25}
+TWO = {"xmlid": "REQUIREDHANDS", "option_id": "TWO", "base_cost": -0.5}
+MONEY = MONEY_LAST_SIDE_STANDING_AUTO
+
+
+def _gun(*extra, minimum="12"):
+    g = _pistol(minimum)
+    g["modifiers"] = g["modifiers"] + list(extra)
+    return g
+
+
+def _blade(*extra, minimum="10", **kw):
+    k = _knife(2, minimum, **kw)
+    k["modifiers"] = k["modifiers"] + list(extra)
+    return k
+
+
+def _eff(session, who, name):
+    power = _attack(session, who, name)
+    purchase = money_source_of(session, who, power)[2]
+    return effective_str_minimum(session, attacker_id=who, power=power,
+                                 purchase=purchase)
+
+
+def _session(hands, *, strength=10, equipment, terms=MONEY, skills=()):
+    return _fight(terms, _man("m", "a", strength=strength, equipment=equipment,
+                              skills=skills), _man("o", "b"), hands=hands)
+
+
+def test_two_hands_on_a_one_handed_weapon_lowers_the_minimum():
+    one = _session("right", equipment=[_gun()])
+    both = _session("both", equipment=[_gun()])
+    assert _eff(one, "m", "Pistol") == 12
+    assert str_minimum_deltas(one, "m", _attack(one, "m", "Pistol")) == (-1, -1)
+    assert _eff(both, "m", "Pistol") == 9
+    # STR 10 meets 9: short 0, so no OCV (and no DC) is lost.
+    assert str_minimum_deltas(both, "m", _attack(both, "m", "Pistol")) == (0, 0)
+
+
+def test_one_and_a_half_one_handed_adds_two():
+    one = _session("right", equipment=[_blade(HALF)])
+    both = _session("both", equipment=[_blade(HALF)])
+    assert _eff(one, "m", "Knife") == 12      # STR 10 is 2 short of it
+    assert _eff(both, "m", "Knife") == 10     # both hands: the listed one
+    assert str_minimum_deltas(one, "m", _attack(one, "m", "Knife"))[0] == -1
+    assert str_minimum_deltas(both, "m", _attack(both, "m", "Knife"))[0] == 0
+
+
+def test_one_and_a_half_gun_one_handed_is_minus_one_ocv():
+    one = _session("right", equipment=[_gun(HALF)])
+    both = _session("both", equipment=[_gun(HALF)])
+    # A gun adds no STR: its minimum is unchanged, the hand costs OCV.
+    assert _eff(one, "m", "Pistol") == 12
+    assert hands_ocv_delta(one, "m", _attack(one, "m", "Pistol")) == -1
+    assert hands_ocv_delta(both, "m", _attack(both, "m", "Pistol")) == 0
+
+
+def test_cannot_add_makes_the_one_handed_hand_cost_ocv_not_minimum():
+    one = _session("left", equipment=[_blade(HALF, cannot_add=True)])
+    assert _eff(one, "m", "Knife") == 10
+    assert hands_ocv_delta(one, "m", _attack(one, "m", "Knife")) == -1
+
+
+def test_a_plain_one_handed_weapon_costs_nothing_for_one_hand():
+    one = _session("right", equipment=[_gun()])
+    assert hands_ocv_delta(one, "m", _attack(one, "m", "Pistol")) == 0
+
+
+def test_points_fight_unchanged():
+    # No grips are stated for a POINTS fight's weapon and none are asked.
+    session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", strength=8, equipment=[_gun(HALF)]),
+                     _man("o", "b"), hands="right")
+    power = _attack(session, "m", "Pistol")
+    assert str_minimum_deltas(session, "m", power) == (0, 0)
+    assert hands_ocv_delta(session, "m", power) == 0
+
+
+def test_offered_resolved_folded():
+    """The -1 is in the recorded modifiers the attack carries."""
+    def fold(hands):
+        session = groups_stated(_session(
+            hands, strength=20, equipment=[_gun(HALF)],
+            skills=wf_group("SMALLARMS")), {"Pistol": "HANDGUNS"})
+        power = _attack(session, "m", "Pistol")     # offered
+        attack = AttackInput(attacker=session.combatants["m"],
+                             target=session.combatants["o"], power=power,
+                             distance_m=2, aim=None, dice=DiceValues())
+        return _fold_session_cvs(session, attack).ocv_modifier
+
+    assert fold("right") - fold("both") == -1
+
+
+def test_a_grip_never_stated_is_refused_not_assumed():
+    session = _fight(MONEY, _man("m", "a", equipment=[_gun()]), _man("o", "b"),
+                     hands=None)
+    with pytest.raises(GripsMissing):
+        str_minimum_deltas(session, "m", _attack(session, "m", "Pistol"))
+
+
+def test_a_two_handed_weapon_in_one_hand_is_refused():
+    # `grips` will not state it; and were it seen, the hands are not computed.
+    with pytest.raises(GripsWrong):
+        _session("right", equipment=[_gun(TWO)])
+    from kirby_combat.money_gear import _one_hand_or_both
+
+    both = _session("both", equipment=[_gun(TWO)])
+    purchase = money_source_of(both, "m", _attack(both, "m", "Pistol"))[2]
+    assert _one_hand_or_both("both", purchase) == "both"
+    with pytest.raises(GripsWrong):
+        _one_hand_or_both("right", purchase)
+
+
+def test_a_held_weapon_reads_the_hands_of_the_man_holding_it():
+    from kirby_combat import weapons as W
+
+    session = _fight(MONEY, _man("own", "a", strength=15, equipment=[_gun(HALF)]),
+                     _man("hold", "b", strength=8), hands="right")
+    weapon = next(w for w in W.accessible_foci(session.combatants["own"])
+                  if w.name == "Pistol")
+    after = W.move_weapon(session, weapon, by_id="hold", cause=W.TAKEN,
+                          holder_id="hold", position=None)
+    held = next(a for a in after.combatants["hold"].attacks
+                if str(a.source_id) == "own/880301")
+    assert hands_ocv_delta(after, "hold", held) == -1     # right hand, picked up

@@ -17,7 +17,13 @@
 - `grips.hand_to_take(free, need)`: the one place the pickup ruling lives (draw, pickup offer, pickup resolution, the log fold).
 - `Weapon.hands` (1 or 2, read off the build's Required Hands) and `WeaponsInPlay.free_hands` / `free_hands_of`.
 
+**STR Minimum follows the hands on the weapon (6E2 p.201-202), MONEY fights.** Two hands on a One-Handed weapon lower its STR Minimum by 3; one hand on a One-and-a-Half-Handed weapon that adds STR to damage raises it by 2; a One-and-a-Half-Handed weapon used one-handed where STR adds nothing (a gun, or CANNOTADD) is -1 OCV, its minimum unchanged. RULING (controller, 2026-12-03): the -3 applies to any One-Handed weapon, a dagger included (6E2 p.202 lets the GM forbid it for a very small one; not modelled).
+
+- `money_gear.effective_str_minimum(session, *, attacker_id, power, purchase)` and `money_gear.hands_ocv_delta(session, attacker_id, power)`; the OCV delta is folded at the attack door and the Area aim beside the STR Minimum and Familiarity ones. `grips.required_hands(purchase)` reads `ONE | ONEANDAHALF | TWO` (no modifier is One-Handed, 6E2 p.202).
+- A money weapon with a STR Minimum or One-and-a-Half Required Hands now needs its grip stated (`GripsStated`) in a MONEY fight, else `GripsMissing`. Other money weapons, and every POINTS fight, are unchanged.
+
 ### Resolved from 0.42.0's known limits
+- 0.42.0's "two-handed reduction not built" is resolved by the above.
 - 0.42.0's "A held weapon has no grip, so an arm wound does not spoil it" is resolved: a held weapon, picked up or taken, has a grip. Still open: nothing holsters or drops a held weapon, and it does not appear on enemies' "carries" line.
 
 ## 0.42.0 — 2026-12-02

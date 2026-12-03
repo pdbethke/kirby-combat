@@ -146,6 +146,92 @@ def money_source_of(session: CombatSession, attacker_id: str,
     return None if purchase is None else (owner_id, source, purchase)
 
 
+def _grip_of_power(session: CombatSession, attacker_id: str,
+                   power: AttackPower) -> str | None:
+    """The hand(s) holding the weapon this attack comes from, in HIS hands
+    (his own, or a held one by its namespaced id): `wounds._hands_of_power`,
+    the one reading of it. `GripsMissing` if the fight never stated it."""
+    from kirby_combat.wounds import _hands_of_power
+
+    return _hands_of_power(session, attacker_id, power.source_id)
+
+
+def _one_hand_or_both(grip: str | None, purchase: Any) -> str | None:
+    """``"one"`` or ``"both"`` for a gripped weapon, None for one in no hand
+    (holstered, or out of his hands): no hand is on it, so the hands change
+    nothing. A Two-Handed weapon held with one hand cannot be (`grips`
+    refuses it): refused here too rather than computed."""
+    from kirby_combat.grips import BOTH, HOLSTERED, TWO, GripsWrong, required_hands
+
+    if grip is None or grip == HOLSTERED:
+        return None
+    if required_hands(purchase) == TWO and grip != BOTH:
+        raise GripsWrong(f"{_name(purchase)!r} needs two hands but is held in "
+                         f"one ({grip!r}); grips cannot state that")
+    return "both" if grip == BOTH else "one"
+
+
+def _str_adds_damage(power: AttackPower, purchase: Any) -> bool:
+    """Where STR adds no damage (a gun, or CANNOTADD) the hands cost OCV, not
+    STR Minimum (6E2 p.201); the one definition both terms use."""
+    return bool(power.uses_str) and not cannot_add_of(purchase)
+
+
+def effective_str_minimum(session: CombatSession, *, attacker_id: str,
+                          power: AttackPower, purchase: Any) -> int:
+    """The STR Minimum this man must meet, the listed one adjusted by the
+    hands on the weapon (6E2 p.201-202):
+
+    * both hands on a One-Handed weapon: -3 (6E2 p.201);
+    * one hand on a One-and-a-Half-Handed weapon that adds STR to damage:
+      +2 (6E2 p.201; where STR adds nothing the cost is OCV instead,
+      `hands_ocv_delta`).
+
+    RULING (controller, 2026-12-03): the -3 for two hands on a One-Handed
+    weapon applies to any such weapon, a dagger included. 6E2 p.202 lets the
+    GM forbid it for a very small weapon; we do not model that.
+
+    The grip is read only when the purchase carries a STR Minimum or
+    One-and-a-Half Required Hands; a fight that never stated it raises
+    `GripsMissing` (no default). Later tasks add more terms here.
+    """
+    from kirby_combat.grips import ONE, ONEANDAHALF, required_hands
+
+    listed = str_minimum_of(purchase)
+    required = required_hands(purchase)
+    if listed <= 0 and required != ONEANDAHALF:
+        return listed
+    hands = _one_hand_or_both(_grip_of_power(session, attacker_id, power),
+                              purchase)
+    if hands == "both" and required == ONE:
+        return listed - _TWO_HANDS_STR_MIN_REDUCTION
+    if (hands == "one" and required == ONEANDAHALF
+            and _str_adds_damage(power, purchase)):
+        return listed + _ONE_HAND_ON_HALF_STR_MIN_INCREASE
+    return listed
+
+
+def hands_ocv_delta(session: CombatSession, attacker_id: str,
+                    power: AttackPower) -> int:
+    """-1 OCV for a One-and-a-Half-Handed weapon used one-handed where STR
+    adds no damage (a gun, or CANNOTADD), else 0 (6E2 p.201). MONEY fights'
+    money weapons only; the weapon's STR Minimum is unchanged then."""
+    from kirby_combat.ending import is_money_fight
+    from kirby_combat.grips import ONEANDAHALF, required_hands
+
+    found = money_source_of(session, attacker_id, power)
+    if found is None or required_hands(found[2]) != ONEANDAHALF:
+        return 0
+    purchase = found[2]
+    if not is_money_fight(session):
+        return 0
+    hands = _one_hand_or_both(_grip_of_power(session, attacker_id, power),
+                              purchase)
+    if hands == "one" and not _str_adds_damage(power, purchase):
+        return _HALF_HANDED_ONE_HAND_OCV
+    return 0
+
+
 def str_minimum_deltas(session: CombatSession, attacker_id: str,
                        power: AttackPower) -> tuple[int, int]:
     """``(ocv_delta, dc_delta)`` for this attack's STR Minimum (6E2 p.201).
@@ -172,9 +258,10 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
             or not is_money_fight(session)):
         return 0, 0
     combatant = session.combatants[attacker_id]
-    minimum = str_minimum_of(purchase)
-    if minimum <= 0:
+    if str_minimum_of(purchase) <= 0:
         return 0, 0
+    minimum = effective_str_minimum(session, attacker_id=attacker_id,
+                                    power=power, purchase=purchase)
     strength = int(combatant.combat_stats().str_)
     short = math.ceil(max(0, minimum - strength) / _STEP)
     dc = -short
@@ -192,6 +279,13 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
                - damage_classes(augment_with_str(base, kind, added), kind))
     return -short, dc
 
+
+#: 6E2 p.201: two hands on a One-Handed weapon lower its STR Minimum by 3.
+_TWO_HANDS_STR_MIN_REDUCTION = 3
+#: 6E2 p.201: one hand on a One-and-a-Half-Handed weapon raises it by 2.
+_ONE_HAND_ON_HALF_STR_MIN_INCREASE = 2
+#: 6E2 p.201: a One-and-a-Half-Handed gun used one-handed is -1 OCV.
+_HALF_HANDED_ONE_HAND_OCV = -1
 
 #: 6E2 p.200: a weapon he has no Weapon Familiarity with is -3 OCV.
 UNFAMILIAR_OCV = -3
@@ -291,6 +385,8 @@ __all__ = [
     "MoneyRulesNeedTheBuild",
     "StrMinimumUnreadable",
     "cannot_add_of",
+    "effective_str_minimum",
+    "hands_ocv_delta",
     "check_builds_present",
     "check_str_minimums",
     "familiarity_ocv_delta",

@@ -21,6 +21,7 @@ from dataclasses import replace
 
 import pytest
 from fixtures.familiarity import groups_stated, wf_group
+from fixtures.hands import all_gripped
 from fixtures.terms import (
     MONEY_LAST_SIDE_STANDING_AUTO,
     POINTS_LAST_SIDE_STANDING_AUTO,
@@ -90,16 +91,20 @@ def _man(id_, side, *, strength=10, powers=(), equipment=(), skills=()):
     return replace(HeroCombatant.from_build(hero, id=id_), side=Side.named(side))
 
 
-def _fight(terms, *combatants):
+def _fight(terms, *combatants, hands="right"):
+    """``hands``: the grip stated for every weapon (STR Minimum follows the
+    hands on the weapon, 6E2 p.201-202, so a money weapon needs one). None
+    states none, for a test of the refusal."""
     scene = Scene(
         id="room", name="Room", bounds=SceneBounds(0, 0, 0, 40, 40, 10),
         surfaces=[], walls=[], hazards=[], ambient=AmbientConditions(),
         combatant_positions={c.id: Position(10.0 + 4 * i, 10.0, 0.0)
                              for i, c in enumerate(combatants)},
     )
-    return terms_stated(CombatSession.create(
+    session = terms_stated(CombatSession.create(
         id="s", combatants=list(combatants), scene=scene, template=TEMPLATE,
         dice_roller=RandomRoller(seed=1)).start(), terms)
+    return session if hands is None else all_gripped(session, hands)
 
 
 def _attack(session, who, name):
