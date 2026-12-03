@@ -637,15 +637,112 @@ def test_a_dose_keeps_the_armor_judged_where_it_landed(monkeypatch):
     assert [d["body_dealt"] for d in _doses(missed)] == [6, 6, 6]
 
     made_doses = _doses(made)
-    assert all(d["armor"][0]["counts"] is True for d in made_doses)
-    # The pool is his resistant defense with the vest on (`compute_defense`,
-    # whatever it totals), spent once across the doses, never refilled.
+    made_landing = next(e.result_payload for e in made.event_log
+                        if e.kind == "ActionResolved"
+                        and (e.result_payload or {}).get("damage_over_time"))
+    assert made_landing["armor"][0]["roll"] == 10
+    assert made_landing["armor"][0]["counts"] is True
+    assert all(d["armor"] == made_landing["armor"] for d in made_doses)
+    # The pool is his resistant defense with the vest on, spent once across
+    # the doses and never refilled (6E1 p.332). The vest's own share is
+    # pinned apart from it: with it on less with it off (`as_struck`).
+    # KNOWN DEFECT (pre-existing, for its own task): Resistant Protection is
+    # counted twice by `compute_defense` (in the totals and as an item) and
+    # clamped to the total, so the vest's rPD 6 reads as 8 here. Fixing that
+    # double count must change this 8 to 6, deliberately.
+    from kirby_combat.armor_coverage import as_struck
     from kirby_combat.resolution.defense import compute_defense
 
     acid = next(x for x in made.combatants["gun"].attacks
                 if str(x.source_id) == "880203")
-    pool = compute_defense(made.combatants["vest"], acid).resistant_defense
+    vest = made.combatants["vest"]
+    without = as_struck(vest, [{"source_id": "880301", "counts": False}])
+    pool_with = compute_defense(vest, acid).resistant_defense
+    pool_without = compute_defense(without, acid).resistant_defense
+    assert pool_without == 0
+    assert pool_with - pool_without == 8        # the vest's share: see above
     absorbed = [d["defense_absorbed_body"] for d in made_doses]
-    assert pool > 0 and absorbed[0] == 6 and sum(absorbed) == pool
+    assert absorbed[0] == 6 and sum(absorbed) == pool_without + 8
     assert parity.divergence(missed) == []
     assert parity.divergence(made) == []
+
+
+#: A Killing 1d6 kept on him (Constant, HD's CONTINUOUS, 6E1 p.129, p.336).
+BLASTER = {"id": "880205", "xmlid": "RKA", "name": "Blaster", "levels": 1,
+           "modifiers": [OAF, {"xmlid": "CONTINUOUS", "option_id": "",
+                               "base_cost": 0.5}]}
+
+
+def _constant_fight(armor_roll, monkeypatch):
+    """The Blaster lands through the menu (its armor 3d6 ``armor_roll``),
+    then the fight runs to the attacker's next Phase, where he keeps it on
+    the vest (a dose through the attack door, `lingering._dose`), with any
+    fresh armor judgement refused."""
+    from kirby_combat import armor_coverage
+
+    session = terms_stated(CombatSession.create(
+        id="s", combatants=[_man("gun", "a", equipment=[BLASTER]),
+                            _man("vest", "b", equipment=[VEST])],
+        scene=_scene(), template=SUPERHEROIC,
+        dice_roller=FakeRoller([])).start(), MONEY_LAST_SIDE_STANDING_AUTO)
+    session = groups_stated(session, {"Blaster": "HANDGUNS"})
+    offer = next(a for a in _situation_for(session, "gun").menu
+                 if a.kind == "attack" and a.target_id == "vest"
+                 and str(a._attack_view.source_id) == "880205")
+    session = resolve_chosen(
+        session, session.combatants["gun"], offer, template=SUPERHEROIC,
+        roller=FakeRoller(_dice(CHEST, armor=[armor_roll])),
+    ).session
+
+    def no_judging(*args, **kwargs):
+        raise AssertionError("a dose judged the armor afresh")
+
+    monkeypatch.setattr(armor_coverage, "judge", no_judging)
+    encounter = Encounter(id="e", turn=session.timeline.turn,
+                          segment=session.timeline.segment, sessions=[session])
+    for _ in range(24):
+        if _doses(encounter.sessions[0]):
+            break
+        encounter = run_phase(encounter, _Script("nobody", lambda a: False),
+                              roller=_Sixes(), on_unresolvable="raise").encounter
+    monkeypatch.undo()
+    return encounter.sessions[0]
+
+
+@pytest.mark.parametrize("roll, counts, body", [
+    ((3, 3, 4), True, 0),       # 10: made, the vest stops the 6 BODY
+    ((4, 4, 3), False, 6),      # 11: missed, all 6 go through
+])
+def test_a_constant_dose_through_the_door_keeps_the_landing_judgement(
+        roll, counts, body, monkeypatch):
+    """RULING R19 (controller, 2026-12-03), the door's dose path
+    (`armor_on_hit` -> `landing_rows` -> `_kept_from_landing`): a Constant
+    attack's later dose keeps the armor answer made where it landed (6E1
+    p.394; a dose is not a new use, 6E1 p.129) and draws no armor dice."""
+    session = _constant_fight(roll, monkeypatch)
+    landing = next(e.result_payload for e in session.event_log
+                   if e.kind == "ActionResolved"
+                   and str((e.result_payload or {}).get("power_source_id")) == "880205")
+    assert landing["armor"][0]["roll"] == sum(roll)
+    assert landing["armor"][0]["counts"] is counts
+    (dose, *_) = _doses(session)
+    assert dose["lingering_mode"] == "constant"
+    assert dose["armor"] == landing["armor"]
+    assert dose["dice_rolled"]["armor"] == []
+    assert dose["body_dealt"] == body
+    assert parity.divergence(session) == []
+
+
+def test_a_defense_put_on_after_the_landing_says_why_it_does_not_count():
+    """RULING R20 (controller, 2026-12-03): a rolled defense not worn where
+    a lingering attack landed does not count against its doses; its row
+    carries the landing's location and the reason."""
+    from kirby_combat.armor_coverage import NOT_WORN_AT_LANDING, _kept_from_landing
+
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, HEROIC)
+    rows = _kept_from_landing(session.combatants["vest"], [
+        {"source_id": "880999", "name": "Gone", "location": "Head", "roll": None,
+         "needed": None, "counts": True}])
+    assert rows == [{"source_id": "880301", "name": "Test Vest",
+                     "location": "Head", "roll": None, "needed": None,
+                     "counts": False, "reason": NOT_WORN_AT_LANDING}]

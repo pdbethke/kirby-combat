@@ -790,7 +790,7 @@ def _check_start_statement(session: CombatSession, event, *, what: str,
     if late is not None:
         raise ValueError(
             f"{event.kind} for {event.combatant_id!r} after a {late.kind} row "
-            f"(sequence {late.sequence}): {what} are stated as the fight starts")
+            f"(sequence {late.sequence}): {what} must be stated as the fight starts")
     if event.combatant_id not in session.combatants:
         raise KeyError(f"{event.kind} for {event.combatant_id!r}: no such combatant")
     if any(getattr(e, "kind", None) == event.kind

@@ -25,9 +25,10 @@ RULINGS:
     coverage is judged ONCE, at the hit that lands a Constant or Damage Over
     Time attack, and every later dose of that attack keeps that answer: the
     attack landed on one spot, and a dose is not a new use. No dice are
-    drawn at a dose. Reading of R19 (controller to confirm): a rolled
-    defense he did not have on when it landed was not where it landed, and
-    does not count against its doses either.
+    drawn at a dose.
+  * RULING R20 (controller, 2026-12-03), confirming the reading of R19: a
+    rolled defense he did not have on when a lingering attack landed does
+    not count against that attack's later doses.
   * MONEY fights only (controller ruling R2, 2026-12-02, the money-gear
     stance). A POINTS fight's Requires A Roll defense is read as it always
     was, as a whole defense, and no roll is drawn (a known limit).
@@ -61,6 +62,12 @@ pure resolver is asked again with the same dice (the Roll With the Punch
 pattern). A Damage Over Time use is judged where it lands
 (`lingering.resolve_damage_over_time_use`); its doses, and a Constant
 attack's, read that judgement back (`landing_rows`).
+
+KNOWN LIMIT. R18's mixed case (an owner judged by roll, a holder judged by
+location) needs an NPC the template auto-rolls Hit Locations for, and
+`HeroCombatant.is_npc` is not yet carried (always False), so with built
+characters every fighter shares one mode until it is. The rule is in place
+for when it is.
 
 ALTERNATIVE CONSIDERED: passing the location into `compute_defense` and
 leaving the item out there (the plan's sketch). Rejected: `compute_defense`
@@ -526,17 +533,25 @@ def landing_rows(session: CombatSession, lingering_id: str) -> list[dict] | None
     raise KeyError(f"no row landed lingering attack {lingering_id!r}")
 
 
+#: Why a dose's row says a defense does not count when the landing never
+#: judged it (RULING R20).
+NOT_WORN_AT_LANDING = "not worn where the attack landed (RULING R19, R20)"
+
+
 def _kept_from_landing(target: Any, landed: list[dict]) -> list[dict]:
     """This dose's rows: the landing's answer for each rolled defense he has
-    on now; one he did not have on where it landed does not count (the
-    reading of RULING R19 in the module docstring)."""
+    on now (RULING R19). One he did not have on where it landed does not
+    count (RULING R20, controller 2026-12-03): its row carries the landing's
+    location (with Hit Locations on; None when it was judged by roll or
+    nothing was judged) and ``reason`` `NOT_WORN_AT_LANDING`."""
     by_id = {r["source_id"]: r for r in landed}
+    where = next((r["location"] for r in landed if r["location"] is not None), None)
     out = []
     for d in _equipment(target, as_bought=False):
         sid = str(d.id)
         out.append(dict(by_id[sid]) if sid in by_id else {
-            "source_id": sid, "name": _name(d), "location": None, "roll": None,
-            "needed": None, "counts": False})
+            "source_id": sid, "name": _name(d), "location": where, "roll": None,
+            "needed": None, "counts": False, "reason": NOT_WORN_AT_LANDING})
     return out
 
 
