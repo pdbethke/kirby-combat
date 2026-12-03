@@ -1,6 +1,8 @@
 """The turn loop, driving fights to decisions with no database and no HTTP."""
 from __future__ import annotations
 
+from kirby_cost.builder import GearEconomy
+
 from kirby_combat.roster import LastSideStanding
 
 import pytest
@@ -278,7 +280,8 @@ def test_the_fights_own_terms_replace_last_side_standing():
         encounter_of(fighter("a", side=Side.named("x"), dex=25),
                      fighter("b", side=Side.named("y")),
                      terms=FightTerms(stop=StopKind.FIRST_BLOOD,
-                                      end_mode=EndMode.AUTO_STOP)),
+                                      end_mode=EndMode.AUTO_STOP,
+                                      gear=GearEconomy.POINTS)),
         FirstLegalChooser(), roller=RandomRoller(seed=3),
         on_unresolvable="skip", max_turns=5,
     )
@@ -319,7 +322,8 @@ def test_an_ask_fight_puts_the_turn_limit_to_the_gm():
         encounter_of(fighter("a", side=Side.named("x"), dice=1),
                      fighter("b", side=Side.named("y"), dice=1),
                      terms=FightTerms(stop=StopKind.LAST_SIDE_STANDING,
-                                      end_mode=EndMode.ASK)),
+                                      end_mode=EndMode.ASK,
+                                      gear=GearEconomy.POINTS)),
         FirstLegalChooser(), roller=RandomRoller(seed=2),
         on_unresolvable="skip", max_turns=2,
     )

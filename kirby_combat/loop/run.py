@@ -917,15 +917,41 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     return situation
 
 
+def check_fight_ready(session: "CombatSession") -> None:
+    """Refuse a fight that cannot step, before it does: the one readiness
+    check both entry points (`run_phase`, `run_encounter`) call.
+
+    In order, each raising by name:
+      * no terms (`ending.terms_of`, `FightTermsMissing`): no default;
+      * a MONEY fight with a fighter restored from a snapshot
+        (`money_gear.check_builds_present`, `MoneyRulesNeedTheBuild`): no
+        money rule could read him;
+      * a money weapon whose STR Minimum cannot be read
+        (`money_gear.check_str_minimums`, `StrMinimumUnreadable`), here
+        rather than mid-swing;
+      * a money weapon with no stated Weapon Familiarity group
+        (`weapon_groups.check_weapon_groups`, `WeaponGroupMissing`).
+    The last three are no-ops in a POINTS fight.
+    """
+    from kirby_combat.ending import terms_of
+    from kirby_combat.money_gear import check_builds_present, check_str_minimums
+    from kirby_combat.weapon_groups import check_weapon_groups
+
+    terms_of(session)
+    check_builds_present(session)
+    check_str_minimums(session)
+    check_weapon_groups(session)
+
+
 def _end_of_the_fight(encounter: "Encounter", log_before: int) -> "PhaseResult | None":
     """The PhaseResult that stops this step at the end of the fight, or None
     to step on. See `run_phase`'s docstring and `kirby_combat.ending`."""
     from kirby_combat.ending import (
-        Ending, conclude, ended, open_proposal, terms_of, verdict_of,
+        Ending, conclude, ended, open_proposal, verdict_of,
     )
 
     session = encounter.sessions[0]
-    terms_of(session)  # FightTermsMissing: no terms, no step
+    check_fight_ready(session)  # no terms, or a money rule it cannot read
     if ended(session) is not None:
         return PhaseResult(encounter=encounter, kind="ended",
                            notes=["the fight has ended"])
@@ -1596,9 +1622,9 @@ def run_encounter(
     _require_one_fight(encounter)
     Roster(encounter.sessions[0]).validate(expected=expected_sides)
 
-    from kirby_combat.ending import Ending, conclude, terms_of
+    from kirby_combat.ending import Ending, conclude
 
-    terms_of(encounter.sessions[0])  # FightTermsMissing before anything runs
+    check_fight_ready(encounter.sessions[0])  # before anything runs
     skipped: dict[str, int] = {}
 
     phases = 0

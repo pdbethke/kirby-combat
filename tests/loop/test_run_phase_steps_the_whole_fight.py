@@ -12,6 +12,8 @@ Adjustment fade come to fire in one path and not the other.
 """
 from __future__ import annotations
 
+from kirby_cost.builder import GearEconomy
+
 import ast
 import pathlib
 
@@ -171,7 +173,8 @@ def test_a_fight_nobody_can_act_in_says_so_rather_than_spinning():
             scene=None, template=CombatTemplate.default_6e_superheroic(),
             dice_roller=RandomRoller(seed=7),
         ).start(), FightTerms(stop=StopKind.GM_ONLY,
-                              end_mode=EndMode.AUTO_STOP)),
+                              end_mode=EndMode.AUTO_STOP,
+                              gear=GearEconomy.POINTS)),
     ])
 
     with pytest.raises(ValueError, match="whole"):

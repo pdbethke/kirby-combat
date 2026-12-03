@@ -60,6 +60,7 @@ deterministic and needs nothing external. The benchmark proper drives the
 same encounter from a chooser that asks a language model instead; that
 seat lives outside this repo, and `--seat` names it.
 """
+from kirby_cost.builder import GearEconomy
 import json
 import os
 import pathlib
@@ -82,7 +83,12 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.AUTO_STOP)
+#: Gear is bought with MONEY (6E2 p.200): these are Heroic men with guns
+#: from a store, so a gun is an object that works for whoever holds it, its
+#: STR Minimum counts, and a man unfamiliar with it is -3 OCV.
+TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
+                   end_mode=EndMode.AUTO_STOP,
+                   gear=GearEconomy.MONEY)
 
 
 #: Where the builds and the weapon prefabs live on THIS machine. Both
@@ -185,6 +191,33 @@ GRIPS: dict[str, dict[str, str]] = {
     "Ike Clanton": {},
     "Billy Claiborne": {},
 }
+
+
+#: EACH GUN'S WEAPON FAMILIARITY GROUP, stated, never guessed
+#: (`weapon_groups`; Peter's ruling, 2026-12-02), as HD's WF adder XMLID
+#: (6E1 p.96). In a money fight every man is checked against the group of
+#: the gun he fires, his own included: no familiarity is -3 OCV (6E2
+#: p.200). Every Colt is a handgun; Doc's 10-gauge is a shotgun.
+WEAPON_GROUPS: dict[str, str] = {
+    "Colt Peacemaker": "HANDGUNS",
+    "Colt Frontier .44-40": "HANDGUNS",
+    "10 Gauge Double-Barrel Shotgun": "SHOTGUNS",
+}
+
+
+def state_the_weapon_groups(session):
+    """Put every man's weapon groups on the log as the fight starts
+    (`WEAPON_GROUPS`). A money weapon it does not name stops the script
+    (KeyError): a group is stated, never assumed."""
+    from kirby_combat import WeaponGroup, state_weapon_groups
+    from kirby_combat.weapons import money_attack_sources
+
+    for c in session.combatants.values():
+        guns = money_attack_sources(c)
+        if guns:
+            session = state_weapon_groups(session, c.id, tuple(
+                WeaponGroup(w.source_id, WEAPON_GROUPS[w.name]) for w in guns))
+    return session
 
 
 def state_the_grips(session):
@@ -706,6 +739,7 @@ def main() -> None:
         template=RULES,
         dice_roller=roller).start(), TERMS)
     session = state_the_grips(session)
+    session = state_the_weapon_groups(session)
     seat = _seat(seat_name, {c.id: c for c in fighters})
     result = run_encounter(
         Encounter(id="tombstone", turn=1, segment=12, sessions=[session],

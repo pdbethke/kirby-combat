@@ -35,6 +35,8 @@ Exercises:
 """
 from __future__ import annotations
 
+from kirby_cost.builder import GearEconomy
+
 from kirby_combat import events_involving
 from kirby_combat.actions.recording import resolve_attack_in_session
 from kirby_combat.models import AttackInput, AttackPower, DiceValues, StatBlockCombatant
@@ -47,7 +49,9 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.AUTO_STOP)
+TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
+                   end_mode=EndMode.AUTO_STOP,
+                   gear=GearEconomy.POINTS)
 
 
 #: A plain 8d6 Energy Blast for both fighters, so the fight is about the

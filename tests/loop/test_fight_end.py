@@ -14,6 +14,8 @@ to carry consequences back on.
 """
 from __future__ import annotations
 
+from kirby_cost.builder import GearEconomy
+
 from dataclasses import replace
 
 import pytest
@@ -49,7 +51,7 @@ def _with_terms(enc: Encounter, stop: StopKind, mode: EndMode) -> Encounter:
     session = enc.sessions[0]
     bare = replace(session, event_log=[
         e for e in session.event_log if e.kind != "FightTermsStated"])
-    return _swap(enc, state_terms(bare, FightTerms(stop=stop, end_mode=mode)))
+    return _swap(enc, state_terms(bare, FightTerms(stop=stop, end_mode=mode, gear=GearEconomy.POINTS)))
 
 
 def _decided(mode: EndMode) -> Encounter:
@@ -85,14 +87,16 @@ def test_a_fight_with_no_terms_refuses_to_step():
 def test_terms_are_read_back_from_the_log():
     enc = _open(EndMode.ASK)
     assert terms_of(enc.sessions[0]) == FightTerms(
-        stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK)
+        stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK,
+        gear=GearEconomy.POINTS)
 
 
 def test_terms_are_stated_once():
     enc = _open(EndMode.ASK)
     with pytest.raises(ValueError, match="already stated"):
         state_terms(enc.sessions[0], FightTerms(
-            stop=StopKind.FIRST_BLOOD, end_mode=EndMode.AUTO_STOP))
+            stop=StopKind.FIRST_BLOOD, end_mode=EndMode.AUTO_STOP,
+            gear=GearEconomy.POINTS))
 
 
 def test_terms_cannot_change_once_the_fight_has_moved():
@@ -103,7 +107,8 @@ def test_terms_cannot_change_once_the_fight_has_moved():
                                        if e.kind != "FightTermsStated"])
     with pytest.raises(ValueError, match="fixed when the fight starts"):
         state_terms(bare, FightTerms(stop=StopKind.GM_ONLY,
-                                     end_mode=EndMode.ASK))
+                                     end_mode=EndMode.ASK,
+                                     gear=GearEconomy.POINTS))
 
 
 # ---- auto-stop -----------------------------------------------------------

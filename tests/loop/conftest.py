@@ -1,6 +1,8 @@
 """Shared fighters for the loop tests."""
 from __future__ import annotations
 
+from kirby_cost.builder import GearEconomy
+
 import pytest
 
 from fixtures.synthetic_hero import synthetic_combatant
@@ -59,7 +61,8 @@ def fighter(
 #: engine has no default (`kirby_combat.ending`). Last side standing, ended
 #: by the engine, is what every loop test was written against.
 LOOP_TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
-                        end_mode=EndMode.AUTO_STOP)
+                        end_mode=EndMode.AUTO_STOP,
+                        gear=GearEconomy.POINTS)
 
 
 def session_of(*combatants, seed: int = 7, terms: FightTerms = LOOP_TERMS

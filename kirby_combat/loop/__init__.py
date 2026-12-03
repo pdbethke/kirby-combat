@@ -24,7 +24,7 @@ from kirby_combat.loop.registry import (
     ResolvedAction, UnresolvableAction, registered_kinds, resolve_chosen, resolves,
 )
 from kirby_combat.loop.run import (
-    EncounterResult, NoOpeningSplit, PhaseResult, TurnResult,
+    EncounterResult, NoOpeningSplit, PhaseResult, TurnResult, check_fight_ready,
     next_actor_id, pending_openings, resolve_next_actor, run_encounter, run_phase,
 )
 from kirby_combat.roster import (
@@ -40,7 +40,7 @@ __all__ = [
     "resolve_chosen", "resolves",
     "EncounterResult", "NoOpeningSplit", "PhaseResult", "StopCondition",
     "TurnResult", "pending_openings",
-    "next_actor_id", "resolve_next_actor", "run_encounter", "run_phase",
+    "check_fight_ready", "next_actor_id", "resolve_next_actor", "run_encounter", "run_phase",
     "Roster", "Verdict", "LastSideStanding",
     "AmbiguousSides", "UnexpectedSide",
 ]

@@ -29,6 +29,21 @@ UNSTAMPED_ROWS_ARE_FORMAT = 1
 UPGRADES: dict[tuple[str, int], Callable[[dict], dict]] = {}
 
 
+def _fight_terms_gain_gear(row: dict) -> dict:
+    """FightTermsStated format 1 -> 2: the row gains ``gear``.
+
+    Every fight logged at format 1 (and every unstamped, pre-0.40 row)
+    predates money gear (2026-12-02): gear was bought with character points
+    and nothing else existed. So all of them were POINTS fights. That is a
+    historical fact about those rows, not a default for new ones: a format-2
+    row without ``gear`` is refused (`ending.gear_of`).
+    """
+    return {**row, "gear": "points"}
+
+
+UPGRADES[("FightTermsStated", 1)] = _fight_terms_gain_gear
+
+
 class UnknownEventFormat(Exception):
     """A row in a format this engine cannot read: newer than the kind's
     ``FORMAT``, or older with no upgrade step to walk it up."""

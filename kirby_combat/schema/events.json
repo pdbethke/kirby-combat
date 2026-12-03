@@ -2327,7 +2327,7 @@
       "additionalProperties": false,
       "properties": {
         "__format__": {
-          "const": 1,
+          "const": 2,
           "type": "integer"
         },
         "__type__": {
@@ -2341,6 +2341,9 @@
           "$ref": "#/$defs/EventAuthor"
         },
         "end_mode": {
+          "type": "string"
+        },
+        "gear": {
           "type": "string"
         },
         "id": {
@@ -2377,7 +2380,8 @@
         "author",
         "kind",
         "stop",
-        "end_mode"
+        "end_mode",
+        "gear"
       ],
       "title": "FightTermsStated",
       "type": "object"
@@ -6044,6 +6048,93 @@
       "title": "Wall",
       "type": "object"
     },
+    "WeaponGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "WeaponGroup",
+          "enum": [
+            "WeaponGroup"
+          ],
+          "type": "string"
+        },
+        "weapon_id": {
+          "type": "string"
+        },
+        "wf": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "weapon_id",
+        "wf"
+      ],
+      "title": "WeaponGroup",
+      "type": "object"
+    },
+    "WeaponGroupsStated": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "WeaponGroupsStated",
+          "enum": [
+            "WeaponGroupsStated"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/WeaponGroup"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "WeaponGroupsStated",
+          "enum": [
+            "WeaponGroupsStated"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "groups"
+      ],
+      "title": "WeaponGroupsStated",
+      "type": "object"
+    },
     "WeaponMoved": {
       "additionalProperties": false,
       "properties": {
@@ -6136,7 +6227,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kirby-combat:schema:events:0.41.0",
+  "$id": "urn:kirby-combat:schema:events:0.42.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "oneOf": [
     {
@@ -6344,9 +6435,12 @@
       "$ref": "#/$defs/VitalsChanged"
     },
     {
+      "$ref": "#/$defs/WeaponGroupsStated"
+    },
+    {
       "$ref": "#/$defs/WeaponMoved"
     }
   ],
   "title": "CombatEvent",
-  "x-kirby-combat-version": "0.41.0"
+  "x-kirby-combat-version": "0.42.0"
 }

@@ -29,14 +29,22 @@ for every reader: `apply_event` folds the out-of-hand set into his build the
 way a Dispel's is (`actions/dispel.py`, `HeroWithPowersOff`), so his attacks,
 defences and movement are read without it and nothing else needs telling.
 
-RULING, labelled: a weapon in somebody else's hand is useless to him. 6E1
-p.382 lets a player make a Focus Personal ("only the character can use it - if
-someone else Grabs it, it's useless to that person") or Universal, says "the
-cost is identical", and HD records no choice. Handing one man's power to
-another would also mean re-costing it on his STR and his sheet, which this
-engine does not do. So the man holding it denies it to its owner and fights
-with it no better than without it. Its owner gets it back by taking it back
-(Disarm or Takeaway against the holder) or picking it up off the ground.
+RULING, labelled: in a POINTS fight, and for a Focus bought with points in
+any fight, a weapon in somebody else's hand is useless to him. 6E1 p.382 lets
+a player make a Focus usable by its owner alone or by anyone, at the same
+cost, and HD records no choice; a points-bought Focus is its owner's Power.
+So the man holding it denies it to its owner and fights with it no better
+than without it.
+
+IN A MONEY FIGHT a money weapon (one bought in the build's Equipment,
+``Weapon.money``) is an object, not anyone's Power (6E2 p.200), so it works
+for whoever holds it: `held_gear.held_purchases` puts it on the holder's
+sheet under namespaced ids, at his STR. The fight's terms say which economy
+it is (`ending.gear_economy`). Ownership does not move: it is still its
+owner's to take back.
+
+Either way its owner gets it back by taking it back (Disarm or Takeaway
+against the holder) or picking it up off the ground.
 
 NOT MODELLED: a Knocked Out man letting go ("he usually lets go of the Focus",
 6E1 p.379: usually, the GM's call); breaking a Focus by attacking it; Fast
@@ -77,6 +85,11 @@ class Weapon:
     focus: str
     #: This purchase's id and every purchase under it (a Multipower's slots).
     power_ids: frozenset[str]
+    #: True when it was found in the build's Equipment section, False in its
+    #: Powers. RULING (spec 2026-12-02 money gear): Equipment is money gear,
+    #: Powers is points gear. Derived from the build, so it is stable and part
+    #: of equality; nothing in a POINTS fight reads it.
+    money: bool
 
 
 @dataclass(frozen=True)
@@ -166,7 +179,7 @@ def accessible_foci(combatant) -> list[Weapon]:
     out: list[Weapon] = []
     seen: set[int] = set()
 
-    def walk(purchases: Iterable[Any]) -> None:
+    def walk(purchases: Iterable[Any], money: bool) -> None:
         for p in purchases or []:
             # A slot is reachable both under its framework and in the
             # build's own list; it is one object.
@@ -179,13 +192,105 @@ def accessible_foci(combatant) -> list[Weapon]:
             if focus is not None and getattr(p, "id", None) not in (None, ""):
                 out.append(Weapon(
                     owner_id=owner, weapon_id=str(p.id), name=_label(p),
-                    focus=focus, power_ids=_ids_under(p),
+                    focus=focus, power_ids=_ids_under(p), money=money,
                 ))
                 continue          # the whole purchase goes as one object
-            walk(_children(p))
+            walk(_children(p), money)
 
-    walk(getattr(build, "powers", None))
-    walk(getattr(build, "equipment", None))
+    walk(getattr(build, "powers", None), False)
+    walk(getattr(build, "equipment", None), True)
+    return out
+
+
+def money_weapons(combatant) -> list[Weapon]:
+    """His Accessible Foci that are money gear (bought as Equipment): what
+    can change hands in a MONEY fight, and so the only money gear whose
+    Charges travel (`held_gear`, `charges`). Not the set the money RULES
+    read; that is `money_attack_sources`."""
+    return [w for w in accessible_foci(combatant) if w.money]
+
+
+@dataclass(frozen=True)
+class MoneyAttackSource:
+    """One purchase in his Equipment that makes at least one attack: a
+    weapon in the sense 6E2 p.200-201 (Weapon Familiarity, STR Minimum)
+    read. A framework is one source with its slots under it."""
+
+    owner_id: str
+    #: The top-level Equipment purchase's id. A takeable weapon's
+    #: `Weapon.weapon_id` is the same id when its Focus is on this purchase.
+    source_id: str
+    name: str
+    #: This purchase's id and every purchase under it.
+    power_ids: frozenset[str]
+
+
+def money_attack_sources(combatant) -> list[MoneyAttackSource]:
+    """His top-level Equipment purchases that make an attack: THE money
+    weapons, for every money rule (final review F1, 2026-12-02).
+
+    Top-level: a framework's slots belong to their framework (kirby-cost
+    also lists them in the section; they are counted once, under it).
+    Makes an attack: the purchase or a part under it has an attack xmlid,
+    the same test `HeroCombatant._attacks_from_build` builds attacks with.
+    Read off his build as bought (``dispel.original_hero``), in the
+    identity he is in, as `accessible_foci` reads it; a snapshot-rebuilt
+    combatant has no build and so none (a MONEY fight refuses him,
+    `money_gear.check_builds_present`).
+
+    Whatever its Focus, or none: 6E2 p.200 asks about a weapon, not about
+    whether it can be taken. Binoculars or armor bought in Equipment make
+    no attack and are not here. What can change HANDS is the narrower
+    `money_weapons` (Accessible Foci only).
+
+    ALTERNATIVE CONSIDERED: one definition for both (Accessible Foci in
+    Equipment). Rejected: an OIF gun then had no Weapon Familiarity, while
+    OAF binoculars were refused for lacking a group.
+    """
+    from kirby_combat.actions.dispel import original_hero
+    from kirby_combat.hero_view import _ATTACK_XMLIDS
+    from kirby_combat.identity import in_play
+
+    if getattr(combatant, "snapshot", None) is not None:
+        return []
+    state = getattr(combatant, "state", None)
+    hero = getattr(combatant, "hero", None)
+    if state is None or hero is None:
+        return []
+    equipment = list(getattr(original_hero(hero), "equipment", None) or [])
+    inside = {id(part) for p in equipment for part in _parts_below(p)}
+
+    def makes_an_attack(purchase) -> bool:
+        stack, seen = [purchase], set()
+        while stack:
+            p = stack.pop()
+            if id(p) in seen:
+                continue
+            seen.add(id(p))
+            if not in_play(p, in_hero_id=state.in_hero_id):
+                continue
+            if (getattr(p, "xmlid", None) or "").upper() in _ATTACK_XMLIDS:
+                return True
+            stack.extend(_children(p))
+        return False
+
+    owner = str(combatant.id)
+    return [MoneyAttackSource(owner_id=owner, source_id=str(p.id), name=_label(p),
+                              power_ids=_ids_under(p))
+            for p in equipment
+            if id(p) not in inside and makes_an_attack(p)]
+
+
+def _parts_below(purchase) -> list:
+    """Every purchase under ``purchase``, at any depth (not itself)."""
+    out, stack, seen = [], list(_children(purchase)), set()
+    while stack:
+        p = stack.pop()
+        if id(p) in seen:
+            continue
+        seen.add(id(p))
+        out.append(p)
+        stack.extend(_children(p))
     return out
 
 
@@ -421,7 +526,7 @@ def knock_away(session: "CombatSession", weapon: Weapon, *, attacker_id: str,
 __all__ = [
     "ACCESSIBLE_FOCI", "DISARMED", "TAKEN", "PICKED_UP",
     "Weapon", "OnGround", "InHand", "WeaponsInPlay",
-    "accessible_foci", "locations", "out_of_hand_ids", "weapons_in_play",
+    "MoneyAttackSource", "accessible_foci", "money_attack_sources", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
     "find_weapon", "holder_of", "on_ground", "ground_position", "move_weapon",
     "disarm_contest", "wrench_contest", "disarm_landing", "knock_away",
     "str_body",

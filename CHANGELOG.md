@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.42.0 — 2026-12-02
+
+**Money gear in a fight.** Modern-arsenal spec build step 3; a held money weapon works for whoever holds it, with STR Minimum and Weapon Familiarity.
+
+### BREAKING
+- `FightTerms.gear` (`GearEconomy.POINTS` or `GearEconomy.MONEY`) is required; no default. Anything that states `FightTerms` must now state `gear`.
+- `FightTermsStated` is FORMAT 2. Format-1 rows upgrade on read, stating `gear=points` (money gear did not exist before this release). `gear_economy(session)` reads it.
+
+### Added
+- `Weapon.money` and `money_weapons`: an Accessible Focus bought in Equipment, which is what can change hands. In a MONEY fight a held money weapon works for its holder (`held_gear.py`; held ids are namespaced `"{owner}/{id}"`, since builder ids collide across builds). A money weapon's Charges and Clips travel with it, whoever fires it or changes a clip.
+- `MoneyAttackSource` and `money_attack_sources`: each top-level Equipment purchase that makes an attack, whatever its Focus (a framework counts once, with its slots). This is the one definition the money RULES read: Weapon Familiarity, STR Minimum, and the fight-start checks. An OIF gun bought in Equipment gets both; binoculars or armor need no group.
+- STR Minimum in MONEY fights (`money_gear.py`, 6E2 p201); `check_str_minimums` refuses an unreadable or unstated minimum at fight start. `AttackPower.unaugmented` (appears in snapshots; numbers unchanged).
+- `WeaponGroupsStated` / `weapon_groups.py`: -3 OCV without Weapon Familiarity for the weapon (6E2 p200), owner included; `check_weapon_groups` at fight start. A statement must cover every money weapon the fighter has; a partial or empty one is refused, naming what it leaves out. Groups are keyed by the `MoneyAttackSource.source_id`.
+- `loop.run.check_fight_ready(session)`: the one readiness check both `run_phase` and `run_encounter` call. It checks the terms, then builds (`MoneyRulesNeedTheBuild`), then STR Minimums, then weapon groups.
+- `ending.is_money_fight` (the one predicate the money rules ask) and `ending.predates_gear_economy`. A log with no `FightTermsStated` at all predates money gear, so held-weapon folding and Charges counting replay it as POINTS.
+- The corral examples fight for MONEY with weapon groups stated.
+
+- A held money armor or shield protects whoever holds it (Peter, 2026-12-02: "yes"; a money item is an object, 6E2 p.200).
+
+### Fixed
+- `GripsStated` now round-trips through `from_dict`.
+
+### Fixed — Charges follow the books (Peter, 2026-12-02: "yes fix it"). POINTS behaviour change
+These change POINTS counts where they were wrong. Whose supply a use comes out of is decided by what the Charges are bought on (`charges.charge_pool`):
+- **A List's Charges are each item's own.** A List is Hero Designer's grouping of powers that share common modifiers (HD manual p.29), and a common modifier applies to each item. Before, a List's Charges were one supply that firing any item emptied for all. Powers meant to share fuel buy an Endurance Reserve (6E1 p.373). An item's clips and reload time are read off the List's Charges (`charges.charge_carrier`, 6E1 p.371).
+- **A Compound Power's part runs dry with the Compound.** A Compound is one power, so a part whose Charges are on the Compound draws on the Compound's supply. Before, the part never ran dry. A Compound bought as a framework slot draws on the reserve.
+- **A Dispelled or out-of-identity slot keeps its past uses on its reserve** (6E1 p.403, p.409; p.373 on a Multipower's overall Charges; HD manual p.29 makes Charges the exception to "the item's own modifier wins"). Before, those uses dropped out of the reserve's count while the slot was out of play. Framework reserves (Multipower, VPP, Elemental Control) remain one supply for every slot.
+- Where a use is counted (`charges._pools_of`) is read off the build as bought, at any depth, for POINTS and MONEY alike, and agrees with `charge_pool` for every power. `_money_weapon_pools` is gone; the MONEY count reads the same mapping, keyed by (owner, pool). The two strict xfails are now ordinary tests (`tests/test_charges_points_defects_fixed.py`); `tests/test_charges_follow_the_books.py` covers Lists, frameworks and Compounds.
+- Charges on any other purchase that encloses one (not a framework, List or Compound Power) raise `TypeError`, naming it, rather than guess.
+
+### Known limits / not built
+- A combatant rebuilt from a snapshot has no build, so no money rule can read him. A MONEY fight with one refuses to step (`MoneyRulesNeedTheBuild`, naming him). POINTS fights are unchanged.
+- A held weapon has no grip, so an arm wound does not spoil it and nothing holsters it. It also does not appear on enemies' "carries" line.
+- A money weapon that comes into play mid-fight (an identity switch) stops the fight: its group was never stated.
+- An item whose STR Minimum alias is unreadable cannot be used as money gear, because the fight refuses to start. 19 licensed items are affected.
+- 6E2 p201's STR Minimum reduction for a weapon used two-handed is not built.
+
+### Downstream
+- kirby-ai `tests/terms.py` states `FightTerms` and must add `gear` when it moves to 0.42.0. The parked kirby-api is untouched.
+- Requires kirby-cost >= 0.12.0, which must be released first (then kirby-arsenal, then this).
+
 ## 0.41.0 — 2026-11-29
 
 **Gritty Western Hero lethality, and the O.K. Corral fought as it was.** Rulings are Peter's (2026-11-27); each rule cites its page.

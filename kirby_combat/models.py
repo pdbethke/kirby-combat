@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from kirby_cost.engine.damage import Dice
+
     from kirby_combat.hero_view import SlotStep
     from kirby_combat.resolution.surprise import Surprise
 from typing import Any
@@ -167,6 +169,12 @@ class AttackPower:
     # SIDEEFFECTS / INCREASEDEND detection across the whole corpus.
     # None for synthetic views (the bare STR strike) that have no source power.
     source_id: int | None = None
+    #: The dice before the wielder's STR was added, or None when `hero_view`
+    #: added no STR (a gun, a Blast, an attack stated by hand). A money
+    #: weapon's STR Minimum (6E2 p.201) lets only the STR above the minimum
+    #: add damage, so `money_gear.str_minimum_deltas` re-adds from here.
+    #: NONE IS NOT "NO DICE": it means these ARE the dice.
+    unaugmented: Dice | None = None
     #: Area Of Effect (6E1 p.321-326), or None when the power was not bought
     #: with it. A `power_modifiers.AreaSpec` says what shape and size, and
     #: whether the engine can resolve it at all (`AreaSpec.unbuilt`).

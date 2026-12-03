@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, get_args
 # `rulings` imports nothing from the session at module level, so no cycle.
 from kirby_combat.rulings import Ruling
 from kirby_combat.grips import Grip
+from kirby_combat.weapon_groups import WeaponGroup
 
 if TYPE_CHECKING:
     from kirby_combat.session.timeline import ActionIntent
@@ -1312,6 +1313,21 @@ class GripsStated(BaseEvent):
 
 
 @dataclass
+class WeaponGroupsStated(BaseEvent):
+    """The Weapon Familiarity group of each of one fighter's money weapons
+    (`kirby_combat.weapon_groups`; 6E2 p.200, 6E1 p.96).
+
+    Stated once per fighter as the fight starts, in the same window as
+    `GripsStated` (Peter's ruling, 2026-12-02: stated, never guessed), and
+    only in a MONEY fight. Data only: read from the log by
+    `weapon_groups.group_of`.
+    """
+    kind: Literal["WeaponGroupsStated"] = field(default="WeaponGroupsStated", init=False)
+    combatant_id: str = ""
+    groups: tuple[WeaponGroup, ...] = ()
+
+
+@dataclass
 class GripChanged(BaseEvent):
     """A weapon of his drawn into a hand, or put back in its holster
     (`kirby_combat.holster`; 6E1 p.76, 6E2 p.23). ``hands`` is the grip it
@@ -1344,12 +1360,15 @@ class ClipChanged(BaseEvent):
 class FightTermsStated(BaseEvent):
     """The fight's terms (`kirby_combat.ending`): which stop condition decides
     it (``stop``, a `StopKind` value) and who confirms its end (``end_mode``,
-    an `EndMode` value). Stated once as the fight starts, in the same window
+    an `EndMode` value), and which economy its gear was bought in (``gear``,
+    a kirby-cost `GearEconomy` value, "points" or "money"). Stated once as the fight starts, in the same window
     as `RulingsStated`; ``run_phase`` reads it and refuses a fight without
     it. Data only: nothing on the snapshot holds it."""
+    FORMAT: ClassVar[int] = 2  # 2: gained `gear` (2026-12-02)
     kind: Literal["FightTermsStated"] = field(default="FightTermsStated", init=False)
     stop: str = ""
     end_mode: str = ""
+    gear: str = ""
 
 
 @dataclass
@@ -1462,6 +1481,7 @@ CombatEvent = (
     | SessionEnded
     | FightTermsStated
     | GripsStated
+    | WeaponGroupsStated
     | GripChanged
     | ClipChanged
     | StructureBroughtDown

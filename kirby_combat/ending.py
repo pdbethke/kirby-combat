@@ -32,6 +32,8 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import TYPE_CHECKING
 
+from kirby_cost.builder import GearEconomy
+
 from kirby_combat.roster import LastSideStanding, Roster, StopCondition, Verdict
 from kirby_combat.side import Side
 
@@ -70,10 +72,16 @@ class Ending(str, Enum):
 
 @dataclass(frozen=True)
 class FightTerms:
-    """The fight's stop condition and how its end is confirmed. Both required."""
+    """The fight's stop condition, how its end is confirmed, and the economy
+    its gear was bought in. All three required: none has a default.
+
+    ``gear`` is kirby-cost's `GearEconomy` (POINTS: gear costs character
+    points; MONEY: gear costs the campaign's money). Reused, not redefined,
+    so the fight and the build engine cannot disagree on the two names."""
 
     stop: StopKind
     end_mode: EndMode
+    gear: GearEconomy
 
 
 class FightTermsMissing(Exception):
@@ -119,15 +127,59 @@ def condition_for(stop: StopKind) -> StopCondition:
 
 # ---- reading the log -----------------------------------------------------
 
+def gear_of(value: object, *, where: str) -> GearEconomy:
+    """``value`` (a stored ``gear``) as a `GearEconomy`, or a refusal that
+    says what is wrong and what to pass. No default for a missing value."""
+    try:
+        return GearEconomy(value)
+    except ValueError:
+        allowed = ", ".join(repr(g.value) for g in GearEconomy)
+        raise ValueError(
+            f"{where}: gear is missing or invalid ({value!r}); state the "
+            f"economy the fight's gear was bought in, one of {allowed}"
+        ) from None
+
+
 def terms_of(session: "CombatSession") -> FightTerms:
     """The fight's terms, from its log. Raises `FightTermsMissing` if none."""
     for event in session.event_log:
         if getattr(event, "kind", None) == "FightTermsStated":
             return FightTerms(stop=StopKind(event.stop),
-                              end_mode=EndMode(event.end_mode))
+                              end_mode=EndMode(event.end_mode),
+                              gear=gear_of(event.gear,
+                                         where="FightTermsStated"))
     raise FightTermsMissing(
         f"session {session.id!r} has no FightTermsStated: state its terms "
         "(kirby_combat.ending.state_terms) as the fight starts")
+
+
+def gear_economy(session: "CombatSession") -> GearEconomy:
+    """The economy the fight's gear was bought in, from its log. Raises
+    `FightTermsMissing` if the fight has no terms (no default)."""
+    return terms_of(session).gear
+
+
+def is_money_fight(session: "CombatSession") -> bool:
+    """True when the fight's gear was bought with money (`gear_economy`).
+    Raises `FightTermsMissing` if the fight has no terms (no default). The
+    one predicate every money rule asks (`money_gear`, `weapon_groups`)."""
+    return gear_economy(session) is GearEconomy.MONEY
+
+
+def predates_gear_economy(session: "CombatSession") -> bool:
+    """True when the log carries no `FightTermsStated` at all.
+
+    A HISTORICAL FACT, not a default (2026-12-02, money-gear final review):
+    money gear arrived in 0.40, with the economy stated in the terms, so a
+    log with no terms was written before it, when every fight's gear was
+    bought with points. The same reasoning upgrades a format-1 terms row to
+    points (`session.event_formats`). Only the folds that replay such logs
+    read it (`held_gear.held_purchases`, `charges.spent_charges`); a live
+    fight cannot get there, because `loop.run.check_fight_ready` refuses a
+    fight with no terms.
+    """
+    return not any(getattr(e, "kind", None) == "FightTermsStated"
+                   for e in (getattr(session, "event_log", None) or []))
 
 
 def ended(session: "CombatSession") -> "SessionEnded | None":
@@ -171,7 +223,8 @@ def state_terms(session: "CombatSession", terms: FightTerms) -> "CombatSession":
     from kirby_combat.session.events import FightTermsStated, make_author_engine
     return _append(session, FightTermsStated, author=make_author_engine(),
                    stop=StopKind(terms.stop).value,
-                   end_mode=EndMode(terms.end_mode).value)
+                   end_mode=EndMode(terms.end_mode).value,
+                   gear=GearEconomy(terms.gear).value)
 
 
 def end_fight(session: "CombatSession", ending: Ending, winner: str | None,
@@ -241,5 +294,7 @@ __all__ = [
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "FirstBlood",
     "GmOnly", "StopKind", "answer_end", "call_fight", "conclude",
     "condition_for", "declined_verdicts", "end_fight", "ended",
-    "open_proposal", "propose_end", "state_terms", "terms_of", "verdict_of",
+    "gear_economy", "gear_of", "is_money_fight", "open_proposal",
+    "predates_gear_economy", "propose_end", "state_terms",
+    "terms_of", "verdict_of",
 ]

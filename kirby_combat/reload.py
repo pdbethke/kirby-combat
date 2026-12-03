@@ -46,7 +46,7 @@ def _charged_powers(actor: Any) -> list:
 
 def reload_offers(session, actor: Any) -> list:
     """A fresh clip for each pool he has fired from and has clips left for."""
-    from kirby_combat.charges import charge_pool, clips_changed, clips_on, increased_reload, spent_charges
+    from kirby_combat.charges import charge_carrier, charge_pool, clips_changed, clips_on, increased_reload, spent_charges
     from kirby_combat.enumeration import LegalAction
     from kirby_combat.holster import has_fast_draw
 
@@ -59,7 +59,7 @@ def reload_offers(session, actor: Any) -> list:
         if pool is None or pool[0] in seen:
             continue
         seen.add(pool[0])
-        owner = power if pool[0] == str(getattr(power, "id", "")) else getattr(power, "parent", power)
+        owner = charge_carrier(power)      # whose Charges modifier: clips, reload
         clips = clips_on(owner)
         if clips <= 1 or increased_reload(owner) is not None:
             continue
@@ -67,7 +67,10 @@ def reload_offers(session, actor: Any) -> list:
             continue                       # no clips left to put in
         if spent.get(pool[0], 0) <= 0:
             continue                       # this clip is still full
-        name = getattr(owner, "name", None) or getattr(owner, "alias", "") or pool[0]
+        # Named for the supply: the power itself (a List item's own), else
+        # the framework or Compound whose supply it is.
+        supply = power if pool[0] == str(getattr(power, "id", "")) else owner
+        name = getattr(supply, "name", None) or getattr(supply, "alias", "") or pool[0]
         left = pool[1] - spent.get(pool[0], 0)
         kind = FAST_RELOAD if fast else RELOAD
         out.append(LegalAction(

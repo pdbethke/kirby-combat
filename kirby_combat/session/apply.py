@@ -268,12 +268,24 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     if kind == "WeaponMoved":
         # Out of his hand is off for him, for every reader: the same fold a
-        # Dispel takes (`kirby_combat.weapons`). The holder gains nothing
-        # (6E1 p.382; see the module's ruling), so only the owner is folded.
+        # Dispel takes (`kirby_combat.weapons`). In a MONEY fight a money
+        # weapon in another man's hand is his (6E2 p.200, `held_gear`), so
+        # the man it went to and the man it left are refolded too; in a
+        # POINTS fight their folds add nothing (6E1 p.382 ruling).
         from kirby_combat.actions.dispel import fold_dispel
+        from kirby_combat.weapons import InHand, locations
 
-        return fold_dispel(replace(session, event_log=new_log, updated_at=now),
-                           event.owner_id)
+        was = locations(session).get((event.owner_id, event.weapon_id),
+                                     InHand(event.owner_id))
+        refold = [event.owner_id]
+        for who in (event.holder_id,
+                    was.holder_id if isinstance(was, InHand) else ""):
+            if who and who not in refold:
+                refold.append(who)
+        session = replace(session, event_log=new_log, updated_at=now)
+        for who in refold:
+            session = fold_dispel(session, who)
+        return session
 
     if kind == "BarrierRaised":
         return _fold_barrier(session, new_log, now, event)
@@ -312,6 +324,29 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
         return fold_dispel(replace(session, event_log=new_log, updated_at=now),
                            event.combatant_id)
+
+    if kind == "WeaponGroupsStated":
+        # Read from the log (`weapon_groups.group_of`). Once per fighter, a
+        # fighter in the fight, in the start window, in a MONEY fight, and
+        # only his money weapons, each with a group HD defines.
+        from kirby_combat.weapon_groups import WeaponGroupWrong, check_statement
+
+        late = next((e for e in session.event_log
+                     if getattr(e, "kind", None) not in _START_WINDOW), None)
+        if late is not None:
+            raise ValueError(
+                f"WeaponGroupsStated for {event.combatant_id!r} after a "
+                f"{late.kind} row (sequence {late.sequence}): weapon groups "
+                "are stated as the fight starts")
+        if event.combatant_id not in session.combatants:
+            raise KeyError(f"WeaponGroupsStated for {event.combatant_id!r}: "
+                           "no such combatant")
+        if any(getattr(e, "kind", None) == "WeaponGroupsStated"
+               and e.combatant_id == event.combatant_id for e in session.event_log):
+            raise WeaponGroupWrong(
+                f"WeaponGroupsStated for {event.combatant_id!r}: already stated")
+        check_statement(session, event.combatant_id, event.groups)
+        return replace(session, event_log=new_log, updated_at=now)
 
     if kind == "GripChanged":
         # Drawn or holstered (`kirby_combat.holster`): refold his sheet.
@@ -748,18 +783,22 @@ def _enforce_lightning_reflexes_phase_restriction(
 
 #: Rows that may precede a fight's terms: the opening, and other statements
 #: made as it starts. The first row of any other kind closes the window.
-_START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated")
+_START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated",
+                 "WeaponGroupsStated")
 
 
 def _check_ending_event(session, event) -> None:
     """Refuse an ending-family event the live fight would not have written,
     so a replay refuses it too (`kirby_combat.ending`)."""
-    from kirby_combat.ending import EndMode, Ending, StopKind, ended, open_proposal
+    from kirby_combat.ending import (
+        EndMode, Ending, StopKind, ended, gear_of, open_proposal,
+    )
 
     kind = event.kind
     if kind == "FightTermsStated":
         StopKind(event.stop)
         EndMode(event.end_mode)
+        gear_of(event.gear, where=f"FightTermsStated in session {session.id!r}")
         if any(getattr(e, "kind", None) == "FightTermsStated"
                for e in session.event_log):
             raise ValueError(

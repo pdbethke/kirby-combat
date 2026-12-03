@@ -25,6 +25,8 @@ licensed content.
 """
 from __future__ import annotations
 
+from kirby_cost.builder import GearEconomy
+
 import os
 import sys
 
@@ -37,7 +39,14 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.AUTO_STOP)
+#: Gear is bought with MONEY (6E2 p.200), as in `the_ok_corral`. The guns
+#: here are authored `AttackPower`s on synthetic men, not Equipment
+#: purchases, so no man owns a money weapon: there is no Weapon Familiarity
+#: group to state (`weapon_groups`) and no STR Minimum to read, and the
+#: fight runs as it did under POINTS.
+TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
+                   end_mode=EndMode.AUTO_STOP,
+                   gear=GearEconomy.MONEY)
 
 
 
