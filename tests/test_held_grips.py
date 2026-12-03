@@ -246,7 +246,7 @@ def test_held_weapon_wound_spoils_it():
     session, _ = resolve_attack_in_session(session, AttackInput(
         attacker=c, target=session.combatants["B"], power=c.attacks[0],
         distance_m=2, aim="Arm",
-        dice=DiceValues(to_hit=[1, 1, 1], damage=[3, 3, 3, 3], stun_multiplier=[1])),
+        dice=DiceValues(to_hit=[1, 1, 1], damage=[3, 3, 3, 3], stun_multiplier=[1]), shots_fired=1),
         RULES, roller=_AlwaysLow(seed=1))
     wound = session.event_log[-1].result_payload[WOUND]
     assert (wound["severity"], wound["side"], wound["took_effect"]) == (

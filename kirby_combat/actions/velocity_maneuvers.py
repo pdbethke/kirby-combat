@@ -156,7 +156,7 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
     attack = AttackInput(
         attacker=me, target=target, power=power, distance_m=None, aim=None,
         dice=_attack_dice(roller, full + (1 if half else 0)),
-        ocv_modifier=ocv,
+        ocv_modifier=ocv, shots_fired=1
     )
     session, result = resolve_attack_in_session(
         session, attack, template, action_type="strike", roller=roller,

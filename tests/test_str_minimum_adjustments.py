@@ -12,6 +12,7 @@ import pytest
 from fixtures.familiarity import groups_stated, wf_group
 from fixtures.terms import MONEY_LAST_SIDE_STANDING_AUTO, POINTS_LAST_SIDE_STANDING_AUTO
 from test_str_minimum import OAF, _attack, _fight, _knife, _man, _pistol, _str_min
+from test_str_minimum import TEMPLATE as TEMPLATE_FOR_TEST
 
 from kirby_combat.actions.recording import _fold_session_cvs
 from kirby_combat.grips import GripsMissing, GripsWrong
@@ -32,7 +33,6 @@ def _template_needed():
 HALF = {"xmlid": "REQUIREDHANDS", "option_id": "ONEANDAHALF", "base_cost": -0.25}
 TWO = {"xmlid": "REQUIREDHANDS", "option_id": "TWO", "base_cost": -0.5}
 MONEY = MONEY_LAST_SIDE_STANDING_AUTO
-from test_str_minimum import TEMPLATE as TEMPLATE_FOR_TEST  # noqa: E402
 
 
 def _gun(*extra, minimum="12"):
@@ -117,7 +117,7 @@ def test_offered_resolved_folded():
         power = _attack(session, "m", "Pistol")     # offered
         attack = AttackInput(attacker=session.combatants["m"],
                              target=session.combatants["o"], power=power,
-                             distance_m=2, aim=None, dice=DiceValues())
+                             distance_m=2, aim=None, dice=DiceValues(), shots_fired=1)
         return _fold_session_cvs(session, attack).ocv_modifier
 
     assert fold("right") - fold("both") == -1
@@ -248,3 +248,41 @@ def test_the_burst_resolver_states_its_shots_to_the_door():
         assert base.shots_fired == shots
         ocv[shots] = _fold_session_cvs(session, base).ocv_modifier
     assert ocv[1] - ocv[3] == 1
+
+
+def test_attack_input_requires_shots_fired():
+    """Ruling R9: the shots are stated by every constructor, never defaulted."""
+    session = _auto_session()
+    with pytest.raises(TypeError, match="shots_fired"):
+        AttackInput(attacker=session.combatants["m"],
+                    target=session.combatants["o"],
+                    power=_attack(session, "m", "Pistol"), distance_m=2,
+                    aim=None, dice=DiceValues())
+
+
+def test_area_aim_reads_the_shots():
+    """The Area roll against its point (`area_attack._aim`) adds the OCV
+    delta itself: one shot is not short, a burst is."""
+    from kirby_combat.actions.area_attack import _aim
+
+    session = _auto_session()
+    power = _attack(session, "m", "Pistol")
+
+    def aimed(shots):
+        attack = AttackInput(attacker=session.combatants["m"],
+                             target=session.combatants["o"], power=power,
+                             distance_m=2, aim=None, dice=DiceValues(),
+                             shots_fired=shots)
+        return _aim(session, attack, None).roll_input.ocv_modifier
+
+    assert aimed(1) - aimed(3) == 1
+
+
+def test_an_autofire_minimum_under_five_is_refused_at_fight_start():
+    from kirby_combat.money_gear import StrMinimumInconsistent, check_str_minimums
+
+    session = _auto_session(minimum="4")
+    with pytest.raises(StrMinimumInconsistent, match="Pistol"):
+        check_str_minimums(session)
+    check_str_minimums(_auto_session(minimum="5"))
+    check_str_minimums(_auto_session(minimum="4", autofire=False))

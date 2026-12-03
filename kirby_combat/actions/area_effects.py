@@ -84,7 +84,7 @@ def _per_target_hit(session, actor, victim, view, dice_to_hit, template):
                 if a is not None and v is not None and view.is_ranged else None)
     attack = AttackInput(attacker=session.combatants[actor.id], target=victim,
                          power=view, distance_m=distance, aim=None,
-                         dice=DiceValues(to_hit=dice_to_hit))
+                         dice=DiceValues(to_hit=dice_to_hit), shots_fired=1)
     return resolve_to_hit(_fold_session_cvs(session, attack, None), template)
 
 
@@ -117,7 +117,7 @@ def resolve_area_effect(session, actor, action: "LegalAction", *, template,
         attacker=session.combatants[actor.id], target=target, power=view,
         distance_m=None, aim=None,
         dice=DiceValues(to_hit=roller.roll_dice(3, 6),
-                        damage=roller.roll_dice(dice_count, 6)),
+                        damage=roller.roll_dice(dice_count, 6)), shots_fired=1
     )
     placed = area_use(session, attack, template, roller=roller,
                       declaration_event_id=None, action_type=kind,
@@ -232,7 +232,7 @@ def resolve_area_drain(session, actor, action: "LegalAction", *, template, rolle
     spec = view.area
     attack = AttackInput(
         attacker=session.combatants[actor.id], target=target, power=view,
-        distance_m=None, aim=None, dice=DiceValues(to_hit=roller.roll_dice(3, 6)),
+        distance_m=None, aim=None, dice=DiceValues(to_hit=roller.roll_dice(3, 6)), shots_fired=1
     )
     placed = area_use(session, attack, template, roller=roller,
                       declaration_event_id=None, action_type="drain",
@@ -341,7 +341,7 @@ def resolve_area_mind_control(session, actor, action: "LegalAction", *,
         dcv_modifier=AREA_MENTAL_DMCV - int(target.dmcv),
     )
     attack = AttackInput(attacker=me, target=target, power=view, distance_m=None,
-                         aim=None, dice=DiceValues(), fixed_to_hit=to_hit)
+                         aim=None, dice=DiceValues(), fixed_to_hit=to_hit, shots_fired=1)
     placed = area_use(session, attack, template, roller=roller,
                       declaration_event_id=None, action_type="mind_control",
                       combat_type=None)

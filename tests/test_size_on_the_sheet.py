@@ -53,7 +53,7 @@ def test_every_shot_at_him_gets_it():
         attack = AttackInput(attacker=session.combatants["shooter"],
                              target=session.combatants[target_id],
                              power=session.combatants["shooter"].attacks[0],
-                             distance_m=2, aim=None, dice=DiceValues())
+                             distance_m=2, aim=None, dice=DiceValues(), shots_fired=1)
         return _fold_session_cvs(session, attack).ocv_modifier
 
     assert ocv_at("horse") - ocv_at("man") == 2

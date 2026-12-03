@@ -81,7 +81,7 @@ def _shoot(*, with_barrel: bool):
         attacker=session.combatants["shooter"],
         target=session.combatants["mark"],
         power=_gun(), distance_m=10.0, aim=None,
-        dice=DiceValues(to_hit=[3, 3, 3], damage=[3, 3]),
+        dice=DiceValues(to_hit=[3, 3, 3], damage=[3, 3]), shots_fired=1
     )
     return resolve_attack_in_session(session, attack, TEMPLATE)
 
@@ -127,7 +127,7 @@ def test_a_scene_without_positions_is_not_an_error():
         attacker=session.combatants["shooter"],
         target=session.combatants["mark"],
         power=_gun(), distance_m=None, aim=None,
-        dice=DiceValues(to_hit=[3, 3, 3], damage=[3, 3]),
+        dice=DiceValues(to_hit=[3, 3, 3], damage=[3, 3]), shots_fired=1
     )
     new_session, result = resolve_attack_in_session(session, attack, TEMPLATE)
     assert new_session.event_log[-1].result_payload["cover_level"] == 0

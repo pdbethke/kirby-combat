@@ -139,7 +139,7 @@ def attack_roll(session: "CombatSession", actor, target, power, roller, template
             distance = distance_3d(here, there)
     attack = _fold_session_cvs(session, AttackInput(
         attacker=actor, target=target, power=_attack_view(power),
-        distance_m=distance, aim=None, dice=DiceValues(to_hit=roller.roll_dice(3, 6)),
+        distance_m=distance, aim=None, dice=DiceValues(to_hit=roller.roll_dice(3, 6)), shots_fired=1
     ))
     return resolve_to_hit(attack, template)
 

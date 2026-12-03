@@ -148,7 +148,7 @@ def _hitting_attack(attacker, target) -> AttackInput:
             # The 2d6 Knockback roll (6E2 p.116): 12 against 11 BODY, so he
             # stays where he stands.
             knockback=[6, 6],
-        ),
+        ), shots_fired=1,
     )
 
 

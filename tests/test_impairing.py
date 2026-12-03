@@ -55,7 +55,7 @@ def _shoot(session, where, body_dice, rolls, rules=RULES, by="shooter", at="hit"
     attack = AttackInput(
         attacker=shooter, target=session.combatants[at], power=shooter.attacks[0],
         distance_m=2, aim=where,
-        dice=DiceValues(to_hit=[1, 1, 1], damage=list(body_dice), stun_multiplier=[1]))
+        dice=DiceValues(to_hit=[1, 1, 1], damage=list(body_dice), stun_multiplier=[1]), shots_fired=1)
     session, result = resolve_attack_in_session(session, attack, rules, roller=FakeRoller(rolls))
     return session, result, session.event_log[-1].result_payload
 
@@ -96,7 +96,7 @@ def test_the_wounded_arm_spoils_the_gun_in_it_and_not_the_other():
 
     def ocv(power):
         attack = AttackInput(attacker=hit, target=session.combatants["shooter"],
-                             power=power, distance_m=2, aim=None, dice=DiceValues())
+                             power=power, distance_m=2, aim=None, dice=DiceValues(), shots_fired=1)
         return _fold_session_cvs(session, attack).ocv_modifier
 
     assert ocv(colt) - ocv(derringer) == -3

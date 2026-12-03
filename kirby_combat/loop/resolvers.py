@@ -185,7 +185,7 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
         # p.45 strips off the shooter.
         ocv_modifier=stray_ocv(base_ocv=actor.combat_stats().ocv,
                                effective_ocv=to_hit.effective_ocv)
-        - actor.combat_stats().ocv,
+        - actor.combat_stats().ocv, shots_fired=1
     )
     session, stray_result = resolve_attack_in_session(
         session, stray, template, action_type="attack", roller=roller,
@@ -310,7 +310,7 @@ def _resolve_attack(
         # man you could simply shoot. Western Hero p.104 prices it.
         grab_ocv_factor=_grab_cv(session, actor, target).ocv_factor,
         grab_dcv_factor=_grab_cv(session, actor, target).dcv_factor,
-        melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty,
+        melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty, shots_fired=1
     )
     new_session, result = resolve_attack_in_session(
         session, attack, template, action_type="attack", roller=roller,
@@ -1517,7 +1517,7 @@ def _throw_grabbed(session, actor, action: LegalAction, *, template, roller):
         dice=_attack_dice(roller, max(1, _with_half_die(power, dice))),
         ocv_modifier=_set_bonus(session, actor, target) + grab.ocv_delta,
         grab_ocv_factor=grab.ocv_factor, grab_dcv_factor=grab.dcv_factor,
-        damage_taken_factor=0.5 if halved else 1.0,
+        damage_taken_factor=0.5 if halved else 1.0, shots_fired=1
     )
 
     def _throw_payload(result) -> dict:
@@ -1681,7 +1681,7 @@ def _resolve_throw(
         attack = AttackInput(
             attacker=actor, target=target, power=missile,
             distance_m=None, aim=None,
-            dice=_attack_dice(roller, _with_half_die(missile, dice)),
+            dice=_attack_dice(roller, _with_half_die(missile, dice)), shots_fired=1
         )
         new_session, result = resolve_attack_in_session(
             session, attack, template, action_type="throw_object",
@@ -2347,7 +2347,7 @@ def _resolve_push(
     attack = AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, dice)),
+        dice=_attack_dice(roller, _with_half_die(power, dice)), shots_fired=1
     )
     new_session, result = resolve_attack_in_session(
         session, attack, template, action_type="attack", roller=roller,
@@ -2731,7 +2731,7 @@ def _reposition(session, actor, action, *, template, roller, then_attack: bool):
         # one the shot is actually taken at.
         distance_m=_range_to(new_session, new_session.combatants[actor.id], target),
         aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice or 0)))),
+        dice=_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice or 0)))), shots_fired=1
     )
     after, result = resolve_attack_in_session(
         new_session, attack, template, action_type="attack",
@@ -2885,7 +2885,7 @@ def _maneuver_attack(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
         dice=_attack_dice(roller, max(0, dice)),
-        ocv_modifier=ocv_modifier,
+        ocv_modifier=ocv_modifier, shots_fired=1
     )
     new_session, result = resolve_attack_in_session(
         session, attack, template, action_type=action_type,
@@ -3455,7 +3455,7 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
             # 64 m rolled at OCV 18 where a single shot rolled at 14.
             distance_m=_range_to(session, actor, current), aim=None,
             dice=_attack_dice(roller, _with_half_die(power, dice)),
-            ocv_modifier=ocv - base_ocv,
+            ocv_modifier=ocv - base_ocv, shots_fired=1
         )
         session, result = resolve_attack_in_session(
             session, attack, template, action_type="attack",

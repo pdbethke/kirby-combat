@@ -202,7 +202,7 @@ def test_attack_input_accepts_hero_combatant():
     ai = AttackInput(
         attacker=hc, target=hc, power=power,
         distance_m=10.0, aim=None,
-        dice=DiceValues(to_hit=[3, 3, 3], damage=[3, 3, 3, 3]),
+        dice=DiceValues(to_hit=[3, 3, 3], damage=[3, 3, 3, 3]), shots_fired=1
     )
     # Uniform read regardless of attacker shape
     assert ai.attacker.combat_stats().ocv == 5
@@ -295,7 +295,7 @@ def test_attack_resolves_through_engine_end_to_end():
     ai = AttackInput(
         attacker=a, target=t, power=atk,
         distance_m=10.0, aim=None, dice=dv,
-        ocv_modifier=0, dcv_modifier=0, dc_modifier=0,
+        ocv_modifier=0, dcv_modifier=0, dc_modifier=0, shots_fired=1
     )
     template = replace(PLAIN, name="kirby-combat-fixture-test")
     result = RangedAttackAction().resolve(ai, template)

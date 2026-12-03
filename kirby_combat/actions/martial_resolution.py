@@ -69,7 +69,7 @@ def martial_attack(session, actor, target, power, *, action, template, roller,
         dice=_attack_dice(roller, max(0, _with_half_die(power, int(power.damage_dice)))),
         ocv_modifier=ocv_modifier + grab.ocv_delta,
         grab_ocv_factor=grab.ocv_factor, grab_dcv_factor=grab.dcv_factor,
-        damage_taken_factor=damage_taken_factor,
+        damage_taken_factor=damage_taken_factor, shots_fired=1
     )
     return resolve_attack_in_session(
         session, attack, template, action_type=action_type, roller=roller,

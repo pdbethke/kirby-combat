@@ -126,7 +126,7 @@ def main() -> None:
                 dice=DiceValues(
                     to_hit=roller.roll_dice(3, 6),
                     damage=roller.roll_dice(BLAST.damage_dice, 6),
-                ),
+                ), shots_fired=1,
             ),
             template,
         )

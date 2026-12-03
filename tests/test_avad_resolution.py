@@ -156,7 +156,7 @@ def _resolve_nnd(*, does_body: bool):
     dice = DiceValues(to_hit=[3, 3, 3], damage=[6] * 12, stun_multiplier=[], knockback=[3, 3])
     return resolve_attack(
         AttackInput(attacker=attacker, target=target, power=ap, dice=dice, aim=None,
-                    distance_m=10),
+                    distance_m=10, shots_fired=1),
         template=RAW_SUPERHEROIC,
     )
 

@@ -140,7 +140,7 @@ def _resolve_attack_entangle(
         attack = _fold_session_cvs(session, AttackInput(
             attacker=actor, target=victim, power=power, distance_m=distance,
             aim=None, dice=DiceValues(to_hit=roller.roll_dice(3, 6)),
-            ocv_modifier=TARGETED_ENTANGLE_OCV,
+            ocv_modifier=TARGETED_ENTANGLE_OCV, shots_fired=1
         ))
         to_hit = resolve_to_hit(attack, template)
         record = {"hit": bool(to_hit.hit), "roll": int(to_hit.roll),

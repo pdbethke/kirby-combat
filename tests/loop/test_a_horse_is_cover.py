@@ -51,7 +51,7 @@ def _cover(horse_at, *, horse_side=HORSES):
     session = session_on(scene_with(positions), shooter, tom, horse, template=RAW_SUPERHEROIC)
     attack = AttackInput(attacker=session.combatants["shooter"], target=session.combatants["tom"],
                          power=session.combatants["shooter"].attacks[0], distance_m=4,
-                         aim=None, dice=DiceValues())
+                         aim=None, dice=DiceValues(), shots_fired=1)
     return _cover_against(session, attack, RAW_SUPERHEROIC)[0], session
 
 
@@ -98,7 +98,7 @@ def test_a_shot_beside_the_horse_spooks_it_and_the_cover_goes():
                          shooter, tom, horse, template=RAW_SUPERHEROIC)
     attack = AttackInput(attacker=session.combatants["shooter"], target=session.combatants["tom"],
                          power=session.combatants["shooter"].attacks[0], distance_m=4,
-                         aim=None, dice=DiceValues(to_hit=[6, 6, 6]))
+                         aim=None, dice=DiceValues(to_hit=[6, 6, 6]), shots_fired=1)
     session, _ = resolve_attack_in_session(session, attack, RAW_SUPERHEROIC,
                                            roller=FakeRoller([[6, 6, 1]]))
     from kirby_combat.wounds import characteristic_roll_of

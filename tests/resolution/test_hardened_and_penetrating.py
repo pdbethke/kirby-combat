@@ -195,7 +195,7 @@ def test_damage_reduction_does_not_cut_the_minimum():
         AttackInput(attacker=_target([]), target=target, power=_gun(dice=4, pen=1),
                     distance_m=5.0, aim=None,
                     dice=DiceValues(to_hit=[1, 1, 1], damage=[5, 3, 2, 2],
-                                    stun_multiplier=[3])),
+                                    stun_multiplier=[3]), shots_fired=1),
         CombatTemplate.default_6e_superheroic())
     assert out.body_dealt == 4
 
@@ -217,7 +217,7 @@ def test_the_resolver_actually_applies_it():
     out = resolve_attack(
         AttackInput(attacker=_target([]), target=target,
                     power=_gun(dice=4, pen=1), distance_m=5.0, aim=None,
-                    dice=dice),
+                    dice=dice, shots_fired=1),
         CombatTemplate.default_6e_superheroic(),
     )
     assert out.body_dealt == 4, (
@@ -237,7 +237,7 @@ def test_impenetrable_armour_stops_it_in_the_resolver_too():
     out = resolve_attack(
         AttackInput(attacker=_target([]), target=target,
                     power=_gun(dice=4, pen=1), distance_m=5.0, aim=None,
-                    dice=dice),
+                    dice=dice, shots_fired=1),
         CombatTemplate.default_6e_superheroic(),
     )
     assert out.body_dealt == 0

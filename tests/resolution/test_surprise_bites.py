@@ -98,7 +98,7 @@ def test_a_surprised_target_is_at_half_dcv():
         return resolve_to_hit(AttackInput(
             attacker=_Guy(), target=_Guy(dcv=8), power=power,
             distance_m=None, aim=None,
-            dice=DiceValues(to_hit=[3, 3, 3]), surprise=surprise,
+            dice=DiceValues(to_hit=[3, 3, 3]), surprise=surprise, shots_fired=1
         ), template).effective_dcv
 
     assert _dcv(None) == 8
@@ -125,6 +125,6 @@ def test_the_audit_names_the_rule():
     result = resolve_to_hit(AttackInput(
         attacker=_Guy(), target=_Guy(), power=power, distance_m=None, aim=None,
         dice=DiceValues(to_hit=[3, 3, 3]),
-        surprise=Surprise(applies=True, out_of_combat=True),
+        surprise=Surprise(applies=True, out_of_combat=True), shots_fired=1
     ), CombatTemplate.default_6e_superheroic())
     assert any("Surprised" in line for line in result.audit)

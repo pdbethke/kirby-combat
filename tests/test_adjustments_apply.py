@@ -122,7 +122,7 @@ def test_the_adjustment_applies_BEFORE_a_halving_not_after():
         AttackInput(
             attacker=session.combatants["alice"], target=session.combatants["bob"],
             power=power, distance_m=None, aim=None,
-            dice=DiceValues(to_hit=[1, 1, 1], damage=[6] * 12),
+            dice=DiceValues(to_hit=[1, 1, 1], damage=[6] * 12), shots_fired=1
         ),
         CombatTemplate.default_6e_superheroic(),
     )
@@ -162,7 +162,7 @@ def test_draining_con_makes_a_blow_stun_that_otherwise_would_not():
                 attacker=session.combatants["alice"],
                 target=session.combatants["bob"],
                 power=power, distance_m=None, aim=None,
-                dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 5),
+                dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 5), shots_fired=1
             ),
             CombatTemplate.default_6e_superheroic(),
         )
@@ -199,7 +199,7 @@ def test_aiding_con_makes_a_blow_fail_to_stun():
         AttackInput(
             attacker=session.combatants["alice"], target=session.combatants["bob"],
             power=power, distance_m=None, aim=None,
-            dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 5),
+            dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 5), shots_fired=1
         ),
         CombatTemplate.default_6e_superheroic(),
     )

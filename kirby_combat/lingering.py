@@ -299,7 +299,7 @@ def _dose(session, effect: Lingering, power, *, template, roller,
             to_hit=[], damage=roller.roll_dice(count, 6),
             hit_location=roller.roll_dice(3, 6), stun_multiplier=roller.roll_dice(1, 6),
         ),
-        fixed_to_hit=fixed,
+        fixed_to_hit=fixed, shots_fired=1
     )
     session, _ = resolve_attack_in_session(
         session, attack, template, declaration_event_id=effect.id,

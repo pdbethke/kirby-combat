@@ -50,6 +50,10 @@ class StrMinimumUnreadable(ValueError):
     """A purchase carries STR Minimum, but its number cannot be read."""
 
 
+class StrMinimumInconsistent(ValueError):
+    """An Autofire weapon's listed STR Minimum is under Autofire's +5."""
+
+
 def _str_minimum_modifier(purchase: Any):
     from kirby_cost.model.modifiers import find_modifier
 
@@ -183,6 +187,7 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     hands on the weapon (6E2 p.201-202):
 
     * both hands on a One-Handed weapon: -3 (6E2 p.201);
+    * one shot from an Autofire weapon: -5 (6E2 p.201, ruling below);
     * one hand on a One-and-a-Half-Handed weapon that adds STR to damage:
       +2 (6E2 p.201; where STR adds nothing the cost is OCV instead,
       `hands_ocv_delta`).
@@ -191,12 +196,11 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     weapon applies to any such weapon, a dagger included. 6E2 p.202 lets the
     GM forbid it for a very small weapon; we do not model that.
 
-    * ONE shot from an Autofire weapon: -5 (6E2 p.201). RULING (Peter,
-      2026-12-03): the listed minimum INCLUDES Autofire's +5 (kirby-arsenal
-      builds it so), so a lone shot takes it back off. ``shots`` is how many
-      this use fires: 1 for a plain attack, the burst's size for an Autofire
-      offer (a burst of one counts as a single shot). A burst keeps the
-      listed number. Required, never defaulted (ruling R1).
+    RULING (Peter, 2026-12-03): the listed minimum INCLUDES Autofire's +5
+    (kirby-arsenal builds it so), so one shot takes it back off. ``shots`` is
+    how many this use fires: 1 for a plain attack, the burst's size for an
+    Autofire offer (a burst of one counts as a single shot). A burst keeps
+    the listed number. Required, never defaulted (R1).
 
     The grip is read only when the purchase carries a STR Minimum or
     One-and-a-Half Required Hands; a fight that never stated it raises
@@ -296,6 +300,7 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
 
 #: 6E2 p.201: Autofire's +5 to STR Minimum is not owed by a single shot.
 _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION = 5
+_AUTOFIRE_STR_MIN_INCLUDED = _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION
 #: 6E2 p.201: two hands on a One-Handed weapon lower its STR Minimum by 3.
 _TWO_HANDS_STR_MIN_REDUCTION = 3
 #: 6E2 p.201: one hand on a One-and-a-Half-Handed weapon raises it by 2.
@@ -364,9 +369,22 @@ def check_str_minimums(session: CombatSession) -> None:
             if str(getattr(purchase, "id", "")) not in ids:
                 continue
             try:
-                str_minimum_of(purchase)
+                listed = str_minimum_of(purchase)
             except StrMinimumUnreadable as err:
                 raise StrMinimumUnreadable(f"fighter {cid!r}: {err}") from None
+            # RULING (Peter, 2026-12-03), 6E2 p.201: an Autofire weapon's
+            # listed minimum includes the +5, so one under 5 is inconsistent
+            # data (a single shot would ask a negative STR). Refused here,
+            # not computed mid-fight.
+            from kirby_cost.model.modifiers import find_modifier
+
+            if (0 < listed < _AUTOFIRE_STR_MIN_INCLUDED
+                    and find_modifier(purchase, "AUTOFIRE") is not None):
+                raise StrMinimumInconsistent(
+                    f"fighter {cid!r}: {_name(purchase)!r} (id "
+                    f"{getattr(purchase, 'id', None)}) has Autofire and a STR "
+                    f"Minimum of {listed}, under the 5 Autofire adds; the "
+                    "listed minimum must include it (6E2 p.201)")
 
 
 class MoneyRulesNeedTheBuild(RuntimeError):
@@ -399,6 +417,7 @@ def check_builds_present(session: CombatSession) -> None:
 __all__ = [
     "UNFAMILIAR_OCV",
     "MoneyRulesNeedTheBuild",
+    "StrMinimumInconsistent",
     "StrMinimumUnreadable",
     "cannot_add_of",
     "effective_str_minimum",

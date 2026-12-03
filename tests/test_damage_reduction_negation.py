@@ -83,7 +83,7 @@ def _resolve(atk, defender, power, *, damage_dice, stun_mult=2):
         attacker=atk, target=defender, power=power,
         distance_m=0 if power.range_m == 0 else 6.0,
         aim=None, dice=dv,
-        ocv_modifier=0, dcv_modifier=0, dc_modifier=0,
+        ocv_modifier=0, dcv_modifier=0, dc_modifier=0, shots_fired=1
     )
     return resolve_attack(ai, replace(PLAIN, name="t"))
 

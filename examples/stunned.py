@@ -128,7 +128,7 @@ def main() -> None:
             # The 2d6 Knockback roll (6E2 p.116): 12 against 8 BODY,
             # so nobody is knocked anywhere and the example is about STUN.
             knockback=[6, 6],
-        ),
+        ), shots_fired=1,
     )
     session, result = resolve_attack_in_session(session, attack, session.template)
     print(f"  {STEELWRIGHT.name}'s Energy Blast hits for {result.stun_dealt} STUN "

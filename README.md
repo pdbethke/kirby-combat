@@ -113,7 +113,7 @@ result = resolve_to_hit(AttackInput(
     distance_m=20.0,
     aim=None,
     dice=DiceValues(to_hit=[2, 3, 3], damage=[3] * 10,
-                    hit_location=[], stun_multiplier=[], knockback=[]),
+                    hit_location=[], stun_multiplier=[], knockback=[]), shots_fired=1,
 ), RAW_SUPERHEROIC)
 print(result.hit, result.margin)   # True 1  — a hit, by 1
 ```

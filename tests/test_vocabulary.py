@@ -28,7 +28,7 @@ import re
 import subprocess
 
 #: Unambiguous vendor, product and technique names. Deliberately NOT "ai":
-#: `ai = AttackInput(...)` is an ordinary local in several tests, so banning
+#: `ai = AttackInput(..., shots_fired=1)` is an ordinary local in several tests, so banning
 #: it would train everyone to ignore this test -- the failure mode that ends
 #: with the guard deleted.
 TERMS = [
@@ -122,7 +122,7 @@ def test_the_guard_would_notice_a_leak() -> None:
     assert PATTERN.search("calls the Anthropic API")
     assert PATTERN.search("OLLAMA_BASE_URL")
     # ...and does not fire on ordinary prose or an `ai` local.
-    assert not PATTERN.search("ai = AttackInput(attacker=a, target=b)")
+    assert not PATTERN.search("ai = AttackInput(attacker=a, target=b, shots_fired=1)")
     assert not PATTERN.search("the domain contains available terrain")
 
 

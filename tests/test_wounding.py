@@ -62,7 +62,7 @@ def _shoot(session, template, wounding_roll):
         attacker=session.combatants["shooter"], target=session.combatants["hit"],
         power=BLAST, distance_m=2, aim=None,
         dice=DiceValues(to_hit=[3, 3, 3], damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
-                        knockback=[6, 6]),
+                        knockback=[6, 6]), shots_fired=1
     )
     rolls = [wounding_roll] if wounding_roll else []
     session, result = resolve_attack_in_session(

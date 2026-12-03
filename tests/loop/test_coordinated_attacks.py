@@ -189,7 +189,7 @@ def test_the_bonus_reaches_the_attack_roll():
     m2, mark = session.combatants["m2"], session.combatants["mark"]
     power = m2.attacks[0]
     attack = AttackInput(attacker=m2, target=mark, power=power, distance_m=None,
-                         aim=None, dice=DiceValues(to_hit=[3, 3, 3]))
+                         aim=None, dice=DiceValues(to_hit=[3, 3, 3]), shots_fired=1)
     plain = _fold_session_cvs(_joined(_session(RAW_SUPERHEROIC), "m0", "m1", "m2"),
                               replace(attack))
     ganged = _fold_session_cvs(session, attack)

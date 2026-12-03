@@ -22,7 +22,7 @@ def _attack(blaster, brick, to_hit, power_index=0, damage=None):
         attacker=blaster, target=brick, power=blaster.attacks[power_index],
         distance_m=20, aim=None,
         dice=DiceValues(to_hit=to_hit,
-                        damage=damage or [1] * 10, stun_multiplier=[1]),
+                        damage=damage or [1] * 10, stun_multiplier=[1]), shots_fired=1
     )
 
 

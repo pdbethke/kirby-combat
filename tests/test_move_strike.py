@@ -133,7 +133,7 @@ def _session_with_a_stunned_combatant() -> CombatSession:
             damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
             # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.116).
             knockback=[6, 6],
-        ),
+        ), shots_fired=1
     )
     session, result = resolve_attack_in_session(session, attack, session.template)
     assert "Stunned" in result.status_changes    # the hit really qualifies

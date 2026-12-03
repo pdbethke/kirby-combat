@@ -88,7 +88,7 @@ def _run_fight(seed: int) -> dict:
             dice=DiceValues(
                 to_hit=roller.roll_dice(3, 6),
                 damage=roller.roll_dice(_ATTACK.damage_dice, 6),
-            ),
+            ), shots_fired=1
         )
         session, _result = resolve_attack_in_session(session, attack, session.template)
         phases += 1

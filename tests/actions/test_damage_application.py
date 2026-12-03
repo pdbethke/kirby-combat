@@ -91,7 +91,7 @@ def _attack(attacker, target, *, dice):
     return AttackInput(
         attacker=attacker, target=target, power=attacker.attacks[0],
         distance_m=0, aim=None,
-        dice=DiceValues(to_hit=[3, 3, 3], damage=dice),
+        dice=DiceValues(to_hit=[3, 3, 3], damage=dice), shots_fired=1
     )
 
 
@@ -210,7 +210,7 @@ def test_a_miss_applies_no_damage():
         AttackInput(
             attacker=a, target=t, power=a.attacks[0],
             distance_m=0, aim=None,
-            dice=DiceValues(to_hit=[6, 6, 6], damage=[6] * 8),
+            dice=DiceValues(to_hit=[6, 6, 6], damage=[6] * 8), shots_fired=1
         ),
         _no_knockback(),
     )

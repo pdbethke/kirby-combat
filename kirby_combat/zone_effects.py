@@ -129,7 +129,7 @@ def _burn(session, construct, combatant_id: str, *, template, roller):
         aim=None, fixed_to_hit=fixed,
         dice=DiceValues(damage=roller.roll_dice(dice, 6),
                         hit_location=roller.roll_dice(3, 6),
-                        stun_multiplier=roller.roll_dice(1, 6)),
+                        stun_multiplier=roller.roll_dice(1, 6)), shots_fired=1
     ), template)
     session, cause = _triggered(session, construct.obj_id, combatant_id, {
         "kind": "damage", "dice": dice, "damage_type": kind,

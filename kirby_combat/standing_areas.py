@@ -491,7 +491,7 @@ def dose(session, area: StandingArea, power, victim_id: str, *, dice,
     attack = AttackInput(
         attacker=owner, target=victim, power=bare, distance_m=distance,
         aim=None, dice=dice,
-        fixed_to_hit=None if roll_to_hit else _no_roll(page),
+        fixed_to_hit=None if roll_to_hit else _no_roll(page), shots_fired=1
     )
     extras = {
         "standing_area_id": area.id, "standing_dose": why.value,

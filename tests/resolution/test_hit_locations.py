@@ -182,7 +182,7 @@ def _shoot(aim, template, damage=(5, 5, 3)):
         AttackInput(attacker=_guy(id="a"), target=_guy(id="t"), power=_rka(),
                     distance_m=5.0, aim=aim,
                     dice=DiceValues(to_hit=[1, 1, 1], damage=list(damage),
-                                    stun_multiplier=[3])),
+                                    stun_multiplier=[3]), shots_fired=1),
         template,
     )
 
@@ -236,7 +236,7 @@ def test_an_unaimed_shot_rolls_for_a_location():
                         power=_rka(), distance_m=5.0, aim=None,
                         dice=DiceValues(to_hit=[1, 1, 1], damage=[5, 5, 3],
                                         hit_location=loc_dice,
-                                        stun_multiplier=[3])),
+                                        stun_multiplier=[3]), shots_fired=1),
             RAW_HEROIC,
         )
 
@@ -257,7 +257,7 @@ def test_an_aimed_shot_beats_the_roll():
         AttackInput(attacker=_guy(id="a"), target=_guy(id="t"), power=_rka(),
                     distance_m=5.0, aim="Hand",
                     dice=DiceValues(to_hit=[1, 1, 1], damage=[5, 5, 3],
-                                    hit_location=[1, 1, 1], stun_multiplier=[3])),
+                                    hit_location=[1, 1, 1], stun_multiplier=[3]), shots_fired=1),
         RAW_HEROIC,
     )
     assert "Hand" in " ".join(out.audit_trail)
@@ -371,7 +371,7 @@ def test_a_shot_into_the_cover_does_nothing_to_the_man():
                         dice=DiceValues(to_hit=[1, 1, 1], damage=[5, 5, 3],
                                         hit_location=loc_dice,
                                         stun_multiplier=[3]),
-                        target_cover_level=cover),
+                        target_cover_level=cover, shots_fired=1),
             RAW_HEROIC,
         )
 
@@ -396,7 +396,7 @@ def test_aiming_is_not_blocked_by_the_threshold():
                     distance_m=5.0, aim="Head",
                     dice=DiceValues(to_hit=[1, 1, 1], damage=[5, 5, 3],
                                     hit_location=[6, 6, 6], stun_multiplier=[3]),
-                    target_cover_level=2),
+                    target_cover_level=2, shots_fired=1),
         RAW_HEROIC,
     )
     assert out.stun_dealt > 0

@@ -182,7 +182,7 @@ def test_the_door_folds_it():
     def fold(p):
         attack = AttackInput(attacker=session.combatants["m"],
                              target=session.combatants["o"], power=p,
-                             distance_m=2, aim=None, dice=DiceValues())
+                             distance_m=2, aim=None, dice=DiceValues(), shots_fired=1)
         return _fold_session_cvs(session, attack).ocv_modifier
 
     assert fold(power) - fold(replace(power, source_id=None)) == -3
@@ -200,7 +200,7 @@ def test_an_area_weapon_rolls_against_its_point_with_it():
         power = _attack(session, "m", "770420")
         attack = AttackInput(attacker=session.combatants["m"],
                              target=session.combatants["o"], power=power,
-                             distance_m=4, aim=None, dice=DiceValues())
+                             distance_m=4, aim=None, dice=DiceValues(), shots_fired=1)
         return _aim(session, attack, None).roll_input.ocv_modifier
 
     assert aimed_ocv(MONEY_LAST_SIDE_STANDING_AUTO, {"m": {"Bomb": "THROWNGRENADES"}}) \

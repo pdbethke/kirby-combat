@@ -149,7 +149,7 @@ def _to_hit_at(distance_m: float, *, bought_off: bool):
             attacker=session.combatants["tom"],
             target=session.combatants["virgil"],
             power=power, distance_m=distance_m, aim=None,
-            dice=DiceValues(to_hit=[3, 3, 3]),
+            dice=DiceValues(to_hit=[3, 3, 3]), shots_fired=1
         ),
         template=TEMPLATE,
     )

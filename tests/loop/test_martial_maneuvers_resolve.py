@@ -256,7 +256,7 @@ def _attack_on(session, defender_id: str) -> AttackInput:
     return recording._fold_session_cvs(session, AttackInput(
         attacker=attacker, target=session.combatants[defender_id],
         power=attacker.str_strike_view(), distance_m=1.0, aim=None,
-        dice=DiceValues(),
+        dice=DiceValues(), shots_fired=1
     ))
 
 

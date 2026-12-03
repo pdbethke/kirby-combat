@@ -85,7 +85,7 @@ def _roll(attacker, power):
         AttackInput(
             attacker=attacker, target=_target(), power=power,
             distance_m=None, aim=None,
-            dice=DiceValues(to_hit=[4, 4, 4]),
+            dice=DiceValues(to_hit=[4, 4, 4]), shots_fired=1
         ),
         RAW_SUPERHEROIC,
     )

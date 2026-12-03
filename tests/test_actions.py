@@ -16,7 +16,7 @@ class TestEnergyBlastHitAndDamage:
             dice=DiceValues(
                 to_hit=[3, 3, 3],
                 damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
-            ),
+            ), shots_fired=1
         )
         result = resolve_attack(attack, superhero_template)
 
@@ -56,7 +56,7 @@ class TestEnergyBlastMiss:
             aim=None,
             dice=DiceValues(
                 to_hit=[6, 6, 6],
-            ),
+            ), shots_fired=1
         )
         result = resolve_attack(attack, superhero_template)
 
@@ -79,7 +79,7 @@ class TestKillingAttack:
                 to_hit=[3, 4, 2],
                 damage=[4, 5, 3],
                 stun_multiplier=[4],
-            ),
+            ), shots_fired=1
         )
         result = resolve_attack(attack, superhero_template)
 

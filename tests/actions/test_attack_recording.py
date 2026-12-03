@@ -72,7 +72,7 @@ def _hitting_attack(attacker, target) -> AttackInput:
             damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
             # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.116).
             knockback=[6, 6],
-        ),
+        ), shots_fired=1
     )
 
 
@@ -198,6 +198,7 @@ class TestPayloadCarriesStatusChanges:
             distance_m=0,
             aim=None,
             dice=DiceValues(to_hit=[6, 6, 6]),  # guaranteed miss
+            shots_fired=1,
         )
 
         new_session, result = resolve_attack_in_session(

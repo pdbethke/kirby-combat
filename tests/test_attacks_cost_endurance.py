@@ -120,7 +120,7 @@ def test_the_resolver_prices_the_attack_from_active_points():
     out = resolve_attack(
         AttackInput(attacker=_guy(), target=_guy(), power=_power(40),
                     distance_m=5.0, aim=None,
-                    dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 8)),
+                    dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 8), shots_fired=1),
         CombatTemplate.default_6e_superheroic(),
     )
     assert out.end_spent == 4, "40 Active Points is 4 END, not 8 dice"

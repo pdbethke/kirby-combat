@@ -119,7 +119,7 @@ def resolve_attack(attacker: StatBlockCombatant, target: StatBlockCombatant, dic
     inp = AttackInput(
         attacker=attacker, target=target, power=ENERGY_BLAST,
         distance_m=8.0, aim=None, dice=dice,
-        ocv_modifier=ocv_mod, dcv_modifier=dcv_mod, dc_modifier=0,
+        ocv_modifier=ocv_mod, dcv_modifier=dcv_mod, dc_modifier=0, shots_fired=1,
     )
     th = resolve_to_hit(inp, RAW_SUPERHEROIC)
     if not th.hit:

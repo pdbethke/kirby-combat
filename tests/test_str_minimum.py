@@ -245,7 +245,7 @@ def test_points_fight_is_unchanged():
         power = _attack(session, "m", "Pistol")
         attack = AttackInput(attacker=session.combatants["m"],
                              target=session.combatants["o"], power=power,
-                             distance_m=2, aim=None, dice=DiceValues())
+                             distance_m=2, aim=None, dice=DiceValues(), shots_fired=1)
         assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
         out = _fold_session_cvs(session, attack)
         return out.ocv_modifier, out.dc_modifier, power.damage_dice
@@ -310,7 +310,7 @@ def test_the_door_folds_the_deltas():
     def fold(p):
         attack = AttackInput(attacker=session.combatants["m"],
                              target=session.combatants["o"], power=p,
-                             distance_m=2, aim=None, dice=DiceValues())
+                             distance_m=2, aim=None, dice=DiceValues(), shots_fired=1)
         out = _fold_session_cvs(session, attack)
         return out.ocv_modifier, out.dc_modifier
     (ocv, dc), (ocv0, dc0) = fold(power), fold(bare)
@@ -414,7 +414,7 @@ def test_an_area_weapon_rolls_against_its_point_with_the_penalty():
         assert power.area is not None
         attack = AttackInput(attacker=session.combatants["m"],
                              target=session.combatants["o"], power=power,
-                             distance_m=4, aim=None, dice=DiceValues())
+                             distance_m=4, aim=None, dice=DiceValues(), shots_fired=1)
         return _aim(session, attack, None).roll_input.ocv_modifier
 
     assert aimed_ocv(MONEY_LAST_SIDE_STANDING_AUTO) - aimed_ocv(

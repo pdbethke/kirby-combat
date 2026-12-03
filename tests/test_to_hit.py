@@ -85,7 +85,7 @@ def make_attack(
         aim=aim,
         dice=DiceValues(to_hit=dice_to_hit or []),
         ocv_modifier=ocv_modifier,
-        dcv_modifier=dcv_modifier,
+        dcv_modifier=dcv_modifier, shots_fired=1
     )
 
 

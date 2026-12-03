@@ -125,7 +125,7 @@ def to_hit_by_roll(attacker: Any, target: Any, power: Any, *,
                             distance_m=distance_m, aim=None,
                             dice=DiceValues(to_hit=faces),
                             dcv_modifier=int(dcv_modifier),
-                            ocv_modifier=int(ocv_modifier)),
+                            ocv_modifier=int(ocv_modifier), shots_fired=1),
                 template)
         yield weight, result
 
@@ -235,7 +235,7 @@ def area_chance(session: Any, attacker: Any, named: Any, power: Any, *,
 
     return sum(w for total, w in sum_pmf(3) if area_attack_roll(session, AttackInput(
         attacker=attacker, target=named, power=power, distance_m=None, aim=None,
-        dice=DiceValues(to_hit=dice_totalling(3, total))), template).hit)
+        dice=DiceValues(to_hit=dice_totalling(3, total)), shots_fired=1), template).hit)
 
 
 def expected_area(session: Any, attacker: Any, named: Any, target: Any,

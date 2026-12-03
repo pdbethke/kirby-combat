@@ -113,7 +113,7 @@ def _spend(session, man, shots):
     for _ in range(shots):
         attack = AttackInput(attacker=session.combatants["doc"], target=session.combatants["t"],
                              power=session.combatants["doc"].attacks[0], distance_m=2,
-                             aim=None, dice=DiceValues(to_hit=[1, 1, 1], damage=[1, 1]))
+                             aim=None, dice=DiceValues(to_hit=[1, 1, 1], damage=[1, 1]), shots_fired=1)
         session, _ = resolve_attack_in_session(session, attack, RAW_HEROIC,
                                                roller=FakeRoller([[6, 6]] * 4))
     return session
