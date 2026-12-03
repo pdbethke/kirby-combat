@@ -39,10 +39,16 @@ counts it and a draw into that hand, or a further pickup, waits.
 A weapon out of its holder's hands (`weapons.holder_of` someone else, or on
 the ground) has no grip: nothing he does with his arms touches it.
 
-NOT MODELLED: a weapon wrenched away by a Takeaway (`weapons.TAKEN`) gets no
-grip in the taker's hands, for its owner as for anyone (the 2026-11-27
-ruling covers a pickup only); holstering or dropping a weapon he holds of
-somebody else's is not offered (`holster.hand_offers` walks his own).
+RULING R6 (controller, 2026-12-03, on Peter's 2026-11-27 ruling extended to
+any holder 2026-12-03): a weapon TAKEN --- wrenched away by a Takeaway or a
+Disarming Throw (6E2 p.69; 6E1 p.379) --- goes into the taker's hands by the
+same rule (`hand_to_take`), its owner taking it back as anyone else. With
+the hands it needs full there is no Take: none is offered
+(`actions.martial_offers.maneuver_offers`) and one played anyway is
+refused (`actions.martial_resolution.blow`).
+
+NOT MODELLED: holstering or dropping a weapon he holds of somebody else's
+is not offered (`holster.hand_offers` walks his own).
 """
 from __future__ import annotations
 
@@ -177,11 +183,12 @@ def _hands(session: "CombatSession", combatant_id: str) -> dict[str, str | None]
     His own weapons by id, from the stated grips; somebody else's by its
     namespaced id (`held_gear.held_id`). Then the log, in order: a
     `GripChanged` of his sets one; a `WeaponMoved` into his hand by a pickup
-    puts it in the hands it needs (`hand_to_take`); any other move of one he
-    had (or of his own) takes it out of his hands.
+    or a Take (rulings above) puts it in the hands it needs
+    (`hand_to_take`); any other move of one he had (or of his own) takes it
+    out of his hands.
     """
     from kirby_combat.held_gear import held_id
-    from kirby_combat.weapons import PICKED_UP
+    from kirby_combat.weapons import PICKED_UP, TAKEN
 
     held: dict[str, str | None] = dict(stated_grips(session, combatant_id))
     for event in session.event_log:
@@ -193,7 +200,7 @@ def _hands(session: "CombatSession", combatant_id: str) -> dict[str, str | None]
             continue
         mine = event.owner_id == combatant_id
         key = event.weapon_id if mine else held_id(event.owner_id, event.weapon_id)
-        if event.cause == PICKED_UP and event.holder_id == combatant_id:
+        if event.cause in (PICKED_UP, TAKEN) and event.holder_id == combatant_id:
             busy = set().union(*(_sides(h) for k, h in held.items() if k != key))
             need = hands_needed(_purchase(_owner(session, event.owner_id),
                                           event.weapon_id))
@@ -211,15 +218,21 @@ def grip_of(session: "CombatSession", combatant_id: str, weapon_id: str) -> str 
     somebody else's (``"<owner>/<id>"``, `held_gear.held_id`). The stated
     grip, then the log (`_hands`). One of his own whose grip was never
     stated and never picked up is refused (`GripsMissing`); somebody else's
-    that never came into his hands has none.
+    that never came into his hands has none. A namespaced id naming no
+    weapon its owner has is refused (`GripsWrong`), never answered None.
     """
     from kirby_combat.held_gear import owner_of_held_id
+    from kirby_combat.weapons import find_weapon
 
     held = _hands(session, combatant_id)
     if weapon_id in held:
         return held[weapon_id]
-    if owner_of_held_id(weapon_id, reader_id=combatant_id,
-                        combatant_ids=session.combatants) is not None:
+    theirs = owner_of_held_id(weapon_id, reader_id=combatant_id,
+                              combatant_ids=session.combatants)
+    if theirs is not None:
+        owner_id, original = theirs
+        if find_weapon(session, owner_id, original) is None:
+            raise GripsWrong(f"{weapon_id!r}: {owner_id!r} has no weapon {original!r}")
         return None
     raise GripsMissing(
         f"{combatant_id!r}'s weapon {weapon_id!r} has no stated grip: state it "

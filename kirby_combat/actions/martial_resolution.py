@@ -171,6 +171,14 @@ def blow(session, actor, target, action, mv, effect: MartialEffect, *,
         weapon = getattr(action, "_weapon", None)
         if weapon is None or W.holder_of(session, weapon) != target.id:
             raise _unresolvable(action)
+    if effect.grab_weapon:
+        # RULING R6 (controller, 2026-12-03): a Take (6E2 p.69) puts it in
+        # the hands it needs (`grips.hand_to_take`); with them full there is
+        # no Take, so one played anyway is refused.
+        from kirby_combat.grips import free_hands, hand_to_take
+
+        if hand_to_take(free_hands(session, actor.id), weapon.hands) is None:
+            raise _unresolvable(action)
 
     outcome: dict = {}
 

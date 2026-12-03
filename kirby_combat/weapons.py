@@ -372,6 +372,8 @@ class WeaponsInPlay:
 
 
 def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
+    from kirby_combat.grips import free_hands
+
     where = locations(session)
     held: dict[str, list[Weapon]] = {}
     ground: list[tuple[Weapon, Any]] = []
@@ -382,8 +384,6 @@ def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
                 held.setdefault(place.holder_id, []).append(w)
             else:
                 ground.append((w, place.position))
-    from kirby_combat.grips import free_hands
-
     return WeaponsInPlay(
         held={k: tuple(v) for k, v in held.items()}, on_ground=tuple(ground),
         free_hands={str(cid): free_hands(session, str(cid))

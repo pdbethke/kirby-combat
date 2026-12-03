@@ -29,7 +29,7 @@ import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat import weapons as W
 from kirby_combat.actions.recording import resolve_attack_in_session
 from kirby_combat.grips import (
-    BOTH, HOLSTERED, LEFT, RIGHT, Grip, free_hands, grip_of, state_grips,
+    BOTH, HOLSTERED, LEFT, RIGHT, Grip, GripsWrong, free_hands, grip_of, state_grips,
 )
 from kirby_combat.hero_view import HeroCombatant
 from kirby_combat.loop.registry import UnresolvableAction, resolve_chosen
@@ -205,6 +205,17 @@ def test_dropped_from_the_holder_his_grip_ends():
     assert grip_of(session, "B", "A/880301") is None
     assert free_hands(session, "B") == frozenset({RIGHT, LEFT})
     assert grip_of(session, "A", "880301") is None
+
+
+def test_a_held_id_naming_no_weapon_is_refused():
+    """No silent answer: "A/<id>" for a weapon A does not have is refused;
+    A's real weapon, not in B's hands, has no grip of B's."""
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("A", "a", equipment=[PISTOL]), _man("B", "b"),
+                     grips={"A": {"Pistol": RIGHT}})
+    assert grip_of(session, "B", "A/880301") is None
+    with pytest.raises(GripsWrong, match="A/999"):
+        grip_of(session, "B", "A/999")
 
 
 # ---------------------------------------------------------------------------

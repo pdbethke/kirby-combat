@@ -12,7 +12,8 @@ offers, each gated on the fact its rule turns on:
     - Disarm / Takeaway: one offer per weapon in the target's hand
       (`kirby_combat.weapons`) --- a Disarm "knocks a weapon or other object
       out of the target's hand" (6E2 p.62), so a man holding nothing is not
-      offered one;
+      offered one; a Takeaway (6E2 p.69) only of a weapon he has the free
+      hands for (RULING R6, `grips`);
     - FMove: a charge that can END in contact on his full Running (6E2 p.72),
       the gate `move_by` takes; everything else: within reach now;
     - WITH A WEAPON (6E2 p.94, p.101): a maneuver HD marks "used with a
@@ -79,6 +80,7 @@ def maneuver_offers(
     block_follow_ups: frozenset[str], weapons, own_attacks: list,
 ) -> list:
     """Every ``maneuver`` offer (see the module docstring)."""
+    from kirby_combat.grips import hand_to_take
     from kirby_combat.hero_view import WeaponUse
 
     out: list = []
@@ -131,6 +133,14 @@ def maneuver_offers(
                 if weapons is None:
                     continue
                 targets = list(weapons.held_by(enemy.id))
+                if effect.grab_weapon:
+                    # RULING R6 (controller, 2026-12-03): what he wrenches
+                    # away (6E2 p.69) goes into the hands it needs, as a
+                    # pickup does; with them full there is no Take
+                    # (`grips.hand_to_take`).
+                    free = weapons.free_hands_of(actor.id)
+                    targets = [t for t in targets
+                               if hand_to_take(free, t.hands) is not None]
             for weapon in targets:
                 for with_ap, form_does in forms:
                     suffix = f":{weapon.owner_id}:{weapon.weapon_id}" if weapon else ""

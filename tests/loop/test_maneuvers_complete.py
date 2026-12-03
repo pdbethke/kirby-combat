@@ -535,6 +535,72 @@ def test_a_tied_wrench_leaves_the_weapon_where_it_was():
     assert W.holder_of(after, mojo) == "mark"
 
 
+# ---------------------------------------------------------------------------
+# What he wrenches away goes into his hands. RULING R6 (controller,
+# 2026-12-03, on Peter's 2026-11-27 pickup ruling extended to any holder):
+# a Take (6E2 p.69) puts it in the hands it needs (Required Hands, 6E2
+# p.202; `grips.hand_to_take`); with them full there is no Take.
+# ---------------------------------------------------------------------------
+
+def _takeable(session, name):
+    return next(w for w in W.accessible_foci(session.combatants["mark"])
+                if w.name == name)
+
+
+def _take_two(session):
+    """Ravel wrenches Bokor's two one-handed things away, one per hand."""
+    taken = []
+    for w in [w for w in W.accessible_foci(session.combatants["mark"])
+              if w.hands == 1][:2]:
+        offer = next(a for a in _offers(session, "Takeaway") if a._weapon == w)
+        session = _resolve(session, offer, _Faces(6)).session
+        assert W.holder_of(session, w) == "ravel"
+        taken.append(w)
+    return session, taken
+
+
+def test_the_taker_grips_what_he_wrenches_away():
+    from kirby_combat.grips import LEFT, RIGHT, free_hands, grip_of
+
+    session = _session(_student(), _bokor())
+    mojo = _mojo(session)
+    assert free_hands(session, "ravel") == frozenset({RIGHT, LEFT})
+    offer = next(a for a in _offers(session, "Takeaway") if a._weapon == mojo)
+    after = _resolve(session, offer, _Faces(6)).session
+
+    assert grip_of(after, "ravel", f"mark/{mojo.weapon_id}") == RIGHT
+    assert free_hands(after, "ravel") == frozenset({LEFT})
+    assert grip_of(after, "mark", mojo.weapon_id) is None
+
+
+def test_with_his_hands_full_no_take_is_offered_or_resolved():
+    from kirby_combat.grips import free_hands
+
+    session = _session(_student(), _bokor())
+    rest = [w for w in W.accessible_foci(session.combatants["mark"])]
+    assert len(rest) == 3, [w.name for w in rest]
+    early = {a._weapon: a for a in _offers(session, "Takeaway")}
+    full, taken = _take_two(session)
+    assert free_hands(full, "ravel") == frozenset()
+    (third,) = [w for w in rest if w not in taken]
+    assert not [a for a in _offers(full, "Takeaway") if a._weapon == third]
+    with pytest.raises(UnresolvableAction):
+        _resolve(full, early[third], _Faces(6))
+
+
+def test_a_take_replays_with_the_same_grips():
+    from kirby_combat.grips import free_hands, grip_of
+    from kirby_combat.session import parity
+
+    full, taken = _take_two(_session(_student(), _bokor()))
+    replay = parity.rebuilt(full)
+    for w in taken:
+        key = f"mark/{w.weapon_id}"
+        assert grip_of(replay, "ravel", key) == grip_of(full, "ravel", key)
+    assert free_hands(replay, "ravel") == free_hands(full, "ravel") == frozenset()
+    assert parity.divergence(full) == []
+
+
 def test_disarming_throw_takes_it_and_puts_him_down(monkeypatch):
     # Its [STRDC] at DC 1 makes Ravel's wrench STR 15, Bokor's own: the
     # contest's rule is pinned above, so here it is won outright.

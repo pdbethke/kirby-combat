@@ -8,6 +8,8 @@
 - `grips.grip_of(session, combatant_id, weapon_id)` answers for a weapon he holds of somebody else's, keyed by its namespaced id `"<owner>/<id>"` (`held_gear.held_id`). The owner's own `grip_of` for it stays None while somebody else holds it; when it leaves the holder's hand (dropped, Disarmed, taken) the holder's grip ends.
 - `grips.free_hands` counts held weapons, in any fight. In a POINTS fight a picked-up Focus is still no use to its holder (6E1 p.382), but it fills his hand, so a draw into that hand or a further pickup waits. POINTS behaviour change.
 - No pickup is offered (`pick_up_offers`) when the weapon needs more hands than he has free, and one played anyway is refused (`_resolve_pick_up_weapon`). In any fight. POINTS behaviour change.
+- RULING R6 (controller, 2026-12-03): a weapon TAKEN (Takeaway or Disarming Throw, 6E2 p.69) goes into the taker's hands by the same rule, its owner included. No Take is offered of a weapon he lacks the free hands for, and one played anyway is refused (`martial_resolution.blow`). In any fight. POINTS behaviour change.
+- `grip_of` refuses (`GripsWrong`) a namespaced id naming no weapon its owner has.
 - An owner picking up his own Two-Handed weapon with one hand full no longer gets `both` (two weapons in one hand); there is no pickup.
 - An Impairing arm wound spoils a held weapon in that arm: -3 OCV with it (6E2 p.113; `wounds.arm_ocv_delta`), and a man who last fired a held weapon presents that hand.
 
@@ -16,10 +18,7 @@
 - `Weapon.hands` (1 or 2, read off the build's Required Hands) and `WeaponsInPlay.free_hands` / `free_hands_of`.
 
 ### Resolved from 0.42.0's known limits
-- "A held weapon has no grip, so an arm wound does not spoil it": it has one now. Still open: nothing holsters or drops a held weapon, and it does not appear on enemies' "carries" line.
-
-### Known limits / not built
-- A weapon wrenched away by a Takeaway gets no grip in the taker's hands (the ruling covers a pickup), for its owner as for anyone.
+- 0.42.0's "A held weapon has no grip, so an arm wound does not spoil it" is resolved: a held weapon, picked up or taken, has a grip. Still open: nothing holsters or drops a held weapon, and it does not appear on enemies' "carries" line.
 
 ## 0.42.0 — 2026-12-02
 
@@ -53,7 +52,7 @@ These change POINTS counts where they were wrong. Whose supply a use comes out o
 
 ### Known limits / not built
 - A combatant rebuilt from a snapshot has no build, so no money rule can read him. A MONEY fight with one refuses to step (`MoneyRulesNeedTheBuild`, naming him). POINTS fights are unchanged.
-- ~~A held weapon has no grip, so an arm wound does not spoil it~~ (resolved in Unreleased: a held weapon has a grip). Nothing holsters it, and it does not appear on enemies' "carries" line.
+- A held weapon has no grip, so an arm wound does not spoil it and nothing holsters it. It also does not appear on enemies' "carries" line.
 - A money weapon that comes into play mid-fight (an identity switch) stops the fight: its group was never stated.
 - An item whose STR Minimum alias is unreadable cannot be used as money gear, because the fight refuses to start. 19 licensed items are affected.
 - 6E2 p201's STR Minimum reduction for a weapon used two-handed is not built.
