@@ -178,7 +178,7 @@ def _str_adds_damage(power: AttackPower, purchase: Any) -> bool:
 
 
 def effective_str_minimum(session: CombatSession, *, attacker_id: str,
-                          power: AttackPower, purchase: Any) -> int:
+                          power: AttackPower, purchase: Any, shots: int) -> int:
     """The STR Minimum this man must meet, the listed one adjusted by the
     hands on the weapon (6E2 p.201-202):
 
@@ -191,13 +191,24 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     weapon applies to any such weapon, a dagger included. 6E2 p.202 lets the
     GM forbid it for a very small weapon; we do not model that.
 
+    * ONE shot from an Autofire weapon: -5 (6E2 p.201). RULING (Peter,
+      2026-12-03): the listed minimum INCLUDES Autofire's +5 (kirby-arsenal
+      builds it so), so a lone shot takes it back off. ``shots`` is how many
+      this use fires: 1 for a plain attack, the burst's size for an Autofire
+      offer (a burst of one counts as a single shot). A burst keeps the
+      listed number. Required, never defaulted (ruling R1).
+
     The grip is read only when the purchase carries a STR Minimum or
     One-and-a-Half Required Hands; a fight that never stated it raises
     `GripsMissing` (no default). Later tasks add more terms here.
     """
     from kirby_combat.grips import ONE, ONEANDAHALF, required_hands
 
+    if shots < 1:
+        raise ValueError(f"shots must be at least 1, got {shots!r}")
     listed = str_minimum_of(purchase)
+    if listed > 0 and power.autofire is not None and shots == 1:
+        listed -= _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION
     required = required_hands(purchase)
     if listed <= 0 and required != ONEANDAHALF:
         return listed
@@ -233,7 +244,7 @@ def hands_ocv_delta(session: CombatSession, attacker_id: str,
 
 
 def str_minimum_deltas(session: CombatSession, attacker_id: str,
-                       power: AttackPower) -> tuple[int, int]:
+                       power: AttackPower, *, shots: int) -> tuple[int, int]:
     """``(ocv_delta, dc_delta)`` for this attack's STR Minimum (6E2 p.201).
 
     ``(0, 0)`` unless the fight is MONEY and the attack comes from money gear
@@ -245,6 +256,8 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
       beyond that, re-adding from the pre-STR dice so the Doubling Rule is
       `kirby_cost.engine.damage`'s, not a second copy;
     * a gun never adds STR, so only ``short`` applies.
+
+    ``shots`` is how many this use fires (`effective_str_minimum`).
     """
     from kirby_combat.ending import is_money_fight
 
@@ -261,7 +274,8 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     if str_minimum_of(purchase) <= 0:
         return 0, 0
     minimum = effective_str_minimum(session, attacker_id=attacker_id,
-                                    power=power, purchase=purchase)
+                                    power=power, purchase=purchase,
+                                    shots=shots)
     strength = int(combatant.combat_stats().str_)
     short = math.ceil(max(0, minimum - strength) / _STEP)
     dc = -short
@@ -280,6 +294,8 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     return -short, dc
 
 
+#: 6E2 p.201: Autofire's +5 to STR Minimum is not owed by a single shot.
+_SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION = 5
 #: 6E2 p.201: two hands on a One-Handed weapon lower its STR Minimum by 3.
 _TWO_HANDS_STR_MIN_REDUCTION = 3
 #: 6E2 p.201: one hand on a One-and-a-Half-Handed weapon raises it by 2.

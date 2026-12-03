@@ -408,7 +408,8 @@ def _aim(session, attack, combat_type) -> _Aim:
         str_minimum_deltas,
     )
 
-    ocv_delta += str_minimum_deltas(session, attacker.id, attack.power)[0]
+    ocv_delta += str_minimum_deltas(
+        session, attacker.id, attack.power, shots=attack.shots_fired)[0]
     ocv_delta += familiarity_ocv_delta(session, attacker.id, attack.power)
     ocv_delta += hands_ocv_delta(session, attacker.id, attack.power)
     roll_input = replace(

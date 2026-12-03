@@ -5,6 +5,7 @@
 **A picked-up weapon gets a grip, whoever picks it up.** RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): a weapon picked up (6E2 p.25) goes into the hands it needs: both for a Two-Handed weapon (Required Hands, 6E2 p.202), else the right if it is free, else the left. With no free hand there is no pickup.
 
 ### Changed
+- STR Minimum, MONEY fights only: a SINGLE shot from an Autofire weapon asks 5 less STR (6E2 p.201). RULING (Peter, 2026-12-03): the listed minimum includes Autofire's +5, so a burst keeps it and one shot takes it off. `money_gear.effective_str_minimum` and `str_minimum_deltas` take a required `shots`; `AttackInput.shots_fired` (1 for any plain attack) carries it to the attack door and the Area aim, and the Autofire resolvers set it to the offer's shots. POINTS fights unchanged.
 - `grips.grip_of(session, combatant_id, weapon_id)` answers for a weapon he holds of somebody else's, keyed by its namespaced id `"<owner>/<id>"` (`held_gear.held_id`). The owner's own `grip_of` for it stays None while somebody else holds it; when it leaves the holder's hand (dropped, Disarmed, taken) the holder's grip ends.
 - `grips.free_hands` counts held weapons, in any fight. In a POINTS fight a picked-up Focus is still no use to its holder (6E1 p.382), but it fills his hand, so a draw into that hand or a further pickup waits. POINTS behaviour change.
 - No pickup is offered (`pick_up_offers`) when the weapon needs more hands than he has free, and one played anyway is refused (`_resolve_pick_up_weapon`). In any fight. POINTS behaviour change.

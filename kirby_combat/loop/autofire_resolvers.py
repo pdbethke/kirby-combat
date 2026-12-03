@@ -92,7 +92,8 @@ def _now():
     return datetime.now(timezone.utc)
 
 
-def _attack_input(session, actor, target, power, roller, template, *, ocv_modifier: int):
+def _attack_input(session, actor, target, power, roller, template, *, ocv_modifier: int,
+                  shots: int):
     """The burst's `AttackInput`, built the way `_resolve_attack` builds a
     single shot's: the Set, the Grab and the bodies in the way."""
     from kirby_combat.loop.resolvers import (
@@ -109,6 +110,7 @@ def _attack_input(session, actor, target, power, roller, template, *, ocv_modifi
         ocv_modifier=_set_bonus(session, actor, target) + grab.ocv_delta + ocv_modifier,
         grab_ocv_factor=grab.ocv_factor, grab_dcv_factor=grab.dcv_factor,
         melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty,
+        shots_fired=shots,
     )
 
 
@@ -231,7 +233,8 @@ def _resolve_autofire(
     if shots > power.autofire.shots:
         raise UnresolvableAction(action.kind, action.action_id)
 
-    base = _attack_input(session, actor, target, power, roller, template, ocv_modifier=0)
+    base = _attack_input(session, actor, target, power, roller, template, ocv_modifier=0,
+                         shots=shots)
     activated = _activation_check(session, base, roller)
     if activated is not None and not activated["activated"]:
         s, result = _failed_activation(session, base, activated, template, roller, AUTOFIRE)
@@ -350,7 +353,7 @@ def _resolve_autofire_spray(
 
     first = session.combatants[ids[0]]
     probe = _attack_input(session, actor, first, power, roller, template,
-                          ocv_modifier=penalty)
+                          ocv_modifier=penalty, shots=shots)
     activated = _activation_check(session, probe, roller)
     if activated is not None and not activated["activated"]:
         s, result = _failed_activation(session, probe, activated, template, roller,
@@ -371,7 +374,7 @@ def _resolve_autofire_spray(
         target = s.combatants[tid]
         attack = (probe if shot == 1 else
                   _attack_input(s, actor, target, power, roller, template,
-                                ocv_modifier=penalty))
+                                ocv_modifier=penalty, shots=shots))
         s, result = resolve_attack_in_session(
             s, attack, template, declaration_event_id=decl_id,
             action_type=AUTOFIRE_SPRAY, roller=roller,

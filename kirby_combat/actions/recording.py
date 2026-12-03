@@ -585,7 +585,8 @@ def _fold_session_cvs(
     # (0, 0) in a POINTS fight (`money_gear`).
     from kirby_combat.money_gear import str_minimum_deltas
 
-    str_min_ocv, str_min_dc = str_minimum_deltas(session, attacker_id, attack.power)
+    str_min_ocv, str_min_dc = str_minimum_deltas(
+        session, attacker_id, attack.power, shots=attack.shots_fired)
     ocv_delta += str_min_ocv
     # WEAPON FAMILIARITY (6E2 p.200), likewise money gear in a money fight
     # only: -3 OCV with a weapon whose stated group he is not familiar with.

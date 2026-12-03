@@ -533,6 +533,11 @@ class AttackInput:
     #: "+2m for each additional attack that hit", one roll instead of many).
     #: Set on that one hit by `actions/autofire_attack.py`; 0 everywhere else.
     knockback_body_bonus: int = 0
+    #: How many shots this use fires (6E2 p.201 reads it: a single shot from
+    #: an Autofire weapon asks 5 less STR). 1 is not a project's value but the
+    #: fact of every attack that is not an Autofire burst; the Autofire
+    #: resolvers (`loop/autofire_resolvers.py`) state their burst's size.
+    shots_fired: int = 1
 
 
 @dataclass

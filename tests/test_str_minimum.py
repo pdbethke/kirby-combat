@@ -113,7 +113,7 @@ def _attack(session, who, name):
 
 def _deltas(session, who, name):
     from kirby_combat.money_gear import str_minimum_deltas
-    return str_minimum_deltas(session, who, _attack(session, who, name))
+    return str_minimum_deltas(session, who, _attack(session, who, name), shots=1)
 
 
 def _purchase(hero_combatant, name):
@@ -246,7 +246,7 @@ def test_points_fight_is_unchanged():
         attack = AttackInput(attacker=session.combatants["m"],
                              target=session.combatants["o"], power=power,
                              distance_m=2, aim=None, dice=DiceValues())
-        assert str_minimum_deltas(session, "m", power) == (0, 0)
+        assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
         out = _fold_session_cvs(session, attack)
         return out.ocv_modifier, out.dc_modifier, power.damage_dice
 
@@ -283,7 +283,7 @@ def test_a_hand_built_attack_is_unchanged():
                         range_m=10.0, uses_str=False, str_min=0, armor_piercing=0,
                         penetrating=0, increased_stun_mult=0)
     assert power.unaugmented is None
-    assert str_minimum_deltas(session, "m", power) == (0, 0)
+    assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
 
 
 def test_a_gun_keeps_no_unaugmented_dice():
@@ -331,7 +331,7 @@ def test_a_held_weapon_reads_the_holders_str():
     held = next(a for a in after.combatants["hold"].attacks
                 if str(a.source_id) == "own/880301")
     from kirby_combat.money_gear import str_minimum_deltas
-    assert str_minimum_deltas(after, "hold", held) == (-1, -1)
+    assert str_minimum_deltas(after, "hold", held, shots=1) == (-1, -1)
 
 
 # ---------------------------------------------------------------------------

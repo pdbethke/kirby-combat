@@ -32,6 +32,7 @@ def _template_needed():
 HALF = {"xmlid": "REQUIREDHANDS", "option_id": "ONEANDAHALF", "base_cost": -0.25}
 TWO = {"xmlid": "REQUIREDHANDS", "option_id": "TWO", "base_cost": -0.5}
 MONEY = MONEY_LAST_SIDE_STANDING_AUTO
+from test_str_minimum import TEMPLATE as TEMPLATE_FOR_TEST  # noqa: E402
 
 
 def _gun(*extra, minimum="12"):
@@ -50,7 +51,7 @@ def _eff(session, who, name):
     power = _attack(session, who, name)
     purchase = money_source_of(session, who, power)[2]
     return effective_str_minimum(session, attacker_id=who, power=power,
-                                 purchase=purchase)
+                                 purchase=purchase, shots=1)
 
 
 def _session(hands, *, strength=10, equipment, terms=MONEY, skills=()):
@@ -62,10 +63,10 @@ def test_two_hands_on_a_one_handed_weapon_lowers_the_minimum():
     one = _session("right", equipment=[_gun()])
     both = _session("both", equipment=[_gun()])
     assert _eff(one, "m", "Pistol") == 12
-    assert str_minimum_deltas(one, "m", _attack(one, "m", "Pistol")) == (-1, -1)
+    assert str_minimum_deltas(one, "m", _attack(one, "m", "Pistol"), shots=1) == (-1, -1)
     assert _eff(both, "m", "Pistol") == 9
     # STR 10 meets 9: short 0, so no OCV (and no DC) is lost.
-    assert str_minimum_deltas(both, "m", _attack(both, "m", "Pistol")) == (0, 0)
+    assert str_minimum_deltas(both, "m", _attack(both, "m", "Pistol"), shots=1) == (0, 0)
 
 
 def test_one_and_a_half_one_handed_adds_two():
@@ -73,8 +74,8 @@ def test_one_and_a_half_one_handed_adds_two():
     both = _session("both", equipment=[_blade(HALF)])
     assert _eff(one, "m", "Knife") == 12      # STR 10 is 2 short of it
     assert _eff(both, "m", "Knife") == 10     # both hands: the listed one
-    assert str_minimum_deltas(one, "m", _attack(one, "m", "Knife"))[0] == -1
-    assert str_minimum_deltas(both, "m", _attack(both, "m", "Knife"))[0] == 0
+    assert str_minimum_deltas(one, "m", _attack(one, "m", "Knife"), shots=1)[0] == -1
+    assert str_minimum_deltas(both, "m", _attack(both, "m", "Knife"), shots=1)[0] == 0
 
 
 def test_one_and_a_half_gun_one_handed_is_minus_one_ocv():
@@ -103,7 +104,7 @@ def test_points_fight_unchanged():
                      _man("m", "a", strength=8, equipment=[_gun(HALF)]),
                      _man("o", "b"), hands="right")
     power = _attack(session, "m", "Pistol")
-    assert str_minimum_deltas(session, "m", power) == (0, 0)
+    assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
     assert hands_ocv_delta(session, "m", power) == 0
 
 
@@ -126,7 +127,7 @@ def test_a_grip_never_stated_is_refused_not_assumed():
     session = _fight(MONEY, _man("m", "a", equipment=[_gun()]), _man("o", "b"),
                      hands=None)
     with pytest.raises(GripsMissing):
-        str_minimum_deltas(session, "m", _attack(session, "m", "Pistol"))
+        str_minimum_deltas(session, "m", _attack(session, "m", "Pistol"), shots=1)
 
 
 def test_a_two_handed_weapon_in_one_hand_is_refused():
@@ -154,3 +155,96 @@ def test_a_held_weapon_reads_the_hands_of_the_man_holding_it():
     held = next(a for a in after.combatants["hold"].attacks
                 if str(a.source_id) == "own/880301")
     assert hands_ocv_delta(after, "hold", held) == -1     # right hand, picked up
+
+
+# ---------------------------------------------------------------------------
+# Single shots from an Autofire weapon (6E2 p.201)
+# ---------------------------------------------------------------------------
+AUTO = {"xmlid": "AUTOFIRE", "option_id": "THREE", "base_cost": 0.25}
+
+
+def _auto_session(*, minimum="12", autofire=True, strength=10):
+    mods = [AUTO] if autofire else []
+    return groups_stated(_session(
+        "right", strength=strength, equipment=[_gun(*mods, minimum=minimum)],
+        skills=wf_group("SMALLARMS")), {"Pistol": "HANDGUNS"})
+
+
+def _door(session, shots):
+    """The OCV the attack door folds for this attack, `shots` fired."""
+    power = _attack(session, "m", "Pistol")
+    attack = AttackInput(attacker=session.combatants["m"],
+                         target=session.combatants["o"], power=power,
+                         distance_m=2, aim=None, dice=DiceValues(),
+                         shots_fired=shots)
+    return _fold_session_cvs(session, attack).ocv_modifier
+
+
+def test_single_shot_from_an_autofire_weapon_is_five_lower():
+    """RULING (Peter, 2026-12-03), 6E2 p.201: the listed 12 includes
+    Autofire's +5; one shot asks 5 less: 7, which STR 10 meets."""
+    session = _auto_session()
+    assert _door(session, 1) - _door(session, 3) == 1   # no -1 OCV short
+
+
+def test_single_shot_minimum_number():
+    session = _auto_session()
+    power = _attack(session, "m", "Pistol")
+    purchase = money_source_of(session, "m", power)[2]
+    assert effective_str_minimum(session, attacker_id="m", power=power,
+                                 purchase=purchase, shots=1) == 7
+
+
+def test_a_burst_keeps_the_listed_minimum():
+    session = _auto_session()
+    power = _attack(session, "m", "Pistol")
+    purchase = money_source_of(session, "m", power)[2]
+    for shots in (2, 3):
+        assert effective_str_minimum(session, attacker_id="m", power=power,
+                                     purchase=purchase, shots=shots) == 12
+    assert str_minimum_deltas(session, "m", power, shots=3) == (-1, -1)
+    assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
+
+
+def test_a_weapon_without_autofire_is_not_lowered():
+    session = _auto_session(autofire=False)
+    power = _attack(session, "m", "Pistol")
+    purchase = money_source_of(session, "m", power)[2]
+    assert effective_str_minimum(session, attacker_id="m", power=power,
+                                 purchase=purchase, shots=1) == 12
+    assert _door(session, 1) == _door(session, 3)
+
+
+def test_the_shots_must_be_stated():
+    session = _auto_session()
+    power = _attack(session, "m", "Pistol")
+    with pytest.raises(TypeError):
+        str_minimum_deltas(session, "m", power)
+
+
+def test_points_fight_autofire_unchanged():
+    session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", strength=8, equipment=[_gun(AUTO)]),
+                     _man("o", "b"), hands="right")
+    power = _attack(session, "m", "Pistol")
+    assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
+
+
+def test_the_burst_resolver_states_its_shots_to_the_door():
+    """Seam: the burst's AttackInput carries the offer's shot count, so the
+    door reads a one-shot burst as single and a three-shot burst as a burst."""
+    from kirby_dice import RandomRoller
+
+    from kirby_combat.loop.autofire_resolvers import _attack_input
+
+    session = _auto_session()
+    power = _attack(session, "m", "Pistol")
+    ocv = {}
+    for shots in (1, 3):
+        base = _attack_input(session, session.combatants["m"],
+                             session.combatants["o"], power,
+                             RandomRoller(seed=1), TEMPLATE_FOR_TEST,
+                             ocv_modifier=0, shots=shots)
+        assert base.shots_fired == shots
+        ocv[shots] = _fold_session_cvs(session, base).ocv_modifier
+    assert ocv[1] - ocv[3] == 1
