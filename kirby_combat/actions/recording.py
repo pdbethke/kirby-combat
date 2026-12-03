@@ -580,6 +580,13 @@ def _fold_session_cvs(
     from kirby_combat.wounds import arm_ocv_delta
 
     ocv_delta += arm_ocv_delta(session, attacker_id, attack.power)
+    # A BRACE (6E2 p.62): +2 OCV that only offsets this shot's Range
+    # Modifier (`resolution.to_hit.range_penalty_of`, the one `resolve_to_hit`
+    # applies), never past 0. In any fight.
+    from kirby_combat.actions.brace import range_ocv_delta
+    from kirby_combat.resolution.to_hit import range_penalty_of
+
+    ocv_delta += range_ocv_delta(session, attacker_id, range_penalty_of(attack))
     # STR MINIMUM (6E2 p.201), a money fight's money weapon only: -1 OCV and
     # -1 DC per 5 STR short, and a melee weapon adds only the STR above it.
     # (0, 0) in a POINTS fight (`money_gear`).

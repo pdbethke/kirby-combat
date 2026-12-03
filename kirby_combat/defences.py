@@ -102,6 +102,8 @@ NON_THREAT_KINDS = frozenset({
     "draw_weapon", "fast_draw_weapon", "holster_weapon", "fast_holster_weapon",
     "drop_weapon", "reload", "fast_reload",
     "release_held", "reposition", "reposition_vantage", "set", "stabilize",
+    # Steadying his own shot (6E2 p.62): nobody else is touched.
+    "brace",
     "stand_up", "change_identity", "change_identity_instant",
     "raise_damage_shield", "snap_out_of_rage",
     # Acts only on himself (Self Only): nobody else is touched.

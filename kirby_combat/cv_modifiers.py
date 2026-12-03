@@ -267,6 +267,14 @@ def _concentration_cv_modifiers(
     return {"dcv_factor": live.dcv.factor}
 
 
+def _brace_cv_modifiers(session: "CombatSession", combatant_id: str) -> dict[str, float]:
+    """1/2 DCV while braced (6E2 p.62; DCV table 6E2 p.39), in any fight.
+    The rule and its end live in `actions.brace`."""
+    from kirby_combat.actions.brace import brace_cv_modifiers
+
+    return brace_cv_modifiers(session, combatant_id)
+
+
 #: Ordered sources folded into ``cv_modifiers_for``. THIS tuple is the
 #: seam: add one more ``(session, combatant_id) -> dict`` entry here for a
 #: new CV-affecting condition (see the module docstring's sense-affecting-
@@ -280,6 +288,7 @@ _CV_MODIFIER_SOURCES: tuple[
     _illusion_cv_modifiers,
     _entangle_cv_modifiers,
     _concentration_cv_modifiers,
+    _brace_cv_modifiers,
 )
 
 

@@ -51,7 +51,7 @@ def _eff(session, who, name):
     power = _attack(session, who, name)
     purchase = money_source_of(session, who, power)[2]
     return effective_str_minimum(session, attacker_id=who, power=power,
-                                 purchase=purchase, shots=1)
+                                 purchase=purchase, shots=1, braced=False)
 
 
 def _session(hands, *, strength=10, equipment, terms=MONEY, skills=()):
@@ -192,7 +192,7 @@ def test_single_shot_minimum_number():
     power = _attack(session, "m", "Pistol")
     purchase = money_source_of(session, "m", power)[2]
     assert effective_str_minimum(session, attacker_id="m", power=power,
-                                 purchase=purchase, shots=1) == 7
+                                 purchase=purchase, shots=1, braced=False) == 7
 
 
 def test_a_burst_keeps_the_listed_minimum():
@@ -201,7 +201,7 @@ def test_a_burst_keeps_the_listed_minimum():
     purchase = money_source_of(session, "m", power)[2]
     for shots in (2, 3):
         assert effective_str_minimum(session, attacker_id="m", power=power,
-                                     purchase=purchase, shots=shots) == 12
+                                     purchase=purchase, shots=shots, braced=False) == 12
     assert str_minimum_deltas(session, "m", power, shots=3) == (-1, -1)
     assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
 
@@ -211,7 +211,7 @@ def test_a_weapon_without_autofire_is_not_lowered():
     power = _attack(session, "m", "Pistol")
     purchase = money_source_of(session, "m", power)[2]
     assert effective_str_minimum(session, attacker_id="m", power=power,
-                                 purchase=purchase, shots=1) == 12
+                                 purchase=purchase, shots=1, braced=False) == 12
     assert _door(session, 1) == _door(session, 3)
 
 

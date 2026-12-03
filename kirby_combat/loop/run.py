@@ -536,9 +536,12 @@ def _phase_result(
     repeated at each: five copies of "and also write the conditions
     down" is four places for the next exit to forget it.
     """
+    from kirby_combat.actions.brace import record_brace_lost
     from kirby_combat.status_emission import record_status_changes
 
     session, _ = record_status_changes(session)
+    # A Brace a move or a Stun ended this Phase (6E2 p.62): its `BraceLost`.
+    session = record_brace_lost(session)
     return PhaseResult(
         encounter=_with(encounter, session),
         events=session.event_log[log_before:],
@@ -890,6 +893,15 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     from kirby_combat.recovery_limits import without_futile_recovery
 
     menu = without_futile_recovery(session, actor_id, menu)
+    # A BRACE (6E2 p.62), a Zero Phase Action (6E2 p.25): read off the menu
+    # as it now stands, so it is offered only beside a Ranged attack he may
+    # still make; not once he has moved this Phase or while braced. Not to a
+    # man in an Entangle or Mental Paralysis, whose menu IS his escape
+    # ladder (6E1 p.217, p.219), as with the Half Phase offers above.
+    if physical_hold is None and paralysis_hold is None:
+        from kirby_combat.actions.brace import brace_offers
+
+        menu = menu + brace_offers(session, actor, menu)
     # WHO AN AREA WOULD CATCH, on the offer (`area_attack.mark_area_catches`).
     from kirby_combat.actions.area_attack import mark_area_catches
 

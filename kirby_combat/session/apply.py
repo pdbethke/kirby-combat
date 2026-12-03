@@ -362,6 +362,18 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         # Counted where Charges are (`charges.spent_charges`), from the log.
         return replace(session, event_log=new_log, updated_at=now)
 
+    if kind in ("Braced", "BraceLost"):
+        # Folded off the log by `actions.brace.braced` (6E2 p.62). A fighter
+        # in the fight; a loss names a cause the brace module knows.
+        from kirby_combat.actions.brace import LOST_CAUSES
+
+        if event.combatant_id not in session.combatants:
+            raise KeyError(f"{kind} for {event.combatant_id!r}: no such combatant")
+        if kind == "BraceLost" and event.cause not in LOST_CAUSES:
+            raise ValueError(f"BraceLost cause {event.cause!r} is not one of "
+                             f"{LOST_CAUSES}")
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "RulingsStated":
         # Read from the log (`rulings.rulings_for`); nothing on the snapshot
         # holds a ruling. Once per fighter, only a fighter in the fight, and

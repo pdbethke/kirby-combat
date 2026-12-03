@@ -182,7 +182,8 @@ def _str_adds_damage(power: AttackPower, purchase: Any) -> bool:
 
 
 def effective_str_minimum(session: CombatSession, *, attacker_id: str,
-                          power: AttackPower, purchase: Any, shots: int) -> int:
+                          power: AttackPower, purchase: Any, shots: int,
+                          braced: bool) -> int:
     """The STR Minimum this man must meet, the listed one adjusted by the
     hands on the weapon (6E2 p.201-202):
 
@@ -190,7 +191,8 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     * one shot from an Autofire weapon: -5 (6E2 p.201, ruling below);
     * one hand on a One-and-a-Half-Handed weapon that adds STR to damage:
       +2 (6E2 p.201; where STR adds nothing the cost is OCV instead,
-      `hands_ocv_delta`).
+      `hands_ocv_delta`);
+    * braced, a Ranged weapon: -5 (6E2 p.62, p.201; ruling below).
 
     RULING (controller, 2026-12-03): the -3 for two hands on a One-Handed
     weapon applies to any such weapon, a dagger included. 6E2 p.202 lets the
@@ -201,6 +203,12 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     how many this use fires: 1 for a plain attack, the burst's size for an
     Autofire offer (a burst of one counts as a single shot). A burst keeps
     the listed number. Required, never defaulted (R1).
+
+    RULING (Peter, 2026-12-03): a Brace lowers a Ranged weapon's STR
+    Minimum by 5 (6E2 p.62, p.201). ``braced`` is whether he is braced
+    (`actions.brace.braced`); required, never defaulted (R1).
+    `str_minimum_deltas` reads it off the fight's log, so a replay gets
+    the same answer.
 
     The grip is read only when the purchase carries a STR Minimum or
     One-and-a-Half Required Hands; a fight that never stated it raises
@@ -216,14 +224,16 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     required = required_hands(purchase)
     if listed <= 0 and required != ONEANDAHALF:
         return listed
+    steadied = (_BRACED_RANGED_STR_MIN_REDUCTION
+                if braced and listed > 0 and power.is_ranged else 0)
     hands = _one_hand_or_both(_grip_of_power(session, attacker_id, power),
                               purchase)
     if hands == "both" and required == ONE:
-        return listed - _TWO_HANDS_STR_MIN_REDUCTION
+        return listed - _TWO_HANDS_STR_MIN_REDUCTION - steadied
     if (hands == "one" and required == ONEANDAHALF
             and _str_adds_damage(power, purchase)):
-        return listed + _ONE_HAND_ON_HALF_STR_MIN_INCREASE
-    return listed
+        return listed + _ONE_HAND_ON_HALF_STR_MIN_INCREASE - steadied
+    return listed - steadied
 
 
 def hands_ocv_delta(session: CombatSession, attacker_id: str,
@@ -261,7 +271,9 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
       `kirby_cost.engine.damage`'s, not a second copy;
     * a gun never adds STR, so only ``short`` applies.
 
-    ``shots`` is how many this use fires (`effective_str_minimum`).
+    ``shots`` is how many this use fires (`effective_str_minimum`). Whether
+    he is braced (6E2 p.62) is read off the log (`actions.brace.braced`),
+    so the -5 for a braced Ranged weapon reaches every caller the same way.
     """
     from kirby_combat.ending import is_money_fight
 
@@ -277,9 +289,12 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     combatant = session.combatants[attacker_id]
     if str_minimum_of(purchase) <= 0:
         return 0, 0
+    from kirby_combat.actions.brace import braced
+
     minimum = effective_str_minimum(session, attacker_id=attacker_id,
                                     power=power, purchase=purchase,
-                                    shots=shots)
+                                    shots=shots,
+                                    braced=braced(session, attacker_id))
     strength = int(combatant.combat_stats().str_)
     short = math.ceil(max(0, minimum - strength) / _STEP)
     dc = -short
@@ -301,6 +316,9 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
 #: 6E2 p.201: Autofire's +5 to STR Minimum is not owed by a single shot.
 _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION = 5
 _AUTOFIRE_STR_MIN_INCLUDED = _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION
+#: RULING (Peter, 2026-12-03; 6E2 p.62, p.201): braced, a Ranged weapon's
+#: STR Minimum is 5 less.
+_BRACED_RANGED_STR_MIN_REDUCTION = 5
 #: 6E2 p.201: two hands on a One-Handed weapon lower its STR Minimum by 3.
 _TWO_HANDS_STR_MIN_REDUCTION = 3
 #: 6E2 p.201: one hand on a One-and-a-Half-Handed weapon raises it by 2.

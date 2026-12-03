@@ -940,6 +940,9 @@ ALL_ACTION_KINDS = frozenset({
     "change_identity", "change_identity_instant",
     # Offered by `autofire_offers.autofire_offers` (6E2 p.44-45).
     "autofire", "autofire_spray",
+    # Offered by `actions.brace.brace_offers` (6E2 p.62), which the loop
+    # adds to this menu: it knows whether he has moved or is braced.
+    "brace",
     # Offered by `self_destruct.self_destruct_offers` (squad tactics spec 7).
     "self_destruct",
     # Offered by `standing_areas.standing_offers` (6E1 p.323), which the

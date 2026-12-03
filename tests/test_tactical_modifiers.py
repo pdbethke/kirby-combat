@@ -8,7 +8,7 @@ from kirby_dice import FakeRoller
 from kirby_combat.session import CombatSession
 from kirby_combat.actions import haymaker
 from kirby_combat.actions.set_action import Set
-from kirby_combat.actions.brace import Brace, apply_brace_to_range_modifier
+from kirby_combat.actions.brace import Brace, apply_brace_to_range_modifier, braced
 from kirby_combat.actions.dive_for_cover import DiveForCover, DiveForCoverResult
 from kirby_combat.actions.pulling_punch import resolve_pulled_punch, PulledPunchOutcome
 from kirby_combat.actions.held_action import HeldAction
@@ -79,13 +79,16 @@ def test_set_no_bonus_without_declaration():
 
 # ---- Brace -----
 
-def test_brace_grants_plus_2_range_offset_and_half_dcv_per_6e2_p62():
-    """Per 6E2 p62 §BRACE: +2 OCV that only offsets the Range Modifier; ½ DCV."""
+def test_brace_grants_half_dcv_per_6e2_p62():
+    """Per 6E2 p62 §BRACE: ½ DCV while braced (the +2 OCV against the Range
+    Modifier is `apply_brace_to_range_modifier`, folded at the attack door;
+    tests/loop/test_brace.py)."""
+    from kirby_combat.cv_modifiers import effective_dcv_for
+
     s = _session()
     s2, _ = Brace.declare(s, "alice")
-    mods = Brace.modifiers_for_pending_attack(s2, "alice")
-    assert mods.get("range_offset_bonus") == 2
-    assert mods.get("dcv_factor") == 0.5
+    assert braced(s2, "alice")
+    assert effective_dcv_for(s2, "alice") == 4      # DCV 8 halved
 
 
 def test_brace_offsets_range_modifier_by_2_capped_at_zero():
@@ -103,15 +106,15 @@ def test_brace_offsets_range_modifier_by_2_capped_at_zero():
     assert apply_brace_to_range_modifier(0) == 0
 
 
-def test_brace_no_modifiers_without_declaration():
+def test_brace_not_braced_without_declaration():
     s = _session()
-    assert Brace.modifiers_for_pending_attack(s, "alice") == {}
+    assert not braced(s, "alice")
 
 
-def test_brace_declare_emits_actiondeclared():
+def test_brace_declare_emits_braced():
     s = _session()
     s2, evt = Brace.declare(s, "alice")
-    assert evt.action_type == "brace"
+    assert evt.kind == "Braced" and evt.combatant_id == "alice"
     assert evt in s2.event_log
 
 

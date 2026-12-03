@@ -91,6 +91,7 @@ KIND_TIMES: dict[str, tuple[ActionTime, str]] = {
     "presence_attack_group": (_T.NO_TIME, "Make a Presence Attack: No Time (6E2 p.25)"),
     # ── Zero Phase ─────────────────────────────────────────────────────
     "change_identity_instant": (_T.ZERO, "Instant Change (6E1 p.272)"),
+    "brace": (_T.ZERO, "Brace: 0 Phase (6E2 p.25, p.62)"),
     "reallocate": (_T.ZERO, "Shift a Multipower: 0 Phase (6E2 p.25; 6E1 p.410)"),
     "opening_split": (_T.ZERO, "State the split a fight begins with: no action (6E1 p.404-406)"),
     "raise_damage_shield": (_T.ZERO, "\"only ... a Zero Phase Action to activate it\" (6E1 p.323)"),

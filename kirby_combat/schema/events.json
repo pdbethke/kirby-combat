@@ -710,6 +710,120 @@
       "title": "BlockPriorityGained",
       "type": "object"
     },
+    "BraceLost": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "BraceLost",
+          "enum": [
+            "BraceLost"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "cause": {
+          "type": "string"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "BraceLost",
+          "enum": [
+            "BraceLost"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "cause"
+      ],
+      "title": "BraceLost",
+      "type": "object"
+    },
+    "Braced": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "Braced",
+          "enum": [
+            "Braced"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "Braced",
+          "enum": [
+            "Braced"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id"
+      ],
+      "title": "Braced",
+      "type": "object"
+    },
     "BreakoutRolled": {
       "additionalProperties": false,
       "properties": {
@@ -6256,6 +6370,12 @@
     },
     {
       "$ref": "#/$defs/BlockPriorityGained"
+    },
+    {
+      "$ref": "#/$defs/BraceLost"
+    },
+    {
+      "$ref": "#/$defs/Braced"
     },
     {
       "$ref": "#/$defs/BreakoutRolled"

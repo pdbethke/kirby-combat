@@ -646,10 +646,14 @@ def _placement_range_modifier(session: "CombatSession", actor, point, power) -> 
     from kirby_combat.perception import range_modifier
     from kirby_combat.power_modifiers import _find
 
+    from kirby_combat.actions.brace import range_ocv_delta
+
     if _find(power, "NORANGEMODIFIER") is not None:
         return 0
     distance = _distance_to(session, actor, point)
-    return 0 if distance is None else range_modifier(distance)
+    modifier = 0 if distance is None else range_modifier(distance)
+    # A BRACE (6E2 p.62) offsets the Range Modifier, never past 0.
+    return modifier + range_ocv_delta(session, actor.id, modifier)
 
 
 def _pay_for_the_use(session: "CombatSession", actor, power, template):
@@ -834,6 +838,22 @@ def _resolve_set(
     new_session, _event = Set.declare(
         session, actor.id, target_id=action.target_id,
     )
+    return ResolvedAction(
+        session=new_session, kind=action.kind, action_id=action.action_id,
+        result=None, events=_events_since(session, new_session),
+    )
+
+
+@resolves("brace")
+def _resolve_brace(
+    session: "CombatSession", actor, action: LegalAction, *,
+    template: "CombatTemplate", roller,
+) -> ResolvedAction:
+    """Brace (6E2 p.62): one `Braced` row; a Zero Phase Action (6E2 p.25),
+    so his Phase goes on (`action_time`)."""
+    from kirby_combat.actions.brace import Brace
+
+    new_session, _event = Brace.declare(session, actor.id)
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
         result=None, events=_events_since(session, new_session),

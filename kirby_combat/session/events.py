@@ -1357,6 +1357,25 @@ class ClipChanged(BaseEvent):
 
 
 @dataclass
+class Braced(BaseEvent):
+    """He Braced (6E2 p.62): a Zero Phase Action (6E2 p.25) that steadies his
+    Ranged attacks. Folded off the log by `actions.brace.braced`, which also
+    decides when it has ended; `BraceLost` is the row that says so."""
+    kind: Literal["Braced"] = field(default="Braced", init=False)
+    combatant_id: str = ""
+
+
+@dataclass
+class BraceLost(BaseEvent):
+    """His Brace ended. ``cause`` is one of `actions.brace.LOST_CAUSES`:
+    "stunned" (6E2 p.62), or "moved" (RULING, controller, 2026-12-03: he
+    stands still to Brace). Written by `actions.brace.record_brace_lost`."""
+    kind: Literal["BraceLost"] = field(default="BraceLost", init=False)
+    combatant_id: str = ""
+    cause: str = ""
+
+
+@dataclass
 class FightTermsStated(BaseEvent):
     """The fight's terms (`kirby_combat.ending`): which stop condition decides
     it (``stop``, a `StopKind` value) and who confirms its end (``end_mode``,
@@ -1484,6 +1503,8 @@ CombatEvent = (
     | WeaponGroupsStated
     | GripChanged
     | ClipChanged
+    | Braced
+    | BraceLost
     | StructureBroughtDown
     | EndProposed
     | EndDeclined

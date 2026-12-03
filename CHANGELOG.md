@@ -24,6 +24,16 @@
 - `money_gear.effective_str_minimum(session, *, attacker_id, power, purchase)` and `money_gear.hands_ocv_delta(session, attacker_id, power)`; the OCV delta is folded at the attack door and the Area aim beside the STR Minimum and Familiarity ones. `grips.required_hands(purchase)` reads `ONE | ONEANDAHALF | TWO` (no modifier is One-Handed, 6E2 p.202).
 - A money weapon with a STR Minimum or One-and-a-Half Required Hands now needs its grip stated (`GripsStated`) in a MONEY fight, else `GripsMissing`. Other money weapons, and every POINTS fight, are unchanged.
 
+**Brace is a live maneuver (6E2 p.62, p.25).** A Zero Phase Action, offered when he has a Ranged attack on his menu, has not moved this Phase and is not already braced; his Attack Action follows in the same Phase. Braced: +2 OCV that only offsets the Range Modifier and never makes it positive, and 1/2 DCV (6E2 p.62; DCV table p.39), in any fight. RULING (Peter, 2026-12-03): a braced Ranged money weapon's STR Minimum is 5 less (6E2 p.62, p.201), MONEY fights only. RULING (controller, 2026-12-03): the Brace holds until he moves or is Stunned (p.62 names Stunned; he stands still to Brace), so Set and Brace combine.
+
+- New events `Braced(combatant_id)` and `BraceLost(combatant_id, cause)`, cause `"moved"` or `"stunned"` (additive kinds; no FORMAT change). `actions.brace.braced(session, combatant_id)` folds the rule off the log; `record_brace_lost` writes `BraceLost` at every Phase exit, beside `record_status_changes`. Schema regenerated.
+- `Brace.declare` now writes `Braced` (was a generic `ActionDeclared(action_type="brace")` nothing read); `Brace.modifiers_for_pending_attack` is gone (use `braced`).
+- `money_gear.effective_str_minimum(..., shots, braced)`: `braced` is required and keyword-only (R1). `str_minimum_deltas` reads it off the log. Breaking for external callers of `effective_str_minimum`.
+- `resolution.to_hit.range_penalty_of(attack)`: the one reading of an attack's Range Modifier, used by `resolve_to_hit` and the attack door. The Area aim (`_placement_range_modifier`) folds the Brace too.
+
+### Downstream
+- kirby-ai choosers will see a new `brace` kind (a Zero Phase, non-threat offer, `defences.NON_THREAT_KINDS`). Any chooser or test that pins an exact menu must allow it.
+
 ### Resolved from 0.42.0's known limits
 - 0.42.0's "two-handed reduction not built" is resolved by the above.
 - 0.42.0's "A held weapon has no grip, so an arm wound does not spoil it" is resolved: a held weapon, picked up or taken, has a grip. Still open: nothing holsters or drops a held weapon, and it does not appear on enemies' "carries" line.

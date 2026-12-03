@@ -42,6 +42,22 @@ def _csl_reaches(csl, power) -> bool:
     return answer is Reach.YES
 
 
+def range_penalty_of(attack: AttackInput) -> int:
+    """The Range Modifier this attack's roll takes (6E2 p.40; step six of
+    an Attack Roll, 6E2 p.38): 0 for a power bought No Range Modifier (6E1
+    p.346), and 0 when the power has no range or no distance is given.
+
+    The one reading: `resolve_to_hit` applies it, and the attack door
+    (`actions/recording._fold_session_cvs`) reads it to fold a Brace (6E2
+    p.62), which only offsets it.
+    """
+    if getattr(attack.power, "no_range_modifier", False):
+        return 0
+    if attack.power.range_m is not None and attack.distance_m is not None:
+        return _range_penalty(attack.distance_m)
+    return 0
+
+
 def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult:
     """Compute the to-hit result for a single attack.
 
@@ -85,7 +101,7 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
         # reported the second one.
         audit.append("Range penalty: 0 (No Range Modifier)")
     elif attack.power.range_m is not None and attack.distance_m is not None:
-        rng_penalty = _range_penalty(attack.distance_m)
+        rng_penalty = range_penalty_of(attack)
         audit.append(
             f"Range penalty ({attack.distance_m}m): {rng_penalty:+d}"
         )
