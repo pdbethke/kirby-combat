@@ -32,6 +32,8 @@
 - `resolution.to_hit.range_penalty_of(attack)`: the one reading of an attack's Range Modifier, used by `resolve_to_hit`, the attack door and the Area aim (`area_attack._aim`), which fold the Brace. Placing an Image, Darkness field or Barrier at a point (`_placement_range_modifier`) folds it too.
 - `statuses.stun_lands` (the one Stun SET edge, which `_is_stunned` now folds through). `braced` scans the log after the `Braced` for a move or a Stun, so a Stun that has worn off still ended it; `BraceLost` is only the record.
 
+**A Push and a Spread resolve the attack as rolled (RULING R13, controller 2026-12-03).** The pushed (6E2 p.133) or spread (6E2 p.52) count rides on the power's `damage_dice`, so Damage Negation (6E1 p.185) trims the attack actually rolled. Before, a pushed Damage Class was the first die Negation threw away, and a Spread's trim was taken of the unspread count, so Negation missed it. **POINTS behaviour change** for those two maneuvers against Damage Negation. Spread states its rolled count explicitly. Tests: `tests/loop/test_push_and_spread_carry_their_dice.py`.
+
 ### Downstream
 - kirby-ai choosers will see a new `brace` kind (a Zero Phase, non-threat offer, `defences.NON_THREAT_KINDS`). Any chooser or test that pins an exact menu must allow it.
 

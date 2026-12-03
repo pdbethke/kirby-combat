@@ -2364,6 +2364,11 @@ def _resolve_push(
 
     target = session.combatants[action.target_id]
     dice = max(1, int(power.damage_dice or 0)) + 1      # the pushed Damage Class
+    # The attack AS PUSHED. RULING R13 (controller, 2026-12-03): its dice
+    # carry the pushed Damage Class, so every reader of `power.damage_dice`
+    # (Damage Negation's trim, which trims the attack as rolled, 6E1 p.185)
+    # reads the attack that is rolled, not the one on the sheet.
+    power = replace(power, damage_dice=dice)
     attack = AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
@@ -3189,12 +3194,16 @@ def _resolve_spread(
         # Selling every die buys OCV for an attack that cannot hurt anyone.
         raise UnresolvableAction(action.kind, action.action_id)
 
+    # The attack AS SPREAD: the whole dice left after the trade, and the ½d6
+    # still on top of them --- Spread sells whole dice (6E2 p.52). RULING R13
+    # (controller, 2026-12-03): the power carries the count, so every reader
+    # of `damage_dice` (Damage Negation's trim, 6E1 p.185) sees the attack
+    # as rolled; the count rolled is stated explicitly from that same power.
+    spread_power = replace(power, damage_dice=base - spread)
     new_session, result = _maneuver_attack(
-        session, actor, action, template=template, roller=roller, power=power,
-        # The dice ROLLED: the whole dice left after the trade, and the ½d6
-        # still on top of them --- Spread sells whole dice (6E2 p.52), and
-        # `_maneuver_attack` rolls exactly the count it is handed.
-        ocv_modifier=+spread, damage_dice=_with_half_die(power, base - spread),
+        session, actor, action, template=template, roller=roller,
+        power=spread_power, ocv_modifier=+spread,
+        damage_dice=_with_half_die(spread_power, spread_power.damage_dice),
         action_type="attack",
     )
     return ResolvedAction(
