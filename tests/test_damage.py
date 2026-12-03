@@ -31,7 +31,7 @@ def make_power(
         str_min=0,
         armor_piercing=0,
         penetrating=0,
-        increased_stun_mult=increased_stun_mult, reduced_penetration=False,
+        increased_stun_mult=increased_stun_mult, reduced_penetration=False, reduced_by_range=False,
     )
 
 

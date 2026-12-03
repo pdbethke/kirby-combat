@@ -130,6 +130,7 @@ class AttackAction:
 
         taken = damage_taken(
             power, target, damage_dice, template, aim=attack.aim,
+            distance_m=attack.distance_m,
             location=location, blocked_by_cover=blocked_by_cover,
             surprise=getattr(attack, "surprise", None),
             dc_modifier=attack.dc_modifier,

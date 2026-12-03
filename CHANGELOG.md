@@ -46,7 +46,7 @@
 
 ### BREAKING
 - `AttackPower.reduced_penetration` is REQUIRED and keyword-only (no default; the `shots_fired` standard): every constructor states it. `DamageResult.packets` is required and keyword-only (one construction site).
-- Old fights are refused, not upgraded (Peter, 2026-12-03: "you can nuke the old fights"; this overrides ruling R12): a recorded `AttackPower` without `reduced_penetration` raises `serialization.from_dict.FightPredatesReducedPenetration`, naming the attack and saying the fight predates 0.43.0 and must be re-recorded. Same precedent as a framework slot recorded without its `steps`.
+- Old fights are refused, not upgraded (Peter, 2026-12-03: "you can nuke the old fights"; this overrides ruling R12): a recorded `AttackPower` without `reduced_penetration` or `reduced_by_range` raises `serialization.from_dict.FightPredates043`, naming the attack and saying the fight predates 0.43.0 and must be re-recorded. Same precedent as a framework slot recorded without its `steps`.
 
 ### Downstream
 - kirby-ai's tests build `AttackPower` by hand in 8 files (`tests/`, `tests/sim/arena.py`, `tests/intent/helpers.py`); each must state `reduced_penetration` when it moves to 0.43.0. No library code outside kirby-combat constructs one.
@@ -57,6 +57,14 @@
 - 0.42.0's "A held weapon has no grip, so an arm wound does not spoil it" is resolved: a held weapon, picked up or taken, has a grip. Still open: nothing holsters or drops a held weapon, and it does not appear on enemies' "carries" line.
 
 ## 0.42.0 — 2026-12-02
+
+**Reduced By Range thins the attack with distance (6E1 p.390).** A power bought with REDUCEDBYRANGE (read off the build into `AttackPower.reduced_by_range`) does full damage to 8m and loses 2 DC per doubling beyond (9-16m -2, 17-32m -4, 33-64m -6). The DCs come off before the dice are rolled, in the same place and manner as Damage Negation's (`damage_taken`), and before Reduced Penetration splits what is left: together they are the book's shotgun. The power's own construction, so in ANY fight: POINTS fights change for every character who has it (3 of the 848 on-disk library .hdc files carry it: 2 Ranged Killing Attacks, one a bestiary creature and one a villain, and a Telekinesis, which is not an attack; none of Ravel, Bokor, PowerLad). RULING (controller, 2026-12-03): an Area's victim is at his own distance FROM THE SHOOTER (not from the area's centre; the Explosion falloff stays the centre's rule), so `resolve_area_attack_in_session` hands each victim his shooter distance whenever the power is Reduced By Range.
+
+- `resolution/reduced_by_range.py`: `reduced_by_range_dc_loss(distance_m)` and `dc_loss_for(power, distance_m)`, which raises `ValueError` for a Reduced By Range power with no distance (no default).
+- Breaking: `AttackPower.reduced_by_range` is REQUIRED and keyword-only, as `reduced_penetration` is. `damage_taken` and `odds.average_through` / `odds.stun_through_pmf` take a REQUIRED keyword `distance_m` (None is accepted only for a power that is not Reduced By Range). `odds.expected` and `chance_to_stun` pass theirs through, so a decision prices the thinning at the range he would shoot from; `expected_area` reads the victim's distance from the shooter off the scene for a Reduced By Range area (and raises with no positions).
+- A snapshot whose `AttackPower` lacks `reduced_by_range` is refused by name, with `FightPredates043` (renamed from `FightPredatesReducedPenetration` now that it covers both fields; no other caller in kirby-ai or `_parked/kirby-api`): old fights are re-recorded, not upgraded.
+- KNOWN LIMIT: a Constant or Damage Over Time attack with Reduced By Range raises at its later doses (`lingering` builds its attacks with `distance_m=None`); the first use, through the Area door, is priced. Not modelled.
+- The decision grader `critique` still grades the luckiest roll at full dice: an upper bound, so it never indicts a shot the range has not already thinned past usefulness.
 
 **Money gear in a fight.** Modern-arsenal spec build step 3; a held money weapon works for whoever holds it, with STR Minimum and Weapon Familiarity.
 

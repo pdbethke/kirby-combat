@@ -117,7 +117,7 @@ def _attack_view(power):
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
         no_range_modifier=_has_modifier(power, "NORANGEMODIFIER"),
         active_points=int(float(getattr(power, "active_cost", 0) or 0)),
-        is_ranged=reach > 0, source_id=str(getattr(power, "id", "") or ""), reduced_penetration=False,
+        is_ranged=reach > 0, source_id=str(getattr(power, "id", "") or ""), reduced_penetration=False, reduced_by_range=False,
     )
 
 

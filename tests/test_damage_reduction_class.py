@@ -29,7 +29,7 @@ def _attack(defense_type: str, *, killing: bool = False) -> AttackPower:
             "mental" if defense_type == "mental" else "normal"),
         defense_type=defense_type, range_m=50.0, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        source_id="probe", is_ranged=True, reduced_penetration=False,
+        source_id="probe", is_ranged=True, reduced_penetration=False, reduced_by_range=False,
     )
 
 

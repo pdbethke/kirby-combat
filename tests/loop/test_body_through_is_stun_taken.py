@@ -44,7 +44,7 @@ def _rka(source_id: str) -> AttackPower:
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=50.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True,
-        source_id=source_id, reduced_penetration=False,
+        source_id=source_id, reduced_penetration=False, reduced_by_range=False,
     )
 
 

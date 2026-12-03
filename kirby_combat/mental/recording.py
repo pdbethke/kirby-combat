@@ -285,7 +285,7 @@ def illusion_strikes(session: "CombatSession", effect, roller) -> "CombatSession
         half_die=False, plus_one=False, damage_type="normal",
         defense_type=ILLUSORY_ATTACK_DEFENSE, range_m=None, uses_str=False,
         str_min=0, armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        source_id=None, reduced_penetration=False,
+        source_id=None, reduced_penetration=False, reduced_by_range=False,
     )
     stun = body = 0
     if dice > 0:                # under 5 points of effect buys no die at all

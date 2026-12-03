@@ -112,6 +112,17 @@ def _xyz(p) -> tuple[float, float, float]:
     return (float(p.x), float(p.y), float(getattr(p, "z", 0.0) or 0.0))
 
 
+def distance_between(session, a_id: str, b_id: str) -> float | None:
+    """Metres between two combatants on the session's Scene, or None when
+    either has no position there (an unknown distance stays unknown, never 0).
+    The one reading of "how far is he from the shooter" that a per-target
+    Range Modifier (6E1 p.326) and Reduced By Range (6E1 p.390) both use."""
+    here, there = _position(session, a_id), _position(session, b_id)
+    if here is None or there is None:
+        return None
+    return math.dist(_xyz(here), _xyz(there))
+
+
 def _no_range(power) -> bool:
     return not getattr(power, "is_ranged", False)
 
@@ -652,15 +663,18 @@ def resolve_area_attack_in_session(
             # at that target's normal DCV; the character suffers any
             # relevant modifiers to his OCV, such as the Range Modifier."
             dice = replace(dice, to_hit=roller.roll_dice(3, 6))
-            here = _position(s, attacker.id)
-            there = _position(s, victim_id)
-            dist = (math.dist(_xyz(here), _xyz(there))
-                    if here is not None and there is not None else None)
-        else:
-            dist = None
+        # HIS DISTANCE FROM THE SHOOTER, not from the area's centre (the
+        # Explosion falloff above is the one measured from the centre).
+        # It prices the Range Modifier of a per-target roll (6E1 p.326) and
+        # a Reduced By Range power's lost DCs (6E1 p.390; RULING (controller,
+        # 2026-12-03): an Area victim's range is his distance from the
+        # shooter). Left None for any other Area, whose one roll is fixed.
+        dist = None
+        if per_target or bare.reduced_by_range:
+            dist = distance_between(s, attacker.id, victim_id)
         victim_attack = replace(
             attack, target=victim, power=power, dice=dice,
-            distance_m=dist if per_target else None,
+            distance_m=dist,
             fixed_to_hit=None if per_target else to_hit,
         )
         s, result = resolve_attack_in_session(

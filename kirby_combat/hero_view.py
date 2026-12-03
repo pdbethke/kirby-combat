@@ -1827,7 +1827,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             penetrating=0,
             increased_stun_mult=0,
             is_ranged=False,
-            reach_m=stats.reach_m, reduced_penetration=False,
+            reach_m=stats.reach_m, reduced_penetration=False, reduced_by_range=False,
         )
 
     def _str_characteristic_id(self) -> Optional[str]:
@@ -3641,6 +3641,10 @@ def _build_attack_power(
     # other limitations, because a limitation the view drops is a discount
     # the character keeps for nothing.
     reduced_penetration = _has_modifier(power, "REDUCEDPENETRATION")
+    # 6E1 p.390, Reduced By Range (-1/4): the attack loses DCs past 8m
+    # (`resolution/reduced_by_range.py`). Read beside its sibling for the
+    # same reason: a limitation the view drops is a discount for nothing.
+    reduced_by_range = _has_modifier(power, "REDUCEDBYRANGE")
     # 6E1 p.375. The commonest Limitation in any bestiary, and this view
     # carried no field for it -- so every character who had taken points
     # off a power for an Activation Roll fired it at will and kept the
@@ -3756,4 +3760,5 @@ def _build_attack_power(
         framework_name=framework_name,
         slot_id=slot_id,
         reduced_penetration=reduced_penetration,
+        reduced_by_range=reduced_by_range,
     )

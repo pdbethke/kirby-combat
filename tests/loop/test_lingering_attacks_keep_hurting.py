@@ -265,7 +265,7 @@ def test_reduced_penetration_doses_share_one_defense():
     venom = replace(shaped_blast("a-acid", 2,
                                  damage_over_time=_dot(one_defense=True)),
                     damage_type="killing", defense_type="pd",
-                    reduced_penetration=True)
+                    reduced_penetration=True, reduced_by_range=False)
     enc = _fight(venom)
     dice = _SingleDice([1] * 12)
     enc, _ = _phases(enc, _attacks_once(), 4, dice)

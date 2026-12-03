@@ -115,7 +115,7 @@ def test_the_adjustment_applies_BEFORE_a_halving_not_after():
         xmlid="ENERGYBLAST", name="Blast", damage_dice=12, half_die=False,
         plus_one=False, damage_type="normal", defense_type="ed", range_m=100,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, is_ranged=True, source_id="eb", reduced_penetration=False,
+        increased_stun_mult=0, is_ranged=True, source_id="eb", reduced_penetration=False, reduced_by_range=False,
     )
     session, result = resolve_attack_in_session(
         session,
@@ -152,7 +152,7 @@ def test_draining_con_makes_a_blow_stun_that_otherwise_would_not():
         xmlid="ENERGYBLAST", name="Blast", damage_dice=5, half_die=False,
         plus_one=False, damage_type="normal", defense_type="ed", range_m=100,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, is_ranged=True, source_id="eb", reduced_penetration=False,
+        increased_stun_mult=0, is_ranged=True, source_id="eb", reduced_penetration=False, reduced_by_range=False,
     )
 
     def _hit(session):
@@ -191,7 +191,7 @@ def test_aiding_con_makes_a_blow_fail_to_stun():
         xmlid="ENERGYBLAST", name="Blast", damage_dice=5, half_die=False,
         plus_one=False, damage_type="normal", defense_type="ed", range_m=100,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, is_ranged=True, source_id="eb", reduced_penetration=False,
+        increased_stun_mult=0, is_ranged=True, source_id="eb", reduced_penetration=False, reduced_by_range=False,
     )
     session = _adjust(_session(_c("alice"), _c("bob", con=12, pd=0, ed=0)), "bob", "CON", +8)
     _, result = resolve_attack_in_session(

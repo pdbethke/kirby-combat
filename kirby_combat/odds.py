@@ -185,7 +185,8 @@ class Through:
     body: float = 0.0
 
 
-def average_through(power: Any, target: Any, template: Any) -> Through:
+def average_through(power: Any, target: Any, template: Any, *,
+                    distance_m: float | None) -> Through:
     """The mean STUN and BODY one hit gets through, over every roll, by the
     attack door's own damage step (`damage_taken`).
 
@@ -195,10 +196,15 @@ def average_through(power: Any, target: Any, template: Any) -> Through:
     template fixes it.
     """
     from kirby_combat.models import DiceValues
-    from kirby_combat.resolution.damage_taken import damage_taken
+    from kirby_combat.resolution.damage_taken import damage_taken, trimmed_power
+    from kirby_combat.resolution.reduced_by_range import dc_loss_for
 
-    whole = int(getattr(power, "damage_dice", 0) or 0)
-    half = bool(getattr(power, "half_die", False))
+    # THE DICE THE DOOR ROLLS: Reduced By Range's lost DCs (6E1 p.390) come
+    # off before the roll, so the rolls enumerated are the thinned attack's.
+    # `damage_taken` thins the real power itself, from the leading dice.
+    shot = trimmed_power(power, dc_loss_for(power, distance_m))
+    whole = int(getattr(shot, "damage_dice", 0) or 0)
+    half = bool(getattr(shot, "half_die", False))
     # A Reduced Penetration attack with no dice may still have pips: a
     # 0d6+1 Killing bite is +1 and nothing (6E1 p.390), and the door
     # resolves its +1 BODY (`reduced_penetration.whole_dice_rolled`).
@@ -211,11 +217,11 @@ def average_through(power: Any, target: Any, template: Any) -> Through:
                   else (None,))
     stun = body = 0.0
     if power.reduced_penetration:
-        for faces, p in split_rolls(power, whole):
+        for faces, p in split_rolls(shot, whole):
             for m in mult_faces:
                 taken = damage_taken(power, target, DiceValues(
                     damage=faces, stun_multiplier=[m] if m is not None else []),
-                    template)
+                    template, distance_m=distance_m)
                 stun += p / len(mult_faces) * taken.stun
                 body += p / len(mult_faces) * taken.body
         return Through(stun=stun, body=body)
@@ -226,7 +232,7 @@ def average_through(power: Any, target: Any, template: Any) -> Through:
             for m in mult_faces:
                 taken = damage_taken(power, target, DiceValues(
                     damage=faces, stun_multiplier=[m] if m is not None else []),
-                    template)
+                    template, distance_m=distance_m)
                 stun += p * weight_each * taken.stun
                 body += p * weight_each * taken.body
     return Through(stun=stun, body=body)
@@ -256,7 +262,7 @@ def expected(attacker: Any, target: Any, power: Any, *, shots: int = 1,
             if shots > 1 else chance)
     if hits <= 0.0:
         return Expected(chance, 0.0, 0.0, 0.0)
-    each = average_through(power, target, template)
+    each = average_through(power, target, template, distance_m=distance_m)
     return Expected(chance, hits, hits * each.stun, hits * each.body)
 
 
@@ -279,12 +285,21 @@ def expected_area(session: Any, attacker: Any, named: Any, target: Any,
     RULING: a hit on the point lands on him at full dice, a miss misses him.
     The engine moves a missed point (`area_attack._deviate`) and an
     Explosion loses dice with distance; neither is priced, so a man near the
-    edge is priced as if at the centre.
+    edge is priced as if at the centre. Reduced By Range (6E1 p.390) is
+    priced, by his distance from the shooter.
     """
     chance = area_chance(session, attacker, named, power, template=template)
     if chance <= 0.0:
         return Expected(0.0, 0.0, 0.0, 0.0)
-    each = average_through(power, target, template)
+    # A Reduced By Range area thins by HIS distance from the shooter, as the
+    # Area door does (6E1 p.390; RULING (controller, 2026-12-03)). Read only
+    # for that power: any other needs no distance. No position raises there.
+    distance = None
+    if power.reduced_by_range:
+        from kirby_combat.actions.area_attack import distance_between
+
+        distance = distance_between(session, attacker.id, target.id)
+    each = average_through(power, target, template, distance_m=distance)
     return Expected(chance, chance, chance * each.stun, chance * each.body)
 
 
@@ -305,14 +320,20 @@ def block_chance(defender: Any, attacker: Any) -> float:
 # Stunning (6E2 p.106) and Coordinated Attacks (6E2 p.46)
 # ---------------------------------------------------------------------------
 
-def stun_through_pmf(power: Any, target: Any, template: Any) -> tuple[tuple[int, float], ...]:
+def stun_through_pmf(power: Any, target: Any, template: Any, *,
+                    distance_m: float | None) -> tuple[tuple[int, float], ...]:
     """The distribution of STUN one hit gets through, as (stun, p), by the
     attack door's own damage step (`damage_taken`), over every roll."""
     from kirby_combat.models import DiceValues
-    from kirby_combat.resolution.damage_taken import damage_taken
+    from kirby_combat.resolution.damage_taken import damage_taken, trimmed_power
+    from kirby_combat.resolution.reduced_by_range import dc_loss_for
 
-    whole = int(getattr(power, "damage_dice", 0) or 0)
-    half = bool(getattr(power, "half_die", False))
+    # THE DICE THE DOOR ROLLS: Reduced By Range's lost DCs (6E1 p.390) come
+    # off before the roll, so the rolls enumerated are the thinned attack's.
+    # `damage_taken` thins the real power itself, from the leading dice.
+    shot = trimmed_power(power, dc_loss_for(power, distance_m))
+    whole = int(getattr(shot, "damage_dice", 0) or 0)
+    half = bool(getattr(shot, "half_die", False))
     # A Reduced Penetration attack with no dice may still have pips: a
     # 0d6+1 Killing bite is +1 and nothing (6E1 p.390), and the door
     # resolves its +1 BODY (`reduced_penetration.whole_dice_rolled`).
@@ -326,11 +347,11 @@ def stun_through_pmf(power: Any, target: Any, template: Any) -> tuple[tuple[int,
     each = 1.0 / (len(half_faces) * len(mult_faces))
     pmf: dict[int, float] = {}
     if power.reduced_penetration:
-        for faces, p in split_rolls(power, whole):
+        for faces, p in split_rolls(shot, whole):
             for m in mult_faces:
                 stun = damage_taken(power, target, DiceValues(
                     damage=faces, stun_multiplier=[m] if m is not None else []),
-                    template).stun
+                    template, distance_m=distance_m).stun
                 pmf[stun] = pmf.get(stun, 0.0) + p / len(mult_faces)
         return tuple(sorted(pmf.items()))
     for roll, p in damage_rolls(whole):
@@ -339,7 +360,7 @@ def stun_through_pmf(power: Any, target: Any, template: Any) -> tuple[tuple[int,
             for m in mult_faces:
                 stun = damage_taken(power, target, DiceValues(
                     damage=faces, stun_multiplier=[m] if m is not None else []),
-                    template).stun
+                    template, distance_m=distance_m).stun
                 pmf[stun] = pmf.get(stun, 0.0) + p * each
     return tuple(sorted(pmf.items()))
 
@@ -371,7 +392,7 @@ def chance_to_stun(attacker: Any, target: Any, power: Any, *, con: int,
     """
     from kirby_combat.actions.autofire import burst_hits_on
 
-    per_hit = stun_through_pmf(power, target, template)
+    per_hit = stun_through_pmf(power, target, template, distance_m=distance_m)
     # Summed directly, not as 1 - P(<= CON): a roll that can never get past
     # CON is exactly 0, not 1 - 0.999...
     over_con = sum(p for s, p in per_hit if s > con)

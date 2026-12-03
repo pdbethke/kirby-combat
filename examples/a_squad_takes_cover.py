@@ -85,7 +85,7 @@ def a_rifle(cid: str) -> AttackPower:
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=60.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True,
-        source_id=f"rifle-{cid}", charges=12, active_points=15, reduced_penetration=False,
+        source_id=f"rifle-{cid}", charges=12, active_points=15, reduced_penetration=False, reduced_by_range=False,
     )
 
 
@@ -101,7 +101,7 @@ def the_explosion() -> AttackPower:
         defense_type="ed", range_m=80.0, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
         is_ranged=True, source_id="marshal-bolt", area=area,
-        active_points=60, reduced_penetration=False,
+        active_points=60, reduced_penetration=False, reduced_by_range=False,
     )
 
 

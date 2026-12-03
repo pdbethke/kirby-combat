@@ -119,9 +119,10 @@ def _ensure_registry() -> None:
     _TYPE_REGISTRY["Combatant"] = StatBlockCombatant
 
 
-class FightPredatesReducedPenetration(ValueError):
-    """A recorded AttackPower with no `reduced_penetration`: the fight was
-    recorded before kirby-combat 0.43.0 and must be re-recorded."""
+class FightPredates043(ValueError):
+    """A recorded AttackPower with no `reduced_penetration` or
+    `reduced_by_range`: the fight was recorded before kirby-combat 0.43.0 and
+    must be re-recorded."""
 
 
 def _coerce_field(field_type: Any, value: Any) -> Any:
@@ -513,16 +514,20 @@ def from_dict(data: Any) -> Any:
             from kirby_combat.session.event_formats import upgrade
             kind = next(f.default for f in fields(cls) if f.name == "kind")
             data = upgrade(kind, data, cls.FORMAT)
-        elif type_name == "AttackPower" and "reduced_penetration" not in data:
+        elif type_name == "AttackPower" and (
+                missing := [k for k in ("reduced_penetration", "reduced_by_range")
+                            if k not in data]):
             # Old fights are disposable (Peter, 2026-12-03: "you can nuke
             # the old fights"), as for a slot recorded without its `steps`:
             # no upgrade and no key-absence fallback.
-            raise FightPredatesReducedPenetration(
+            raise FightPredates043(
                 f"attack {data.get('name')!r} (source {data.get('source_id')!r}) "
-                "was recorded without `reduced_penetration`: the fight predates "
-                "kirby-combat 0.43.0, when Reduced Penetration (6E1 p.390) "
-                "began to split an attack's BODY. Re-record it from the "
-                "canonical character with HeroCombatant.from_build(...).")
+                f"was recorded without {', '.join(f'`{k}`' for k in missing)}: "
+                "the fight predates kirby-combat 0.43.0, when Reduced "
+                "Penetration (6E1 p.390) began to split an attack's BODY and "
+                "Reduced By Range (6E1 p.390) to thin it with distance. "
+                "Re-record it from the canonical character with "
+                "HeroCombatant.from_build(...).")
         kwargs: dict[str, Any] = {}
         for f in fields(cls):
             # Skip init=False fields (e.g., the `kind` Literal on each event

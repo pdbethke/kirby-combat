@@ -230,6 +230,12 @@ class AttackPower:
     #: standard `AttackInput.shots_fired` is held to. Keyword-only so it can
     #: follow the defaulted fields.
     reduced_penetration: bool = field(kw_only=True)
+    #: Reduced By Range (-1/4), HD's REDUCEDBYRANGE. 6E1 p.390: the attack
+    #: loses Damage Classes with distance (`resolution/reduced_by_range.py`),
+    #: before the dice are rolled and before Reduced Penetration splits what
+    #: is left. REQUIRED, with no default, for the reason
+    #: `reduced_penetration` is; keyword-only so it can follow defaulted fields.
+    reduced_by_range: bool = field(kw_only=True)
 
 
 @dataclass
@@ -452,7 +458,7 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
             penetrating=0,
             increased_stun_mult=0,
             is_ranged=False,
-            reach_m=BASE_REACH_M, reduced_penetration=False,
+            reach_m=BASE_REACH_M, reduced_penetration=False, reduced_by_range=False,
         )
 
     @property

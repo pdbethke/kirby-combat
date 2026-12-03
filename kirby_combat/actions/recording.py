@@ -1219,7 +1219,7 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
         xmlid="SIDEEFFECTS", name="Side Effect", damage_dice=dice,
         half_die=False, plus_one=False, damage_type="normal",
         defense_type="pd", range_m=0.0, uses_str=False, str_min=0,
-        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False,
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False,
     )
     damage = compute_damage(
         blast, DiceValues(damage=(roller or session.dice_roller).roll_dice(dice, 6)),

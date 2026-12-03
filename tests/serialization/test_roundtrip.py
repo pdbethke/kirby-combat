@@ -190,7 +190,7 @@ def _a_short_fight():
             plus_one=False, damage_type="normal", defense_type="ed",
             range_m=100.0, uses_str=False, str_min=0, armor_piercing=0,
             penetrating=0, increased_stun_mult=0, source_id=f"{id_}-eb",
-            is_ranged=True, reduced_penetration=False,
+            is_ranged=True, reduced_penetration=False, reduced_by_range=False,
         )
         return synthetic_combatant(
             id=id_, name=id_, ocv=9, dcv=5, spd=4, dex=dex, rec=6,

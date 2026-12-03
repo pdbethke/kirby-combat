@@ -40,7 +40,7 @@ def _claws(dice: int, *, killing: bool = True, half: bool = False,
         damage_type="killing" if killing else "normal", defense_type="pd",
         range_m=0.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, source_id="claws",
-        reduced_penetration=split,
+        reduced_penetration=split, reduced_by_range=False,
     )
 
 
@@ -64,11 +64,11 @@ def test_two_packets_each_against_rpd():
     damage = compute_damage(power, _FOUR_D6, _template())
     assert damage.packets == (5, 9)
     assert damage.body == 14
-    taken = damage_taken(power, _target(pd=4, rpd=4), _FOUR_D6, _template())
+    taken = damage_taken(power, _target(pd=4, rpd=4), _FOUR_D6, _template(), distance_m=None)
     assert taken.body == 1 + 5
     # The same roll bought without it: one packet, 14 - 4.
     plain = damage_taken(_claws(4, split=False), _target(pd=4, rpd=4),
-                         _FOUR_D6, _template())
+                         _FOUR_D6, _template(), distance_m=None)
     assert plain.damage.packets == (14,)
     assert plain.body == 10
 
@@ -78,7 +78,7 @@ def test_stun_from_the_sum():
     damage = compute_damage(_claws(4), _FOUR_D6, _template())
     assert damage.stun_multiplier == 3
     assert damage.stun == 14 * 3
-    taken = damage_taken(_claws(4), _target(pd=10, rpd=4), _FOUR_D6, _template())
+    taken = damage_taken(_claws(4), _target(pd=10, rpd=4), _FOUR_D6, _template(), distance_m=None)
     assert taken.stun == 42 - 10
 
 
@@ -90,7 +90,7 @@ def test_normal_damage_splits_its_body_too():
     """
     power = _claws(6, killing=False)
     dice = DiceValues(damage=[6, 6, 2, 1, 1, 3])
-    taken = damage_taken(power, _target(pd=3, rpd=0), dice, _template())
+    taken = damage_taken(power, _target(pd=3, rpd=0), dice, _template(), distance_m=None)
     assert taken.damage.packets == (5, 1)
     assert taken.damage.stun == 19
     assert taken.stun == 16
@@ -103,12 +103,12 @@ def test_hit_location_per_packet():
     vitals = LocationEffect(name="Vitals", stun_x=4.0, normal_stun_x=1.5,
                             body_x=2.0, ocv_mod=-8)
     taken = damage_taken(_claws(4), _target(pd=4, rpd=4), _FOUR_D6, _template(),
-                         location=vitals)
+                         location=vitals, distance_m=None)
     assert taken.body == (5 - 4) * 2 + (9 - 4) * 2
     assert taken.stun == 14 * 4 - 4
     # A packet that does not get through adds nothing, doubled or not.
     plain = damage_taken(_claws(4), _target(pd=6, rpd=6), _FOUR_D6, _template(),
-                         location=vitals)
+                         location=vitals, distance_m=None)
     assert plain.body == 0 + (9 - 6) * 2
 
 
@@ -314,14 +314,14 @@ def test_odds_price_the_split_as_the_door_does():
     stun = body = 0.0
     for a, b, m in itertools.product(range(1, 7), repeat=3):
         taken = damage_taken(power, target, DiceValues(damage=[a, b],
-                                                       stun_multiplier=[m]), template)
+                                                       stun_multiplier=[m]), template, distance_m=None)
         stun += taken.stun / 216
         body += taken.body / 216
-    priced = average_through(power, target, template)
+    priced = average_through(power, target, template, distance_m=None)
     assert abs(priced.body - body) < 1e-9
     assert abs(priced.stun - stun) < 1e-9
     # And it is not the unsplit price: 1d6 and 1/2d6 each against 3 rPD.
-    whole = average_through(_claws(1, half=True, split=False), target, template)
+    whole = average_through(_claws(1, half=True, split=False), target, template, distance_m=None)
     assert priced.body < whole.body
 
 
@@ -385,9 +385,9 @@ def test_odds_price_a_pip_only_split_as_the_door_resolves_it():
     target = _target(pd=0, rpd=0)
     template = _template()
     door = damage_taken(power, target, DiceValues(damage=[], stun_multiplier=[1]),
-                        template)
+                        template, distance_m=None)
     assert door.body == 1
-    priced = average_through(power, target, template)
+    priced = average_through(power, target, template, distance_m=None)
     assert abs(priced.body - 1.0) < 1e-9
     # One multiplier roll averaged: 1/2d6 faces 1,1,2,2,3,3 -> mean 2.
     assert abs(priced.stun - 2.0) < 1e-9

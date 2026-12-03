@@ -51,7 +51,7 @@ def _gun(name="Colt", xmlid="RKA", range_m=100.0):
         xmlid=xmlid, name=name, damage_dice=2, half_die=False, plus_one=False,
         damage_type="killing", defense_type="pd", range_m=range_m,
         uses_str=False, str_min=10, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, is_ranged=range_m > 0, reduced_penetration=False)
+        increased_stun_mult=0, is_ranged=range_m > 0, reduced_penetration=False, reduced_by_range=False)
 
 
 class _Fighter:

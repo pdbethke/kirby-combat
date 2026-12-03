@@ -137,7 +137,7 @@ def _shoot(session, attacker: str, target: str):
         xmlid="RKA", name="Colt", damage_dice=2, half_die=False,
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=100.0, uses_str=False, str_min=0, armor_piercing=0,
-        penetrating=0, increased_stun_mult=0, is_ranged=True, beam=True, reduced_penetration=False)
+        penetrating=0, increased_stun_mult=0, is_ranged=True, beam=True, reduced_penetration=False, reduced_by_range=False)
     action = LegalAction(
         action_id=f"attack:{target}:src1", kind="attack", target_id=target,
         power_xmlid="RKA", power_name="Colt", summary="Shoot",

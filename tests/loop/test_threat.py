@@ -42,7 +42,7 @@ def _claws(dice: int = 6) -> AttackPower:
         half_die=False, plus_one=False, damage_type="killing",
         defense_type="pd", range_m=0.0, uses_str=True, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        is_ranged=False, reach_m=1.0, source_id="hka", reduced_penetration=False,
+        is_ranged=False, reach_m=1.0, source_id="hka", reduced_penetration=False, reduced_by_range=False,
     )
 
 

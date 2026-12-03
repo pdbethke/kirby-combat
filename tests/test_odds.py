@@ -28,7 +28,7 @@ def _gun(dice=3, *, killing=False, pen=0, ap=0, half=False):
         damage_type="killing" if killing else "normal",
         defense_type="ed", range_m=50.0, uses_str=False, str_min=0,
         armor_piercing=ap, penetrating=pen, increased_stun_mult=0,
-        is_ranged=True, source_id="gun", reduced_penetration=False)
+        is_ranged=True, source_id="gun", reduced_penetration=False, reduced_by_range=False)
 
 
 def _man(*, ed=10, red=0, armour=0, dcv=5):
@@ -49,7 +49,7 @@ def _brute(power, target):
     for faces in itertools.product(range(1, 7), repeat=n):
         for m in mults:
             t = damage_taken(power, target, DiceValues(
-                damage=list(faces), stun_multiplier=[m] if m else []), TEMPLATE)
+                damage=list(faces), stun_multiplier=[m] if m else []), TEMPLATE, distance_m=None)
             stun += t.stun
             body += t.body
             count += 1
@@ -65,7 +65,7 @@ def _brute(power, target):
     (_gun(2, half=True), _man(ed=4)),
 ])
 def test_average_through_is_the_resolvers_average(power, target):
-    got = odds.average_through(power, target, TEMPLATE)
+    got = odds.average_through(power, target, TEMPLATE, distance_m=None)
     stun, body = _brute(power, target)
     assert got.stun == pytest.approx(stun)
     assert got.body == pytest.approx(body)
@@ -74,7 +74,7 @@ def test_average_through_is_the_resolvers_average(power, target):
 def test_a_penetrating_blast_always_gets_stun_through():
     """6E1 p.344: one STUN per Normal BODY on the dice, whatever the ED ---
     on average 1 a die (4 faces of 6 give 1, a 6 gives 2)."""
-    through = odds.average_through(_gun(4, pen=1), _man(ed=200), TEMPLATE)
+    through = odds.average_through(_gun(4, pen=1), _man(ed=200), TEMPLATE, distance_m=None)
     assert through.stun == pytest.approx(4.0)
     assert through.body == 0.0
 
@@ -104,7 +104,7 @@ def test_one_hit_stuns_when_what_gets_through_beats_his_con():
     """P(stun) of one shot = P(hit) x P(STUN through > CON), by the
     distribution `stun_through_pmf`, which agrees with the brute force."""
     me, him, gun = _man(), _man(ed=0, dcv=0), _gun(3)
-    pmf = dict(odds.stun_through_pmf(gun, him, TEMPLATE))
+    pmf = dict(odds.stun_through_pmf(gun, him, TEMPLATE, distance_m=None))
     assert sum(pmf.values()) == pytest.approx(1.0)
     p_hit = odds.chance_to_hit(me, him, gun, distance_m=2.0, template=TEMPLATE)
     want = p_hit * sum(p for s, p in pmf.items() if s > 12)

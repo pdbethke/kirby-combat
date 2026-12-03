@@ -11,17 +11,17 @@ from __future__ import annotations
 import pytest
 
 from kirby_combat.serialization import from_dict, to_dict
-from kirby_combat.serialization.from_dict import FightPredatesReducedPenetration
+from kirby_combat.serialization.from_dict import FightPredates043
 from tests.loop.conftest import fighter, session_of
 
 
-def _without_the_key(node):
+def _without_the_key(node, key="reduced_penetration"):
     if isinstance(node, list):
-        return [_without_the_key(x) for x in node]
+        return [_without_the_key(x, key) for x in node]
     if isinstance(node, dict):
-        out = {k: _without_the_key(v) for k, v in node.items()}
+        out = {k: _without_the_key(v, key) for k, v in node.items()}
         if out.get("__type__") == "AttackPower":
-            out.pop("reduced_penetration")
+            out.pop(key)
         return out
     return node
 
@@ -34,6 +34,16 @@ def test_a_current_snapshot_round_trips():
 
 def test_an_attack_recorded_before_0_43_is_refused_by_name():
     old = _without_the_key(to_dict(session_of(fighter("a"), fighter("b"))))
-    with pytest.raises(FightPredatesReducedPenetration,
+    with pytest.raises(FightPredates043,
                        match="predates kirby-combat 0.43.0.*Re-record"):
+        from_dict(old)
+
+
+def test_an_attack_recorded_without_reduced_by_range_is_refused_by_name():
+    """Reduced By Range (6E1 p.390) is read off the build too; a row without
+    it is as old as one without Reduced Penetration, and says which is missing."""
+    old = _without_the_key(to_dict(session_of(fighter("a"), fighter("b"))),
+                           "reduced_by_range")
+    with pytest.raises(FightPredates043,
+                       match="without `reduced_by_range`.*Re-record"):
         from_dict(old)

@@ -124,7 +124,8 @@ def trimmed_power(power, dcs_remove: int):
     return replace(power, damage_dice=max(0, power.damage_dice - dcs_remove))
 
 
-def damage_taken(power, target, dice, template, *, aim=None, location=None,
+def damage_taken(power, target, dice, template, *, distance_m,
+                 aim=None, location=None,
                  blocked_by_cover: bool = False, surprise=None,
                  dc_modifier: int = 0,
                  damage_taken_factor: float = 1.0) -> DamageTaken:
@@ -153,9 +154,15 @@ def damage_taken(power, target, dice, template, *, aim=None, location=None,
         raise ValueError(
             f"AttackInput.dc_modifier {dc_modifier} is a bonus; "
             "only a DC penalty is read here")
-    if defense.damage_negation > 0 or dc_modifier < 0:
+    # AND THE RANGE (6E1 p.390, Reduced By Range): -2 DC per doubling of the
+    # shooter's distance past 8m, off before the roll and before Reduced
+    # Penetration splits what is left. A missing distance raises there.
+    from kirby_combat.resolution.reduced_by_range import dc_loss_for
+
+    range_dcs = dc_loss_for(power, distance_m)
+    if defense.damage_negation > 0 or dc_modifier < 0 or range_dcs > 0:
         from dataclasses import replace as _replace
-        dcs_remove = defense.damage_negation - int(dc_modifier)
+        dcs_remove = defense.damage_negation - int(dc_modifier) + range_dcs
         effective_power = trimmed_power(power, dcs_remove)
         new_full = effective_power.damage_dice
         # Also truncate the rolled dice — compute_damage reads
@@ -169,7 +176,8 @@ def damage_taken(power, target, dice, template, *, aim=None, location=None,
             dice, damage=list(dice.damage[:n_keep]),
         )
         audit_trail.append(
-            f"Damage Negation / DC penalty applied pre-roll: -{dcs_remove} DC "
+            f"Damage Negation / DC penalty / range ({range_dcs} DC) applied "
+            f"pre-roll: -{dcs_remove} DC "
             f"({dice_label(power)} → {dice_label(effective_power)} "
             f"{power.damage_type})"
         )
