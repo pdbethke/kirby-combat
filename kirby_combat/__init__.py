@@ -205,6 +205,10 @@ from kirby_combat.ending import (  # noqa: E402
 from kirby_combat.weapon_groups import (  # noqa: E402
     WeaponGroup, WeaponGroupMissing, WeaponGroupWrong, state_weapon_groups,
 )
+from kirby_combat.armor_coverage import (  # noqa: E402
+    ArmorCoverage, ArmorCoverageMissing, ArmorCoverageWrong, ArmorRollUnreadable,
+    state_armor_coverage,
+)
 
 # The readable projection of a fight, imported after the loop for the same
 # reason the loop is imported last: it reads `next_actor_id` and
@@ -256,6 +260,9 @@ __all__ = [
     "terms_of", "gear_economy",
     # Weapon Familiarity groups of money weapons (kirby_combat.weapon_groups)
     "WeaponGroup", "WeaponGroupMissing", "WeaponGroupWrong", "state_weapon_groups",
+    # Money armor's coverage (kirby_combat.armor_coverage; 6E1 p.394, 6E2 p.110)
+    "ArmorCoverage", "ArmorCoverageMissing", "ArmorCoverageWrong",
+    "ArmorRollUnreadable", "state_armor_coverage",
     "Brief", "CombatantLine",
     "Finding", "critique",
     # Combatants

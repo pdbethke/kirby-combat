@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, get_args
 from kirby_combat.rulings import Ruling
 from kirby_combat.grips import Grip
 from kirby_combat.weapon_groups import WeaponGroup
+from kirby_combat.armor_coverage import ArmorCoverage
 
 if TYPE_CHECKING:
     from kirby_combat.session.timeline import ActionIntent
@@ -1328,6 +1329,21 @@ class WeaponGroupsStated(BaseEvent):
 
 
 @dataclass
+class ArmorCoverageStated(BaseEvent):
+    """The Hit Locations each of one fighter's rolled money defenses covers
+    (`kirby_combat.armor_coverage`; 6E2 p.110, 6E1 p.394).
+
+    Stated once per fighter as the fight starts, in the same window as
+    `WeaponGroupsStated` (RULING, Peter, 2026-12-03: coverage is stated, by
+    location name), only in a MONEY fight that uses Hit Locations for him.
+    Data only: read from the log by `armor_coverage.covered`.
+    """
+    kind: Literal["ArmorCoverageStated"] = field(default="ArmorCoverageStated", init=False)
+    combatant_id: str = ""
+    coverage: tuple[ArmorCoverage, ...] = ()
+
+
+@dataclass
 class GripChanged(BaseEvent):
     """A weapon of his drawn into a hand, or put back in its holster
     (`kirby_combat.holster`; 6E1 p.76, 6E2 p.23). ``hands`` is the grip it
@@ -1501,6 +1517,7 @@ CombatEvent = (
     | FightTermsStated
     | GripsStated
     | WeaponGroupsStated
+    | ArmorCoverageStated
     | GripChanged
     | ClipChanged
     | Braced

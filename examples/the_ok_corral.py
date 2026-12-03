@@ -220,6 +220,30 @@ def state_the_weapon_groups(session):
     return session
 
 
+#: WHAT EACH MAN'S ARMOR COVERS, by Hit Location name (6E2 p.110; RULING,
+#: Peter, 2026-12-03). Money armor bought with Requires A Roll (6E1 p.394)
+#: counts only on a hit to a covered location, and a MONEY fight using Hit
+#: Locations refuses to step until it is stated. Nobody at the corral wears
+#: any, so nothing is stated; an armored man added here would stop the
+#: script (KeyError) until his armor is named.
+ARMOR_COVERAGE: dict[str, tuple[str, ...]] = {}
+
+
+def state_the_armor_coverage(session):
+    """Put every man's armor coverage on the log as the fight starts
+    (`ARMOR_COVERAGE`), for each man the fight uses Hit Locations for."""
+    from kirby_combat import ArmorCoverage, state_armor_coverage
+    from kirby_combat.armor_coverage import owned_purchases
+    from kirby_combat.resolution.hit_location import uses_hit_locations
+
+    for c in session.combatants.values():
+        armor = owned_purchases(c)
+        if armor and uses_hit_locations(session.template, c):
+            session = state_armor_coverage(session, c.id, tuple(
+                ArmorCoverage(str(p.id), ARMOR_COVERAGE[p.name]) for p in armor))
+    return session
+
+
 def state_the_grips(session):
     """Put every man's grips on the log as the fight starts (`GRIPS`)."""
     from kirby_combat.grips import Grip, state_grips
@@ -740,6 +764,7 @@ def main() -> None:
         dice_roller=roller).start(), TERMS)
     session = state_the_grips(session)
     session = state_the_weapon_groups(session)
+    session = state_the_armor_coverage(session)
     seat = _seat(seat_name, {c.id: c for c in fighters})
     result = run_encounter(
         Encounter(id="tombstone", turn=1, segment=12, sessions=[session],

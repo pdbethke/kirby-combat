@@ -120,7 +120,7 @@ def _dice_rolled(attack: AttackInput) -> dict[str, list[int]]:
     dice = attack.dice
     return {name: [int(v) for v in getattr(dice, name)]
             for name in ("to_hit", "damage", "hit_location", "stun_multiplier",
-                         "knockback")}
+                         "knockback", "armor")}
 
 
 def _impact_stunned(landed: dict) -> bool:
@@ -813,6 +813,19 @@ def resolve_attack_in_session(
 
     result = resolve_attack(attack, template)
 
+    # ARMOR COVERS WHAT IT COVERS (6E1 p.394, 6E2 p.110), MONEY fights: once
+    # the attack has hit, and where, each rolled money defense he has on
+    # counts or is off for this hit (by its stated coverage, or a 3d6 drawn
+    # here when Hit Locations are off), and the pure resolver is asked again
+    # with the same dice. `struck` is the attack as it met him; see
+    # `kirby_combat.armor_coverage`.
+    from kirby_combat.armor_coverage import armor_on_hit
+
+    struck, armor_rows = armor_on_hit(session, attack, template, result,
+                                      roller=roller or session.dice_roller)
+    if any(not row["counts"] for row in armor_rows):
+        result = resolve_attack(struck, template)
+
     # ROLLING WITH THE PUNCH (6E2 p.90): "after the opponent's Attack Roll
     # succeeds, but before he rolls damage". A defender who chose it when
     # asked (`loop/reactions.py`) rolls here, and a success halves what he
@@ -827,7 +840,8 @@ def resolve_attack_in_session(
             session, attack, template, roller=roller or session.dice_roller)
         if rolled_with is not None and rolled_with["success"]:
             attack = replace(attack, damage_taken_factor=0.5)
-            result = resolve_attack(attack, template)
+            struck = replace(struck, damage_taken_factor=0.5)
+            result = resolve_attack(struck, template)
     rolled_with_punch = bool(rolled_with is not None and rolled_with["success"])
 
     # THE KNOCKBACK ROLL (6E2 p.116), made here and only for a blow that
@@ -1056,7 +1070,11 @@ def resolve_attack_in_session(
         # campaign reads them (`loop/resolvers._attack_dice`), and `location`
         # above says whether one counted. tests/test_the_log_shows_the_dice.py
         "to_hit_roll": result.to_hit.roll,
-        "dice_rolled": _dice_rolled(attack),
+        "dice_rolled": _dice_rolled(struck),
+        # WHAT EACH ROLLED MONEY DEFENSE DID (6E1 p.394, 6E2 p.110): its id,
+        # the location or the 3d6 total and the roll it needed, and whether
+        # it counted. Empty when none was judged (`armor_coverage`).
+        "armor": armor_rows,
     }
 
     if rolled_with is not None:

@@ -24,6 +24,11 @@ class DiceValues:
     hit_location: list[int] = field(default_factory=list)
     stun_multiplier: list[int] = field(default_factory=list)
     knockback: list[int] = field(default_factory=list)
+    #: One 3d6 TOTAL per rolled money defense he had on, in source-id order
+    #: (6E1 p.394: Requires A Roll is made against every attack; MONEY
+    #: fights with Hit Locations off, `armor_coverage.armor_on_hit`). Empty
+    #: when none was rolled, as `knockback` is when none was owed.
+    armor: list[int] = field(default_factory=list)
 
 
 @dataclass

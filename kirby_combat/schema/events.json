@@ -484,6 +484,96 @@
       "title": "AmbientConditions",
       "type": "object"
     },
+    "ArmorCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "ArmorCoverage",
+          "enum": [
+            "ArmorCoverage"
+          ],
+          "type": "string"
+        },
+        "locations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "source_id",
+        "locations"
+      ],
+      "title": "ArmorCoverage",
+      "type": "object"
+    },
+    "ArmorCoverageStated": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "ArmorCoverageStated",
+          "enum": [
+            "ArmorCoverageStated"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "coverage": {
+          "items": {
+            "$ref": "#/$defs/ArmorCoverage"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "ArmorCoverageStated",
+          "enum": [
+            "ArmorCoverageStated"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "coverage"
+      ],
+      "title": "ArmorCoverageStated",
+      "type": "object"
+    },
     "BarrierRaised": {
       "additionalProperties": false,
       "properties": {
@@ -6361,6 +6451,9 @@
     },
     {
       "$ref": "#/$defs/AdjustmentFaded"
+    },
+    {
+      "$ref": "#/$defs/ArmorCoverageStated"
     },
     {
       "$ref": "#/$defs/BarrierRaised"

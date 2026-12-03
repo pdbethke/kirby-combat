@@ -32,6 +32,7 @@ def test_a_hit_carries_its_to_hit_roll_and_every_die_it_drew():
         "hit_location": [3, 3, 3],
         "stun_multiplier": [1],
         "knockback": [],
+        "armor": [],
     }
 
 

@@ -942,9 +942,14 @@ def check_fight_ready(session: "CombatSession") -> None:
         (`money_gear.check_str_minimums`, `StrMinimumUnreadable`), here
         rather than mid-swing;
       * a money weapon with no stated Weapon Familiarity group
-        (`weapon_groups.check_weapon_groups`, `WeaponGroupMissing`).
-    The last three are no-ops in a POINTS fight.
+        (`weapon_groups.check_weapon_groups`, `WeaponGroupMissing`);
+      * a rolled money defense whose roll cannot be read, or, where the
+        fight uses Hit Locations for him, whose coverage was never stated
+        (`armor_coverage.check_armor_coverage`, `ArmorRollUnreadable`,
+        `ArmorCoverageMissing`; 6E1 p.394, 6E2 p.110).
+    The last four are no-ops in a POINTS fight.
     """
+    from kirby_combat.armor_coverage import check_armor_coverage
     from kirby_combat.ending import terms_of
     from kirby_combat.money_gear import check_builds_present, check_str_minimums
     from kirby_combat.weapon_groups import check_weapon_groups
@@ -953,6 +958,7 @@ def check_fight_ready(session: "CombatSession") -> None:
     check_builds_present(session)
     check_str_minimums(session)
     check_weapon_groups(session)
+    check_armor_coverage(session)
 
 
 def _end_of_the_fight(encounter: "Encounter", log_before: int) -> "PhaseResult | None":

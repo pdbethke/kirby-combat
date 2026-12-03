@@ -72,6 +72,9 @@ def _ensure_registry() -> None:
     from kirby_combat.weapon_groups import WeaponGroup
     _register(Grip)
     _register(WeaponGroup)
+    # What an `ArmorCoverageStated` row carries.
+    from kirby_combat.armor_coverage import ArmorCoverage
+    _register(ArmorCoverage)
     for cls in [
         Scene, SceneBounds, Position, AmbientConditions,
         Surface, Wall, Hazard, HazardEffect,

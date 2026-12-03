@@ -348,6 +348,30 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         check_statement(session, event.combatant_id, event.groups)
         return replace(session, event_log=new_log, updated_at=now)
 
+    if kind == "ArmorCoverageStated":
+        # Read from the log (`armor_coverage.covered`). Once per fighter, a
+        # fighter in the fight, in the start window, in a MONEY fight using
+        # Hit Locations for him, every rolled money defense of his, each
+        # with locations the table names (6E2 p.110).
+        from kirby_combat.armor_coverage import ArmorCoverageWrong, check_statement
+
+        late = next((e for e in session.event_log
+                     if getattr(e, "kind", None) not in _START_WINDOW), None)
+        if late is not None:
+            raise ValueError(
+                f"ArmorCoverageStated for {event.combatant_id!r} after a "
+                f"{late.kind} row (sequence {late.sequence}): armor coverage "
+                "is stated as the fight starts")
+        if event.combatant_id not in session.combatants:
+            raise KeyError(f"ArmorCoverageStated for {event.combatant_id!r}: "
+                           "no such combatant")
+        if any(getattr(e, "kind", None) == "ArmorCoverageStated"
+               and e.combatant_id == event.combatant_id for e in session.event_log):
+            raise ArmorCoverageWrong(
+                f"ArmorCoverageStated for {event.combatant_id!r}: already stated")
+        check_statement(session, event.combatant_id, event.coverage)
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "GripChanged":
         # Drawn or holstered (`kirby_combat.holster`): refold his sheet.
         from kirby_combat.actions.dispel import fold_dispel
@@ -796,7 +820,7 @@ def _enforce_lightning_reflexes_phase_restriction(
 #: Rows that may precede a fight's terms: the opening, and other statements
 #: made as it starts. The first row of any other kind closes the window.
 _START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated",
-                 "WeaponGroupsStated")
+                 "WeaponGroupsStated", "ArmorCoverageStated")
 
 
 def _check_ending_event(session, event) -> None:
