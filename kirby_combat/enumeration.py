@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from kirby_combat import within_reach
+from kirby_combat.actions.reach import attack_reach_m
 from kirby_world.cover import cover_ocv_modifier
 from kirby_combat.placing import has_a_place_near_an_enemy
 from kirby_combat.identity import build_in_play, identity_change_offer
@@ -1315,10 +1316,23 @@ def enumerate_actions(
     half_move_m = max(0.0, running_m / 2.0)
 
     def _melee_gate(enemy_id: str) -> str:
-        """Return 'direct' | 'close' | 'block' for a melee action vs enemy.
+        """Return 'direct' | 'close' | 'block' for a melee action vs enemy,
+        at HIS OWN reach (bare hands, Grab, Trip and the other STR
+        maneuvers). An attack with a weapon is gated at its own reach:
+        `_attack_gate`.
 
         'block' ⇒ don't offer this melee at all.
         """
+        return _gate_at(enemy_id, reach_m)
+
+    def _attack_gate(enemy_id: str, ap: Any) -> str:
+        """`_melee_gate` for one attack, at THAT attack's reach: his own
+        plus its weapon's (6E2 p.203; `actions.reach.attack_reach_m`). A
+        pole reaches 3m though his fist reaches 1m."""
+        return _gate_at(enemy_id, attack_reach_m(actor, ap))
+
+    def _gate_at(enemy_id: str, reach: float) -> str:
+        """The band for a melee action reaching ``reach`` metres."""
         if not distances:                       # scene-less / unknown → no gate; only reached when enemies is empty
             return "direct"
         d = distances.get(enemy_id)
@@ -1330,7 +1344,7 @@ def enumerate_actions(
         # enumeration could refuse to offer a melee that the RESOLUTION gate
         # would have allowed. Sharing the engine's predicate ends that class
         # of disagreement.
-        verdict = within_reach(d, reach_m)
+        verdict = within_reach(d, reach)
         if verdict.in_reach:
             return "direct"
         # `shortfall_m` is exactly the gap a half-move has to cover.
@@ -1478,7 +1492,9 @@ def enumerate_actions(
             # whoever stands in it (6E1 p.321-322), so it reaches every enemy
             # inside its size, not only the one within arm's length.
             if _is_melee(ap) and not _no_range_area_covers(ap, enemy.id):
-                gate = _melee_gate(enemy.id)
+                # At THIS attack's reach (6E2 p.56 plus its weapon's,
+                # 6E2 p.203), not his own: a pole is offered at 3m.
+                gate = _attack_gate(enemy.id, ap)
                 if gate == "block":
                     continue
                 if gate == "close":
@@ -1656,7 +1672,7 @@ def enumerate_actions(
                             _c_actor_pos,
                             _CPos(x=_cpt[0], y=_cpt[1], z=_cpt[2]),
                         ),
-                        reach_m,
+                        attack_reach_m(actor, primary),
                     ).in_reach:
                         continue
                 actions.append(LegalAction(
@@ -2480,7 +2496,7 @@ def enumerate_actions(
                 # Reach spec §2 (extended): pushing a MELEE attack at range is
                 # the same phantom-punch bug — gate it. Pushing a RANGED attack
                 # at range is legal, so only gate when the power is melee.
-                if _is_melee(ap) and _melee_gate(enemy.id) != "direct":
+                if _is_melee(ap) and _attack_gate(enemy.id, ap) != "direct":
                     continue
                 # 6E2 p.135: nothing to spend, nothing to Push.
                 if not _pushable(ap):
@@ -2521,7 +2537,7 @@ def enumerate_actions(
                     continue
                 # Reach spec §2 (extended): spreading a MELEE attack at range is
                 # phantom-punching — gate it. Ranged spread at range is legal.
-                if _is_melee(ap) and _melee_gate(enemy.id) != "direct":
+                if _is_melee(ap) and _attack_gate(enemy.id, ap) != "direct":
                     continue
                 pname = ap.name or ap.xmlid.lower()
                 actions.append(LegalAction(
@@ -3088,7 +3104,35 @@ def enumerate_actions(
                 _close_with.append(actor.str_strike_view())
             except Exception:
                 pass
-        best_melee = _close_with[0] if _close_with else None
+
+        def _close_to_reach(mode: str, actor_pos: Any, enemy_pos: Any,
+                            half_m: float, reach: float) -> Any:
+            """Where a half move in ``mode`` lands within ``reach`` of him,
+            or None when it cannot (6E2 p.56: a blow needs him in Reach)."""
+            strike_pt = _point_within_reach(actor_pos, enemy_pos, reach)
+            ms = movement_reach(
+                mode, actor_pos, strike_pt, half_m, scene,
+                combatant_id=actor.id,
+            )
+            # Require reachable=True so a blocked/unknown mode whose
+            # landing falls back to from_pos never fires move_strike
+            # just because the actor already stands adjacent to the enemy.
+            if ms.reachable and within_reach(
+                    _xyz_dist(ms.landing, enemy_pos), reach).in_reach:
+                return ms.landing
+            # Modes that must land on a supported surface (teleport)
+            # can't aim at a mid-air point ``reach`` short of an
+            # elevated enemy; retry aiming at the enemy's own
+            # (supported) position — landing there is within reach.
+            # Only count this retry if the mode is actually reachable.
+            ms2 = movement_reach(
+                mode, actor_pos, enemy_pos, half_m, scene,
+                combatant_id=actor.id,
+            )
+            if ms2.reachable and within_reach(
+                    _xyz_dist(ms2.landing, enemy_pos), reach).in_reach:
+                return ms2.landing
+            return None
 
         for enemy in alive_enemies:
             enemy_pos = positions.get(enemy.id)
@@ -3157,62 +3201,44 @@ def enumerate_actions(
                 # ── move-and-strike: HALF-move to within melee reach, strike.
                 # move_strike is offered independently of the full reposition
                 # move above — see the comment there for the HERO rationale.
-                if best_melee is not None:
-                    strike_pt = _point_within_reach(
-                        actor_pos, enemy_pos, reach_m,
-                    )
-                    ms = movement_reach(
-                        mode, actor_pos, strike_pt, half_m, scene,
-                        combatant_id=actor.id,
-                    )
-                    # Require reachable=True so a blocked/unknown mode whose
-                    # landing falls back to from_pos never fires move_strike
-                    # just because the actor already stands adjacent to the enemy.
-                    within = ms.reachable and within_reach(
-                        _xyz_dist(ms.landing, enemy_pos), reach_m,
-                    ).in_reach
-                    landing = ms.landing if within else None
-                    if not within:
-                        # Modes that must land on a supported surface (teleport)
-                        # can't aim at a mid-air point reach_m short of an
-                        # elevated enemy; retry aiming at the enemy's own
-                        # (supported) position — landing there is within reach.
-                        # Only count this retry if the mode is actually reachable.
-                        ms2 = movement_reach(
-                            mode, actor_pos, enemy_pos, half_m, scene,
-                            combatant_id=actor.id,
-                        )
-                        if ms2.reachable and within_reach(
-                            _xyz_dist(ms2.landing, enemy_pos), reach_m,
-                        ).in_reach:
-                            within = True
-                            landing = ms2.landing
+                # EACH ATTACK CLOSES TO ITS OWN REACH (6E2 p.56, plus its
+                # weapon's, 6E2 p.203): a pole stops 3m short of him, a fist
+                # 1m. One landing per distinct reach, so a man with a pole
+                # and his hands has two; the longest is the pole's.
+                landings: dict[float, Any] = {}
+                for ap in _close_with:
+                    r = attack_reach_m(actor, ap)
+                    if r not in landings:
+                        landings[r] = _close_to_reach(
+                            mode, actor_pos, enemy_pos, half_m, r)
+                    landing = landings[r]
+                    if landing is None:
+                        continue
                     # THE LANDING THE CHECK FOUND is where the resolver goes:
                     # `reposition_dest`, the same contract the reposition
                     # offers keep. The resolver used to re-derive its own
                     # destination on a straight line, so the menu could
                     # check one place and the engine walk to another.
-                    for ap in (_close_with if within else []):
-                        pname = ap.name or (ap.xmlid or "").lower()
-                        src = _src_id(ap) or ap.xmlid
-                        aid = (
-                            f"move_strike:{enemy.id}:{src}" if is_running
-                            else f"move_strike:{mode}:{enemy.id}:{src}"
-                        )
-                        summary = (
-                            f"Close to within reach via Running, then strike "
-                            f"{_friendly(enemy)} with {pname}"
-                        ) if is_running else (
-                            f"Close via {mode.title()} (up to {half_m:g}m), "
-                            f"then strike {_friendly(enemy)} with {pname}"
-                        )
-                        actions.append(LegalAction(
-                            action_id=aid, kind="move_strike",
-                            target_id=enemy.id, power_xmlid=ap.xmlid,
-                            power_name=ap.name or None, summary=summary,
-                            _attack_view=ap, mode=mode,
-                            reposition_dest=(landing.x, landing.y, landing.z),
-                        ))
+                    pname = ap.name or (ap.xmlid or "").lower()
+                    src = _src_id(ap) or ap.xmlid
+                    aid = (
+                        f"move_strike:{enemy.id}:{src}" if is_running
+                        else f"move_strike:{mode}:{enemy.id}:{src}"
+                    )
+                    summary = (
+                        f"Close to within reach via Running, then strike "
+                        f"{_friendly(enemy)} with {pname}"
+                    ) if is_running else (
+                        f"Close via {mode.title()} (up to {half_m:g}m), "
+                        f"then strike {_friendly(enemy)} with {pname}"
+                    )
+                    actions.append(LegalAction(
+                        action_id=aid, kind="move_strike",
+                        target_id=enemy.id, power_xmlid=ap.xmlid,
+                        power_name=ap.name or None, summary=summary,
+                        _attack_view=ap, mode=mode,
+                        reposition_dest=(landing.x, landing.y, landing.z),
+                    ))
 
     elif has_scene:
         # Legacy / scene-without-positions fallback (PR-9): no movement view or

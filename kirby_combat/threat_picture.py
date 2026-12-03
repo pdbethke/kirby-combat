@@ -23,8 +23,10 @@ RULINGS
   defence row. The view, when his sheet has one by that name, supplies the
   range and the area. A side-effect row records nothing he chose to do to a
   man and is skipped.
-* REACH, NOW. A hand-to-hand power reaches a man inside the enemy's melee
-  reach (`actions.reach.within_reach`, 6E2 p.56); a No Range area reaches
+* REACH, NOW. A hand-to-hand power reaches a man inside THAT power's
+  reach (`actions.reach.within_reach`, 6E2 p.56; a long weapon's further,
+  6E2 p.203, `actions.reach.attack_reach_m`), his bare hands inside his
+  own; a No Range area reaches
   as far as its size (as enumeration's `_no_range_area_covers`); a ranged
   power must be inside its range and have line of sight
   (`resolution.line_of_sight.has_line_of_sight`, 6E1 p.339 for Indirect).
@@ -154,7 +156,7 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
     himself, with the enemy as ``target_id``."""
     from kirby_world.geometry import distance_3d
 
-    from kirby_combat.actions.reach import within_reach
+    from kirby_combat.actions.reach import attack_reach_m, within_reach
     from kirby_combat.placement import position_of
     from kirby_combat.resolution.line_of_sight import has_line_of_sight
 
@@ -171,7 +173,11 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
         area = getattr(view, "area", None) if view is not None else None
         if area is not None:
             return d <= float(area.size_m)
-        return within_reach(d, float(enemy.combat_stats().reach_m)).in_reach
+        # His bare hands (no view) reach as far as he does (6E2 p.56); an
+        # attack as far as IT does, a long weapon further (6E2 p.203).
+        reach = (float(enemy.combat_stats().reach_m) if view is None
+                 else attack_reach_m(enemy, view))
+        return within_reach(d, reach).in_reach
     if d > float(view.range_m or 0) + _EPS_M:
         return False
     from kirby_combat.enumeration import _has_modifier

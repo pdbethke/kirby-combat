@@ -626,10 +626,13 @@ def _priced_at(power, points: int, *, hero):
     return fit.power if fit.levels > 0 else None
 
 
-def _try_attack(power, *, str_for_augmentation: int):
-    """The attack a power builds, or None when it is not one that builds."""
+def _try_attack(power, *, str_for_augmentation: int, hero):
+    """The attack a power builds, or None when it is not one that builds.
+    ``hero`` is the build he fights from: a melee attack's Reach is his own
+    (6E2 p.56) plus its weapon's (`weapon_reach_m`, 6E2 p.203)."""
     try:
-        return _build_attack_power(power, str_for_augmentation=str_for_augmentation)
+        return _build_attack_power(power, str_for_augmentation=str_for_augmentation,
+                                   hero=hero)
     except (ValueError, TypeError, AttributeError):
         return None
 
@@ -698,7 +701,8 @@ def _slot_contribution(power, points: int, *, str_for_augmentation: int,
         return SlotEffect.nothing()
     xmlid = (getattr(priced, "xmlid", None) or "").upper()
     movement = _power_movement(priced)
-    attack = (_try_attack(priced, str_for_augmentation=str_for_augmentation)
+    attack = (_try_attack(priced, str_for_augmentation=str_for_augmentation,
+                          hero=hero)
               if xmlid in _ATTACK_XMLIDS else None)
     if attack is not None and attack.slot_id and attack.slot_id != _slot_id_of(power):
         # an id-less slot derives its id from id(power); the copy's differs.
@@ -1218,7 +1222,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
                     if fitted is not None:
                         priced, slot_id = fitted
                         built = _try_attack(
-                            priced, str_for_augmentation=self.combat_stats().str_)
+                            priced, str_for_augmentation=self.combat_stats().str_,
+                            hero=self._build())
                         if built is not None:
                             if slot_id is not None and built.slot_id != slot_id:
                                 # an id-less slot derives its id from id(power);
@@ -2359,10 +2364,16 @@ _STRETCH_M_PER_LEVEL: float = 1.0
 
 
 def _base_reach_m(hero) -> float:
-    """Effective melee reach in metres: 1m base + Stretching levels (in metres).
+    """His own melee reach in metres: 1m base + Stretching levels (in metres).
 
     6E2 p56 sets a character's base Reach at one metre; 6E2 p40 and 6E1 p231
     agree.
+
+    TOP-LEVEL POWERS ONLY, deliberately. Stretching bought inside a Compound
+    Power beside an attack is that weapon's Reach (6E1 p.286; weapon lengths
+    6E2 p.203), not the man's: RULING (controller, 2026-12-03) -- it reaches
+    only with that weapon (`weapon_reach_m`), never with his fist. Equipment
+    is not walked for the same reason.
 
     Mirrors the power-walk pattern used for FORCEFIELD/can_swim().
     """
@@ -2371,6 +2382,51 @@ def _base_reach_m(hero) -> float:
         if (getattr(p, "xmlid", None) or "").upper() == "STRETCHING":
             stretch += int(getattr(p, "levels", 0) or 0)
     return BASE_REACH_M + stretch * _STRETCH_M_PER_LEVEL
+
+
+def weapon_reach_m(purchase) -> float:
+    """The metres of Reach an attack's own weapon gives it, beyond his own.
+
+    A weapon longer than Small reaches further than his arm (6E2 p.203:
+    Medium +1m, Long +2m, Extra Long +3m), and that Reach is bought as
+    Stretching limited to the weapon (6E1 p.286). The weapon is built as one
+    Compound Power holding the attack and the Stretching (6E1 p.121), so the
+    Reach is the STRETCHING levels inside the Compound that encloses
+    ``purchase``; each level is a metre (`_STRETCH_M_PER_LEVEL`).
+
+    0.0 when ``purchase`` is in no Compound, or its Compound holds no
+    STRETCHING. The nearest enclosing Compound only: a Compound bought
+    inside another is its own weapon. A part is found through kirby-cost's
+    own up-links (`enclosing_purchases`: ``main_power``, then ``parent``),
+    which a held weapon's view (`held_gear.HeldPurchase`) also answers, so
+    the Reach travels with the weapon to whoever holds it (6E2 p.200).
+
+    RULING (controller, 2026-12-03): applies in ANY fight, money or points:
+    it is the weapon's construction, read off the build.
+    """
+    from kirby_cost.model.modifiers import enclosing_purchases
+
+    compound = next(
+        (p for p in enclosing_purchases(purchase)
+         if (getattr(p, "xmlid", None) or "").upper() == "COMPOUNDPOWER"),
+        None)
+    if compound is None:
+        return 0.0
+    levels = 0
+    seen: set[int] = {id(purchase)}
+
+    def _walk(items) -> None:
+        nonlocal levels
+        for part in items:
+            if id(part) in seen:
+                continue
+            seen.add(id(part))
+            if (getattr(part, "xmlid", None) or "").upper() == "STRETCHING":
+                levels += int(part.levels)
+            _walk(parts_of(part))
+
+    _walk(parts_of(compound))
+    return levels * _STRETCH_M_PER_LEVEL
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -3555,8 +3611,9 @@ def _build_attack_power(
 
     ``hero`` (optional): the attacker's hero object. When provided,
     ``is_ranged`` and ``reach_m`` are set on the returned AttackPower.
-    Melee attacks carry the attacker's effective reach (1m base + Stretching);
-    ranged attacks carry 0.0 for reach_m.
+    Melee attacks carry the attacker's effective reach (1m base + Stretching,
+    6E2 p.56) plus the weapon's own (`weapon_reach_m`, 6E2 p.203); ranged
+    attacks carry 0.0 for reach_m.
     """
     from kirby_cost.io.framework_access import framework_kind, avad_alternate_defense
     _fw_access = True
@@ -3703,7 +3760,12 @@ def _build_attack_power(
         range_m = 0.0
 
     is_ranged = range_m > 0
-    reach_m_val = 0.0 if is_ranged else (_base_reach_m(hero) if hero is not None else 0.0)
+    # A melee attack reaches as far as he does (6E2 p.56) plus its own
+    # weapon's Reach (6E2 p.203, bought as Stretching on the weapon, 6E1
+    # p.286; `weapon_reach_m`).
+    reach_m_val = (0.0 if is_ranged else
+                   (_base_reach_m(hero) + weapon_reach_m(power)
+                    if hero is not None else 0.0))
 
     return AttackPower(
         # Identity, so consumers can find this power again without guessing

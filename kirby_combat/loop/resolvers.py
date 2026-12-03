@@ -2595,17 +2595,18 @@ def _move_capacity(actor, mode: str) -> float:
 def _reach_of(actor, action) -> float:
     """How close this attack needs the actor to be, in metres.
 
-    The power's own melee reach when it has one, else the actor's --- the
-    same figure `enumeration` gates the offer on (6E2 p.56's 1m base plus
-    a metre per level of Stretching), asked of the same objects rather
-    than re-derived here.
+    The attack's own reach --- his (6E2 p.56's 1m base plus a metre per
+    level of Stretching) plus its weapon's (6E2 p.203) --- the same figure
+    `enumeration` gates the offer on (`actions.reach.attack_reach_m`),
+    asked of the same objects rather than re-derived here. An action with
+    no attack view (a Grab, a Trip) reaches as far as he does.
     """
+    from kirby_combat.actions.reach import attack_reach_m
+
     power = getattr(action, "_attack_view", None)
-    reach = float(getattr(power, "reach_m", 0.0) or 0.0)
-    if reach > 0.0:
-        return reach
-    stats = actor.combat_stats()
-    return float(getattr(stats, "reach_m", 1.0) or 1.0)
+    if power is None:
+        return float(actor.combat_stats().reach_m)
+    return attack_reach_m(actor, power)
 
 
 def _stop_at_reach(here, there, reach_m: float):

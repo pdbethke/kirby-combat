@@ -2,6 +2,15 @@
 
 ## Unreleased (0.43.0)
 
+**A weapon's own Reach (6E2 p.203, 6E1 p.286).** A weapon longer than Small reaches further than his arm (Medium +1m, Long +2m, Extra Long +3m, 6E2 p.203), bought as Stretching limited to the weapon (6E1 p.286) inside one Compound Power with the attack (6E1 p.121), as kirby-arsenal builds it. RULING (controller, 2026-12-03): it is the weapon's construction, so it applies in ANY fight. RULING (controller, 2026-12-03): Stretching inside a Compound is the weapon's, not the man's: `_base_reach_m` still walks top-level powers only, so `combat_stats().reach_m` (his own Reach, his fist's) is unchanged.
+
+- `hero_view.weapon_reach_m(purchase)`: the STRETCHING levels inside the Compound enclosing `purchase` (found through kirby-cost's `enclosing_purchases`), 0 with no Compound or no STRETCHING. A held weapon's view answers the same, so a picked-up pole reaches for its holder (6E2 p.200): his own base plus the weapon's.
+- `AttackPower.reach_m` of a melee attack is his own Reach plus its weapon's. `actions.reach.attack_reach_m(combatant, attack)` (an attack never reaches less than he does) and `actions.reach.longest_reach_m(combatant)` (his longest melee attack, never less than his own).
+- An `attack`, a Push and a Spread of a melee attack are offered at THAT attack's reach, and a melee attack on a construct is held to it; the resolver's reach (`loop.resolvers._reach_of`) is the same figure. A move-and-strike closes each attack to its own reach (a pole stops 3m short, a fist 1m), one landing per distinct reach. The threat picture's `can_reach_me` reads the attack's reach (bare hands: his own). His bare hands, Grab, Trip, Throw, Disarm and martial maneuvers keep his own reach.
+- **POINTS behaviour change**: (1) every character with such a Compound reaches further with that weapon in any fight; (2) `HeroCombatant.attacks` used to carry `reach_m=0.0` on every melee attack (its walk never passed the build, so `_build_attack_power`'s no-hero branch ran) and now carries the real figure. Readers that took the 0.0 at face value change: the `withdraw_when_outmatched` and `throw_something_heavy` tactics' `_longest_reach` now see a melee attacker's reach (a Stretching character with STR 20+ whose longest melee reach is 2m or more is no longer judged unable to reach). Readers that fell back to his own reach on 0.0 (`_reach_of`, Entangle offers, a weapon maneuver) are unchanged.
+- `hero_view._try_attack` takes a required `hero` (the build he fights from).
+- A rebuilt combatant (no build) reads each recorded attack's `reach_m`, which the snapshot carries; fights recorded before 0.43.0 are already refused (`FightPredates043`).
+
 **A picked-up weapon gets a grip, whoever picks it up.** RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): a weapon picked up (6E2 p.25) goes into the hands it needs: both for a Two-Handed weapon (Required Hands, 6E2 p.202), else the right if it is free, else the left. With no free hand there is no pickup.
 
 ### Changed
