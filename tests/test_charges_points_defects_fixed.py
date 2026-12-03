@@ -1,22 +1,16 @@
-"""Two pre-existing defects in how a POINTS fight counts Charges, recorded.
+"""Two POINTS Charges defects, fixed in 0.42.0 (Peter, 2026-12-02: "yes
+fix it"). They were recorded here as strict xfails by the money-gear final
+review; now they are ordinary tests of what is true:
 
-The money-gear line (0.42.0) briefly changed how every fight maps a slot to
-its Charges reserve. The final review ruled that a POINTS fight must count
-exactly as it did before (Peter's constraint: nothing changes a POINTS
-fight), so the new mapping applies only to money weapons in a MONEY fight
-(`charges._money_weapon_pools`). What the old POINTS count gets wrong is
-recorded here as STRICT xfails, for Peter to rule on, not fixed:
+  (i)  6E1 p.403, p.409: a charged reserve's Charges are one supply for all
+       its slots. A slot that has left his build in play (out of the
+       identity it was bought for, 6E1 p.388, or Dispelled) keeps the uses
+       it fired on its reserve: `charges._pools_of` reads the build as
+       bought, not the build in play.
+  (ii) A Compound Power is one power: a part whose Charges are on the
+       Compound draws on the Compound's supply and runs dry with it
+       (`charges.charge_pool` walks ``main_power`` as well as ``parent``).
 
-  (i)  6E1 p.409: a charged reserve's Charges are one supply for all its
-       slots. A slot that has left his build in play (out of the identity
-       it was bought for, 6E1 p.388, or Dispelled) is no longer mapped to
-       its reserve, so the uses it fired drop out of the reserve's count
-       while it is gone.
-  (ii) A part of a Compound Power whose Charges are on the Compound never
-       runs dry: `charges.charge_pool` reads a part's ``parent``, and a
-       Compound's part is linked by ``main_power``.
-
-Strict: when either is fixed the xfail fails, and this file is updated.
 Every character is builder-built.
 """
 from __future__ import annotations
@@ -83,10 +77,6 @@ def _fired(session, source_id):
     return replace(session, event_log=[*session.event_log, d, r])
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "pre-existing POINTS defect (i), recorded 2026-12-02 by the money-gear "
-    "final review: a reserve slot out of his build in play drops its past "
-    "uses from the reserve's count (charges._pools_of reads build_in_play)"))
 def test_a_slot_out_of_identity_keeps_its_uses_on_the_reserve():
     man = _man([
         {"id": "MP", "xmlid": "MULTIPOWER", "name": "Rifle", "base_cost": 60.0,
@@ -103,13 +93,9 @@ def test_a_slot_out_of_identity_keeps_its_uses_on_the_reserve():
     session = _fired(session, slots["Kill Setting"])
     assert spent_charges(session, "l") == {reserve: 3}   # in his Hero ID
     session.combatants["l"].state.in_hero_id = False
-    assert spent_charges(session, "l") == {reserve: 3}   # the uses are gone
+    assert spent_charges(session, "l") == {reserve: 3}   # still on the reserve
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "pre-existing POINTS defect (ii), recorded 2026-12-02 by the money-gear "
-    "final review: a Compound Power's part never runs dry when the Charges "
-    "are on the Compound (charges.charge_pool reads parent, not main_power)"))
 def test_a_compound_part_runs_dry_with_its_compound():
     man = _man([
         {"id": "C", "xmlid": "COMPOUNDPOWER", "name": "Kit", "modifiers": [FOUR],
