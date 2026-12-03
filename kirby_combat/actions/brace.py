@@ -1,38 +1,43 @@
 """Brace: steadying a Ranged attack (6E2 p.62), a Zero Phase Action (6E2 p.25).
 
 WHAT IT DOES (6E2 p.62):
-* +2 OCV that only offsets the Range Modifier: it never makes the Range
-  Modifier positive (`apply_brace_to_range_modifier`). Folded at the attack
-  door (`actions/recording._fold_session_cvs`) and at the Area aim
-  (`loop/resolvers._placement_range_modifier`), the two places a Range
-  Modifier reaches an Attack Roll.
+* +2 OCV whose only use is to cancel Range Modifier penalties: it can bring
+  the Range Modifier up to 0 and no further (`apply_brace_to_range_modifier`).
+  Folded wherever a Range Modifier reaches an Attack Roll: the attack door
+  (`actions/recording._fold_session_cvs`), the Area aim against a point
+  (`actions/area_attack._aim`, which does not take the door), and placing a
+  power at a point, i.e. an Image, a Darkness field or a Barrier
+  (`loop/resolvers._placement_range_modifier`).
 * 1/2 DCV while braced (6E2 p.62; the DCV table, 6E2 p.39): a
   `cv_modifiers` source, so it folds with every other halving the one way.
-* RULING (Peter, 2026-12-03): a Ranged money weapon's STR Minimum is 5 less
-  while braced (6E2 p.62, p.201). MONEY fights only, through
-  `money_gear.str_minimum_deltas`' existing gate.
+* A Ranged weapon's STR Minimum is 5 less while braced (6E2 p.62, p.201).
+  MONEY-only scope RULING (Peter, 2026-12-03): read only through
+  `money_gear.str_minimum_deltas`' existing MONEY gate.
 
-WHEN IT IS OFFERED (`brace_offers`): he has a Ranged attack on his menu,
-has not moved this Phase, and is not already braced. A Zero Phase Action
-(6E2 p.25) at the start of his Phase, so his Attack Action follows in the
-same Phase (`action_time.KIND_TIMES`).
+WHEN IT IS OFFERED (`brace_offers`): his menu holds a Ranged attack he can
+make without moving, he has not moved this Phase, and he is not already
+braced. A Zero Phase Action (6E2 p.25) at the start of his Phase, so his
+Attack Action follows in the same Phase (`action_time.KIND_TIMES`).
 
 HOW LONG IT HOLDS. RULING (controller, 2026-12-03): until he moves or is
-Stunned. 6E2 p.62 names being Stunned; moving ends it because he stands
-still to Brace. It holds across Phases, so a Set after it combines with it
-as p.62 allows. Cost if wrong: a man keeps a Brace across Phases.
+Stunned. 6E2 p.62 names being Stunned; moving ends it because bracing means
+keeping still (our reading of p.62). It holds across Phases, so a Set after
+it combines with it as p.62 allows. Cost if wrong: a man keeps a Brace
+across Phases.
 
-THE RULE AND THE RECORD. `braced` is the rule, folded off the log: his
-latest `Braced`, with no `BraceLost`, no `MovementResolved` of his after
-it, and him not Stunned (`statuses.stunned_or_recovering_for`). So the
-Brace is gone the instant he moves or is Stunned, on every path, before any
-row says so. `record_brace_lost` is the one emitter of the record: at every
-Phase exit (`loop/run._phase_result`, beside `record_status_changes`) it
-writes `BraceLost(cause)` for each recorded Brace the rule has ended. One
-emitter rather than one per writer, because a Stun has two set sources and
-one of them (a coordinated strike's pooled STUN, `coordination`) is a
-derivation with no write point to hang the row on. The same rule-versus-
-record shape as `status_emission`.
+THE RULE AND THE RECORD. `braced` is the rule, folded off the log alone:
+his latest `Braced`, with no `BraceLost` after it, and NO ROW AFTER IT that
+moved him (`is_a_move`) or Stunned him (`statuses.stun_lands`, the same SET
+edge `_is_stunned` folds). Both legs scan the log after the `Braced`, never
+a present-tense state, so a Stun that has since worn off (6E2 p.107) still
+ended it. The Brace is therefore gone from the row that ended it on, on
+every path, whether or not any `BraceLost` was written. `record_brace_lost`
+is the one emitter of the record: at every Phase exit
+(`loop/run._phase_result`, beside `record_status_changes`) it writes
+`BraceLost(cause)` for each recorded Brace the rule has ended. The record
+changes no answer. One emitter rather than one per writer, because a Stun
+has two set sources and one (a coordinated strike's pooled STUN,
+`coordination`) is a derivation with no write point to hang a row on.
 """
 from __future__ import annotations
 
@@ -55,11 +60,11 @@ if TYPE_CHECKING:
 #: The offer's kind.
 BRACE = "brace"
 #: Why a Brace ended: "stunned" (6E2 p.62); "moved" (RULING, controller,
-#: 2026-12-03: he stands still to Brace).
+#: 2026-12-03, on our reading of p.62 that bracing means keeping still).
 MOVED, STUNNED = "moved", "stunned"
 LOST_CAUSES = (MOVED, STUNNED)
 
-#: 6E2 p.62: +2 OCV that only offsets the Range Modifier.
+#: 6E2 p.62: +2 OCV, good only against Range Modifier penalties.
 _RANGE_OFFSET_BONUS = 2
 #: 6E2 p.62: 1/2 DCV while braced (halved as the DCV table does, 6E2 p.39).
 _DCV_FACTOR = 0.5
@@ -68,8 +73,8 @@ _DCV_FACTOR = 0.5
 def apply_brace_to_range_modifier(range_modifier: int) -> int:
     """A Range Modifier (≤ 0) with the Brace's +2 against it (6E2 p.62).
 
-    The bonus only offsets the Range Modifier, so it can bring it to 0 and
-    never above:
+    The bonus is good only against Range penalties, so it can bring the
+    modifier up to 0 and never above:
 
         -3 → -1,  -1 → 0,  0 → 0
     """
@@ -95,19 +100,30 @@ def _standing_brace(session: CombatSession, combatant_id: str) -> int | None:
     return None
 
 
-def _ended_by(session: CombatSession, combatant_id: str, since: int) -> str | None:
-    """What has ended the Brace recorded at log index ``since``, or None:
-    a move of his after it ("moved"; RULING, controller, 2026-12-03), or
-    being Stunned ("stunned", 6E2 p.62)."""
-    from kirby_combat.statuses import stunned_or_recovering_for
+def is_a_move(evt, combatant_id: str) -> bool:
+    """THE ONE DEFINITION of "he moved" for a Brace: a `MovementResolved` of
+    his that lands him somewhere (``to_pos`` set). A row with no destination
+    records a move that chose none and moved nobody (`MovementResolved`'s
+    own docstring), so it is not one. Used by `_ended_by` and the offer's
+    "not after moving this Phase"."""
+    return (getattr(evt, "kind", None) == "MovementResolved"
+            and evt.combatant_id == combatant_id
+            and evt.to_pos is not None)
 
+
+def _ended_by(session: CombatSession, combatant_id: str, since: int) -> str | None:
+    """What first ended the Brace recorded at log index ``since``, or None,
+    scanning only the rows after it: a move of his ("moved"; RULING,
+    controller, 2026-12-03), or a row that Stunned him ("stunned", 6E2
+    p.62; the SET edge is `statuses.stun_lands`)."""
+    from kirby_combat.statuses import stun_lands
+
+    con = int(session.combatants[combatant_id].combat_stats().con)
     for evt in session.event_log[since + 1:]:
-        if (getattr(evt, "kind", None) == "MovementResolved"
-                and getattr(evt, "combatant_id", None) == combatant_id
-                and getattr(evt, "to_pos", None) is not None):
+        if is_a_move(evt, combatant_id):
             return MOVED
-    if stunned_or_recovering_for(session, combatant_id):
-        return STUNNED
+        if stun_lands(session, combatant_id, evt, con=con):
+            return STUNNED
     return None
 
 
@@ -141,25 +157,51 @@ def brace_cv_modifiers(session: CombatSession, combatant_id: str) -> dict[str, f
 # The offer
 # ---------------------------------------------------------------------------
 
+#: Offers that move him as part of the attack (a Half Move and a strike, a
+#: velocity attack at the end of a move). A Brace before one is spent by the
+#: move it carries (RULING, controller, 2026-12-03), so it does not count as
+#: a shot he could steady.
+_MOVES_WITH_THE_ATTACK = frozenset({
+    "move_strike", "reposition_strike", "move_by", "move_through",
+})
+
+
 def _moved_this_phase(session: CombatSession, combatant_id: str) -> bool:
+    """Has he moved this Phase (`is_a_move`, the one definition)?"""
     from kirby_combat.pre_attacks.in_the_phase import _in_this_phase
 
-    return any(getattr(e, "kind", None) == "MovementResolved"
-               and getattr(e, "combatant_id", None) == combatant_id
+    return any(is_a_move(e, combatant_id)
                for e in _in_this_phase(session, combatant_id))
+
+
+def _a_steady_shot(action: LegalAction) -> bool:
+    """A Ranged attack he can make standing still.
+
+    Read off the offer's `AttackPower` (`models.AttackPower`), whose
+    `is_ranged` is a stated field, never guessed. Offers whose view is a
+    kirby-cost power object instead (Flash, Entangle, the Adjustment
+    Powers) state no `is_ranged`; they are not read as ranged OR as melee
+    here, they simply do not raise a Brace offer. A JUDGEMENT, named: those
+    rolls still get the Brace's offset at the attack door if he braced for
+    another shot. An offer with no view is no attack at all.
+    """
+    from kirby_combat.models import AttackPower
+
+    view = action._attack_view
+    if not isinstance(view, AttackPower) or action.kind in _MOVES_WITH_THE_ATTACK:
+        return False
+    return view.is_ranged
 
 
 def brace_offers(session: CombatSession, actor: Any,
                  menu: Iterable[LegalAction]) -> list[LegalAction]:
     """One Brace offer (6E2 p.62), when the menu holds a Ranged attack he
-    could steady, he has not moved this Phase (he stands still to Brace),
-    and he is not already braced. Read off the menu, as `half_move_offers`
-    is, so a gun he cannot fire now (empty, withheld) is not one he braces
-    for."""
+    can make without moving, he has not moved this Phase, and he is not
+    already braced. Read off the menu, as `half_move_offers` is, so a gun he
+    cannot fire now (empty, withheld) is not one he braces for."""
     from kirby_combat.enumeration import LegalAction
 
-    if not any(getattr(getattr(a, "_attack_view", None), "is_ranged", False)
-               for a in menu):
+    if not any(_a_steady_shot(a) for a in menu):
         return []
     if braced(session, actor.id) or _moved_this_phase(session, actor.id):
         return []
@@ -167,8 +209,8 @@ def brace_offers(session: CombatSession, actor: Any,
         action_id=BRACE, kind=BRACE, target_id=None,
         power_xmlid=None, power_name=None,
         summary=("BRACE: a Zero Phase Action, then fire (6E2 p.25). +2 OCV "
-                 "against the Range Modifier only, 1/2 DCV, until you move "
-                 "or are Stunned (6E2 p.62)"),
+                 "that can cancel Range penalties down to 0, 1/2 DCV, until "
+                 "you move or are Stunned (6E2 p.62)"),
     )]
 
 

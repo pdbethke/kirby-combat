@@ -1368,8 +1368,8 @@ class Braced(BaseEvent):
 @dataclass
 class BraceLost(BaseEvent):
     """His Brace ended. ``cause`` is one of `actions.brace.LOST_CAUSES`:
-    "stunned" (6E2 p.62), or "moved" (RULING, controller, 2026-12-03: he
-    stands still to Brace). Written by `actions.brace.record_brace_lost`."""
+    "stunned" (6E2 p.62), or "moved" (RULING, controller, 2026-12-03, on
+    our reading of p.62 that bracing means keeping still). Written by `actions.brace.record_brace_lost`."""
     kind: Literal["BraceLost"] = field(default="BraceLost", init=False)
     combatant_id: str = ""
     cause: str = ""

@@ -524,6 +524,31 @@ def _is_in_the_air(session: "CombatSession", combatant_id: str) -> bool:
 STUN_RECOVERY = "stunned"
 
 
+def stun_lands(session: "CombatSession", combatant_id: str, evt, *,
+               con: int) -> bool:
+    """Does this row Stun him (6E2 p.106)? The SET edge, in one place.
+
+    An ``ActionResolved`` naming him (``"target_id"``, written by
+    ``resolve_attack_in_session``) whose ``"status_changes"`` holds
+    ``"Stunned"`` (STUN done exceeds CON, `determine_status_changes`); or
+    one naming him that brings a coordinated strike's POOL over his CON
+    (6E2 p.46 + p.106; `coordination.pools_into_a_stun`), checked as each
+    attack lands so the Stun appears the moment the total first exceeds
+    CON. ``con`` is his CON, stated by the caller.
+    """
+    from kirby_combat.coordination import pools_into_a_stun
+
+    if getattr(evt, "kind", None) != "ActionResolved":
+        return False
+    payload = getattr(evt, "result_payload", None) or {}
+    if payload.get("target_id") != combatant_id:
+        return False
+    if "Stunned" in payload.get("status_changes", ()):
+        return True
+    return pools_into_a_stun(
+        session, combatant_id, int(payload.get("segment", -1)), con)
+
+
 def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
     """Fold Stunned's SET/CLEAR edges out of the event log (Task 4).
 
@@ -595,33 +620,13 @@ def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
     """
     combatant = session.combatants[combatant_id]
     phase_segments = segments_for_spd(combatant.combat_stats().spd)
-
-    from kirby_combat.coordination import pools_into_a_stun
-
-    combatant = session.combatants.get(combatant_id)
-    con = int(combatant.combat_stats().con) if combatant is not None else 0
+    con = int(combatant.combat_stats().con)
 
     stunned = False
     for evt in session.event_log:
         kind = evt.kind
         if kind == "ActionResolved":
-            payload = getattr(evt, "result_payload", None) or {}
-            if (
-                payload.get("target_id") == combatant_id
-                and "Stunned" in payload.get("status_changes", ())
-            ):
-                stunned = True
-            # A coordinated strike Stuns on the POOL, not on any one blow
-            # (6E2 p.46 + p.106). Checked as each attack lands, so the Stun
-            # appears at the moment the total first exceeds CON rather than
-            # only after the last participant swings.
-            elif (
-                payload.get("target_id") == combatant_id
-                and combatant is not None
-                and pools_into_a_stun(
-                    session, combatant_id, int(payload.get("segment", -1)), con,
-                )
-            ):
+            if stun_lands(session, combatant_id, evt, con=con):
                 stunned = True
         elif kind == "SegmentAdvanced" and stunned:
             if not phase_segments or evt.to_segment in phase_segments:

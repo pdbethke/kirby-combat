@@ -1,20 +1,22 @@
 """Brace: a Zero Phase steadying of a Ranged attack (6E2 p.62, p.25).
 
-6E2 p.62: a braced shooter gets +2 OCV that only offsets the Range Modifier
-(it never makes it positive) and is at 1/2 DCV (DCV table, 6E2 p.39); being
+6E2 p.62: a braced shooter gets +2 OCV good only against Range penalties
+(up to 0 and no further) and is at 1/2 DCV (DCV table, 6E2 p.39); being
 Stunned ends it. 6E2 p.25 prices Brace as a Zero Phase Action, so his Attack
 Action follows in the same Phase.
 
 RULING (controller, 2026-12-03): the Brace holds until he moves or is
-Stunned (p.62 names Stunned; moving ends it because he stands still to
-Brace), so Set and Brace combine as p.62 allows.
-RULING (Peter, 2026-12-03): a Brace lowers a Ranged money weapon's STR
-Minimum by 5 (6E2 p.62, p.201), in a MONEY fight only. The range offset and
+Stunned (p.62 names Stunned; moving ends it on our reading of p.62 that
+bracing means keeping still), so Set and Brace combine as p.62 allows.
+6E2 p.62: a Brace lowers a Ranged weapon's STR Minimum by 5 (with p.201);
+MONEY-only scope RULING (Peter, 2026-12-03). The range offset and
 the 1/2 DCV apply in any fight.
 
 Peter's own fighters (Ravel, Bokor) or hand-built purchases; no book items.
 """
 from __future__ import annotations
+
+from dataclasses import replace
 
 import pytest
 from conftest import LOOP_TERMS, fighter  # tests/loop/conftest.py
@@ -208,6 +210,23 @@ class _BracesThenShoots:
         return situation.menu[0].action_id
 
 
+class _ShootsOnly(_BracesThenShoots):
+    """Never braces: the unbraced control."""
+
+    def choose(self, situation):
+        if getattr(situation, "out_of_turn", None) is not None:
+            return situation.menu[0].action_id
+        return next(a.action_id for a in situation.menu if a.kind == "attack")
+
+
+def _fired_ocv(result) -> int:
+    """The effective OCV recorded on the attack this Phase made."""
+    (ocv,) = [e.result_payload["effective_ocv"] for e in result.events
+              if e.kind == "ActionResolved"
+              and (e.result_payload or {}).get("effective_ocv") is not None]
+    return ocv
+
+
 def test_brace_offered_resolved_folded_and_replayed():
     chooser = _BracesThenShoots()
     first = run_phase(_encounter(_session(20)), chooser,
@@ -223,10 +242,12 @@ def test_brace_offered_resolved_folded_and_replayed():
                        on_unresolvable="raise")
     assert second.actor_id == "ravel" and second.kind == "attack"
     assert BRACE not in chooser.menus[-1][1]
-    # Folded: the shot he took carried the braced Range Modifier (-4 -> -2).
-    plain = _session(20)
-    assert (_fold_session_cvs(first.session, _shot(first.session, distance_m=20)).ocv_modifier
-            - _fold_session_cvs(plain, _shot(plain, distance_m=20)).ocv_modifier) == 2
+    # Folded: the shot he actually fired carried the braced Range Modifier
+    # (-4 -> -2 at 20m, 6E2 p.40), against the same shot fired unbraced.
+    control = run_phase(_encounter(_session(20)), _ShootsOnly(),
+                        roller=RandomRoller(seed=4), on_unresolvable="raise")
+    assert control.actor_id == "ravel" and control.kind == "attack"
+    assert _fired_ocv(second) - _fired_ocv(control) == 2
     assert braced(second.session, "ravel"), "it holds past his attack"
     assert divergence(second.session) == []
 
@@ -325,3 +346,85 @@ def test_points_fight_brace_has_no_str_effect(_money):
     assert ocv(steady) - ocv(session) == 2
     base = int(session.combatants["m"].combat_stats().dcv)
     assert effective_dcv_for(steady, "m") == apply_cv_factor(base, 0.5)
+
+
+# ---------------------------------------------------------------------------
+# A Stun ends it for good, record or no record (6E2 p.62, p.107)
+# ---------------------------------------------------------------------------
+
+class _BracesOnceThenDodges(_BracesThenShoots):
+    def __init__(self):
+        super().__init__()
+        self.braced_once = False
+
+    def choose(self, situation):
+        if getattr(situation, "out_of_turn", None) is not None:
+            return situation.menu[0].action_id
+        if situation.actor.id == "ravel" and not self.braced_once:
+            self.braced_once = True
+            return BRACE
+        return next(a.action_id for a in situation.menu if a.kind == "dodge")
+
+
+def test_a_stun_ends_the_brace_past_his_recovery_in_the_loop():
+    from kirby_combat.statuses import stunned_or_recovering_for
+
+    chooser = _BracesOnceThenDodges()
+    r = run_phase(_encounter(_session(20)), chooser, roller=RandomRoller(seed=3),
+                  on_unresolvable="raise")
+    assert r.kind == BRACE and braced(r.session, "ravel")
+    enc = Encounter(id="e", turn=r.encounter.turn, segment=r.encounter.segment,
+                    sessions=[_stun(r.session)])
+    seen_recovered = False
+    for _ in range(8):                      # past Segment 3 (recovery) and 6
+        r = run_phase(enc, chooser, roller=RandomRoller(seed=5),
+                      on_unresolvable="raise")
+        enc = r.encounter
+        seen_recovered |= not stunned_or_recovering_for(r.session, "ravel")
+        assert not braced(r.session, "ravel")
+    assert seen_recovered, "the test must reach past his recovery (6E2 p.107)"
+    assert _lost(r.session) == [("ravel", "stunned")]
+    assert divergence(r.session) == []
+
+
+def test_a_stun_ends_the_brace_with_no_brace_lost_row():
+    """The rule needs no record: a Stun applied straight to the log, then
+    worn off, still ended the Brace, and no `BraceLost` was ever written."""
+    from datetime import timedelta
+
+    from kirby_combat.session.events import SegmentAdvanced
+    from kirby_combat.statuses import stunned_or_recovering_for
+
+    session = _stun(_brace(_session(20)))
+    segment = session.timeline.segment
+    turn = session.timeline.turn
+    for _ in range(6):                      # through his recovery Phase and on
+        nxt = segment % 12 + 1
+        turn = turn + 1 if nxt == 1 else turn
+        session = apply_event(session, SegmentAdvanced(
+            id=f"seg-{len(session.event_log)}", session_id=session.id,
+            sequence=len(session.event_log) + 1,
+            timestamp=session.event_log[-1].timestamp + timedelta(seconds=1),
+            author=make_author_engine(), from_segment=segment,
+            to_segment=nxt, to_turn=turn))
+        segment = nxt
+    assert not stunned_or_recovering_for(session, "ravel"), (
+        "he has recovered: a present-tense check would call him braced again")
+    assert _lost(session) == []
+    assert not braced(session, "ravel")
+    assert effective_dcv_for(session, "ravel") == int(
+        session.combatants["ravel"].combat_stats().dcv)
+
+
+def test_no_brace_when_every_ranged_offer_moves_him():
+    """A Brace before a move-and-shoot is spent by the move (RULING,
+    controller, 2026-12-03), so it is not offered for one."""
+    from kirby_combat.actions.brace import brace_offers
+
+    session = _session(20)
+    menu = _situation_for(session, "ravel").menu
+    ranged = [a for a in menu if a._attack_view is not None and a._attack_view.is_ranged]
+    assert ranged
+    moving = [replace(a, kind="move_strike") for a in ranged]
+    assert brace_offers(session, session.combatants["ravel"], moving) == []
+    assert brace_offers(session, session.combatants["ravel"], ranged) != []

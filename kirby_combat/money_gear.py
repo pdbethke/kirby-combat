@@ -192,7 +192,7 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     * one hand on a One-and-a-Half-Handed weapon that adds STR to damage:
       +2 (6E2 p.201; where STR adds nothing the cost is OCV instead,
       `hands_ocv_delta`);
-    * braced, a Ranged weapon: -5 (6E2 p.62, p.201; ruling below).
+    * braced, a Ranged weapon: -5 (6E2 p.62, p.201; scope ruling below).
 
     RULING (controller, 2026-12-03): the -3 for two hands on a One-Handed
     weapon applies to any such weapon, a dagger included. 6E2 p.202 lets the
@@ -204,8 +204,9 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     Autofire offer (a burst of one counts as a single shot). A burst keeps
     the listed number. Required, never defaulted (R1).
 
-    RULING (Peter, 2026-12-03): a Brace lowers a Ranged weapon's STR
-    Minimum by 5 (6E2 p.62, p.201). ``braced`` is whether he is braced
+    6E2 p.62 (with p.201): a Brace lowers a Ranged weapon's STR Minimum by
+    5. MONEY-only scope RULING (Peter, 2026-12-03): it is read only here,
+    behind `str_minimum_deltas`' MONEY gate. ``braced`` is whether he is braced
     (`actions.brace.braced`); required, never defaulted (R1).
     `str_minimum_deltas` reads it off the fight's log, so a replay gets
     the same answer.
@@ -316,8 +317,8 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
 #: 6E2 p.201: Autofire's +5 to STR Minimum is not owed by a single shot.
 _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION = 5
 _AUTOFIRE_STR_MIN_INCLUDED = _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION
-#: RULING (Peter, 2026-12-03; 6E2 p.62, p.201): braced, a Ranged weapon's
-#: STR Minimum is 5 less.
+#: 6E2 p.62 (with p.201): braced, a Ranged weapon's STR Minimum is 5 less.
+#: MONEY-only scope RULING (Peter, 2026-12-03).
 _BRACED_RANGED_STR_MIN_REDUCTION = 5
 #: 6E2 p.201: two hands on a One-Handed weapon lower its STR Minimum by 3.
 _TWO_HANDS_STR_MIN_REDUCTION = 3

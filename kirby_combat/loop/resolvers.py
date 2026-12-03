@@ -652,7 +652,7 @@ def _placement_range_modifier(session: "CombatSession", actor, point, power) -> 
         return 0
     distance = _distance_to(session, actor, point)
     modifier = 0 if distance is None else range_modifier(distance)
-    # A BRACE (6E2 p.62) offsets the Range Modifier, never past 0.
+    # A BRACE (6E2 p.62): +2 against the Range penalty, up to 0 and no further.
     return modifier + range_ocv_delta(session, actor.id, modifier)
 
 

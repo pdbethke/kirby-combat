@@ -48,8 +48,8 @@ def range_penalty_of(attack: AttackInput) -> int:
     p.346), and 0 when the power has no range or no distance is given.
 
     The one reading: `resolve_to_hit` applies it, and the attack door
-    (`actions/recording._fold_session_cvs`) reads it to fold a Brace (6E2
-    p.62), which only offsets it.
+    (`actions/recording._fold_session_cvs`) and the Area aim read it to fold
+    a Brace (6E2 p.62), which can cancel it up to 0 and no further.
     """
     if getattr(attack.power, "no_range_modifier", False):
         return 0

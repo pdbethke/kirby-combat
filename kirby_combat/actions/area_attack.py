@@ -418,6 +418,15 @@ def _aim(session, attack, combat_type) -> _Aim:
         ocv_modifier=attack.ocv_modifier + ocv_delta, dcv_modifier=0,
         fixed_to_hit=None,
     )
+    # A BRACE (6E2 p.62): +2 OCV against this roll's Range penalty, up to 0
+    # and no further. Read off the roll's own Range Modifier
+    # (`range_penalty_of`, the one `resolve_to_hit` applies to it).
+    from kirby_combat.actions.brace import range_ocv_delta
+    from kirby_combat.resolution.to_hit import range_penalty_of
+
+    roll_input = replace(roll_input, ocv_modifier=roll_input.ocv_modifier
+                         + range_ocv_delta(session, attacker.id,
+                                           range_penalty_of(roll_input)))
     return _Aim(shooter_xyz=shooter_xyz, geo=geo, roll_input=roll_input,
                 combat_type=combat_type)
 
