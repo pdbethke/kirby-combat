@@ -298,13 +298,24 @@ def _last_attack(session, combatant_id: str) -> dict | None:
     return last
 
 
-def _hands_of_power(session, owner_id: str, source_id) -> str | None:
+def _hands_of_power(session, combatant_id: str, source_id) -> str | None:
+    """The hand(s) holding the weapon a power of his comes from: one of his
+    own, or (by its namespaced id, `held_gear`) one of somebody else's in
+    his hand (the pickup ruling extended to any holder, `grips`). None for
+    a power no weapon of his makes."""
     from kirby_combat.grips import grip_of
+    from kirby_combat.held_gear import held_id, owner_of_held_id
     from kirby_combat.weapons import accessible_foci
 
+    source = str(source_id)
+    held = owner_of_held_id(source, reader_id=combatant_id,
+                            combatant_ids=session.combatants)
+    owner_id, original = held if held is not None else (combatant_id, source)
     for weapon in accessible_foci(session.combatants[owner_id]):
-        if str(source_id) in weapon.power_ids:
-            return grip_of(session, owner_id, weapon.weapon_id)
+        if original in weapon.power_ids:
+            key = (weapon.weapon_id if held is None
+                   else held_id(owner_id, weapon.weapon_id))
+            return grip_of(session, combatant_id, key)
     return None
 
 

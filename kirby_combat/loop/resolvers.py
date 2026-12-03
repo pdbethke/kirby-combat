@@ -3103,8 +3103,13 @@ def _resolve_pick_up_weapon(
     anybody else's it is out of the owner's reach, and no use to the holder
     unless it is a money weapon in a money fight (`kirby_combat.weapons`'
     ruling, 6E1 p.382; 6E2 p.200, `held_gear`).
+
+    RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): it goes
+    into the hands it needs (Required Hands, 6E2 p.202; `grips`); with them
+    full there is no pickup, so one played anyway is refused here.
     """
     from kirby_combat import weapons as W
+    from kirby_combat.grips import free_hands, hand_to_take
     from kirby_combat.placement import move_toward
     from kirby_world.geometry import distance_3d
     from kirby_world.occupancy import position_of
@@ -3112,6 +3117,8 @@ def _resolve_pick_up_weapon(
 
     weapon = action._weapon
     if weapon is None or not W.on_ground(session, weapon):
+        raise UnresolvableAction(action.kind, action.action_id)
+    if hand_to_take(free_hands(session, actor.id), weapon.hands) is None:
         raise UnresolvableAction(action.kind, action.action_id)
     spot = W.ground_position(session, weapon)
     start = session

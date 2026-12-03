@@ -90,6 +90,10 @@ class Weapon:
     #: Powers is points gear. Derived from the build, so it is stable and part
     #: of equality; nothing in a POINTS fight reads it.
     money: bool
+    #: The hands it takes: 2 when bought Two-Handed (Required Hands, 6E2
+    #: p.202; `grips.hands_needed`), else 1. Read off the build, like
+    #: ``money``; what a pickup needs free (`grips.hand_to_take`).
+    hands: int
 
 
 @dataclass(frozen=True)
@@ -166,6 +170,7 @@ def accessible_foci(combatant) -> list[Weapon]:
     reason; a flat stat block has no build either.
     """
     from kirby_combat.actions.dispel import original_hero
+    from kirby_combat.grips import hands_needed
     from kirby_combat.identity import in_play
 
     if getattr(combatant, "snapshot", None) is not None:
@@ -193,6 +198,7 @@ def accessible_foci(combatant) -> list[Weapon]:
                 out.append(Weapon(
                     owner_id=owner, weapon_id=str(p.id), name=_label(p),
                     focus=focus, power_ids=_ids_under(p), money=money,
+                    hands=hands_needed(p),
                 ))
                 continue          # the whole purchase goes as one object
             walk(_children(p), money)
@@ -352,9 +358,17 @@ class WeaponsInPlay:
     #: kept, and anybody else's he has taken.
     held: dict[str, tuple[Weapon, ...]]
     on_ground: tuple[tuple[Weapon, Any], ...]
+    #: combatant id -> the hands nothing is in (`grips.free_hands`), for
+    #: every combatant: what a pickup needs (the pickup ruling, `grips`).
+    free_hands: dict[str, frozenset[str]]
 
     def held_by(self, combatant_id: str) -> tuple[Weapon, ...]:
         return self.held.get(combatant_id, ())
+
+    def free_hands_of(self, combatant_id: str) -> frozenset[str]:
+        if combatant_id not in self.free_hands:
+            raise KeyError(f"{combatant_id!r} is not in this fight: no hands to count")
+        return self.free_hands[combatant_id]
 
 
 def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
@@ -368,8 +382,12 @@ def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
                 held.setdefault(place.holder_id, []).append(w)
             else:
                 ground.append((w, place.position))
+    from kirby_combat.grips import free_hands
+
     return WeaponsInPlay(
-        held={k: tuple(v) for k, v in held.items()}, on_ground=tuple(ground))
+        held={k: tuple(v) for k, v in held.items()}, on_ground=tuple(ground),
+        free_hands={str(cid): free_hands(session, str(cid))
+                    for cid in session.combatants})
 
 
 def find_weapon(session: "CombatSession", owner_id: str, weapon_id: str) -> Weapon | None:

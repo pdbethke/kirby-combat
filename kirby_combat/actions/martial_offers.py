@@ -173,9 +173,16 @@ def disarm_offers(*, enemies: list, melee_gate: Callable[[str], str],
 
 
 def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float) -> list:
-    """One offer per weapon on the ground he can reach this Phase."""
+    """One offer per weapon on the ground he can reach this Phase and has
+    the hands for.
+
+    RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): it goes
+    into the hands it needs (both for a Two-Handed weapon, 6E2 p.202; else
+    one), so with those hands full there is no pickup (`grips.hand_to_take`).
+    """
     from kirby_combat.enumeration import _xyz_dist
     from kirby_combat import within_reach
+    from kirby_combat.grips import hand_to_take
     from kirby_combat.reach import movement_reach
 
     out: list = []
@@ -183,7 +190,10 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
         return out
     positions = (getattr(scene, "combatant_positions", None) or {}) if scene is not None else {}
     here = positions.get(actor.id)
+    free = weapons.free_hands_of(actor.id)
     for w, spot in weapons.on_ground:
+        if hand_to_take(free, w.hands) is None:
+            continue
         whose = "your" if w.owner_id == actor.id else f"{w.owner_id}'s"
         dest = None
         if spot is not None and here is not None:

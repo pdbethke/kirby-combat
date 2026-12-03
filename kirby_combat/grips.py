@@ -13,11 +13,36 @@ RULINGS (Peter, 2026-11-27):
   * A weapon its owner picks back up goes to a free hand, the right if both
     are free.
   * A weapon bought Two-Handed --- HD's ``REQUIREDHANDS`` option ``TWO``, the
-    Required Hands Limitation (6E1 Limitations) --- needs both. Read off the
-    build: the Corral's Winchesters carry it, its Colts and coach gun do not.
+    Required Hands Limitation (6E2 p.202; 6E1 Limitations) --- needs both.
+    Read off the build: the Corral's Winchesters carry it, its Colts and
+    coach gun do not.
 
-A weapon out of its owner's hands (`weapons.holder_of` someone else, or on
+RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): a weapon
+picked up off the ground (6E2 p.25, a Half Phase) goes into the hands it
+needs, whoever picks it up --- both for a Two-Handed one, else the right if
+it is free, else the left (`hand_to_take`). With no free hand there is no
+pickup: none is offered (`actions.martial_offers.pick_up_offers`) and one
+played anyway is refused (`loop.resolvers._resolve_pick_up_weapon`).
+
+WHOSE GRIP. A weapon is gripped by the man holding it. His own weapons are
+keyed by their ids; somebody else's, by the namespaced id it carries in his
+hand, ``"<owner>/<id>"`` (`held_gear.held_id`). So `grip_of(session, "B",
+"A/7")` is where B holds A's pistol, and A's own `grip_of` for it is None
+while B has it. When it leaves the holder's hand (dropped, Disarmed, taken)
+his grip on it ends.
+
+IN ANY FIGHT. A held weapon fills the hand it is in whatever the fight's
+gear economy: in a POINTS fight a picked-up Focus is no use to him (6E1
+p.382, `weapons`' ruling), but his hand is still full of it, so `free_hands`
+counts it and a draw into that hand, or a further pickup, waits.
+
+A weapon out of its holder's hands (`weapons.holder_of` someone else, or on
 the ground) has no grip: nothing he does with his arms touches it.
+
+NOT MODELLED: a weapon wrenched away by a Takeaway (`weapons.TAKEN`) gets no
+grip in the taker's hands, for its owner as for anyone (the 2026-11-27
+ruling covers a pickup only); holstering or dropping a weapon he holds of
+somebody else's is not offered (`holster.hand_offers` walks his own).
 """
 from __future__ import annotations
 
@@ -132,61 +157,87 @@ def stated_grips(session: "CombatSession", combatant_id: str) -> dict[str, str]:
     return {}
 
 
-def grip_of(session: "CombatSession", owner_id: str, weapon_id: str) -> str | None:
-    """The hand(s) holding his weapon, ``holstered``, or None when it is out of
-    his hands altogether (on the ground, or somebody else's).
+def hand_to_take(free: frozenset[str], need: int) -> str | None:
+    """Where a weapon needing ``need`` hands goes, given his ``free`` hands:
+    both for a Two-Handed weapon (6E2 p.202) when both are free; else the
+    right if it is free, else the left (the pickup ruling above). None when
+    the hands it needs are full."""
+    if need == 2:
+        return BOTH if free >= {RIGHT, LEFT} else None
+    if need != 1:
+        raise GripsWrong(f"a weapon needs one hand or two, not {need!r}")
+    if RIGHT in free:
+        return RIGHT
+    return LEFT if LEFT in free else None
 
-    The stated grip, then the log: a `GripChanged` (drawn or holstered,
-    `holster`) sets it; a `WeaponMoved` away clears it; a pickup by its
-    owner goes to a free hand, the right if both are free (ruling above).
+
+def _hands(session: "CombatSession", combatant_id: str) -> dict[str, str | None]:
+    """weapon key -> hand(s), for every weapon he has had a grip on.
+
+    His own weapons by id, from the stated grips; somebody else's by its
+    namespaced id (`held_gear.held_id`). Then the log, in order: a
+    `GripChanged` of his sets one; a `WeaponMoved` into his hand by a pickup
+    puts it in the hands it needs (`hand_to_take`); any other move of one he
+    had (or of his own) takes it out of his hands.
     """
+    from kirby_combat.held_gear import held_id
     from kirby_combat.weapons import PICKED_UP
 
-    held: dict[str, str | None] = dict(stated_grips(session, owner_id))
+    held: dict[str, str | None] = dict(stated_grips(session, combatant_id))
     for event in session.event_log:
         kind = getattr(event, "kind", None)
-        if kind == "GripChanged" and event.combatant_id == owner_id:
+        if kind == "GripChanged" and event.combatant_id == combatant_id:
             held[event.weapon_id] = event.hands
             continue
-        if kind != "WeaponMoved" or event.owner_id != owner_id:
+        if kind != "WeaponMoved":
             continue
-        if event.cause == PICKED_UP and event.holder_id == owner_id:
-            busy = set().union(*(_sides(h) for w, h in held.items()
-                                 if w != event.weapon_id))
-            need = hands_needed(_purchase(_owner(session, owner_id), event.weapon_id))
-            if need == 2:
-                held[event.weapon_id] = BOTH
-            else:
-                free = [h for h in (RIGHT, LEFT) if h not in busy]
-                held[event.weapon_id] = free[0] if free else None
-        else:
-            held[event.weapon_id] = None
-    if weapon_id not in held:
-        raise GripsMissing(
-            f"{owner_id!r}'s weapon {weapon_id!r} has no stated grip: state it "
-            "with grips.state_grips as the fight starts")
-    return held[weapon_id]
+        mine = event.owner_id == combatant_id
+        key = event.weapon_id if mine else held_id(event.owner_id, event.weapon_id)
+        if event.cause == PICKED_UP and event.holder_id == combatant_id:
+            busy = set().union(*(_sides(h) for k, h in held.items() if k != key))
+            need = hands_needed(_purchase(_owner(session, event.owner_id),
+                                          event.weapon_id))
+            held[key] = hand_to_take(frozenset({RIGHT, LEFT}) - busy, need)
+        elif mine or key in held:
+            held[key] = None
+    return held
 
 
-def free_hands(session: "CombatSession", owner_id: str) -> frozenset[str]:
-    """The hands nothing of his is in."""
-    held = dict(stated_grips(session, owner_id))
-    for weapon_id in list(held):
-        held[weapon_id] = grip_of(session, owner_id, weapon_id)
-    busy = set().union(*(_sides(h) for h in held.values()))
+def grip_of(session: "CombatSession", combatant_id: str, weapon_id: str) -> str | None:
+    """The hand(s) holding this weapon in HIS hands, ``holstered``, or None
+    when it is out of them (on the ground, or somebody else's).
+
+    ``weapon_id`` is one of his own weapons' ids, or the namespaced id of
+    somebody else's (``"<owner>/<id>"``, `held_gear.held_id`). The stated
+    grip, then the log (`_hands`). One of his own whose grip was never
+    stated and never picked up is refused (`GripsMissing`); somebody else's
+    that never came into his hands has none.
+    """
+    from kirby_combat.held_gear import owner_of_held_id
+
+    held = _hands(session, combatant_id)
+    if weapon_id in held:
+        return held[weapon_id]
+    if owner_of_held_id(weapon_id, reader_id=combatant_id,
+                        combatant_ids=session.combatants) is not None:
+        return None
+    raise GripsMissing(
+        f"{combatant_id!r}'s weapon {weapon_id!r} has no stated grip: state it "
+        "with grips.state_grips as the fight starts")
+
+
+def free_hands(session: "CombatSession", combatant_id: str) -> frozenset[str]:
+    """The hands nothing is in: neither a weapon of his nor one he has
+    picked up of somebody else's."""
+    busy = set().union(*(_sides(h) for h in _hands(session, combatant_id).values()))
     return frozenset({RIGHT, LEFT}) - busy
 
 
 def hand_for_draw(session: "CombatSession", owner_id: str, weapon_id: str) -> str | None:
-    """Where drawing this weapon would put it: both hands for a Two-Handed
-    weapon, else the right if it is free, else the left (the pickup ruling).
+    """Where drawing this weapon of his would put it (`hand_to_take`).
     None when the hands it needs are full."""
-    free = free_hands(session, owner_id)
-    if hands_needed(_purchase(_owner(session, owner_id), weapon_id)) == 2:
-        return BOTH if len(free) == 2 else None
-    if not free:
-        return None
-    return RIGHT if RIGHT in free else LEFT
+    return hand_to_take(free_hands(session, owner_id),
+                        hands_needed(_purchase(_owner(session, owner_id), weapon_id)))
 
 
 def holstered_weapon_ids(session: "CombatSession", owner_id: str) -> frozenset[str]:
