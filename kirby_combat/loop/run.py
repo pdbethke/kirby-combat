@@ -929,7 +929,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     return situation
 
 
-def check_fight_ready(session: "CombatSession") -> None:
+def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -> None:
     """Refuse a fight that cannot step, before it does: the one readiness
     check both entry points (`run_phase`, `run_encounter`) call.
 
@@ -946,7 +946,9 @@ def check_fight_ready(session: "CombatSession") -> None:
       * a rolled money defense whose roll cannot be read, or, where the
         fight uses Hit Locations for him, whose coverage was never stated
         (`armor_coverage.check_armor_coverage`, `ArmorRollUnreadable`,
-        `ArmorCoverageMissing`; 6E1 p.394, 6E2 p.110).
+        `ArmorCoverageMissing`; 6E1 p.394, 6E2 p.110), under ``template``,
+        the one the loop resolves (`Encounter._resolve_template`) and hands
+        the attack door, so the start check and the hit cannot disagree.
     The last four are no-ops in a POINTS fight.
     """
     from kirby_combat.armor_coverage import check_armor_coverage
@@ -958,10 +960,11 @@ def check_fight_ready(session: "CombatSession") -> None:
     check_builds_present(session)
     check_str_minimums(session)
     check_weapon_groups(session)
-    check_armor_coverage(session)
+    check_armor_coverage(session, template=template)
 
 
-def _end_of_the_fight(encounter: "Encounter", log_before: int) -> "PhaseResult | None":
+def _end_of_the_fight(encounter: "Encounter", log_before: int, *,
+                      template: "CombatTemplate") -> "PhaseResult | None":
     """The PhaseResult that stops this step at the end of the fight, or None
     to step on. See `run_phase`'s docstring and `kirby_combat.ending`."""
     from kirby_combat.ending import (
@@ -969,7 +972,7 @@ def _end_of_the_fight(encounter: "Encounter", log_before: int) -> "PhaseResult |
     )
 
     session = encounter.sessions[0]
-    check_fight_ready(session)  # no terms, or a money rule it cannot read
+    check_fight_ready(session, template=template)  # no terms, or a money rule it cannot read
     if ended(session) is not None:
         return PhaseResult(encounter=encounter, kind="ended",
                            notes=["the fight has ended"])
@@ -1087,7 +1090,7 @@ def run_phase(
     # an open question to the GM holds it still; a verdict the terms say is
     # final ends it, or is put to the GM. A verdict the GM has declined
     # lets the fight carry on.
-    ending = _end_of_the_fight(encounter, log_before)
+    ending = _end_of_the_fight(encounter, log_before, template=template)
     if ending is not None:
         return ending
 
@@ -1642,7 +1645,8 @@ def run_encounter(
 
     from kirby_combat.ending import Ending, conclude
 
-    check_fight_ready(encounter.sessions[0])  # before anything runs
+    check_fight_ready(encounter.sessions[0],  # before anything runs
+                      template=encounter._resolve_template(campaign))
     skipped: dict[str, int] = {}
 
     phases = 0

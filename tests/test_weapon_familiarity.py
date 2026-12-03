@@ -442,7 +442,7 @@ def test_binoculars_need_no_group_and_the_fight_runs():
                      _man("m", "a", equipment=[PISTOL, BINOCULARS]), _man("o", "b"),
                      groups={"m": {"Pistol": "HANDGUNS"}})
     assert [s.name for s in W.money_attack_sources(session.combatants["m"])] == ["Pistol"]
-    check_fight_ready(session)
+    check_fight_ready(session, template=session.template)
     run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
 
 
@@ -526,7 +526,7 @@ def test_a_snapshot_rebuilt_fighter_refuses_a_money_fight():
     assert restored.snapshot is not None
     session = replace(session, combatants={**session.combatants, "o": restored})
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
-        check_fight_ready(session)
+        check_fight_ready(session, template=session.template)
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
         run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
@@ -543,4 +543,4 @@ def test_a_snapshot_rebuilt_fighter_in_a_points_fight_is_unchanged():
                      _man("m", "a", equipment=[PISTOL]), _man("o", "b"))
     restored = from_dict(to_dict(session.combatants["o"]))
     session = replace(session, combatants={**session.combatants, "o": restored})
-    check_fight_ready(session)
+    check_fight_ready(session, template=session.template)

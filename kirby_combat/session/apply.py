@@ -302,22 +302,10 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         return replace(session, event_log=new_log, updated_at=now)
 
     if kind == "GripsStated":
-        # Read from the log (`grips.grip_of`). Once per fighter, a fighter
-        # in the fight, in the start window, and grips his weapons can have.
+        # Read from the log (`grips.grip_of`): grips his weapons can have.
         from kirby_combat.grips import GripsWrong, check_grips
 
-        late = next((e for e in session.event_log
-                     if getattr(e, "kind", None) not in _START_WINDOW), None)
-        if late is not None:
-            raise ValueError(
-                f"GripsStated for {event.combatant_id!r} after a {late.kind} "
-                f"row (sequence {late.sequence}): grips are stated as the "
-                "fight starts")
-        if event.combatant_id not in session.combatants:
-            raise KeyError(f"GripsStated for {event.combatant_id!r}: no such combatant")
-        if any(getattr(e, "kind", None) == "GripsStated"
-               and e.combatant_id == event.combatant_id for e in session.event_log):
-            raise GripsWrong(f"GripsStated for {event.combatant_id!r}: already stated")
+        _check_start_statement(session, event, what="grips", wrong=GripsWrong)
         check_grips(session.combatants[event.combatant_id], event.grips)
         # A weapon stated holstered is off his sheet from the start.
         from kirby_combat.actions.dispel import fold_dispel
@@ -326,49 +314,23 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
                            event.combatant_id)
 
     if kind == "WeaponGroupsStated":
-        # Read from the log (`weapon_groups.group_of`). Once per fighter, a
-        # fighter in the fight, in the start window, in a MONEY fight, and
+        # Read from the log (`weapon_groups.group_of`): in a MONEY fight, and
         # only his money weapons, each with a group HD defines.
         from kirby_combat.weapon_groups import WeaponGroupWrong, check_statement
 
-        late = next((e for e in session.event_log
-                     if getattr(e, "kind", None) not in _START_WINDOW), None)
-        if late is not None:
-            raise ValueError(
-                f"WeaponGroupsStated for {event.combatant_id!r} after a "
-                f"{late.kind} row (sequence {late.sequence}): weapon groups "
-                "are stated as the fight starts")
-        if event.combatant_id not in session.combatants:
-            raise KeyError(f"WeaponGroupsStated for {event.combatant_id!r}: "
-                           "no such combatant")
-        if any(getattr(e, "kind", None) == "WeaponGroupsStated"
-               and e.combatant_id == event.combatant_id for e in session.event_log):
-            raise WeaponGroupWrong(
-                f"WeaponGroupsStated for {event.combatant_id!r}: already stated")
+        _check_start_statement(session, event, what="weapon groups",
+                               wrong=WeaponGroupWrong)
         check_statement(session, event.combatant_id, event.groups)
         return replace(session, event_log=new_log, updated_at=now)
 
     if kind == "ArmorCoverageStated":
-        # Read from the log (`armor_coverage.covered`). Once per fighter, a
-        # fighter in the fight, in the start window, in a MONEY fight using
-        # Hit Locations for him, every rolled money defense of his, each
-        # with locations the table names (6E2 p.110).
+        # Read from the log (`armor_coverage.covered`): in a MONEY fight, the
+        # rolled money defenses of his that need it, each with locations the
+        # table names (6E2 p.110).
         from kirby_combat.armor_coverage import ArmorCoverageWrong, check_statement
 
-        late = next((e for e in session.event_log
-                     if getattr(e, "kind", None) not in _START_WINDOW), None)
-        if late is not None:
-            raise ValueError(
-                f"ArmorCoverageStated for {event.combatant_id!r} after a "
-                f"{late.kind} row (sequence {late.sequence}): armor coverage "
-                "is stated as the fight starts")
-        if event.combatant_id not in session.combatants:
-            raise KeyError(f"ArmorCoverageStated for {event.combatant_id!r}: "
-                           "no such combatant")
-        if any(getattr(e, "kind", None) == "ArmorCoverageStated"
-               and e.combatant_id == event.combatant_id for e in session.event_log):
-            raise ArmorCoverageWrong(
-                f"ArmorCoverageStated for {event.combatant_id!r}: already stated")
+        _check_start_statement(session, event, what="armor coverage",
+                               wrong=ArmorCoverageWrong)
         check_statement(session, event.combatant_id, event.coverage)
         return replace(session, event_log=new_log, updated_at=now)
 
@@ -815,6 +777,25 @@ def _enforce_lightning_reflexes_phase_restriction(
                 f"declare {event.action_type!r}"
             )
         return
+
+
+def _check_start_statement(session: CombatSession, event, *, what: str,
+                           wrong: type[Exception]) -> None:
+    """The rules every per-fighter start statement shares (`GripsStated`,
+    `WeaponGroupsStated`, `ArmorCoverageStated`): made in the start window
+    (`_START_WINDOW`), by a fighter in the fight, once. A late one raises
+    ValueError, an unknown fighter KeyError, a second one ``wrong``."""
+    late = next((e for e in session.event_log
+                 if getattr(e, "kind", None) not in _START_WINDOW), None)
+    if late is not None:
+        raise ValueError(
+            f"{event.kind} for {event.combatant_id!r} after a {late.kind} row "
+            f"(sequence {late.sequence}): {what} are stated as the fight starts")
+    if event.combatant_id not in session.combatants:
+        raise KeyError(f"{event.kind} for {event.combatant_id!r}: no such combatant")
+    if any(getattr(e, "kind", None) == event.kind
+           and e.combatant_id == event.combatant_id for e in session.event_log):
+        raise wrong(f"{event.kind} for {event.combatant_id!r}: already stated")
 
 
 #: Rows that may precede a fight's terms: the opening, and other statements

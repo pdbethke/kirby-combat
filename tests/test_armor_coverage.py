@@ -16,7 +16,7 @@ here, no book item.
 """
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, fields, replace
 
 import pytest
 from fixtures.familiarity import groups_stated
@@ -73,7 +73,7 @@ SHIELD = {"id": "880302", "xmlid": "FORCEFIELD", "name": "Test Shield",
           "affects_primary": False, "affects_total": True, "modifiers": [OAF]}
 
 TORSO = ("Chest", "Stomach", "Vitals")
-GROUPS = {"Pistol": "HANDGUNS"}
+GROUPS = {"Pistol": "HANDGUNS", "Acid": "HANDGUNS"}
 
 
 @pytest.fixture(autouse=True)
@@ -234,14 +234,14 @@ def test_missing_statement_refuses_to_start():
 
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, HEROIC, stated=False)
     with pytest.raises(ArmorCoverageMissing, match=r"'vest'.*Test Vest"):
-        check_armor_coverage(session)
+        check_armor_coverage(session, template=session.template)
     encounter = Encounter(id="e", turn=session.timeline.turn,
                           segment=session.timeline.segment, sessions=[session])
     with pytest.raises(ArmorCoverageMissing, match="Test Vest"):
         run_phase(encounter, _Script("gun", lambda a: True), roller=FakeRoller([]),
                   on_unresolvable="raise")
 
-    check_armor_coverage(_fight(MONEY_LAST_SIDE_STANDING_AUTO, SUPERHEROIC))
+    check_armor_coverage(_fight(MONEY_LAST_SIDE_STANDING_AUTO, SUPERHEROIC), template=SUPERHEROIC)
 
 
 def test_a_statement_the_fight_cannot_accept_is_refused():
@@ -262,7 +262,7 @@ def test_a_statement_the_fight_cannot_accept_is_refused():
             ArmorCoverage("880303", ("Head",))))
     with pytest.raises(ArmorCoverageWrong, match="Test Helmet"):
         state_armor_coverage(session, "vest", (ArmorCoverage("880301", TORSO),))
-    with pytest.raises(ArmorCoverageWrong, match="880201"):
+    with pytest.raises(ArmorCoverageWrong, match="no money defense"):
         state_armor_coverage(session, "gun", (ArmorCoverage("880201", TORSO),))
     points = _fight(POINTS_LAST_SIDE_STANDING_AUTO, HEROIC)
     with pytest.raises(ArmorCoverageWrong, match="POINTS"):
@@ -279,7 +279,7 @@ def test_points_fight_unchanged():
     from kirby_combat.armor_coverage import check_armor_coverage
 
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO, HEROIC)
-    check_armor_coverage(session)
+    check_armor_coverage(session, template=session.template)
     head = _row(_fire(session, HEROIC, _dice(HEAD)))
     assert head["location"] == "Head"
     assert head["armor"] == []
@@ -293,7 +293,7 @@ def test_points_fight_unchanged():
     # A roll this module cannot read is never read in a POINTS fight.
     skill = _fight(POINTS_LAST_SIDE_STANDING_AUTO, SUPERHEROIC,
                    vest_equipment=(SKILL_VEST,))
-    check_armor_coverage(skill)
+    check_armor_coverage(skill, template=skill.template)
     assert _row(_fire(skill, SUPERHEROIC, _dice(CHEST)))["body_dealt"] == 0
 
 
@@ -306,7 +306,7 @@ def test_an_unreadable_roll_refuses_a_money_fight():
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, SUPERHEROIC,
                      vest_equipment=(SKILL_VEST,))
     with pytest.raises(ArmorRollUnreadable, match=r"'vest'.*Test Vest.*SKILL"):
-        check_armor_coverage(session)
+        check_armor_coverage(session, template=session.template)
 
 
 # ---------------------------------------------------------------------------
@@ -382,8 +382,10 @@ def test_replay_folds_same_coverage_dice():
 # ---------------------------------------------------------------------------
 
 def test_held_money_shield_protects_its_holder():
-    """0.42.0: a money shield is an object (6E2 p.200). In another man's
-    hand it protects him, not its owner; a Disarm is offered against it."""
+    """0.42.0: a money shield is an object (6E2 p.200). It is among what a
+    Disarm, a Take or a pickup can move, and in another man's hand it
+    protects him, not its owner. (The Disarm itself is played end to end in
+    `test_a_held_rolled_shield_is_judged_by_its_owners_statement`.)"""
     from kirby_combat.resolution.defense import compute_defense
 
     session = terms_stated(CombatSession.create(
@@ -409,3 +411,241 @@ def test_held_money_shield_protects_its_holder():
                           holder_id="gun", position=None)
     assert rpd(after, "gun") > before["gun"]
     assert rpd(after, "vest") < before["vest"]
+
+
+# ---------------------------------------------------------------------------
+# Fix round 1
+# ---------------------------------------------------------------------------
+
+#: A rolled shield: rPD 6 in a hand (OAF), Requires A Roll 10-. It can
+#: change hands, so its coverage is stated whenever the fight uses Hit
+#: Locations for anyone (RULING R18).
+ROLLED_SHIELD = {**SHIELD, "modifiers": [OAF, ROLL_10]}
+#: The owner's own pistol, so he can shoot the man who took his shield.
+OWN_PISTOL = {**PISTOL, "id": "880204"}
+
+
+@dataclass
+class _Npc(HeroCombatant):
+    """A man the template auto-rolls Hit Locations for (6E2 p.110;
+    `uses_hit_locations`'s NPC half), which `HeroCombatant` does not yet
+    carry."""
+
+    @property
+    def is_npc(self) -> bool:
+        return True
+
+
+class _Low:
+    """Every die shows 1."""
+
+    def roll_dice(self, n, sides):
+        return [1] * n
+
+
+def _held_shield_fight(*, stated):
+    from kirby_combat.armor_coverage import ArmorCoverage, state_armor_coverage
+
+    template = replace(SUPERHEROIC, auto_roll_hit_location_npc=True)
+    npc = _man("gun", "a", equipment=[PISTOL])
+    npc = _Npc(**{f.name: getattr(npc, f.name) for f in fields(npc)})
+    scene = replace(_scene(), combatant_positions={
+        "gun": Position(10.0, 10.0, 0.0), "vest": Position(11.0, 10.0, 0.0)})
+    session = terms_stated(CombatSession.create(
+        id="s", combatants=[npc, _man("vest", "b",
+                                      equipment=[ROLLED_SHIELD, OWN_PISTOL])],
+        scene=scene, template=template, dice_roller=FakeRoller([])).start(),
+        MONEY_LAST_SIDE_STANDING_AUTO)
+    session = groups_stated(session, GROUPS)
+    if stated:
+        session = state_armor_coverage(
+            session, "vest", (ArmorCoverage("880302", ("Hand", "Arm")),))
+    return session, template
+
+
+def test_a_held_rolled_shield_is_judged_by_its_owners_statement():
+    """RULING R18 (controller, 2026-12-03): coverage is a fact about the
+    object. The shield's owner is off Hit Locations, the man who may take it
+    is on them, so its coverage must be stated at the start. Disarmed off
+    its owner and picked up (6E2 p.62), it is judged on its new holder by
+    its owner's statement: a Hand hit is covered, a Chest hit is not."""
+    from kirby_combat.armor_coverage import (
+        ArmorCoverageMissing,
+        check_armor_coverage,
+        needing_coverage,
+    )
+
+    bare, template = _held_shield_fight(stated=False)
+    assert [(c, str(p.id)) for c, p in needing_coverage(bare, template)] == [
+        ("vest", "880302")]
+    with pytest.raises(ArmorCoverageMissing, match=r"'vest'.*Test Shield"):
+        check_armor_coverage(bare, template=template)
+
+    session, template = _held_shield_fight(stated=True)
+    check_armor_coverage(session, template=template)
+    disarm = next(a for a in _situation_for(session, "gun").menu
+                  if a.kind == "disarm" and a._weapon.weapon_id == "880302")
+    session = resolve_chosen(session, session.combatants["gun"], disarm,
+                             template=template, roller=_Low()).session
+    pick = next(a for a in _situation_for(session, "gun").menu
+                if a.kind == "pick_up_weapon" and a._weapon.weapon_id == "880302")
+    session = resolve_chosen(session, session.combatants["gun"], pick,
+                             template=template, roller=_Low()).session
+    assert "vest/880302" in {str(getattr(p, "id", "")) for p in
+                             session.combatants["gun"].hero.equipment}
+
+    def shot(location):
+        offer = next(a for a in _situation_for(session, "vest").menu
+                     if a.kind == "attack" and a.target_id == "gun"
+                     and str(a._attack_view.source_id) == "880204")
+        after = resolve_chosen(session, session.combatants["vest"], offer,
+                               template=template,
+                               roller=FakeRoller(_dice(location))).session
+        return _row(after)
+
+    hand, chest = shot((1, 2, 3)), shot(CHEST)     # 6: Hand; 10: Chest
+    assert hand["armor"] == [{"source_id": "vest/880302", "name": "Test Shield",
+                              "location": "Hand", "roll": None, "needed": None,
+                              "counts": True}]
+    assert chest["armor"][0]["counts"] is False
+    assert chest["body_dealt"] == 6
+
+
+def test_a_location_the_campaign_leaves_out_still_finds_the_armor():
+    """`allowed_hit_locations` takes a location's multipliers out of play
+    (`hit_location.effect_for`); the shot still landed on that body part,
+    so the vest's coverage is judged by the roll (6E2 p.110)."""
+    template = replace(HEROIC, allowed_hit_locations=("Head",))
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, template)
+    row = _row(_fire(session, template, _dice(CHEST)))
+    assert row["location"] is None                 # no multipliers for it
+    assert row["armor"][0]["location"] == "Chest"
+    assert row["armor"][0]["counts"] is True
+    assert row["body_dealt"] == 0
+
+
+def test_a_grouped_shot_at_rolled_armor_is_refused_before_it_is_rolled():
+    """A Head Shot (6E2 p.111) names no one location. Refused at the door,
+    before the resolver, not after the hit; the sub-roll is not built."""
+    from kirby_combat.actions.recording import resolve_attack_in_session
+    from kirby_combat.armor_coverage import GroupedShotAgainstArmor
+    from kirby_combat.models import AttackInput, DiceValues
+
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, HEROIC)
+    gun, vest = session.combatants["gun"], session.combatants["vest"]
+    power = next(a for a in gun.attacks if str(a.source_id) == "880201")
+    attack = AttackInput(
+        attacker=gun, target=vest, power=power, distance_m=4.0, aim="HeadShot",
+        dice=DiceValues(to_hit=[6, 6, 6], damage=[6], hit_location=list(CHEST),
+                        stun_multiplier=[1]),
+        shots_fired=1)
+    with pytest.raises(GroupedShotAgainstArmor, match="HeadShot"):
+        resolve_attack_in_session(session, attack, HEROIC, roller=FakeRoller([]))
+
+
+def test_two_rolled_defenses_roll_in_source_id_order():
+    """One 3d6 total per rolled money defense, in source-id order, whatever
+    order the build lists them in (`DiceValues.armor`)."""
+    bracer = {**VEST, "id": "880299", "name": "Test Bracer"}
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, SUPERHEROIC,
+                     vest_equipment=(VEST, bracer))
+    row = _row(_fire(session, SUPERHEROIC,
+                     _dice(CHEST, armor=[(3, 3, 4), (4, 4, 3)])))
+    assert row["dice_rolled"]["armor"] == [10, 11]
+    assert [(r["source_id"], r["roll"], r["counts"]) for r in row["armor"]] == [
+        ("880299", 10, True), ("880301", 11, False)]
+
+
+#: A Killing 1d6 acid, three doses a Segment apart, whose target's defense
+#: is spent across them (6E1 p.331-332, "defenses apply once").
+ACID = {"id": "880203", "xmlid": "RKA", "name": "Acid", "levels": 1,
+        "modifiers": [OAF, {"xmlid": "DAMAGEOVERTIME", "option_id": "",
+                            "base_cost": 1.0,
+                            "adders": [{"xmlid": "INCREMENTS", "option_id": "3"},
+                                       {"xmlid": "TIMEBETWEEN", "option_id": "SEGMENT"}],
+                            "modifiers": [{"xmlid": "ONEDEFENSE"}]}]}
+
+
+class _Sixes:
+    """Every die shows 6."""
+
+    def roll_dice(self, n, sides):
+        return [6] * n
+
+
+def _acid_fight(armor_roll, monkeypatch):
+    """The acid lands (its armor 3d6 ``armor_roll``), then the fight runs
+    until all three doses are in, with any fresh armor judgement refused:
+    a dose draws nothing for the armor (RULING R19)."""
+    from kirby_combat import armor_coverage
+    session = terms_stated(CombatSession.create(
+        id="s", combatants=[_man("gun", "a", equipment=[ACID]),
+                            _man("vest", "b", equipment=[VEST])],
+        scene=_scene(), template=SUPERHEROIC,
+        dice_roller=FakeRoller([])).start(), MONEY_LAST_SIDE_STANDING_AUTO)
+    session = groups_stated(session, GROUPS)
+    offer = next(a for a in _situation_for(session, "gun").menu
+                 if a.kind == "attack" and a.target_id == "vest"
+                 and str(a._attack_view.source_id) == "880203")
+    session = resolve_chosen(
+        session, session.combatants["gun"], offer, template=SUPERHEROIC,
+        roller=FakeRoller([[1, 1, 1], [6], list(CHEST), [1], list(armor_roll)]),
+    ).session
+    later = _Sixes()
+
+    def no_judging(*args, **kwargs):
+        raise AssertionError("a dose judged the armor afresh")
+
+    monkeypatch.setattr(armor_coverage, "judge", no_judging)
+    encounter = Encounter(id="e", turn=session.timeline.turn,
+                          segment=session.timeline.segment, sessions=[session])
+    for _ in range(24):
+        doses = [e for e in encounter.sessions[0].event_log
+                 if e.kind == "ActionResolved"
+                 and (e.result_payload or {}).get("lingering_id")]
+        if len(doses) == 3:
+            break
+        encounter = run_phase(encounter, _Script("nobody", lambda a: False),
+                              roller=later, on_unresolvable="raise").encounter
+    monkeypatch.undo()
+    return encounter.sessions[0]
+
+
+def _doses(session):
+    return [e.result_payload for e in session.event_log
+            if e.kind == "ActionResolved"
+            and (e.result_payload or {}).get("lingering_id")]
+
+
+def test_a_dose_keeps_the_armor_judged_where_it_landed(monkeypatch):
+    """RULING R19 (controller, 2026-12-03): the vest is judged once, where
+    the acid landed (6E1 p.394), and every dose keeps that answer with no
+    roll of its own. Made (10): the vest's defense is the one pool the doses
+    spend (6E1 p.332, `_absorbed_so_far`). Missed (11): the vest is no part
+    of that pool at any dose. Replay folds the same."""
+    made = _acid_fight((3, 3, 4), monkeypatch)
+    missed = _acid_fight((4, 4, 3), monkeypatch)
+
+    landing = next(e.result_payload for e in missed.event_log
+                   if e.kind == "ActionResolved"
+                   and (e.result_payload or {}).get("damage_over_time"))
+    assert landing["armor"][0]["roll"] == 11
+    assert landing["armor"][0]["counts"] is False
+    assert len(_doses(missed)) == 3
+    assert all(d["armor"] == landing["armor"] for d in _doses(missed))
+    assert sum(d["defense_absorbed_body"] for d in _doses(missed)) == 0
+    assert [d["body_dealt"] for d in _doses(missed)] == [6, 6, 6]
+
+    made_doses = _doses(made)
+    assert all(d["armor"][0]["counts"] is True for d in made_doses)
+    # The pool is his resistant defense with the vest on (`compute_defense`,
+    # whatever it totals), spent once across the doses, never refilled.
+    from kirby_combat.resolution.defense import compute_defense
+
+    acid = next(x for x in made.combatants["gun"].attacks
+                if str(x.source_id) == "880203")
+    pool = compute_defense(made.combatants["vest"], acid).resistant_defense
+    absorbed = [d["defense_absorbed_body"] for d in made_doses]
+    assert pool > 0 and absorbed[0] == 6 and sum(absorbed) == pool
+    assert parity.divergence(missed) == []
+    assert parity.divergence(made) == []

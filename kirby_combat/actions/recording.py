@@ -811,18 +811,23 @@ def resolve_attack_in_session(
         )
     session = s
 
+    # A grouped shot names no one location, so it cannot be judged against
+    # rolled money armor: refused before it is rolled (`armor_coverage`).
+    from kirby_combat.armor_coverage import armor_on_hit, check_aim
+
+    check_aim(session, attack, template)
     result = resolve_attack(attack, template)
 
     # ARMOR COVERS WHAT IT COVERS (6E1 p.394, 6E2 p.110), MONEY fights: once
     # the attack has hit, and where, each rolled money defense he has on
     # counts or is off for this hit (by its stated coverage, or a 3d6 drawn
     # here when Hit Locations are off), and the pure resolver is asked again
-    # with the same dice. `struck` is the attack as it met him; see
+    # with the same dice. A lingering attack's dose keeps the judgement made
+    # where it landed (RULING R19). `struck` is the attack as it met him; see
     # `kirby_combat.armor_coverage`.
-    from kirby_combat.armor_coverage import armor_on_hit
-
     struck, armor_rows = armor_on_hit(session, attack, template, result,
-                                      roller=roller or session.dice_roller)
+                                      roller=roller or session.dice_roller,
+                                      paid_use_event_id=paid_use_event_id)
     if any(not row["counts"] for row in armor_rows):
         result = resolve_attack(struck, template)
 

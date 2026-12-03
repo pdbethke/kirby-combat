@@ -230,17 +230,16 @@ ARMOR_COVERAGE: dict[str, tuple[str, ...]] = {}
 
 
 def state_the_armor_coverage(session):
-    """Put every man's armor coverage on the log as the fight starts
-    (`ARMOR_COVERAGE`), for each man the fight uses Hit Locations for."""
+    """Put armor coverage on the log as the fight starts (`ARMOR_COVERAGE`),
+    for every man with armor the fight could judge by Hit Location
+    (`armor_coverage.needing_coverage`, RULING R18), naming all of his."""
     from kirby_combat import ArmorCoverage, state_armor_coverage
-    from kirby_combat.armor_coverage import owned_purchases
-    from kirby_combat.resolution.hit_location import uses_hit_locations
+    from kirby_combat.armor_coverage import needing_coverage, owned_purchases
 
-    for c in session.combatants.values():
-        armor = owned_purchases(c)
-        if armor and uses_hit_locations(session.template, c):
-            session = state_armor_coverage(session, c.id, tuple(
-                ArmorCoverage(str(p.id), ARMOR_COVERAGE[p.name]) for p in armor))
+    for cid in dict.fromkeys(c for c, _ in needing_coverage(session, RULES)):
+        session = state_armor_coverage(session, cid, tuple(
+            ArmorCoverage(str(p.id), ARMOR_COVERAGE[p.name])
+            for p in owned_purchases(session.combatants[cid])))
     return session
 
 

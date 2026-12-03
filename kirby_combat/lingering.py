@@ -368,7 +368,12 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     damage = compute_damage(
         bare, DiceValues(damage=roller.roll_dice(count, 6),
                          stun_multiplier=roller.roll_dice(1, 6)), template)
-    defense = compute_defense(target, bare)
+    # His armor as the attack found it where it landed (RULING R19): the
+    # pool below is that defense, spent across the doses (6E1 p.332).
+    from kirby_combat.armor_coverage import dose_target
+
+    struck, armor_rows = dose_target(session, effect.id, target)
+    defense = compute_defense(struck, bare)
     spent_stun, spent_body = _absorbed_so_far(session, effect)
     stun_pool = max(0, int(defense.total_defense) - spent_stun)
     body_def = (defense.resistant_defense if bare.damage_type == "killing"
@@ -414,6 +419,7 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
             "increments_remaining": increments_remaining,
             "defense_absorbed_stun": soak_stun,
             "defense_absorbed_body": soak_body,
+            "armor": armor_rows,
             "segment": session.timeline.segment,
         },
     ))
@@ -577,7 +583,18 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
     cover_level, cover_ocv = _cover_against(session, folded, template)
     if cover_ocv:
         folded = replace(folded, ocv_modifier=folded.ocv_modifier + cover_ocv)
+    if cover_level:
+        folded = replace(folded, target_cover_level=cover_level)
+    from kirby_combat.armor_coverage import _judged_here, check_aim, judge
+
+    check_aim(session, folded, template)
     to_hit = resolve_to_hit(folded, template)
+    # WHERE IT LANDED, ITS ARMOR IS JUDGED, ONCE (RULING R19, controller
+    # 2026-12-03; 6E1 p.394, 6E2 p.110): every dose reads this row's answer
+    # back (`armor_coverage.landing_rows`) and draws no dice.
+    armor_rows: list[dict] = []
+    if to_hit.hit and _judged_here(session, folded.target):
+        _totals, armor_rows = judge(session, folded, template, roller=roller)
     dot = attack.power.damage_over_time
     cost = end_cost(attack.power)
     result = AttackResult(
@@ -618,6 +635,9 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         "effective_ocv": to_hit.effective_ocv,
         "target_dcv": to_hit.effective_dcv, "margin": to_hit.margin,
         "damage_over_time": True,
+        # The armor judgement where it landed (`armor_coverage.judge`): each
+        # rolled money defense's location or 3d6 total, and whether it counts.
+        "armor": armor_rows,
     }
     if activated is not None:
         payload.update({"activated": True, "activation_roll": activated["roll"],
