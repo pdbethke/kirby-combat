@@ -87,6 +87,43 @@ def through_defenses(damage: DamageResult, damage_type: str,
     return stun, body
 
 
+def dice_label(power) -> str:
+    """``power``'s dice as the book writes them: ``2d6+1``, ``1½d6``, ``3d6``."""
+    whole = f"{power.damage_dice}{'½' if power.half_die else ''}d6"
+    if power.plus_one:
+        return whole + "+1"
+    if power.minus_one:
+        return whole + "-1"
+    return whole
+
+
+def trimmed_power(power, dcs_remove: int):
+    """``power`` with ``dcs_remove`` Damage Classes gone, before any roll: the
+    one trim Damage Negation (6E1 p.185), a DC penalty (6E2 p.49) and Reduced
+    By Range (6E1 p.390) all go through.
+
+    RULING R16 (controller, 2026-12-03): the trim works in Damage Classes
+    through kirby-cost, as `reduced_penetration.packets_of` does. A Killing
+    die is 3 DC, a half die 2, a +1 pip 1 (6E2 p.99 table): 2d6+1 is
+    7 DC, minus 2 is 1 1/2d6 (5 DC), not the 1d6+1 a half-die-step count
+    gave. A Normal die is one DC and its half die and pips are not DCs
+    (6E2 p.101), so the trim takes whole dice and leaves them.
+    """
+    from dataclasses import replace
+
+    from kirby_cost.engine.damage import KILLING, damage_classes, dice_for
+
+    from kirby_combat.resolution.reduced_penetration import attack_dice
+
+    if power.damage_type == KILLING:
+        left = dice_for(max(0, damage_classes(
+            attack_dice(power, power.damage_dice), KILLING) - dcs_remove),
+            KILLING)
+        return replace(power, damage_dice=left.full, half_die=left.half,
+                       plus_one=left.plus_one, minus_one=left.minus_one)
+    return replace(power, damage_dice=max(0, power.damage_dice - dcs_remove))
+
+
 def damage_taken(power, target, dice, template, *, aim=None, location=None,
                  blocked_by_cover: bool = False, surprise=None,
                  dc_modifier: int = 0,
@@ -119,20 +156,8 @@ def damage_taken(power, target, dice, template, *, aim=None, location=None,
     if defense.damage_negation > 0 or dc_modifier < 0:
         from dataclasses import replace as _replace
         dcs_remove = defense.damage_negation - int(dc_modifier)
-        new_full = power.damage_dice
-        new_half = power.half_die
-        if power.damage_type == "killing":
-            # 1 DC = ½d6 = 1 half-die step
-            steps = new_full * 2 + (1 if new_half else 0)
-            steps = max(0, steps - dcs_remove)
-            new_full = steps // 2
-            new_half = bool(steps % 2)
-        else:
-            # 1 DC = 1d6 normal
-            new_full = max(0, new_full - dcs_remove)
-        effective_power = _replace(
-            power, damage_dice=new_full, half_die=new_half,
-        )
+        effective_power = trimmed_power(power, dcs_remove)
+        new_full = effective_power.damage_dice
         # Also truncate the rolled dice — compute_damage reads
         # dice.damage, not power.damage_dice. Keep the leading dice the
         # trimmed attack rolls (its whole dice and half die, or both
@@ -145,8 +170,8 @@ def damage_taken(power, target, dice, template, *, aim=None, location=None,
         )
         audit_trail.append(
             f"Damage Negation / DC penalty applied pre-roll: -{dcs_remove} DC "
-            f"({power.damage_dice}{'+½' if power.half_die else ''}d6 → "
-            f"{new_full}{'+½' if new_half else ''}d6 {power.damage_type})"
+            f"({dice_label(power)} → {dice_label(effective_power)} "
+            f"{power.damage_type})"
         )
 
     # ------------------------------------------------------------------

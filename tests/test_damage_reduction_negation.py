@@ -289,3 +289,39 @@ def test_dn_and_dr_compose_dn_first_then_dr() -> None:
     r = _resolve(_attacker(), deft, _eb(dice=6), damage_dice=[4] * 5)
     assert r.stun_dealt == 5
     assert r.body_dealt == 0
+
+
+# ── The trim counts Damage Classes (RULING R16, 6E2 p.99) ───────────
+def test_the_trim_is_in_damage_classes_for_killing_attacks() -> None:
+    """A Killing die is 3 DC, a half die 2, a +1 pip 1 (6E2 p.99). The trim
+    read them as half-die steps, 2 per d6, and dropped the pips:
+    2d6+1 (7 DC) less 2 is 1 1/2d6 (5 DC), 3d6 less 2 is 2d6+1, 1 1/2d6 less
+    2 is 1d6, 1d6 less 3 is nothing."""
+    from kirby_combat.resolution.damage_taken import dice_label, trimmed_power
+
+    def shape(power, n):
+        return dice_label(trimmed_power(power, n))
+
+    def hka(dice, *, half=False, plus=False):
+        return replace(_hka(dice), half_die=half, plus_one=plus)
+
+    assert shape(hka(2, plus=True), 2) == "1½d6"
+    assert shape(hka(3), 2) == "2d6+1"
+    assert shape(hka(1, half=True), 2) == "1d6"
+    assert shape(hka(1), 3) == "0d6"
+    assert shape(hka(1), 9) == "0d6"          # never below nothing
+    # A Normal attack loses whole dice only; its half die is not a DC.
+    assert shape(replace(_eb(6), half_die=True), 2) == "4½d6"
+
+
+def test_dn_against_a_killing_attack_trims_by_damage_class_at_the_door() -> None:
+    """RKA 2d6+1 against Damage Negation 2 rolls 1 1/2d6: two dice kept, the
+    second the half die. A max roll (6, 6) is 6 + 3 = 9 BODY with no
+    defense (the half die's BODY is half its face, rounded up)."""
+    dn = DefenseItem(name="Stone Negation", damage_negation=2,
+                     damage_class="physical", dr_resistant=True)
+    deft = _defender(rpd=0, defenses=[dn])
+    power = replace(_hka(2), plus_one=True)
+    r = _resolve(_attacker(), deft, power, damage_dice=[6, 6], stun_mult=1)
+    assert r.body_dealt == 9
+    assert any("2d6+1 → 1½d6" in line for line in r.audit_trail)
