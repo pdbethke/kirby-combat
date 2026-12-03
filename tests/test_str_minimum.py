@@ -281,7 +281,7 @@ def test_a_hand_built_attack_is_unchanged():
     power = AttackPower(xmlid="RKA", name="Hand", damage_dice=1, half_die=False,
                         plus_one=False, damage_type="killing", defense_type="pd",
                         range_m=10.0, uses_str=False, str_min=0, armor_piercing=0,
-                        penetrating=0, increased_stun_mult=0)
+                        penetrating=0, increased_stun_mult=0, reduced_penetration=False)
     assert power.unaugmented is None
     assert str_minimum_deltas(session, "m", power, shots=1) == (0, 0)
 

@@ -1827,7 +1827,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             penetrating=0,
             increased_stun_mult=0,
             is_ranged=False,
-            reach_m=stats.reach_m,
+            reach_m=stats.reach_m, reduced_penetration=False,
         )
 
     def _str_characteristic_id(self) -> Optional[str]:
@@ -3636,6 +3636,11 @@ def _build_attack_power(
     # 6E1 p.388. Parsed beside BEAM for the same reason: the limitation
     # reaches the menu only if the view carries it (`kirby_combat.lockout`).
     lockout = _has_modifier(power, "LOCKOUT")
+    # 6E1 p.390, Reduced Penetration (-1/4): the BODY is applied in two
+    # packets (`resolution/reduced_penetration.py`). Read here beside the
+    # other limitations, because a limitation the view drops is a discount
+    # the character keeps for nothing.
+    reduced_penetration = _has_modifier(power, "REDUCEDPENETRATION")
     # 6E1 p.375. The commonest Limitation in any bestiary, and this view
     # carried no field for it -- so every character who had taken points
     # off a power for an Activation Roll fired it at will and kept the
@@ -3750,4 +3755,5 @@ def _build_attack_power(
         framework_id=framework_id,
         framework_name=framework_name,
         slot_id=slot_id,
+        reduced_penetration=reduced_penetration,
     )

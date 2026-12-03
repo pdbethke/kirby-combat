@@ -149,7 +149,7 @@ def _shoot(session, template, roll_seed: int):
         xmlid="RKA", name="Colt", damage_dice=2, half_die=False,
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=100.0, uses_str=False, str_min=0, armor_piercing=0,
-        penetrating=0, increased_stun_mult=0, is_ranged=True, beam=True)
+        penetrating=0, increased_stun_mult=0, is_ranged=True, beam=True, reduced_penetration=False)
     return resolve_chosen(
         session, session.combatants["ike"],
         LegalAction(action_id="attack:doc:src1", kind="attack",
@@ -234,7 +234,7 @@ def _activation_gun(activation: int):
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=100.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True, beam=True,
-        activation_roll=activation)
+        activation_roll=activation, reduced_penetration=False)
 
 
 def _scripted_stray(first_roll, *, stray_activation, stray_knockback=()):

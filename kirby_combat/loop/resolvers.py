@@ -30,6 +30,7 @@ from kirby_combat.sense_penalties import HTH
 from kirby_combat.loop.registry import (
     ResolvedAction, UnresolvableAction, _events_since, resolves,
 )
+from kirby_combat.resolution.reduced_penetration import whole_dice_rolled
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
@@ -81,8 +82,16 @@ def _with_half_die(power, full_dice: int) -> int:
 
     Asked of the power rather than passed as a flag so no site can forget
     it; a missile built here with `half_die=False` gets nothing added.
+
+    AND BOTH PACKETS OF A REDUCED PENETRATION ATTACK (6E1 p.390): it is
+    rolled as two halves, each with its own dice, and the count can differ
+    from the whole attack's (1d6+1 Killing is 1/2d6 + 1/2d6, two dice).
+    `reduced_penetration.dice_to_roll` owns that count; an unsplit attack is
+    its whole dice and its half die, as before.
     """
-    return int(full_dice) + (1 if getattr(power, "half_die", False) else 0)
+    from kirby_combat.resolution.reduced_penetration import dice_to_roll
+
+    return dice_to_roll(power, int(full_dice))
 
 
 def _attack_dice(roller, dice_count: int) -> DiceValues:
@@ -169,7 +178,7 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
     stray = AttackInput(
         attacker=actor, target=bystander, power=power,
         distance_m=_range_to(session, actor, bystander), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice)))),
+        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
         # BASE OCV ONLY, as this resolver BUILDS it: no Set and no Grab
         # factor, because the page strips "Combat Skill Levels, Combat
         # Maneuvers, or the like".
@@ -296,7 +305,7 @@ def _resolve_attack(
     attack = AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice)))),
+        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
         # A SET THAT BOUGHT NOTHING. `Set.ocv_bonus` existed, was correct,
         # and was read by nothing but its own unit test -- so a man could
         # spend a Full Phase drawing a bead (6E2 p.81) and be no more
@@ -1375,7 +1384,7 @@ def _rapid_fire_at_construct(
         base_ocv=int(actor.combat_stats().ocv),
         num_shots=_offer_count(action, default=RAPID_FIRE_SHOTS),
     )
-    dice = max(1, int(getattr(power, "damage_dice", 0) or 0))
+    dice = whole_dice_rolled(power)
     shots = apply_autofire_to_construct(
         power,
         [DiceValues(damage=roller.roll_dice(_with_half_die(power, dice), 6))
@@ -1639,7 +1648,7 @@ def _resolve_throw(
             damage_dice=max(1, int(dice)), half_die=False, plus_one=False,
             damage_type="normal", defense_type="pd", range_m=0.0,
             uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-            increased_stun_mult=0, source_id=held_id or "thrown",
+            increased_stun_mult=0, source_id=held_id or "thrown", reduced_penetration=False,
         )
         hit = apply_attack_to_construct(
             missile, DiceValues(damage=roller.roll_dice(max(1, int(dice)), 6)),
@@ -1696,7 +1705,7 @@ def _resolve_throw(
             range_m=float(getattr(outcome, "distance_m", 0.0) or 0.0),
             uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
             increased_stun_mult=0, is_ranged=True,
-            source_id=held_id or "thrown",
+            source_id=held_id or "thrown", reduced_penetration=False,
         )
         attack = AttackInput(
             attacker=actor, target=target, power=missile,
@@ -2106,7 +2115,9 @@ def _resolve_escape_attack(
     attack" against the paralysis's Mental Defense (6E1 p.219); the offer's
     ``escape:paralysis:`` id says which Entangle is meant.
     """
-    from kirby_combat.actions.entangle import Entangle, counted_body, escape_body
+    from kirby_combat.actions.entangle import (
+        Entangle, counted_body, escape_body, escape_through,
+    )
     from kirby_combat.models import DiceValues
     from kirby_combat.resolution.damage import compute_damage
 
@@ -2117,7 +2128,7 @@ def _resolve_escape_attack(
     hold = Entangle.held(session, actor.id, mental_paralysis=paralysis)
     if hold is None:
         raise UnresolvableAction(action.kind, action.action_id)
-    whole = max(1, int(getattr(power, "damage_dice", 0) or 0))
+    whole = whole_dice_rolled(power)
     # The physical branch goes through `compute_damage`, which reads the last
     # die as the ½d6; `counted_body` counts every die it is handed as whole,
     # so the paralysis branch rolls the whole dice only.
@@ -2128,11 +2139,13 @@ def _resolve_escape_attack(
             damage_body=escape_body(counted_body(dice), hold.md), method="attack",
         )
     else:
-        body = compute_damage(power, DiceValues(damage=dice), template).body
+        damage = compute_damage(power, DiceValues(damage=dice), template)
         defense = hold.ed if power.defense_type == "ed" else hold.pd
         new_session, result = Entangle.escape_attempt(
             session, target_id=actor.id,
-            damage_body=escape_body(body, defense), escape_type="full",
+            # Packet by packet (6E1 p.390): `escape_through`.
+            damage_body=escape_through(damage, defense),
+            escape_type="full",
         )
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
@@ -2245,7 +2258,7 @@ def _resolve_attack_construct(
     # ever accepted.
     from kirby_combat.models import DiceValues
 
-    dice = max(1, int(getattr(power, "damage_dice", 0) or 0))
+    dice = whole_dice_rolled(power)
     outcome = apply_attack_to_construct(
         power, DiceValues(damage=roller.roll_dice(_with_half_die(power, dice), 6)),
         construct, template,
@@ -2363,10 +2376,11 @@ def _resolve_push(
         raise UnresolvableAction(action.kind, action.action_id)
 
     target = session.combatants[action.target_id]
-    dice = max(1, int(power.damage_dice or 0)) + 1      # the pushed Damage Class
+    dice = whole_dice_rolled(power) + 1      # the pushed Damage Class
     # The attack AS PUSHED. RULING R13 (controller, 2026-12-03): its dice
     # carry the pushed Damage Class, so every reader of `power.damage_dice`
-    # (Damage Negation's trim, which trims the attack as rolled, 6E1 p.185)
+    # (Damage Negation's trim, which trims the attack as rolled; Reduced
+    # Penetration's split, which takes added DCs before halving, 6E1 p.390)
     # reads the attack that is rolled, not the one on the sheet.
     power = replace(power, damage_dice=dice)
     attack = AttackInput(
@@ -2756,7 +2770,7 @@ def _reposition(session, actor, action, *, template, roller, then_attack: bool):
         # one the shot is actually taken at.
         distance_m=_range_to(new_session, new_session.combatants[actor.id], target),
         aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice or 0)))), shots_fired=1
+        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))), shots_fired=1
     )
     after, result = resolve_attack_in_session(
         new_session, attack, template, action_type="attack",
@@ -3197,8 +3211,9 @@ def _resolve_spread(
     # The attack AS SPREAD: the whole dice left after the trade, and the ½d6
     # still on top of them --- Spread sells whole dice (6E2 p.52). RULING R13
     # (controller, 2026-12-03): the power carries the count, so every reader
-    # of `damage_dice` (Damage Negation's trim, 6E1 p.185) sees the attack
-    # as rolled; the count rolled is stated explicitly from that same power.
+    # of `damage_dice` (Damage Negation's trim, Reduced Penetration's split,
+    # 6E1 p.390) sees the attack as rolled; the count rolled is stated
+    # explicitly from that same power.
     spread_power = replace(power, damage_dice=base - spread)
     new_session, result = _maneuver_attack(
         session, actor, action, template=template, roller=roller,
@@ -3470,7 +3485,7 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
         raise UnresolvableAction(action.kind, action.action_id)
 
     base_ocv = int(actor.combat_stats().ocv)
-    dice = max(1, int(power.damage_dice or 0))
+    dice = whole_dice_rolled(power)
     results = []
     for target, ocv in zip(targets, per_shot_ocv):
         current = session.combatants.get(target.id)

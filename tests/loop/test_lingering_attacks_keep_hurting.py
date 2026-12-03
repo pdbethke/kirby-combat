@@ -253,3 +253,24 @@ def test_a_second_use_is_a_second_maintained_attack():
     s = enc.sessions[0]
     assert len(active_lingering(s, attacker_id="a")) == 2
     assert [e for e in s.event_log if e.kind == "LingeringAttackEnded"] == []
+
+
+def test_reduced_penetration_doses_share_one_defense():
+    """RULING R14 (controller, 2026-12-03): defenses that apply once (6E1
+    p.332) are one pool for both Reduced Penetration packets (6E1 p.390).
+    A 2d6 Killing acid with it is 1d6 + 1d6; every 2-die roll here shows
+    3, 3, so each dose is packets (3, 3) against the fixture's rPD 2. The
+    first dose's defense absorbs 2, not 2 per packet; the next absorbs none.
+    """
+    venom = replace(shaped_blast("a-acid", 2,
+                                 damage_over_time=_dot(one_defense=True)),
+                    damage_type="killing", defense_type="pd",
+                    reduced_penetration=True)
+    enc = _fight(venom)
+    dice = _SingleDice([1] * 12)
+    enc, _ = _phases(enc, _attacks_once(), 4, dice)
+    doses = payloads(enc.sessions[0], lingering_mode="damage_over_time")
+    assert doses, "the acid dosed"
+    assert [d["defense_absorbed_body"] for d in doses][:2] == [2, 0]
+    assert [d["body_dealt"] for d in doses][:2] == [4, 6]
+    assert sum(d["defense_absorbed_body"] for d in doses) == 2

@@ -63,7 +63,7 @@ def make_power(range_m: float | None = None) -> AttackPower:
         str_min=0,
         armor_piercing=0,
         penetrating=0,
-        increased_stun_mult=0,
+        increased_stun_mult=0, reduced_penetration=False,
     )
 
 

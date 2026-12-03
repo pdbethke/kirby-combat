@@ -31,7 +31,7 @@ def _knife(id_="knifeman"):
         half_die=False, plus_one=False, damage_type="killing",
         defense_type="pd", range_m=0.0, uses_str=True, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        is_ranged=False, reach_m=1.0, source_id=f"{id_}-hka",
+        is_ranged=False, reach_m=1.0, source_id=f"{id_}-hka", reduced_penetration=False,
     ))
     return c
 
@@ -73,7 +73,7 @@ def test_it_still_denies_the_most_dangerous_of_several_melee_threats():
         xmlid="HKA", name="Axe", damage_dice=6, half_die=False, plus_one=False,
         damage_type="killing", defense_type="pd", range_m=0.0, uses_str=True,
         str_min=0, armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        is_ranged=False, reach_m=1.0, source_id="frank-hka",
+        is_ranged=False, reach_m=1.0, source_id="frank-hka", reduced_penetration=False,
     )
     situation = _situation(little, big)
     assert _tactic().execute(situation).steps[0].target_id == "frank"

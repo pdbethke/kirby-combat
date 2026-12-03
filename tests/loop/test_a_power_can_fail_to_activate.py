@@ -42,7 +42,7 @@ def _blast(activation: int | None) -> AttackPower:
         uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
         source_id="brute-eb", is_ranged=True,
-        activation_roll=activation,
+        activation_roll=activation, reduced_penetration=False,
     )
 
 

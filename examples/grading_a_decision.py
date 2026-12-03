@@ -51,7 +51,7 @@ def a_gun(name: str, dice: int, *, killing: bool) -> AttackPower:
         damage_type="killing" if killing else "normal",
         defense_type="pd", range_m=100.0, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        is_ranged=True,
+        is_ranged=True, reduced_penetration=False,
     )
 
 

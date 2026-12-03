@@ -242,6 +242,14 @@ def escape_body(body: int, defense: int) -> int:
     return max(0, int(body) - int(defense))
 
 
+def escape_through(damage, defense: int) -> int:
+    """What an escape attack's roll does to the Entangle, packet by packet:
+    each Reduced Penetration packet meets the Entangle's defense on its own
+    (6E1 p.390), the same reading `resolution.damage.body_through` makes of a
+    man's. An unsplit attack is one packet, so this is `escape_body`."""
+    return sum(escape_body(p, defense) for p in damage.packets)
+
+
 def ego_escape_end_cost(ego: int) -> int:
     """END for breaking a Mental Paralysis with EGO: "this costs 1 END per 10
     Character Points of EGO used" (6E1 p.219). EGO is 1 Character Point a

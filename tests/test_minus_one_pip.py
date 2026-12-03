@@ -62,7 +62,7 @@ def _gun(minus_one: bool) -> AttackPower:
         xmlid="RKA", name="Colt Peacemaker", damage_dice=2, half_die=False,
         plus_one=False, minus_one=minus_one, damage_type="killing",
         defense_type="pd", range_m=100.0, uses_str=False, str_min=10,
-        armor_piercing=0, penetrating=0, increased_stun_mult=0, is_ranged=True)
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, is_ranged=True, reduced_penetration=False)
 
 
 class _Dice:

@@ -14,6 +14,7 @@ from kirby_combat.entangle_offers import (
 from kirby_combat.enumeration import LegalAction
 from kirby_combat.half_phase_offers import HALF_MOVE, SNAP_OUT_OF_RAGE
 from kirby_combat.loop.registry import ResolvedAction, UnresolvableAction, resolves
+from kirby_combat.resolution.reduced_penetration import whole_dice_rolled
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
@@ -98,7 +99,9 @@ def _resolve_attack_entangle(
     ("if it's a STUN-only attack, count the 'BODY' as if it were a Normal
     Damage attack"). The attacker pays the power's END either way.
     """
-    from kirby_combat.actions.entangle import Entangle, counted_body, escape_body
+    from kirby_combat.actions.entangle import (
+        Entangle, counted_body, escape_body, escape_through,
+    )
     from kirby_combat.actions.recording import _fold_session_cvs, _spend_attack_end
     from kirby_combat.endurance import end_cost
     from kirby_combat.loop.resolvers import (
@@ -157,16 +160,18 @@ def _resolve_attack_entangle(
         return ResolvedAction(session=s, kind=action.kind, action_id=action.action_id,
                               result=to_hit, events=_events_since(session, s))
 
-    whole = max(1, int(getattr(power, "damage_dice", 0) or 0))
+    whole = whole_dice_rolled(power)
     if paralysis:
         body = counted_body(roller.roll_dice(whole, 6))
         defense = hold.md
+        through = escape_body(body, defense)
     else:
-        body = compute_damage(
+        damage = compute_damage(
             power, DiceValues(damage=roller.roll_dice(_with_half_die(power, whole), 6)),
-            template).body
+            template)
+        body = damage.body
         defense = hold.ed if power.defense_type == "ed" else hold.pd
-    through = escape_body(body, defense)
+        through = escape_through(damage, defense)       # 6E1 p.390
     s = _record_outcome(s, actor, action, {
         "kind": action.kind, "target_id": victim.id, "paralysis": paralysis,
         **record, "body": body, "defense": defense, "body_through": through,

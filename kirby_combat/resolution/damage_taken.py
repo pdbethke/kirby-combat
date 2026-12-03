@@ -20,7 +20,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from kirby_combat.models import DamageResult, DefenseProfile, DiceValues
-from kirby_combat.resolution.damage import compute_damage, stun_for_body_taken
+from kirby_combat.resolution.damage import (
+    body_through,
+    compute_damage,
+    stun_for_body_taken,
+)
 from kirby_combat.resolution.defense import compute_defense
 from kirby_combat.resolution.hit_location import killing_damage, normal_damage
 
@@ -38,6 +42,49 @@ class DamageTaken:
     power: Any
     dice: DiceValues
     audit: tuple[str, ...]
+
+
+def through_defenses(damage: DamageResult, damage_type: str,
+                     defense: DefenseProfile, *, location,
+                     surprise_stun_x: int) -> tuple[int, int]:
+    """(STUN, BODY) past the defenses, before cover, AVAD, Damage Reduction,
+    Penetrating and the rest of `damage_taken`.
+
+    BODY PACKET BY PACKET (6E1 p.390): Reduced Penetration's two halves each
+    meet the defenses on their own, and with a Hit Location each goes
+    through the location's BODY step on its own (6E2 p.110). The STUN is
+    figured once, on the whole roll (a Killing attack's summed BODY times
+    the location's STUNx). An unsplit attack is one packet, so this is the
+    same arithmetic it always was. ``location`` is a `LocationEffect` or
+    None (no Hit Location); ``surprise_stun_x`` is 6E2 p.52's doubling, 1
+    when he is not Surprised. The one reading: `damage_taken` and the
+    decision grader (`critique._best_case`) both call it.
+    """
+    killing = damage_type == "killing"
+    if location is not None:
+        if killing:
+            stun, _ = killing_damage(
+                damage.body, total_defense=defense.total_defense,
+                resistant_defense=defense.resistant_defense,
+                effect=location, stun_multiplier=surprise_stun_x)
+            body = sum(killing_damage(
+                packet, total_defense=defense.total_defense,
+                resistant_defense=defense.resistant_defense,
+                effect=location, stun_multiplier=surprise_stun_x,
+            )[1] for packet in damage.packets)
+        else:
+            stun, _ = normal_damage(
+                damage.stun, damage.body, total_defense=defense.total_defense,
+                effect=location, stun_multiplier=surprise_stun_x)
+            body = sum(normal_damage(
+                0, packet, total_defense=defense.total_defense,
+                effect=location, stun_multiplier=surprise_stun_x,
+            )[1] for packet in damage.packets)
+        return stun, body
+    stun = max(0, damage.stun * surprise_stun_x - defense.total_defense)
+    body = body_through(damage, defense.resistant_defense if killing
+                        else defense.total_defense)
+    return stun, body
 
 
 def damage_taken(power, target, dice, template, *, aim=None, location=None,
@@ -87,9 +134,12 @@ def damage_taken(power, target, dice, template, *, aim=None, location=None,
             power, damage_dice=new_full, half_die=new_half,
         )
         # Also truncate the rolled dice — compute_damage reads
-        # dice.damage, not power.damage_dice. Keep n_full + (1 if
-        # half_die) leading dice; rest are discarded.
-        n_keep = new_full + (1 if new_half else 0)
+        # dice.damage, not power.damage_dice. Keep the leading dice the
+        # trimmed attack rolls (its whole dice and half die, or both
+        # Reduced Penetration packets of it, 6E1 p.390); rest are discarded.
+        from kirby_combat.resolution.reduced_penetration import dice_to_roll
+
+        n_keep = dice_to_roll(effective_power, new_full)
         effective_dice = _replace(
             dice, damage=list(dice.damage[:n_keep]),
         )
@@ -117,32 +167,19 @@ def damage_taken(power, target, dice, template, *, aim=None, location=None,
     surprise = surprise
     surprise_stun_x = surprise.stun_multiplier if surprise else 1
 
+    stun_dealt, body_dealt = through_defenses(
+        damage, effective_power.damage_type, defense, location=location,
+        surprise_stun_x=surprise_stun_x)
     if location is not None:
-        if effective_power.damage_type == "killing":
-            stun_dealt, body_dealt = killing_damage(
-                damage.body, total_defense=defense.total_defense,
-                resistant_defense=defense.resistant_defense,
-                effect=location, stun_multiplier=surprise_stun_x,
-            )
-        else:
-            stun_dealt, body_dealt = normal_damage(
-                damage.stun, damage.body,
-                total_defense=defense.total_defense, effect=location,
-                stun_multiplier=surprise_stun_x,
-            )
         audit_trail.append(
             f"Hit Location {location.name}: STUNx {location.stun_x}, "
             f"N STUN x{location.normal_stun_x}, BODYx {location.body_x} "
             f"(6E2 p110-111) -> STUN {stun_dealt}, BODY {body_dealt}"
         )
-    elif effective_power.damage_type == "killing":
-        stun_dealt = max(
-            0, damage.stun * surprise_stun_x - defense.total_defense)
-        body_dealt = max(0, damage.body - defense.resistant_defense)
-    else:
-        stun_dealt = max(
-            0, damage.stun * surprise_stun_x - defense.total_defense)
-        body_dealt = max(0, damage.body - defense.total_defense)
+    if len(damage.packets) > 1:
+        audit_trail.append(
+            f"Reduced Penetration (6E1 p.390): BODY packets {damage.packets} "
+            f"each against defenses -> BODY {body_dealt}")
 
     if surprise_stun_x != 1:
         audit_trail.append(

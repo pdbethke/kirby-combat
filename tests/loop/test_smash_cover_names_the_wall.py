@@ -81,7 +81,7 @@ def _gun(*, dice, killing=False, minus_one=False):
         damage_type="killing" if killing else "normal",
         defense_type="pd", range_m=100.0, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        is_ranged=True, minus_one=minus_one, source_id="gun")
+        is_ranged=True, minus_one=minus_one, source_id="gun", reduced_penetration=False)
 
 
 def _situation(scene, *, gun=None):

@@ -32,7 +32,7 @@ def test_costs_end_is_the_books_own_test():
             xmlid="RKA", name="colt", damage_dice=2, half_die=False,
             plus_one=False, damage_type="killing", defense_type="pd",
             range_m=50.0, uses_str=False, str_min=0, armor_piercing=0,
-            penetrating=0, increased_stun_mult=0, is_ranged=True, **kw)
+            penetrating=0, increased_stun_mult=0, is_ranged=True, **kw, reduced_penetration=False)
 
     assert costs_end(gun()) is True,                 "a plain power can be Pushed"
     assert costs_end(gun(charges=6)) is False,       "Charges cannot"

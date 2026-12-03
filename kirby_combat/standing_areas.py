@@ -436,7 +436,13 @@ def _roll(power, roller):
     from kirby_combat.models import DiceValues
 
     bare = _bare(power)
-    count = max(1, int(bare.damage_dice or 0)) + (1 if bare.half_die else 0)
+    # Its whole dice and half die, or both Reduced Penetration packets
+    # (6E1 p.390): `dice_to_roll` owns the count.
+    from kirby_combat.resolution.reduced_penetration import (
+        dice_to_roll, whole_dice_rolled,
+    )
+
+    count = dice_to_roll(bare, whole_dice_rolled(bare))
     return DiceValues(to_hit=[], damage=roller.roll_dice(count, 6),
                       hit_location=roller.roll_dice(3, 6),
                       stun_multiplier=roller.roll_dice(1, 6))

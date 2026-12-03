@@ -52,7 +52,7 @@ def _brick(id_="brick"):
         half_die=False, plus_one=False, damage_type="killing",
         defense_type="pd", range_m=0.0, uses_str=True, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        is_ranged=False, reach_m=1.0, source_id="brick-hka",
+        is_ranged=False, reach_m=1.0, source_id="brick-hka", reduced_penetration=False,
     ))
     return c
 

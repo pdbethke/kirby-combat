@@ -443,7 +443,7 @@ def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: fl
         avad_defense=(CHOKE_DEFENSE if effect.choke
                       else NND_DEFENSE if nnd else ""),
         active_points=int(strength) if uses_str else 0,
-        reduced_end=not uses_str,
+        reduced_end=not uses_str, reduced_penetration=False,
     )
 
 

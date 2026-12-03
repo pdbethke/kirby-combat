@@ -119,6 +119,11 @@ def _ensure_registry() -> None:
     _TYPE_REGISTRY["Combatant"] = StatBlockCombatant
 
 
+class FightPredatesReducedPenetration(ValueError):
+    """A recorded AttackPower with no `reduced_penetration`: the fight was
+    recorded before kirby-combat 0.43.0 and must be re-recorded."""
+
+
 def _coerce_field(field_type: Any, value: Any) -> Any:
     """Best-effort coerce a primitive value into its declared type.
 
@@ -508,6 +513,16 @@ def from_dict(data: Any) -> Any:
             from kirby_combat.session.event_formats import upgrade
             kind = next(f.default for f in fields(cls) if f.name == "kind")
             data = upgrade(kind, data, cls.FORMAT)
+        elif type_name == "AttackPower" and "reduced_penetration" not in data:
+            # Old fights are disposable (Peter, 2026-12-03: "you can nuke
+            # the old fights"), as for a slot recorded without its `steps`:
+            # no upgrade and no key-absence fallback.
+            raise FightPredatesReducedPenetration(
+                f"attack {data.get('name')!r} (source {data.get('source_id')!r}) "
+                "was recorded without `reduced_penetration`: the fight predates "
+                "kirby-combat 0.43.0, when Reduced Penetration (6E1 p.390) "
+                "began to split an attack's BODY. Re-record it from the "
+                "canonical character with HeroCombatant.from_build(...).")
         kwargs: dict[str, Any] = {}
         for f in fields(cls):
             # Skip init=False fields (e.g., the `kind` Literal on each event

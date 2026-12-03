@@ -231,7 +231,7 @@ def test_a_killing_attack_rolls_another_knockback_die():
                       plus_one=False, damage_type="killing", defense_type="pd",
                       range_m=100, uses_str=False, str_min=0, armor_piercing=0,
                       penetrating=0, increased_stun_mult=0, source_id="a-gun",
-                      is_ranged=True)
+                      is_ranged=True, reduced_penetration=False)
     session = _session(_scene(), attacker=_attacker(attacks=[rka]))
     out = _resolve(session, _blast_at_t(rka),
                    [HIT, [6, 6], LOCATION, STUN_X, [6, 6, 6]])

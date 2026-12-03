@@ -291,7 +291,13 @@ def _dose(session, effect: Lingering, power, *, template, roller,
     )
     bare = replace(power, constant=False, damage_over_time=None, area=None,
                    side_effects=None)
-    count = max(1, int(bare.damage_dice or 0)) + (1 if bare.half_die else 0)
+    # Its whole dice and half die, or both Reduced Penetration packets
+    # (6E1 p.390): `dice_to_roll` owns the count.
+    from kirby_combat.resolution.reduced_penetration import (
+        dice_to_roll, whole_dice_rolled,
+    )
+
+    count = dice_to_roll(bare, whole_dice_rolled(bare))
     attack = AttackInput(
         attacker=attacker, target=target, power=bare, distance_m=None,
         aim=None,
@@ -352,7 +358,13 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     target = session.combatants[effect.target_id]
     bare = replace(power, constant=False, damage_over_time=None, area=None,
                    side_effects=None)
-    count = max(1, int(bare.damage_dice or 0)) + (1 if bare.half_die else 0)
+    # Its whole dice and half die, or both Reduced Penetration packets
+    # (6E1 p.390): `dice_to_roll` owns the count.
+    from kirby_combat.resolution.reduced_penetration import (
+        dice_to_roll, whole_dice_rolled,
+    )
+
+    count = dice_to_roll(bare, whole_dice_rolled(bare))
     damage = compute_damage(
         bare, DiceValues(damage=roller.roll_dice(count, 6),
                          stun_multiplier=roller.roll_dice(1, 6)), template)
@@ -363,9 +375,16 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
                 else defense.total_defense)
     body_pool = max(0, int(body_def) - spent_body)
     soak_stun = min(int(damage.stun), stun_pool)
-    soak_body = min(int(damage.body), body_pool)
-    stun = int(damage.stun) - soak_stun
+    # RULING R14 (controller, 2026-12-03): where defenses apply only once
+    # (6E1 p.332), a Reduced Penetration dose's two packets (6E1 p.390)
+    # draw on ONE shared pool, packet by packet, so what the defense absorbs
+    # never exceeds the defense. p.332 is the more specific rule. Drawn in
+    # order, the packets soak min(their sum, the pool): the unsplit reading.
+    soak_body = 0
+    for packet in damage.packets:
+        soak_body += min(int(packet), body_pool - soak_body)
     body = int(damage.body) - soak_body
+    stun = int(damage.stun) - soak_stun
     if bare.avad and not bare.avad_does_body:
         body = 0                      # 6E1 p.328: AVAD does STUN only
     stun = stun_for_body_taken(stun, body)    # 6E2 p.105

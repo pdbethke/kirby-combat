@@ -848,7 +848,10 @@ def resolve_attack_in_session(
         # 6E1 p.329: an Autofire burst's Knockback is its largest hit's BODY
         # plus 1 per other hit, rolled once (`AttackInput.knockback_body_bonus`);
         # Double Knockback doubles the total (6E1 p.336).
-        kb_body = knockback_body(attack.power, result.damage.body,
+        # The BODY rolled; Reduced Penetration's higher packet (6E1 p.390).
+        from kirby_combat.resolution.damage import knockback_body_rolled
+
+        kb_body = knockback_body(attack.power, knockback_body_rolled(result.damage),
                                  attack.knockback_body_bonus)
         if kb_count and kb_body >= kb_count and kb_roller is not None:
             from kirby_combat.resolution.knockback import compute_knockback
@@ -996,6 +999,11 @@ def resolve_attack_in_session(
         "location": result.location,
         "stun_dealt": result.stun_dealt,
         "body_dealt": result.body_dealt,
+        # THE BODY OF EACH PACKET, before defenses: one value, or two for
+        # Reduced Penetration (6E1 p.390), so a reader can see why the BODY
+        # through is less than the dice suggest. None on a miss.
+        "body_packets": (list(result.damage.packets)
+                         if result.damage is not None else None),
         "status_changes": status_changes,
         "power_xmlid": result.power_xmlid,
         # WHICH power, not what KIND of power. Doc Holliday's Shotgun and
@@ -1211,7 +1219,7 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
         xmlid="SIDEEFFECTS", name="Side Effect", damage_dice=dice,
         half_die=False, plus_one=False, damage_type="normal",
         defense_type="pd", range_m=0.0, uses_str=False, str_min=0,
-        armor_piercing=0, penetrating=0, increased_stun_mult=0,
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False,
     )
     damage = compute_damage(
         blast, DiceValues(damage=(roller or session.dice_roller).roll_dice(dice, 6)),

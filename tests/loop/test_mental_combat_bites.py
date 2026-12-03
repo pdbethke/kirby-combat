@@ -68,7 +68,7 @@ def _mental_blast(levels: int = 6) -> AttackPower:
         xmlid="MENTALBLAST", name="Mind Blast", damage_dice=levels,
         half_die=False, plus_one=False, damage_type="normal", defense_type="md",
         range_m=None, uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, source_id="src-MENTALBLAST", is_ranged=False,
+        increased_stun_mult=0, source_id="src-MENTALBLAST", is_ranged=False, reduced_penetration=False,
     )
 
 
@@ -83,7 +83,7 @@ def _person(id_: str, side: str, *, dex: int, mentalist: bool = False,
             xmlid="ENERGYBLAST", name="Blast", damage_dice=6, half_die=False,
             plus_one=False, damage_type="normal", defense_type="ed", range_m=100,
             uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-            increased_stun_mult=0, source_id=f"{id_}-eb", is_ranged=True)],
+            increased_stun_mult=0, source_id=f"{id_}-eb", is_ranged=True, reduced_penetration=False)],
     )
     return c
 

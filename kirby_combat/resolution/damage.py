@@ -63,6 +63,26 @@ def stun_for_body_taken(stun_taken: int, body_taken: int) -> int:
     return max(stun_taken, body_taken) if body_taken > 0 else stun_taken
 
 
+def knockback_body_rolled(damage: DamageResult) -> int:
+    """The BODY rolled that Knockback is figured from (6E2 p.116).
+
+    The whole roll's BODY, except for Reduced Penetration, whose Knockback
+    comes from the higher of its two BODY rolls (6E1 p.390). An unsplit
+    attack has one packet, which IS its BODY, so this is one reading for
+    both.
+    """
+    return max(damage.packets)
+
+
+def body_through(damage: DamageResult, defense: int) -> int:
+    """The BODY that gets past ``defense``, packet by packet (6E1 p.390).
+
+    Each packet is applied against the defense on its own; an unsplit
+    attack is one packet, so this is ``max(0, body - defense)`` for it.
+    """
+    return sum(max(0, int(p) - int(defense)) for p in damage.packets)
+
+
 # ---------------------------------------------------------------------------
 # The half die
 # ---------------------------------------------------------------------------
@@ -134,6 +154,8 @@ def compute_damage(
     -------
     DamageResult
     """
+    if power.reduced_penetration:
+        return _compute_split(power, dice, template, hit_location)
     audit: list[str] = []
     damage_values = list(dice.damage)
 
@@ -177,6 +199,65 @@ def compute_damage(
         body_multiplier=1.0,
         is_partial=False,
         audit=audit,
+        packets=(body,),
+    )
+
+
+def _compute_split(
+    power: AttackPower,
+    dice: DiceValues,
+    template: CombatTemplate,
+    hit_location: str | None,
+) -> DamageResult:
+    """Reduced Penetration (6E1 p.390): each packet's BODY on its own dice,
+    the STUN on the whole roll.
+
+    The roll is cut into its packets by `reduced_penetration.values_by_packet`
+    (first packet's dice, then the second's; a packet's 1/2d6 last within
+    it), which raises if the roll does not cover both. A Killing attack's
+    STUN is the summed BODY times ONE STUN Multiplier; a Normal attack's is
+    the summed STUN of both packets.
+    """
+    from dataclasses import replace
+
+    from kirby_combat.resolution.reduced_penetration import values_by_packet
+
+    audit: list[str] = [(
+        f"Reduced Penetration (6E1 p.390): {power.damage_dice}"
+        f"{'½' if power.half_die else ''}d6 {power.damage_type} in two packets")]
+    killing = power.damage_type == "killing"
+    bodies: list[int] = []
+    stun = 0
+    for n, (packet, values) in enumerate(values_by_packet(power, dice.damage), 1):
+        part = replace(power, damage_dice=packet.full, half_die=packet.half,
+                       plus_one=packet.plus_one, minus_one=packet.minus_one)
+        half = values[-1] if packet.half else None
+        full = values[:-1] if packet.half else values
+        audit.append(f"Packet {n}: dice {values}")
+        if killing:
+            bodies.append(_killing_body(part, full, half, audit))
+        else:
+            packet_stun, packet_body, _ = _compute_normal(part, full, half, audit)
+            stun += packet_stun
+            bodies.append(packet_body)
+    body = sum(bodies)
+    stun_mult = 1
+    if killing:
+        stun_mult = _killing_stun_multiplier(power, dice, template, audit)
+        stun = body * stun_mult
+        audit.append(f"Killing STUN: {body} BODY (both packets) × {stun_mult} = {stun}")
+    audit.append(f"Final → STUN={stun}, BODY={body} in packets {tuple(bodies)}")
+    return DamageResult(
+        stun=stun,
+        body=body,
+        dice_values=dice,
+        damage_type=power.damage_type,
+        hit_location=hit_location or "",
+        stun_multiplier=stun_mult,
+        body_multiplier=1.0,
+        is_partial=False,
+        audit=audit,
+        packets=tuple(bodies),
     )
 
 
@@ -233,6 +314,21 @@ def _compute_killing(
     audit: list[str],
 ) -> tuple[int, int, int]:
     """Return (stun, body, stun_multiplier) for a killing damage roll."""
+    body = _killing_body(power, full_dice, half_die_value, audit)
+    stun_mult = _killing_stun_multiplier(power, dice, template, audit)
+    stun = body * stun_mult
+    audit.append(f"Killing STUN: {body} BODY × {stun_mult} multiplier = {stun}")
+
+    return stun, body, stun_mult
+
+
+def _killing_body(
+    power: AttackPower,
+    full_dice: list[int],
+    half_die_value: int | None,
+    audit: list[str],
+) -> int:
+    """A killing roll's BODY: the dice's faces, its half die and pips."""
     # BODY = sum of full dice (raw face values, not normal-damage counting)
     body = sum(full_dice)
     audit.append(f"Killing BODY from full dice: {body}")
@@ -255,10 +351,16 @@ def _compute_killing(
     if getattr(power, "minus_one", False):
         body = max(0, body - 1)
         audit.append("Minus-one pip: BODY -1")
+    return body
 
-    # ------------------------------------------------------------------
-    # STUN multiplier
-    # ------------------------------------------------------------------
+
+def _killing_stun_multiplier(
+    power: AttackPower,
+    dice: DiceValues,
+    template: CombatTemplate,
+    audit: list[str],
+) -> int:
+    """The killing STUN Multiplier (6E2 p.100), rolled once per attack."""
     if template.killing_stun_mult_fixed is not None:
         stun_mult = template.killing_stun_mult_fixed
         audit.append(f"Killing STUN multiplier: fixed={stun_mult} (from template)")
@@ -275,8 +377,4 @@ def _compute_killing(
             f"Killing STUN multiplier: ½d6 from die={stun_mult_die} → half_die={half_die}, "
             f"base={base}, +increased={inc} → final={stun_mult}"
         )
-
-    stun = body * stun_mult
-    audit.append(f"Killing STUN: {body} BODY × {stun_mult} multiplier = {stun}")
-
-    return stun, body, stun_mult
+    return stun_mult

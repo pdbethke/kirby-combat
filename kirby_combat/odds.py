@@ -88,6 +88,28 @@ def damage_rolls(dice: int) -> tuple[tuple[tuple[int, ...], float], ...]:
     return tuple((roll, p) for (p, roll) in sorted(states.values(), key=lambda v: v[1]))
 
 
+def split_rolls(power: Any, whole: int) -> tuple[tuple[list[int], float], ...]:
+    """Every roll a Reduced Penetration attack's dice can show, as faces in
+    the order the attack door reads them (first packet, then second; a
+    packet's 1/2d6 last within it, `reduced_penetration`), with its
+    probability (6E1 p.390).
+
+    Each packet is enumerated by `damage_rolls` (one roll per distinct total
+    and Normal BODY), so the packets stay apart: their BODY meets the
+    defenses separately and must not be merged into one total.
+    """
+    from kirby_combat.resolution.reduced_penetration import packets_of
+
+    out: list[tuple[list[int], float]] = [([], 1.0)]
+    for packet in packets_of(power, whole):
+        mine = [(list(roll) + ([h] if h is not None else []),
+                 p / 6.0 if h is not None else p)
+                for roll, p in damage_rolls(packet.full)
+                for h in (_FACES if packet.half else (None,))]
+        out = [(a + b, pa * pb) for a, pa in out for b, pb in mine]
+    return tuple(out)
+
+
 # ---------------------------------------------------------------------------
 # Hitting
 # ---------------------------------------------------------------------------
@@ -177,7 +199,10 @@ def average_through(power: Any, target: Any, template: Any) -> Through:
 
     whole = int(getattr(power, "damage_dice", 0) or 0)
     half = bool(getattr(power, "half_die", False))
-    if whole <= 0 and not half:
+    # A Reduced Penetration attack with no dice may still have pips: a
+    # 0d6+1 Killing bite is +1 and nothing (6E1 p.390), and the door
+    # resolves its +1 BODY (`reduced_penetration.whole_dice_rolled`).
+    if whole <= 0 and not half and not power.reduced_penetration:
         return Through()
     killing = getattr(power, "damage_type", "") == "killing"
     half_faces = _FACES if half else (None,)
@@ -185,6 +210,15 @@ def average_through(power: Any, target: Any, template: Any) -> Through:
                   and getattr(template, "killing_stun_mult_fixed", None) is None
                   else (None,))
     stun = body = 0.0
+    if power.reduced_penetration:
+        for faces, p in split_rolls(power, whole):
+            for m in mult_faces:
+                taken = damage_taken(power, target, DiceValues(
+                    damage=faces, stun_multiplier=[m] if m is not None else []),
+                    template)
+                stun += p / len(mult_faces) * taken.stun
+                body += p / len(mult_faces) * taken.body
+        return Through(stun=stun, body=body)
     weight_each = 1.0 / (len(half_faces) * len(mult_faces))
     for roll, p in damage_rolls(whole):
         for h in half_faces:
@@ -279,7 +313,10 @@ def stun_through_pmf(power: Any, target: Any, template: Any) -> tuple[tuple[int,
 
     whole = int(getattr(power, "damage_dice", 0) or 0)
     half = bool(getattr(power, "half_die", False))
-    if whole <= 0 and not half:
+    # A Reduced Penetration attack with no dice may still have pips: a
+    # 0d6+1 Killing bite is +1 and nothing (6E1 p.390), and the door
+    # resolves its +1 BODY (`reduced_penetration.whole_dice_rolled`).
+    if whole <= 0 and not half and not power.reduced_penetration:
         return ((0, 1.0),)
     killing = getattr(power, "damage_type", "") == "killing"
     half_faces = _FACES if half else (None,)
@@ -288,6 +325,14 @@ def stun_through_pmf(power: Any, target: Any, template: Any) -> tuple[tuple[int,
                   else (None,))
     each = 1.0 / (len(half_faces) * len(mult_faces))
     pmf: dict[int, float] = {}
+    if power.reduced_penetration:
+        for faces, p in split_rolls(power, whole):
+            for m in mult_faces:
+                stun = damage_taken(power, target, DiceValues(
+                    damage=faces, stun_multiplier=[m] if m is not None else []),
+                    template).stun
+                pmf[stun] = pmf.get(stun, 0.0) + p / len(mult_faces)
+        return tuple(sorted(pmf.items()))
     for roll, p in damage_rolls(whole):
         for h in half_faces:
             faces = list(roll) + ([h] if h is not None else [])

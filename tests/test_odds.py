@@ -28,7 +28,7 @@ def _gun(dice=3, *, killing=False, pen=0, ap=0, half=False):
         damage_type="killing" if killing else "normal",
         defense_type="ed", range_m=50.0, uses_str=False, str_min=0,
         armor_piercing=ap, penetrating=pen, increased_stun_mult=0,
-        is_ranged=True, source_id="gun")
+        is_ranged=True, source_id="gun", reduced_penetration=False)
 
 
 def _man(*, ed=10, red=0, armour=0, dcv=5):

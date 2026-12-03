@@ -28,7 +28,7 @@ def _nnd(defense: str) -> AttackPower:
         penetrating=0,
         increased_stun_mult=0,
         avad=True,
-        avad_defense=defense,
+        avad_defense=defense, reduced_penetration=False,
     )
 
 
@@ -99,6 +99,7 @@ def test_non_avad_attack_unchanged():
         penetrating=0,
         increased_stun_mult=0,
         # avad defaults to False
+        reduced_penetration=False,
     )
     target = synthetic_combatant(
         id="target4",

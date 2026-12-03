@@ -91,7 +91,7 @@ def test_a_surprised_target_is_at_half_dcv():
     power = AttackPower(
         xmlid="HA", name="fist", damage_dice=4, half_die=False, plus_one=False,
         damage_type="normal", defense_type="pd", range_m=0.0, uses_str=False,
-        str_min=0, armor_piercing=0, penetrating=0, increased_stun_mult=0)
+        str_min=0, armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False)
     template = CombatTemplate.default_6e_superheroic()
 
     def _dcv(surprise):
@@ -121,7 +121,7 @@ def test_the_audit_names_the_rule():
     power = AttackPower(
         xmlid="HA", name="fist", damage_dice=4, half_die=False, plus_one=False,
         damage_type="normal", defense_type="pd", range_m=0.0, uses_str=False,
-        str_min=0, armor_piercing=0, penetrating=0, increased_stun_mult=0)
+        str_min=0, armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False)
     result = resolve_to_hit(AttackInput(
         attacker=_Guy(), target=_Guy(), power=power, distance_m=None, aim=None,
         dice=DiceValues(to_hit=[3, 3, 3]),

@@ -70,6 +70,7 @@ from kirby_combat.enumeration import LegalAction
 from kirby_combat.loop.registry import (
     ResolvedAction, UnresolvableAction, _events_since, resolves,
 )
+from kirby_combat.resolution.reduced_penetration import whole_dice_rolled
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
@@ -106,7 +107,7 @@ def _attack_input(session, actor, target, power, roller, template, *, ocv_modifi
     return AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice)))),
+        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
         ocv_modifier=_set_bonus(session, actor, target) + grab.ocv_delta + ocv_modifier,
         grab_ocv_factor=grab.ocv_factor, grab_dcv_factor=grab.dcv_factor,
         melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty,
@@ -197,11 +198,14 @@ def _knockback_order(power, dice_per_hit: list, template) -> list[tuple[Any, boo
     any Knockback (6E2 p.116), so it is read off the dice before anyone's
     defenses, by the same `compute_damage` the door uses.
     """
-    from kirby_combat.resolution.damage import compute_damage
+    from kirby_combat.resolution.damage import compute_damage, knockback_body_rolled
 
     if not dice_per_hit:
         return []
-    bodies = [compute_damage(power, d, template).body for d in dice_per_hit]
+    # A Reduced Penetration hit's BODY for Knockback is its higher packet
+    # (6E1 p.390), the same reading the door makes.
+    bodies = [knockback_body_rolled(compute_damage(power, d, template))
+              for d in dice_per_hit]
     largest = max(range(len(bodies)), key=lambda i: (bodies[i], -i))
     rest = [(d, False) for i, d in enumerate(dice_per_hit) if i != largest]
     return rest + [(dice_per_hit[largest], True)]
@@ -257,7 +261,7 @@ def _resolve_autofire(
     s = _pay(s, actor, power, shots, template)
     s = apply_side_effects(s, base, template, roller=roller, failed=False)
 
-    dice = [_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice))))
+    dice = [_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power)))
             for _ in range(hits)]
     results = []
     plan = _knockback_order(power, dice, template) or [(base.dice, False)]
@@ -289,7 +293,7 @@ def _area_burst(session, actor, action: LegalAction, base, shots: int, *,
     hits = _hits(to_hit, shots)
     landings = max(1, hits)              # a total miss still lands, scattered
     s, decl_id = _declare(session, actor, AUTOFIRE, [action.target_id], power, shots)
-    dice = [_attack_dice(roller, _with_half_die(power, max(1, int(power.damage_dice))))
+    dice = [_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power)))
             for _ in range(landings)]
     results = []
     plan = _knockback_order(power, dice, template) if hits else [(dice[0], True)]

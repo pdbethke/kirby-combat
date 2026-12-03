@@ -33,7 +33,7 @@ def _attacker(con: int = 15) -> "HeroCombatant":
                 half_die=False, plus_one=False,
                 damage_type="normal", defense_type="ed", range_m=200,
                 uses_str=False, str_min=0,
-                armor_piercing=0, penetrating=0, increased_stun_mult=0,
+                armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False,
             ),
         ],
     )

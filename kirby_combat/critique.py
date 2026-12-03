@@ -209,9 +209,6 @@ def _best_case(power, target, template) -> tuple[int, int] | None:
     from kirby_combat.models import DiceValues
     from kirby_combat.resolution.damage import compute_damage
     from kirby_combat.resolution.defense import compute_defense
-    from kirby_combat.resolution.hit_location import (
-        LocationEffect, killing_damage, normal_damage,
-    )
     dice_count = int(getattr(power, "damage_dice", 0) or 0)
     if dice_count <= 0:
         return None
@@ -221,10 +218,13 @@ def _best_case(power, target, template) -> tuple[int, int] | None:
 
     # NO HIT LOCATION. A location is rolled per shot and multiplies both
     # ways; grading against the best one would indict an attack that is
-    # lethal to the head. The neutral body is the honest comparison.
-    neutral = LocationEffect(name="", stun_x=1.0, normal_stun_x=1.0,
-                             body_x=1.0, ocv_mod=0)
-    rolled = [_BEST_DIE] * (dice_count + (1 if getattr(power, "half_die", False) else 0))
+    # lethal to the head. The neutral body (no location) is the honest
+    # comparison.
+    # Every die the attack draws, both Reduced Penetration packets included
+    # (6E1 p.390): the count is `dice_to_roll`'s, as at the attack door.
+    from kirby_combat.resolution.reduced_penetration import dice_to_roll
+
+    rolled = [_BEST_DIE] * dice_to_roll(power, dice_count)
     dice = DiceValues(damage=rolled, stun_multiplier=[_BEST_STUN_MULT])
 
     # NARROW ON PURPOSE. A bare `except Exception` here turned a bug in
@@ -237,17 +237,12 @@ def _best_case(power, target, template) -> tuple[int, int] | None:
     damage = compute_damage(power, dice, template)
     defense = compute_defense(target, power)
 
-    if getattr(power, "damage_type", "") == "killing":
-        stun, body = killing_damage(
-            damage.body, total_defense=defense.total_defense,
-            resistant_defense=defense.resistant_defense, effect=neutral,
-            stun_multiplier=int(damage.stun_multiplier or 1),
-        )
-    else:
-        stun, body = normal_damage(
-            damage.stun, damage.body, total_defense=defense.total_defense,
-            effect=neutral,
-        )
+    # The attack door's own reading (BODY packet by packet, 6E1 p.390;
+    # STUN on the whole roll), on the neutral body: no Hit Location.
+    from kirby_combat.resolution.damage_taken import through_defenses
+
+    stun, body = through_defenses(damage, getattr(power, "damage_type", ""),
+                                  defense, location=None, surprise_stun_x=1)
     return int(stun), int(body)
 
 
@@ -278,7 +273,11 @@ def _best_case_against_terrain(situation, power, action) -> tuple[int, int] | No
     dice_count = int(getattr(power, "damage_dice", 0) or 0)
     if dice_count <= 0:
         return None
-    rolled = [_BEST_DIE] * (dice_count + (1 if getattr(power, "half_die", False) else 0))
+    # Every die the attack draws, both Reduced Penetration packets included
+    # (6E1 p.390): the count is `dice_to_roll`'s, as at the attack door.
+    from kirby_combat.resolution.reduced_penetration import dice_to_roll
+
+    rolled = [_BEST_DIE] * dice_to_roll(power, dice_count)
     hit = apply_attack_to_construct(
         power, DiceValues(damage=rolled, stun_multiplier=[_BEST_STUN_MULT]),
         target, session.template,

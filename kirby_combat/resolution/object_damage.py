@@ -19,7 +19,7 @@ from typing import Iterable
 
 from kirby_combat.models import AttackPower, DiceValues
 from kirby_combat.template import CombatTemplate
-from kirby_combat.resolution.damage import compute_damage
+from kirby_combat.resolution.damage import body_through as _body_through, compute_damage
 from kirby_world import Construct
 
 
@@ -56,7 +56,9 @@ def apply_attack_to_construct(
     # and does not apply against Killing damage. Glass is (1)/(1)/1.
     if power.damage_type == "killing" and not construct.resistant:
         defense = 0
-    body_through = max(0, body_rolled - defense)
+    # Each Reduced Penetration packet against the DEF on its own (6E1
+    # p.390); an unsplit attack is one packet.
+    body_through = _body_through(dmg, defense)
     body_before = construct.body
     body_after = body_before - body_through
     destroyed = body_after <= 0

@@ -221,6 +221,15 @@ class AttackPower:
     #: `power_modifiers.ConcentrationSpec`: using it puts him at 1/2 or 0 DCV
     #: until his next Phase (`kirby_combat/concentration.py`).
     concentration: Any = None
+    #: Reduced Penetration (-1/4), HD's REDUCEDPENETRATION. 6E1 p.390: the
+    #: attack's damage is split into two equal halves whose BODY is applied
+    #: against defenses separately; STUN comes from the whole roll and
+    #: Knockback from the larger half. See
+    #: `kirby_combat/resolution/reduced_penetration.py`. REQUIRED, with no
+    #: default: every attack states whether it was bought with it, the same
+    #: standard `AttackInput.shots_fired` is held to. Keyword-only so it can
+    #: follow the defaulted fields.
+    reduced_penetration: bool = field(kw_only=True)
 
 
 @dataclass
@@ -443,7 +452,7 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
             penetrating=0,
             increased_stun_mult=0,
             is_ranged=False,
-            reach_m=BASE_REACH_M,
+            reach_m=BASE_REACH_M, reduced_penetration=False,
         )
 
     @property
@@ -571,6 +580,12 @@ class DamageResult:
     body_multiplier: float
     is_partial: bool
     audit: list[str] = field(default_factory=list)
+    #: The BODY of each packet, in the order rolled: ``(body,)`` for an
+    #: attack that is not split, two values for Reduced Penetration (6E1
+    #: p.390), each applied against defenses on its own. They sum to
+    #: ``body``. Required (keyword-only): one construction site,
+    #: `resolution/damage.compute_damage`.
+    packets: tuple[int, ...] = field(kw_only=True)
 
 
 @dataclass

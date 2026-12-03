@@ -7,6 +7,7 @@ from kirby_combat.resolution.hit_location import (
     effect_for, exposed_through_cover, location_for_roll,
     uses_hit_locations,
 )
+from kirby_combat.resolution.damage import knockback_body_rolled
 from kirby_combat.resolution.knockback import (
     compute_knockback, does_knockback, knockback_body,
 )
@@ -167,7 +168,10 @@ class AttackAction:
             # caller-rolled pool (caller is responsible for adding/removing
             # dice per the modifiers table).
             knockback = compute_knockback(
-                body=knockback_body(power, damage.body, attack.knockback_body_bonus),
+                # The BODY rolled: for Reduced Penetration the higher
+                # packet's (6E1 p.390), `knockback_body_rolled`.
+                body=knockback_body(power, knockback_body_rolled(damage),
+                                    attack.knockback_body_bonus),
                 knockback_dice=list(attack.dice.knockback),
                 kb_resistance_m=defense.knockback_resistance,
                 template=template,
