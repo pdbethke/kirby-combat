@@ -17,6 +17,8 @@
 - `ending.is_money_fight` (the one predicate the money rules ask) and `ending.predates_gear_economy`. A log with no `FightTermsStated` at all predates money gear, so held-weapon folding and Charges counting replay it as POINTS.
 - The corral examples fight for MONEY with weapon groups stated.
 
+- A held money armor or shield protects whoever holds it (Peter, 2026-12-02: "yes"; a money item is an object, 6E2 p.200).
+
 ### Fixed
 - `GripsStated` now round-trips through `from_dict`.
 
@@ -26,7 +28,6 @@
 - A money weapon that comes into play mid-fight (an identity switch) stops the fight: its group was never stated.
 - An item whose STR Minimum alias is unreadable cannot be used as money gear, because the fight refuses to start. 19 licensed items are affected.
 - 6E2 p201's STR Minimum reduction for a weapon used two-handed is not built.
-- A held money armor or shield protects its holder. Peter's ruling on this is pending.
 - Two pre-existing POINTS Charges defects are reported, not fixed: (i) a dispelled or out-of-identity framework slot's past uses drop out of its reserve's count; (ii) a Compound Power's part never runs dry when the Charges are on the Compound. Both are recorded as strict xfails in `tests/test_charges_points_known_defects.py`. POINTS counting is exactly what it was before this release. The structural slot-to-reserve mapping applies only to money weapons in a MONEY fight.
 
 ### Downstream
