@@ -211,6 +211,12 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     `str_minimum_deltas` reads it off the fight's log, so a replay gets
     the same answer.
 
+    RULING (controller, 2026-12-04), on 6E2 p.62 and p.201-202: the
+    adjusted minimum is never below 0. The pages lower a minimum and say
+    nothing of a floor; a minimum is STR he needs, so below 0 it would
+    count as STR he has (`str_minimum_deltas` adds ``s - m`` of his STR to
+    damage), which no page grants.
+
     The grip is read only when the purchase carries a STR Minimum or
     One-and-a-Half Required Hands; a fight that never stated it raises
     `GripsMissing` (no default). Later tasks add more terms here.
@@ -230,11 +236,13 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     hands = _one_hand_or_both(_grip_of_power(session, attacker_id, power),
                               purchase)
     if hands == "both" and required == ONE:
-        return listed - _TWO_HANDS_STR_MIN_REDUCTION - steadied
-    if (hands == "one" and required == ONEANDAHALF
+        adjusted = listed - _TWO_HANDS_STR_MIN_REDUCTION - steadied
+    elif (hands == "one" and required == ONEANDAHALF
             and _str_adds_damage(power, purchase)):
-        return listed + _ONE_HAND_ON_HALF_STR_MIN_INCREASE - steadied
-    return listed - steadied
+        adjusted = listed + _ONE_HAND_ON_HALF_STR_MIN_INCREASE - steadied
+    else:
+        adjusted = listed - steadied
+    return max(0, adjusted)
 
 
 def hands_ocv_delta(session: CombatSession, attacker_id: str,

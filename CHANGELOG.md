@@ -28,6 +28,7 @@ RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): a weapon picked u
 - A SINGLE shot from an Autofire weapon asks 5 less STR (6E2 p.201). RULING (Peter, 2026-12-03): the listed minimum includes Autofire's +5, so a burst keeps it and one shot takes it off. A MONEY fight refuses to start when an Autofire weapon's listed STR Minimum is under 5 (`StrMinimumInconsistent`; RULING R10, controller 2026-12-03).
 - Braced, a Ranged weapon's STR Minimum is 5 less (6E2 p.62, p.201); MONEY-only scope RULING (Peter, 2026-12-03).
 - `money_gear.effective_str_minimum(session, *, attacker_id, power, purchase, shots, braced)`: every parameter keyword-only and required (RULING R1, controller 2026-12-03). `str_minimum_deltas` reads `braced` off the log.
+- RULING (controller, 2026-12-04), on 6E2 p.62 and p.201-202: the adjusted minimum is never below 0 (two hands and a Brace on a low listed minimum), so it never adds STR to damage beyond his own.
 - A money weapon with a STR Minimum or One-and-a-Half Required Hands needs its grip stated (`GripsStated`) in a MONEY fight, else `GripsMissing` (RULING R7, controller 2026-12-03). Other money weapons, and every POINTS fight, are unchanged.
 
 ### Brace is a live maneuver (6E2 p.62, p.25)

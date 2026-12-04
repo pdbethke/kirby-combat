@@ -98,6 +98,23 @@ def test_a_plain_one_handed_weapon_costs_nothing_for_one_hand():
     assert hands_ocv_delta(one, "m", _attack(one, "m", "Pistol")) == 0
 
 
+def test_the_adjusted_minimum_never_goes_below_nothing():
+    """RULING (controller, 2026-12-04), on 6E2 p.62 and p.201-202: the
+    adjustments lower a STR Minimum to 0 and no further, so they never add
+    STR he does not have. A knife listed at 2 in both hands (-3) asks 0, and
+    a man of STR 9 adds his 9 to its damage, not 10. A pistol listed at 5,
+    both hands (-3) and braced (-5), asks 0 too."""
+    knife = _session("both", strength=9, equipment=[_blade(minimum="2")])
+    assert _eff(knife, "m", "Knife") == 0
+    assert str_minimum_deltas(knife, "m", _attack(knife, "m", "Knife"),
+                              shots=1) == (0, 0)
+    pistol = _session("both", equipment=[_gun(minimum="5")])
+    power = _attack(pistol, "m", "Pistol")
+    purchase = money_source_of(pistol, "m", power)[2]
+    assert effective_str_minimum(pistol, attacker_id="m", power=power,
+                                 purchase=purchase, shots=1, braced=True) == 0
+
+
 def test_points_fight_unchanged():
     # No grips are stated for a POINTS fight's weapon and none are asked.
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
