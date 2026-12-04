@@ -298,7 +298,7 @@ def _last_attack(session, combatant_id: str) -> dict | None:
     return last
 
 
-def _hands_of_power(session, combatant_id: str, source_id) -> str | None:
+def hands_of_power(session, combatant_id: str, source_id) -> str | None:
     """The hand(s) holding the weapon a power of his comes from: one of his
     own, or (by its namespaced id, `held_gear`) one of somebody else's in
     his hand (the pickup ruling extended to any holder, `grips`). None for
@@ -331,7 +331,7 @@ def presented_side(session, combatant_id: str) -> str | None:
 
     last = _last_attack(session, combatant_id)
     if last is not None and last.get("power_source_id") is not None:
-        hands = _hands_of_power(session, combatant_id, last["power_source_id"])
+        hands = hands_of_power(session, combatant_id, last["power_source_id"])
         if hands is not None and hands != HOLSTERED:
             return hands
     grips = stated_grips(session, combatant_id)
@@ -424,7 +424,7 @@ def arm_ocv_delta(session, attacker_id: str, power: Any) -> int:
     if not sides:
         return 0
     source = getattr(power, "source_id", None)
-    hands = _hands_of_power(session, attacker_id, source) if source is not None else None
+    hands = hands_of_power(session, attacker_id, source) if source is not None else None
     if hands is None:
         return 0
     if hands == BOTH or BOTH in sides or hands in sides:

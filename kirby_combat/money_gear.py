@@ -153,11 +153,11 @@ def money_source_of(session: CombatSession, attacker_id: str,
 def _grip_of_power(session: CombatSession, attacker_id: str,
                    power: AttackPower) -> str | None:
     """The hand(s) holding the weapon this attack comes from, in HIS hands
-    (his own, or a held one by its namespaced id): `wounds._hands_of_power`,
+    (his own, or a held one by its namespaced id): `wounds.hands_of_power`,
     the one reading of it. `GripsMissing` if the fight never stated it."""
-    from kirby_combat.wounds import _hands_of_power
+    from kirby_combat.wounds import hands_of_power
 
-    return _hands_of_power(session, attacker_id, power.source_id)
+    return hands_of_power(session, attacker_id, power.source_id)
 
 
 def _one_hand_or_both(grip: str | None, purchase: Any) -> str | None:
