@@ -91,7 +91,7 @@ if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
 #: The location names a statement may use: the Hit Location table's (6E2
-#: p.110). A grouped shot (HeadShot, BodyShot...) names no one location.
+#: p.111). A grouped shot (HeadShot, BodyShot...) names no one location.
 LOCATIONS = frozenset(HIT_LOCATION_ROLL.values())
 
 #: Requires A Roll is rolled on 3d6, at or under its number (6E1 p.394).
@@ -279,7 +279,7 @@ def check_statement(session: CombatSession, combatant_id: str,
     """Refuse a statement the fight cannot accept, by name
     (`ArmorCoverageWrong`): one in a POINTS fight; one by a man with no
     rolled money defense; a defense that is not one of his; a location the
-    Hit Location table does not name (6E2 p.110), or none; one defense
+    Hit Location table does not name (6E2 p.111), or none; one defense
     stated twice; and a statement leaving any of his rolled money defenses
     out (it is made once, so a partial one could never be completed).
 
@@ -313,7 +313,7 @@ def check_statement(session: CombatSession, combatant_id: str,
         if unknown:
             raise ArmorCoverageWrong(
                 f"{combatant_id!r}'s {_name(mine[item.source_id])!r}: {unknown!r} "
-                f"is not a Hit Location (6E2 p.110); one of {sorted(LOCATIONS)}")
+                f"is not a Hit Location (6E2 p.111); one of {sorted(LOCATIONS)}")
         if item.source_id in seen:
             raise ArmorCoverageWrong(
                 f"{combatant_id!r}'s {_name(mine[item.source_id])!r} is stated twice")
@@ -401,7 +401,7 @@ def covered(session: CombatSession, defender_id: str, defense_source_id: str, *,
     if location is not None:
         if location not in LOCATIONS:
             raise GroupedShotAgainstArmor(
-                f"{location!r} is not one Hit Location (6E2 p.110)")
+                f"{location!r} is not one Hit Location (6E2 p.111)")
         stated = stated_coverage(session, owner_id)
         if original not in stated:
             raise ArmorCoverageMissing(

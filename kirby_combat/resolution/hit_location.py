@@ -94,7 +94,8 @@ def effect_for(location: str | None, *, template: Any) -> LocationEffect | None:
 
 
 def location_for_roll(total: int) -> str | None:
-    """The body part a 3d6 Hit Location roll lands on (6E2 p.110 step 1).
+    """The body part a 3d6 Hit Location roll lands on (6E2 p.110 step 1;
+    the table is 6E2 p.111).
 
     `HIT_LOCATION_ROLL` has been in `tables.py` the whole time and nothing
     ever consulted it: no fight this engine has run ever rolled a location.
@@ -175,7 +176,7 @@ def uses_hit_locations(template: Any, target: Any) -> bool:
 #: head/torso" for the top band.
 #:
 #: The ordering does the work: `HIT_LOCATION_ROLL` runs head-first (3-5
-#: Head, 9 Shoulder, 10-11 Chest, 15 Thigh, 18 Foot), so a man crouched
+#: Head, 9 Shoulder, 10-11 Chest, 14 Thigh, 18 Foot; 6E2 p.111), so a man crouched
 #: behind something is exposed on the LOW rolls and covered on the high
 #: ones, which is what "12 or more hits the rock" describes.
 ROLLS_HIDDEN_PER_COVER_LEVEL = 3

@@ -149,7 +149,7 @@ def _dice(location, *, armor=()):
             [6, 6]]
 
 
-CHEST = (3, 3, 4)   # 10, 6E2 p.110
+CHEST = (3, 3, 4)   # 10, 6E2 p.111
 HEAD = (1, 1, 1)    # 3
 
 

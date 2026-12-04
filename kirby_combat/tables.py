@@ -53,7 +53,9 @@ HIT_LOCATIONS: dict[str, dict] = {
 }
 
 # ---------------------------------------------------------------------------
-# Hit Location Roll Table: 3d6 result -> location name
+# Hit Location Roll Table: 3d6 result -> location name (6E2 p.111).
+# 14 is the Thigh and 15-16 the Leg; this read 14 as Vitals and 15 as Thigh
+# until 2026-12-04.
 # ---------------------------------------------------------------------------
 HIT_LOCATION_ROLL: dict[int, str] = {
     3:  "Head",
@@ -67,8 +69,8 @@ HIT_LOCATION_ROLL: dict[int, str] = {
     11: "Chest",
     12: "Stomach",
     13: "Vitals",
-    14: "Vitals",
-    15: "Thigh",
+    14: "Thigh",
+    15: "Leg",
     16: "Leg",
     17: "Foot",
     18: "Foot",

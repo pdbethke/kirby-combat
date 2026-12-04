@@ -326,7 +326,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
     if kind == "ArmorCoverageStated":
         # Read from the log (`armor_coverage.covered`): in a MONEY fight, the
         # rolled money defenses of his that need it, each with locations the
-        # table names (6E2 p.110).
+        # table names (6E2 p.111).
         from kirby_combat.armor_coverage import ArmorCoverageWrong, check_statement
 
         _check_start_statement(session, event, what="armor coverage",

@@ -331,7 +331,8 @@ def test_the_rock_takes_the_low_shots():
     doing no damage to her."
 
     The roll table runs head-first: 3-5 Head, 6 Hand, 7-8 Arm, 9 Shoulder,
-    10-11 Chest, 12 Stomach, 13-14 Vitals, 15 Thigh, 16-17 Leg, 18 Foot.
+    10-11 Chest, 12 Stomach, 13 Vitals, 14 Thigh, 15-16 Leg, 17-18 Foot
+    (6E2 p.111).
     So a man crouched behind something is exposed on the LOW rolls and
     covered on the high ones, and "12 or more hits the rock" is a
     threshold on that ordering.
