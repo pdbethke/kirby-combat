@@ -25,6 +25,26 @@ def test_the_roll_table_is_the_books():
     }
 
 
+def test_the_location_rows_are_the_books():
+    """6E2 p.111: STUNx, N STUNx, BODYx and the OCV to aim there, for each
+    of the ten locations."""
+    rows = {name: (r["stunX"], r["nStunX"], r["bodyX"], r["ocvMod"])
+            for name, r in HIT_LOCATIONS.items()
+            if name in set(HIT_LOCATION_ROLL.values())}
+    assert rows == {
+        "Head": (5, 2, 2, -8),
+        "Hand": (1, 0.5, 0.5, -6),
+        "Arm": (2, 0.5, 0.5, -5),
+        "Shoulder": (3, 1, 1, -5),
+        "Chest": (3, 1, 1, -3),
+        "Stomach": (4, 1.5, 1, -7),
+        "Vitals": (4, 1.5, 2, -8),
+        "Thigh": (2, 1, 1, -4),
+        "Leg": (2, 0.5, 0.5, -6),
+        "Foot": (1, 0.5, 0.5, -8),
+    }
+
+
 def test_every_rolled_location_has_its_multipliers():
     assert set(HIT_LOCATION_ROLL.values()) <= set(HIT_LOCATIONS)
 

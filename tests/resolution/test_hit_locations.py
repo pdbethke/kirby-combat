@@ -99,7 +99,7 @@ def test_body_always_multiplies_after_defenses():
 
 @pytest.mark.parametrize("location,stun_x,body_x", [
     ("Head", 5, 2.0),
-    ("Vitals", 4, 1.5),
+    ("Vitals", 4, 2.0),                 # 6E2 p.111
     ("Chest", 3, 1.0),
     ("Hand", 1, 0.5),
     ("Foot", 1, 0.5),

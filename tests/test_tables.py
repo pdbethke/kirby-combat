@@ -91,7 +91,7 @@ class TestHitLocations:
         vitals = HIT_LOCATIONS["Vitals"]
         assert vitals["stunX"] == 4
         assert vitals["nStunX"] == 1.5
-        assert vitals["bodyX"] == 1.5
+        assert vitals["bodyX"] == 2      # 6E2 p.111
         assert vitals["ocvMod"] == -8
 
     def test_foot_values(self):

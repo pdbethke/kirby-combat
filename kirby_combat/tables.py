@@ -34,7 +34,7 @@ HIT_LOCATIONS: dict[str, dict] = {
     "Shoulder": {"label": "Shoulder", "stunX": 3, "nStunX": 1,   "bodyX": 1,   "ocvMod": -5},
     "Chest":    {"label": "Chest",    "stunX": 3, "nStunX": 1,   "bodyX": 1,   "ocvMod": -3},
     "Stomach":  {"label": "Stomach",  "stunX": 4, "nStunX": 1.5, "bodyX": 1,   "ocvMod": -7},
-    "Vitals":   {"label": "Vitals",   "stunX": 4, "nStunX": 1.5, "bodyX": 1.5, "ocvMod": -8},
+    "Vitals":   {"label": "Vitals",   "stunX": 4, "nStunX": 1.5, "bodyX": 2,   "ocvMod": -8},
     "Thigh":    {"label": "Thigh",    "stunX": 2, "nStunX": 1,   "bodyX": 1,   "ocvMod": -4},
     "Leg":      {"label": "Leg",      "stunX": 2, "nStunX": 0.5, "bodyX": 0.5, "ocvMod": -6},
     "Foot":     {"label": "Foot",     "stunX": 1, "nStunX": 0.5, "bodyX": 0.5, "ocvMod": -8},
