@@ -62,7 +62,7 @@ def _template_needed():
     require_template()
 
 
-def _pole(name: str, reach: int, *, dice: int = 1):
+def _pole(name: str, reach: int, *, dice: int):
     """A hand-built pole weapon: a ``dice``d6 HKA and ``reach`` metres of
     Stretching, one Compound Power (6E1 p.121), bought as equipment."""
     from kirby_cost.builder import CompoundPurchase, Kind, Pick, Purchase
@@ -134,7 +134,7 @@ class _AlwaysLow(RandomRoller):
 
 def test_spear_reaches_three_metres():
     """6E2 p.56 base 1m plus a Long weapon's +2m (6E2 p.203)."""
-    man = _man("spear", "a", gear=[_pole("Pole", 2)])
+    man = _man("spear", "a", gear=[_pole("Pole", 2, dice=1)])
     pole = _named(man, "Pole")
     assert pole.reach_m == 3.0
     (compound,) = man.hero.equipment
@@ -160,7 +160,7 @@ def test_weapon_reach_is_zero_without_a_compound_or_stretching():
 def test_fist_still_one_metre_beside_the_spear():
     """Stretching inside the Compound is the weapon's (RULING, controller,
     2026-12-03; 6E1 p.286): his own Reach and his bare hands stay 1m."""
-    man = _man("spear", "a", gear=[_pole("Pole", 2)])
+    man = _man("spear", "a", gear=[_pole("Pole", 2, dice=1)])
     assert man.combat_stats().reach_m == 1.0
     assert man.str_strike_view().reach_m == 1.0
     assert attack_reach_m(man, man.str_strike_view()) == 1.0
@@ -189,7 +189,7 @@ def test_weapon_reach_follows_his_own_reach_mid_fight():
     attack reaches his own Reach NOW plus its weapon's. When his own Reach
     grows mid-fight (more Stretching), the pole reaches that much further;
     the view recorded at the start does not pin it."""
-    pole = _named(_man("spear", "a", gear=[_pole("Pole", 2)]), "Pole")
+    pole = _named(_man("spear", "a", gear=[_pole("Pole", 2, dice=1)]), "Pole")
     man = _ReachNow(1.0)
     assert attack_reach_m(man, pole) == 3.0
     man.reach_m = 2.0
@@ -201,7 +201,7 @@ def test_weapon_reach_follows_his_own_reach_mid_fight():
 def test_view_carries_the_weapons_own_metres():
     """`AttackPower.weapon_reach_m` is the weapon's own Reach (6E2 p.203),
     0.0 for a fist and for a ranged attack (RULING R22)."""
-    man = _man("spear", "a", gear=[_pole("Pole", 2)], guns=[_gun("Gun")])
+    man = _man("spear", "a", gear=[_pole("Pole", 2, dice=1)], guns=[_gun("Gun")])
     assert _named(man, "Pole").weapon_reach_m == 2.0
     assert _named(man, "Gun").weapon_reach_m == 0.0
     assert man.str_strike_view().weapon_reach_m == 0.0
@@ -223,7 +223,7 @@ def test_a_view_built_without_the_build_is_refused():
     it raises instead of carrying a silent 0.0 (RULING R22)."""
     from kirby_combat.hero_view import MeleeViewNeedsTheBuild, _build_attack_power
 
-    man = _man("spear", "a", gear=[_pole("Pole", 2)])
+    man = _man("spear", "a", gear=[_pole("Pole", 2, dice=1)])
     (compound,) = man.hero.equipment
     (attack_part,) = [p for p in compound.powers if p.xmlid == "HKA"]
     with pytest.raises(MeleeViewNeedsTheBuild, match="Pole"):
@@ -235,7 +235,7 @@ def test_a_rebuilt_combatant_keeps_the_weapons_metres():
     from kirby_combat.serialization.from_dict import from_dict
     from kirby_combat.serialization.to_dict import to_dict
 
-    pole = _named(_man("spear", "a", gear=[_pole("Pole", 2)]), "Pole")
+    pole = _named(_man("spear", "a", gear=[_pole("Pole", 2, dice=1)]), "Pole")
     data = to_dict(pole)
     assert data["weapon_reach_m"] == 2.0
     assert from_dict(data) == pole
@@ -265,7 +265,7 @@ def test_spear_offered_at_three_not_four():
     controller, 2026-12-03): a POINTS fight is the case here."""
     def session_at(gap):
         return _fight(POINTS_LAST_SIDE_STANDING_AUTO,
-                      _man("spear", "a", gear=[_pole("Pole", 2)]),
+                      _man("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                       _man("foe", "b"), scene=_scene(gap))
 
     at_three = session_at(3.0)
@@ -345,7 +345,7 @@ def test_close_and_strike_closes_each_attack_to_its_own_reach():
     """The move-and-strike lands each attack at its own Reach: the pole
     stops 3m short of him, the fist 1m (6E2 p.56, p.203)."""
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
-                     _man("spear", "a", gear=[_pole("Pole", 2)]),
+                     _man("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("foe", "b"), scene=_scene(6.0))
     landings = {}
     for a in _situation_for(session, "spear").menu:
@@ -362,7 +362,7 @@ def test_threat_picture_sees_the_spear_reach():
     from kirby_combat.threat_picture import _can_reach
 
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
-                     _man("spear", "a", gear=[_pole("Pole", 2)]),
+                     _man("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("foe", "b"), scene=_scene(3.0))
     spear = session.combatants["spear"]
     assert _can_reach(session, spear, _named(spear, "Pole"), "foe", {}) is True
@@ -380,7 +380,7 @@ def test_picked_up_spear_reaches_for_the_holder():
     """A money pole in another man's hand reaches 3m for him (6E2 p.200,
     p.203): the Reach is the weapon's, the 1m base his own (6E2 p.56)."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
-                     _man("own", "a", gear=[_pole("Pole", 2)]),
+                     _man("own", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("hold", "b"), groups=GROUPS)
     pole = next(w for w in W.accessible_foci(session.combatants["own"])
                 if w.name == "Pole")
@@ -428,7 +428,7 @@ def test_offered_resolved_folded_and_replayed():
     resolver's reach gate is the same `within_reach`), folds the damage onto
     him, and a replay from the log agrees."""
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
-                     _man("spear", "a", gear=[_pole("Pole", 2)]),
+                     _man("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("foe", "b"), scene=_scene(3.0))
     chooser = _Script("spear", lambda a: (
         a.kind == "attack" and a.target_id == "foe"
@@ -541,7 +541,7 @@ def test_pole_maneuver_offered_at_three_not_four():
     4m. Barehanded, the same maneuver needs him within his own 1m."""
     def session_at(gap):
         return _fight(POINTS_LAST_SIDE_STANDING_AUTO,
-                      _artist("spear", "a", gear=[_pole("Pole", 2)]),
+                      _artist("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                       _man("foe", "b"), scene=_scene(gap))
 
     assert _strike_forms(session_at(3.0), "spear") == {"Pole"}
@@ -570,7 +570,7 @@ def test_offer_and_resolution_share_one_maneuver_reach():
     )
     from kirby_combat.actions.reach import maneuver_reach_m
 
-    man = _artist("spear", "a", gear=[_pole("Pole", 2)])
+    man = _artist("spear", "a", gear=[_pole("Pole", 2, dice=1)])
     pole = _named(man, "Pole")
     (mv,) = [m for m in man.maneuver_view() if m.name == "Martial Strike"]
     power = weapon_maneuver_power(pole, mv, decode_maneuver(mv), velocity_mps=0.0)
@@ -583,7 +583,7 @@ def test_pole_maneuver_offered_resolved_folded_and_replayed():
     """`run_phase` offers the Martial Strike with the pole at 3m, resolves
     the blow there, folds it onto him, and a replay agrees."""
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
-                     _artist("spear", "a", gear=[_pole("Pole", 2)]),
+                     _artist("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("foe", "b"), scene=_scene(3.0))
     chooser = _Script("spear", lambda a: (
         a.kind == "maneuver" and a.target_id == "foe"
@@ -606,4 +606,74 @@ def test_pole_maneuver_offered_resolved_folded_and_replayed():
     assert rows[-1]["wielded_name"] == "Pole"
     foe = after.combatants["foe"]
     assert foe.current_stun < foe.max_stun
+    assert parity.divergence(after) == []
+
+
+def _flying_tackle():
+    """A hand-built FMove maneuver (a Full Move ending in the blow, 6E2 p.72,
+    p.101) that stops where it hits, marked usable with a weapon (6E2 p.94),
+    in the build-doc shape `_martial_strike` uses."""
+    return {
+        "id": "mv-tackle", "xmlid": "MANEUVER", "base_cost": 4.0,
+        "alias": "Flying Tackle", "maneuver": True, "category": "Hand To Hand",
+        "display": "Flying Tackle", "ocv": "+0", "dcv": "-1", "dc": 0,
+        "phase": "1/2", "effect": "[NORMALDC] +v/10 Strike; You Fall, Target Falls; FMove",
+        "add_str": True, "maneuver_active_cost": 0, "damage_type": 0,
+        "max_str": 0, "str_multiplier": 1, "use_weapon": True,
+    }
+
+
+def _charger(id_, side, *, gear):
+    """`_artist` whose one maneuver is the Flying Tackle above."""
+    from kirby_cost.builder import Template, apply, buy_compound, new_build
+    from kirby_cost.io.build_json import build_from_json
+    from kirby_cost.template.hdt_provider import HDTTemplateProvider
+
+    provider = HDTTemplateProvider()
+    template = provider.for_template(Template.HEROIC.value)
+    doc = new_build(Template.HEROIC, template_provider=provider, name=id_,
+                    base_points=175, disad_points=0, experience=0)
+    for compound in gear:
+        doc = apply(doc, buy_compound(doc, compound, template=template))
+    doc["martial_arts"] = [_flying_tackle(),
+                           {"id": "we", "xmlid": "WEAPON_ELEMENT", "base_cost": 1.0}]
+    hero = build_from_json(doc)
+    return replace(HeroCombatant.from_build(hero, id=id_), side=Side.named(side))
+
+
+def test_pole_fmove_charge_stops_where_the_pole_reaches():
+    """An FMove made with the pole is offered at the pole's reach and its
+    charge ends there: 3m from him (6E2 p.56 plus the Long pole's +2m, 6E2
+    p.203; 6E1 p.286), not 1m as barehanded. 8m apart, so the charge runs 5m
+    with the pole; the tackle stops where it hits (6E2 p.73)."""
+    from kirby_world.occupancy import position_of
+
+    session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                     _charger("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
+                     _man("foe", "b"), scene=_scene(8.0))
+    forms = {(a._wielded.name if a._wielded is not None else None)
+             for a in _situation_for(session, "spear").menu
+             if a.kind == "maneuver" and a.power_name == "Flying Tackle"
+             and a.target_id == "foe"}
+    assert forms == {None, "Pole"}
+    chooser = _Script("spear", lambda a: (
+        a.kind == "maneuver" and a.power_name == "Flying Tackle"
+        and a.target_id == "foe" and a._wielded is not None
+        and a._wielded.name == "Pole"))
+    encounter = Encounter(id="e", turn=session.timeline.turn,
+                          segment=session.timeline.segment, sessions=[session])
+    for _ in range(12):
+        if chooser.played:
+            break
+        encounter = run_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
+                              on_unresolvable="raise").encounter
+    assert chooser.played
+    after = encounter.sessions[0]
+    rows = [e.result_payload for e in after.event_log
+            if e.kind == "ActionResolved"
+            and (e.result_payload or {}).get("wielded_name") == "Pole"]
+    assert rows and rows[-1]["hit"] is True
+    here = position_of(after.scene, "spear")
+    there = position_of(after.scene, "foe")
+    assert abs(there.x - here.x) == pytest.approx(3.0)
     assert parity.divergence(after) == []
