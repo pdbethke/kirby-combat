@@ -322,9 +322,9 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     return -short, dc
 
 
-#: 6E2 p.201: Autofire's +5 to STR Minimum is not owed by a single shot.
+#: 6E2 p.201: Autofire adds 5 to a STR Minimum; a single shot does not owe
+#: it, and a listed Autofire minimum under it is refused (`check_str_minimums`).
 _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION = 5
-_AUTOFIRE_STR_MIN_INCLUDED = _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION
 #: 6E2 p.62 (with p.201): braced, a Ranged weapon's STR Minimum is 5 less.
 #: MONEY-only scope RULING (Peter, 2026-12-03).
 _BRACED_RANGED_STR_MIN_REDUCTION = 5
@@ -405,7 +405,7 @@ def check_str_minimums(session: CombatSession) -> None:
             # not computed mid-fight.
             from kirby_cost.model.modifiers import find_modifier
 
-            if (0 < listed < _AUTOFIRE_STR_MIN_INCLUDED
+            if (0 < listed < _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION
                     and find_modifier(purchase, "AUTOFIRE") is not None):
                 raise StrMinimumInconsistent(
                     f"fighter {cid!r}: {_name(purchase)!r} (id "
