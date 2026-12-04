@@ -175,21 +175,31 @@ def _moved_this_phase(session: CombatSession, combatant_id: str) -> bool:
 
 
 def _a_steady_shot(action: LegalAction) -> bool:
-    """A Ranged attack he can make standing still (6E2 p.62: any Ranged
-    attack).
+    """A Ranged ATTACK he can make standing still (6E2 p.62).
 
-    An `AttackPower` view states `is_ranged`. A Flash, Entangle or
-    Adjustment Power offer carries the build's own power instead; it is
-    ranged when the cost engine gives it a range (`actions.adjust.range_m`
-    > 0, the reading the Adjustment offers and their Attack Roll already
-    make). An offer with no view is no attack at all, and one that moves
-    him spends the Brace (`_MOVES_WITH_THE_ATTACK`).
+    RULING (Peter, 2026-12-04), on 6E2 p.62: Brace steadies an attack, a
+    power that hurts or hampers a target (a Blast, a Killing attack, a
+    Flash, an Entangle, a Drain), and nothing else: not raising a Barrier,
+    not a Ranged Aid or Healing, though each is rolled at range. Whether an
+    offer attacks a man is the engine's existing kind taxonomy,
+    `defences.threatens_a_man` (a kind filed in neither set raises there,
+    so a new kind cannot slip through either way).
+
+    Ranged: an `AttackPower` view states `is_ranged`; a Flash, Entangle or
+    Adjustment Power offer carries the build's own power, ranged when the
+    cost engine gives it a range (`actions.adjust.range_m` > 0, the reading
+    the Adjustment offers already make; mental powers, range LOS, are not).
+    An offer with no view is no attack at all, and one that moves him
+    spends the Brace (`_MOVES_WITH_THE_ATTACK`).
     """
     from kirby_combat.actions.adjust import range_m
+    from kirby_combat.defences import threatens_a_man
     from kirby_combat.models import AttackPower
 
     view = action._attack_view
     if view is None or action.kind in _MOVES_WITH_THE_ATTACK:
+        return False
+    if not threatens_a_man(action.kind):
         return False
     if isinstance(view, AttackPower):
         return view.is_ranged

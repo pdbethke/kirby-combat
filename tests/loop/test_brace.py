@@ -164,6 +164,44 @@ def test_brace_offered_for_any_ranged_attack(power):
     assert BRACE in [a.kind for a in menu]
 
 
+@pytest.mark.parametrize("power,kind", [
+    ({"id": "990203", "xmlid": "FORCEWALL", "name": "Wall", "levels": 3,
+      "pdlevels": 3}, "force_wall"),
+    ({"id": "990204", "xmlid": "AID", "name": "Boost", "levels": 3,
+      "option_id": "STR", "modifiers": [{"xmlid": "RANGED"}]}, "aid"),
+    ({"id": "990205", "xmlid": "HEALING", "name": "Mend", "levels": 3,
+      "modifiers": [{"xmlid": "RANGED"}]}, "heal"),
+])
+def test_no_brace_for_a_ranged_power_that_attacks_nobody(power, kind):
+    """RULING (Peter, 2026-12-04), on 6E2 p.62: Brace steadies an ATTACK,
+    a power that hurts or hampers a target. Raising a Barrier, or a Ranged
+    Aid or Healing, is rolled at range but attacks nobody: no Brace."""
+    shooter = _built("ravel", [power])
+    kinds = [a.kind for a in _situation_for(_session(10, ravel=shooter), "ravel").menu]
+    assert BRACE not in kinds
+
+
+@pytest.mark.parametrize("kind", ["force_wall", "aid", "heal"])
+def test_a_ranged_offer_that_threatens_nobody_is_no_steady_shot(kind):
+    """The rule itself, on an offer the cost engine gives a range: a kind
+    `defences` files as no threat to a man is not steadied (RULING, Peter,
+    2026-12-04, 6E2 p.62). A Flash so ranged is."""
+    from types import SimpleNamespace
+
+    from kirby_combat.actions.brace import _a_steady_shot
+    from kirby_combat.enumeration import LegalAction
+
+    view = SimpleNamespace(range="Yes", range_value=30)
+
+    def offer(k):
+        return LegalAction(action_id=k, kind=k, target_id="bokor",
+                           power_xmlid=None, power_name=None, summary="",
+                           _attack_view=view)
+
+    assert _a_steady_shot(offer(kind)) is False
+    assert _a_steady_shot(offer("flash")) is True
+
+
 def test_brace_is_a_zero_phase_action():
     from kirby_combat.action_time import ActionTime, time_of
 
