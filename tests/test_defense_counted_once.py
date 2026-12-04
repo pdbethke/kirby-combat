@@ -20,6 +20,7 @@ Hand-built purchases only; no book items.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import replace
 
 import pytest
@@ -147,3 +148,98 @@ def test_a_recorded_defense_states_whether_it_is_on_the_sheet():
     old = {k: v for k, v in to_dict(item).items() if k != "on_sheet"}
     with pytest.raises(FightPredates043, match="Hide"):
         from_dict(old)
+
+
+# ---- Inside a Compound Power: counted once, not zero times -------------
+#
+# RULING R24 (controller, 2026-12-04): the stat block and `defense_view`
+# read ONE walk of his purchases (`hero_view.defence_purchases`), into
+# Compound Powers, Lists and framework slots alike, so what the sheet totals
+# and what is marked `on_sheet` cannot disagree. 6E1 p.277 for the points.
+
+def _compound(*parts):
+    return {"id": "990401", "xmlid": "COMPOUNDPOWER", "name": "Shell",
+            "levels": 0, "sub_powers": list(parts)}
+
+
+def test_defense_powers_inside_a_compound_count_once():
+    """Resistant Protection 6 PD and Mental Defense 5 bought as one Compound
+    Power: rPD 6 over natural PD 2, MD 5 (they read 0 and 0)."""
+    man = _built([_compound(
+        _rp("990402", "Shell RP", pd=6),
+        {"id": "990403", "xmlid": "MENTALDEFENSE", "name": "Ward", "levels": 5})])
+    d = compute_defense(man, _attack())
+    assert (d.total_defense, d.resistant_defense) == (8, 6)
+    assert compute_defense(man, _attack(defense="mental")).total_defense == 5
+
+
+@pytest.mark.parametrize("part,defense,expected", [
+    (_rp("990404", "Shell RP", pd=6), "pd", (8, 6)),
+    (_rp("990405", "Shell RP", pd=0, ed=4), "ed", (6, 4)),
+    ({"id": "990406", "xmlid": "MENTALDEFENSE", "name": "Ward", "levels": 5},
+     "mental", (5, 5)),
+    ({"id": "990407", "xmlid": "POWERDEFENSE", "name": "Ward", "levels": 5},
+     "power", (5, 5)),
+    ({"id": "990408", "xmlid": "FLASHDEFENSE", "name": "Ward", "levels": 5,
+      "option_id": "SIGHTGROUP"}, "flash", (5, 5)),
+])
+def test_each_defense_inside_a_compound_counts_once(part, defense, expected):
+    man = _built([_compound(
+        part, {"id": "990409", "xmlid": "KBRESISTANCE", "name": "Mass",
+               "levels": 2})])
+    d = compute_defense(man, _attack(defense=defense))
+    assert (d.total_defense, d.resistant_defense) == expected
+
+
+_ON_SHEET = (("rpd", "rpd"), ("red", "red"), ("md", "md"),
+             ("power_defense", "power_defense"),
+             ("flash_defense", "flash_defense"))
+
+
+def _missing_from_sheet(man) -> dict:
+    """Points an `on_sheet` item claims that his stat block does not hold."""
+    stats = man.combat_stats()
+    items = [i for i in man.defense_view() if i.on_sheet]
+    out = {}
+    for item_attr, stat_attr in _ON_SHEET:
+        claimed = sum(getattr(i, item_attr) for i in items)
+        if claimed > getattr(stats, stat_attr):
+            out[stat_attr] = (claimed, getattr(stats, stat_attr))
+    return out
+
+
+def test_every_on_sheet_point_is_on_the_sheet():
+    man = _built([_compound(
+        _rp("990410", "Shell RP", pd=6, ed=3),
+        {"id": "990411", "xmlid": "MENTALDEFENSE", "name": "Ward", "levels": 5},
+        {"id": "990412", "xmlid": "POWERDEFENSE", "name": "Ward", "levels": 4})],
+        equipment=[_rp("990413", "Suit", pd=2)])
+    assert _missing_from_sheet(man) == {}
+
+
+#: A directory of .hdc files (searched recursively) to hold the same check
+#: over. Local only: such a library is licensed material and never ships.
+LIBRARY_ENV = "KIRBY_COMBAT_HDC_LIBRARY"
+
+
+def test_every_on_sheet_point_is_on_the_sheet_across_the_library():
+    root = os.environ.get(LIBRARY_ENV)
+    if not root:
+        pytest.skip(f"{LIBRARY_ENV} is not set: no .hdc library to scan")
+    from kirby_cost.io.hdc_loader import HDCLoader
+
+    from kirby_combat.hero_view import HeroCombatant
+    from tests.corpus import require_template
+
+    require_template()
+    paths = sorted(os.path.join(d, f) for d, _, fs in os.walk(root)
+                   for f in fs if f.endswith(".hdc") and "__MACOSX" not in d)
+    if not paths:
+        pytest.skip(f"{LIBRARY_ENV}={root!r} holds no .hdc files")
+    gaps = {}
+    for path in paths:
+        hero = HDCLoader().load_file(path)
+        missing = _missing_from_sheet(HeroCombatant.from_build(hero, id="x"))
+        if missing:
+            gaps[os.path.relpath(path, root)] = missing
+    assert gaps == {}

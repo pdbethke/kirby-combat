@@ -559,7 +559,7 @@ def characteristic_values(combatant: "HeroCombatant") -> dict[str, int]:
         combatant._build(),
         ActivationContext(in_hero_id=combatant.state.in_hero_id),
         combatant._recorded_slot_shifts(),
-        powers=combatant._powers_fitted(_STAT_POWER_XMLIDS),
+        purchases=combatant._defence_purchases(),
         slots=combatant._held_slots())
     return {k: int(getattr(stats, f)) for k, f in _SNAPSHOT_CHARACTERISTICS.items()}
 
@@ -903,7 +903,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         if self.snapshot is not None:
             return self._recorded().defence_terms
         return sum((defence_terms(p) for p in
-                    self._as_bought()._powers_fitted(_STAT_POWER_XMLIDS)),
+                    self._as_bought()._defence_purchases()),
                    DefenceTerms.none())
 
     def _slot_characteristics_as_written(self) -> dict:
@@ -1310,6 +1310,16 @@ class HeroCombatant(Stunnable, CombatParticipant):
         fitted = self._power_at_split(power)
         return None if fitted is None else fitted[0]
 
+    def _defence_purchases(self) -> list:
+        """`defence_purchases` of his build in his identity, each slot at
+        his split: the one walk the stat block and `defense_view` share."""
+        def fit(purchase):
+            if not self._in_play(purchase):
+                return None
+            return self._fitted(purchase, _DEFENCE_WALK_XMLIDS)
+
+        return defence_purchases(self._build(), fit=fit)
+
     def _powers_fitted(self, xmlids: frozenset) -> list:
         """``hero.powers`` with each framework slot of a kind in ``xmlids`` at
         the points its split gave it (6E1 p.404-406); slots holding none are
@@ -1554,7 +1564,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
         state yet to apply drains/aids from). The full instance method
         layers state deltas on top.
         """
-        return _compute_stats_from_hero(hero, slots={})
+        return _compute_stats_from_hero(
+            hero, purchases=defence_purchases(hero, fit=as_written), slots={})
 
     # ─────────────────────────────────────────────────────────────────────
     # Views (consumed by the resolution layer)
@@ -1607,7 +1618,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         if self.state.drains:
             undrained = _compute_stats_from_hero(
                 self._build(), ctx, shifts,
-                powers=self._powers_fitted(_STAT_POWER_XMLIDS), slots=slots)
+                purchases=self._defence_purchases(), slots=slots)
             for stat, delta in self.state.drains.items():
                 xmlid = _CHARACTERISTIC_FOR_STAT.get(stat)
                 if xmlid is None:
@@ -1627,7 +1638,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
         stats = _compute_stats_from_hero(
             self._build(), ctx, shifts + adjustments,
-            powers=self._powers_fitted(_STAT_POWER_XMLIDS), slots=slots)
+            purchases=self._defence_purchases(), slots=slots)
 
         self._adjust_power_stats(stats)
 
@@ -1869,31 +1880,19 @@ class HeroCombatant(Stunnable, CombatParticipant):
         Recursive over sub_powers: HD's compound powers (e.g. a corpus hero's
         "Born In Fire" wrapping two nested DAMAGEREDUCTION children for
         Physical + Energy) need to surface every leaf defense, not
-        just the parent.
+        just the parent. The walk is `defence_purchases`, the same one the
+        stat block totals (RULING R24), so an on-sheet item is always on
+        the sheet.
         """
         if self.snapshot is not None:
             return self._recorded_split(
                 self._recorded().defenses, lambda e: e.defenses)
 
         items: list[DefenseItem] = []
-        seen: set[int] = set()
-
-        def _walk(power_list):
-            for power in power_list or []:
-                pid = id(power)
-                if pid in seen:
-                    continue
-                seen.add(pid)
-                if not self._in_play(power):
-                    continue
-                xmlid = (getattr(power, "xmlid", None) or "").upper()
-                fitted = self._fitted(power, _DEFENSE_XMLIDS)
-                if fitted is not None:
-                    items.extend(_power_to_defense_items(fitted, xmlid))
-                _walk(parts_of(power))
-
-        _walk(self._build().powers)
-        _walk(getattr(self._build(), "equipment", None))   # worn gear
+        for purchase in self._defence_purchases():
+            xmlid = (getattr(purchase, "xmlid", None) or "").upper()
+            if xmlid in _DEFENSE_XMLIDS:
+                items.extend(_power_to_defense_items(purchase, xmlid))
         return items
 
     def movement_view(self) -> list[MovementCapability]:
@@ -2763,6 +2762,11 @@ _DEFENSE_XMLIDS = {
     "FORCEWALL",                      # treats as defensive in this iteration
 }
 
+#: The kinds `HeroCombatant._defence_purchases` prices at a framework split:
+#: everything the stat block totals and everything `defense_view` lists, so
+#: both read the same priced purchase.
+_DEFENCE_WALK_XMLIDS = frozenset(_STAT_POWER_XMLIDS | _DEFENSE_XMLIDS)
+
 
 def _csl_skills(hero) -> list:
     """Every COMBAT_LEVELS purchase on this build, wherever it was bought.
@@ -3147,9 +3151,29 @@ def compose_defences(cv_pd: int, cv_ed: int, t: "DefenceTerms") -> tuple:
     )
 
 
-def _equipment_purchases(hero) -> list:
-    """Every purchase in ``hero.equipment``, those inside a List included,
-    each once."""
+def defence_purchases(build, *, fit) -> list:
+    """Every purchase his defenses are read from, each once: ``build.powers``
+    then ``build.equipment``, descending into each purchase's parts
+    (framework slots, Lists, Compound Power parts; `parts.parts_of`).
+
+    THE ONE WALK (RULING R24, controller, 2026-12-04). The stat block
+    (`_compute_stats_from_hero`, through `defence_terms`) and the defense
+    items (`HeroCombatant.defense_view`, marked `DefenseItem.on_sheet`) both
+    read what this returns, so the purchases the sheet totals and the items
+    `compute_defense` reads only for their Hardened share cannot disagree
+    (6E1 p.277: each point of defense counted once). The stat block used to
+    walk only the top level of ``powers`` (and the parts of equipment) while
+    the items descended everywhere; after 0.43.0 marked the items on-sheet,
+    Resistant Protection and Mental Defense bought inside a Compound Power
+    counted zero times.
+
+    ``fit(purchase)`` is the purchase to read (a framework slot at its
+    split, `HeroCombatant._fitted`) or None when it is off (a slot holding
+    nothing, a purchase not in play in his identity); an off purchase's
+    parts are off with it. Each purchase is visited once by identity, so a
+    slot a build lists both at the top level and inside its framework is
+    read once.
+    """
     out: list = []
     seen: set[int] = set()
 
@@ -3158,11 +3182,23 @@ def _equipment_purchases(hero) -> list:
             if id(obj) in seen:
                 continue
             seen.add(id(obj))
-            out.append(obj)
+            read = fit(obj)
+            if read is None:
+                continue
+            out.append(read)
             walk(parts_of(obj))
 
-    walk(getattr(hero, "equipment", None))
+    walk(getattr(build, "powers", None))
+    walk(getattr(build, "equipment", None))
     return out
+
+
+def as_written(purchase):
+    """`defence_purchases`' ``fit`` for the build as written: every purchase
+    read as bought (no split, no identity), for a reader with no combatant
+    state (`HeroCombatant._compute_stats_skeleton`, a snapshot's undrained
+    block)."""
+    return purchase
 
 
 def _compute_stats_from_hero(
@@ -3170,7 +3206,7 @@ def _compute_stats_from_hero(
     ctx: ActivationContext | None = None,
     adjustments: "list[Contribution] | None" = None,
     *,
-    powers: "list | None" = None,
+    purchases: list,
     slots: dict,
 ) -> HeroCombatStats:
     """Read the temporal characteristic values + sum defense powers.
@@ -3186,8 +3222,9 @@ def _compute_stats_from_hero(
     time).
 
     Resistant defenses (rPD/rED), MD, POWD, FLASHD are bought via
-    powers, not characteristics. We walk hero.powers (or ``powers``, the
-    same list with framework slots at their split) to total them.
+    powers, not characteristics. ``purchases`` is what to total them from:
+    `defence_purchases`, the one walk `defense_view` reads too (framework
+    slots at their split, Compound parts, equipment).
 
     ``adjustments`` are extra ``Contribution`` records to weigh alongside the
     hero's own purchases — this is how ``combat_stats()`` hands Drains and
@@ -3231,16 +3268,11 @@ def _compute_stats_from_hero(
         return int(_characteristic_value(hero, xmlid, active_ctx, extra, states))
 
     terms = DefenceTerms.none()
-    # ``powers`` is the purchases to total: a combatant whose Multipower has
-    # been split passes them at the points the split gave (6E1 p.404-406).
-    # None is the build as written (setup, before any opening).
-    for p in (hero.powers if powers is None else powers):
-        terms = terms + defence_terms(p)
-    # Worn gear. Equipment never sits in a framework, so it needs no split;
-    # it is walked whole, Lists included, as `attacks` walks it. Until
-    # 2026-12-01 only ``hero.powers`` was read, and a bodysuit bought as
-    # Equipment gave its wearer rPD 0 (6E2 p.105: bought defenses add).
-    for p in _equipment_purchases(hero):
+    # A combatant whose Multipower has been split passes its slots at the
+    # points the split gave (6E1 p.404-406). Worn gear is in the walk too:
+    # until 2026-12-01 a bodysuit bought as Equipment gave its wearer rPD 0
+    # (6E2 p.105: bought defenses add).
+    for p in purchases:
         terms = terms + defence_terms(p)
     pd, ed, rpd, red, md, powd, flashd = compose_defences(
         cv("PD"), cv("ED"), terms)

@@ -6,7 +6,7 @@ Tuples emit as lists (JSON has no tuple). Datetimes emit as ISO strings.
 """
 from __future__ import annotations
 
-from dataclasses import is_dataclass, fields
+from dataclasses import fields, is_dataclass
 from datetime import datetime
 from enum import Enum
 from typing import Any
@@ -197,9 +197,14 @@ def to_dict(obj: Any) -> Any:
         if obj.state.drains or obj.state.aids:
             from kirby_cost.model.activation import ActivationContext
 
-            from kirby_combat.hero_view import _compute_stats_from_hero
+            from kirby_combat.hero_view import (
+                _compute_stats_from_hero,
+                as_written,
+                defence_purchases,
+            )
             base = _compute_stats_from_hero(
                 obj.hero, ActivationContext(in_hero_id=obj.state.in_hero_id),
+                purchases=defence_purchases(obj.hero, fit=as_written),
                 slots={})
             snapshot["undrained"] = {
                 "ocv": base.ocv, "dcv": base.dcv, "omcv": base.omcv,
