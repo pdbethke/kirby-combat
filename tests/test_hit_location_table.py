@@ -27,3 +27,18 @@ def test_the_roll_table_is_the_books():
 
 def test_every_rolled_location_has_its_multipliers():
     assert set(HIT_LOCATION_ROLL.values()) <= set(HIT_LOCATIONS)
+
+
+def test_the_names_kirby_arsenal_covers_are_table_locations():
+    """kirby-arsenal's armor states its coverage by these names (RULING,
+    Peter, 2026-12-03); `armor_coverage` refuses a statement naming anything
+    the table does not (6E2 p.111). Stated literally here so the contract is
+    pinned on this side: kirby-arsenal's own check skips where kirby-combat
+    is not installed, and kirby-combat does not import kirby-arsenal."""
+    from kirby_combat.armor_coverage import LOCATIONS
+
+    arsenal_coverage = ("Chest", "Stomach", "Vitals")
+    assert set(arsenal_coverage) <= set(HIT_LOCATION_ROLL.values())
+    assert set(arsenal_coverage) <= LOCATIONS
+    assert sorted(r for r, n in HIT_LOCATION_ROLL.items()
+                  if n in arsenal_coverage) == [10, 11, 12, 13]
