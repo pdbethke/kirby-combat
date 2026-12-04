@@ -125,19 +125,50 @@ def test_points_fight_unchanged():
     assert hands_ocv_delta(session, "m", power) == 0
 
 
+class _ShootsOnce:
+    """m takes the offered attack on o; o never Aborts."""
+
+    def give_orders(self, page):
+        from kirby_combat.squads import KEEP_ORDERS
+        return KEEP_ORDERS
+
+    def choose(self, situation):
+        for a in situation.menu:
+            if (situation.actor.id == "m" and a.kind == "attack"
+                    and a.target_id == "o" and a._attack_view.name == "Pistol"):
+                return a.action_id
+        return next(a for a in situation.menu
+                    if a.kind in ("no_abort", "dodge")).action_id
+
+
 def test_offered_resolved_folded():
-    """The -1 is in the recorded modifiers the attack carries."""
-    def fold(hands):
+    """Seam (6E2 p.201): `run_phase` offers the One-and-a-Half-Handed pistol,
+    resolves it, and the row it folds is 1 OCV lower held in one hand than in
+    both; a rebuild from the log agrees."""
+    from kirby_dice import RandomRoller
+    from test_str_minimum import _encounter
+
+    from kirby_combat.loop import run_phase
+    from kirby_combat.session.parity import divergence
+
+    def fired(hands):
         session = groups_stated(_session(
             hands, strength=20, equipment=[_gun(HALF)],
             skills=wf_group("SMALLARMS")), {"Pistol": "HANDGUNS"})
-        power = _attack(session, "m", "Pistol")     # offered
-        attack = AttackInput(attacker=session.combatants["m"],
-                             target=session.combatants["o"], power=power,
-                             distance_m=2, aim=None, dice=DiceValues(), shots_fired=1)
-        return _fold_session_cvs(session, attack).ocv_modifier
+        step = run_phase(_encounter(session), _ShootsOnce(),
+                         roller=RandomRoller(seed=1), on_unresolvable="raise")
+        assert (step.kind, step.actor_id) == ("attack", "m")
+        after = step.encounter.sessions[0]
+        declared = {e.id for e in after.event_log
+                    if e.kind == "ActionDeclared" and e.combatant_id == "m"}
+        (row,) = [e.result_payload for e in after.event_log
+                  if e.kind == "ActionResolved"
+                  and e.declaration_event_id in declared]
+        assert row["target_id"] == "o" and row["power_name"] == "Pistol"
+        assert divergence(after) == []
+        return row["effective_ocv"]
 
-    assert fold("right") - fold("both") == -1
+    assert fired("right") - fired("both") == -1
 
 
 def test_a_grip_never_stated_is_refused_not_assumed():
