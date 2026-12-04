@@ -588,6 +588,25 @@ def test_with_his_hands_full_no_take_is_offered_or_resolved():
         _resolve(full, early[third], _Faces(6))
 
 
+def test_with_his_hands_full_no_disarming_throw_is_offered_or_resolved():
+    """A Disarming Throw takes the weapon too (6E2 p.69's Take, with the
+    throw), so the same rule holds: with both hands full it is not offered,
+    and one played anyway is refused (RULING R6, controller, 2026-12-03;
+    6E2 p.202)."""
+    from kirby_combat.grips import free_hands
+
+    session = _session(_student(), _bokor())
+    rest = [w for w in W.accessible_foci(session.combatants["mark"])]
+    early = {a._weapon: a for a in _offers(session, "Disarming Throw")}
+    full, taken = _take_two(session)
+    assert free_hands(full, "ravel") == frozenset()
+    (third,) = [w for w in rest if w not in taken]
+    assert third in early, "offered while his hands were free"
+    assert not [a for a in _offers(full, "Disarming Throw") if a._weapon == third]
+    with pytest.raises(UnresolvableAction):
+        _resolve(full, early[third], _Faces(6))
+
+
 def test_a_take_replays_with_the_same_grips():
     from kirby_combat.grips import free_hands, grip_of
     from kirby_combat.session import parity
