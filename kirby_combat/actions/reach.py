@@ -12,8 +12,7 @@ character's Reach is — that is `hero_view._base_reach_m` (1m base plus 1m per
 level of Stretching), and it is passed in. An ATTACK can reach further than
 he does when its weapon is long (6E2 p.203; `hero_view.weapon_reach_m`,
 carried on the view as `AttackPower.weapon_reach_m`): `attack_reach_m` reads
-one melee attack's (his Reach now plus its weapon's), `longest_reach_m` his
-longest.
+one melee attack's (his Reach now plus its weapon's).
 
 Why a verdict rather than a bool: a gate that returns False and nothing else
 cannot explain itself, and an unexplained no-op is exactly how the missing
@@ -106,12 +105,3 @@ def maneuver_reach_m(combatant, wielded) -> float:
         return float(combatant.combat_stats().reach_m)
     return attack_reach_m(combatant, wielded)
 
-
-def longest_reach_m(combatant) -> float:
-    """The furthest any of ``combatant``'s melee attacks reaches, in metres,
-    and never less than his own Reach (6E2 p.56): a man with a Long pole
-    reaches 3m (6E2 p.203) though his fist reaches 1m. What a threat or a
-    close reckons with when the attack is not yet chosen."""
-    own = float(combatant.combat_stats().reach_m)
-    melee = [a for a in combatant.attacks if not a.is_ranged]
-    return max([own, *(attack_reach_m(combatant, a) for a in melee)])

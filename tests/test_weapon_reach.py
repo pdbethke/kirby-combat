@@ -37,7 +37,6 @@ from kirby_combat import weapons as W
 from kirby_combat.actions.reach import (
     RangedAttackHasNoReach,
     attack_reach_m,
-    longest_reach_m,
 )
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant, weapon_reach_m
@@ -166,8 +165,6 @@ def test_fist_still_one_metre_beside_the_spear():
     assert man.str_strike_view().reach_m == 1.0
     assert attack_reach_m(man, man.str_strike_view()) == 1.0
     assert attack_reach_m(man, _named(man, "Pole")) == 3.0
-    assert longest_reach_m(man) == 3.0
-    assert longest_reach_m(_man("bare", "b")) == 1.0
 
 
 class _Stats:
@@ -370,7 +367,7 @@ def test_picked_up_spear_reaches_for_the_holder():
     held = _named(holder, "Pole")
     assert str(held.source_id).startswith("own/")
     assert held.reach_m == 3.0
-    assert longest_reach_m(holder) == 3.0
+    assert attack_reach_m(holder, held) == 3.0
     assert holder.combat_stats().reach_m == 1.0
     replayed = parity.rebuilt(after).combatants["hold"]
     assert _named(replayed, "Pole").reach_m == 3.0
