@@ -318,6 +318,29 @@ def test_a_wall_is_struck_at_the_weapons_reach():
     assert wall_struck(4.0) == []
 
 
+def test_the_wall_gate_asks_the_attack_whether_it_is_ranged():
+    """The wall gate and `attack_reach_m` read one field, `is_ranged`
+    (6E2 p.36 a range, 6E2 p.56 a Reach): a ranged attack whose view has no
+    range figure is not taken for a melee one and asked its Reach (which
+    raises); it is offered at the wall, ranged attacks being gated by line
+    of sight, not distance."""
+    from kirby_combat.enumeration import enumerate_actions
+    from kirby_combat.scene import Construct
+
+    gun = replace(_named(_man("shooter", "a", guns=[_gun("Gun")]), "Gun"),
+                  range_m=None, damage_dice=6)
+    assert gun.is_ranged
+    man = _man("spear", "a")
+    foe = _man("foe", "b")
+    wall = Construct(
+        obj_id="w1", kind="wall", blocks_los=True, def_value=2, body=8,
+        segment=(Position(30.0, 0.0, 0.0), Position(30.0, 20.0, 0.0)))
+    menu = enumerate_actions(man, [foe], has_scene=True, constructs=[wall],
+                             scene=_scene(10.0), distances={"foe": 10.0},
+                             extra_attacks=[gun])
+    assert "w1" in {a.target_id for a in menu if a.kind == "attack_construct"}
+
+
 def test_close_and_strike_closes_each_attack_to_its_own_reach():
     """The move-and-strike lands each attack at its own Reach: the pole
     stops 3m short of him, the fist 1m (6E2 p.56, p.203)."""

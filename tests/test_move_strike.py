@@ -109,7 +109,7 @@ def _session_with_a_stunned_combatant() -> CombatSession:
             xmlid="ENERGYBLAST", name="Energy Blast", damage_dice=10,
             half_die=False, plus_one=False, damage_type="normal",
             defense_type="ed", range_m=200, uses_str=False, str_min=0,
-            armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+            armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
         )],
     )
     bob = synthetic_combatant(

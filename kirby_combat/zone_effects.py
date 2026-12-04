@@ -117,7 +117,7 @@ def _burn(session, construct, combatant_id: str, *, template, roller):
         half_die=False, plus_one=False,
         damage_type="killing" if killing else "normal", defense_type=defense,
         range_m=None, uses_str=False, str_min=0, armor_piercing=0,
-        penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False,
     )
     fixed = ToHitResult(
         hit=True, roll=0, target_number=0, margin=0, effective_ocv=0,

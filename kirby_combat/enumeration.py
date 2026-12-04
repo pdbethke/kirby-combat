@@ -1645,10 +1645,10 @@ def enumerate_actions(
             # melee-only actor was offered every destructible construct in the
             # arena and the resolver auto-hit it, punching a wall from across
             # the map. A ranged primary is never distance-filtered here (the
-            # line-of-sight gate is what governs it).
-            _primary_is_melee = not (
-                primary.range_m and primary.range_m > 0
-            )
+            # line-of-sight gate is what governs it). Melee is `is_ranged`
+            # False, the one field `attack_reach_m` also asks (6E2 p.36,
+            # p.56), so the gate never asks a ranged attack its Reach.
+            _primary_is_melee = not primary.is_ranged
             _c_actor_pos = (
                 (getattr(scene, "combatant_positions", None) or {}).get(actor.id)
                 if scene is not None else None

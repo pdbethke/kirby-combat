@@ -197,7 +197,7 @@ def test_attack_input_accepts_hero_combatant():
         xmlid="ENERGYBLAST", name="Test Blast", damage_dice=4,
         half_die=False, plus_one=False, damage_type="normal",
         defense_type="ed", range_m=20.0, uses_str=False, str_min=0,
-        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
     )
     ai = AttackInput(
         attacker=hc, target=hc, power=power,

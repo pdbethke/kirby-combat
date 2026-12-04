@@ -147,7 +147,10 @@ class AttackPower:
     #: not, so the END calculation had been reading the DICE count instead,
     #: which is roughly double.
     active_points: int = 0
-    is_ranged: bool = False       # True when range_m > 0
+    #: Whether this is a Ranged attack (6E2 p.36) rather than Hand-To-Hand
+    #: (6E2 p.56): True when it has a range (range_m > 0). REQUIRED, with no
+    #: default: every attack states it, as it states `reduced_penetration`.
+    is_ranged: bool = field(kw_only=True)
     #: His Reach when the view was built plus the weapon's (6E2 p.56, p.203),
     #: 0.0 for a ranged attack. A record for display and the tactics' rough
     #: "how far can he hurt anybody"; the reach a blow is gated and resolved

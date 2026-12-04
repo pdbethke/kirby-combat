@@ -44,7 +44,7 @@ def test_an_attack_is_not_a_beam_unless_it_says_so():
         xmlid="EB", name="Blast", damage_dice=4, half_die=False,
         plus_one=False, damage_type="normal", defense_type="pd",
         range_m=50.0, uses_str=False, str_min=0, armor_piercing=0,
-        penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
     ).beam is False
 
 

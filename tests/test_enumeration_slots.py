@@ -101,7 +101,7 @@ def _mp_energy_blast(
         framework_xmlid="MULTIPOWER",
         slot_id=slot_id,
         avad=avad,
-        avad_defense=avad_defense, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        avad_defense=avad_defense, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
     )
 
 
@@ -210,7 +210,7 @@ def test_a_plain_power_without_an_identity_is_refused() -> None:
         range_m=60.0, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
         # framework_xmlid="" (default), slot_id="" (default)
-        reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
     )
     actor = _actor_with_mp_slots([plain_ap])
     enemy = _bare_combatant(id="bob", name="Bob")

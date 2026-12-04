@@ -26,7 +26,7 @@ def _make_power(defense_type: str = "pd", armor_piercing: int = 0) -> AttackPowe
         str_min=0,
         armor_piercing=armor_piercing,
         penetrating=0,
-        increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
     )
 
 
