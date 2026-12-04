@@ -37,7 +37,7 @@ def _power(dice: int, *, killing: bool = False) -> AttackPower:
         damage_type="killing" if killing else "normal",
         defense_type="pd", range_m=100.0, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        is_ranged=True, reduced_penetration=False, reduced_by_range=False,
+        is_ranged=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
 
 

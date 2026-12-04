@@ -10,8 +10,10 @@ distinct from the next band up.
 This module applies that rule to a distance. It does NOT decide what a
 character's Reach is — that is `hero_view._base_reach_m` (1m base plus 1m per
 level of Stretching), and it is passed in. An ATTACK can reach further than
-he does when its weapon is long (6E2 p.203; `hero_view.weapon_reach_m`):
-`attack_reach_m` reads one attack's, `longest_reach_m` his longest.
+he does when its weapon is long (6E2 p.203; `hero_view.weapon_reach_m`,
+carried on the view as `AttackPower.weapon_reach_m`): `attack_reach_m` reads
+one melee attack's (his Reach now plus its weapon's), `longest_reach_m` his
+longest.
 
 Why a verdict rather than a bool: a gate that returns False and nothing else
 cannot explain itself, and an unexplained no-op is exactly how the missing
@@ -26,6 +28,11 @@ from dataclasses import dataclass
 #: Tolerance for float noise in computed landing positions. A target at
 #: reach_m is in reach; one a fraction of a micrometre beyond it still is.
 _EPS_M: float = 1e-9
+
+
+class RangedAttackHasNoReach(ValueError):
+    """A ranged attack was asked how far it reaches: it has a range (6E2
+    p.36), not a Reach (6E2 p.56). RULING R22 (controller, 2026-12-04)."""
 
 
 @dataclass(frozen=True)
@@ -59,19 +66,29 @@ def within_reach(distance_m: float, reach_m: float) -> ReachVerdict:
 def attack_reach_m(combatant, attack) -> float:
     """How far THIS melee attack of ``combatant``'s reaches, in metres.
 
-    His own Reach (`combat_stats().reach_m`: 6E2 p.56's 1m plus his
-    Stretching) plus the weapon's own (6E2 p.203; `hero_view.weapon_reach_m`),
-    which the attack view carries in ``reach_m``. A weapon only ever adds to
-    his Reach, so an attack never reaches less far than he does: a view that
-    carries none (a ranged attack's 0.0, a view built without his build) is
-    read as his own Reach. ``attack`` is required; his bare hands are
+    His own Reach as it stands now (`combat_stats().reach_m`: 6E2 p.56's 1m
+    plus his Stretching) plus the weapon's own (6E2 p.203, bought as
+    Stretching on the weapon, 6E1 p.286), which the view carries in
+    ``weapon_reach_m``. RULING R22 (controller, 2026-12-04): the sum, read
+    fresh, so a pole stays 2m longer than his arm when his own Reach
+    changes mid-fight, and no view can stand in his own Reach for the
+    weapon's.
+
+    Reach is the Hand-To-Hand boundary (6E2 p.56); a ranged attack is
+    governed by its range instead (6E2 p.36), so asking one's Reach raises
+    `RangedAttackHasNoReach`. ``attack`` is required; his bare hands are
     `combat_stats().reach_m`.
     """
     if attack is None:
         raise ValueError("attack_reach_m needs the attack; his bare hands "
                          "reach combat_stats().reach_m")
+    if attack.is_ranged:
+        raise RangedAttackHasNoReach(
+            f"{attack.name!r} is a ranged attack ({attack.range_m:g}m): it has "
+            "a range (6E2 p.36), not a Reach (6E2 p.56). Ask only of a melee "
+            "attack.")
     own = float(combatant.combat_stats().reach_m)
-    return max(own, float(attack.reach_m))
+    return own + float(attack.weapon_reach_m)
 
 
 def longest_reach_m(combatant) -> float:
@@ -80,6 +97,5 @@ def longest_reach_m(combatant) -> float:
     reaches 3m (6E2 p.203) though his fist reaches 1m. What a threat or a
     close reckons with when the attack is not yet chosen."""
     own = float(combatant.combat_stats().reach_m)
-    melee = [a for a in combatant.attacks
-             if not getattr(a, "is_ranged", (getattr(a, "range_m", 0) or 0) > 0)]
+    melee = [a for a in combatant.attacks if not a.is_ranged]
     return max([own, *(attack_reach_m(combatant, a) for a in melee)])

@@ -125,7 +125,7 @@ def _fighter(name: str, side: Side, dex: int) -> HeroCombatant:
             # False default is classified hand-to-hand and gated away by
             # reach the moment a Scene supplies real distances.
             is_ranged=True,
-            source_id=f"{name}-eb", reduced_penetration=False, reduced_by_range=False,
+            source_id=f"{name}-eb", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
         )],
     )
 

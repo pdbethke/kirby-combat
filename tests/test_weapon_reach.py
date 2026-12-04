@@ -34,7 +34,11 @@ from kirby_dice import RandomRoller
 
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat import weapons as W
-from kirby_combat.actions.reach import attack_reach_m, longest_reach_m
+from kirby_combat.actions.reach import (
+    RangedAttackHasNoReach,
+    attack_reach_m,
+    longest_reach_m,
+)
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant, weapon_reach_m
 from kirby_combat.loop import run_phase
@@ -59,20 +63,28 @@ def _template_needed():
     require_template()
 
 
-def _pole(name: str, reach: int):
-    """A hand-built pole weapon: an HKA and ``reach`` metres of Stretching,
-    one Compound Power (6E1 p.121), bought as equipment."""
+def _pole(name: str, reach: int, *, dice: int = 1):
+    """A hand-built pole weapon: a ``dice``d6 HKA and ``reach`` metres of
+    Stretching, one Compound Power (6E1 p.121), bought as equipment."""
     from kirby_cost.builder import CompoundPurchase, Kind, Pick, Purchase
 
-    attack = Purchase(Kind.EQUIPMENT, "HKA", 1, name, None, (),
+    attack = Purchase(Kind.EQUIPMENT, "HKA", dice, name, None, (),
                       (Pick("FOCUS", 0, "OAF"),), "PD")
     stretch = Purchase(Kind.EQUIPMENT, "STRETCHING", reach, f"{name} Reach", None, (),
                        tuple(Pick(x, 0, o) for x, o in _REACH_MODS), None)
     return CompoundPurchase(Kind.EQUIPMENT, name, (attack, stretch))
 
 
-def _man(id_, side, *, gear=()):
-    from kirby_cost.builder import Template, apply, buy_compound, new_build
+def _gun(name: str):
+    """A hand-built gun: a 1d6 RKA through an Obvious Accessible Focus."""
+    from kirby_cost.builder import Kind, Pick, Purchase
+
+    return Purchase(Kind.EQUIPMENT, "RKA", 1, name, None, (),
+                    (Pick("FOCUS", 0, "OAF"),), "PD")
+
+
+def _man(id_, side, *, gear=(), guns=()):
+    from kirby_cost.builder import Template, apply, buy, buy_compound, new_build
     from kirby_cost.io.build_json import build_from_json
     from kirby_cost.template.hdt_provider import HDTTemplateProvider
 
@@ -82,6 +94,8 @@ def _man(id_, side, *, gear=()):
                     base_points=175, disad_points=0, experience=0)
     for compound in gear:
         doc = apply(doc, buy_compound(doc, compound, template=template))
+    for gun in guns:
+        doc = apply(doc, [buy(doc, gun, template=template)])
     hero = build_from_json(doc)
     return replace(HeroCombatant.from_build(hero, id=id_), side=Side.named(side))
 
@@ -156,6 +170,84 @@ def test_fist_still_one_metre_beside_the_spear():
     assert longest_reach_m(_man("bare", "b")) == 1.0
 
 
+class _Stats:
+    """`combat_stats()` as `attack_reach_m` reads it: his own Reach."""
+
+    def __init__(self, reach_m: float):
+        self.reach_m = reach_m
+
+
+class _ReachNow:
+    """A man whose own Reach (6E2 p.56) is whatever it is this Phase."""
+
+    def __init__(self, reach_m: float):
+        self.reach_m = reach_m
+
+    def combat_stats(self):
+        return _Stats(self.reach_m)
+
+
+def test_weapon_reach_follows_his_own_reach_mid_fight():
+    """RULING R22 (controller, 2026-12-04), on 6E2 p.56 and p.203: an
+    attack reaches his own Reach NOW plus its weapon's. When his own Reach
+    grows mid-fight (more Stretching), the pole reaches that much further;
+    the view recorded at the start does not pin it."""
+    pole = _named(_man("spear", "a", gear=[_pole("Pole", 2)]), "Pole")
+    man = _ReachNow(1.0)
+    assert attack_reach_m(man, pole) == 3.0
+    man.reach_m = 2.0
+    assert attack_reach_m(man, pole) == 4.0
+    man.reach_m = 1.0
+    assert attack_reach_m(man, pole) == 3.0
+
+
+def test_view_carries_the_weapons_own_metres():
+    """`AttackPower.weapon_reach_m` is the weapon's own Reach (6E2 p.203),
+    0.0 for a fist and for a ranged attack (RULING R22)."""
+    man = _man("spear", "a", gear=[_pole("Pole", 2)], guns=[_gun("Gun")])
+    assert _named(man, "Pole").weapon_reach_m == 2.0
+    assert _named(man, "Gun").weapon_reach_m == 0.0
+    assert man.str_strike_view().weapon_reach_m == 0.0
+
+
+def test_a_ranged_attack_has_no_reach():
+    """Reach is the Hand-To-Hand boundary (6E2 p.56); a ranged attack is
+    governed by its range (6E2 p.36), so asking its Reach is refused by
+    name rather than answered with his own (RULING R22)."""
+    man = _man("shooter", "a", guns=[_gun("Gun")])
+    gun = _named(man, "Gun")
+    assert gun.is_ranged
+    with pytest.raises(RangedAttackHasNoReach, match="Gun"):
+        attack_reach_m(man, gun)
+
+
+def test_a_view_built_without_the_build_is_refused():
+    """A melee attack's Reach needs his build (6E2 p.56): one built without
+    it raises instead of carrying a silent 0.0 (RULING R22)."""
+    from kirby_combat.hero_view import MeleeViewNeedsTheBuild, _build_attack_power
+
+    man = _man("spear", "a", gear=[_pole("Pole", 2)])
+    (compound,) = man.hero.equipment
+    (attack_part,) = [p for p in compound.powers if p.xmlid == "HKA"]
+    with pytest.raises(MeleeViewNeedsTheBuild, match="Pole"):
+        _build_attack_power(attack_part, str_for_augmentation=10, hero=None)
+
+
+def test_a_rebuilt_combatant_keeps_the_weapons_metres():
+    """The snapshot round-trips `weapon_reach_m` (RULING R22)."""
+    from kirby_combat.serialization.from_dict import from_dict
+    from kirby_combat.serialization.to_dict import to_dict
+
+    pole = _named(_man("spear", "a", gear=[_pole("Pole", 2)]), "Pole")
+    data = to_dict(pole)
+    assert data["weapon_reach_m"] == 2.0
+    assert from_dict(data) == pole
+    del data["weapon_reach_m"]
+    from kirby_combat.serialization.from_dict import FightPredates043
+    with pytest.raises(FightPredates043, match="weapon_reach_m"):
+        from_dict(data)
+
+
 # ---------------------------------------------------------------------------
 # The offer
 # ---------------------------------------------------------------------------
@@ -185,6 +277,48 @@ def test_spear_offered_at_three_not_four():
     assert _direct_attacks(session_at(4.0), "spear") == set()
     # A step closer and his hands reach too.
     assert _str_strikes(session_at(1.0), "spear")
+
+
+def _offered(session, who, kind):
+    return {a._attack_view.name for a in _situation_for(session, who).menu
+            if a.kind == kind and a.target_id == "foe"}
+
+
+@pytest.mark.parametrize("kind", ["push", "spread"])
+def test_push_and_spread_offered_at_the_weapons_reach(kind):
+    """A Push (6E2 p.133) and a Spread (6E2 p.52) of a melee attack are
+    offered where THAT attack reaches (6E2 p.56 plus its weapon's, p.203):
+    the pole's at 3m, not at 4m. A 3d6 pole, so a Spread has dice to give."""
+    def session_at(gap):
+        return _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                      _man("spear", "a", gear=[_pole("Pole", 2, dice=3)]),
+                      _man("foe", "b"), scene=_scene(gap))
+
+    assert "Pole" in _offered(session_at(3.0), "spear", kind)
+    assert "Pole" not in _offered(session_at(4.0), "spear", kind)
+
+
+def test_a_wall_is_struck_at_the_weapons_reach():
+    """A melee attack on a construct needs it inside THAT attack's reach
+    (6E2 p.56, p.203): the pole strikes a wall 3m off, not one 4m off."""
+    from kirby_combat.enumeration import enumerate_actions
+    from kirby_combat.scene import Construct
+
+    man = _man("spear", "a", gear=[_pole("Pole", 2, dice=3)])
+    foe = _man("foe", "b")
+
+    def wall_struck(gap):
+        wall = Construct(
+            obj_id="w1", kind="wall", blocks_los=True, def_value=2, body=8,
+            segment=(Position(10.0 + gap, 0.0, 0.0),
+                     Position(10.0 + gap, 20.0, 0.0)))
+        scene = _scene(10.0)
+        menu = enumerate_actions(man, [foe], has_scene=True, constructs=[wall],
+                                 scene=scene, distances={"foe": 10.0})
+        return [a._attack_view.name for a in menu if a.kind == "attack_construct"]
+
+    assert wall_struck(3.0) == ["Pole"]
+    assert wall_struck(4.0) == []
 
 
 def test_close_and_strike_closes_each_attack_to_its_own_reach():

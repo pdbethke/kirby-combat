@@ -1648,7 +1648,7 @@ def _resolve_throw(
             damage_dice=max(1, int(dice)), half_die=False, plus_one=False,
             damage_type="normal", defense_type="pd", range_m=0.0,
             uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-            increased_stun_mult=0, source_id=held_id or "thrown", reduced_penetration=False, reduced_by_range=False,
+            increased_stun_mult=0, source_id=held_id or "thrown", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
         )
         hit = apply_attack_to_construct(
             missile, DiceValues(damage=roller.roll_dice(max(1, int(dice)), 6)),
@@ -1705,7 +1705,7 @@ def _resolve_throw(
             range_m=float(getattr(outcome, "distance_m", 0.0) or 0.0),
             uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
             increased_stun_mult=0, is_ranged=True,
-            source_id=held_id or "thrown", reduced_penetration=False, reduced_by_range=False,
+            source_id=held_id or "thrown", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
         )
         attack = AttackInput(
             attacker=actor, target=target, power=missile,

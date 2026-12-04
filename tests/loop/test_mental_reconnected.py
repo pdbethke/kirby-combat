@@ -41,7 +41,7 @@ def _power(xmlid: str, levels: int = 10) -> AttackPower:
         damage_type="normal", defense_type="md", range_m=100,
         uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        source_id=f"src-{xmlid}", reduced_penetration=False, reduced_by_range=False,
+        source_id=f"src-{xmlid}", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
     object.__setattr__(p, "levels", levels) if hasattr(p, "__dataclass_fields__") else None
     return p

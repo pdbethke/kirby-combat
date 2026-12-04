@@ -154,7 +154,7 @@ def test_a_set_actually_improves_the_attack_roll():
         xmlid="RKA", name="Colt revolver", damage_dice=2, half_die=False,
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=100.0, uses_str=False, str_min=0, armor_piercing=0,
-        penetrating=0, increased_stun_mult=0, is_ranged=True, beam=True, reduced_penetration=False, reduced_by_range=False,
+        penetrating=0, increased_stun_mult=0, is_ranged=True, beam=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
     shot = LegalAction(
         action_id="attack:wyatt:src1", kind="attack", target_id="wyatt",

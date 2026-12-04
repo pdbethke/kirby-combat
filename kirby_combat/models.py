@@ -148,7 +148,11 @@ class AttackPower:
     #: which is roughly double.
     active_points: int = 0
     is_ranged: bool = False       # True when range_m > 0
-    reach_m: float = 0.0         # effective melee reach in metres (0.0 for ranged)
+    #: His Reach when the view was built plus the weapon's (6E2 p.56, p.203),
+    #: 0.0 for a ranged attack. A record for display and the tactics' rough
+    #: "how far can he hurt anybody"; the reach a blow is gated and resolved
+    #: at is `actions.reach.attack_reach_m` (his Reach now + `weapon_reach_m`).
+    reach_m: float = 0.0
     avad: bool = False              # Attack Versus Alternate Defense / NND
     avad_defense: str = ""          # the named alternate defense (free text); "" when avad is False
     avad_does_body: bool = False    # AVAD does STUN only (6E1 p328) unless it bought Does BODY (+1)
@@ -241,6 +245,16 @@ class AttackPower:
     #: is left. REQUIRED, with no default, for the reason
     #: `reduced_penetration` is; keyword-only so it can follow defaulted fields.
     reduced_by_range: bool = field(kw_only=True)
+    #: The weapon's OWN Reach in metres (6E2 p.203: Medium +1m, Long +2m,
+    #: Extra Long +3m), bought as Stretching limited to the weapon (6E1
+    #: p.286; `hero_view.weapon_reach_m`). 0.0 for an attack with no weapon
+    #: Reach, and for every ranged attack. REQUIRED, with no default (RULING
+    #: R22, controller, 2026-12-04): `actions.reach.attack_reach_m` adds it to
+    #: his own Reach as it stands NOW, so a weapon keeps its metres when his
+    #: own Reach changes mid-fight, and no view can stand in his own Reach
+    #: for the weapon's by carrying a sentinel. Keyword-only, as
+    #: `reduced_penetration` is.
+    weapon_reach_m: float = field(kw_only=True)
 
 
 @dataclass
@@ -463,7 +477,7 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
             penetrating=0,
             increased_stun_mult=0,
             is_ranged=False,
-            reach_m=BASE_REACH_M, reduced_penetration=False, reduced_by_range=False,
+            reach_m=BASE_REACH_M, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
         )
 
     @property

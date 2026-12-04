@@ -123,9 +123,9 @@ def _ensure_registry() -> None:
 
 
 class FightPredates043(ValueError):
-    """A recorded AttackPower with no `reduced_penetration` or
-    `reduced_by_range`: the fight was recorded before kirby-combat 0.43.0 and
-    must be re-recorded."""
+    """A recorded AttackPower with no `reduced_penetration`,
+    `reduced_by_range` or `weapon_reach_m`: the fight was recorded before
+    kirby-combat 0.43.0 and must be re-recorded."""
 
 
 def _coerce_field(field_type: Any, value: Any) -> Any:
@@ -518,7 +518,8 @@ def from_dict(data: Any) -> Any:
             kind = next(f.default for f in fields(cls) if f.name == "kind")
             data = upgrade(kind, data, cls.FORMAT)
         elif type_name == "AttackPower" and (
-                missing := [k for k in ("reduced_penetration", "reduced_by_range")
+                missing := [k for k in ("reduced_penetration", "reduced_by_range",
+                                        "weapon_reach_m")
                             if k not in data]):
             # Old fights are disposable (Peter, 2026-12-03: "you can nuke
             # the old fights"), as for a slot recorded without its `steps`:
@@ -527,8 +528,9 @@ def from_dict(data: Any) -> Any:
                 f"attack {data.get('name')!r} (source {data.get('source_id')!r}) "
                 f"was recorded without {', '.join(f'`{k}`' for k in missing)}: "
                 "the fight predates kirby-combat 0.43.0, when Reduced "
-                "Penetration (6E1 p.390) began to split an attack's BODY and "
-                "Reduced By Range (6E1 p.390) to thin it with distance. "
+                "Penetration (6E1 p.390) began to split an attack's BODY, "
+                "Reduced By Range (6E1 p.390) to thin it with distance, and "
+                "an attack to carry its weapon's own Reach (6E2 p.203). "
                 "Re-record it from the canonical character with "
                 "HeroCombatant.from_build(...).")
         kwargs: dict[str, Any] = {}

@@ -130,7 +130,7 @@ def test_a_zero_point_slot_is_not_usable_in_enumeration():
             plus_one=False, damage_type="normal", defense_type="ed",
             range_m=60.0, uses_str=False, str_min=0, armor_piercing=0,
             penetrating=0, increased_stun_mult=0, framework_xmlid="MULTIPOWER",
-            framework_id="kmp", slot_id=sid, reduced_penetration=False, reduced_by_range=False)
+            framework_id="kmp", slot_id=sid, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0)
 
     s = _split(_session(), SPLIT)
     alice, bob = s.combatants["alice"], s.combatants["bob"]

@@ -11,7 +11,7 @@ def _power(dice=3, damage_type="normal"):
     return AttackPower(xmlid="BLAST", name="Blast", damage_dice=dice, half_die=False,
                        plus_one=False, damage_type=damage_type, defense_type="pd",
                        range_m=50.0, uses_str=False, str_min=0, armor_piercing=0,
-                       penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False)
+                       penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0)
 
 
 def _dice(values):
@@ -82,7 +82,7 @@ def _attack(defense_type: str, damage_type: str = "normal") -> AttackPower:
         xmlid="TEST", name="Test", damage_dice=6, half_die=False, plus_one=False,
         damage_type=damage_type, defense_type=defense_type, range_m=100,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False,
+        increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
 
 

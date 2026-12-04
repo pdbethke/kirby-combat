@@ -57,7 +57,7 @@ def impact_power(dice: int, name: str) -> AttackPower:
         xmlid="IMPACT", name=name, damage_dice=int(dice), half_die=False,
         plus_one=False, damage_type="normal", defense_type="pd", range_m=0.0,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, no_knockback=True, reduced_penetration=False, reduced_by_range=False,
+        increased_stun_mult=0, no_knockback=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
 
 

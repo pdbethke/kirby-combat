@@ -171,7 +171,7 @@ def _rka(dice=3):
         xmlid="RKA", name="Fire Blast", damage_dice=dice, half_die=False,
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=50.0, uses_str=False, str_min=0, armor_piercing=0,
-        penetrating=0, increased_stun_mult=0, is_ranged=True, source_id="rka", reduced_penetration=False, reduced_by_range=False)
+        penetrating=0, increased_stun_mult=0, is_ranged=True, source_id="rka", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0)
 
 
 def _shoot(aim, template, damage=(5, 5, 3)):

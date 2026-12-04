@@ -1833,6 +1833,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
             increased_stun_mult=0,
             is_ranged=False,
             reach_m=stats.reach_m, reduced_penetration=False, reduced_by_range=False,
+            # His bare hand: no weapon, no weapon Reach (6E2 p.203).
+            weapon_reach_m=0.0,
         )
 
     def _str_characteristic_id(self) -> Optional[str]:
@@ -3592,14 +3594,18 @@ def _str_augment_dice(dice, damage_type: str, str_: int):
     return augment_with_str(dice, damage_type, str_)
 
 
+class MeleeViewNeedsTheBuild(Exception):
+    """A melee attack view was asked for without his build: its Reach is his
+    own (6E2 p.56) plus its weapon's (6E2 p.203), and neither can be read
+    without it. RULING R22 (controller, 2026-12-04). Not a ValueError, so
+    `_try_attack`'s "not an attack that builds" net cannot swallow it."""
+
+
 def _build_attack_power(
     power,
     *,
     str_for_augmentation: int = 0,
-    # Degraded-mode contract: when hero is None, melee reach_m falls back to
-    # 0.0 (see reach_m_val below). Callers that need correct melee reach MUST
-    # pass hero=<the attacker's hero object>.
-    hero=None,
+    hero,
 ) -> AttackPower:
     """Project a HD power into the flat AttackPower record.
 
@@ -3609,11 +3615,13 @@ def _build_attack_power(
     Doubling Rule (cap at base DCs). Pass 0 (or omit) for views that
     don't need augmentation, e.g. when only inspecting the bare power.
 
-    ``hero`` (optional): the attacker's hero object. When provided,
-    ``is_ranged`` and ``reach_m`` are set on the returned AttackPower.
-    Melee attacks carry the attacker's effective reach (1m base + Stretching,
-    6E2 p.56) plus the weapon's own (`weapon_reach_m`, 6E2 p.203); ranged
-    attacks carry 0.0 for reach_m.
+    ``hero`` (REQUIRED, keyword): the build he fights from. A melee
+    attack's ``reach_m`` is his Reach (1m base + Stretching, 6E2 p.56) plus
+    the weapon's own, and ``weapon_reach_m`` the weapon's own alone
+    (`weapon_reach_m`, 6E2 p.203, 6E1 p.286); a ranged attack carries 0.0
+    for both. RULING R22 (controller, 2026-12-04): ``hero=None`` is accepted
+    only for a ranged attack, which needs no Reach; a melee one raises
+    `MeleeViewNeedsTheBuild` rather than carrying a silent 0.0 Reach.
     """
     from kirby_cost.io.framework_access import framework_kind, avad_alternate_defense
     _fw_access = True
@@ -3763,9 +3771,13 @@ def _build_attack_power(
     # A melee attack reaches as far as he does (6E2 p.56) plus its own
     # weapon's Reach (6E2 p.203, bought as Stretching on the weapon, 6E1
     # p.286; `weapon_reach_m`).
-    reach_m_val = (0.0 if is_ranged else
-                   (_base_reach_m(hero) + weapon_reach_m(power)
-                    if hero is not None else 0.0))
+    if not is_ranged and hero is None:
+        raise MeleeViewNeedsTheBuild(
+            f"{name!r} is a melee attack: its Reach is his own (6E2 p.56) plus "
+            "its weapon's (6E2 p.203), so _build_attack_power needs hero=<the "
+            "build he fights from>.")
+    weapon_reach_val = 0.0 if is_ranged else weapon_reach_m(power)
+    reach_m_val = 0.0 if is_ranged else _base_reach_m(hero) + weapon_reach_val
 
     return AttackPower(
         # Identity, so consumers can find this power again without guessing
@@ -3788,6 +3800,7 @@ def _build_attack_power(
         increased_stun_mult=0,
         is_ranged=is_ranged,
         reach_m=reach_m_val,
+        weapon_reach_m=weapon_reach_val,
         avad=bool(avad_def),
         avad_defense=(avad_def or ""),
         avad_does_body=avad_does_body,

@@ -77,7 +77,7 @@ def test_attacks_and_defenses_are_explicit():
         half_die=False, plus_one=False,
         damage_type="normal", defense_type="ed", range_m=20,
         uses_str=False, str_min=0,
-        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False,
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
     armor = DefenseItem(name="Armor", rpd=4, red=4, is_resistant=True)
 

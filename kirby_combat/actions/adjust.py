@@ -105,7 +105,7 @@ def range_m(power) -> float:
 def _attack_view(power):
     """The power as the to-hit door wants it: an `AttackPower` with no
     damage dice, its range and its identity."""
-    from kirby_combat.hero_view import _has_modifier
+    from kirby_combat.hero_view import _has_modifier, weapon_reach_m
     from kirby_combat.models import AttackPower
 
     reach = range_m(power)
@@ -118,6 +118,9 @@ def _attack_view(power):
         no_range_modifier=_has_modifier(power, "NORANGEMODIFIER"),
         active_points=int(float(getattr(power, "active_cost", 0) or 0)),
         is_ranged=reach > 0, source_id=str(getattr(power, "id", "") or ""), reduced_penetration=False, reduced_by_range=False,
+        # A touch Drain bought on a long weapon reaches with it (6E2 p.203,
+        # 6E1 p.286); a ranged one has no Reach (RULING R22).
+        weapon_reach_m=0.0 if reach > 0 else weapon_reach_m(power),
     )
 
 

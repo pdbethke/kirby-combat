@@ -35,8 +35,14 @@ class _HKA:
         self.id = "claws"
 
 
+class _Bare:
+    """The build he fights from: no Stretching, so a 1m Reach (6E2 p.56).
+    A melee view needs one (RULING R22, controller, 2026-12-04)."""
+    powers: tuple = ()
+
+
 def _dice(power, strength):
-    ap = _build_attack_power(power, str_for_augmentation=strength)
+    ap = _build_attack_power(power, str_for_augmentation=strength, hero=_Bare())
     return ap.damage_dice, ap.half_die, ap.plus_one
 
 

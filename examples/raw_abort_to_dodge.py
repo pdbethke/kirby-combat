@@ -73,7 +73,7 @@ def _attack(source_id: str, *, melee: bool) -> AttackPower:
         half_die=False, plus_one=False,
         damage_type="normal", defense_type="ed", range_m=range_m,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, source_id=source_id, is_ranged=range_m > 0, reduced_penetration=False, reduced_by_range=False,
+        increased_stun_mult=0, source_id=source_id, is_ranged=range_m > 0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
 
 

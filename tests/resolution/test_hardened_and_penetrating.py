@@ -61,7 +61,7 @@ def _gun(dice=4, *, ap=0, pen=0, killing=True):
         damage_type="killing" if killing else "normal",
         defense_type="pd", range_m=50.0, uses_str=False, str_min=0,
         armor_piercing=ap, penetrating=pen, increased_stun_mult=0,
-        is_ranged=True, source_id="gun", reduced_penetration=False, reduced_by_range=False)
+        is_ranged=True, source_id="gun", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0)
 
 
 def _armour(pd, *, hardened=0, impenetrable=0, name="plate"):

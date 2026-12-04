@@ -53,7 +53,8 @@ def _expected(hero: HeroCombatant, points: int):
     """The attack view built from the priced copy, the way the engine must."""
     fit = levels_within(_power(hero, ARMAMENTS), points, hero=None)
     return _build_attack_power(
-        fit.power, str_for_augmentation=hero.combat_stats().str_)
+        fit.power, str_for_augmentation=hero.combat_stats().str_,
+        hero=hero._build())
 
 
 def test_the_build_as_written_before_the_opening_is_unchanged():

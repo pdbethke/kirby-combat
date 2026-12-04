@@ -74,7 +74,7 @@ def test_a_hand_stated_attack_still_prices_from_its_points():
         xmlid="ENERGYBLAST", name="b", damage_dice=12, half_die=False,
         plus_one=False, damage_type="normal", defense_type="ed", range_m=100,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-        increased_stun_mult=0, active_points=60, reduced_penetration=False, reduced_by_range=False)
+        increased_stun_mult=0, active_points=60, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0)
     assert stated.end_per_use is None
     assert end_cost(stated) == 6
 

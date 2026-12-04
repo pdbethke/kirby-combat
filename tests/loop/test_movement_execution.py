@@ -218,7 +218,9 @@ def test_a_reposition_strike_is_capped_at_a_half_move():
 def test_move_strike_closes_on_the_target_then_strikes():
     session = _session(apart=10.0)
     resolved = _resolve(session, _act(
-        "move_strike", _attack_view=blast("eb", dice=8),
+        # A melee blow: move-and-strike closes to Reach (6E2 p.56), and a
+        # ranged attack has none (RULING R22, controller, 2026-12-04).
+        "move_strike", _attack_view=blast("fist", dice=8, range_m=0),
     ))
     assert position_of(resolved.session.scene, "actor").x > 0.0
     assert resolved.result is not None

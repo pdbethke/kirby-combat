@@ -90,7 +90,7 @@ def rifle(name: str = "Winchester") -> AttackPower:
         minus_one=False, damage_type="killing", defense_type="pd",
         range_m=200.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True,
-        source_id=f"gun-{name.lower()}", charges=8, active_points=40, reduced_penetration=False, reduced_by_range=False,
+        source_id=f"gun-{name.lower()}", charges=8, active_points=40, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
 
 
@@ -107,7 +107,7 @@ def revolver(name: str = "Revolver") -> AttackPower:
         range_m=50.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True,
         source_id=f"gun-{name.lower().replace(' ', '-')}", charges=6,
-        active_points=30, reduced_penetration=False, reduced_by_range=False,
+        active_points=30, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
 
 

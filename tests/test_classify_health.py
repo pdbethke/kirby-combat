@@ -284,7 +284,7 @@ def test_the_rationale_says_the_percentage_the_tactic_turned_on():
         plus_one=False, damage_type="normal", defense_type="ed",
         range_m=100.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, source_id="a-eb",
-        is_ranged=True, reduced_penetration=False, reduced_by_range=False,
+        is_ranged=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
     actor = synthetic_combatant(
         id="a", name="a", spd=4, dex=20, max_stun=40, max_body=12,

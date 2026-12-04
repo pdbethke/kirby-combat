@@ -117,7 +117,11 @@ def _action(kind: str, **kw) -> LegalAction:
 #: function does rather than on who called it.
 DOORS = [
     ("attack", lambda: _action("attack")),
-    ("move_strike", lambda: _action("move_strike")),
+    # A move-and-strike closes to Hand-To-Hand (6E2 p.56), so it carries a
+    # melee attack: a ranged one has no Reach to close to (RULING R22,
+    # controller, 2026-12-04; `actions.reach.RangedAttackHasNoReach`).
+    ("move_strike", lambda: _action(
+        "move_strike", _attack_view=blast("brute-fist", dice=2, range_m=0))),
     ("trip", lambda: _action("trip")),
     ("multiple_attack", lambda: _action(
         "multiple_attack", action_id="multiple_attack:self:all",
