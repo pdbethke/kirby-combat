@@ -88,8 +88,10 @@ def through_defenses(damage: DamageResult, damage_type: str,
 
 
 def dice_label(power) -> str:
-    """``power``'s dice as the book writes them: ``2d6+1``, ``1½d6``, ``3d6``."""
-    whole = f"{power.damage_dice}{'½' if power.half_die else ''}d6"
+    """``power``'s dice as the book writes them: ``2d6+1``, ``1½d6``, ``3d6``,
+    and a lone half die ``½d6`` (6E2 p.101), never ``0½d6``."""
+    count = "" if power.damage_dice == 0 and power.half_die else str(power.damage_dice)
+    whole = f"{count}{'½' if power.half_die else ''}d6"
     if power.plus_one:
         return whole + "+1"
     if power.minus_one:
@@ -193,7 +195,7 @@ def damage_taken(power, target, dice, template, *, distance_m,
     # location's STUN multiplier too. It is passed INTO each damage
     # function rather than applied to a result here, because the two
     # damage types put the subtraction in different places and only
-    # they know where "before defenses" is.
+    # they know where "before defenses" falls.
     surprise = surprise
     surprise_stun_x = surprise.stun_multiplier if surprise else 1
 

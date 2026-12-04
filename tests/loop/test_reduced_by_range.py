@@ -313,3 +313,14 @@ def test_a_lingering_reduced_by_range_power_is_refused_at_the_start(lingers):
     with pytest.raises(ReducedByRangeLingers, match=r"'a'.*beam"):
         run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise")
     assert chooser.menus == []
+
+
+def test_a_lone_half_die_is_labelled_as_the_book_writes_it():
+    """A 1/2d6 attack (6E2 p.101) reads "½d6", not "0½d6", with its pips."""
+    from kirby_combat.resolution.damage_taken import dice_label
+
+    half = replace(_gun(0, name="sting"), half_die=True)
+    assert dice_label(half) == "½d6"
+    assert dice_label(replace(half, plus_one=True)) == "½d6+1"
+    assert dice_label(replace(_gun(1), half_die=True)) == "1½d6"
+    assert dice_label(_gun(3)) == "3d6"
