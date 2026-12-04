@@ -38,7 +38,7 @@ def blaster():
                 armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
             ),
         ],
-        defenses=[DefenseItem(name="Force Field", pd=5, ed=5, rpd=5, red=5)],
+        defenses=[DefenseItem(name="Force Field", pd=5, ed=5, rpd=5, red=5, on_sheet=False)],
     )
 
 

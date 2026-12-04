@@ -763,7 +763,7 @@ def test_stunned_combatant_retains_grip_on_held_objects():
                 armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False,
             ),
         ],
-        defenses=[DefenseItem(name="Shield", pd=3, ed=3, is_resistant=False)],
+        defenses=[DefenseItem(name="Shield", pd=3, ed=3, is_resistant=False, on_sheet=False)],
     )
     session = _session(attacker, target)
 

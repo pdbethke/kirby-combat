@@ -69,7 +69,7 @@ def _armour(pd, *, hardened=0, impenetrable=0, name="plate"):
     are set -- an item with rpd and no pd reports a resistant total larger
     than the total it is part of."""
     return DefenseItem(name=name, pd=pd, rpd=pd, is_resistant=True,
-                       hardened=hardened, impenetrable=impenetrable)
+                       hardened=hardened, impenetrable=impenetrable, on_sheet=False)
 
 
 def _target(defenses):
@@ -190,7 +190,7 @@ def test_damage_reduction_does_not_cut_the_minimum():
     from kirby_combat.template import CombatTemplate
 
     target = _target([_armour(30), DefenseItem(name="dr", damage_reduction_pct=50,
-                                               is_resistant=True)])
+                                               is_resistant=True, on_sheet=False)])
     out = resolve_attack(
         AttackInput(attacker=_target([]), target=target, power=_gun(dice=4, pen=1),
                     distance_m=5.0, aim=None,

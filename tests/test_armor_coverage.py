@@ -646,10 +646,6 @@ def test_a_dose_keeps_the_armor_judged_where_it_landed(monkeypatch):
     # The pool is his resistant defense with the vest on, spent once across
     # the doses and never refilled (6E1 p.332). The vest's own share is
     # pinned apart from it: with it on less with it off (`as_struck`).
-    # KNOWN DEFECT (pre-existing, for its own task): Resistant Protection is
-    # counted twice by `compute_defense` (in the totals and as an item) and
-    # clamped to the total, so the vest's rPD 6 reads as 8 here. Fixing that
-    # double count must change this 8 to 6, deliberately.
     from kirby_combat.armor_coverage import as_struck
     from kirby_combat.resolution.defense import compute_defense
 
@@ -660,9 +656,9 @@ def test_a_dose_keeps_the_armor_judged_where_it_landed(monkeypatch):
     pool_with = compute_defense(vest, acid).resistant_defense
     pool_without = compute_defense(without, acid).resistant_defense
     assert pool_without == 0
-    assert pool_with - pool_without == 8        # the vest's share: see above
+    assert pool_with - pool_without == 6        # the vest's rPD 6
     absorbed = [d["defense_absorbed_body"] for d in made_doses]
-    assert absorbed[0] == 6 and sum(absorbed) == pool_without + 8
+    assert absorbed[0] == 6 and sum(absorbed) == pool_without + 6
     assert parity.divergence(missed) == []
     assert parity.divergence(made) == []
 

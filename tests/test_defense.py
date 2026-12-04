@@ -89,8 +89,8 @@ class TestDefenseItems:
     def test_defense_items_stack(self):
         """PD=10, rPD=5 + ForceField(pd=5,rpd=5) + Armor(pd=3,rpd=3) → total=18, resistant=13."""
         target = _make_combatant(pd=10, rpd=5, defenses=[
-            DefenseItem(name="Force Field", pd=5, rpd=5),
-            DefenseItem(name="Armor", pd=3, rpd=3),
+            DefenseItem(name="Force Field", pd=5, rpd=5, on_sheet=False),
+            DefenseItem(name="Armor", pd=3, rpd=3, on_sheet=False),
         ])
         power = _make_power(defense_type="pd")
         profile = compute_defense(target, power)
@@ -100,7 +100,7 @@ class TestDefenseItems:
     def test_items_with_wrong_type_do_not_stack(self):
         """ED items do not add to PD totals."""
         target = _make_combatant(pd=5, defenses=[
-            DefenseItem(name="Energy Armor", ed=10, red=10),
+            DefenseItem(name="Energy Armor", ed=10, red=10, on_sheet=False),
         ])
         power = _make_power(defense_type="pd")
         profile = compute_defense(target, power)
@@ -142,7 +142,7 @@ class TestKnockbackResistance:
     def test_knockback_resistance_stacks_with_items(self):
         """Target KB resist 10 + item KB resist 5 → total 15."""
         target = _make_combatant(knockback_resistance=10, defenses=[
-            DefenseItem(name="KB Resist Boots", knockback_resistance=5),
+            DefenseItem(name="KB Resist Boots", knockback_resistance=5, on_sheet=False),
         ])
         power = _make_power(defense_type="pd")
         profile = compute_defense(target, power)
@@ -153,7 +153,7 @@ class TestAggregateExtras:
     def test_damage_reduction_aggregated(self):
         """damage_reduction_pct sums across items."""
         target = _make_combatant(defenses=[
-            DefenseItem(name="DR Field", damage_reduction_pct=25),
+            DefenseItem(name="DR Field", damage_reduction_pct=25, on_sheet=False),
         ])
         power = _make_power(defense_type="pd")
         profile = compute_defense(target, power)
@@ -162,7 +162,7 @@ class TestAggregateExtras:
     def test_damage_negation_aggregated(self):
         """damage_negation sums across items."""
         target = _make_combatant(defenses=[
-            DefenseItem(name="Negation", damage_negation=3),
+            DefenseItem(name="Negation", damage_negation=3, on_sheet=False),
         ])
         power = _make_power(defense_type="pd")
         profile = compute_defense(target, power)

@@ -3029,6 +3029,33 @@ class DefenceTerms:
              for k, v in self.naked_resistant.items()})
 
 
+_RESISTANT_PROTECTION_XMLIDS = frozenset({"FORCEFIELD", "RESISTANTPROTECTION",
+                                          "ARMOR"})
+
+
+def resistant_protection_split(p) -> tuple[int, int, int, int]:
+    """``(pd, ed, md, power_defense)`` one Resistant Protection gives, as
+    the build declares it (6E1 p.277: the buyer says which defenses it
+    provides when he buys it). The one reading of the split: the stat block
+    (`defence_terms`) and the item (`_power_to_defense_item`) both take it
+    from here.
+
+    ASK THE BUILD. HD splits Resistant Protection across PD/ED/MD/POWD on
+    the element itself (PDLEVELS/EDLEVELS/...), and `ForceField.XML_ATTRS`
+    has read them for a long time. This used to guess half-and-half instead
+    -- Power Lad's 45 points became 23/22 rather than the 25/20 he bought --
+    because the split was believed to live on adders. The halves are kept
+    only for a build that genuinely declares none (pre-existing; a
+    defaulted split, flagged here rather than silently kept).
+    """
+    split = tuple(int(getattr(p, f, 0) or 0)
+                  for f in ("pd_levels", "ed_levels", "md_levels", "powd_levels"))
+    if any(split):
+        return split
+    levels = int(getattr(p, "levels", 0) or 0)
+    return (levels // 2 + (levels % 2), levels // 2, 0, 0)
+
+
 def defence_terms(p) -> "DefenceTerms":
     """One purchase's terms (`_compute_stats_from_hero` composes them)."""
     pd_bonus = ed_bonus = rpd = red = md = powd = flashd = 0
@@ -3041,26 +3068,12 @@ def defence_terms(p) -> "DefenceTerms":
 
     xmlid = (getattr(p, "xmlid", None) or "").upper()
     levels = int(getattr(p, "levels", 0) or 0)
-    if xmlid in {"FORCEFIELD", "RESISTANTPROTECTION", "ARMOR"}:
-        # ASK THE BUILD. HD splits Resistant Protection across PD/ED/MD/
-        # POWD on the element itself (PDLEVELS/EDLEVELS/...), and
-        # `ForceField.XML_ATTRS` has read them for a long time. This used
-        # to guess half-and-half instead -- Power Lad's 45 points became
-        # 23/22 rather than the 25/20 he bought -- because the split was
-        # believed to live on adders. Falls back to the old halves only
-        # when a build genuinely declares none.
-        split_pd = int(getattr(p, "pd_levels", 0) or 0)
-        split_ed = int(getattr(p, "ed_levels", 0) or 0)
-        split_md = int(getattr(p, "md_levels", 0) or 0)
-        split_powd = int(getattr(p, "powd_levels", 0) or 0)
-        if split_pd or split_ed or split_md or split_powd:
-            rpd += split_pd
-            red += split_ed
-            md += split_md
-            powd += split_powd
-        else:
-            rpd += levels // 2 + (levels % 2)
-            red += levels // 2
+    if xmlid in _RESISTANT_PROTECTION_XMLIDS:
+        split_pd, split_ed, split_md, split_powd = resistant_protection_split(p)
+        rpd += split_pd
+        red += split_ed
+        md += split_md
+        powd += split_powd
     elif xmlid == "PD":
         pd_bonus += levels
         # If this PD-power row carries a RESISTANT advantage, the
@@ -3319,7 +3332,7 @@ def _power_to_defense_items(power, xmlid: str) -> list[DefenseItem]:
             continue
         out.append(DefenseItem(
             name=name, damage_negation=dcs, damage_class=cls,
-            dr_resistant=resistant,
+            dr_resistant=resistant, on_sheet=False,
         ))
     return out
 
@@ -3338,13 +3351,17 @@ def _power_to_defense_item(power, xmlid: str) -> DefenseItem | None:
     hardened = _modifier_levels(power, "HARDENED")
     impenetrable = _modifier_levels(power, "IMPENETRABLE")
 
-    if xmlid in {"FORCEFIELD", "RESISTANTPROTECTION", "ARMOR"}:
-        rpd = levels // 2 + (levels % 2)
-        red = levels // 2
+    # The defense Powers below are on his stat block already
+    # (`defence_terms` -> `compose_defences`), so each item says so
+    # (`on_sheet`): `compute_defense` reads it for its Hardened share and
+    # never adds its points a second time (6E1 p.277).
+    if xmlid in _RESISTANT_PROTECTION_XMLIDS:
+        rpd, red, md, powd = resistant_protection_split(power)
         return DefenseItem(
-            name=name, rpd=rpd, red=red,
+            name=name, pd=rpd, ed=red, rpd=rpd, red=red, md=md,
+            power_defense=powd,
             hardened=hardened, impenetrable=impenetrable,
-            is_resistant=True,
+            is_resistant=True, on_sheet=True,
         )
     if xmlid == "DAMAGEREDUCTION":
         # HD encodes the % tier in OPTIONID ("LVL25"/"LVL50"/"LVL75"
@@ -3362,7 +3379,7 @@ def _power_to_defense_item(power, xmlid: str) -> DefenseItem | None:
             damage_reduction_pct=pct,
             damage_class=cls,
             dr_resistant=resistant,
-            is_resistant=resistant,
+            is_resistant=resistant, on_sheet=False,
         )
     if xmlid == "DAMAGENEGATION":
         # One power, up to three classes: HD buys the DCs per class as the
@@ -3372,13 +3389,18 @@ def _power_to_defense_item(power, xmlid: str) -> DefenseItem | None:
             "Damage Negation is one DefenseItem per damage class; read it "
             "through _power_to_defense_items")
     if xmlid == "MENTALDEFENSE":
-        return DefenseItem(name=name, md=levels, hardened=hardened)
+        return DefenseItem(name=name, md=levels, hardened=hardened,
+                           on_sheet=True)
     if xmlid == "POWERDEFENSE":
-        return DefenseItem(name=name, power_defense=levels, hardened=hardened)
+        return DefenseItem(name=name, power_defense=levels, hardened=hardened,
+                           on_sheet=True)
     if xmlid == "FLASHDEFENSE":
-        return DefenseItem(name=name, flash_defense=levels, hardened=hardened)
+        return DefenseItem(name=name, flash_defense=levels, hardened=hardened,
+                           on_sheet=True)
     if xmlid == "KBRESISTANCE":
-        return DefenseItem(name=name, knockback_resistance=levels)
+        # Not on the stat block (`HeroCombatant.knockback_resistance` is 0).
+        return DefenseItem(name=name, knockback_resistance=levels,
+                           on_sheet=False)
     return None
 
 

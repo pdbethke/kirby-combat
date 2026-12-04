@@ -64,7 +64,7 @@ NIGHTJAR = StatBlockCombatant(
     max_stun=40, max_body=14, max_end=40,
     current_stun=40, current_body=14, current_end=40,
     attacks=[ENERGY_BLAST],
-    defenses=[DefenseItem(name="Armored Cape", pd=4, ed=4, rpd=4, red=4, is_resistant=True)],
+    defenses=[DefenseItem(name="Armored Cape", pd=4, ed=4, rpd=4, red=4, is_resistant=True, on_sheet=False)],
 )
 
 VOLT = StatBlockCombatant(
@@ -76,7 +76,7 @@ VOLT = StatBlockCombatant(
     max_stun=45, max_body=12, max_end=50,
     current_stun=45, current_body=12, current_end=50,
     attacks=[ENERGY_BLAST],
-    defenses=[DefenseItem(name="Force Field", ed=12, red=8)],
+    defenses=[DefenseItem(name="Force Field", ed=12, red=8, on_sheet=False)],
     knockback_resistance=2,  # 2m KB resistance
 )
 

@@ -40,7 +40,7 @@ def _men():
         id="b", name="b", ocv=3, dcv=1, spd=2, dex=5, pd=4, ed=_ED,
         max_stun=200, max_body=12, max_end=40, side=Side.named("y"),
         defenses=[DefenseItem(name="Negate Energy", damage_negation=2,
-                              damage_class="energy", dr_resistant=True)])
+                              damage_class="energy", dr_resistant=True, on_sheet=False)])
     return shooter, negator
 
 

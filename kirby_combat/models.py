@@ -336,6 +336,19 @@ class DefenseItem:
     # "Resistant Damage Negation" (default) from non-resistant
     # negation taken via the Nonresistant -¼ Limitation.
     dr_resistant: bool = True
+    #: Whether the points above are ALREADY on the combatant's stat block.
+    #: True for a built character's defense Powers (`hero_view.defense_view`:
+    #: Resistant Protection, Mental / Power / Flash Defense), which
+    #: `combat_stats` composes into his PD/ED/rPD/rED/MD/... (6E1 p.277:
+    #: Resistant Protection is resistant defense on top of his PD and ED);
+    #: `compute_defense` then reads the item only for what the sheet cannot
+    #: say (its Hardened share, its Impenetrable levels) and never adds its
+    #: points again. False for a hand-stated item on a stat block that does
+    #: not carry it, whose points `compute_defense` adds. REQUIRED, with no
+    #: default: until 0.43.0 every item was added, and a built man's
+    #: Resistant Protection counted twice. ``pd``/``ed`` are the points the
+    #: item supplies, ``rpd``/``red`` the resistant part of them.
+    on_sheet: bool = field(kw_only=True)
 
 
 @dataclass

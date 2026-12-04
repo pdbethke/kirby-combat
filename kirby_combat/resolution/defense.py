@@ -9,7 +9,9 @@ Aggregation order:
      An unrecognised defense_type RAISES -- see the map below.
   2. Resistant defense from target characteristics.
   3. Defense items: add applicable pd/ed/md/power_defense/flash_defense and
-     their resistant counterparts.
+     their resistant counterparts, for an item NOT already on the stat block
+     (`DefenseItem.on_sheet`); an on-sheet item is read for its Hardened
+     share only, so each point is counted once (6E1 p.277).
   4. Armor Piercing: halve total_defense and resistant_defense (integer division).
   5. Aggregate damage_reduction_pct, damage_negation, knockback_resistance.
 """
@@ -252,20 +254,28 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
         item_base: int = getattr(item, item_base_attr, 0)
         item_res: int = getattr(item, item_res_attr, 0)
 
-        if dtype in ("pd", "ed"):
-            added_base = item_base
-            added_res = item_res
-        else:
-            added_base = item_base
-            added_res = item_res
+        # EACH POINT ONCE (6E1 p.277: Resistant Protection is resistant
+        # defense on top of PD and ED). A built man's defense Powers are on
+        # his stat block already, read in steps 1 and 2; the stat block owns
+        # their points, since it is what Drains and Aids, Multipower splits
+        # and a rebuilt combatant's snapshot all act on. Such an item
+        # (`on_sheet`) is read only for its Hardened share below. Until
+        # 0.43.0 its points were added again: the resistant half doubled
+        # and, clamped to the total, made natural PD stop Killing BODY
+        # (6E1 p.17: only resistant defenses do); Mental, Power and Flash
+        # Defense bought as Powers counted twice in full.
+        added_base = 0 if item.on_sheet else item_base
+        added_res = 0 if item.on_sheet else item_res
 
         total_from_items += added_base
         res_from_items += added_res
         # "Characters can buy Hardened multiple times to counteract
         # multiple purchases of Armor Piercing" -- level against level.
+        # The item's own points are what is Hardened, wherever they are
+        # counted.
         if power.armor_piercing > 0 and getattr(item, "hardened", 0) >= power.armor_piercing:
-            hardened_total += added_base
-            hardened_res += added_res
+            hardened_total += item_base
+            hardened_res += item_res
         total_kb_from_items += item.knockback_resistance
 
         # Class-match DR / DN per attack class. Empty class on item
@@ -330,6 +340,11 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
         # to record it -- `DefenseItem` carries the flag, the combatant's
         # characteristics do not -- so natural defenses are treated as
         # unhardened. Pre-existing behaviour, stated rather than hidden.
+        # A Drain on the stat block can leave less there than an on-sheet
+        # item's Hardened points; what is Hardened is never more than what
+        # is there.
+        hardened_total = min(hardened_total, gross_total)
+        hardened_res = min(hardened_res, gross_resistant)
         soft_total = gross_total - hardened_total
         soft_res = gross_resistant - hardened_res
         gross_total = hardened_total + soft_total // 2

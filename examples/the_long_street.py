@@ -122,7 +122,7 @@ def _man(cid: str, name: str, side: Side, *, dex: int, spd: int, ocv: int,
         max_stun=stun, max_body=body, max_end=25,
         current_stun=stun, current_body=body, current_end=25,
         side=side, attacks=list(attacks), skills=skills,
-        defenses=[DefenseItem(name="Coat", pd=1, rpd=1, is_resistant=True)],
+        defenses=[DefenseItem(name="Coat", pd=1, rpd=1, is_resistant=True, on_sheet=False)],
         knockback_resistance=0,
     )
 

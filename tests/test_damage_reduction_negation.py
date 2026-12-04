@@ -95,7 +95,7 @@ def test_dr_25_resistant_energy_blocks_quarter_of_eb_damage() -> None:
     STUN 14 → 10 (int truncate)."""
     dr = DefenseItem(
         name="Body of Air", damage_reduction_pct=25,
-        damage_class="energy", dr_resistant=True,
+        damage_class="energy", dr_resistant=True, on_sheet=False,
     )
     atk = _attacker()
     deft = _defender(ed=10, defenses=[dr])
@@ -110,7 +110,7 @@ def test_dr_50_normal_does_not_apply_to_killing() -> None:
     Without DR firing, those numbers persist."""
     dr = DefenseItem(
         name="Tough", damage_reduction_pct=50,
-        damage_class="physical", dr_resistant=False,
+        damage_class="physical", dr_resistant=False, on_sheet=False,
     )
     deft = _defender(pd=10, rpd=0, defenses=[dr])
     r = _resolve(_attacker(), deft, _hka(dice=1), damage_dice=[4], stun_mult=2)
@@ -130,7 +130,7 @@ def test_dr_75_resistant_physical_cuts_killing_75pct() -> None:
     STUN 12 * 0.25 = 3, BODY 6 * 0.25 = 1."""
     dr = DefenseItem(
         name="Stone Skin", damage_reduction_pct=75,
-        damage_class="physical", dr_resistant=True,
+        damage_class="physical", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(pd=0, rpd=0, defenses=[dr])
     # stun_mult=4 → engine ½d6 table → mult=2
@@ -147,7 +147,7 @@ def test_dr_class_mismatch_does_not_apply() -> None:
     mismatch)."""
     dr = DefenseItem(
         name="Energy Shield", damage_reduction_pct=75,
-        damage_class="energy", dr_resistant=True,
+        damage_class="energy", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(pd=0, rpd=0, defenses=[dr])
     # stun_mult_die=4 → engine mult=2 → STUN 12, BODY 6
@@ -161,11 +161,11 @@ def test_dr_does_not_stack_picks_max() -> None:
     max(50%) per 6E1 p185 — no stacking."""
     dr1 = DefenseItem(
         name="DR-A", damage_reduction_pct=25,
-        damage_class="energy", dr_resistant=True,
+        damage_class="energy", dr_resistant=True, on_sheet=False,
     )
     dr2 = DefenseItem(
         name="DR-B", damage_reduction_pct=50,
-        damage_class="energy", dr_resistant=True,
+        damage_class="energy", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(ed=0, defenses=[dr1, dr2])
     # 6d6 EB, all 4 = 24 STUN, 6 BODY. ED 0 → all through.
@@ -181,7 +181,7 @@ def test_dn_2_dcs_subtracts_2d6_from_normal_attack() -> None:
     ED 10 absorbs 10 each → 6 STUN, 0 BODY."""
     dn = DefenseItem(
         name="Negate Energy", damage_negation=2,
-        damage_class="energy", dr_resistant=True,
+        damage_class="energy", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(ed=10, defenses=[dn])
     r = _resolve(_attacker(), deft, _eb(dice=6), damage_dice=[4] * 4)
@@ -196,7 +196,7 @@ def test_dn_3_dcs_halves_killing_attack() -> None:
     Damage roll yields 0 BODY 0 STUN."""
     dn = DefenseItem(
         name="Stone Negation", damage_negation=3,
-        damage_class="physical", dr_resistant=True,
+        damage_class="physical", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(rpd=0, defenses=[dn])
     r = _resolve(_attacker(), deft, _hka(dice=1), damage_dice=[], stun_mult=2)
@@ -209,7 +209,7 @@ def test_dn_class_mismatch_does_not_apply() -> None:
     ED 10 → 14 STUN / 0 BODY."""
     dn = DefenseItem(
         name="Physical Negation", damage_negation=4,
-        damage_class="physical", dr_resistant=True,
+        damage_class="physical", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(ed=10, defenses=[dn])
     r = _resolve(_attacker(), deft, _eb(dice=6), damage_dice=[4] * 6)
@@ -220,8 +220,8 @@ def test_dn_class_mismatch_does_not_apply() -> None:
 def test_dn_stacks_additively() -> None:
     """Two DN powers, same class — sum the DCs (DN stacks per 6E1 p185
     where DR doesn't). 1+2 = 3 DCs subtracted."""
-    dn1 = DefenseItem(name="A", damage_negation=1, damage_class="energy")
-    dn2 = DefenseItem(name="B", damage_negation=2, damage_class="energy")
+    dn1 = DefenseItem(name="A", damage_negation=1, damage_class="energy", on_sheet=False)
+    dn2 = DefenseItem(name="B", damage_negation=2, damage_class="energy", on_sheet=False)
     deft = _defender(ed=0, defenses=[dn1, dn2])
     # 6d6 EB - 3 DC = 3d6. All 4s = 12 STUN, 3 BODY through ED 0.
     r = _resolve(_attacker(), deft, _eb(dice=6), damage_dice=[4] * 3)
@@ -262,7 +262,7 @@ def test_rule_order_defenses_subtract_FIRST_then_dr_multiplies() -> None:
     """
     dr = DefenseItem(
         name="Energy Damper", damage_reduction_pct=50,
-        damage_class="energy", dr_resistant=True,
+        damage_class="energy", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(ed=16, defenses=[dr])
     # 6d6 all 5s: each 5 contributes +5 STUN, +1 BODY → 30 STUN, 6 BODY
@@ -280,10 +280,10 @@ def test_dn_and_dr_compose_dn_first_then_dr() -> None:
     """DN 1 (energy) + 50% Resistant Energy DR.
     6d6 EB - 1 DC = 5d6. All 4s = 20 STUN/5 BODY. ED 10 → 10 STUN/0 BODY.
     50% DR → 5 STUN/0 BODY."""
-    dn = DefenseItem(name="DN", damage_negation=1, damage_class="energy")
+    dn = DefenseItem(name="DN", damage_negation=1, damage_class="energy", on_sheet=False)
     dr = DefenseItem(
         name="DR", damage_reduction_pct=50,
-        damage_class="energy", dr_resistant=True,
+        damage_class="energy", dr_resistant=True, on_sheet=False,
     )
     deft = _defender(ed=10, defenses=[dn, dr])
     r = _resolve(_attacker(), deft, _eb(dice=6), damage_dice=[4] * 5)
@@ -319,7 +319,7 @@ def test_dn_against_a_killing_attack_trims_by_damage_class_at_the_door() -> None
     second the half die. A max roll (6, 6) is 6 + 3 = 9 BODY with no
     defense (the half die's BODY is half its face, rounded up)."""
     dn = DefenseItem(name="Stone Negation", damage_negation=2,
-                     damage_class="physical", dr_resistant=True)
+                     damage_class="physical", dr_resistant=True, on_sheet=False)
     deft = _defender(rpd=0, defenses=[dn])
     power = replace(_hka(2), plus_one=True)
     r = _resolve(_attacker(), deft, power, damage_dice=[6, 6], stun_mult=1)

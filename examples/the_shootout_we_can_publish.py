@@ -101,7 +101,7 @@ def _man(cid: str, name: str, side: Side, *, dex: int, spd: int, ocv: int,
         side=side, attacks=list(attacks), skills=skills,
         # A long coat is not armour. One rPD so a graze is survivable and
         # a solid hit is not.
-        defenses=[DefenseItem(name="Heavy coat", pd=1, rpd=1, is_resistant=True)],
+        defenses=[DefenseItem(name="Heavy coat", pd=1, rpd=1, is_resistant=True, on_sheet=False)],
         knockback_resistance=0,
     )
 

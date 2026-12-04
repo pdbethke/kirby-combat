@@ -77,7 +77,7 @@ def _rifleman(id_: str, side: str, dex: int) -> HeroCombatant:
         penetrating=0, increased_stun_mult=0, source_id=f"{id_}-rka",
         is_ranged=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
     )
-    vest = DefenseItem(name="Vest", rpd=3, red=3, is_resistant=True)
+    vest = DefenseItem(name="Vest", rpd=3, red=3, is_resistant=True, on_sheet=False)
     return synthetic_combatant(
         id=id_, name=id_, ocv=8, dcv=6, spd=4, dex=dex, rec=6,
         str_=15, con=18, pd=5, ed=5, rpd=3, red=3,

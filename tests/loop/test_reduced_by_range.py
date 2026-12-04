@@ -90,7 +90,7 @@ def test_it_thins_alongside_damage_negation():
     from kirby_combat.models import DefenseItem
 
     dn = DefenseItem(name="Negate Energy", damage_negation=1,
-                     damage_class="energy", dr_resistant=True)
+                     damage_class="energy", dr_resistant=True, on_sheet=False)
     target = synthetic_combatant(id="t", name="t", pd=4, ed=4, max_stun=60,
                                  max_body=20, defenses=[dn])
     far = damage_taken(_gun(8), target, DiceValues(damage=[3] * 8), TEMPLATE,

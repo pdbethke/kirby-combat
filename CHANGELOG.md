@@ -15,6 +15,7 @@ Most of this release is MONEY-only. These parts are a weapon's construction, a p
 7. **A melee attack carries its real reach.** `HeroCombatant.attacks` gave every melee attack `reach_m=0.0`; the `withdraw_when_outmatched` and `throw_something_heavy` tactics took that at face value, so a Stretching character with STR 20+ and 2m+ melee reach was judged unable to reach (13 such characters by the corpus survey in commit 90c7e7ae). A weapon bought with Stretching inside its Compound now reaches further (none in the corpus today).
 8. With Impairing wounds on, an Impairing arm wound spoils a held weapon in that arm (6E2 p.113), as it already did a drawn one.
 9. **The Hit Location Table is the book's** (6E2 p.111; a pre-existing table defect, Peter 2026-12-04). `tables.HIT_LOCATION_ROLL` read 14 as Vitals and 15 as Thigh; it is now 13 Vitals, 14 Thigh, 15-16 Leg. Every fight that rolls Hit Locations changes: a roll of 14 hits the Thigh (STUNx 2, BODYx 1), not the Vitals; a 15 hits the Leg (STUNx 2, BODYx 1/2), not the Thigh. And the Vitals' BODYx is 2, not 1 1/2 (`tables.HIT_LOCATIONS`), so a Killing hit to the Vitals (a roll of 13, or an aimed shot) does a third more BODY. Every other location's multipliers and aim OCV were already the book's; all ten rows are now pinned in a test. Chest, Stomach and Vitals are now rolls 10-13 (46% of 3d6, was 10-14, 53%). Pinned whole in `tests/test_hit_location_table.py`. Citations that named the table itself now say p.111.
+10. **Each point of defense is counted once** (6E1 p.277; a pre-existing defect, Peter 2026-12-04). A built man's defense Powers (Resistant Protection, Mental, Power and Flash Defense) are on his stat block (`combat_stats`), and `compute_defense` also added them again as `defense_view` items. Resistant Protection's resistant half was doubled and then clamped to the total, so natural PD/ED stopped Killing BODY (6E1 p.17: only resistant defenses do, 6E2 p.103-104); Mental, Power and Flash Defense bought as Powers counted twice in full. The stat block now owns the points (it is what Drains and Aids, Multipower splits and a rebuilt combatant's snapshot act on); an item on it (`DefenseItem.on_sheet`) is read only for its Hardened share. The item also reads the build's own split (`hero_view.resistant_protection_split`; it was half and half). On disk, 318 of the 848 library characters have Resistant Protection and 258 a Mental, Power or Flash Defense Power; `compute_defense` changes for 444 of them (PD 298, ED 299, Mental 198, Power 165, Flash 83), and in 299 natural PD or ED had been counting as resistant. The corpus, all three: Ravel resistant PD 40 to 28 of 40, resistant ED 38 to 30 of 38, Mental Defense 40 to 20; Bokor resistant PD and ED 12 to 10 of 12; PowerLad resistant PD 27 to 25 of 27, resistant ED 22 to 20 of 22, Power Defense 40 to 20.
 
 ### A held weapon has a grip, whoever holds it
 RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): a weapon picked up (6E2 p.25) goes into the hands it needs: both for a Two-Handed weapon (Required Hands, 6E2 p.202), else the right if it is free, else the left. With no free hand there is no pickup. RULING R6 (controller, 2026-12-03): a weapon TAKEN (Takeaway or Disarming Throw, 6E2 p.69) goes into the taker's hands by the same rule, its owner included.
@@ -85,6 +86,7 @@ A weapon longer than Small reaches further than his arm (Medium +1m, Long +2m, E
 ### BREAKING
 - `AttackPower.reduced_penetration`, `AttackPower.reduced_by_range` and `AttackPower.weapon_reach_m` are REQUIRED and keyword-only (no defaults): every constructor states them (`weapon_reach_m` is 0.0 with no weapon Reach and for every ranged attack). `DamageResult.packets` is required and keyword-only.
 - `AttackPower.is_ranged` is REQUIRED and keyword-only (was `False` by default): every constructor states whether the attack is Ranged (6E2 p.36) or Hand-To-Hand (6E2 p.56). The wall gate in `enumerate_actions` now decides melee by `is_ranged`, the field `attack_reach_m` reads, instead of `range_m`, so it never asks a ranged attack its Reach.
+- `DefenseItem.on_sheet` is REQUIRED and keyword-only: whether the item's points are already on the combatant's stat block (a built man's defense Powers, `hero_view.defense_view`) or are added by `compute_defense` (a hand-stated item). A built man's Resistant Protection item now states its points as `pd`/`ed` too (the points it supplies, `rpd`/`red` the resistant part), as a hand-stated item always did. A recorded `DefenseItem` without `on_sheet` raises `FightPredates043`.
 - `AttackInput.shots_fired` is REQUIRED and keyword-only (RULING R9, controller 2026-12-03): 1 for a single attack, the burst size for Autofire.
 - `money_gear.effective_str_minimum` takes required keywords `shots` and `braced` (R1).
 - `damage_taken`, `odds.average_through` and `odds.stun_through_pmf` take a required keyword `distance_m`.
@@ -107,7 +109,6 @@ A weapon longer than Small reaches further than his arm (Medium +1m, Long +2m, E
 ### Found, not fixed here (pre-existing; each its own task for Peter)
 - The one-die floor: a 1/2d6 attack (not split by Reduced Penetration) rolls as 1 1/2d6, and 0d6+1 draws an extra die.
 - A Push's "+1 die = 1 DC" is wrong for a Killing attack (a Killing d6 is 3 DC, 6E2 p.98-99).
-- `compute_defense` counts Resistant Protection twice: resistant defense is overstated, and natural PD/ED acts resistant against Killing attacks, in any fight.
 
 ### Resolved from 0.42.0's known limits
 - 0.42.0's "two-handed reduction not built" is resolved (STR Minimum follows the hands, above).
@@ -127,6 +128,7 @@ A weapon longer than Small reaches further than his arm (Medium +1m, Long +2m, E
 - **Stored fights:** any fight recorded before 0.43.0 is refused on load (`FightPredates043`); re-record or discard (Peter: they may be discarded).
 
 ## 0.42.0 — 2026-12-02
+- **kirby-ai** constructs no `DefenseItem` (checked); a seat reading `compute_defense` sees the lower, correct resistant and Mental/Power/Flash Defense figures (POINTS change 10). `combat_stats()` is unchanged.
 
 **Money gear in a fight.** Modern-arsenal spec build step 3; a held money weapon works for whoever holds it, with STR Minimum and Weapon Familiarity.
 

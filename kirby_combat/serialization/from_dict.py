@@ -124,8 +124,9 @@ def _ensure_registry() -> None:
 
 class FightPredates043(ValueError):
     """A recorded AttackPower with no `reduced_penetration`,
-    `reduced_by_range` or `weapon_reach_m`: the fight was recorded before
-    kirby-combat 0.43.0 and must be re-recorded."""
+    `reduced_by_range` or `weapon_reach_m`, or a recorded DefenseItem with
+    no `on_sheet`: the fight was recorded before kirby-combat 0.43.0 and
+    must be re-recorded."""
 
 
 def _coerce_field(field_type: Any, value: Any) -> Any:
@@ -532,6 +533,15 @@ def from_dict(data: Any) -> Any:
                 "Reduced By Range (6E1 p.390) to thin it with distance, and "
                 "an attack to carry its weapon's own Reach (6E2 p.203). "
                 "Re-record it from the canonical character with "
+                "HeroCombatant.from_build(...).")
+        elif type_name == "DefenseItem" and "on_sheet" not in data:
+            # Same: a defense recorded before 0.43.0 does not say whether
+            # its points are on the stat block (`DefenseItem.on_sheet`).
+            raise FightPredates043(
+                f"defense {data.get('name')!r} was recorded without "
+                "`on_sheet`: the fight predates kirby-combat 0.43.0, when "
+                "each point of defense began to be counted once (6E1 "
+                "p.277). Re-record it from the canonical character with "
                 "HeroCombatant.from_build(...).")
         kwargs: dict[str, Any] = {}
         for f in fields(cls):

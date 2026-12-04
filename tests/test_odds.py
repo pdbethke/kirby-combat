@@ -38,7 +38,7 @@ def _man(*, ed=10, red=0, armour=0, dcv=5):
         md=0, power_defense=0, flash_defense=0, max_stun=30, max_body=10,
         max_end=30, current_stun=30, current_body=10, current_end=30,
         defenses=[DefenseItem(name="plate", ed=armour, red=armour,
-                              is_resistant=True)] if armour else [])
+                              is_resistant=True, on_sheet=False)] if armour else [])
 
 
 def _brute(power, target):
