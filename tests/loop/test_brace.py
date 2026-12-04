@@ -128,6 +128,42 @@ def test_brace_offered_with_a_ranged_attack_only():
     assert BRACE not in _kinds(_move(_session(20)))
 
 
+def _built(id_, powers):
+    """A hand-built Heroic man with only ``powers`` (no book items)."""
+    from kirby_cost.io.build_json import build_from_json
+
+    from kirby_combat.hero_view import HeroCombatant
+    from tests.corpus import require_template
+
+    require_template()
+    chars = [{"xmlid": x, "levels": 0} for x in (
+        "STR", "DEX", "CON", "BODY", "STUN", "END", "SPD", "PD", "ED", "REC",
+        "OCV", "DCV")]
+    hero = build_from_json({
+        "name": id_, "template": "builtIn.Heroic6E.hdt", "base_points": 175,
+        "disad_points": 50, "experience": 0, "characteristics": chars,
+        "powers": list(powers), "skills": [], "perks": [], "talents": [],
+        "martial_arts": [], "disadvantages": [], "equipment": [],
+    })
+    return replace(HeroCombatant.from_build(hero, id=id_), side=HEROES)
+
+
+@pytest.mark.parametrize("power", [
+    {"id": "990201", "xmlid": "FLASH", "name": "Glare", "levels": 3,
+     "option_id": "SIGHTGROUP"},
+    {"id": "990202", "xmlid": "ENTANGLE", "name": "Web", "levels": 2},
+])
+def test_brace_offered_for_any_ranged_attack(power):
+    """6E2 p.62 steadies any Ranged attack: a man whose only one is a Flash
+    or an Entangle (a build power, not an `AttackPower`) is offered Brace,
+    ranged by the cost engine's own range (`actions.adjust.range_m`)."""
+    shooter = _built("ravel", [power])
+    menu = _situation_for(_session(10, ravel=shooter), "ravel").menu
+    assert any(a.kind in ("flash", "entangle") for a in menu)
+    assert not any(a.kind == "attack" and a._attack_view.is_ranged for a in menu)
+    assert BRACE in [a.kind for a in menu]
+
+
 def test_brace_is_a_zero_phase_action():
     from kirby_combat.action_time import ActionTime, time_of
 

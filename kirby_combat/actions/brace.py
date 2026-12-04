@@ -175,22 +175,25 @@ def _moved_this_phase(session: CombatSession, combatant_id: str) -> bool:
 
 
 def _a_steady_shot(action: LegalAction) -> bool:
-    """A Ranged attack he can make standing still.
+    """A Ranged attack he can make standing still (6E2 p.62: any Ranged
+    attack).
 
-    Read off the offer's `AttackPower` (`models.AttackPower`), whose
-    `is_ranged` is a stated field, never guessed. Offers whose view is a
-    kirby-cost power object instead (Flash, Entangle, the Adjustment
-    Powers) state no `is_ranged`; they are not read as ranged OR as melee
-    here, they simply do not raise a Brace offer. A JUDGEMENT, named: those
-    rolls still get the Brace's offset at the attack door if he braced for
-    another shot. An offer with no view is no attack at all.
+    An `AttackPower` view states `is_ranged`. A Flash, Entangle or
+    Adjustment Power offer carries the build's own power instead; it is
+    ranged when the cost engine gives it a range (`actions.adjust.range_m`
+    > 0, the reading the Adjustment offers and their Attack Roll already
+    make). An offer with no view is no attack at all, and one that moves
+    him spends the Brace (`_MOVES_WITH_THE_ATTACK`).
     """
+    from kirby_combat.actions.adjust import range_m
     from kirby_combat.models import AttackPower
 
     view = action._attack_view
-    if not isinstance(view, AttackPower) or action.kind in _MOVES_WITH_THE_ATTACK:
+    if view is None or action.kind in _MOVES_WITH_THE_ATTACK:
         return False
-    return view.is_ranged
+    if isinstance(view, AttackPower):
+        return view.is_ranged
+    return range_m(view) > 0
 
 
 def brace_offers(session: CombatSession, actor: Any,
