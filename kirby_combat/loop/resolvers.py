@@ -648,9 +648,8 @@ def _distance_to(session: "CombatSession", actor, point) -> float | None:
 
 def _placement_range_modifier(session: "CombatSession", actor, point, power) -> int:
     """The Range Modifier on the Attack Roll that places a thing at a point
-    (6E2 p.40: "When a character attacks a target at Range, the attack is
-    subject to the Range Modifier"; the step it takes in an Attack Roll is
-    6E2 p.38's sixth). None for a power bought No Range Modifier (6E1
+    (6E2 p.40: an attack at Range takes the Range Modifier; the step it
+    takes in an Attack Roll is 6E2 p.38's sixth). None for a power bought No Range Modifier (6E1
     p.346, HD's NORANGEMODIFIER)."""
     from kirby_combat.perception import range_modifier
     from kirby_combat.power_modifiers import _find

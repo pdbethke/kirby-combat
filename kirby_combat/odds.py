@@ -253,8 +253,8 @@ def expected(attacker: Any, target: Any, power: Any, *, shots: int = 1,
              dcv_modifier: int = 0, ocv_modifier: int = 0) -> Expected:
     """P(hit), the hits (a burst of ``shots``, 6E2 p.44; 1 for one shot)
     and the STUN and BODY through his defences. Each Autofire hit is its own
-    damage roll against them ("Each Autofire shot counts as a separate
-    attack")."""
+    damage roll against them (6E2 p.44: every Autofire shot is an attack of
+    its own)."""
     kw = dict(distance_m=distance_m, template=template,
               dcv_modifier=dcv_modifier, ocv_modifier=ocv_modifier)
     chance = chance_to_hit(attacker, target, power, **kw)

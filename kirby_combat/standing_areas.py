@@ -490,7 +490,7 @@ def dose(session, area: StandingArea, power, victim_id: str, *, dice,
     if roll_to_hit:
         dice = replace(dice, to_hit=roller.roll_dice(3, 6))
         if getattr(power, "is_ranged", False):
-            # 6E1 p.326: "the Range Modifier applies to all targets".
+            # 6E1 p.326: the Range Modifier applies against every target.
             from kirby_combat.actions.area_attack import distance_between
 
             distance = distance_between(session, area.owner_id, victim_id)

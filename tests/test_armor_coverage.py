@@ -557,7 +557,7 @@ def test_two_rolled_defenses_roll_in_source_id_order():
 
 
 #: A Killing 1d6 acid, three doses a Segment apart, whose target's defense
-#: is spent across them (6E1 p.331-332, "defenses apply once").
+#: is spent across them (6E1 p.331-332: his defense applies once against the whole attack).
 ACID = {"id": "880203", "xmlid": "RKA", "name": "Acid", "levels": 1,
         "modifiers": [OAF, {"xmlid": "DAMAGEOVERTIME", "option_id": "",
                             "base_cost": 1.0,

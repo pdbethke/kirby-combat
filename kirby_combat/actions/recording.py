@@ -575,8 +575,8 @@ def _fold_session_cvs(
     ocv_delta = effective_ocv_for(
         session, attacker_id, against=target_id, combat_type=combat_type,
     ) - base_ocv
-    # AN IMPAIRED ARM (6E2 p.113): -3 OCV "for any attacks using that arm",
-    # which is this weapon's grip (`grips`, `wounds.arm_ocv_delta`).
+    # AN IMPAIRED ARM (6E2 p.113): -3 OCV with any attack made with that
+    # arm, which is this weapon's grip (`grips`, `wounds.arm_ocv_delta`).
     from kirby_combat.wounds import arm_ocv_delta
 
     ocv_delta += arm_ocv_delta(session, attacker_id, attack.power)

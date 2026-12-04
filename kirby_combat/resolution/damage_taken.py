@@ -133,11 +133,9 @@ def damage_taken(power, target, dice, template, *, distance_m,
     audit_trail: list[str] = []
     # ------------------------------------------------------------------
     # 2. Defense (computed first so we can apply Damage Negation
-    #    pre-damage-roll, per 6E1 p185 "uSING DAmAGE NEGATION":
-    #    "A character applies his Damage Negation to an incoming
-    #    attack before applying his other defenses. Before the
-    #    attacker makes the Effect Roll for his attack, he reduces
-    #    it to account for the Damage Negation.")
+    #    pre-damage-roll: 6E1 p.185 has Damage Negation come off the
+    #    attack before his other defenses, and before the attacker rolls
+    #    its effect.)
     # ------------------------------------------------------------------
     defense = compute_defense(target, power)
     audit_trail.extend(defense.audit)
@@ -190,10 +188,9 @@ def damage_taken(power, target, dice, template, *, distance_m,
     )
     audit_trail.extend(damage.audit)
 
-    # 6E2 p.52's doubling for a target Surprised OUT of combat:
-    # "Double the STUN damage before applying defenses (and, in
-    # campaigns using the Hit Locations rules, before applying the
-    # STUN modifier for a location)." It is passed INTO each damage
+    # 6E2 p.52's doubling for a target Surprised OUT of combat: the STUN
+    # is doubled before defenses, and with Hit Locations before the
+    # location's STUN multiplier too. It is passed INTO each damage
     # function rather than applied to a result here, because the two
     # damage types put the subtraction in different places and only
     # they know where "before defenses" is.
@@ -242,10 +239,8 @@ def damage_taken(power, target, dice, template, *, distance_m,
 
     # ------------------------------------------------------------------
     # 6. Damage Reduction: % cut applied AFTER subtractive defenses
-    #    (6E1 p185 "uSING DAmAGE NEGATION": "The effect of the attack
-    #    is then rolled normally and the character applies his
-    #    regular defenses, Damage Reduction, and any other
-    #    defensive abilities.")
+    #    (6E1 p.185: after Damage Negation the effect is rolled as usual,
+    #    then his ordinary defenses, Damage Reduction and the rest apply.)
     # ------------------------------------------------------------------
     if defense.damage_reduction_pct > 0:
         mult = (100 - defense.damage_reduction_pct) / 100.0
@@ -261,9 +256,8 @@ def damage_taken(power, target, dice, template, *, distance_m,
 
     # PENETRATING (6E1 p.344): a minimum for the roll made --- STUN on a
     # Normal attack, BODY on a Killing one --- replacing a smaller result
-    # and never adding to a larger. AFTER Damage Reduction, which
-    # "does not affect the minimum damage caused by a Penetrating
-    # attack" (p.188; Damage Negation's lost dice already lowered the
+    # and never adding to a larger. AFTER Damage Reduction, which leaves a
+    # Penetrating attack's minimum alone (6E1 p.188; Damage Negation's lost dice already lowered the
     # roll, p.186). Not through the cover: the shot never touched him.
     from kirby_combat.resolution.penetrating import penetrating_minimum
 

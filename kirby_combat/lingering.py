@@ -321,7 +321,7 @@ def _dose(session, effect: Lingering, power, *, template, roller,
 
 def _absorbed_so_far(session, effect: Lingering) -> tuple[int, int]:
     """STUN and BODY the victim's defense has already soaked from this one
-    Damage Over Time (6E1 p.332's "defenses only apply once")."""
+    Damage Over Time (6E1 p.332: his defense applies once against the whole attack)."""
     stun = body = 0
     for event in session.event_log:
         if event.kind != "ActionResolved":
