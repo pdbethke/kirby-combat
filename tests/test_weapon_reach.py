@@ -469,3 +469,121 @@ def test_corpus_compounds_with_stretching_counted():
     print(f"\ncorpus characters gaining weapon Reach: {len(by_view)} "
           f"of {len(AUTHORED)} ({sorted(by_view)})")
     assert by_view <= by_build
+
+
+# ---------------------------------------------------------------------------
+# A maneuver made with the weapon (6E2 p.94, p.101) reaches as the weapon does
+# ---------------------------------------------------------------------------
+
+def _martial_strike():
+    """A +2 DC Martial Strike HD marks "used with a weapon" (6E2 p.94,
+    p.101), stated as `tests/loop/test_maneuvers_with_weapons.py` states it."""
+    return {
+        "id": "mv-strike", "xmlid": "MANEUVER", "base_cost": 4.0,
+        "alias": "Martial Strike", "maneuver": True, "category": "Hand To Hand",
+        "display": "Martial Strike", "ocv": "+0", "dcv": "+2", "dc": 2,
+        "phase": "1/2", "effect": "[NORMALDC] Strike", "add_str": True,
+        "maneuver_active_cost": 0, "damage_type": 0, "max_str": 0,
+        "str_multiplier": 1, "use_weapon": True,
+    }
+
+
+def _artist(id_, side, *, gear=()):
+    """`_man` who also knows a Martial Strike and has a Weapon Element
+    (6E2 p.94), so he can make it barehanded or with his weapon."""
+    from kirby_cost.builder import Template, apply, buy_compound, new_build
+    from kirby_cost.io.build_json import build_from_json
+    from kirby_cost.template.hdt_provider import HDTTemplateProvider
+
+    provider = HDTTemplateProvider()
+    template = provider.for_template(Template.HEROIC.value)
+    doc = new_build(Template.HEROIC, template_provider=provider, name=id_,
+                    base_points=175, disad_points=0, experience=0)
+    for compound in gear:
+        doc = apply(doc, buy_compound(doc, compound, template=template))
+    doc["martial_arts"] = [_martial_strike(),
+                           {"id": "we", "xmlid": "WEAPON_ELEMENT", "base_cost": 1.0}]
+    hero = build_from_json(doc)
+    return replace(HeroCombatant.from_build(hero, id=id_), side=Side.named(side))
+
+
+def _strike_forms(session, who):
+    """The weapons a Martial Strike vs foe is offered with (None: barehanded)."""
+    return {(a._wielded.name if a._wielded is not None else None)
+            for a in _situation_for(session, who).menu
+            if a.kind == "maneuver" and a.power_name == "Martial Strike"
+            and a.target_id == "foe"}
+
+
+def test_pole_maneuver_offered_at_three_not_four():
+    """A maneuver made with the pole (6E2 p.101) is offered where the pole
+    reaches (6E2 p.56 plus its +2m, 6E2 p.203; 6E1 p.286): at 3m, not at
+    4m. Barehanded, the same maneuver needs him within his own 1m."""
+    def session_at(gap):
+        return _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                      _artist("spear", "a", gear=[_pole("Pole", 2)]),
+                      _man("foe", "b"), scene=_scene(gap))
+
+    assert _strike_forms(session_at(3.0), "spear") == {"Pole"}
+    assert _strike_forms(session_at(4.0), "spear") == set()
+    assert _strike_forms(session_at(1.0), "spear") == {None, "Pole"}
+
+
+def test_a_barehanded_maneuver_is_unchanged():
+    """POINTS fight, no weapon: the maneuver is offered at his own Reach
+    (6E2 p.56), 1m, as before, and not at 2m."""
+    def session_at(gap):
+        return _fight(POINTS_LAST_SIDE_STANDING_AUTO, _artist("spear", "a"),
+                      _man("foe", "b"), scene=_scene(gap))
+
+    assert _strike_forms(session_at(1.0), "spear") == {None}
+    assert _strike_forms(session_at(2.0), "spear") == set()
+
+
+def test_offer_and_resolution_share_one_maneuver_reach():
+    """The reach the offer gates a weapon maneuver at is the reach of the
+    power its resolution rolls (`maneuver_effects.weapon_maneuver_power`):
+    both are `actions.reach.maneuver_reach_m`, built on `attack_reach_m`."""
+    from kirby_combat.actions.maneuver_effects import (
+        decode_maneuver,
+        weapon_maneuver_power,
+    )
+    from kirby_combat.actions.reach import maneuver_reach_m
+
+    man = _artist("spear", "a", gear=[_pole("Pole", 2)])
+    pole = _named(man, "Pole")
+    (mv,) = [m for m in man.maneuver_view() if m.name == "Martial Strike"]
+    power = weapon_maneuver_power(pole, mv, decode_maneuver(mv), velocity_mps=0.0)
+    assert maneuver_reach_m(man, pole) == 3.0
+    assert attack_reach_m(man, power) == maneuver_reach_m(man, pole)
+    assert maneuver_reach_m(man, None) == 1.0
+
+
+def test_pole_maneuver_offered_resolved_folded_and_replayed():
+    """`run_phase` offers the Martial Strike with the pole at 3m, resolves
+    the blow there, folds it onto him, and a replay agrees."""
+    session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
+                     _artist("spear", "a", gear=[_pole("Pole", 2)]),
+                     _man("foe", "b"), scene=_scene(3.0))
+    chooser = _Script("spear", lambda a: (
+        a.kind == "maneuver" and a.target_id == "foe"
+        and a._wielded is not None and a._wielded.name == "Pole"))
+    encounter = Encounter(id="e", turn=session.timeline.turn,
+                          segment=session.timeline.segment, sessions=[session])
+    for _ in range(12):
+        if chooser.played:
+            break
+        encounter = run_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
+                              on_unresolvable="raise").encounter
+    assert chooser.played, "the pole maneuver was never offered at 3m"
+    after = encounter.sessions[0]
+    declared = {e.id for e in after.event_log
+                if e.kind == "ActionDeclared" and e.combatant_id == "spear"}
+    rows = [e.result_payload for e in after.event_log
+            if e.kind == "ActionResolved" and e.declaration_event_id in declared]
+    assert rows and rows[-1]["target_id"] == "foe"
+    assert rows[-1]["hit"] is True
+    assert rows[-1]["wielded_name"] == "Pole"
+    foe = after.combatants["foe"]
+    assert foe.current_stun < foe.max_stun
+    assert parity.divergence(after) == []

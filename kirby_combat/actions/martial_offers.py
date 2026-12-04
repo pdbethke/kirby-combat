@@ -75,11 +75,20 @@ def _wielded_by(actor, *, own_attacks: list, weapons) -> list:
 
 
 def maneuver_offers(
-    actor, *, maneuvers: list, enemies: list, melee_gate: Callable[[str], str],
+    actor, *, maneuvers: list, enemies: list,
+    gate_at: Callable[[str, float], str],
     friendly: Callable[[Any], str], strength: int, scene, held_target_ids: frozenset[str],
     block_follow_ups: frozenset[str], weapons, own_attacks: list,
 ) -> list:
-    """Every ``maneuver`` offer (see the module docstring)."""
+    """Every ``maneuver`` offer (see the module docstring).
+
+    ``gate_at(enemy_id, reach_m)`` is enumeration's band ('direct' | 'close'
+    | 'block') for a blow reaching ``reach_m``. Each form is gated at its
+    own reach, `actions.reach.maneuver_reach_m`: barehanded his own (6E2
+    p.56), with a weapon the weapon's (6E2 p.101, p.203; 6E1 p.286), the
+    same figure the resolution rolls at.
+    """
+    from kirby_combat.actions.reach import maneuver_reach_m
     from kirby_combat.grips import hand_to_take
     from kirby_combat.hero_view import WeaponUse
 
@@ -120,13 +129,20 @@ def maneuver_offers(
                 continue
             if effect.must_follow is MustFollow.BLOCK and enemy.id not in block_follow_ups:
                 continue
-            if effect.fmove:
-                if not charge_connects(actor, enemy.id, scene=scene,
-                                       budget_m=running_m, reach_m=float(mv.reach_m)):
+            # Each form reaches as far as IT does (`maneuver_reach_m`).
+            in_reach = []
+            for with_ap, form_does in forms:
+                reach = maneuver_reach_m(actor, with_ap)
+                if effect.fmove:
+                    if not charge_connects(actor, enemy.id, scene=scene,
+                                           budget_m=running_m, reach_m=reach):
+                        continue
+                elif gate_at(enemy.id, reach) != "direct":
+                    # A maneuver at the end of a Half Move is not offered:
+                    # `move_strike` does not compose with one.
                     continue
-            elif melee_gate(enemy.id) != "direct":
-                # A maneuver at the end of a Half Move is not offered:
-                # `move_strike` does not compose with one.
+                in_reach.append((with_ap, form_does))
+            if not in_reach:
                 continue
             targets: list = [None]
             if effect.disarm or effect.grab_weapon:
@@ -142,7 +158,7 @@ def maneuver_offers(
                     targets = [t for t in targets
                                if hand_to_take(free, t.hands) is not None]
             for weapon in targets:
-                for with_ap, form_does in forms:
+                for with_ap, form_does in in_reach:
                     suffix = f":{weapon.owner_id}:{weapon.weapon_id}" if weapon else ""
                     if with_ap is not None:
                         suffix += f":with:{with_ap.source_id}"

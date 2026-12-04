@@ -493,7 +493,11 @@ def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: fl
     return _replace(
         weapon, damage_dice=dice.full, half_die=dice.half,
         plus_one=dice.plus_one, minus_one=dice.minus_one,
-        name=f"{mv.name} with {weapon.name}", reach_m=max(weapon.reach_m, mv.reach_m),
+        # Its Reach is the weapon's (6E2 p.203, 6E1 p.286): ``reach_m`` and
+        # ``weapon_reach_m`` are kept from ``weapon``, so `attack_reach_m` of
+        # this power is `actions.reach.maneuver_reach_m(actor, weapon)`,
+        # the figure the offer is gated at. No second reading here.
+        name=f"{mv.name} with {weapon.name}",
     )
 
 

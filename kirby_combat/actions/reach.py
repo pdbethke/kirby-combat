@@ -91,6 +91,22 @@ def attack_reach_m(combatant, attack) -> float:
     return own + float(attack.weapon_reach_m)
 
 
+def maneuver_reach_m(combatant, wielded) -> float:
+    """How far a maneuver of ``combatant``'s reaches, in metres: the ONE
+    reading the offer gates it at and its resolution rolls it at.
+
+    Barehanded (``wielded`` None), his own Reach now (6E2 p.56). Made with a
+    weapon (6E2 p.94, p.101: the maneuver's DCs go on the weapon's dice), the
+    weapon's attack reaches: his Reach plus the weapon's own (6E2 p.203,
+    6E1 p.286), which is `attack_reach_m` of that weapon. The power
+    `maneuver_effects.weapon_maneuver_power` builds carries the weapon's
+    ``weapon_reach_m``, so `attack_reach_m` of it gives this same figure.
+    """
+    if wielded is None:
+        return float(combatant.combat_stats().reach_m)
+    return attack_reach_m(combatant, wielded)
+
+
 def longest_reach_m(combatant) -> float:
     """The furthest any of ``combatant``'s melee attacks reaches, in metres,
     and never less than his own Reach (6E2 p.56): a man with a Long pole

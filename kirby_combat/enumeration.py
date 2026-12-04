@@ -1580,7 +1580,7 @@ def enumerate_actions(
 
     actions.extend(maneuver_offers(
         actor, maneuvers=maneuvers, enemies=alive_enemies,
-        melee_gate=_melee_gate, friendly=_friendly, strength=int(s.str_),
+        gate_at=_gate_at, friendly=_friendly, strength=int(s.str_),
         scene=scene, held_target_ids=held_target_ids or frozenset(),
         block_follow_ups=block_follow_ups or frozenset(), weapons=weapons,
         own_attacks=attack_powers,

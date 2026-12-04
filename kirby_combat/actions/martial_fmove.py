@@ -72,7 +72,12 @@ def resolve_fmove(session, actor, action: "LegalAction", mv, effect: MartialEffe
     there = position_of(scene, target_id) if scene is not None else None
     moved_m = 0.0
     if here is not None and there is not None:
-        reach = float(mv.reach_m)
+        # The charge ends where the blow reaches: barehanded his Reach (6E2
+        # p.56), with a weapon the weapon's (6E2 p.101, p.203). The offer
+        # was gated at the same `maneuver_reach_m`.
+        from kirby_combat.actions.reach import maneuver_reach_m
+
+        reach = maneuver_reach_m(actor, action._wielded)
         contact = _stop_at_reach(here, there, reach)
         charged, outcome = move_toward(session, actor.id, contact,
                                        mode="running", distance_m=velocity,
