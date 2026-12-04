@@ -236,3 +236,80 @@ def test_reduced_by_range_on_a_real_purchase_reaches_the_attack():
     assert (ranged.reduced_by_range, ranged.reduced_penetration) == (True, False)
     plain = attacks([])
     assert (plain.reduced_by_range, plain.reduced_penetration) == (False, False)
+
+
+# ---- an unknown range: not offered, never raised mid-fight (I1) -------------
+
+def test_one_predicate_decides_both_the_offer_and_the_thinning():
+    """`range_is_known_for` is the test `dc_loss_for` raises on, and the one
+    enumeration withholds an offer on: a Reduced By Range power needs the
+    distance (6E1 p.390), any other power does not."""
+    from kirby_combat.resolution.reduced_by_range import (
+        dc_loss_for,
+        range_is_known_for,
+    )
+
+    assert range_is_known_for(_gun(8), 12.0) is True
+    assert range_is_known_for(_gun(8), None) is False
+    assert range_is_known_for(_gun(8, rbr=False), None) is True
+    assert dc_loss_for(_gun(8, rbr=False), None) == 0
+    with pytest.raises(ValueError, match="Reduced By Range"):
+        dc_loss_for(_gun(8), None)
+
+
+def _rbr_offers_at(menus, target_id):
+    return [a for menu in menus for a in menu
+            if a.target_id == target_id and a._attack_view is not None
+            and getattr(a._attack_view, "reduced_by_range", False)]
+
+
+def test_with_no_map_the_shot_is_not_offered_and_the_phase_runs():
+    """No Scene, so no range to thin by (6E1 p.390): the Reduced By Range
+    gun is not offered (the menu withholds what the map cannot price, as a
+    Barrier with no place is withheld), and `run_phase` steps without
+    raising. A plain gun beside it still is offered."""
+    rbr, plain = _gun(8, name="thin"), _gun(4, rbr=False, name="plain")
+    enc = encounter_on(None, armed("a", rbr, side=VILLAINS, dex=30, also=[plain]),
+                       armed("b", None, side=HEROES))
+    chooser = Picks(lambda a, _s: a.kind == "attack" and a.target_id == "b")
+    step = run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="skip")
+    assert _rbr_offers_at(chooser.menus, "b") == []
+    assert any(a.kind == "attack" and a._attack_view is plain
+               for a in chooser.menus[0])
+    assert divergence(step.session) == []
+
+
+def test_a_target_off_the_map_is_not_offered_the_shot():
+    """A Scene that has no position for b cannot say how far he is: the
+    shot is withheld from b, and offered at c, 20m out."""
+    rbr = _gun(8, name="thin")
+    enc = encounter_on(scene_with({"a": (0, 0, 0), "c": (20, 0, 0)}),
+                       armed("a", rbr, side=VILLAINS, dex=30),
+                       armed("b", None, side=HEROES), armed("c", None, side=HEROES))
+    chooser = Picks(lambda a, _s: False)
+    run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise")
+    assert _rbr_offers_at(chooser.menus[:1], "b") == []
+    assert _rbr_offers_at(chooser.menus[:1], "c") != []
+
+
+@pytest.mark.parametrize("lingers", ["constant", "damage_over_time"])
+def test_a_lingering_reduced_by_range_power_is_refused_at_the_start(lingers):
+    """A Constant (6E1 p.129) or Damage Over Time (6E1 p.331) attack doses
+    again with no new range, and Reduced By Range (6E1 p.390) has none to
+    thin by: not built, so the fight is refused before it steps, naming the
+    man and the power, rather than raising at the second dose."""
+    from kirby_combat.power_modifiers import DamageOverTimeSpec
+    from kirby_combat.resolution.reduced_by_range import ReducedByRangeLingers
+
+    extra = ({"constant": True} if lingers == "constant" else
+             {"damage_over_time": DamageOverTimeSpec(
+                 increments=3, interval_segments=1, lockout=False,
+                 one_defense=False, unbuilt=())})
+    beam = replace(_gun(4, name="beam"), **extra)
+    enc = encounter_on(scene_with({"a": (0, 0, 0), "b": (6, 0, 0)}),
+                       armed("a", beam, side=VILLAINS, dex=30),
+                       armed("b", None, side=HEROES))
+    chooser = Picks(lambda a, _s: a.kind == "attack")
+    with pytest.raises(ReducedByRangeLingers, match=r"'a'.*beam"):
+        run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise")
+    assert chooser.menus == []

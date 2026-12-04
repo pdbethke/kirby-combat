@@ -4135,6 +4135,24 @@ def enumerate_actions(
     if change is not None:
         actions.append(change)
 
+    # REDUCED BY RANGE NEEDS THE RANGE (6E1 p.390). An attack bought with it
+    # is thinned by the distance to the man it is resolved against, and an
+    # unknown distance (no Scene, or a man the Scene has no position for) has
+    # nothing to thin by. `range_is_known_for` is the very test
+    # `dc_loss_for` raises on, so an offer that survives here resolves.
+    # Withheld, not refused: the same as an offer the map has no place for.
+    from kirby_combat.models import AttackPower
+    from kirby_combat.resolution.reduced_by_range import range_is_known_for
+
+    enemy_ids = {e.id for e in enemies}
+    actions = [
+        a for a in actions
+        if not isinstance(a._attack_view, AttackPower)
+        or a.target_id not in enemy_ids
+        or range_is_known_for(a._attack_view,
+                              (distances or {}).get(a.target_id))
+    ]
+
     return _interleaved_by_kind(actions)
 
 

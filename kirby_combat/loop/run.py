@@ -948,12 +948,17 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
         (`armor_coverage.check_armor_coverage`, `ArmorRollUnreadable`,
         `ArmorCoverageMissing`; 6E1 p.394, 6E2 p.110), under ``template``,
         the one the loop resolves (`Encounter._resolve_template`) and hands
-        the attack door, so the start check and the hit cannot disagree.
-    The last four are no-ops in a POINTS fight.
+        the attack door, so the start check and the hit cannot disagree;
+      * a Reduced By Range attack that is Constant or Damage Over Time
+        (`resolution.reduced_by_range.check_reduced_by_range`,
+        `ReducedByRangeLingers`; 6E1 p.390, p.129, p.331): its later doses
+        have no range to thin by. Any fight.
+    The money checks (the second to the fifth) are no-ops in a POINTS fight.
     """
     from kirby_combat.armor_coverage import check_armor_coverage
     from kirby_combat.ending import terms_of
     from kirby_combat.money_gear import check_builds_present, check_str_minimums
+    from kirby_combat.resolution.reduced_by_range import check_reduced_by_range
     from kirby_combat.weapon_groups import check_weapon_groups
 
     terms_of(session)
@@ -961,6 +966,7 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
     check_str_minimums(session)
     check_weapon_groups(session)
     check_armor_coverage(session, template=template)
+    check_reduced_by_range(session)
 
 
 def _end_of_the_fight(encounter: "Encounter", log_before: int, *,
