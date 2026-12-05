@@ -83,7 +83,7 @@ class TestEmitsExactlyOneActionResolved:
         attack = _hitting_attack(attacker, target)
 
         new_session, _ = resolve_attack_in_session(
-            session, attack, session.template,
+            session, attack, session.template, roller=session.dice_roller
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"]
@@ -114,7 +114,7 @@ class TestPayloadCarriesKindDiscriminator:
         attack = _hitting_attack(attacker, target)
 
         new_session, _ = resolve_attack_in_session(
-            session, attack, session.template,
+            session, attack, session.template, roller=session.dice_roller
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -131,7 +131,7 @@ class TestPayloadCarriesKindDiscriminator:
 
         new_session, _ = resolve_attack_in_session(
             session, attack, session.template,
-            action_type="strike",
+            action_type="strike", roller=session.dice_roller
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -150,7 +150,7 @@ class TestPayloadCarriesStatusChanges:
         attack = _hitting_attack(attacker, target)
 
         new_session, result = resolve_attack_in_session(
-            session, attack, session.template,
+            session, attack, session.template, roller=session.dice_roller
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -165,7 +165,7 @@ class TestPayloadCarriesStatusChanges:
         attack = _hitting_attack(attacker, target)
 
         new_session, result = resolve_attack_in_session(
-            session, attack, session.template,
+            session, attack, session.template, roller=session.dice_roller
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -181,7 +181,7 @@ class TestPayloadCarriesStatusChanges:
         attack = _hitting_attack(attacker, target)
 
         new_session, result = resolve_attack_in_session(
-            session, attack, session.template,
+            session, attack, session.template, roller=session.dice_roller
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -202,7 +202,7 @@ class TestPayloadCarriesStatusChanges:
         )
 
         new_session, result = resolve_attack_in_session(
-            session, attack, session.template,
+            session, attack, session.template, roller=session.dice_roller
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -223,7 +223,7 @@ class TestPureResolverUntouched:
         session2 = _session(attacker2, target2)
         attack2 = _hitting_attack(attacker2, target2)
         _, recorded_result = resolve_attack_in_session(
-            session2, attack2, session2.template,
+            session2, attack2, session2.template, roller=session2.dice_roller
         )
 
         assert pure_result == recorded_result
@@ -242,7 +242,7 @@ class TestDeclarationEventIdWiring:
 
         new_session, _ = resolve_attack_in_session(
             session, attack, session.template,
-            declaration_event_id="pre-existing-decl-id",
+            declaration_event_id="pre-existing-decl-id", roller=session.dice_roller
         )
 
         kinds = [e.kind for e in new_session.event_log]
@@ -256,7 +256,7 @@ class TestDeclarationEventIdWiring:
         attack = _hitting_attack(attacker, target)
 
         new_session, _ = resolve_attack_in_session(
-            session, attack, session.template,
+            session, attack, session.template, roller=session.dice_roller
         )
 
         kinds = [e.kind for e in new_session.event_log]

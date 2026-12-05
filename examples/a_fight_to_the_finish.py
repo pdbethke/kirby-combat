@@ -128,7 +128,7 @@ def main() -> None:
                     damage=roller.roll_dice(BLAST.damage_dice, 6),
                 ), shots_fired=1,
             ),
-            template,
+            template, roller=session.dice_roller
         )
 
         hurt = session.combatants[target_id]

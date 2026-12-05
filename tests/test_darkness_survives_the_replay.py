@@ -30,7 +30,7 @@ def _placed(*, sense_groups=("sight",), personal_immunity=False) -> CombatSessio
     s = _session(WEST, EAST, [], roller=FakeRoller([[3, 3, 3]]))
     s, result = Darkness.place(
         s, attacker_id="boz", polygon_xy=BOX, elevation_range_m=(0.0, 3.0),
-        sense_groups=list(sense_groups), personal_immunity=personal_immunity,
+        sense_groups=list(sense_groups), personal_immunity=personal_immunity, roller=s.dice_roller
     )
     assert result.hit
     return s
