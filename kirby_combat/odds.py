@@ -118,8 +118,8 @@ def is_mental(power: Any) -> bool:
     """Whether the engine resolves this attack through mental combat: the
     power says so (`hero_view` writes "mental" off the build's own
     ``DEFENSE="MENTAL"``)."""
-    return ((getattr(power, "damage_type", "") or "").lower() == "mental"
-            or (getattr(power, "defense_type", "") or "").lower() == "mental")
+    return (power.damage_type.lower() == "mental"
+            or power.defense_type.lower() == "mental")
 
 
 def to_hit_by_roll(attacker: Any, target: Any, power: Any, *,
@@ -203,18 +203,18 @@ def average_through(power: Any, target: Any, template: Any, *,
     # off before the roll, so the rolls enumerated are the thinned attack's.
     # `damage_taken` thins the real power itself, from the leading dice.
     shot = trimmed_power(power, dc_loss_for(power, distance_m))
-    whole = int(getattr(shot, "damage_dice", 0) or 0)
-    half = bool(getattr(shot, "half_die", False))
+    whole = int(shot.damage_dice)
+    half = bool(shot.half_die)
     # An attack with no dice may still have pips: a 0d6+1 attack is +1 and
     # nothing (6E2 p.99), and so is a Reduced Penetration packet (6E1
     # p.390); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
     if (whole <= 0 and not half and not bool(shot.plus_one)
             and not power.reduced_penetration):
         return Through()
-    killing = getattr(power, "damage_type", "") == "killing"
+    killing = power.damage_type == "killing"
     half_faces = _FACES if half else (None,)
     mult_faces = (_FACES if killing
-                  and getattr(template, "killing_stun_mult_fixed", None) is None
+                  and template.killing_stun_mult_fixed is None
                   else (None,))
     stun = body = 0.0
     if power.reduced_penetration:
@@ -333,18 +333,18 @@ def stun_through_pmf(power: Any, target: Any, template: Any, *,
     # off before the roll, so the rolls enumerated are the thinned attack's.
     # `damage_taken` thins the real power itself, from the leading dice.
     shot = trimmed_power(power, dc_loss_for(power, distance_m))
-    whole = int(getattr(shot, "damage_dice", 0) or 0)
-    half = bool(getattr(shot, "half_die", False))
+    whole = int(shot.damage_dice)
+    half = bool(shot.half_die)
     # An attack with no dice may still have pips: a 0d6+1 attack is +1 and
     # nothing (6E2 p.99), and so is a Reduced Penetration packet (6E1
     # p.390); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
     if (whole <= 0 and not half and not bool(shot.plus_one)
             and not power.reduced_penetration):
         return ((0, 1.0),)
-    killing = getattr(power, "damage_type", "") == "killing"
+    killing = power.damage_type == "killing"
     half_faces = _FACES if half else (None,)
     mult_faces = (_FACES if killing
-                  and getattr(template, "killing_stun_mult_fixed", None) is None
+                  and template.killing_stun_mult_fixed is None
                   else (None,))
     each = 1.0 / (len(half_faces) * len(mult_faces))
     pmf: dict[int, float] = {}

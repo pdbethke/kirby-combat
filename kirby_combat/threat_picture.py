@@ -167,8 +167,7 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
     if here is None or there is None:
         return True
     d = distance_3d(here, there)
-    ranged = view is not None and bool(
-        getattr(view, "is_ranged", (getattr(view, "range_m", 0) or 0) > 0))
+    ranged = view is not None and view.is_ranged
     if not ranged:
         area = getattr(view, "area", None) if view is not None else None
         if area is not None:

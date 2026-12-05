@@ -3912,7 +3912,7 @@ class MeleeViewNeedsTheBuild(Exception):
 def _build_attack_power(
     power,
     *,
-    str_for_augmentation: int = 0,
+    str_for_augmentation: int,
     hero,
 ) -> AttackPower:
     """Project a HD power into the flat AttackPower record.
@@ -3920,8 +3920,9 @@ def _build_attack_power(
     ``str_for_augmentation`` is the wielder's effective STR. When the
     attack's xmlid is a STR-using type (HKA, HANDTOHANDATTACK, HA),
     STR/5 DCs of damage are added to the base dice subject to the 6E
-    Doubling Rule (cap at base DCs). Pass 0 (or omit) for views that
-    don't need augmentation, e.g. when only inspecting the bare power.
+    Doubling Rule (cap at base DCs). REQUIRED, keyword (it defaulted to 0,
+    so a caller that forgot it got a STR attack with none of his STR); pass
+    0 only to inspect the bare power on purpose.
 
     ``hero`` (REQUIRED, keyword): the build he fights from. A melee
     attack's ``reach_m`` is his Reach (1m base + Stretching, 6E2 p.56) plus

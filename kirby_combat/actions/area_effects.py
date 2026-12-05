@@ -67,7 +67,8 @@ def _view(actor, power):
     """The power as an attack view: its Area, its range, its END."""
     from kirby_combat.hero_view import _build_attack_power
 
-    return _build_attack_power(power, hero=actor.hero)
+    return _build_attack_power(
+        power, str_for_augmentation=actor.combat_stats().str_, hero=actor.hero)
 
 
 def _per_target_hit(session, actor, victim, view, dice_to_hit, template):

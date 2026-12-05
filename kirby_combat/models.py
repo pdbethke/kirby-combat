@@ -497,6 +497,14 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
         )
 
     @property
+    def reach_m(self) -> float:
+        """His Reach (6E2 p.56): the 1m base. A stat block has no build, so
+        no Stretching to add; the figure his own Strike carries
+        (`str_strike_view`), stated so the menu reads it rather than
+        supplying one."""
+        return BASE_REACH_M
+
+    @property
     def state(self) -> "StatBlockCombatant":
         """Return self — flat ``current_*`` fields ARE the state.
         Mirrors :attr:`HeroCombatant.state` for uniform access.

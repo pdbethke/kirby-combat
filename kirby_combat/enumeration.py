@@ -807,14 +807,14 @@ def ranged_damaging_attacks(attacks: list[Any]) -> list[Any]:
     rapid_fire construct enumeration (Task 4) and the terrain-summary
     autofire nudge (Task 9).
 
-    Predicate: damage_dice > 0, range_m > 0, xmlid NOT in
-    _MENTAL_ATTACK_XMLIDS.  The mental exclusion matters because
+    Predicate: damage_dice > 0, `is_ranged` (a Line Of Sight attack has no
+    metres and is ranged, 6E1 p.132), xmlid NOT in _MENTAL_ATTACK_XMLIDS.  The mental exclusion matters because
     constructs are physical objects that do not have Mental Defense.
     """
     return [
         ap for ap in attacks
         if (ap.damage_dice or 0) > 0
-        and ap.range_m is not None and ap.range_m > 0
+        and ap.is_ranged
         and (ap.xmlid or "").upper() not in _MENTAL_ATTACK_XMLIDS
     ]
 
@@ -1308,10 +1308,9 @@ def enumerate_actions(
     # per level of Stretching — the engine's figure, carried on the combat
     # stats view); half_move_m = how far RUNNING can close this phase.
     # `distances` maps enemy_id → metres (None / unknown ⇒ scene-less ⇒ no
-    # gate, melee offered freely). The literal is only the fallback for a
-    # stats view that somehow lacks the field, so it must be the 6E2 p56
-    # base of 1m, not the superseded 2m.
-    reach_m = float(getattr(s, "reach_m", 1.0))
+    # gate, melee offered freely). Every stats view states it (a stat block,
+    # with no build, the 6E2 p.56 base: `StatBlockCombatant.reach_m`).
+    reach_m = float(s.reach_m)
     running_m = float(actor.hero.characteristic_value("RUNNING") or 0)
     half_move_m = max(0.0, running_m / 2.0)
 
@@ -1353,7 +1352,8 @@ def enumerate_actions(
         return "block"
 
     def _is_melee(ap: Any) -> bool:
-        return not getattr(ap, "is_ranged", (getattr(ap, "range_m", 0) or 0) > 0)
+        # `is_ranged`, the one field `attack_reach_m` asks (6E2 p.36, p.56).
+        return not ap.is_ranged
 
     def _no_range_area_covers(ap: Any, enemy_id: str) -> bool:
         """A No Range Radius, Cone or Line centred on him (6E1 p.321-322)
@@ -2381,7 +2381,7 @@ def enumerate_actions(
     if alive_enemies and attack_powers:
         for enemy in alive_enemies:
             for ap in attack_powers:
-                if not (ap.range_m and ap.range_m > 0):
+                if not ap.is_ranged:
                     continue
                 # 6E2 p.77: "A character cannot use an Autofire attack as
                 # part of a Multiple Attack sequence unless he knows the
@@ -2432,7 +2432,7 @@ def enumerate_actions(
             if getattr(ap, "autofire", None) is not None:
                 continue
             pname = ap.name or ap.xmlid.lower()
-            is_hth = not (ap.range_m and ap.range_m > 0)
+            is_hth = not ap.is_ranged
             kind = "sweep" if is_hth else "multiple_attack"
             label = "SWEEP" if is_hth else "MULTIPLE ATTACK"
             # 6E2 p56: every shot of a Sweep is a hand-to-hand attack, so it
