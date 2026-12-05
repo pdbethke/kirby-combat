@@ -452,3 +452,25 @@ def test_a_hardened_pd_slot_reads_the_same_live_and_rebuilt(held, counted):
         assert who.defense_view() == items
         d = compute_defense(who, _attack(ap=1))
         assert (d.total_defense, d.resistant_defense) == want
+
+
+# ---- An old recording of his other identity is refused by name ----------
+
+@pytest.mark.parametrize("key", ["slot_defence_terms", "slot_defenses"])
+def test_another_identity_recorded_without_a_slot_key_is_refused_by_name(key):
+    """A two-identity man's snapshot records the same views for the
+    identity he is not in (6E1 p.388; `IdentityRecord`). One recorded before
+    those views held each slot's written share is refused by name, as the
+    combatant's own views are; it raised a bare KeyError."""
+    import json
+
+    from kirby_combat.serialization import from_dict, to_dict
+
+    data = json.loads(json.dumps(to_dict(_shell_slot_man())))
+    own = {k: v for k, v in data.items() if k != "other_identity"}
+    data["other_identity"] = {**own, "characteristics": {}, "in_hero_id": False,
+                              "instant_change": False}
+    from_dict(json.loads(json.dumps(data)))           # complete: it rebuilds
+    data["other_identity"].pop(key)
+    with pytest.raises(ValueError, match=f"other identity.*missing.*{key}"):
+        from_dict(data)

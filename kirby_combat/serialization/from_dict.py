@@ -404,6 +404,14 @@ _REQUIRED_SNAPSHOT_KEYS = (
     "slot_characteristics", "slot_defence_terms", "slot_defenses",
 )
 
+#: What an `IdentityRecord` on the wire must carry: the same views (his
+#: ``side`` is the combatant's, not an identity's) and that identity's
+#: characteristics.
+_REQUIRED_IDENTITY_KEYS = (
+    *(k for k in _REQUIRED_SNAPSHOT_KEYS if k != "side"),
+    "characteristics", "in_hero_id", "instant_change",
+)
+
 
 def _snapshot_from_dict(data: dict) -> Any:
     """Rebuild the recorded views. See `hero_view.CombatantSnapshot`."""
@@ -441,6 +449,16 @@ def _snapshot_from_dict(data: dict) -> Any:
     # A recording made before `other_identity` existed recorded one identity,
     # which is what None says; a current one always writes the key.
     other = data.get("other_identity")
+    # HIS OTHER IDENTITY'S VIEWS ARE THE SAME VIEWS (`IdentityRecord`), so an
+    # old one is refused by name as his own are, not with a bare KeyError.
+    if other is not None:
+        missing = [k for k in _REQUIRED_IDENTITY_KEYS if k not in other]
+        if missing:
+            raise ValueError(
+                f"combatant snapshot {data.get('id')!r}: his other identity "
+                f"is missing {missing} -- it was recorded by an older "
+                "kirby-combat that did not carry them. Re-record it from the "
+                "canonical character with HeroCombatant.from_build(...).")
     return _views_from_dict(
         data, CombatantSnapshot,
         in_hero_id=bool(data.get("in_hero_id", True)),
