@@ -1,11 +1,10 @@
 """An Area Of Effect attack hits everyone in the area, from one roll.
 
-6E1 p.321: "a character targets the center of the area on a target point
-(which has DCV 3). Then he makes an Attack Roll ... An Area Of Effect power
-affects all the characters in the area ... the character rolls damage once
-and each victim takes that damage". The engine read none of it: an AOE Blast
-hit the one man the menu named, at his own DCV, like any other Blast. The
-deleted api driver hit every living enemy on the map wherever he stood.
+6E1 p.321: aimed at a target point at the area's center (DCV 3) with an Attack
+Roll; it hits everyone in the area, and damage is rolled once and taken by each
+of them. The engine read none of it: an AOE Blast hit the one man the menu
+named, at his own DCV, like any other Blast. The deleted api driver hit every
+living enemy on the map wherever he stood.
 
 The scene: the attacker at the origin, the named target 8m out (no Range
 Modifier, outside 2m so the target point is DCV 3), a second hero 3m past
@@ -137,8 +136,7 @@ def test_the_miss_direction_can_take_it_off_him():
 
 
 def test_an_explosion_loses_the_biggest_die_per_two_metres():
-    """6E1 p.325: full effect to 2m, then one DC per 2m, "the largest die
-    rolled first". c is 3m from the point: loses the 6, so 5+4+3 = 12 STUN
+    """6E1 p.325: full effect to 2m, then one DC per 2m, the largest die first. c is 3m from the point: loses the 6, so 5+4+3 = 12 STUN
     less ED 4 = 8; b at the point takes all 18, less 4 = 14."""
     enc, power = _fight(area(explosion=True))
     s = enc.sessions[0]
@@ -150,9 +148,7 @@ def test_an_explosion_loses_the_biggest_die_per_two_metres():
 
 
 def test_a_no_range_area_is_centred_on_the_attacker_and_hits_him_too():
-    """6E1 p.321: "the center of the Area Of Effect is the character himself
-    ... he takes full effect unless he's somehow protected (such as ...
-    Personal Immunity)"."""
+    """6E1 p.321: when he is himself the center of the area he takes full effect unless something like Personal Immunity protects him."""
     near = {"a": (0, 0, 0), "b": (1, 0, 0), "d": (20, 0, 0)}
     enc, power = _fight(area(size=4.0), positions=near, ranged=False)
     s = enc.sessions[0]
@@ -170,7 +166,7 @@ def test_a_no_range_area_is_centred_on_the_attacker_and_hits_him_too():
 
 
 def test_selective_spares_his_friends():
-    """6E1 p.326: Selective "can ignore 'friendlies' in the area"."""
+    """6E1 p.326: Selective may leave friends in the area unaffected."""
     enc, power = _fight(area(targeting=AreaTargeting.SELECTIVE))
     s = enc.sessions[0]
     resolved = resolve_chosen(s, s.combatants["a"], _offer(power),
@@ -180,8 +176,7 @@ def test_selective_spares_his_friends():
 
 
 def test_a_cone_opens_away_from_the_attacker():
-    """6E1 p.322: a Cone's point is "at the very end of the angle that points
-    toward the character". A man behind the attacker is not in it."""
+    """6E1 p.322: a Cone's point is at the tip of the angle that points at the attacker. A man behind the attacker is not in it."""
     positions = {"a": (0, 0, 0), "b": (8, 0, 0), "c": (14, 2, 0),
                  "d": (-6, 0, 0)}
     enc, power = _fight(area(size=10.0, shape=AreaShape.CONE), positions=positions)
@@ -208,12 +203,10 @@ def test_an_area_the_engine_cannot_resolve_is_not_offered():
 
 
 def test_an_area_power_can_be_a_rapid_fire_but_not_a_spread():
-    """6E2 p.76 lists among the Multiple Attacks a character may make "use a
-    Blast and an RKA, Area Of Effect against a single target or multiple
-    targets" --- so a burst of Area shots is built: each shot goes to the
+    """6E2 p.76 lists among the Multiple Attacks a character may make use a Blast and an Area Of Effect RKA on one target or on several --- so a burst of Area shots is built: each shot goes to the
     attack door, which lays its own Area. Batch C refused it, reading 6E1
     p.321's price for Autofire on an Area as a ban; the page bans Spread
-    instead: "Characters cannot Spread Area Of Effect attacks"."""
+    instead: an Area Of Effect attack cannot be Spread."""
     enc, power = _fight(area())
     burst = LegalAction(action_id="rapid_fire:b:a-storm:2", kind="rapid_fire",
                         target_id="b", power_xmlid=power.xmlid,

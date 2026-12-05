@@ -202,7 +202,7 @@ def test_hka_str_augmentation_doubling_rule() -> None:
     the old half-die-step implementation rather than the rule: measured over
     the whole corpus, all 1,037 killing attacks (575 HKA + 462 RKA) carry
     level_cost=15.0 / level_value=1.0 / base_cost=0, matching 6E1 p243
-    ("15 character points for every 1d6 killing attack").
+    (15 Character Points for each 1d6 of killing attack).
     """
     powers = [StubPower(xmlid="HKA", name="Claws", levels=1,
                         level_value=1.0, base_cost=0)]

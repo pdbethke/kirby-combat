@@ -157,7 +157,7 @@ def test_being_prone_does_not_hide_being_stunned():
 # ---- Disarm takes a weapon now ----
 
 def test_a_disarm_that_names_no_weapon_is_refused():
-    """A Disarm knocks "the target's weapon or object" flying (6E2 p.62),
+    """A Disarm knocks the target's weapon or the thing he holds flying (6E2 p.62),
     and the offer names which (`kirby_combat.weapons`). One that names
     nothing is refused rather than rolled against nothing. The weapon
     itself going: `tests/loop/test_maneuvers_complete.py`."""
@@ -167,14 +167,13 @@ def test_a_disarm_that_names_no_weapon_is_refused():
 
 # ---- Trip and Disarm roll with the bare-handed Strike ----
 #
-# Both are STR maneuvers (6E2 p.58's table; p.62: "To use Disarm, the
-# character makes an Attack Roll"), offered to anyone with STR >= 5 and no
-# attack power named on the offer. The Attack Roll is the character's own
-# hand-to-hand Strike. Before 0.20.2 the resolver borrowed the first entry of
-# `actor.attacks` -- so a man with no attack powers raised UnresolvableAction
-# for an action the menu had just offered him (prod fight 075ba1ca,
-# 2026-10-26), and a man whose only power was a blast rolled his Disarm
-# through the blast.
+# Both are STR maneuvers (6E2 p.58's table; p.62: Disarm needs an Attack Roll),
+# offered to anyone with STR >= 5 and no attack power named on the offer. The
+# Attack Roll is the character's own hand-to-hand Strike. Before 0.20.2 the
+# resolver borrowed the first entry of `actor.attacks` -- so a man with no attack
+# powers raised UnresolvableAction for an action the menu had just offered him
+# (prod fight 075ba1ca, 2026-10-26), and a man whose only power was a blast
+# rolled his Disarm through the blast.
 
 
 def _offered(kind: str) -> LegalAction:

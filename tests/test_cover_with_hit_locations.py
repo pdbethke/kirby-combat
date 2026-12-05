@@ -1,10 +1,9 @@
 """Behind Cover with Hit Locations costs no OCV (6E2 p.45).
 
-"If the campaign uses the optional Hit Location Table, Behind Cover works
-differently. ... Once the GM determines what's Behind Cover, combat occurs
-normally. If an attack hits the Behind Cover character, roll the Hit
-Location. If the Hit Location rolled is Behind Cover, the attack strikes
-the cover instead." The engine charged both --- the table's OCV penalty
+With the optional Hit Location Table Behind Cover works another way: once the
+GM settles what the cover hides, the fight runs as usual, and when an attack
+hits, the Hit Location is rolled; a covered location means the cover took the
+hit. The engine charged both --- the table's OCV penalty
 and the blocked location rolls --- and at the Corral (2026-11-27) the
 Cowboys hit 4 shots in 26, every one at a man behind a barrel.
 """

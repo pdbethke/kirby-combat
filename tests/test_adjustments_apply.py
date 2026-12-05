@@ -142,8 +142,7 @@ def test_an_unadjusted_combatant_reads_exactly_as_before():
 # ---- The Stunning check: the sharpest thing a Drain does ----
 
 def test_draining_con_makes_a_blow_stun_that_otherwise_would_not():
-    """6E2 p.106 -- Stunning is "STUN done by a single attack exceeds his
-    CON". Lowering CON is the whole point of Draining it, and it was inert.
+    """6E2 p.106 -- Stunning is the STUN from one attack is more than his CON. Lowering CON is the whole point of Draining it, and it was inert.
     """
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.models import AttackInput, AttackPower, DiceValues
@@ -210,11 +209,10 @@ def test_aiding_con_makes_a_blow_fail_to_stun():
 def test_a_faded_adjustment_stops_affecting_the_stat():
     """The two halves must meet: as the Drain returns, the CV comes back.
 
-    5 CHARACTER POINTS a Turn, not 5 points of DCV (6E1 p.141: "Chiron
-    regains 5 Character Points' worth of DEX, thus regaining 2 of the lost
-    points"). DCV costs 5 per point, so -3 DCV is 15 Character Points and
-    comes back a point a Turn. This test said the first wrap returned all
-    three, which was the fade running in the wrong unit.
+    5 CHARACTER POINTS a Turn, not 5 points of DCV (6E1 p.141: 5 points of DEX
+    return, which is 2 of the DEX he lost). DCV costs 5 per point, so -3 DCV is
+    15 Character Points and comes back a point a Turn. This test said the first
+    wrap returned all three, which was the fade running in the wrong unit.
     """
     from kirby_combat.encounter import Encounter
 

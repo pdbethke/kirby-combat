@@ -1,14 +1,12 @@
 """Constant and Damage Over Time attacks go on hurting after they land.
 
-6E1 p.129, Constant: "From then on the target takes damage ... in every
-Segment in which the attacker has a Phase (on the attacker's DEX) until the
-attacker turns off the Power, stops maintaining it (i.e., stops paying END
-for it), or loses LOS to the target."
+6E1 p.129, Constant: from then on the target is hurt in each Segment the
+attacker has a Phase in, on his DEX, until the attacker turns the Power off,
+stops paying its END, or loses Line Of Sight to him.
 
-6E1 p.331-332, Damage Over Time: "the first increment of damage affects the
-target one time period after the character uses the attack ... it requires
-no Actions ... If the caster is Stunned or Knocked Out, or loses Line Of
-Sight on the target, the power continues to function as intended."
+6E1 p.331-332, Damage Over Time: the first dose lands one interval after the
+attack is used and needs no Action; it goes on as meant even if the caster is
+Stunned, Knocked Out or loses Line Of Sight.
 
 Neither did anything in the engine: a Constant Blast hit once, a Damage
 Over Time power hit once at full damage. The deleted api driver fired both
@@ -100,8 +98,7 @@ def test_a_constant_blast_hurts_him_again_on_the_attackers_next_phase():
 
 
 def test_it_stops_when_the_attacker_is_stunned():
-    """6E1 p.347: a Constant power "turns off at the end of the Segment
-    whenever the character is asleep, Stunned, or Knocked Out"."""
+    """6E1 p.347: a Constant power switches off at the end of the Segment whenever he is asleep, Stunned or Knocked Out."""
     enc = _fight(shaped_blast("a-beam", 4, constant=True))
     chooser = _attacks_once()
     enc, _ = _phases(enc, chooser, 1, Dice(face=2))
@@ -122,7 +119,7 @@ def test_it_stops_when_the_attacker_is_stunned():
 
 @pytest.mark.state_set_by_hand("puts a wall up mid-fight by replacing the scene")
 def test_it_stops_when_he_loses_line_of_sight():
-    """6E1 p.129: "or loses LOS to the target". A wall goes up between them."""
+    """6E1 p.129: or loses Line Of Sight to him. A wall goes up between them."""
     enc = _fight(shaped_blast("a-beam", 4, constant=True))
     chooser = _attacks_once()
     enc, _ = _phases(enc, chooser, 1, Dice(face=2))
@@ -187,7 +184,7 @@ def _recovered(session, who):
 
 def test_lock_out_takes_the_offer_away_while_it_runs():
     """6E1 p.332: a Locked Out Damage Over Time cannot be used on that target
-    again "until the first use stops affecting him"."""
+    again until the earlier use stops affecting him."""
     enc = _fight(shaped_blast("a-venom", 4,
                               damage_over_time=_dot(increments=8, every=12,
                                                     lockout=True)))
@@ -235,9 +232,7 @@ class _SingleDice(Dice):
 
 
 def test_a_second_use_is_a_second_maintained_attack():
-    """6E1 p.129: "he could attack the same target a second time and affect
-    him with the power twice ... Each use of the power costs END to activate
-    and to maintain" --- Sorrel keeps two going at once. Batch C ended the
+    """6E1 p.129: he could attack the same man again and so affect him twice, paying END to start and keep up each use --- Sorrel keeps two going at once. Batch C ended the
     first use when the power was used again; the page keeps both."""
     enc = _fight(shaped_blast("a-beam", 4, constant=True))
     fired = []

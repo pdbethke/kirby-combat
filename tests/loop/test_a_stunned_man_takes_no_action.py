@@ -1,9 +1,8 @@
 """A Stunned man spends his next Phase recovering, and only that one.
 
-6E2 p.106: "A character who's Stunned or recovering from being Stunned can
-take no Actions". p.107: "In the character's next full Phase after becoming
-Stunned, he recovers ... recovering from being Stunned is all he can do that
-Phase."
+6E2 p.106: a man Stunned or recovering from it takes no Actions. p.107: in his
+next full Phase after being Stunned he recovers, and recovering is all he does
+that Phase.
 
 `stunned_or_recovering_for` folded that window for a long time, and it
 gated the CV penalty, the Abort and the move --- but not the Phase. A
@@ -73,7 +72,7 @@ def test_stunned_after_his_phase_he_loses_the_next_one_and_only_that():
 
 def test_stunned_before_his_dex_in_the_same_segment_that_phase_is_his_recovery():
     """Stunned in Segment 12 before his DEX comes up, his Phase in Segment
-    12 IS "the character's next full Phase after becoming Stunned". He
+    12 IS his next full Phase after being Stunned (6E2 p.107). He
     loses that one; Segment 3 is his again. No `SegmentAdvanced` marks a
     recovery inside the Segment of the hit, so without the loop recording
     the forfeit the fold would wait for Segment 3 and cost him two."""

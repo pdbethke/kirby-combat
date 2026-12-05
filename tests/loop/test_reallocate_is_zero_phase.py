@@ -1,9 +1,7 @@
 """Reallocating a Multipower is a Zero Phase Action, once a Phase.
 
-6E1 p.410: "A character can change the way his Multipower reserve points
-are distributed or allocated as a Zero Phase Action. However, unless the GM
-permits otherwise, he may not distribute or allocate reserve points more
-than once in a Phase."
+6E1 p.410: redistributing a Multipower's reserve is a Zero Phase Action, but
+unless the GM allows otherwise only once a Phase.
 
 The loop spent the whole Phase on it, so a man who switched slots never
 fired the slot he switched to --- and a first-offer seat (kirby-api's

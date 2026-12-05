@@ -202,7 +202,7 @@ def _targets(menu) -> set[str]:
 # ── §1 the MCV Attack Roll ──────────────────────────────────────────────────
 
 def test_a_mental_blast_that_misses_does_nothing_and_rolls_no_effect():
-    """6E1 p.151: the Effect Roll follows "a successful MCV Attack Roll".
+    """6E1 p.151: the Effect Roll follows a hit with an MCV Attack Roll.
     An 18 misses 11 + 8 - 5 = 14; the target keeps every point of STUN."""
     psi, mark = _mindwright(), _person("mark", "gang", dex=30)
     session = _fight(psi, mark)
@@ -226,7 +226,7 @@ def test_a_mental_blast_that_hits_says_so():
 
 
 def test_a_stunned_mind_is_easier_to_hit():
-    """6E2 p.106: "A Stunned character's DCV and DMCV instantly drop to 1/2".
+    """6E2 p.106: a Stunned man's DCV and DMCV fall at once to half.
     DMCV 5 halves to 3 (6E2 p.39 rounds in the character's favour), so the
     target number goes from 14 to 16."""
     psi, mark = _mindwright(), _person("mark", "gang", dex=30)
@@ -244,8 +244,7 @@ def test_a_stunned_mind_is_easier_to_hit():
 # ── §3 Mind Control: the order, the Breakout Roll, obedience ────────────────
 
 def test_an_order_is_in_force_but_not_obeyed_before_the_first_breakout_roll():
-    """6E1 p.258: "he doesn't take any Actions under Mind Control until he
-    attempts and fails his first Breakout Roll"."""
+    """6E1 p.258: he acts under the Mind Control only once he has tried and failed his first Breakout Roll."""
     session = _controlled("spare", extra=[_person("rando", "solo", dex=20)])
     assert [e.order for e in effects_on(session, "mark")] == ["spare"]
     assert mind_control_orders(session, "mark") == []
@@ -253,7 +252,7 @@ def test_an_order_is_in_force_but_not_obeyed_before_the_first_breakout_roll():
 
 def test_he_breaks_out_on_his_first_phase_and_acts_freely():
     """The Darkmind example (6E1 p.152): the Breakout Roll succeeds and
-    "he has his full Phase in which to act" --- psi is a target again."""
+    keeps his whole Phase to act --- psi is a target again."""
     session = _controlled("spare", extra=[_person("rando", "solo", dex=20)])
     result, menu = _marks_phase(session, (1, 1, 1))
     rolled = [e for e in result.session.event_log if e.kind == "BreakoutRolled"]
@@ -284,14 +283,14 @@ def test_run_phase_makes_the_breakout_roll_itself():
 
 
 def test_turn_sends_him_at_his_own_side():
-    """6E1 p.256: beyond EGO+20, "attack one of his allies/teammates"."""
+    """6E1 p.256: beyond EGO+20, attack a friend or teammate."""
     session = _controlled("turn", extra=[_person("pal", "gang", dex=20)])
     _, menu = _marks_phase(session, (6, 6, 6))
     assert _targets(menu) == {"pal"}
 
 
 def test_withdraw_leaves_him_no_attack_on_anybody():
-    """6E1 p.256: EGO+20 "could be forced to flee from the combat"."""
+    """6E1 p.256: EGO+20 could be made to run from the fight."""
     session = _controlled("withdraw")
     _, menu = _marks_phase(session, (6, 6, 6))
     assert menu and {a.kind for a in menu} <= WITHDRAW_KINDS
@@ -308,9 +307,7 @@ def test_spare_is_not_offered_when_the_controller_is_his_only_enemy():
 
 
 def test_the_breakout_roll_follows_the_time_chart_not_every_phase():
-    """6E1 p.152: after the first, "+1 after 1 Turn has passed, +2 after 1
-    Minute has passed ... (The victim does not get to make a Breakout Roll
-    on each of his Phases --- only when specified by the Time Chart.)\""""
+    """6E1 p.152: after the first, +1 after a Turn, +2 after a Minute, and so on; he does not roll every Phase, only when the Time Chart says"""
     session = _controlled("withdraw")
     result, _ = _marks_phase(session, (6, 6, 6))
     session = result.session

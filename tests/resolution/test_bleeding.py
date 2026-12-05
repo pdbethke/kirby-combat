@@ -2,26 +2,24 @@
 
 TWO SEPARATE SYSTEMS, and the engine had neither.
 
-**Bleeding to death (p.109, not optional).** "A character at or below 0
-BODY is dying. He loses 1 BODY each Turn (at the end of Segment 12)."
-That is the same hook the free Post-Segment 12 Recovery already fires on
-(6E2 p.131), which only ever handed STUN back. So a dying man lay at -2
-BODY for the rest of the fight and never reached Death by attrition.
+**Bleeding to death (p.109, not optional).** a man at 0 BODY or less is dying
+and loses 1 BODY every Turn at the end of Segment 12. That is the same hook the
+free Post-Segment 12 Recovery already fires on (6E2 p.131), which only ever
+handed STUN back. So a dying man lay at -2 BODY for the rest of the fight and
+never reached Death by attrition.
 
-**The optional Bleeding rules (p.115).** "Whenever a character loses
-BODY, he will Bleed, thus losing STUN and occasionally some extra BODY."
-Dice per Turn come from the BODY he has lost, rolled on Segment 1;
-"whenever the character rolls a six on any of the dice, he loses an
-additional 1 BODY ... the maximum BODY lost from bleeding is 1 BODY per
-Turn, even if several sixes are rolled." Blunt or Normal Damage counts
-"-1 level on the Bleeding table". Bleeding can stop of its own accord if
-the character rests a full Turn and rolls within the Stop Bleeding range.
+**The optional Bleeding rules (p.115).** any man who loses BODY bleeds, losing
+STUN and now and then more BODY. Dice per Turn come from the BODY he has lost,
+rolled on Segment 1; each six rolled costs him another BODY, but bleeding never
+takes more than 1 BODY a Turn however many sixes come up. Blunt or Normal
+Damage counts one level down on the Bleeding table (6E2 p.115). Bleeding can
+stop of its own accord if the character rests a full Turn and rolls within the
+Stop Bleeding range.
 
-THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (p.115): "Ardwin has lost 6
-BODY. She will lose 2d6 STUN per Turn from Bleeding. Ardwin stops to
-rest. On Segment 1, she rolls the 2d6 and gets a 2 and a 1, totaling 3
-STUN lost. Because she didn't exert herself, and rolled within the
-numbers listed under the Stop Bleeding column, she stops Bleeding."
+THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (p.115): worked example,
+paraphrased: a hero who has lost 6 BODY bleeds 2d6 STUN a Turn; she rests,
+rolls 3 STUN on Segment 1, and having rested and rolled inside the Stop
+Bleeding column, she stops bleeding.
 
 Example paraphrased; this project ships no rules text.
 """
@@ -67,10 +65,7 @@ def test_no_wound_means_no_bleeding():
 
 
 def test_normal_damage_is_one_level_down_the_table():
-    """p.115: "Blunt weapons or Normal Damage ... considered to be -1
-    level on the Bleeding table. Thus, a character who has taken up to 5
-    BODY from only Normal Damage will not bleed; at 6-10 BODY, he'll take
-    1d6 per Phase"."""
+    """p.115: blunt weapons and Normal Damage count one level down on the Bleeding table, so up to 5 BODY of Normal Damage alone does not bleed, and 6 to 10 BODY bleeds 1d6 a Phase."""
     assert bleeding_dice(5, killing=False) == 0
     assert bleeding_dice(6, killing=False) == 1
     assert bleeding_dice(11, killing=False) == 2
@@ -83,8 +78,7 @@ def test_a_six_costs_an_extra_body():
 
 
 def test_several_sixes_still_cost_only_one_body():
-    """p.115: "the maximum BODY lost from bleeding is 1 BODY per Turn,
-    even if several sixes are rolled"."""
+    """p.115: bleeding never takes more than 1 BODY a Turn however many sixes come up."""
     out = bleeding_result([6, 6, 6, 6])
     assert out.body_lost == 1
     assert out.stun_lost == 24
@@ -112,14 +106,14 @@ def test_the_stop_ranges_are_the_books():
 # ---- Paramedics (6E2 p.109 stabilize, p.115 stop) ------------------------
 
 def test_everyman_paramedics_is_eight():
-    """p.115: "even just the Everyman 8- roll"."""
+    """p.115: even the everyman 8- roll."""
     from kirby_combat.resolution.bleeding import EVERYMAN_PARAMEDICS
 
     assert EVERYMAN_PARAMEDICS == 8
 
 
 def test_stabilizing_gets_harder_the_further_below_zero_he_is():
-    """p.109: "at -1 for every negative 2 BODY". A dentist with an 11-
+    """p.109: at -1 for each 2 BODY below 0. A dentist with an 11-
     Paramedics roll makes it on 11 at 0 BODY and on 8 at -6."""
     from kirby_combat.resolution.bleeding import stabilize_target
 

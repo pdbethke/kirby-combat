@@ -135,8 +135,7 @@ def test_grab_resolves_a_contest():
 
 
 def test_block_raises_a_block_and_rolls_nothing_yet():
-    """6E2 p.59 rolls a Block "against his opponent's OCV as modified by the
-    attack the opponent is making" --- so the roll waits for the attack (see
+    """6E2 p.59 rolls a Block against the attacker's OCV as his attack modifies it --- so the roll waits for the attack (see
     `actions/reactive/blocking.py`). This used to assert a contest rolled
     here, in the blocker's own Phase, against nothing."""
     _, resolved = _resolve(_action("block"))
@@ -243,8 +242,7 @@ def test_a_pure_computer_kind_records_its_outcome(kind):
 
 
 def test_throw_refuses_a_man_nobody_is_holding():
-    """A Throw of a person needs a Grab on him (6E2 p.82: "a Grab is
-    definitely required to Throw another character"). It used to fall
+    """A Throw of a person needs a Grab on him (6E2 p.82: throwing another man needs a Grab first). It used to fall
     through to the thrown-OBJECT branch and roll a 1d6 floor at him; the
     whole Throw is in tests/loop/test_bodies_moving.py."""
     with pytest.raises(UnresolvableAction):
@@ -413,8 +411,7 @@ def test_attacking_a_construct_that_is_not_on_the_scene_refuses():
 
 
 def test_healing_does_not_fade_and_says_so_by_emitting_nothing():
-    """Healing has no fade (6E1 p.234: "The points gained from Healing do
-    not fade"). An AdjustmentApplied carrying fade_rate_per_turn=5 would
+    """Healing has no fade (6E1 p.234: points restored by Healing do not fade). An AdjustmentApplied carrying fade_rate_per_turn=5 would
     state the opposite of the rule, so none is emitted; what it restores is
     a `VitalsChanged` (tests/loop/test_adjustment_powers_bite.py)."""
     power = _Power("HEALING", levels=4)
@@ -425,8 +422,7 @@ def test_healing_does_not_fade_and_says_so_by_emitting_nothing():
 
 
 def test_a_dispel_that_names_no_power_of_the_target_refuses():
-    """6E1 p.195: "the character must declare what power or ability he's
-    trying to Dispel". This test used to pass a Dispel naming nothing and
+    """6E1 p.195: he names the power or ability he means to Dispel. This test used to pass a Dispel naming nothing and
     assert the roll was recorded; that offer is not written any more, and
     the resolver refuses one. What a Dispel does is in
     tests/loop/test_dispel_turns_a_power_off.py."""

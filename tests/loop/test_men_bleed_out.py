@@ -1,9 +1,8 @@
 """A man shot through and left at 0 BODY has to get worse.
 
-6E2 p.109: "A character at or below 0 BODY is dying. He loses 1 BODY each
-Turn (at the end of Segment 12) ... Death occurs when, either due to
-attacks or 'bleeding to death,' the character has lost twice his original
-BODY."
+6E2 p.109: a man at 0 BODY or below is dying and loses 1 BODY a Turn at the end
+of Segment 12; he dies when attacks or bleeding have taken twice his starting
+BODY.
 
 The end of Segment 12 is exactly where the engine already fires the free
 Post-Segment 12 Recovery (6E2 p.131) --- and that hook only ever handed
@@ -56,8 +55,7 @@ def test_he_keeps_losing_it():
 
 
 def test_a_man_with_body_left_does_not_bleed_out():
-    """p.122, from the other side: "A foe with positive BODY never bleeds
-    (unless you use the optional Bleeding rules)"."""
+    """p.122, from the other side: a foe with BODY above 0 never bleeds, unless the optional Bleeding rules are used."""
     after = _turn_ending_with({"hurt": 2})
     assert after.combatants["hurt"].state.current_body == 2
 

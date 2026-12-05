@@ -115,7 +115,7 @@ def _declare(s: CombatSession, action_type: str) -> ActionDeclared:
 
 
 def test_electing_lightning_reflexes_forbids_a_different_declared_action():
-    """6E1 p.116(c): "no movement, acrobatics, or other Actions" in the
+    """6E1 p.116(c): nothing else: no movement, no acrobatics, no other Action in the
     Phase where the elected bonus is used. Integration-level: this goes
     through apply_event, not phase_restricted_to directly, so it proves
     the restriction is actually enforced and not merely advisory."""

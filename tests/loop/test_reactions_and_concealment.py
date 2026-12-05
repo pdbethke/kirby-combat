@@ -124,8 +124,7 @@ def test_the_target_is_asked_and_his_dodge_meets_the_shot():
 
 
 def test_the_abort_costs_him_the_phase_he_had_not_yet_used():
-    """6E2 p.24: attacked in Segment 5 before his DEX came up, Larkin "would
-    instead have lost his Action in Segment 5"."""
+    """6E2 p.24: attacked in Segment 5 before his DEX came up, Larkin would have lost his Segment 5 Action instead."""
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
     first = run_phase(_duel(), chooser, roller=RandomRoller(seed=3),
                       on_unresolvable="raise")
@@ -164,7 +163,7 @@ def test_no_block_is_offered_against_a_bullet():
 
 
 def test_a_stunned_man_is_not_asked():
-    """6E2 p.106: "he cannot even Abort to a defensive Action"."""
+    """6E2 p.106: he may not even Abort to a defensive Action."""
     from kirby_combat.session.events import ActionDeclared
 
     enc = _duel()
@@ -215,10 +214,8 @@ def test_a_block_stops_the_punch():
 
 
 def test_a_missed_block_lets_the_attack_roll_and_ends_the_blocking():
-    """6E2 p.59: "If the Block misses, the attack doesn't automatically hit
-    the Blocker; the attacker still has to succeed with his Attack Roll";
-    p.60: "If the character misses any of his Blocks, he cannot Block
-    further attacks"."""
+    """6E2 p.59: a missed Block does not mean the attack hits him; the attacker must still make his own Attack Roll;
+    p.60: once he misses a Block he can Block nothing further."""
     from kirby_combat.synthetic import synthetic_combatant
 
     brute = synthetic_combatant(
@@ -300,8 +297,7 @@ def test_a_held_action_is_used_before_the_next_mans_phase():
 
 
 def test_a_held_action_lapses_when_his_next_phase_segment_begins():
-    """6E2 p.22: "he loses any Held Action when the next Segment in which he
-    has a Phase begins"."""
+    """6E2 p.22: his Held Action is lost when the next Segment in which he has a Phase starts."""
     enc = _holding_encounter()
     chooser = Script()
     lapsed = []
@@ -488,8 +484,7 @@ def test_a_presence_attack_from_a_hold_does_not_use_it():
 
 
 def test_a_holder_who_is_attacked_aborts_with_his_hold_to_dodge():
-    """6E2 p.24: having Held, he "could Abort to Dodge and sacrifice his Held
-    Half Phase". He keeps holding when asked on x's Phase; x then shoots him,
+    """6E2 p.24: having Held, he could give up his Held Half Phase to Abort to a Dodge. He keeps holding when asked on x's Phase; x then shoots him,
     he is asked to Abort and Dodges, and it is the hold that pays for it.
     This is why a seat need not Dodge pre-emptively from a hold (kirby-ai's
     EV seat never does)."""

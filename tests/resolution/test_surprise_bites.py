@@ -13,9 +13,8 @@ types get it wrong in opposite directions:
   * NORMAL STUN multiplies AFTER defenses, so the doubling must happen
     ahead of the subtraction on its own: (STUN x 2 - defense) x nSTUNx.
 
-p.52: "Double the STUN damage before applying defenses (and, in campaigns
-using the Hit Locations rules, before applying the STUN modifier for a
-location)."
+p.52: STUN is doubled before defenses, and with Hit Locations before the
+location's STUN modifier too.
 
 Example paraphrased; this project ships no rules text.
 """

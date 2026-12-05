@@ -144,8 +144,7 @@ def test_knockback_moves_him_hurts_him_and_puts_him_down():
 
 
 def test_knockback_uses_body_rolled_not_body_dealt():
-    """6E2 p.116: "Use the total amount of BODY rolled on the attack dice,
-    regardless of the target's defenses". Behind ED 20 the Blast does no
+    """6E2 p.116: count the BODY the attack dice rolled, whatever his defenses. Behind ED 20 the Blast does no
     damage at all and he still flies 20m."""
     target = synthetic_combatant(
         id="t", name="t", ocv=9, dcv=5, spd=4, dex=20, str_=15, con=35,
@@ -214,7 +213,7 @@ def test_breakfall_lands_him_on_his_feet_on_open_ground():
 
 
 def test_a_zero_result_knocks_him_down_where_he_stands():
-    """6E2 p.116: "If the result is 0, the defender is Knocked Down." 12
+    """6E2 p.116: a result of 0 knocks the defender down. 12
     BODY against a roll of 12: no distance, no damage, on the ground."""
     session = _session(_scene())
     out = _resolve(session, _blast_at_t(),
@@ -254,7 +253,7 @@ def test_no_knockback_rolls_nothing_and_moves_nobody():
 
 def test_a_man_in_the_air_flies_back_and_takes_nothing():
     """In the air: -1d6 Knockback (6E2 p.117), so one die; hitting nothing
-    he "takes no damage at all" (p.118). He stays at his height and is not
+    he takes no damage (p.118). He stays at his height and is not
     lying on anything, so he is not Prone (RULING)."""
     scene = _scene(t=Position(12, 10, 5))
     out = _resolve(_session(scene), _blast_at_t(),
@@ -316,8 +315,8 @@ def _knocked_down():
 
 
 def test_prone_halves_his_dcv_and_costs_him_two_ocv():
-    """6E2 p.129: half DCV "when attacked by non-prone characters", and
-    "attacking from the ground imposes a -2 OCV penalty"."""
+    """6E2 p.129: half DCV when attacked by men who are not prone, and
+    attacking from the ground costs -2 OCV."""
     from kirby_combat.cv_modifiers import effective_dcv_for, effective_ocv_for
 
     s = _knocked_down()
@@ -340,8 +339,7 @@ def test_stand_up_is_offered_and_clears_prone():
 
 
 def test_breakfall_stands_him_up_for_nothing_at_the_top_of_his_phase():
-    """6E1 p.68: "If the roll succeeds, the character gets to his feet as a
-    Zero Phase Action" -- and still has his Phase."""
+    """6E1 p.68: on a success he stands as a Zero Phase Action -- and still has his Phase."""
     from kirby_combat.standing import breakfall_to_feet
 
     session = _session(_scene(), target=_target(skills={"BREAKFALL": 14}))
@@ -365,7 +363,7 @@ def _on_a_ledge(**kw):
 
 
 def test_a_ledge_costs_two_dcv():
-    """6E2 p.39: "On a narrow surface (tightrope, ledge), DCV = -2". The
+    """6E2 p.39: on a narrow footing (a tightrope, a ledge) DCV -2. The
     same perch, flagged and not: the difference is the -2."""
     from kirby_combat.cv_modifiers import effective_dcv_for
 
@@ -391,8 +389,7 @@ def test_hit_on_a_ledge_he_can_lose_his_footing_and_fall():
 
 
 def test_acrobatics_keeps_him_on_the_ledge():
-    """6E1 p.65: Acrobatics "can also retain his balance ... on narrow or
-    difficult surfaces". The better of it and the DEX Roll is rolled."""
+    """6E1 p.65: Acrobatics can keep his footing on narrow or awkward ground. The better of it and the DEX Roll is rolled."""
     s = _session(_on_a_ledge(), target=_target(skills={"ACROBATICS": 16}))
     out = _resolve(s, _blast_at_t(), [HIT, [1] * 6, LOCATION, STUN_X, [5, 5, 5]])
     row = _attack_row(out)
@@ -443,8 +440,7 @@ def test_a_throw_hurts_him_moves_him_puts_him_down_and_ends_the_hold():
 
 
 def test_breakfall_halves_a_throw():
-    """6E2 p.85: "reduce the damage taken from a Throw by half if he makes a
-    Breakfall roll at -1 for every 2d6" -- 3d6 is -1."""
+    """6E2 p.85: a Breakfall roll at -1 per 2d6 halves the damage of a Throw -- 3d6 is -1."""
     s = _held(_close(), target=_target(skills={"BREAKFALL": 14}))
     out = _resolve(s, _THROW, [[1, 1, 1], HIT, [6, 6, 6], LOCATION, STUN_X])
     assert out.result.stun_dealt == (18 - 4) // 2
@@ -452,8 +448,7 @@ def test_breakfall_halves_a_throw():
 
 
 def test_a_missed_throw_lets_go_and_moves_nobody():
-    """6E2 p.84: a failed Throw does nothing to him; RULING, he "got out of
-    the Thrower's grasp and is still within Reach"."""
+    """6E2 p.84: a failed Throw does nothing to him; RULING, he slipped the thrower's hold and is still within Reach."""
     from kirby_combat.actions.grab import Grab
 
     s = _held(_close())
@@ -474,8 +469,7 @@ def test_thrown_off_a_roof_he_falls():
 
 
 def test_a_throw_into_a_wall_is_capped_at_its_pd_plus_body():
-    """p.84: "up to a maximum of the PD + BODY of the surface (or object)
-    he's Thrown into" -- a 1 PD / 1 BODY board caps 3d6 at 2d6."""
+    """p.84: at most the PD plus BODY of what he is thrown into -- a 1 PD / 1 BODY board caps 3d6 at 2d6."""
     wall = Wall(id="w", name="board", segment=(Position(14, 0, 0), Position(14, 100, 0)),
                 height_m=3.0, body=1, def_value=1)
     out = _resolve(_held(_close(walls=[wall])), _THROW, [HIT, [6, 6], LOCATION, STUN_X])
@@ -540,8 +534,7 @@ def test_a_spectacular_miss_off_the_ground_is_a_fall():
 
 
 def test_an_ordinary_face_needs_no_roll():
-    """6E1 p.70: "Most characters can climb ordinary things (like ladders)
-    without a Skill." Only his separate roll to shed the -1 DCV (6E2 p.49) is
+    """6E1 p.70: most people climb ordinary things like ladders with no Skill. Only his separate roll to shed the -1 DCV (6E2 p.49) is
     scripted, so a climbing roll would fail the test -- and that holds for a
     man who HAS the Skill too (the driver made him roll)."""
     s = _climber(difficulty=0)
@@ -551,7 +544,7 @@ def test_an_ordinary_face_needs_no_roll():
 
 
 def test_hurrying_needs_the_skill():
-    """6E1 p.70's +2m is "per -3 penalty to the Climbing roll": nobody
+    """6E1 p.70's +2m is for each -3 taken on the Climbing roll: nobody
     without the roll is offered it."""
     s = _climber(difficulty=0, skill=None)
     a = s.combatants["a"]

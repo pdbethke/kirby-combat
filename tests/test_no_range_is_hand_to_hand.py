@@ -1,10 +1,9 @@
 """No Range means hand to hand.
 
-6E1 p.131: "If a Power has No Range, the character using it ... only has to
-be in HTH Combat range to use it." HD writes the Limitation NORANGE, and
-`hero_view` never read it: every No Range power --- 197 of the corpus's
-shaped attack views, every Damage Shield among them --- was fired from
-across the map at its Active Points in metres. NORANGEMODIFIER is a
+6E1 p.131: a No Range Power need only be used within HTH range. HD writes the
+Limitation NORANGE, and `hero_view` never read it: every No Range power --- 197
+of the corpus's shaped attack views, every Damage Shield among them --- was
+fired from across the map at its Active Points in metres. NORANGEMODIFIER is a
 different thing (the +1/2 Advantage) and must not be confused with it.
 """
 from __future__ import annotations

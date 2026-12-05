@@ -20,8 +20,7 @@ def _c(
 
 
 def test_dex_roll_winner_is_the_one_who_makes_it_by_most():
-    """6E2 p.21: "The character who succeeds with his DEX Roll by the most
-    gets to act first"."""
+    """6E2 p.21: whoever makes his DEX Roll by more goes first."""
     a = _c("alice", spd=4, dex=20, int_=10)   # target 13-
     b = _c("bob",   spd=4, dex=20, int_=10)
     rolls = iter([[3, 3, 3], [5, 5, 5]])      # alice makes by 4, bob by 0
@@ -88,7 +87,7 @@ def test_random_is_not_a_book_rule_but_still_deterministic_under_test():
 
 
 def test_dex_roll_target_takes_printed_dex_as_a_bare_int():
-    """6E1 p.116: "his Agility Skill Rolls remain 12-" -- Lightning
+    """6E1 p.116: his Agility Skill Rolls stay at 12- -- Lightning
     Reflexes' effective-DEX boost must never reach this function, only
     the plain characteristic. `dex_roll_target` takes printed DEX as a
     bare int (not a combatant) precisely so there is no field on a

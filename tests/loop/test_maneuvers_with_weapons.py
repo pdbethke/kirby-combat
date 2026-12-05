@@ -6,10 +6,10 @@ barehanded. HD records "used with a weapon" per maneuver (USEWEAPON) and the
 Element as a WEAPON_ELEMENT purchase; PeterB's ruling (2026-11-13) is to
 trust HD's flag as stated.
 
-6E2 p.101: "Maneuvers add damage at the standard rate, +1 DC for each +1 DC
-from the Maneuver, regardless of the type of damage done": a Martial Strike
-(+2 DC) takes a 3d6 club to 5d6 and a 1d6 HKA sword to 1 1/2d6. A maneuver
-that adds no dice (a Killing Strike, an NND Strike) adds nothing to a weapon.
+6E2 p.101: a maneuver adds one DC for each DC it grants, whatever kind of
+damage it does: a Martial Strike (+2 DC) takes a 3d6 club to 5d6 and a 1d6 HKA
+sword to 1 1/2d6. A maneuver that adds no dice (a Killing Strike, an NND
+Strike) adds nothing to a weapon.
 
 Before this, a maneuver HD marked "used with a weapon" was offered and
 resolved barehanded: 56 corpus maneuvers on 16 characters.
@@ -174,7 +174,7 @@ def test_a_maneuver_not_marked_for_weapons_stays_barehanded():
 
 
 def test_a_killing_strike_adds_nothing_to_a_weapon():
-    """6E2 p.101: "Its function isn't to add, but to differentiate." It is
+    """6E2 p.101: it is there to tell things apart, not to add. It is
     offered as it stands, never as a weapon form."""
     student = _fighter(strength=0, weapons=[SWORD], maneuvers=[_killing(True)],
                        element=True)

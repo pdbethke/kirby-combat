@@ -3,11 +3,10 @@
 Darkness (6E1 p.188) and Images (p.238) are Constant powers that leave
 something in the scene. The pages:
 
-  * p.129-130: a Constant power's END is paid "when the character's Phase
-    begins, before he does anything else", and he "must maintain a Line Of
-    Sight to the location of the Power".
+  * p.129-130: a Constant power's END is paid at the start of his Phase, before
+    he does anything, and he must keep Line Of Sight to where the Power is.
   * p.129 (Sorrel) and p.188: he may keep several up, each paying for
-    itself --- "provided he pays the END cost for all fields".
+    itself --- As long as he pays END for every field.
   * p.369 / p.403: a Charge on a Constant power lasts one Phase.
   * p.402: a Framework slot that loses the reserve stops working.
   * p.347 / 6E2 p.107: off at the end of the Segment he is Stunned in.
@@ -185,7 +184,7 @@ def test_it_goes_down_when_he_cannot_pay():
 
 @pytest.mark.state_set_by_hand("puts a wall up mid-fight by replacing the scene")
 def test_it_goes_down_when_he_loses_sight_of_it():
-    """6E1 p.129: "maintain a Line Of Sight to the location of the Power"."""
+    """6E1 p.129: keep Line Of Sight to where the Power is."""
     from kirby_world.scene import Position, Wall
 
     enc = _fight()
@@ -203,9 +202,8 @@ def test_it_goes_down_when_he_loses_sight_of_it():
 # ------------------------------------------------------- several at once
 
 def test_he_keeps_two_fields_and_pays_for_each():
-    """6E1 p.188: "A character may maintain more than one Darkness field at
-    once, provided he pays the END cost for all fields"; p.129's Sorrel
-    pays "END to maintain each use ... 20 END per Phase"."""
+    """6E1 p.188: he may keep several Darkness fields up together as long as he pays END for each; p.129's Sorrel
+    pays END to keep each use going, 20 END a Phase in all."""
     power = _Power("DARKNESS", 4, id="src-DARKNESS")
     power.end_usage = 3
     chooser = _then("darkness_zone", "darkness_zone")
@@ -256,7 +254,7 @@ def test_a_caster_on_his_feet_keeps_it_through_the_segment_end():
 
 
 def test_a_recovery_lets_it_go():
-    """6E2 p.131: a man who Recovers "cannot even maintain a Constant Power"."""
+    """6E2 p.131: a man who Recovers cannot keep even a Constant Power going."""
     # Low END and no REC, so a Recovery is on his menu (`enumeration`: under
     # a third of his END).
     enc = _fight(current_end=6, rec=0)
@@ -288,8 +286,8 @@ def test_an_ended_field_stays_ended_on_a_replay():
 # ---------------------------------------------------------------- Charges
 
 def test_a_charged_field_runs_a_charge_a_phase_and_goes_down_when_empty():
-    """6E1 p.369: "Each Charge normally only lasts for one Phase"; p.403:
-    "Constant Powers require one Charge per Phase". Two Charges: one to
+    """6E1 p.369: a Charge usually lasts one Phase; p.403:
+    a Constant Power uses one Charge a Phase. Two Charges: one to
     cast, one to keep it up a Phase, and none for the Phase after."""
     power = _Power("DARKNESS", 4, id="src-DARKNESS")
     power.end_usage = 0
@@ -321,9 +319,7 @@ def test_continuing_uncontrolled_and_fuel_are_not_offered():
 # ---------------------------------------------------------- the reserve
 
 def test_switching_the_slot_off_takes_it_down():
-    """6E1 p.402: "If he changes the reserve/Pool allocation to another slot
-    while that Constant or Persistent Power is in use, the power immediately
-    ceases to operate"."""
+    """6E1 p.402: moving the reserve or Pool onto another slot while a Constant or Persistent Power runs stops that power at once."""
     power = _Power("DARKNESS", 4, id="src-DARKNESS")
     power.framework_id, power.slot_id = "mp", "src-DARKNESS"
     enc = _cast(_fight(power), _then("darkness_zone"))

@@ -4,11 +4,10 @@ The engine could Grab, and a Grab changed nothing about anyone's combat
 ability afterwards. Western Hero p.104 -- the genre book for this
 benchmark -- prices the hold precisely:
 
-    "Assuming the Grabber holds on, the Grabber and victim are now 1/2
-     DCV. The Grabber is full OCV against the victim and the victim is -3
-     OCV against the Grabber; both are 1/2 OCV against other targets.
-     These OCV and DCV modifiers for Grabbing and being Grabbed end
-     immediately when the victim breaks free or is released."
+    while the hold lasts both men are at 1/2 DCV; the grabber keeps full OCV
+    against his victim, the victim is at -3 OCV against the grabber, and each
+    is at 1/2 OCV against anyone else; all of this ends the moment the victim
+    is free or let go.
 
 None of it was applied. `cv_modifiers_for` folds Stunned, multi-attack,
 sense penalties and Presence effects, and had no notion of a Grab, so a
@@ -62,7 +61,7 @@ def test_a_bystander_is_unaffected():
 
 
 def test_the_grabber_keeps_full_OCV_against_his_victim():
-    """"The Grabber is full OCV against the victim" --- stated in the
+    """The grabber keeps full OCV against the victim (Western Hero p.104) --- stated in the
     book and therefore stated here, so no later halving creeps in."""
     cv = grab_cv(S, attacker="doc", target="frank")
     assert cv.ocv_factor == 1.0

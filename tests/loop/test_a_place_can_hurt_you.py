@@ -65,7 +65,7 @@ def test_a_fire_zone_burns_whoever_stands_in_it_every_segment():
 
 
 def test_a_man_who_cannot_swim_spends_his_breath_in_his_phases():
-    """6E2 p.132: "expends a minimum of 1 END per Phase" --- SPD 4, so in
+    """6E2 p.132: spends at least 1 END a Phase --- SPD 4, so in
     Segment 12 and then Segment 3, and not in Segments 1 or 2."""
     zone = _zone("suffocation", gating="breathing_swimming")
     enc = _fight(zone)
@@ -96,8 +96,7 @@ def test_out_of_breath_he_burns_stun_and_then_body():
 
 
 def test_a_man_holding_his_breath_gets_no_recovery():
-    """6E2 p.132: "A character who holds his breath does not get to Recover,
-    even on Post-Segment 12." b is under water through the Turn's end; his
+    """6E2 p.132: a man holding his breath does not Recover, not even Post-Segment 12. b is under water through the Turn's end; his
     free Recovery gives him nothing, while c's, on dry land, gives REC."""
     enc = _fight(_zone("suffocation", gating="breathing_swimming"), end=2, stun=30)
     enc.sessions[0].combatants["b"].state.statuses.add("cannot_swim")

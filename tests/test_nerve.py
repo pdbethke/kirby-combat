@@ -1,8 +1,8 @@
 """Nerve: the PRE Roll when a man's side is breaking (`kirby_combat.nerve`).
 
-Western Hero p.128: "you might make a PRE roll for a person facing
-overwhelming odds to resist fleeing"; 6E2 p.139: he "may surrender, run
-away, or faint". Rulings (Peter, 2026-11-27) in the module docstring.
+Western Hero p.128: a PRE roll may decide whether someone hopelessly
+outnumbered stands or flees; 6E2 p.139: he may give up, flee or faint. Rulings
+(Peter, 2026-11-27) in the module docstring.
 
 The side here is three men, one of them down: a third of it, SHAKEN
 (`morale._CASUALTY_TIERS`). PRE 10 rolls 11-.

@@ -168,7 +168,7 @@ def _run(enc, kind, face):
 
 
 def test_a_flash_that_misses_blinds_nobody():
-    """6E1 p.228: "a character must make an Attack Roll". 3d6 of 6s is 18,
+    """6E1 p.228: needs an Attack Roll. 3d6 of 6s is 18,
     which always misses (6E2 p.37); no Flash dice are rolled for it."""
     from kirby_combat.actions.flash import Flash
 
@@ -181,7 +181,7 @@ def test_a_flash_that_misses_blinds_nobody():
 
 
 def test_a_flash_counts_body_not_pips():
-    """6E1 p.228: "rolls the Flash dice and counts the Normal Damage BODY".
+    """6E1 p.228: rolls the Flash dice and counts their Normal Damage BODY.
     6d6 of 2s is 6 BODY (12 pips): 6 Segments against Flash Defense 0. The
     roll (6) hit OCV 9 against DCV 5 and is on the row."""
     from kirby_combat.actions.flash import Flash
@@ -198,7 +198,7 @@ def test_a_flash_counts_body_not_pips():
 
 
 def test_an_entangle_that_misses_binds_nobody():
-    """6E1 p.217: "To use Entangle, a character must make an Attack Roll"."""
+    """6E1 p.217: Entangle needs an Attack Roll."""
     from kirby_combat.session.effects import entangle_state
 
     result = _run(_effect_fight("ENTANGLE", 4), "entangle", 6)

@@ -131,10 +131,9 @@ def _escape_session(dice):
 
     THESE TWO TESTS USED TO ASSERT A COMPARISON. `Grab.escape` decided
     the struggle with `escaper_str > grabber_str`, so STR 40 always beat
-    STR 30 and STR 20 never did. 6E2 p.66 rolls it: "both characters roll
-    1d6 for each 5 STR they have and count the Normal Damage BODY",
-    grabber winning ties. The dice are fixed here so the outcome is the
-    RULE being asserted rather than the seed.
+    STR 30 and STR 20 never did. 6E2 p.66 rolls it: both men roll 1d6 per 5 STR
+    and count Normal Damage BODY, grabber winning ties. The dice are fixed here
+    so the outcome is the RULE being asserted rather than the seed.
     """
     from kirby_dice import FakeRoller
     from kirby_combat.session import CombatSession

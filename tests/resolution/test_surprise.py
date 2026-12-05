@@ -1,12 +1,9 @@
 """Surprised — 6E2 p.52, the rule the engine could answer and never asked.
 
-    "A character Surprised while out of combat is at 1/2 DCV and takes 2x
-    STUN from the attack; moreover, the penalty for any Placed Shot is
-    halved. Double the STUN damage BEFORE applying defenses (and, in
-    campaigns using the Hit Locations rules, before applying the STUN
-    modifier for a location) ... A character Surprised while in combat is
-    at 1/2 DCV, but Placed Shot penalties are not halved, and he takes
-    regular STUN damage from attacks."
+    Surprised out of combat: half DCV, double STUN, and Placed Shot penalties
+    halved, the STUN doubled BEFORE defenses (and before the location's STUN
+    modifier with Hit Locations); Surprised in combat: half DCV only, normal
+    Placed Shot penalties and normal STUN.
 
 `perception.is_surprised` has answered the perception half since the
 perception line shipped, and its own docstring says the rest "is applied
@@ -16,13 +13,12 @@ the halved DCV nor the doubled STUN has ever reached a resolver.
 
 Two other clauses of p.52 that are easy to lose:
 
-  * Defense Maneuver. "if the character has Defense Maneuver, whether
-    he's expecting surprise attacks really doesn't matter; he's
-    automatically prepared for them." It is a SKILL in the build engine
-    (`DEFENSE_MANEUVER`), not a Talent, so the Danger Sense scan next
-    door would not have found it.
-  * The unconscious. "an unconscious (Knocked Out) or asleep character
-    takes 2x STUN" — out of combat by definition, however busy the fight
+  * Defense Maneuver. With Defense Maneuver it does not matter whether he
+    expects a surprise attack; he is always ready for one. It is a SKILL in the
+    build engine (`DEFENSE_MANEUVER`), not a Talent, so the Danger Sense scan
+    next door would not have found it.
+  * The unconscious. A man who is unconscious (Knocked Out) or asleep takes
+    double STUN (6E2 p.52) — out of combat by definition, however busy the fight
     around him.
 
 Example paraphrased; this project ships no rules text.
@@ -71,7 +67,7 @@ def test_not_surprised_changes_nothing():
 # ---- the decision --------------------------------------------------------
 
 def test_defense_maneuver_is_never_surprised():
-    """p.52: "he's automatically prepared for them"."""
+    """p.52: he is ready for them as a matter of course."""
     target = _Stub(skills=["DEFENSE_MANEUVER"])
     assert surprise_for(target=target, perceives_attacker=False).applies is False
 

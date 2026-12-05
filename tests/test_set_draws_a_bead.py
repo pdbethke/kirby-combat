@@ -2,30 +2,25 @@
 
 6E2 p.81, the whole maneuver:
 
-    "This Combat Maneuver represents the effects of taking extra time to
-     aim at a target with a Ranged attack, thereby improving one's
-     accuracy. Set does not work with HTH Combat attacks. An attacker who
-     wants to Set must spend a Full Phase aiming at the target (this is
-     known in some genres as 'drawing a bead')... A character who has Set
-     on a target receives a +1 OCV to all attacks against that target
-     until he loses his Set. A character must Set on a specific target
-     (either an individual or an object); he can't just Set until a
-     target presents itself."
+    Set is extra time spent aiming a Ranged attack (not HTH): a Full Phase
+    spent aiming at one named target, man or object, earns +1 OCV against it
+    for as long as the Set holds; he cannot Set on a target that has not
+    appeared yet.
 
 `set` was offered 520 times across the western benchmarks and taken zero
 times. Five things were wrong with it at once:
 
-  1. offered with `target_id=None` --- "he can't just Set until a target
-     presents itself"
+  1. offered with `target_id=None` --- He cannot Set on a target that has not
+     appeared yet (6E2 p.81)
   2. offered unconditionally, including to an actor with only HTH
-     attacks --- "Set does not work with HTH Combat attacks"
+     attacks --- Set is for Ranged attacks only (6E2 p.81)
   3. `Set.ocv_bonus` was read by NOTHING but its own unit test, so
      declaring a Set had no mechanical effect whatsoever
   4. the bonus ignored the target, where the rule grants it only against
      the man you drew a bead on
   5. the offer described a "telegraphed strike" --- melee flavour for a
      ranged-only maneuver --- and promised "+1 OCV next phase" where the
-     rule says "until he loses his Set"
+     rule says for as long as his Set holds (6E2 p.81)
 
 (3) is this repo's dominant defect class in its purest form: computed,
 correct, delivered nowhere. A man could spend his Phase aiming and be no
@@ -59,7 +54,7 @@ def test_a_set_names_the_man():
 
 
 def test_a_man_with_only_fists_may_not_Set():
-    """6E2 p.81: "Set does not work with HTH Combat attacks."."""
+    """6E2 p.81: Set is for Ranged attacks only.."""
     assert _sets(ranged=False) == []
 
 
@@ -118,7 +113,7 @@ def test_the_bonus_applies_against_the_man_you_aimed_at():
 
 
 def test_the_bonus_does_not_follow_you_to_another_man():
-    """6E2 p.81 grants it "to all attacks against that target" --- not to
+    """6E2 p.81 grants it on every attack at that target --- not to
     whatever the attacker swings at next."""
     from kirby_combat.actions.set_action import Set
 

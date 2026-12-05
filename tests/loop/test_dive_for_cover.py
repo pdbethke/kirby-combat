@@ -128,7 +128,7 @@ def test_a_dive_is_offered_with_its_destination_when_there_is_one():
 
 def test_flyer_dives_by_flight():
     """In the air, he dives with the mode he is using: Flight (RULING on
-    6E2 p.87's "with the mode of movement used"). An 8m Radius: half of his
+    6E2 p.87, by the movement mode he was using). An 8m Radius: half of his
     Running 12 would not get him out; half of Flight 20 does."""
     enc, power = _fight(8.0, {"a": (0, 0, 0), "b": (10, 0, 5), "d": (30, 0, 0)})
     s = enc.sessions[0]

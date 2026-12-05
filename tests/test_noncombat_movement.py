@@ -1,10 +1,9 @@
 """Noncombat movement is double combat movement, and each Improved
 Noncombat level doubles it again.
 
-6E1 p.157: "his Noncombat Movement rate is double his Combat Movement
-rate"; p.159: "For every +5 Character Points, a character's rate of
-Noncombat Movement with a single mode of movement doubles"; p.302:
-"Teleportation has a Noncombat Movement mode like other Movement Powers".
+6E1 p.157: his Noncombat Movement is twice his Combat Movement; p.159: each +5
+Character Points doubles his Noncombat rate in one mode of movement; p.302:
+Teleportation has a Noncombat mode, as other Movement Powers do.
 The view had x4 for running, leaping, flight and swimming and x1 for
 teleportation and tunneling, from a table nobody cited, and read no
 Improved Noncombat at all.

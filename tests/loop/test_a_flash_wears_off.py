@@ -1,11 +1,9 @@
 """A Flash blinds for its Segments, narrows the menu, and then ends.
 
-6E1 p.228: "The total number of BODY rolled, minus the target's Flash Defense
-(if any), is the number of Segments the target's Sense(s) is (are) disabled.
-Begin counting the Segments in the Segment in which the character uses the
-Flash attack". And: "If a character's affected by a Flash, generally he
-can't suffer any further effect from other Flashes of the same Sense Group
-... until the first Flash wears off."
+6E1 p.228: the BODY rolled, less any Flash Defense, is how many Segments the
+Sense or Senses stay out, counted from the Segment the Flash is used. And: a
+man under a Flash takes no more effect from another Flash of the same Sense
+Group until the first one ends.
 
 THE TWO DEFECTS. Nothing called `Flash.recover`, so a Flashed man stayed
 Flashed for the rest of the fight. And `run_phase` never passed

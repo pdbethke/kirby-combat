@@ -69,8 +69,8 @@ def test_a_move_by_is_offered_and_lands_through_run_phase():
 
 def test_a_move_by_recoil_is_a_third_of_the_roll_less_his_pd():
     """3d6 of 6s = 18 STUN, 6 BODY; b's PD 4 leaves 14 / 2. a takes 6 / 2 of
-    the ROLL less PD 4: 2 STUN, 0 BODY (6E2 p.73: "he can apply his PD to
-    reduce it"). The deleted driver took a third of the 14 / 2 that got
+    the ROLL less PD 4: 2 STUN, 0 BODY (6E2 p.73: his PD may reduce it). The
+    deleted driver took a third of the 14 / 2 that got
     through b instead, and gave a no defense."""
     enc = _fight()
     s = enc.sessions[0]
@@ -81,8 +81,7 @@ def test_a_move_by_recoil_is_a_third_of_the_roll_less_his_pd():
 
 
 def test_a_move_by_finishes_at_the_end_of_his_path():
-    """6E2 p.72: "a Full Move past his target ... Hit or miss, the character
-    finishes at the end of his movement path." 12m of Running from the
+    """6E2 p.72: a Full Move carrying him past the target, and whether he hits or not he ends at the end of his path. 12m of Running from the
     origin, through where b stands, ends at x = 12."""
     enc = _fight()
     s = enc.sessions[0]
@@ -108,8 +107,7 @@ def test_a_move_through_that_knocks_him_back_costs_half():
 
 
 def test_a_move_through_into_a_man_who_does_not_budge_costs_it_all():
-    """6E2 p.72: "If the attack did no Knockdown or Knockback, then the
-    attacker takes the full damage instead". b resists all Knockback: a
+    """6E2 p.72: if the blow did neither Knockdown nor Knockback, the attacker takes the full damage. b resists all Knockback: a
     takes 36 / 12 less PD 4 = 32 / 8."""
     enc = _fight(knockback_resistance=100)
     s = enc.sessions[0]

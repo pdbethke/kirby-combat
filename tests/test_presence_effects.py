@@ -142,7 +142,7 @@ def test_a_landed_tier_is_recorded_and_folds_back():
 
 
 def test_impressed_records_who_the_target_yields_to():
-    """6E2 p.139's "the attacker may act before him" is per-attacker: the
+    """6E2 p.139, the attacker may act before him is per-attacker: the
     target yields to THAT character, not to everyone."""
     s, _ = _land(_session(), "impressed")
     assert presence_state(s, "bob").yields_to_id == "alice"

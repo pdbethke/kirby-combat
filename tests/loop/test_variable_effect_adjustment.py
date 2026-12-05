@@ -1,7 +1,7 @@
 """A Variable Effect Drain is offered, and the seat names what it drains.
 
-6E1 p.144-145: Variable Effect (+1/2) lets a character "switch which
-Characteristic(s) and/or Power(s) it can affect from use to use" within a
+6E1 p.144-145: Variable Effect (+1/2) lets a character change from one use to
+the next which Characteristics or Powers it can affect within a
 defined category; with Expanded Effect he affects that many "at once"
 (p.144: two is +1/2, each more another +1/2, so HD's LEVELS is the count).
 
@@ -103,8 +103,7 @@ def test_without_expanded_effect_he_chooses_one() -> None:
 
 
 def test_without_variable_effect_there_is_no_choice() -> None:
-    """p.144: without Variable Effect "the character must define which game
-    elements he affects when he buys the Adjustment Power" --- an INPUT that
+    """p.144: without Variable Effect he names which game elements it affects when he buys the Adjustment Power --- an INPUT that
     names none is still not built."""
     assert characteristic_choice(_Disease(variable=False)) is None
 
@@ -143,8 +142,7 @@ def test_an_answer_off_the_rule_is_refused(picked) -> None:
 
 
 def test_a_completed_answer_drains_both_at_full_effect() -> None:
-    """p.144 Expanded Effect: "full effect against two or more game elements
-    simultaneously". 12 points: DEX loses 12/2 = 6 (p.137); CON is a
+    """p.144 Expanded Effect: full effect on two or more game elements at once. 12 points: DEX loses 12/2 = 6 (p.137); CON is a
     defensive characteristic, halved (p.143), and costs 1 a point."""
     session = _session(_blight(), fighter("agent1", side=HEROES, dex=20))
     menu = _menu(session)

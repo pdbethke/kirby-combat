@@ -95,7 +95,7 @@ def test_advance_returns_a_new_encounter_and_does_not_mutate():
 
 def test_an_encounter_can_exist_with_no_sessions():
     """6E2 p.8 allows a precisely-timed sequence that is not a fight
-    ("or some other sequence you need to detail precisely")."""
+    (or another sequence that must be run step by step)."""
     assert Encounter(id="e1").sessions == []
 
 
@@ -512,10 +512,10 @@ def test_a_recorded_block_reaches_encounter_acts_first_and_blocker_acts_first():
     Block via `resolve_block_in_session`, merge its returned priority
     into `Encounter.acts_first`, run a real Segment, and assert the
     blocker -- DEX 10 against the attacker's DEX 25 -- acts first. 6E2
-    p.60, "ACTING FIRST": a character who Blocks "automatically gets to
-    act first (regardless of relative DEX)" when he and the attacker
-    share a Segment. A test that only asserted the dict merged would pass
-    even if `run_segment` never consumed it -- this asserts on the acting
+    p.60, "ACTING FIRST": a character who Blocks goes first whatever the DEX
+    when he and the attacker share a Segment. A test that only asserted the
+    dict merged would pass even if `run_segment` never consumed it -- this
+    asserts on the acting
     order itself, the thing the rule is actually about."""
     enc = _encounter_for_block_chain(segment=3)
     session = enc.sessions[0]

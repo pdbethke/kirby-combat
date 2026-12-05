@@ -116,8 +116,7 @@ def test_he_is_at_minus_five_dcv_while_he_winds_up():
 
 
 def test_aborting_to_a_defence_ruins_it():
-    """6E2 p.70: he may Abort in the Segment it goes off, "but doing so ruins
-    the Haymaker"."""
+    """6E2 p.70: he may Abort in the Segment it goes off, which spoils the Haymaker."""
     events = _run(Script(own={("a", 2): "haymaker:strike:b", ("b", 3): "strike:a"},
                          react={("a", 3): "dodge"}))
     assert not _attacks_by_a(events)

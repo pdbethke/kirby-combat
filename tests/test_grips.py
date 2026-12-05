@@ -1,7 +1,7 @@
 """Which hand holds each weapon, stated at the start of the fight.
 
-6E2 p.113: an Impairing wound to the hands, arms or shoulders is "-3 OCV for
-any attacks using that arm" --- so the engine has to know which arm a gun is
+6E2 p.113: an Impairing wound to the hands, arms or shoulders is -3 OCV with
+any attack made with that arm --- so the engine has to know which arm a gun is
 in. RULINGS (Peter, 2026-11-27): grips are stated per weapon at the start of
 the fight, never assumed; a gun its owner picks back up goes to a free hand,
 the right if both are free; a gun bought Two-Handed (HD's REQUIREDHANDS

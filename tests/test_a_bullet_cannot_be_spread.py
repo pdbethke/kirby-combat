@@ -5,8 +5,7 @@ character "widens" the attack. A bullet does not widen. The HERO System
 Equipment Guide p.69 lists the limitations every firearm is built with
 and states it outright:
 
-    "Beam: Bullets can't be Spread, and only make relatively small
-     'punctures'..."
+    a bullet cannot be Spread; it only makes a small hole.
 
 THE BUILDS ALREADY SAY SO AND THE ENGINE DROPPED IT. `BEAM` is on the
 corral arsenal's firearms --- the Derringers, the Pepperbox, every

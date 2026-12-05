@@ -163,9 +163,8 @@ def test_enumerate_actions_includes_dodge_with_no_enemies() -> None:
     """A healthy actor with no enemies still gets Dodge.
 
     Dodge is self-targeted, so it needs nobody. This test also used to
-    assert `set`, and that was asserting a defect: 6E2 p.81 says "A
-    character must Set on a specific target (either an individual or an
-    object); he can't just Set until a target presents itself", and the
+    assert `set`, and that was asserting a defect: 6E2 p.81 says Set must be on
+    a named target, a man or an object, not one that has yet to appear, and the
     offer carried `target_id=None`. Set is now per-target and gated on
     having a Ranged attack, so an actor alone in an empty fight is
     correctly offered none.

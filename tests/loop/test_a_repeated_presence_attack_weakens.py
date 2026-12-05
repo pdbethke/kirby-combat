@@ -1,9 +1,7 @@
 """Shouting at the same man again is worth less each time --- 6E2 p.140.
 
-"Don't overuse Presence Attacks - repeated ones against the same targets
-are less effective. Each time a character repeats a Presence Attack, he
-gets -1d6 of effect (-1d6 on the second attack, -2d6 on the third attack,
-and so forth)."
+Presence Attacks wear thin when repeated on the same people: each repeat is 1d6
+weaker (-1d6 the second time, -2d6 the third, and so on).
 
 Found in kirby-app's 0.22.0 demo recording: HARLOW (PRE 25) made a Presence
 Attack at Dravik in all eight of his Phases, and every one rolled 4d6 (PRE/5

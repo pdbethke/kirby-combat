@@ -63,7 +63,7 @@ def test_a_man_knocked_through_a_wall_shatters_it_and_flies_on():
 
 
 def test_a_wall_he_does_not_shatter_still_takes_the_impact():
-    """6E2 p.118: "both he and the structure take damage". 20m into a 5/5
+    """6E2 p.118: both the man and the structure are damaged. 20m into a 5/5
     wall holds (not MORE than 2 x 10); the 10d6 of twos he takes is 10 BODY,
     5 through the wall's DEF 5 (6E2 p.172) -- which is all its BODY."""
     wall = Wall(id="w", name="brick", segment=(Position(20, 0, 0), Position(20, 100, 0)),
@@ -150,8 +150,7 @@ def test_double_knockback_doubles_the_body_before_the_roll():
 
 def test_does_knockback_lets_a_no_body_attack_knock_him_back():
     """6E1 p.335: an AVAD does no BODY and so no Knockback (6E2 p.116),
-    unless bought with Does Knockback: then "count the Normal Damage BODY
-    on the effect dice". 6d6 of sixes counts 12."""
+    unless bought with Does Knockback: then count the Normal Damage BODY of the effect dice. 6d6 of sixes counts 12."""
     avad = replace(blast("a-eb", dice=6), avad=True, avad_defense="FORCEFIELD",
                    does_knockback=True)
     out = _resolve(_session(_scene(), attacker=_attacker(attacks=[avad])),
@@ -185,8 +184,7 @@ def _clinger(*limitations):
 
 
 def test_clinging_adds_a_die_to_the_knockback_roll():
-    """6E1 p.184: "A character using Clinging subtracts an extra 1d6 from all
-    Knockback rolls, as long as he's in contact with a solid surface"."""
+    """6E1 p.184: Clinging takes another 1d6 off every Knockback roll while he touches a solid surface."""
     out = _resolve(_session(_scene(), target=_clinger()), _blast_at_t(),
                    [HIT, [6] * 6, LOCATION, STUN_X, [1, 1, 1], [1] * 4])
     assert _attack_row(out)["knockback"]["dice"] == 3
@@ -254,7 +252,7 @@ def test_rolling_with_the_punch_costs_nothing_when_the_blow_misses():
 
 
 def test_rolling_with_the_punch_takes_a_die_off_the_knockback():
-    """p.90: "the attacker rolls one less die for Knockback"."""
+    """p.90: the attacker rolls one die fewer for Knockback."""
     from kirby_combat.actions.reactive.roll_with_punch import declare_ready
     from kirby_combat.enumeration import LegalAction
 
@@ -296,9 +294,7 @@ def test_the_priority_lapses_when_their_next_phases_do_not_share_a_segment():
 
 
 def test_acrobatics_at_minus_three_keeps_his_feet():
-    """6E2 p.85: "He can keep his feet (or land on them) if he succeeds with
-    an Acrobatics roll at -3. However, this doesn't prevent him from taking
-    damage"."""
+    """6E2 p.85: an Acrobatics roll at -3 keeps him on his feet or lands him on them, though he still takes the damage."""
     s = _held(_close(), target=_target(skills={"ACROBATICS": 14}))
     out = _resolve(s, _THROW, [[3, 3, 3], HIT, [6, 6, 6], LOCATION, STUN_X])
     row = _attack_row(out)
@@ -342,8 +338,7 @@ def test_an_easy_face_is_minus_one_dcv():
 
 
 def test_his_climbing_roll_sheds_the_penalties():
-    """6E2 p.49: "a character can eliminate these penalties with a successful
-    Climbing roll" -- the 9 after his climb makes it."""
+    """6E2 p.49: a Climbing roll removes these penalties -- the 9 after his climb makes it."""
     s = _climber()
     out = _resolve(s, _climb_offer(s), [[3, 3, 3], [3, 3, 3]])
     assert out.events[-1].result_payload["penalties_roll"]["made"]
@@ -351,7 +346,7 @@ def test_his_climbing_roll_sheds_the_penalties():
 
 
 def test_from_a_difficult_face_his_attacks_lose_two_dcs():
-    """6E2 p.49: "subtract 2 DCs from all attacks". His 6d6 Blast fires 4d6."""
+    """6E2 p.49: take 2 DCs off every attack. His 6d6 Blast fires 4d6."""
     s = _climber()
     out = _resolve(s, _climb_offer(s), [[3, 3, 3], [6, 6, 6]])
     shot = _resolve(out.session, replace(_blast_at_t(), target_id="t"),

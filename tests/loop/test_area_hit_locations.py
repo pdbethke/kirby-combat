@@ -1,7 +1,7 @@
 """An Area's victims each roll their own Hit Location.
 
-6E1 p.321: an Area Of Effect attack's damage is rolled once and "each victim
-takes that damage". Where it lands on each man is another matter: Western
+6E1 p.321: an Area Of Effect attack's damage is rolled once and each victim
+takes that damage. Where it lands on each man is another matter: Western
 Hero p.159 gives the GM two choices for an Area with Hit Locations --- roll
 Hit Locations as normal, or ignore them --- and RULING (Peter, 2026-11-27):
 roll them as normal, for each victim. Before this every victim took the one

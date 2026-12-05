@@ -1,7 +1,7 @@
 """Damage Reduction and Damage Negation stop the class they were bought for.
 
-6E1 p.185: Damage Reduction is bought "separately for each type of attack
-(Physical, Energy or Mental)" (Main6E.hdt's own definition text), and Damage
+6E1 p.185: Damage Reduction is bought for each kind of attack apart (Physical,
+Energy or Mental) (Main6E.hdt's own definition text), and Damage
 Negation's DCs are bought per class on its PHYSICAL / ENERGY / MENTAL Adders.
 
 THE DEFECT. `hero_view._power_to_defense_item` read `power.input_value` ---

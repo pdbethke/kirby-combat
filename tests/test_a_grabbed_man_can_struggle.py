@@ -8,10 +8,8 @@ the package unused, complete with the tie rule ("grabber wins ties").
 
 6E2 p.64 is explicit that the struggle is immediate:
 
-    "To Grab an opponent, a character must make an Attack Roll with
-     appropriate modifiers. If successful, he has Grabbed his opponent.
-     (As described below under Escaping From Grabs, the victim
-     immediately gets a Casual STR roll to break free, if desired.)"
+    a Grab is an Attack Roll with the usual modifiers; on a hit the man is
+    held, and he may at once try a Casual STR roll to get loose
 
 TWO OFFERS, NOT THE ENTANGLE LADDER. An Entangle escape chews through
 BODY and DEF; a Grab escape is STR against the grabber's STR. Reusing the

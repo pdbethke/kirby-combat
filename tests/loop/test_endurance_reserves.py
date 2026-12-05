@@ -6,20 +6,15 @@ character's own END, the Reserve's END and REC were never consulted, and a
 man whose blasts ran off a battery tired himself out instead.
 
 THE RULES, quoted (6E1 p.207):
-- "A character with an Endurance Reserve must decide which powers draw
-  energy from the Reserve, and which draw energy from his personal END. A
-  power can normally only draw energy from one or the other." HD records
+- a man with an Endurance Reserve decides which powers draw from it and which
+  from his own END, and a power usually draws from only one of them. HD records
   the choice per power (USE_END_RESERVE).
-- "If an Endurance Reserve doesn't function for any reason, a character can
-  draw no END from it. That means he can't use any power that draws END
-  only from the Endurance Reserve ... A character cannot spend STUN in the
-  place of Endurance Reserve END."
-- "An Endurance Reserve normally Recovers its REC in END each Turn ... during
-  every Post-Segment 12 Recovery", "even if the character is Knocked Out".
-  "You can decrease this return rate with a Limitation" (6E1 p.208: Extra
-  Time, Limited Recovery).
-- "If a character has two or more Endurance Reserves that could supply END
-  to the same power, the character can choose whichever one he wants."
+- when an Endurance Reserve cannot work he draws no END from it, a power fed
+  only by it cannot be used, and STUN cannot stand in for its END.
+- an Endurance Reserve recovers its REC in END each Turn, at every Post-Segment
+  12 Recovery, even while he is Knocked Out. A Limitation can slow that recovery
+  (6E1 p.208: Extra Time, Limited Recovery).
+- with two or more Endurance Reserves that could feed a power, he picks which.
   RULING: he draws on the fullest.
 """
 from __future__ import annotations
@@ -127,7 +122,7 @@ def test_extra_time_on_the_rec_slows_it():
 
 
 def test_limited_recovery_never_recovers_in_a_fight():
-    """RULING on 6E1 p.208's "only when plugged into an electrical socket"."""
+    """RULING on 6E1 p.208, only while plugged in to a power socket."""
     suit = _man("suit", [_reserve(rec_modifiers=[
         {"xmlid": "LIMITEDRECOVERY", "option_id": "", "levels": 0}])], "a")
     assert suit.reserves()[0].recovers_every_turns is None
@@ -184,7 +179,7 @@ def test_a_campaign_that_does_not_count_end_spends_none_of_it():
 
 
 def test_he_draws_on_the_fullest_of_two():
-    """RULING on 6E1 p.207's "can choose whichever one he wants"."""
+    """RULING on 6E1 p.207, picks whichever he wants."""
     session = _session(powers=[_reserve(levels=10, rid="small"),
                                _reserve(levels=50, rid="big")] + _SUIT[1:])
     assert _reserve_rows(_fire(session, "Power Blast")) == [(50, -4, "end_spent")]
@@ -230,7 +225,7 @@ def test_a_tank_that_refills_once_a_day_does_not_refill_in_a_fight():
 
 
 def test_flight_off_the_battery_is_paid_from_the_battery():
-    """Defender's suit runs "Blast, Flight ... and so on" off its Reserve
+    """Defender's suit runs Blast, Flight and the rest off its Reserve
     (6E1 p.207). Flight 20m costs 2 END a full move (6E1 p.158)."""
     from kirby_world.scene import (
         AmbientConditions, Position, Scene, SceneBounds, Surface,

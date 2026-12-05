@@ -1,12 +1,10 @@
 """BODY that gets through costs STUN, whatever the defenses did to the STUN.
 
-6E2 p.105: "Regardless of whether an attack does Normal Damage or Killing
-Damage, a character automatically takes 1 STUN for every 1 point of BODY
-damage that gets through his defenses." The book's own example is Brannoch, PD
-40 with 5 of it Resistant, shot for 10 BODY / 30 STUN: "he would normally
-take 5 BODY, 0 STUN. Because he took BODY damage, he takes a minimum of 1
-STUN per point of BODY taken, so he takes 5 STUN regardless of his
-defenses."
+6E2 p.105: Normal or Killing, every point of BODY that gets through his
+defenses also costs him 1 STUN. The book's own example is Brannoch, PD
+40 with 5 of it Resistant, shot for 10 BODY / 30 STUN: he would take 5 BODY and
+no STUN, but since BODY got through he takes at least 1 STUN per BODY, so 5
+STUN whatever his defenses.
 
 Found in kirby-app's 0.22.0 demo recording: Dravik's Armor Piercing RKA put
 8, 6, 6 and 6 BODY into HARLOW (ED 35, no resistant ED) and every hit

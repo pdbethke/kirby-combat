@@ -2,14 +2,12 @@
 
 6E2 p.59 is explicit twice over:
 
-    "Blocks only affect Ranged attacks with the GM's permission,
-     according to special rules (see below)."
+    a Block works against Ranged attacks only if the GM allows it, under special rules.
 
 and, listing what Block does cover:
 
-    "A character can normally Block any HTH Combat attack, including
-     Disarms, Chokes, Grabs/Grab Bys, Move Bys/Throughs, sword blows,
-     most No Range attacks..."
+    as a rule any HTH attack can be Blocked: Disarms, Chokes, Grabs and Grab
+    Bys, Move Bys and Move Throughs, sword cuts, most No Range attacks.
 
 THE GATE ALREADY EXISTED AND THIS OFFER DID NOT USE IT. `_melee_gate`
 decides reach for melee attacks, Move By, Move Through, Coordinate and

@@ -1,6 +1,6 @@
 """A Large body is easier to hit, as its sheet says (`kirby_combat.size`).
 
-The Bestiary's Riding Horse: "Large (4m; +2 OCV for others to hit ...)"."""
+The Bestiary's Riding Horse: Large: 4m, and others get +2 OCV to hit him (6E2 p.61)."""
 from __future__ import annotations
 
 import pytest

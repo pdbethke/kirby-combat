@@ -20,8 +20,8 @@ was missing is an OFFER that goes the other way, and a definition of
 having left --- which is a stop-condition question, and `Roster` already
 owns those.
 
-RAW hook for the consequence, not the movement: 6E2 p.139 puts "may
-surrender, run away or faint" at PRE+30. The engine consumes that tier's
+RAW hook for the consequence, not the movement: 6E2 p.139 puts may give up,
+flee or faint at PRE+30. The engine consumes that tier's
 0 DCV and its cannot-act, and had no way to express the running.
 """
 from __future__ import annotations

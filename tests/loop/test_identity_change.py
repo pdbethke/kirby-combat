@@ -1,10 +1,9 @@
 """Out of costume he does not have what he bought for the costume.
 
-6E1 p.388: "A character can only use a power with Only In Alternate Identity
-('OIAID') while he's in an alternate identity." p.389: "the change must take
-at least a Full Phase, if not longer (during which the character can do
-nothing else)". p.272: Instant Change makes a change of form "a Zero Phase
-Action".
+6E1 p.388: a power bought Only In Alternate Identity works only while he is in
+that identity. p.389: the change takes a Full Phase or more, and he does
+nothing else meanwhile. p.272: Instant Change makes a change of form "a Zero
+Phase Action".
 
 THE DEFECT. `state.in_hero_id` gated Ravel's characteristics and nothing
 else: as a civilian he fired the costumed Blast, wore the costumed Force

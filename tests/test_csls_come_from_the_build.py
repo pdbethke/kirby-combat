@@ -17,13 +17,12 @@ both wrong and the cheap end of the price list applied at the dear end.
 So `CombatSkillLevel` carries its breadth, and the roll asks whether this
 level reaches THIS attack.
 
-THE ALLOCATION IS A JUDGEMENT, and is labelled one. p.72: "a character can
-only use a CSL for one thing at a time... he can change the assignment of
-his CSLs as a Zero-Phase Action." Which of OCV, DCV or damage a level is
-assigned to is therefore a choice made each Phase, and this engine has no
-seat to ask. Build-derived levels default to OCV --- the assignment the
-attack path can act on --- and a caller that knows better passes its own
-`CombatSkillLevel` list, which still wins.
+THE ALLOCATION IS A JUDGEMENT, and is labelled one. p.72: a Combat Skill Level
+serves one thing at a time, and moving it to another is a Zero Phase Action.
+Which of OCV, DCV or damage a level is assigned to is therefore a choice made
+each Phase, and this engine has no seat to ask. Build-derived levels default to
+OCV --- the assignment the attack path can act on --- and a caller that knows
+better passes its own `CombatSkillLevel` list, which still wins.
 """
 from __future__ import annotations
 
@@ -200,8 +199,7 @@ def test_a_real_build_has_its_combat_levels_found_at_all():
 def test_a_real_build_names_its_attacks_where_hd_actually_writes_them():
     """PowerLad's level carries NAME="+1 With Punch, Haymaker, and Throw"
     and an empty INPUT. The named text has to come off NAME; the
-    OPTION_ALIAS beside it is the template's own "with a small group of
-    attacks" boilerplate and names nothing."""
+    OPTION_ALIAS beside it is the template's own with a small set of attacks (6E1 p.72) boilerplate and names nothing."""
     from kirby_combat.hero_view import HeroCombatant
     from corpus import require_authored, require_template
 
@@ -276,12 +274,13 @@ def test_a_real_builds_level_reaches_only_what_it_names():
     JUDGEMENT, and a known limit: a level that names a MANEUVER cannot
     reach one today. (The other product-path limit -- a level that names a
     FRAMEWORK, which is how BROAD levels are written -- is
-    `test_the_build_doc_cannot_name_a_framework` above.) The engine resolves a Haymaker or a Throw through a
-    maneuver resolver that carries an attack POWER as its damage handle,
-    so there is no "Haymaker" name for `_csl_reaches` to match against. A
-    maneuver-aware match is a follow-on; inventing one here by matching the
-    level against whatever power the maneuver happened to hold would hand
-    out the levels on every attack he makes, which is the over-generous
+    `test_the_build_doc_cannot_name_a_framework` above.) The engine resolves a
+    Haymaker or a Throw through a maneuver resolver that carries an attack
+    POWER as its damage handle, so there is no "Haymaker" name for
+    `_csl_reaches` to match against. A maneuver-aware match is a follow-on;
+    inventing one here by matching the level against whatever power the
+    maneuver happened to hold would hand out the levels on every attack he
+    makes, which is the over-generous
     reading this whole reader is built to refuse."""
     from kirby_combat.hero_view import HeroCombatant
     from kirby_combat.resolution.to_hit import _csl_reaches
@@ -322,7 +321,7 @@ def test_a_broad_level_bought_across_a_framework_reaches_its_slots():
 
 
 def test_the_templates_own_boilerplate_names_no_attack():
-    """PowerLad's OPTION_ALIAS is "with a small group of attacks" -- the
+    """PowerLad's OPTION_ALIAS is with a small set of attacks (6E1 p.72) -- the
     template's DISPLAY string for TIGHT, copied in by HD. Treating it as a
     list of attacks would make a power called "Attack" match and everything
     else miss, on a coincidence of wording."""

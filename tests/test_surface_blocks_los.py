@@ -8,11 +8,11 @@ A ground observer stands at (0,13,0) and a rooftop figure at (0,13,6) on the URB
 polygon covers (0,13). Six metres of concrete between them, and the engine
 said they could see each other.
 
-6E1 p150: "LOS means the character has direct perception of or can perceive
-any part of the target with a Targeting Sense." APG p66, on breaking a
-mentalist's LOS: "all the victim has to do is move to a position where there's
-an obstacle (a wall, a large [object])". A solid floor defeats direct
-perception the same way a wall does.
+6E1 p150: Line Of Sight means he perceives the target, or some part of it,
+directly with a Targeting Sense. APG p66, on breaking a
+mentalist's LOS: the victim need only get behind an obstacle such as a wall or
+a large object. A solid floor defeats direct perception the same way a wall
+does.
 """
 from __future__ import annotations
 

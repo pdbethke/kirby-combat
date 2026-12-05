@@ -106,10 +106,7 @@ def _rifle():
 
 
 def test_the_slots_of_a_charged_multipower_share_its_charges_and_pay_no_end():
-    """6E1 p.409: "the Multipower as a whole has as many Charges as are
-    bought for the reserve; each slot does not have that many Charges ---
-    all the slots, taken together, have that many Charges"; p.403: "the
-    slots do not cost END". The slots had no Charges at all here, so they
+    """6E1 p.409: a Multipower's Charges belong to the reserve, shared by all the slots together, not that many for each slot; p.403: the slots cost no END. The slots had no Charges at all here, so they
     fired without limit, and paid full END."""
     from kirby_combat.charges import charge_pool
 

@@ -1,12 +1,9 @@
 """Close and strike, and you only get HALF your movement to do it.
 
-6E2 p.26 draws the line by distance, not by intent: "A Full Move is
-defined as moving more than half of a character's movement distance with
-a particular mode of movement. It takes a Full Phase Action to make a
-Full Move; a character who has made a Full Move can't perform any other
-Action in that Phase. A Half Move is defined as moving up to half of a
-character's movement distance ... A character who's made a Half Move can
-perform another Half Phase Action in that Phase."
+6E2 p.26 draws the line by distance, not by intent: a Full Move is more than
+half his movement in one mode and takes a Full Phase, after which he does
+nothing else that Phase; a Half Move is up to half, and leaves him another Half
+Phase Action.
 
 `enumeration._melee_gate` already applies it perfectly, offering a
 `move_strike` only when `half_move_m >= verdict.shortfall_m`. Two things

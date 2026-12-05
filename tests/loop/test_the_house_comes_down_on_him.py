@@ -4,11 +4,10 @@ PeterB: "throw a wagon at a house that ike is hiding in and collapse it"
 --- and then, when it collapsed and nobody was hurt: "add the damage when
 the house collapses on ike".
 
-THE DICE ARE THE BOOK'S. 6E2 p.142: "A character who falls 20m or less
-takes 1d6 damage per full 2m fallen", physical Normal Damage. A structure
-coming down on somebody is the same fall with the roles swapped --- the
-mass falls the building's height --- so Fly's Studio at 5m is 2d6 and the
-Harwood House at 6m is 3d6.
+THE DICE ARE THE BOOK'S. 6E2 p.142: a fall of 20m or less does 1d6 for each
+full 2m, physical Normal Damage. A structure coming down on somebody is the
+same fall with the roles swapped --- the mass falls the building's height ---
+so Fly's Studio at 5m is 2d6 and the Harwood House at 6m is 3d6.
 
 WHO IT LANDS ON IS OURS, and the book does not say: it covers a character
 falling, not a building landing. Anyone within two metres of the wall's

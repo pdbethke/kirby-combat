@@ -416,10 +416,9 @@ def test_stunned_and_dead_are_not_derived_from_raw_combatant_state():
 # Stunned's clear edge, SegmentAdvanced (Encounter.advance_segment /
 # kirby_combat/session/events.py).
 #
-# 6E2 p.107, "RECOVERING FROM BEING STUNNED": "Recovering from being
-# Stunned requires a Full Phase, and is the only thing the character can
-# do during that Phase" -- the character "recovers from being Stunned when
-# his DEX occurs in the Segment" of his next full Phase. So the SET edge is
+# 6E2 p.107, "RECOVERING FROM BEING STUNNED": recovering from Stunned takes a
+# Full Phase and is all he does in it -- the character is no longer Stunned when
+# his DEX comes up in the Segment of his next full Phase. So the SET edge is
 # an ActionResolved naming this combatant with "Stunned" in
 # status_changes; the CLEAR edge is the first SegmentAdvanced afterward
 # whose to_segment is one of this combatant's Phase segments
@@ -573,7 +572,7 @@ def test_statuses_for_dead_appears_and_persists():
 def test_statuses_for_dead_does_not_also_read_as_recovering_from_stunned():
     """Review finding (LOW, ``2026-08-28-conditions-must-bite`` final-fix
     pass): a corpse cannot "recover" from anything -- 6E2 p.107,
-    "recovering from being Stunned is all he can do that Phase", names an
+    recovering is all he does that Phase, names an
     active process. A lethal hit (Stunned + Dead together, same fixture
     as ``test_statuses_for_dead_appears_and_persists``) followed by one
     at-Phase ``SegmentAdvanced`` used to yield ``{dead, knockedOut,

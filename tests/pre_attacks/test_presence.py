@@ -40,7 +40,7 @@ def test_pre_defense_raises_the_pre_the_roll_is_judged_against():
     """PRE Defense is PRE the target resists with, not dice off the roll.
 
     This test used to assert the 1-for-1 dice subtraction, which is not a
-    6E rule: 6E2 p.137 compares the total "to the defender's PRE", and 6E1
+    6E rule: 6E2 p.137 compares the total against the defender's PRE, and 6E1
     p.178's example Presence Defense is "+20 PRE; Only To Protect Against
     Presence Attacks". So every die is rolled, and the bar goes up.
     """
@@ -58,11 +58,11 @@ def test_pre_defense_raises_the_pre_the_roll_is_judged_against():
 def test_presence_effect_ladder_thresholds():
     """The 6E2 p138 Presence Attack Table, keyed on (roll - target PRE).
 
-    6E2 p139, "attack equal to presence": "If the total on the Presence
-    Attack dice AT LEAST EQUALS the target's PRE, the target is impressed."
-    A margin of 0 is a LANDED attack, not a miss — this file previously
-    asserted `no_effect` there, which put every tier 10 points too high and
-    meant an attacker needed PRE+10 to buy the effect RAW grants at PRE+0.
+    6E2 p139, "attack equal to presence": a Presence Attack total of AT LEAST
+    the target's PRE impresses him. A margin of 0 is a LANDED attack, not a
+    miss — this file previously asserted `no_effect` there, which put every
+    tier 10 points too high and meant an attacker needed PRE+10 to buy the
+    effect RAW grants at PRE+0.
     """
     assert presence_attack_effect(9, 10) == "no_effect"        # margin -1
     assert presence_attack_effect(10, 10) == "impressed"       # margin 0
@@ -101,8 +101,8 @@ def test_presence_attack_no_direct_damage():
 def test_targets_cower_result_cannot_act_this_turn():
     # NOTE: this preserves the pre-existing MEANING (only the worst tier
     # stops the target acting) under the corrected names. RAW 6E2 p139 is
-    # stricter — at PRE+20 "awed" the target "will not act for 1 Full
-    # Phase" — but wiring the table's mechanical consequences is a separate
+    # stricter — at PRE+20 "awed" the target does not act for one Full Phase —
+    # but wiring the table's mechanical consequences is a separate
     # piece of work from correcting the table itself.
     assert can_act_after("overwhelmed") is False
     assert can_act_after("cowed") is False

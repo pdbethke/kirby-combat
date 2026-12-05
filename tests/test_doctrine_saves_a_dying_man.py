@@ -6,8 +6,8 @@ bleeding ticks, and not one attempt to help.**
 
 The rule is not ambiguous about the stakes (6E2 p.109): a character at 0
 or negative BODY is DYING, loses 1 BODY per Turn, and death is inevitable
-without intervention. 6E2 p.115 gives the attempt to anybody --- "even
-just the Everyman 8- roll" --- and Doc Holliday at this fight carries
+without intervention. 6E2 p.115 gives the attempt to anybody --- Even the
+everyman 8- roll --- and Doc Holliday at this fight carries
 PARAMEDICS 11.
 
 So every piece was built and wired: the bleeding rules, the Dying status,

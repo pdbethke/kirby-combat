@@ -16,15 +16,14 @@ Two defects stacked, and the second ate the first.
 2. Then `final_rpd = min(rpd + naked_resistant["PD"], base_pd)` threw the
    guess away, because `base_pd` is his characteristic PD of 2.
 
-THE BOOK, 6E2 p.105: "A character's main form of Normal Defense are his
-natural PD and ED. These can be SUPPLEMENTED by defenses bought as Powers
-(for example, Limited forms of PD and ED, or Resistant Protection)." The
+THE BOOK, 6E2 p.105: his natural PD and ED are his main Normal Defense, which
+bought defenses (Limited PD and ED, Resistant Protection) can ADD TO. The
 worked example adds leather armor PD 3 on top of natural PD 4 for 7 — the
 armor is not capped at 4.
 
 The cap is right for the OTHER construction, and that is why it was
-there: the 6E2 example on the same page has "PD 40, but only 5 of it is
-Resistant", which is natural PD promoted by the Resistant Advantage. You
+there: the 6E2 example on the same page has PD 40 of which only 5 is Resistant,
+which is natural PD promoted by the Resistant Advantage. You
 cannot promote more PD than you own. That cap got applied to both.
 """
 from __future__ import annotations

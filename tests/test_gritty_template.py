@@ -5,8 +5,8 @@ Tombstone, tells the GM to turn on every optional rule that makes combat
 dangerous: Impairing and Disabling Wounds, Bleeding, Hit Locations. 6E2
 supplies each as its own optional rule --- Wounding p.110, Impairing and
 Disabling p.113-114, Knockdown p.114-115, Bleeding p.115, Critical Hits
-p.120 --- and Western Hero p.112 says Knockback "is not ideal for most
-Western Hero campaigns". Peter, 2026-11-27: all of them on for the Corral.
+p.120 --- and Western Hero p.112 says Knockback not a good fit for most Western
+games. Peter, 2026-11-27: all of them on for the Corral.
 
 Each is its own switch because the book offers each separately, and no
 switch has a default: a template that does not say is refused.

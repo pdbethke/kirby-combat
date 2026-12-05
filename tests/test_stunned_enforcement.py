@@ -11,8 +11,8 @@ additions read naturally alongside what is already here.
 Task 2: Stunned degrades CV (``kirby_combat/cv_modifiers.py``)
 ------------------------------------------------------------------------
 
-> 6E2 p.106, "Stunning": "A Stunned character's DCV and DMCV instantly
-> drop to 1/2 (as do the modifiers for making Placed Shots against him)."
+> 6E2 p.106, "Stunning": a Stunned man's DCV and DMCV fall at once to half, and
+so do the Placed Shot modifiers against him.
 > 6E2 p.39 (condition modifier table): Stunned -> DCV 1/2, hit locations
 > 1/2; Recovering from being Stunned -> DCV 1/2, hit locations 1/2 (the
 > SAME penalty -- it does not lift the instant the ``stunned`` status id
@@ -336,13 +336,11 @@ def test_stunned_cv_penalty_clears_right_after_the_recovery_segment_ends():
 # ``kirby_combat/pre_attacks/presence.py``)
 # ----------------------------------------------------------------------- #
 #
-# > 6E2 p.106, "Stunning": "The character remains Stunned and can take no
-# > Action until his next Phase (he cannot even Abort to a defensive
-# > Action). A character who's Stunned or recovering from being Stunned
-# > can take no Actions, take no Recoveries (except his free Post-Segment
-# > 12 Recovery), cannot move, and cannot be affected by Presence Attacks.
-# > Stunned characters typically retain their grip on objects they are
-# > holding."
+# > 6E2 p.106, "Stunning": he stays Stunned and does nothing until his next
+# Phase, not even an Abort to a defensive Action; a man Stunned or recovering
+# from it takes no Actions and no Recoveries (bar the free Post-Segment 12 one),
+# cannot move, and is not affected by Presence Attacks; a Stunned man usually
+# keeps hold of what he holds.
 #
 # Denial style used at each of the three enforced call sites, and why:
 #
@@ -414,13 +412,7 @@ def test_stunned_combatant_cannot_abort_to_block():
 # --------------------------------------------------------------------- #
 
 def test_ardwin_recovers_from_being_stunned_verbatim_6e2_p107():
-    """6E2 p.107: "Example: Ardwin (DEX 20, SPD 3) is Stunned by an
-    attack on Segment 6. She must use her Phase on Segment 8 to recover;
-    she recovers on DEX 20 (so an enemy attacking her in Segment 8 with,
-    say, DEX 15 would have to hit her at her full DCV). Ardwin cannot
-    take any other Action until her next Phase on Segment 12, but may
-    Abort her Phase in Segment 12 in Segments 8 (after her DEX occurs),
-    9, 10, or 11 if she so desires."
+    """6E2 p.107: worked example, paraphrased: a DEX 20, SPD 3 hero Stunned in Segment 6 spends her Segment 8 Phase recovering, on DEX 20 (so a DEX 15 attacker in Segment 8 faces her full DCV); she can do nothing else until her Segment 12 Phase, but may Abort that Phase in Segments 8 (after her DEX), 9, 10 or 11.
 
     Asserted here: full DCV and Abort ALLOWED in Segments 9, 10, and 11
     -- the book is unambiguous there (no intra-Segment DEX-order
@@ -793,8 +785,8 @@ def test_stunned_combatant_retains_grip_on_held_objects():
 # apparently-unconditioned fighter who inexplicably can't act. 6E2 p.39
 # gives "Recovering from being Stunned" its own named condition-table row
 # (DCV 1/2, hit locations 1/2 -- same penalty as Stunned outright); 6E2
-# p.107 narrates the same window ("recovering from being Stunned is all
-# he can do that Phase"). `RECOVERING_FROM_STUNNED` surfaces it.
+# p.107 narrates the same window (recovering is all he does that Phase).
+# `RECOVERING_FROM_STUNNED` surfaces it.
 
 
 def test_recovering_from_stunned_fills_the_gap_stunned_leaves():

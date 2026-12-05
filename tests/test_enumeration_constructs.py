@@ -411,7 +411,7 @@ def _map():
 class TestForceWallStackingGuard:
 
     def test_a_second_wall_is_offered_while_his_first_stands(self):
-        """6E1 p.172: a Barrier "remains in existence until destroyed", and no
+        """6E1 p.172: a Barrier lasts until it is destroyed, and no
         page limits how many a man raises --- END, Charges and the reserve
         do. The one-wall guard this replaced was a menu ruling."""
         actor = _combatant(

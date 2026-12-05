@@ -1,9 +1,8 @@
 """Cover belongs to whoever is behind it.
 
-6E2 p.45: "Targets who are partly Behind Cover are harder to hit. The less
-of the target that can be perceived and targeted, the worse the attacker's
-OCV penalty." It is a statement about how much of the TARGET the shooter
-can see.
+6E2 p.45: a target partly Behind Cover is harder to hit, and the less of him
+can be perceived and aimed at, the bigger the attacker's OCV penalty. It is a
+statement about how much of the TARGET the shooter can see.
 
 `compute_cover_level` collected every wall that intersected the line of
 sight and then picked the one nearest the target. A wall standing at the
@@ -19,9 +18,9 @@ standing in the open. Nobody shooting AT Doc paid anything.
 
 So taking cover was strictly harmful --- it cost you two OCV and bought
 you nothing --- and every tactic that valued cover valued it backwards.
-The book's own example is the other way round: Ardwin "ducks behind a
-rock before firing. The well-trained Marines return fire. Because the
-rock protects roughly half of Ardwin, the Marines suffer a -2 OCV."
+The book's own example is the other way round: Ardwin ducks behind a rock
+before firing, and with about half of her covered the soldiers shooting back
+take -2 OCV (6E2 p.45).
 
 Example paraphrased; this project ships no rules text.
 """

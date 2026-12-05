@@ -181,10 +181,10 @@ def test_a_reposition_strike_attacks_from_the_NEW_position():
 
     Five metres, because the Phase also holds an attack. This asked for
     nine and asserted it landed there, which on a Running 12 character is
-    a FULL Move (6E2 p.26: "more than half of a character's movement
-    distance ... can't perform any other Action in that Phase"). What the
-    test is actually about -- the shot comes from where he ended up, not
-    where he began -- is unchanged by moving a legal distance.
+    a FULL Move (6E2 p.26: more than half his movement, after which he does
+    nothing else that Phase). What the test is actually about -- the shot comes
+    from where he ended up, not where he began -- is unchanged by moving a
+    legal distance.
     """
     session = _session(apart=10.0)
     before = session.combatants["mark"].state.current_stun

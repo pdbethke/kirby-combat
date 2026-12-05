@@ -31,8 +31,7 @@ def _wrap(session, turns: int = 1):
 
 
 def test_two_drains_on_one_stat_return_separately():
-    """6E1 p.139: "The character recovers 5 points per Turn from each Drain
-    separately". Two Drains DEX of 15 points each take DEX 20 to 5; after a
+    """6E1 p.139: he recovers 5 points a Turn from each Drain on its own. Two Drains DEX of 15 points each take DEX 20 to 5; after a
     Turn each has given back 5 (20 still drained, DEX 10). Lumped together
     they would have given back 5 between them (25 drained, DEX 8)."""
     session = _session(_drainer("DEX"), fighter("chiron", side=HEROES, dex=20))
@@ -66,9 +65,7 @@ def test_a_delayed_return_rate_drain_comes_back_on_its_own_clock():
 
 
 def test_healing_heals_a_drained_characteristic_and_it_stays_healed():
-    """6E1 p.234: "Healing can Heal back BODY or other Characteristics lost
-    in any manner, such as ... Drains", and "The points gained from Healing
-    do not fade". A Drain BODY of 18 takes 9 BODY (half effect, p.143) off
+    """6E1 p.234: Healing restores BODY or any Characteristic lost to any cause, a Drain included, and points restored by Healing do not fade. A Drain BODY of 18 takes 9 BODY (half effect, p.143) off
     max and current alike; Healing BODY 4d6 of sixes is 24, halved to 12,
     and the 9 come back --- and nothing returns again at the Post-Segment 12."""
     patient = fighter("patient", side=HEROES)
@@ -104,7 +101,7 @@ def _area_drain(*adders, input="DEX"):
 
 
 def test_an_area_drain_drains_everyone_in_it_from_one_roll():
-    """6E1 p.143: "it affects everyone in the area equally". 3d6 of 3s hits
+    """6E1 p.143: it affects everyone in the area the same. 3d6 of 3s hits
     the target point (DCV 3); the 3d6 Drain of 3s is 9 points, 4 DEX off b,
     c and a's own e (the Area does not know sides); d, 12m off, keeps his."""
     from test_area_flash_and_entangle import _fight, _offer as _area_offer
@@ -141,8 +138,7 @@ def test_an_explosion_drain_is_not_offered():
 # ── An Area Mind Control (6E1 p.154) ─────────────────────────────────────────
 
 def test_an_area_mind_control_gives_everyone_in_it_the_same_order():
-    """6E1 p.154: "Characters target Area Of Effect Mental Powers using OMCV
-    against DMCV 3", "the effect must be the same for everyone in the Area".
+    """6E1 p.154: an Area Of Effect Mental Power is aimed with OMCV at DMCV 3, everyone in the Area takes the same effect.
     12d6 of 3s (36) against EGO + 10 for "spare" takes hold on b, c and e;
     d is outside the 7m Radius."""
     from test_area_flash_and_entangle import POSITIONS, _Power as _AreaPower, _area
@@ -172,8 +168,7 @@ def test_an_area_mind_control_gives_everyone_in_it_the_same_order():
 
 
 def test_an_area_mind_control_meets_a_mental_paralysis_as_well():
-    """6E1 p.219: a Mental Paralysis's Mental Defense "also protects the
-    Entangled character if anyone tries to attack him mentally" --- in an
+    """6E1 p.219: a Mental Paralysis's Mental Defense also guards the man held in it against mental attack --- in an
     Area as on one target. The same 36 that takes b and e meets c's EGO + 10
     plus the paralysis's MD 30, and fails on him alone."""
     from test_area_flash_and_entangle import POSITIONS, _Power as _AreaPower, _area

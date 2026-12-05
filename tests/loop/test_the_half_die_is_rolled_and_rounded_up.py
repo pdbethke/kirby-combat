@@ -1,9 +1,7 @@
 """A half die is a die, and it rounds up — 6E2 p.100.
 
-"If a character has to roll a half die (½d6) ... Roll the half die
-separately ... The face value of the die is multiplied by one-half and
-rounded up to get the number of STUN done. The ½d6 does 1 BODY if the roll
-is a 4, 5, or 6."
+A half die is rolled on its own; its STUN is the face value halved and rounded
+up, and it does 1 BODY on a 4, 5 or 6.
 
 TWO DEFECTS, both found by the maneuvers work:
 
@@ -78,7 +76,7 @@ def test_a_half_die_of_one_still_does_a_point():
 
 
 def test_a_half_die_of_four_does_a_body():
-    """"1 BODY if the roll is a 4, 5, or 6" -- the 4 did none."""
+    """1 BODY on a 4, 5 or 6 (6E2 p.100) -- the 4 did none."""
     result = _shoot([1, 1, 4])
     assert result.damage.stun == 4
     assert result.damage.body == 1

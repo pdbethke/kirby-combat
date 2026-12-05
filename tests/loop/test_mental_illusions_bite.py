@@ -3,11 +3,10 @@
 Until now a Mental Illusion made its MCV Attack Roll, rolled its dice, wrote
 a degree into the log and changed nothing: no illusion was named, nothing was
 established, nobody made a Breakout Roll, and the victim fought on exactly as
-before. RAW (6E1 p.250) the mentalist "defines the illusion he wants the
-target to perceive, and the GM determines what level of effect he needs" ---
-so, like Mind Control's order, the illusion is chosen BEFORE the roll, a
-short roll "has no effect", and an established one lasts "until he succeeds
-with a Breakout Roll".
+before. RAW (6E1 p.250) the mentalist describes the illusion he wants and the
+GM sets the level of effect needed --- so, like Mind Control's order, the
+illusion is chosen BEFORE the roll, a short roll "has no effect", and an
+established one lasts until he makes a Breakout Roll.
 
 Every test drives the engine's own doors: `enumerate_actions`,
 `resolve_chosen`, `roll_breakouts` and `run_phase`.
@@ -93,8 +92,7 @@ def test_an_illusion_that_can_hurt_is_not_offered_from_a_power_with_no_active_po
 # ── establishing it ─────────────────────────────────────────────────────────
 
 def test_a_short_effect_roll_has_no_effect():
-    """6E1 p.250: "If the Effect Roll is not sufficient to reach the desired
-    level, the attack has no effect". 12 ones = 12 vs EGO 10 + 30."""
+    """6E1 p.250: an Effect Roll short of the level needed does nothing. 12 ones = 12 vs EGO 10 + 30."""
     session, payload = _illusion("lost_in_illusion", effect=1)
     assert payload["established"] is False and payload["required_total"] == 40
     assert effects_on(session, "mark") == []
@@ -130,24 +128,21 @@ def test_seeing_through_it_ends_it():
 
 
 def test_friends_as_foes_puts_his_friends_on_his_list():
-    """6E1 p.250, a major change: "making friends look and act like enemies"."""
+    """6E1 p.250, a major change: friends seem to be enemies and behave like them."""
     session, _ = _illusion("friends_as_foes", extra=[_person("pal", "gang", dex=20)])
     _, menu = _marks_phase(session, (6, 6, 6))
     assert {"pal", "psi"} <= _targets(menu)
 
 
 def test_a_peaceful_meadow_has_nobody_in_it_to_attack():
-    """6E1 p.250, completely altering the setting: "a battlefield appears to
-    be a peaceful meadow"."""
+    """6E1 p.250, completely altering the setting: a battlefield seems to be a quiet meadow."""
     session, _ = _illusion("peaceful_meadow", extra=[_person("rando", "solo", dex=20)])
     _, menu = _marks_phase(session, (6, 6, 6))
     assert not _targets(menu) & {"psi", "rando"}
 
 
 def test_lost_in_the_illusion_he_stands_still_at_half_dcv():
-    """6E1 p.251, EGO+30: "the victim no longer interacts with his
-    environment ... in most situations he simply stands still. Characters in
-    this state are usually at 1/2 DCV"."""
+    """6E1 p.251, EGO+30: the victim no longer deals with his surroundings and mostly just stands where he is, generally at half DCV."""
     session, _ = _illusion("lost_in_illusion")
     result, menu = _marks_phase(session, (6, 6, 6))
     assert menu == []
@@ -164,8 +159,7 @@ def test_an_illusion_is_not_obeyed_before_the_first_breakout_roll():
 # ── harmful illusions (6E1 p.253) ───────────────────────────────────────────
 
 def test_a_phantom_attack_hurts_only_after_the_first_failed_breakout_roll():
-    """p.253: "Damage from Mental Illusions doesn't apply until after the
-    target fails his first Breakout Roll." The cap is the lesser of the
+    """p.253: a Mental Illusion's damage counts only once the target has failed his first Breakout Roll. The cap is the lesser of the
     Effect Roll and the power's Active Points: min(48, 40) = 40 -> 8d6
     (the Storvak example: 40 points / 5 = 8d6). Eight 2s = 16 STUN, less
     ED 5 = 11. STUN only at +10."""
@@ -184,8 +178,7 @@ def test_a_phantom_attack_seen_through_does_nothing():
 
 
 def test_a_phantom_attack_strikes_once_not_every_phase():
-    """p.253: "Illusory attacks should function like Instant Powers, doing
-    damage once per Effect Roll"."""
+    """p.253: illusory attacks work like Instant Powers, doing damage once for each Effect Roll."""
     session, _ = _illusion("phantom_attack", levels=8, active_cost=40)
     once = roll_breakouts(session, "mark", _Dice((6, 6, 6), effect=2))
     a_turn_on = replace(once, timeline=replace(once.timeline, turn=once.timeline.turn + 1))
@@ -195,7 +188,7 @@ def test_a_phantom_attack_strikes_once_not_every_phase():
 
 
 def test_a_phantom_wound_does_body_too():
-    """+20 on the table: "Target takes BODY and STUN from illusory attacks".
+    """+20 on the table: the target takes STUN and BODY from illusory attacks (6E1 p.251).
     Eight 2s are 8 BODY of Normal Damage, less ED 5 = 3."""
     session, payload = _illusion("phantom_wound", effect=6, levels=8, active_cost=40)
     assert payload["required_total"] == 40

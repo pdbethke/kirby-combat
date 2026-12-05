@@ -1,14 +1,12 @@
 """0 BODY is not Knocked Out. It is DYING, and it gets worse each Turn.
 
-6E2 p.109: "A character at or below 0 BODY is dying. He loses 1 BODY each
-Turn (at the end of Segment 12). This is usually referred to as 'bleeding
-to death' ... Death occurs when, either due to attacks or 'bleeding to
-death,' the character has lost twice his original BODY (i.e., when he
-reaches a negative BODY score equal to his starting positive BODY)."
+6E2 p.109: a man at 0 BODY or below is dying and loses 1 BODY a Turn at the end
+of Segment 12 (bleeding to death); he dies when attacks or bleeding have taken
+twice his starting BODY, that is when his BODY is as far below 0 as it began
+above it.
 
-And 6E2 p.105 is emphatic that dying is not unconsciousness: "A character
-can have 0 BODY or negative BODY and still have lots of STUN -- he's
-dying, but awake and active."
+And 6E2 p.105 is emphatic that dying is not unconsciousness: a man at 0 BODY or
+less may still have plenty of STUN, dying but awake and acting.
 
 WHAT THE ENGINE HAD. Death was right: `determine_status_changes` returns
 "Dead" on `body_after <= -max_body`, which is the rule exactly. Dying did
@@ -53,7 +51,7 @@ def test_positive_body_is_not_dying():
 
 
 def test_dying_does_not_require_being_unconscious():
-    """p.105: "dying, but awake and active". A man on his feet with a
+    """p.105: dying, yet awake and acting. A man on his feet with a
     hole in him is both, and the card has to be able to say so."""
     out = _statuses(body_after=-1, stun_after=18)
     assert "Dying" in out

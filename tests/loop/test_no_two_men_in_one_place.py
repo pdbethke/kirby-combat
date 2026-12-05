@@ -1,13 +1,12 @@
 """Two men do not end a move on one spot.
 
 The book has no general rule against sharing a space, but it never puts
-two bodies at one point. 6E2 p.56: Hand-To-Hand Combat "is combat between
-two characters who are within Reach of one another", and Reach is "1 meter
-around himself"; so men in contact, grappling included, stand up to a
-metre apart. 6E2 p.31: Teleporting onto an occupied point is a mishap, and
-into a solid object "his natural safety system kicks in, getting him to the
-closest space from the target point where he fits". Running into a man on
-purpose is a Move Through (p.72), an attack.
+two bodies at one point. 6E2 p.56: Hand-To-Hand Combat is a fight between two
+men within Reach of each other, and Reach is "1 meter around himself"; so men
+in contact, grappling included, stand up to a metre apart. 6E2 p.31:
+Teleporting onto an occupied point is a mishap, and into a solid object he is
+moved, as a safety rule, to the nearest space to the target point he fits into.
+Running into a man on purpose is a Move Through (p.72), an attack.
 
 The engine set a man's own position as the destination of a move toward
 him, so a closing fighter finished standing on the man he closed on, and

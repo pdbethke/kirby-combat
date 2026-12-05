@@ -352,9 +352,7 @@ def _kind(kind, **attrs):
 # ===========================================================================
 
 def test_an_accessible_focus_is_a_weapon_and_an_inaccessible_one_is_not():
-    """6E1 p.379: an Accessible Focus "can be hit by a Grab or other
-    nonranged attack"; an Inaccessible one "can't be ... while that
-    character is in combat"."""
+    """6E1 p.379: an Accessible Focus can be struck by a Grab or another non-ranged attack; an Inaccessible one cannot be, while he is fighting."""
     owned = {(w.name, w.focus) for w in W.accessible_foci(_bokor())}
     assert owned == {("Mojo Hand", "OAF"), ("Create Zombi", "OAF"),
                      ("Resistant Protection", "IAF")}
@@ -363,7 +361,7 @@ def test_an_accessible_focus_is_a_weapon_and_an_inaccessible_one_is_not():
 
 
 def test_a_disarm_is_offered_per_weapon_in_his_hand_and_only_in_reach():
-    """6E2 p.62: a Disarm knocks "the target's weapon or object" away, so a
+    """6E2 p.62: a Disarm knocks the target's weapon or the thing he holds away, so a
     man holding nothing is not offered one; and it is hand-to-hand."""
     near = _session(_ravel(), _bokor())
     offered = {a._weapon.name for a in _menu(near) if a.kind == "disarm"}
@@ -377,7 +375,7 @@ def test_a_disarm_is_offered_per_weapon_in_his_hand_and_only_in_reach():
 
 def test_a_landed_disarm_knocks_the_weapon_off_his_sheet_through_run_phase():
     """6E2 p.62: the Attack Roll, the STR contest (ties to the attacker), and
-    the weapon "goes flying 1d6+1 meters in the direction of the strike".
+    the weapon flies 1d6+1 meters the way the blow went.
     Off his sheet for every reader: his Mojo Hand attack is gone, and his
     menu no longer offers it."""
     session = _session(_ravel(), _bokor())
@@ -416,9 +414,7 @@ def test_a_replay_from_the_log_has_him_disarmed_too():
 
 
 def test_the_two_contests_and_their_tie_rules():
-    """6E2 p.62: "If the attacker's BODY total is higher or the rolls tie,
-    the Disarm succeeds ... If the defender's BODY total is higher, he
-    retains his grip"; 6E1 p.379's wrench needs "more BODY"."""
+    """6E2 p.62: a higher attacker total or a tie means the Disarm works; a higher defender total means he keeps hold; 6E1 p.379's wrench needs "more BODY"."""
     win = W.disarm_contest(_Faces(6), attacker_str=10, defender_str=10)
     assert win["won"] is True
     lose = W.disarm_contest(_TwoThenThree(), attacker_str=10, defender_str=15)
@@ -469,8 +465,7 @@ class _ContestLoser(RandomRoller):
 
 
 def test_he_moves_to_his_weapon_and_picks_it_up():
-    """6E2 p.62: "a Half Phase Action to move to the weapon ... plus another
-    Half Phase Action to pick it up" (6E2 p.25). Back in his hand, back on
+    """6E2 p.62: a Half Phase to reach the weapon and another Half Phase to pick it up (6E2 p.25). Back in his hand, back on
     his sheet."""
     session = _session(_ravel(), _bokor())
     mojo = _mojo(session)
@@ -505,8 +500,7 @@ def test_an_enemy_who_picks_it_up_denies_it_and_gains_nothing():
 
 
 def test_takeaway_wrenches_it_into_his_hand_and_he_can_be_disarmed_of_it():
-    """6E2 p.69: "Grab a target's weapon ... and can attempt to wrench it
-    away"; 6E1 p.379: it comes free "if the attacker rolls more BODY".
+    """6E2 p.69: Grab the target's weapon and try to wrest it from him; 6E1 p.379: it comes free if the attack rolls more BODY.
     Takeaway's [STRDC] is +10 STR for the wrench. Its owner takes it back
     the way it went: a Disarm of the man holding it."""
     session = _session(_student(), _bokor())
@@ -634,8 +628,7 @@ def test_disarming_throw_takes_it_and_puts_him_down(monkeypatch):
 
 
 def test_martial_disarm_through_run_phase_uses_its_str_bonus():
-    """6E2 p.94: Martial Disarm's STR bonus is "only for purposes of
-    determining the outcome of the Disarm STR Versus STR Contest"."""
+    """6E2 p.94: Martial Disarm's STR bonus is only in the STR against STR contest that settles the Disarm."""
     session = _session(_student(), _bokor())
     chooser = _Script(ravel=[lambda a: (a.kind == "maneuver"
                                         and a.power_name == "Martial Disarm"
@@ -742,8 +735,7 @@ def _with_block(session):
 # ===========================================================================
 
 def test_crush_squeezes_the_held_man_and_keeps_the_hold(monkeypatch):
-    """6E2 p.64: a later Squeeze "is an Attack Action ... requires an Attack
-    Roll"; it "does regular STR damage ... the character retains his hold".
+    """6E2 p.64: a later Squeeze is an Attack Action that needs an Attack Roll; it ordinary STR damage, and he keeps his hold.
     Crush adds its 4 DC. The Grab's CV applies: the held man is at 1/2 DCV
     (6E2 p.64-66)."""
     session = _session(_student(), _mark())
@@ -773,7 +765,7 @@ def test_a_missed_crush_does_nothing_and_he_is_still_held():
 
 
 def test_grappling_throw_puts_the_held_man_down_and_lets_him_go():
-    """A Throw "requires him to let go of the victim" (6E2 p.64); the
+    """A Throw means letting go of the victim (6E2 p.64); the
     maneuver's Target Falls puts him down."""
     session = _session(_student(), _mark())
     chooser = _Script(ravel=[_maneuver_named("Martial Grab"),
@@ -790,8 +782,7 @@ def test_grappling_throw_puts_the_held_man_down_and_lets_him_go():
 
 def test_passing_strike_charges_hits_with_velocity_and_runs_on():
     """A Move By's charge, the maneuver's blow: STR 10's 2d6 + 1d6 for 12m of
-    velocity (+v/10, 6E2 p.101), and "Hit or miss, the character finishes at
-    the end of his movement path" (6E2 p.72)."""
+    velocity (+v/10, 6E2 p.101), and whether he hits or not, he ends at the end of his path (6E2 p.72)."""
     far = Position(18.0, 10.0, 0.0)
     session = _session(_charger(), _mark(), mark_at=far)
     assert not [a for a in _menu(session) if a.kind == "maneuver"
@@ -850,8 +841,7 @@ def test_no_fmove_where_the_charge_cannot_end_in_contact():
 # ===========================================================================
 
 def test_a_shove_moves_him_back_a_metre_per_five_str_and_hurts_nobody():
-    """STR 10 + the maneuver's 15 STR "to Shove" = 5m; "Shoving does no
-    damage to a target unless he's Shoved into a surface"."""
+    """STR 10 + the maneuver's 15 STR "to Shove" = 5m; a Shove does no damage unless it drives him into something."""
     session = _session(_student(), _mark())
     after = _resolve(session, _offers(session, "Shove")[0], _AlwaysLow(seed=1)).session
     row = _row(after, maneuver_id=_mv_id(session, '[STRDC] to Shove'))
@@ -890,9 +880,7 @@ def test_martial_flash_blinds_the_sense_it_was_bought_against():
 
 
 def test_a_grab_that_does_damage_squeezes_as_it_takes_hold():
-    """6E2 p.64: "If the Grabber chooses to Squeeze ... in the same Segment
-    in which he ... successfully Grabbed him, the Squeeze ... does not
-    require an Attack Roll"."""
+    """6E2 p.64: a Squeeze made in the very Segment the Grab succeeded needs no Attack Roll."""
     session = _session(_student(), _mark())
     (slam,) = _by_effect(session, "[DAMAGE] Strike; Grab Two Limbs; Target Falls")
     after = _resolve(session, slam, _Faces(6)).session
@@ -930,9 +918,7 @@ def _breather(*, breathes: bool) -> HeroCombatant:
 
 @pytest.mark.parametrize("breathes", [True, False])
 def test_choke_hold_is_stopped_by_self_contained_breathing(breathes):
-    """6E2 p.86: "The defense against this NND is having rigid armor on the
-    neck, Resistant Protection PD on the neck, or Life Support:
-    Self-Contained Breathing." A Nerve Strike's is not (6E2 p.94)."""
+    """6E2 p.86: this NND is stopped by rigid armor or Resistant Protection PD on the neck, or by Life Support: Self-Contained Breathing. A Nerve Strike's is not (6E2 p.94)."""
     target = _breather(breathes=breathes)
     assert target.has_self_contained_breathing() is breathes
     session = _session(_student(), target)
@@ -948,8 +934,7 @@ def test_choke_hold_is_stopped_by_self_contained_breathing(breathes):
 # ===========================================================================
 
 def test_martial_escape_adds_its_str_to_a_full_break_out():
-    """"The character adds the STR from this maneuver to his own STR when
-    rolling BODY to break out from a Grab" --- [STRDC] at DC 3 is +15 STR.
+    """This maneuver's STR adds to his own for the BODY roll to break out of a Grab --- [STRDC] at DC 3 is +15 STR.
     A Casual roll takes no time and is not the maneuver."""
     session = _session(_student(), _mark())
     held = Grab.declare_and_resolve(

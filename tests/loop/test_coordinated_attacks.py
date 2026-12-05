@@ -1,21 +1,20 @@
 """A coordinated strike is made WITH an attack (6E2 p.46-47, p.51).
 
-"To Coordinate attacks, the characters must attack on the same DEX on the
-same Phase (the attacks are considered to occur simultaneously)." The join
-was an Attack Action, which ends the Phase (6E2 p.20), so a man who joined
-never made the attack he joined with: the pool `coordination.pooled_stun`
-sums was always empty, and the offer was a Teamwork roll for nothing. On
-prod the model seat never chose it (fight a7efcb02, 2026-10-31: 0 of 71).
+Coordinated attackers strike on the same DEX in the same Phase, and their
+attacks count as happening together. The join was an Attack Action, which ends
+the Phase (6E2 p.20), so a man who joined never made the attack he joined with:
+the pool `coordination.pooled_stun` sums was always empty, and the offer was a
+Teamwork roll for nothing. On prod the model seat never chose it (fight
+a7efcb02, 2026-10-31: 0 of 71).
 
 RULING, stated: the Teamwork roll is a Skill Roll, and "making most ... Skill
 Rolls" is a Half Phase Action (6E2 p.20), so joining leaves him the attack.
 
-THE MULTIPLE ATTACKER BONUS (6E2 p.51, optional, a template switch): "If the
-attackers successfully Coordinate, the defender suffers a -1 DCV for every
-attacker after the first, down to a minimum of 1/2 DCV ... The DCV penalty
-applies only against those opponents who Coordinate their attacks."
-Defense Maneuver II "eliminates Multiple Attacker Bonuses as to attackers
-the character can perceive", III to all of them (6E1 p.76).
+THE MULTIPLE ATTACKER BONUS (6E2 p.51, optional, a template switch): when
+attackers Coordinate, the defender is at -1 DCV for each attacker after the
+first, never below half DCV, and only against the men who Coordinated.
+Defense Maneuver II takes away Multiple Attacker Bonuses for attackers he can
+perceive, III to all of them (6E1 p.76).
 
 RULING, stated: the book's attacks are simultaneous and this loop's are
 not, so the bonus counts the attackers who have joined SO FAR this Segment.
@@ -148,7 +147,7 @@ def test_only_against_those_who_coordinate():
 
 
 def test_never_below_half_dcv():
-    """"down to a minimum of 1/2 DCV": four men, DCV 5, half is 3 (6E1
+    """Never below half DCV: four men, DCV 5, half is 3 (6E1
     p.14 rounds in the defender's favour), so -2 and not -3."""
     session = _joined(_session(), "m0", "m1", "m2", "m3")
     assert multiple_attacker_dcv_delta(session, "m3", "mark", dcv=5) == -2

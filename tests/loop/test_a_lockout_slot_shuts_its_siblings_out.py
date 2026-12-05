@@ -1,9 +1,7 @@
 """A Lockout slot in use shuts its framework siblings out — 6E1 p.388.
 
-"A power with this Limitation prevents the character from using some or all
-of his other powers when it's in use. It's most commonly taken for a slot in
-a Power Framework that prevents the character from using other slots in the
-Framework."
+This Limitation stops him using some or all of his other powers while it is in
+use, most often a Framework slot that bars the other slots.
 
 `enumerate_actions(blocked_lockout_ids=...)` has filtered sibling slots since
 the kirby-api driver's PR-96, and `run_phase` never passed the set: a Lockout

@@ -16,8 +16,8 @@ through ``resolve_chosen`` or ``run_phase(on_unresolvable="raise")``, and
 asserts the rule it is supposed to carry:
 
 - the maneuver's OCV on its own Attack Roll and its DCV until the actor's
-  next Phase (6E2 p.68: the -2 DCV of a missed Grab "remains ... until his
-  next Phase"), read through the one CV door every attack takes;
+  next Phase (6E2 p.68: the -2 DCV of a missed Grab lasts until his next
+  Phase), read through the one CV door every attack takes;
 - its damage: STR + the maneuver's DCs + Extra DCs as Normal Damage (6E2
   p.92, p.94, p.101), Killing Damage at 3 DC per d6 with STR added as to an
   HKA (6E2 p.93, p.99; 6E1 p.244), NND at 1/2d6 per DC without STR (6E2
@@ -413,8 +413,7 @@ def test_the_maneuvers_dcv_lasts_until_his_next_phase(name, dcv):
 
 
 def test_a_grab_that_lands_replaces_its_dcv_penalty():
-    """6E2 p.68: "If the Grab succeeds, the Grabber suffers the 1/2 DCV
-    penalty described below - this replaces the -2 DCV penalty"; a missed
+    """6E2 p.68: a successful Grab puts the grabber at half DCV, which takes the place of the -2 DCV penalty; a missed
     Grab leaves him at the maneuver's DCV until his next Phase."""
     session = _session(_student())
     missed = _resolve(session, _maneuvers(session)["Martial Grab"],
@@ -470,8 +469,7 @@ def test_an_nnd_maneuver_does_stun_only_through_no_defense():
 
 
 def test_a_martial_maneuver_costs_only_the_end_of_its_str():
-    """6E2 p.93: "They do not cost END to use, though the character has to
-    pay END for any STR used with them.\""""
+    """6E2 p.93: they cost no END themselves, but he pays END for any STR he puts behind them."""
     session = _session(_student())
     # What the attack costs, whether or not this campaign counts END
     # (RAW_SUPERHEROIC does not: `recording._tracks_endurance`).
@@ -496,7 +494,7 @@ def test_target_falls_when_it_lands(name):
 
 
 def test_a_sacrifice_throw_puts_the_thrower_down_too():
-    """6E2 p.94: "the Thrower himself ends up prone where he was standing"."""
+    """6E2 p.94: the thrower goes prone too, where he stood."""
     session = _session(_student())
     landed = _resolve(session, _maneuvers(session)["Sacrifice Throw"],
                       _AlwaysLow(seed=1)).session
@@ -516,8 +514,7 @@ def test_a_grab_maneuver_takes_hold(name):
 
 
 def test_martial_grabs_holding_str_resists_the_escape():
-    """6E2 p.94, Martial Grab: the STR bonus "only helps the character hold
-    the target". [STRDC] at DC 2 + 1 Extra DC is +15 STR (p.94: an Extra DC
+    """6E2 p.94, Martial Grab: the STR bonus only helps him keep his hold. [STRDC] at DC 2 + 1 Extra DC is +15 STR (p.94: an Extra DC
     is +5 STR to a maneuver that grants STR for a limited purpose)."""
     session = _session(_student())
     held = _resolve(session, _maneuvers(session)["Martial Grab"],

@@ -1,13 +1,12 @@
 """6E2 p.115's optional Bleeding, on the Segment it belongs to.
 
-    "Whenever a character loses BODY, he will Bleed, thus losing STUN and
-    occasionally some extra BODY ... Wounded characters should roll the
-    dice on Segment 1 of each Turn."
+    Any man who loses BODY bleeds, losing STUN and now and then more BODY, and
+    a wounded man rolls on Segment 1 of each Turn.
 
-OPTIONAL BY THE BOOK'S OWN FRAMING -- "In situations where a character
-can get immediate medical care, there's no need to use the Bleeding
-rules" -- so the template gates it and a superheroic game that never
-wanted it is untouched. A gunfight is the case it was written for.
+OPTIONAL BY THE BOOK'S OWN FRAMING -- Where a wounded man gets medical care
+straight away the Bleeding rules need not be used -- so the template gates it
+and a superheroic game that never wanted it is untouched. A gunfight is the
+case it was written for.
 
 Distinct from p.109's bleeding to DEATH, which is not optional, applies
 only at or below 0 BODY, takes BODY rather than STUN, and fires at the

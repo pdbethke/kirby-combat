@@ -1,14 +1,11 @@
 """Somebody can kneel down and stop a man dying.
 
-6E2 p.109: "This unpleasant fate is not inevitable. Another character can
-stabilize a character at 0 or negative BODY with a successful Paramedics
-roll (at -1 for every negative 2 BODY). This doesn't give the wounded
-character back any BODY, it just stabilizes his condition so he doesn't
-lose any more BODY."
+6E2 p.109: this end can be avoided: a successful Paramedics roll by someone
+else (at -1 for each 2 BODY below 0) stabilizes a man at 0 BODY or below; it
+restores no BODY, it only stops him losing more.
 
-6E2 p.115 adds that the roll is available to anyone: "Characters with
-Paramedics (even just the Everyman 8- roll) may attempt to stop
-Bleeding."
+6E2 p.115 adds that the roll is available to anyone: anyone with Paramedics,
+the everyman 8- included, may try to stop the bleeding.
 
 Until the bleed-out existed there was nothing to stabilize, so this is
 the other half of the same rule rather than a separate feature: a fight
@@ -91,7 +88,7 @@ def test_the_offer_says_what_the_roll_is():
 
 
 def test_everyman_paramedics_is_enough_to_try():
-    """p.115: "even just the Everyman 8- roll"."""
+    """p.115: even the everyman 8- roll."""
     assert _offers(_fight(wounded_body=-2, paramedics=None))
 
 
@@ -125,8 +122,7 @@ def test_a_missed_roll_leaves_him_bleeding():
 
 
 def test_stabilizing_gives_back_no_body():
-    """p.109 is explicit: "This doesn't give the wounded character back
-    any BODY"."""
+    """p.109 is explicit: it restores no BODY."""
     session = _fight(wounded_body=-4)
     after = _stabilize(session, [1, 1, 1]).session
     assert after.combatants["hurt"].state.current_body == -4
@@ -192,8 +188,7 @@ def test_a_fallen_ally_is_still_an_ally():
 # ---- Once he is stable (6E2 p.109) ----------------------------------------
 
 def test_a_missed_roll_after_a_made_one_leaves_him_stable():
-    """p.109: a made roll stabilizes "his condition so he doesn't lose any
-    more BODY". A second man fumbling a roll he did not need changes no
+    """p.109: a made roll stabilizes only stops him losing more BODY. A second man fumbling a roll he did not need changes no
     wound; only a new one does."""
     session = _fight(wounded_body=-2)
     made = _stabilize(session, [1, 1, 1]).session

@@ -1,12 +1,10 @@
 """A Damage Over Time Drain drains on its clock, increment by increment.
 
-6E1 p.330: Damage Over Time "is primarily intended for Instant attacks,
-such as Blast, Drain, and RKA". p.331: "the first increment of damage
-affects the target one time period after the character uses the attack";
-p.331's options: "Target's defenses only apply once", and a Lock Out that
-bars a second use on the same victim until the first has run (p.332).
-p.332: the standard defense still applies, "such as Power Defense against a
-Drain STUN".
+6E1 p.330: Damage Over Time is meant mainly for Instant attacks such as Blast,
+Drain and RKA. p.331: the first dose lands one interval after the attack is
+used; p.331's options: the target's defenses count only once, and a Lock Out
+that bars a second use on the same victim until the first has run (p.332).
+p.332: the standard defense still applies, such as Power Defense against a STUN Drain.
 
 FOUND 2026-11-10: every Damage Over Time Drain was refused as unbuilt
 (`attack_shapes.offer_is_buildable`), so Blight's Acute Disease (Drain 1d6,
@@ -158,7 +156,7 @@ def test_power_defense_applies_to_each_increment() -> None:
 
 
 def test_defenses_only_once_spends_power_defense_across_the_increments() -> None:
-    """p.331, "Target's defenses only apply once": PD 3 against 2 then 5 is
+    """p.331, the target's defenses count only once: PD 3 against 2 then 5 is
     2 soaked, then the last 1, then nothing."""
     session = _session(_blight(one_defense=True), _agent_with_power_defense(3))
     session = _use(session, [HIT])

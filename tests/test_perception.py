@@ -409,8 +409,7 @@ def test_owning_mind_scan_finds_nobody_without_a_lock():
 
 
 def test_the_locked_mind_reaches_back_without_a_mind_scan_of_its_own():
-    """6E1 p.265: "a Mind Scan lock-on is a two-way circuit. If the character
-    can mentally attack his target, his target can mentally attack him."
+    """6E1 p.265: a Mind Scan lock runs both ways: if he can attack the target's mind, the target can attack his.
     """
     tgt = _real_character()                     # the scanned mind: no Mind Scan
     scanner = _hero_with_sense("MINDSCAN")

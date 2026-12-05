@@ -6,7 +6,7 @@ behind, so the rulebook values themselves were never asserted anywhere.
 
 That matters more than usual here, because the two cited passages CONTRADICT
 each other and the module picks a side. 6E1 p70 summarises the penalty as
-"OCV and DCV are halved". The detailed treatment it defers to, 6E2 p48-49,
+at half OCV and half DCV. The detailed treatment it defers to, 6E2 p48-49,
 says DCV only, no OCV penalty, and adds a -2 DC penalty 6E1 omits entirely.
 The module implements 6E2. These tests pin that choice so it cannot be
 "corrected" back to 6E1 by someone reading only the summary.

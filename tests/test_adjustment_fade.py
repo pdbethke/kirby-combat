@@ -140,11 +140,7 @@ def test_adjustments_do_not_bleed_between_combatants():
 
 def test_two_aids_on_one_stat_fade_separately():
     """CORRECTED (K2b). This asserted the two fade as their sum. 6E1 p.139:
-    "each one affects a character separately for purposes of determining
-    when the character recovers lost points - they don't all lump together
-    ... The character recovers 5 points per Turn from each Drain
-    separately", and "You should also apply this rule to positive Adjustment
-    Powers". +6 and +6 each lose 5: 1 + 1."""
+    each use returns on its own clock rather than being pooled, and he recovers 5 points a Turn from each Drain on its own, and positive Adjustment Powers work the same way. +6 and +6 each lose 5: 1 + 1."""
     session = _apply(_apply(_session(), "alice", +6), "alice", +6)
     assert adjustment_delta(session, "alice", "STUN") == 12
     session = _wrap_turn(session)

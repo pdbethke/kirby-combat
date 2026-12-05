@@ -5,7 +5,7 @@ a wall, and Bokor's menu offered "Hide -- break line-of-sight behind cover"
 while Ravel had hold of him. The Hide gate asked only whether there was
 cover in reach.
 
-RULING: a Grab "immobilizes two of the target's limbs" and holds him
+RULING: a Grab pins two of the target's limbs and holds him
 against the grabber (6E2 p.67-68), and Hide is breaking line of sight
 behind cover. Nobody breaks line of sight from the man whose hands are on
 him, so while Grabbed he is not offered Hide. The page does not name Hide;

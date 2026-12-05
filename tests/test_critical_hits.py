@@ -1,10 +1,9 @@
 """Critical Hits (6E2 p.120), the optional rule a Gritty campaign turns on.
 
-"A 'critical hit' is a blow so accurate it does maximum damage. One occurs
-when a character's roll to hit is less than half of what he needed to hit
-the target." The page's own examples: needing 12, he must roll 5 or less;
-needing 13 (half is 6.5), 6 or less. "Characters may only do critical hits
-to living targets."
+A critical hit does the most damage possible, and happens when the to-hit roll
+is under half of what was needed. The page's own examples: needing 12, he must
+roll 5 or less; needing 13 (half is 6.5), 6 or less. Only living targets take
+critical hits (6E2 p.120).
 
 Example paraphrased; this project ships no rules text.
 """

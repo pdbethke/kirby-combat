@@ -5,12 +5,9 @@ repositioning, the Half Move, the move before a strike, a Move By --- goes
 through `placement.move_toward`, which recorded the move and took no END.
 The only movement END the engine ever charged was a Push's extra (6E2 p.135).
 
-THE RULE. 6E1 p.158: "all movement costs END at the rate of 1 END per 10
-Active Points in the Movement Power ... (This includes movement the
-character receives for 'free,' such as the standard Running 12m.) ... If a
-character uses less than his full meters of movement, typically he only
-pays END proportionately (for example, he pays half the power's full END
-cost when making a Half Move)."
+THE RULE. 6E1 p.158: movement costs 1 END per 10 Active Points of the Movement
+Power, the free Running 12m included, and moving less than his full meters
+usually costs in proportion, so a Half Move costs half.
 
 - A movement POWER's full END is the cost engine's own figure
   (`end_usage`, Hero Designer's END column: Reduced Endurance, Increased
@@ -123,8 +120,7 @@ def test_end_rounds_as_the_book_rounds_it():
 # ---------------------------------------------------------------------------
 
 def test_a_part_move_pays_its_share():
-    """6E1 p.158: "half the power's full END cost when making a Half
-    Move". Flight 4 END a full 20m: 10m is 2, 5m is 1, 20m is 4."""
+    """6E1 p.158: half the power's END for a Half Move. Flight 4 END a full 20m: 10m is 2, 5m is 1, 20m is 4."""
     assert [movement_end(4, used_m=m, combat_m=20) for m in (20, 10, 5)] == [4, 2, 1]
 
 

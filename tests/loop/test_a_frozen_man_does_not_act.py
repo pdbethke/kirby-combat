@@ -129,8 +129,7 @@ def test_and_the_phase_after_is_his_again():
 
 
 def test_he_loses_ONE_phase_and_then_fights_on():
-    """6E2 p.139: "will not act for 1 Full Phase and is at half DCV; about
-    5 Minutes". Two clocks. Freezing him for the whole five minutes would
+    """6E2 p.139: does not act for one Full Phase and is at half DCV; about 5 Minutes. Two clocks. Freezing him for the whole five minutes would
     delete him from the fight on one good shout."""
     session = _frozen(_started(), "tom")
     assert can_act(session, "tom") is False

@@ -84,7 +84,8 @@ def test_rapid_fire_extra_dc_per_shot_when_opted_in():
 
 def test_rapid_fire_csl_offset_works():
     out = RapidFire.compute(base_ocv=10, num_shots=4, csl_offset=2)
-    # i=0 → 10-max(0, 0-2)=10; i=1 → 10-max(0, 2-2)=10; i=2 → 10-max(0, 4-2)=8; i=3 → 10-max(0, 6-2)=6
+    # i=0 → 10-max(0, 0-2)=10; i=1 → 10-max(0, 2-2)=10; i=2 → 10-max(0, 4-2)=8;
+    # i=3 → 10-max(0, 6-2)=6
     assert out.per_shot_ocv == [10, 10, 8, 6]
 
 
@@ -169,8 +170,7 @@ def test_autofire_multi_target_first_target_no_penalty():
 
 
 def test_autofire_multi_target_line_penalty_minus_1_per_2m():
-    """Per 6E2 p44: "counts the line of meters 'connecting' all the targets.
-    He suffers a -1 OCV penalty for each 2m in the line" --- the WHOLE line,
+    """Per 6E2 p44: counts the meters of the line joining the targets, at -1 OCV per 2m of it --- the WHOLE line,
     on every roll. 4m + 6m = 10m: -5 OCV on all three (this used to charge
     each man only the line up to him: 0, -2, -5)."""
     from kirby_combat.actions.autofire import (
@@ -189,9 +189,7 @@ def test_autofire_multi_target_line_penalty_minus_1_per_2m():
 
 
 def test_autofire_multi_target_needs_a_shot_per_2m_of_line():
-    """6E2 p44: "He must fire a minimum of one shot into each 2m 'area' of
-    the line ... a character with a 5-shot Autofire weapon could affect a
-    maximum of 10m". Two men 12m apart need six shots."""
+    """6E2 p44: at least one shot goes into every 2m of the line, so a 5-shot Autofire weapon covers 10m at most. Two men 12m apart need six shots."""
     from kirby_combat.actions.autofire import (
         resolve_autofire_multi_target, MultiTargetSpec, shots_for_line,
     )

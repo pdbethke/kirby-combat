@@ -2,12 +2,10 @@
 
 6E2 p.46 states the requirements, and the first is flat:
 
-    "A character cannot 'Coordinate' with himself."
+    a man cannot Coordinate with himself.
 
-    "To Coordinate attacks, the characters must attack on the same DEX
-     on the same Phase (the attacks are considered to occur
-     simultaneously). Faster characters may have to Hold their Actions
-     to wait for comrades who have lower DEXs."
+    Coordinated attackers strike on the same DEX in the same Phase, counting as
+    simultaneous, so a quicker man may Hold to wait for a slower comrade.
 
 `coordinate` was offered 1,355 times across the western benchmarks and
 taken zero times. Measured on the corral: **12 of 187 offers went to a

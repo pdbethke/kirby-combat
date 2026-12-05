@@ -1,11 +1,11 @@
 """Impairing and Disabling wounds, and Knockdown (6E2 p.113-115).
 
-"Whenever the BODY damage done to an area ... is more than half the
-character's total BODY, that area is Impaired"; more than his total BODY,
-Disabled. Effects in the fight from Western Hero's table (p.154): a head is
-Knocked Out (to -10 STUN), an arm -3 OCV with attacks using it, the torso
-no Post-Segment 12 Recovery, a leg -2 DCV. Knockdown (p.114): an Impairing
-wound is a DEX Roll or fall, a Disabling one puts him down.
+BODY done to one area that is more than half his total BODY Impairs that area;
+more than his total BODY, Disabled. Effects in the fight from Western Hero's
+table (p.154): a head is Knocked Out (to -10 STUN), an arm -3 OCV with attacks
+using it, the torso no Post-Segment 12 Recovery, a leg -2 DCV. Knockdown
+(p.114): an Impairing wound is a DEX Roll or fall, a Disabling one puts him
+down.
 
 RULINGS (Peter, 2026-11-27): head and torso effects only on a failed CON
 Roll; the arm hit is the side facing the shooter, and a man stands bladed

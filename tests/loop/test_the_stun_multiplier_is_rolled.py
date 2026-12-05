@@ -1,8 +1,7 @@
 """A bullet does BODY times something. The something was always 1.
 
-6E2 p.100: "To determine the STUN done, the character rolls a STUN
-Multiplier -- 1/2d6 -- and multiplies the result by the amount of BODY
-done." The book's own example rolls a 3 and does 7 x 3 = 21 STUN.
+6E2 p.100: the STUN is a rolled STUN Multiplier (1/2d6) times the BODY done.
+The book's own example rolls a 3 and does 7 x 3 = 21 STUN.
 
 `compute_damage` implements that faithfully. It reads the roll from
 `DiceValues.stun_multiplier`, and NOT ONE construction site in the engine
@@ -17,8 +16,8 @@ superheroic template, and everything the AI line runs on -- did STUN
 exactly equal to BODY.
 
 HEROIC CAMPAIGNS WERE FINE, which is why this survived a benchmark built
-on one. 6E2 p.100 offers the Hit Location table "instead of a rolled STUN
-Multiplier", and `actions/base.py` takes that branch, overriding the roll
+on one. 6E2 p.100 offers the Hit Location table in place of a rolled STUN
+Multiplier, and `actions/base.py` takes that branch, overriding the roll
 with the location's STUNx. So the O.K. Corral's shotgun to the shoulder
 correctly did x3. Turn hit locations off and the roll underneath is
 exposed, stuck at its minimum.

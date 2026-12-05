@@ -8,10 +8,9 @@ Segment 3). Both are the book:
 
 * A Presence Attack takes No Time and is in addition to his action (6E2
   p.20, p.25), so the Phase is still his to spend --- here, on a Dodge.
-* A Dodge is a Combat Maneuver he may take on his own Phase: "a SPD 3
-  character who Dodges on his Phase in Segment 4 retains the Maneuver's +3
-  DCV bonus until the beginning of his next Phase in Segment 8" (6E2
-  p.56). It is not an Abort and does not cost the next Phase.
+* A Dodge is a Combat Maneuver he may take on his own Phase: a SPD 3 man who
+  Dodges on his Phase in Segment 4 keeps the +3 DCV until his next Phase starts
+  in Segment 8 (6E2 p.56). It is not an Abort and does not cost the next Phase.
 
 The engine records every Dodge through the one Abort door
 (`actions/reactive/abort.mark_aborting`), which is why the row is named

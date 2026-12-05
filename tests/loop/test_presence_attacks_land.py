@@ -6,7 +6,7 @@ On origin/main every behaviour pinned here was missing:
 * the resolvers rolled the attack and logged the tier, and never applied it
   (6E2 p.139), so `can_act`, the DCV seam and the hesitation saw nothing;
 * the attack spent the Phase, though 6E2 p.25 rates it No Time;
-* `yields_to_id` (impressed, "the attacker may act before him") and
+* `yields_to_id` (impressed, the attacker may act before him) and
   `PresenceTier.half_phase` (very impressed, "only a Half Phase Action")
   were folded and never read;
 * PRE Defense was taken off the dice, which 6E does not do (6E1 p.178).

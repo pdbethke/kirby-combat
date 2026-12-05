@@ -1,10 +1,10 @@
 """Side Effects bite the attacker; Increased Endurance Cost charges more.
 
-6E1 p.395: "Each time the character's attempt to activate or use the power
-fails, he suffers the Side Effect", or every use if bought "occurring every
-time he uses the power". p.397: "no Attack Roll is necessary ... no
-defenses against the Side Effect". p.396 sizes it: Minor 15 Active Points or
-a quarter of the power's, Major 30 or half, Extreme 60 or all.
+6E1 p.395: whenever an attempt to turn on or use the power fails, the Side
+Effect happens, or every use if bought each time he uses the power. p.397:
+needs no Attack Roll, and no defense stops the Side Effect. p.396 sizes it:
+Minor 15 Active Points or a quarter of the power's, Major 30 or half, Extreme
+60 or all.
 
 6E1 p.376: Increased Endurance Cost multiplies the END ("x2 END" ... "x10").
 
@@ -117,8 +117,7 @@ def test_a_circumstantial_increase_is_not_offered():
 
 
 def test_an_environment_only_side_effect_happens_and_hurts_nobody():
-    """6E1 p.396: a Side Effect on "the environment around the character
-    instead of the character himself" should "rarely, if ever" damage others
+    """6E1 p.396: a Side Effect on the surroundings instead of the character should "rarely, if ever" damage others
     or give any combat advantage. It was not offered at all; now the power is
     offered, the Side Effect is recorded on its occasion (here: always), and
     nobody's STUN moves but the target's from the Blast itself."""

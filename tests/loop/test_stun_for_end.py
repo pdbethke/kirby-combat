@@ -1,10 +1,8 @@
 """Out of END, he pays in STUN (6E2 p.133).
 
-"A character who runs out of END ... and still wishes to perform Actions may
-use STUN as END. The character takes 1d6 STUN Only damage for every 2 'END'
-(or fraction thereof) used, and no defense is allowed against this damage.
-Yes, characters can Knock themselves Out using this rule ... Characters
-cannot spend END below 0."
+A man out of END who still wants to act may spend STUN as END: 1d6 STUN Only
+damage, with no defense, for every 2 END or part of 2; he can Knock himself Out
+this way, and END never goes below 0.
 
 `spend_end` clamped at zero and charged nothing past it, so a man with no
 END fired for free for the rest of the fight (engine 0.24.0: Bullet emptied
@@ -57,6 +55,6 @@ def test_at_zero_it_is_all_stun_and_end_never_goes_below_zero():
 
 
 def test_he_can_knock_himself_out():
-    """ "Yes, characters can Knock themselves Out using this rule." """
+    """ A man can Knock himself Out this way (6E2 p.133). """
     out = spend_end(_session(end=0, stun=4, dice=[[5, 5]]), "m", 4)
     assert out.combatants["m"].current_stun == -6

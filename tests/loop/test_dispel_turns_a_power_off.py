@@ -5,7 +5,7 @@ off; its offer said "one of his defenses" and named none.
 
 Power Lad's "Body Like Iron" is a 69-Active-Point Force Field (25 rPD / 20
 rED) beside 20 points of Power Defense, which comes off a Dispel roll
-(p.195: "subtracts the target's Power Defense"). A real build, because the
+(p.195: less the target's Power Defense). A real build, because the
 point is that every reader of his powers --- here the defences
 `combat_stats()` totals --- loses the dispelled one.
 """
@@ -90,7 +90,7 @@ def test_a_dispel_that_beats_the_active_points_turns_the_force_field_off():
 
 
 def test_a_tie_does_not_dispel():
-    """"If the remaining total EXCEEDS the Active Point total". The driver
+    """If what is left is MORE than the Active Points (6E1 p.195). The driver
     this replaces dispelled on a tie."""
     resolved = _dispel(_fight(), [HIT, [6] * 14 + [2, 3]])   # 89 - 20 = 69
     assert resolved.result["dispelled"] is False

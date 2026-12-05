@@ -1,11 +1,9 @@
 """A Barrier, as 6E1 p.171-173 has it.
 
-  * p.172: "To place a Barrier in the desired Area at Range, the character
-    must succeed with an Attack Roll against DCV 3" --- with the Range
+  * p.172: placing a Barrier at range takes an Attack Roll against DCV 3 --- with the Range
     Modifier (6E2 p.40).
-  * p.172: "Barrier is an Instant Power, so a character only pays END when
-    he first creates a Barrier. A Barrier, once created, is a physical
-    object that remains in existence until destroyed".
+  * p.172: a Barrier is Instant, so END is paid only when it is made, and once
+    made it is a physical object that lasts until destroyed.
   * Nothing limits how many he raises; the one-wall guard this replaced had
     no page behind it (and looked for walls among the constructs, where a
     raised wall never is).

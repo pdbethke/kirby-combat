@@ -112,7 +112,7 @@ def test_the_lockout_ends_when_the_aborted_phase_has_passed():
     session = _to(session, 7)
     assert not is_aborting(session, "hero")
     assert ABORTED not in statuses_for(session, "hero")
-    # "in Segment 7 or 8 he could Abort his Phase in Segment 9"
+    # In Segment 7 or 8 he could Abort the Phase he has in Segment 9 (6E2 p.24)
     session, evt = Dodge.declare(session, "hero")
     assert (evt.aborted_turn, evt.aborted_segment) == (2, 9)
 

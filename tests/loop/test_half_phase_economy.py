@@ -2,7 +2,7 @@
 
 On origin/main the loop gave a man ONE action a Phase: standing up took the
 Phase, nobody could step up and then choose his blow, a Casual STR roll cost
-as much as a punch, and a break-out that the book says "takes no time at all"
+as much as a punch, and a break-out that the book says costs no time
 (6E2 p.126) ended the Phase. Every test here drives `run_phase` with
 ``on_unresolvable="raise"``.
 """
@@ -113,8 +113,7 @@ def test_standing_up_is_a_half_phase_and_he_can_still_attack():
 
 
 def test_a_half_move_then_the_blow_he_chooses():
-    """6E2 p.26: a Half Move leaves "another Half Phase Action in that
-    Phase". He walks up, and then the strike is on his menu from where he
+    """6E2 p.26: a Half Move leaves another Half Phase Action that Phase. He walks up, and then the strike is on his menu from where he
     now stands."""
     scene_enc = _two_men(distance=6.0)
     chooser = Wants("half_move", "strike")
@@ -143,8 +142,7 @@ def test_an_attack_ends_the_phase():
 
 
 def test_a_very_impressed_man_gets_one_half_phase():
-    """6E2 p.139 (PRE+10): he "only performs a Half Phase Action during his
-    next Phase" --- the same fold that gives everyone else two."""
+    """6E2 p.139 (PRE+10): he acts for only a Half Phase in his next Phase --- the same fold that gives everyone else two."""
     from kirby_combat.session.events import PresenceApplied
 
     # Shouted at by a man no longer here, so there is nobody to hesitate
@@ -158,8 +156,7 @@ def test_a_very_impressed_man_gets_one_half_phase():
 
 
 def test_a_held_half_phase_is_used_as_one():
-    """6E2 p.22: "A character may perform a Half Phase Action and then Hold a
-    Half Phase". Released before b's Phase, its menu has no Full Phase
+    """6E2 p.22: he may take a Half Phase Action and Hold the other Half Phase. Released before b's Phase, its menu has no Full Phase
     Action."""
     enc = _two_men(distance=30.0)
     chooser = Wants("half_move", "hold")
@@ -246,7 +243,7 @@ def test_escaping_costs_the_end_of_the_str_used():
 
 
 def test_str_only_entangle_cannot_be_blasted_from_inside():
-    """6E1 p.221, Takes No Damage +1: "he can only apply his STR"."""
+    """6E1 p.221, Takes No Damage +1: he may use only his STR."""
     from kirby_combat.loop.run import _situation_for
 
     open_ = _entangled(_two_men())
@@ -300,8 +297,7 @@ def test_no_outside_attack_on_a_transparent_entangle():
 
 
 def test_a_mental_paralysis_shields_his_mind():
-    """6E1 p.219: its Mental Defense "also protects the Entangled character
-    if anyone tries to attack him mentally". A 6d6 Mental Blast of 5s = 30
+    """6E1 p.219: its Mental Defense also guards the man held in it against mental attack. A 6d6 Mental Blast of 5s = 30
     STUN, less his MD 3 and the paralysis's MD 5."""
     from test_mental_combat_bites import _mental_blast
 
@@ -364,7 +360,7 @@ def test_damage_breaks_concentration():
 
 
 def test_no_concentration_after_a_half_move():
-    """"He may not move more than 2m per Phase" (6E1 p.374)."""
+    """He may move no more than 2m a Phase (6E1 p.374)."""
     chooser = Wants("half_move", lambda a: True)
     enc = _two_men(_concentrating_blast(), distance=10.0)
     first = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
@@ -402,7 +398,7 @@ def test_a_raging_man_neither_holds_nor_concentrates():
 
 
 def test_a_friend_can_snap_him_out_of_it():
-    """6E1 p.424: "when someone attempts to snap him out of it". The friend
+    """6E1 p.424: when someone tries to bring him round. The friend
     spends a Half Phase; the raging man rolls 8- to recover (three 1s)."""
     from kirby_combat.rage import rage_state
 
@@ -424,7 +420,7 @@ def test_a_friend_can_snap_him_out_of_it():
 # ---------------------------------------------------------------------------
 
 def test_a_prone_target_is_easier_to_hit():
-    """6E2 p.129: "at half DCV when attacked by non-prone characters". At
+    """6E2 p.129: at half DCV against attackers who are not prone. At
     OCV 8 a roll of 15 misses a standing DCV 5 (11+8-5 = 14-) and hits a
     prone one (DCV 3: 16-)."""
     def landed(prone: bool):

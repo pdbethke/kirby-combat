@@ -20,15 +20,10 @@ Found by sweeping every dataclass field for reads: `DiceValues
 `CombatTemplate.auto_roll_hit_location_npc` were all written and never
 read.
 
-THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (6E2 p.110): "Arkelos hits a
-goblin (ED 5, PD 3, BODY 15) with his Fire Blast spell (RKA 3d6). He rolls
-3d6 to determine Hit Location and gets an 8 - the Arms. He rolls another
-3d6 to determine the BODY damage for his spell and gets a 13. Consulting
-the STUNx column, he finds that the STUN Multiplier for the Arms is x2, so
-he does 26 STUN to the target. The goblin takes 18 of this after
-subtracting his defenses. Then the GM subtracts the goblin's 3 PD from the
-BODY, leaving 10, which is multiplied by the x1/2 BODYx for the Arms, so
-the goblin takes 5 BODY."
+THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (6E2 p.110): a wizard's 3d6 RKA
+spell hits a foe with PD 3, ED 5, BODY 15: the location roll of 8 is the Arms,
+the BODY roll is 13, the Arms' STUNx of 2 makes 26 STUN, of which 18 gets past
+defenses; 3 PD off the BODY leaves 10, halved by the Arms' BODYx to 5 BODY.
 
 Eighteen and five, and this module must produce both.
 """
@@ -55,15 +50,14 @@ def test_the_goblins_arm():
 
 
 def test_the_roll_that_found_the_arm():
-    """"He rolls 3d6 to determine Hit Location and gets an 8 - the Arms." """
+    """The location roll of 8 is the Arms. """
     assert location_for_roll(8) == "Arm"
 
 
 # ---- The asymmetry, which is the whole point ----
 
 def test_killing_stun_multiplies_BEFORE_defenses():
-    """6E2 p.110: "Multiply the BODY rolled by the STUNx ... The result is
-    the amount of STUN done to the target BEFORE his defenses are applied."
+    """6E2 p.110: multiply the BODY rolled by the STUNx; that is the STUN BEFORE defenses.
 
     Head is STUNx 5. Ten BODY against 10 defense: 50 - 10 = 40, not
     (10 - 10) x 5 = 0. Getting this backwards makes a head shot harmless.
@@ -75,8 +69,7 @@ def test_killing_stun_multiplies_BEFORE_defenses():
 
 
 def test_normal_stun_multiplies_AFTER_defenses():
-    """6E2 p.111: "Multiply the amount of damage the target takes AFTER
-    applying his defenses by the modifier ... in the N STUN column."
+    """6E2 p.111: multiply what gets past his defenses (AFTER defenses) by the location's N STUN modifier.
 
     Head is N STUN x2. Thirty STUN against 10 defense: (30 - 10) x 2 = 40,
     not (30 x 2) - 10 = 50.
@@ -218,8 +211,7 @@ def test_a_superheroic_campaign_ignores_the_location_entirely():
 # ---- Rolling for a location when nobody aimed ----
 
 def test_an_unaimed_shot_rolls_for_a_location():
-    """6E2 p.110 step 1: "Roll 3d6 and consult the first two columns of
-    the Hit Location Table to find out where the attack struck."
+    """6E2 p.110 step 1: roll 3d6 and read the first two columns of the Hit Location Table to see where the attack struck.
 
     `DiceValues.hit_location` exists for exactly this and was written by
     nothing and read by nothing. Without it a heroic campaign got hit
@@ -327,15 +319,13 @@ def test_no_template_is_no_answer():
         effect_for("Head")  # type: ignore[call-arg]
 
 def test_the_rock_takes_the_low_shots():
-    """6E2 p.45, quoted: "Only Ardwin's head, arms, shoulders, and chest
-    are exposed, so any Hit Location roll of 12 or more hits the rock,
-    doing no damage to her."
+    """6E2 p.45, quoted: only head, arms, shoulders and chest show above the rock, so a Hit Location roll of 12 or more strikes the rock and does no harm.
 
     The roll table runs head-first: 3-5 Head, 6 Hand, 7-8 Arm, 9 Shoulder,
     10-11 Chest, 12 Stomach, 13 Vitals, 14 Thigh, 15-16 Leg, 17-18 Foot
     (6E2 p.111).
     So a man crouched behind something is exposed on the LOW rolls and
-    covered on the high ones, and "12 or more hits the rock" is a
+    covered on the high ones, and a roll of 12 or more strikes the rock is a
     threshold on that ordering.
     """
     from kirby_combat.resolution.hit_location import exposed_through_cover
@@ -361,7 +351,7 @@ def test_deeper_cover_leaves_less_of_you():
 
 
 def test_a_shot_into_the_cover_does_nothing_to_the_man():
-    """"...hits the rock, doing no damage to her." """
+    """Strikes the rock and does her no harm (6E2 p.45). """
     from kirby_combat.actions import resolve_attack
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.template import RAW_HEROIC

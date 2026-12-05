@@ -21,7 +21,7 @@ how he travels. So:
   running, leaping, flight, teleportation in that order. A man in the air
   can only fly or teleport.
 - His first Phase starts with the Half Phase it takes to get up, if he is
-  on the ground (6E2 p.116: "must spend a Half Phase to get up").
+  on the ground (6E2 p.116: needs a Half Phase to get up).
 - While he is off the board nobody can target him, he is not gone, and the
   loop spends his Phases moving him back --- he gets no menu, because every
   offer is worked out from a position on the board.

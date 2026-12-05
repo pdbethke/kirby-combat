@@ -140,9 +140,7 @@ def test_bonus_applies_only_when_elected():
 
 
 def test_effective_dex_beats_higher_printed_dex():
-    """6E1 p.116, verbatim example: "A character with a base DEX of 16 and
-    +6 Lightning Reflexes (total effective DEX 16 + 6 = 22) would act
-    before a character with a base DEX of 20"."""
+    """6E1 p.116, verbatim example: DEX 16 with +6 Lightning Reflexes acts on 22, ahead of a man with DEX 20."""
     quick = _c_with_hero(_hero_with_talent(optionid="ALL", levels=6), dex=16)
     rival = _c("rival", spd=4, dex=20)
     prov = build_provisional_order_for_segment([quick, rival], segment=3)
@@ -154,7 +152,7 @@ def test_effective_dex_beats_higher_printed_dex():
 
 
 def test_dex_roll_tie_break_uses_printed_dex_not_effective():
-    """THE guard for 6E1 p.116(a): "his Agility Skill Rolls remain 12-" --
+    """THE guard for 6E1 p.116(a): his Agility Skill Rolls stay at 12- --
     a combatant who elects Lightning Reflexes still rolls its DEX-tie roll
     on PRINTED DEX, never the boosted effective DEX. Run through the real
     ordering path (not by calling `dex_roll_target` directly, which would
@@ -189,7 +187,7 @@ def test_dex_roll_tie_break_uses_printed_dex_not_effective():
 
 
 def test_electing_lightning_reflexes_forbids_other_actions():
-    """6E1 p.116: "no movement, acrobatics, or other Actions" in a Phase
+    """6E1 p.116: nothing else: no movement, no acrobatics, no other Action in a Phase
     where the character uses the bonus."""
     intent = ActionIntent("Shuriken", elect_lightning_reflexes=True)
     assert phase_restricted_to(intent) == "Shuriken"
@@ -247,8 +245,7 @@ def test_restriction_for_slot_is_none_when_not_electing():
 
 
 def test_restriction_for_slot_is_none_for_a_mental_intent():
-    """6E1 p.116(c) forfeits the Phase for a character who "uses Lightning
-    Reflexes to increase his effective DEX". A mental intent orders on EGO
+    """6E1 p.116(c) forfeits the Phase for a character who raises his DEX with Lightning Reflexes. A mental intent orders on EGO
     (APG p.50, timeline.ordering_value) and never applies the bonus, even
     when a covering SINGLE grant exists and the intent elects it -- so
     nothing was increased, and nothing should be forfeited. Reproduces the

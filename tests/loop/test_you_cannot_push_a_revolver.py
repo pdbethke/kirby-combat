@@ -1,8 +1,8 @@
 """6E2 p.135: a Power on Charges cannot be Pushed.
 
-    "Generally, characters can only Push Powers that cost END. They
-    cannot Push powers that never cost END, that are bought to 0 END, or
-    that have Charges (but can Push powers bought to 1/2 END)."
+    Usually only Powers that cost END can be Pushed; not ones that never cost
+    END, are bought to 0 END or use Charges, though ones bought to 1/2 END can
+    be.
 
 `enumeration._pushable` already knows this and asks the SOURCE power's
 `uses_end`, which is the engine's Java-parity answer. But when the source

@@ -139,8 +139,7 @@ def test_apply_entangle_escape_clears_entangle_when_escaped_true():
 # ---------------------------------------------------------------------------
 
 def test_a_second_flash_on_a_flashed_group_has_no_further_effect():
-    """6E1 p.228: "he can't suffer any further effect from other Flashes of
-    the same Sense Group ... until the first Flash wears off." This test
+    """6E1 p.228: takes no more effect from another Flash of the same Sense Group until the first one ends. This test
     used to assert the two STACKED to 5."""
     s = _session()
     # First flash for sight: 3 segments

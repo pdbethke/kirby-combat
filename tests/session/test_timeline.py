@@ -55,7 +55,7 @@ def test_acting_order_ties_broken_by_int():
 
 
 def test_equal_int_falls_through_to_pre():
-    """6E2 p.21: "if their INTs are also tied, use PRE"."""
+    """6E2 p.21: then PRE if INT ties too."""
     a = _c("alice", spd=4, dex=15, int_=12, pre=10)
     b = _c("bob",   spd=4, dex=15, int_=12, pre=20)
     slots = build_acting_order_for_segment([a, b], segment=3)
@@ -148,8 +148,7 @@ def test_no_intents_resolve_matches_wrapper_with_ties_and_tie_rule():
 
 
 def test_mental_action_orders_on_ego_not_dex():
-    """APG p.50: mental combat and mental powers "use EGO to determine who
-    acts first". The telepath has the lower DEX and the higher EGO."""
+    """APG p.50: mental combat and mental powers let EGO decide who goes first. The telepath has the lower DEX and the higher EGO."""
     brick    = _c("brick",   spd=4, dex=20, ego=8)
     telepath = _c("telepath", spd=4, dex=10, ego=25)
     prov = build_provisional_order_for_segment([brick, telepath], segment=3)
@@ -187,7 +186,7 @@ def test_no_declared_intent_orders_on_dex_as_before():
 
 def test_successful_block_acts_first_despite_lower_dex():
     """6E2 p.60 ("ACTING FIRST"): a successful Block lets the blocker
-    "act first (regardless of relative DEX)". The blocker has the LOWER
+    acts first whatever the DEX. The blocker has the LOWER
     DEX here on purpose -- a passing result cannot be ordinary DEX
     ordering in disguise."""
     blocker = _c("blocker", spd=4, dex=10)
@@ -286,8 +285,7 @@ def test_block_priority_not_yet_consumed_if_named_attacker_has_no_phase_this_seg
 
 
 def test_block_priority_leapfrogs_an_uninvolved_third_party():
-    """Pins this engine's chosen reading of 6E2 p.60's "act first
-    (regardless of relative DEX)": ABSOLUTE, not pairwise. The book only
+    """Pins this engine's chosen reading of 6E2 p.60, acts first whatever the DEX: ABSOLUTE, not pairwise. The book only
     says the blocker beats the ATTACKER regardless of DEX -- it does not
     say anything about a third combatant who isn't part of the Block at
     all. A pairwise reading would leave the blocker below any higher-DEX

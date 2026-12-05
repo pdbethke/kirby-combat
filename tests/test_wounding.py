@@ -1,12 +1,9 @@
 """Wounding (6E2 p.110), one of the lethality options a Gritty campaign turns on.
 
-"A character who takes BODY damage for any reason must make an EGO Roll at
--1 for every full 2 BODY the character has taken. If the roll succeeds,
-there's no effect beyond the damage normally done by the injury. If the
-roll fails, the character can't take any offensive action in his next
-Phase - he can't shoot, strike back, or use any offensive Combat Maneuver.
-He may still move to Behind Cover, Dodge, or use any other neutral or
-defensive Combat Maneuver."
+Any BODY damage calls for an EGO Roll at -1 per full 2 BODY taken; made,
+nothing beyond the wound; failed, no offensive action in his next Phase (no
+shooting, no striking back, no offensive maneuver), though he may still take
+cover, Dodge or use any neutral or defensive maneuver.
 
 RULING (Peter, 2026-11-27): "every full 2 BODY" is THIS hit's BODY, not
 the running total --- each wound is its own flinch, as Western Hero p.154

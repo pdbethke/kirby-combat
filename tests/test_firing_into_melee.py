@@ -2,37 +2,32 @@
 
 Asked directly, and 6E2 p.45 has it:
 
-    "Gamemasters may, if they wish, use the normal Behind Cover rules
-     when a character tries to make a Ranged Attack against a character
-     in the middle of a HTH Combat with one or more other persons
-     ('firing into melee')... The attacker then makes his Attack Roll
-     against the target's DCV, including the OCV penalty from Behind
-     Cover. If the roll misses solely as a result of the Behind Cover OCV
-     penalty (i.e., it misses by less than or equal to the penalty), then
-     the attacker may have actually hit the cover - one of the other
-     people in the melee. The GM decides which combatant is the potential
-     target... The attacker must make another Attack Roll against that
-     target, using only his base OCV (no bonuses from Combat Skill
-     Levels, Combat Maneuvers, or the like apply)."
+    the GM may treat a Ranged attack at a man in a HTH fight with others
+    (firing into melee) under the Behind Cover rules: the attacker rolls
+    against the target's DCV with the Behind Cover penalty, and a shot that
+    misses only because of that penalty (by no more than the penalty) may have
+    struck one of the others; the GM picks which, and the attacker rolls again
+    against him with his base OCV only (no Skill Levels, maneuvers or other
+    bonuses).
 
 THREE THINGS THE PAGE INSISTS ON, and each is a test here:
 
-  * the near-miss band is CLOSED --- "misses by less than or equal to the
-    penalty". A shot that misses by more than the penalty missed on its
+  * the near-miss band is CLOSED --- Missing by no more than the penalty (6E2
+    p.45). A shot that misses by more than the penalty missed on its
     own merits and endangers nobody.
   * the second roll uses BASE OCV ONLY. No Combat Skill Levels, no
     maneuver bonus, no Set. A marksman gets no help hitting the man he
     was trying not to hit.
-  * it is OPTIONAL --- "Gamemasters may, if they wish" --- so it is
+  * it is OPTIONAL --- At the GM's option --- so it is
     template-gated like 6E2 p.115's Bleeding, and OFF unless a campaign
     asks for it.
 
 -2 OCV IS A JUDGEMENT, and a grounded one. The page leaves the figure to
-the GM ("based on the number of combatants, how quickly they're moving
-around, their relative sizes"), and its own Behind Cover example on the
-same page prices a rock that "protects roughly half of Ardwin" at -2
-OCV. One man held in front of another is the same shape of obstruction,
-so -2 is the default and the template can change it.
+the GM (by how many are fighting, how fast they move about and how big they
+are), and its own Behind Cover example on the same page prices a rock that
+"protects roughly half of Ardwin" at -2 OCV. One man held in front of another
+is the same shape of obstruction, so -2 is the default and the template can
+change it.
 """
 from __future__ import annotations
 
@@ -86,7 +81,7 @@ def test_the_victim_shooting_his_grabber_likewise():
 # ---- the near-miss band ----
 
 def test_a_miss_inside_the_penalty_may_have_hit_the_other_man():
-    """"misses by less than or equal to the penalty"."""
+    """Missing by no more than the penalty (6E2 p.45)."""
     cover = MeleeCover(other_body="frank", ocv_penalty=-2)
     assert cover.strays(missed_by=1) is True
     assert cover.strays(missed_by=2) is True
@@ -159,7 +154,7 @@ def _shoot(session, template, roll_seed: int):
 
 
 def test_the_rule_is_off_unless_the_campaign_asks():
-    """"Gamemasters may, if they wish" --- template-gated like 6E2
+    """At the GM's option --- template-gated like 6E2
     p.115's Bleeding, and OFF by default."""
     from kirby_combat.template import CombatTemplate
 
@@ -188,9 +183,7 @@ def test_the_penalty_actually_lowers_the_OCV():
 # ---- the stray shot itself ----
 
 def test_a_near_miss_is_re_rolled_against_the_other_man():
-    """"the attacker may have actually hit the cover - one of the other
-    people in the melee... another Attack Roll against that target,
-    using only his base OCV."
+    """May have struck the cover, here another man in the melee, and the attacker rolls again against him with his base OCV only (6E2 p.45).
 
     Driven through the real resolver over many seeds: with the rule on,
     at least one shot must be recorded as straying, or the branch is
@@ -214,8 +207,7 @@ def test_no_shot_strays_while_the_rule_is_off():
 
 
 def test_the_second_roll_uses_base_OCV_only():
-    """"using only his base OCV (no bonuses from Combat Skill Levels,
-    Combat Maneuvers, or the like apply)". Asserted on the helper so the
+    """With his base OCV only, without Skill Levels, maneuvers or other bonuses (6E2 p.45). Asserted on the helper so the
     claim does not depend on finding a straying seed."""
     from kirby_combat.grappling import stray_ocv
 

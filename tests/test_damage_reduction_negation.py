@@ -117,9 +117,9 @@ def test_dr_50_normal_does_not_apply_to_killing() -> None:
     # Killing vs PD 10/rPD 0: total_def=10 stops STUN, rPD 0 stops BODY.
     # STUN 8 - 10 = 0 (clamp), BODY 4 - 0 = 4. DR doesn't apply.
     assert r.body_dealt == 4
-    # ...and the 4 BODY that got through costs 4 STUN (6E2 p.105: "1 STUN
-    # for every 1 point of BODY damage that gets through his defenses").
-    # This asserted 0, which was the defect.
+    # ...and the 4 BODY that got through costs 4 STUN (6E2 p.105: 1 STUN for each
+    # point of BODY that gets through his defenses). This asserted 0, which was
+    # the defect.
     assert r.stun_dealt == 4
 
 
@@ -233,9 +233,8 @@ def test_dn_stacks_additively() -> None:
 def test_rule_order_defenses_subtract_FIRST_then_dr_multiplies() -> None:
     """Rule order is explicit per HERO 6E1 p185 (USING DAMAGE NEGATION):
 
-        "The effect of the attack is then rolled normally and the
-         character applies his regular defenses, Damage Reduction, and
-         any other defensive abilities."
+        the attack's effect is rolled as usual and he applies his normal
+        defenses, his Damage Reduction and anything else that defends him.
 
     Order: defenses (PD/ED subtraction) FIRST, then Damage Reduction
     (% multiplier) on the remainder.
