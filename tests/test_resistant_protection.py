@@ -94,3 +94,32 @@ def test_a_character_with_no_protection_is_unchanged():
     """Guards the guard: the ordinary case must not move."""
     stats = _stats()
     assert (stats.pd, stats.rpd) == (2, 0)
+
+
+def test_a_protection_with_no_declared_split_is_refused_by_name():
+    """6E1 p.277: the buyer says which defenses Resistant Protection gives
+    when he buys it. HD keeps no other record: its `ForceField.getLevels()`
+    IS the sum of PDLEVELS/EDLEVELS/MDLEVELS/POWDLEVELS, and every save
+    writes all four (`getSaveXML`), so a protection with levels and no split
+    is not one HD could have written. It was read as half PD, half ED (a
+    default); it is refused, naming the power and what to state."""
+    from kirby_combat.hero_view import resistant_protection_split
+
+    class Bare:
+        xmlid, name, id, levels = "FORCEFIELD", "Undeclared Hide", "p9", 10
+        pd_levels = ed_levels = md_levels = powd_levels = 0
+
+    with pytest.raises(ValueError, match="Undeclared Hide.*pd_levels"):
+        resistant_protection_split(Bare())
+
+
+def test_a_protection_of_no_levels_gives_nothing():
+    """A split of all zeroes on a power of no levels is HD's own reading
+    (levels = the split's sum): nothing, not a refusal."""
+    from kirby_combat.hero_view import resistant_protection_split
+
+    class Empty:
+        xmlid, name, id, levels = "FORCEFIELD", "Spent", "p8", 0
+        pd_levels = ed_levels = md_levels = powd_levels = 0
+
+    assert resistant_protection_split(Empty()) == (0, 0, 0, 0)

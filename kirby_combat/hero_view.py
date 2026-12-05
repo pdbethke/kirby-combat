@@ -3200,16 +3200,26 @@ def resistant_protection_split(p) -> tuple[int, int, int, int]:
     the element itself (PDLEVELS/EDLEVELS/...), and `ForceField.XML_ATTRS`
     has read them for a long time. This used to guess half-and-half instead
     -- Power Lad's 45 points became 23/22 rather than the 25/20 he bought --
-    because the split was believed to live on adders. The halves are kept
-    only for a build that genuinely declares none (pre-existing; a
-    defaulted split, flagged here rather than silently kept).
+    because the split was believed to live on adders.
+
+    NO SPLIT IS NOT A SPLIT. In HD the split IS the power: `ForceField
+    .getLevels()` returns PDLEVELS + EDLEVELS + MDLEVELS + POWDLEVELS,
+    `restoreFromSave` resets LEVELS to that sum and `getSaveXML` writes all
+    four, so every build HD wrote states it (all 505 Resistant Protections
+    in the 795-file library do, and each sums to its LEVELS, 2026-12-05).
+    A power with levels and no split could only be hand-built; it was read
+    half PD, half ED (a default), and is now refused by name. A power of no
+    levels gives nothing, HD's own reading.
     """
-    split = tuple(int(getattr(p, f, 0) or 0)
-                  for f in ("pd_levels", "ed_levels", "md_levels", "powd_levels"))
-    if any(split):
+    fields = ("pd_levels", "ed_levels", "md_levels", "powd_levels")
+    split = tuple(int(getattr(p, f, None) or 0) for f in fields)
+    if any(split) or not int(p.levels):
         return split
-    levels = int(getattr(p, "levels", 0) or 0)
-    return (levels // 2 + (levels % 2), levels // 2, 0, 0)
+    raise ValueError(
+        f"Resistant Protection {getattr(p, 'name', None) or p.xmlid!r} "
+        f"(id {getattr(p, 'id', None)!r}) has {int(p.levels)} levels and no "
+        f"split: state {', '.join(fields)} (6E1 p.277: the buyer says which "
+        "defenses it gives; HD's levels are the split's sum)")
 
 
 def defence_terms(p, *, pd_ed: PdEdPoints) -> "DefenceTerms":
