@@ -415,17 +415,36 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     body_def = (defense.resistant_defense if bare.damage_type == "killing"
                 else defense.total_defense)
     body_pool = max(0, int(body_def) - spent_body)
-    soak_stun = min(int(damage.stun), stun_pool)
+    # WHERE IT LANDED, ITS MULTIPLIERS (RULING F3, controller 2026-12-05;
+    # 6E2 p.110-111), in the order `resolution/hit_location.py` and
+    # `damage_taken.through_defenses` use, the pool standing for the
+    # defenses: a Killing dose's STUN is its BODY times STUNx BEFORE the
+    # pool (no STUN Multiplier); a Normal dose's STUN is multiplied by N
+    # STUNx AFTER it; BODY is multiplied by BODYx after it, packet by
+    # packet. The pool spends in unmultiplied points, the defense's own.
+    location = _landing_effect(session, effect, target, template)
+    killing = bare.damage_type == "killing"
+    if location is not None and killing:
+        stun_rolled = int(damage.body * location.stun_x)
+    else:
+        stun_rolled = int(damage.stun)
+    soak_stun = min(stun_rolled, stun_pool)
+    stun = stun_rolled - soak_stun
+    if location is not None and not killing:
+        stun = int(stun * location.normal_stun_x)
     # RULING R14 (controller, 2026-12-03): where defenses apply only once
     # (6E1 p.332), a Reduced Penetration dose's two packets (6E1 p.390)
     # draw on ONE shared pool, packet by packet, so what the defense absorbs
     # never exceeds the defense. p.332 is the more specific rule. Drawn in
     # order, the packets soak min(their sum, the pool): the unsplit reading.
     soak_body = 0
+    body = 0
     for packet in damage.packets:
-        soak_body += min(int(packet), body_pool - soak_body)
-    body = int(damage.body) - soak_body
-    stun = int(damage.stun) - soak_stun
+        soaked = min(int(packet), body_pool - soak_body)
+        soak_body += soaked
+        through = int(packet) - soaked
+        body += (int(through * location.body_x) if location is not None
+                 else through)
     if bare.avad and not bare.avad_does_body:
         body = 0                      # 6E1 p.328: AVAD does STUN only
     stun = stun_for_body_taken(stun, body)    # 6E2 p.105
@@ -455,10 +474,34 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
             "increments_remaining": increments_remaining,
             "defense_absorbed_stun": soak_stun,
             "defense_absorbed_body": soak_body,
+            # WHERE IT LANDED (6E2 p.110), None with no Hit Locations.
+            "location": location.name if location is not None else None,
             "armor": armor_rows,
             "segment": session.timeline.segment,
         },
     ))
+
+
+def _landing_effect(session, effect: Lingering, target, template):
+    """The landing location's multipliers (`hit_location.LocationEffect`),
+    or None when the campaign does not use Hit Locations against him.
+
+    The aim beats the roll, as at the attack door (`actions/base.py`; 6E2
+    p.111's Placed Shot); otherwise the landing's own 3d6 (RULING, Peter
+    2026-12-05). A location the campaign has taken out of play has none.
+    """
+    from kirby_combat.resolution.hit_location import (
+        effect_for, location_for_roll, uses_hit_locations,
+    )
+
+    if not uses_hit_locations(template, target):
+        return None
+    aim, location_dice = landing_location(session, effect)
+    location = effect_for(aim, template=template)
+    if location is None:
+        location = effect_for(location_for_roll(sum(location_dice)),
+                              template=template)
+    return location
 
 
 def _attacker_out_since(session, effect: Lingering) -> bool:
