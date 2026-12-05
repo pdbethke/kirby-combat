@@ -70,7 +70,7 @@ def _wielded_by(actor, *, own_attacks: list, weapons) -> list:
         if w.owner_id == actor.id:      # anybody else's is no use to him
             in_hand |= set(w.power_ids)
     return [ap for ap in own_attacks
-            if not getattr(ap, "is_ranged", False)
+            if not ap.is_ranged
             and str(getattr(ap, "source_id", "") or "") in in_hand]
 
 

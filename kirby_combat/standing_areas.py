@@ -167,7 +167,7 @@ def is_personal_surface(power) -> bool:
     No Range (-1/2) Limitation"."""
     area = getattr(power, "area", None)
     return (area is not None and area.shape is AreaShape.SURFACE
-            and not getattr(power, "is_ranged", False))
+            and not power.is_ranged)
 
 
 def is_standing(power) -> bool:
@@ -183,7 +183,7 @@ def is_always_on(power) -> bool:
     on, never offered (6E1 p.130). A Persistent power bought at range still
     has to be put somewhere, which is an Attack."""
     return (is_standing(power) and bool(getattr(power, "persistent", False))
-            and not getattr(power, "is_ranged", False))
+            and not power.is_ranged)
 
 
 def _persistent_id(owner_id: str, source_id: str) -> str:
@@ -334,7 +334,7 @@ def _spared(area: StandingArea, power, cid: str) -> bool:
     spec = power.area
     if spec.personal_immunity:
         return True
-    return (not getattr(power, "is_ranged", False)
+    return (not power.is_ranged
             and spec.shape is not AreaShape.RADIUS)
 
 
@@ -401,7 +401,7 @@ def establish(session, *, owner_id: str, power, point, axis,
     dot = getattr(power, "damage_over_time", None)
     mode = (StandingMode.DAMAGE_OVER_TIME if dot is not None
             else StandingMode.CONSTANT)
-    follows = not getattr(power, "is_ranged", False)
+    follows = not power.is_ranged
     return _apply(session, StandingAreaEstablished(
         id=str(uuid.uuid4()), session_id=session.id,
         sequence=len(session.event_log) + 1,
@@ -489,7 +489,7 @@ def dose(session, area: StandingArea, power, victim_id: str, *, dice,
     distance = None
     if roll_to_hit:
         dice = replace(dice, to_hit=roller.roll_dice(3, 6))
-        if getattr(power, "is_ranged", False):
+        if power.is_ranged:
             # 6E1 p.326: the Range Modifier applies against every target.
             from kirby_combat.actions.area_attack import distance_between
 

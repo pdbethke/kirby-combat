@@ -36,7 +36,7 @@ def _shots_available(power: Any, spent_charges: dict[str, int] | None) -> int:
 
 def _is_burst_power(power: Any) -> bool:
     return (getattr(power, "autofire", None) is not None
-            and bool(getattr(power, "is_ranged", False))
+            and bool(power.is_ranged)
             and int(getattr(power, "damage_dice", 0) or 0) > 0)
 
 

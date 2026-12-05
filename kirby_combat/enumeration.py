@@ -1360,7 +1360,7 @@ def enumerate_actions(
         that would take in this enemy: a Radius reaches its size every way,
         and a Cone or Line opens toward the man it is aimed at."""
         area = getattr(ap, "area", None)
-        if area is None or getattr(ap, "is_ranged", False):
+        if area is None or ap.is_ranged:
             return False
         if getattr(area.shape, "value", "") not in ("radius", "cone", "line"):
             return False

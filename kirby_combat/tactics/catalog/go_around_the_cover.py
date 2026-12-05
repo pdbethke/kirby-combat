@@ -62,7 +62,7 @@ def _best_ranged(situation: Situation):
     """You reposition to restore a LINE OF FIRE, so this wants a ranged
     attack --- the same one enumeration builds the offer around."""
     ranged = [a for a in getattr(situation.actor, "attacks", [])
-              if (a.damage_dice or 0) > 0 and getattr(a, "is_ranged", False)]
+              if (a.damage_dice or 0) > 0 and a.is_ranged]
     return max(ranged, key=lambda a: a.damage_dice) if ranged else None
 
 

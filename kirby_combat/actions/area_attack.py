@@ -124,7 +124,7 @@ def distance_between(session, a_id: str, b_id: str) -> float | None:
 
 
 def _no_range(power) -> bool:
-    return not getattr(power, "is_ranged", False)
+    return not power.is_ranged
 
 
 def _axis(frm, to) -> tuple[float, float]:

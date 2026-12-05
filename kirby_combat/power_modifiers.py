@@ -531,7 +531,7 @@ def unbuilt_reasons(power: Any) -> list[str]:
             # 6E1 p.324's Mental Damage Shield needs Mental Contact Only and
             # works through mental contact, which no offer makes.
             out.append("Mental Surface (6E1 p.324)")
-        if surface and not getattr(power, "is_ranged", False) and not constant:
+        if surface and not power.is_ranged and not constant:
             # 6E1 p.323: "A Constant Area Of Effect (personal Surface) power
             # that a character applies to himself is known as a Damage
             # Shield." An Instant one on his own skin lasts no time at all.
