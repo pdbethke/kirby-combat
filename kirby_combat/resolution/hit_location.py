@@ -183,6 +183,26 @@ ROLLS_HIDDEN_PER_COVER_LEVEL = 3
 MAX_LOCATION_ROLL = 18
 
 
+def landing_finds_cover(attack: Any, *, template: Any) -> bool:
+    """Whether THIS hit's Hit Location roll found the cover, not the man.
+
+    6E2 p.45: with Hit Locations, a roll on a covered location hits the
+    cover and does him no damage. An AIMED shot is exempt (6E2 p.111's
+    Placed Shot chose its location and rolled none), as is a campaign or
+    target with no Hit Locations, and a shot with no location dice. The one
+    reading the attack door (`actions/base.py`) and the lingering doors
+    (RULING F6, controller 2026-12-05: a Constant or Damage Over Time
+    landing on the cover starts no doses) share.
+    """
+    if not uses_hit_locations(template, attack.target):
+        return False
+    if effect_for(attack.aim, template=template) is not None:
+        return False
+    rolled = sum(attack.dice.hit_location)
+    return bool(rolled) and not exposed_through_cover(
+        rolled, cover_level=attack.target_cover_level)
+
+
 def exposed_through_cover(roll: int, *, cover_level: int) -> bool:
     """Whether a Hit Location roll finds the man or the thing he is behind.
 

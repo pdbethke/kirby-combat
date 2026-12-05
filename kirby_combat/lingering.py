@@ -676,14 +676,25 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         _totals, armor_rows = judge(session, folded, template, roller=roller)
     dot = attack.power.damage_over_time
     cost = end_cost(attack.power)
+    # A LANDING ON THE COVER (6E2 p.45) hit the cover, not him: no dose
+    # follows (RULING F6, controller 2026-12-05). The location a dose would
+    # resolve at is the landing's, and the landing never touched him.
+    from kirby_combat.resolution.hit_location import landing_finds_cover
+
+    on_cover = to_hit.hit and landing_finds_cover(folded, template=template)
     result = AttackResult(
-        critical=False, location=None, hit=to_hit.hit, to_hit=to_hit, damage=None, defense=None,
+        critical=False, location=None, hit=to_hit.hit, to_hit=to_hit,
+        damage=None, defense=None,
         stun_dealt=0, body_dealt=0, end_spent=cost, knockback=None,
         status_changes=[], power_xmlid=attack.power.xmlid,
-        audit_trail=list(to_hit.audit) + [
+        audit_trail=list(to_hit.audit) + ([
+            f"Hit Location roll {sum(folded.dice.hit_location)} finds the "
+            f"cover, not the target (cover {folded.target_cover_level}/4, "
+            "6E2 p45): no damage, and no increments follow (RULING F6)"]
+            if on_cover else [
             f"Damage Over Time: {dot.increments} increments, one every "
             f"{dot.interval_segments} Segments, the first one interval after "
-            "the hit (6E1 p.331)"],
+            "the hit (6E1 p.331)"]),
     )
 
     now = datetime.now(timezone.utc)
@@ -721,7 +732,10 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         # 6E2 p.110-111): the aim, else the 3d6 the hit drew. A dose reads
         # these back (`landing_location`) and rolls no location of its own.
         "aim": folded.aim,
-        "hit_location_dice": list(folded.dice.hit_location or []),
+        "hit_location_dice": list(folded.dice.hit_location),
+        # It hit, and the hit found the cover, not him (6E2 p.45; RULING
+        # F6): no increments follow.
+        "found_cover": on_cover,
     }
     if activated is not None:
         payload.update({"activated": True, "activation_roll": activated["roll"],
@@ -736,7 +750,7 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
     ))
     s = _spend_attack_end(s, attack.attacker, cost, template, power=attack.power)
     s = apply_side_effects(s, attack, template, roller=roller, failed=False)
-    if to_hit.hit:
+    if to_hit.hit and not on_cover:
         s = begin_lingering(s, attacker_id=attacker_id, target_id=target_id,
                             power=attack.power)
     return s, result

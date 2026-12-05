@@ -4,7 +4,7 @@ from __future__ import annotations
 from kirby_combat.models import AttackInput, AttackResult, KnockbackResult
 from kirby_combat.endurance import end_cost
 from kirby_combat.resolution.hit_location import (
-    effect_for, exposed_through_cover, location_for_roll,
+    effect_for, landing_finds_cover, location_for_roll,
     uses_hit_locations,
 )
 from kirby_combat.resolution.damage import knockback_body_rolled
@@ -95,13 +95,13 @@ class AttackAction:
         if uses_hit_locations(template, target):
             location = effect_for(attack.aim, template=template)
             if location is None:
-                rolled = sum(attack.dice.hit_location or ())
+                rolled = sum(attack.dice.hit_location)
                 # BEHIND SOMETHING, THE HIGH ROLLS HIT IT (6E2 p.45):
-                # "any Hit Location roll of 12 or more hits the rock,
-                # doing no damage to her". An AIMED shot is exempt --- it
-                # chose a location and did not roll one.
-                if rolled and not exposed_through_cover(
-                        rolled, cover_level=attack.target_cover_level):
+                # a high enough roll hits the rock and does her no damage.
+                # An AIMED shot is exempt --- it chose a location and did
+                # not roll one (`landing_finds_cover`, shared with the
+                # lingering doors, RULING F6).
+                if landing_finds_cover(attack, template=template):
                     blocked_by_cover = True
                     audit_trail.append(
                         f"Hit Location roll {rolled} finds the cover, not the "

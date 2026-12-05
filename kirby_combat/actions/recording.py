@@ -1085,7 +1085,7 @@ def resolve_attack_in_session(
     if rolled_with is not None:
         result_payload["rolled_with_punch"] = rolled_with
 
-    if not paid and getattr(attack.power, "constant", False):
+    if not paid and attack.power.constant:
         # WHERE A CONSTANT ATTACK LANDED, kept for every later dose (RULING
         # F2, controller 2026-12-05, with Peter's Damage Over Time ruling and
         # R19; 6E2 p.110-111): the aim, else the 3d6 the hit drew. A dose
@@ -1093,7 +1093,7 @@ def resolve_attack_in_session(
         # location of its own.
         result_payload["aim"] = attack.aim
         result_payload["hit_location_dice"] = [
-            int(v) for v in (attack.dice.hit_location or [])]
+            int(v) for v in attack.dice.hit_location]
 
     if activated is not None:
         # The Activation Roll it MADE, in the same keys the failure writes.
@@ -1151,8 +1151,14 @@ def resolve_attack_in_session(
             s = contact_doses(s, attacker_id, target_id, template=template,
                               roller=roller or session.dice_roller,
                               contact_event_id=resolved.id)
-        # 6E1 p.129: a Constant attack that hit is maintained from here.
-        if result.hit and getattr(attack.power, "constant", False):
+        # 6E1 p.129: a Constant attack that hit is maintained from here ---
+        # unless its landing found the cover (6E2 p.45): it hit the cover,
+        # not him, so there is nothing on him to maintain (RULING F6,
+        # controller 2026-12-05).
+        from kirby_combat.resolution.hit_location import landing_finds_cover
+
+        if (result.hit and attack.power.constant
+                and not landing_finds_cover(attack, template=template)):
             from kirby_combat.lingering import begin_lingering
 
             s = begin_lingering(s, attacker_id=attacker_id,
