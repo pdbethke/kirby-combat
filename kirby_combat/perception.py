@@ -212,7 +212,7 @@ def _invisibility_has_no_fringe(hero) -> bool:
     """True if the target's INVISIBILITY power carries the No Fringe adder
     (XMLID ``NOFRINGE`` on ``assigned_adders``; falls back to ``adders`` /
     free-text for synthetic stubs). No Fringe removes the tell-tale shimmer,
-    so the ≤2m Fringe PER roll can't perceive it (6E1 p340)."""
+    so the ≤2m Fringe PER roll can't perceive it (6E1 p.242)."""
     for p in getattr(hero, "powers", None) or []:
         if (getattr(p, "xmlid", None) or "").upper() != "INVISIBILITY":
             continue
@@ -342,6 +342,22 @@ class NoDice:
 
     def roll(self, *args, **kwargs):
         raise WouldRoll()
+
+
+class NotRolled:
+    """A contest nobody rolled this Phase (`sight.Sight.of`): the sense that
+    needed the roll does not find him, and every other sense still counts.
+
+    Re-review N-M2 (fix round 2): reading the whole pair as unperceived
+    whenever one sense needed a roll was stricter than the book. A man with
+    Radar beside his Sight still finds a Sight-Invisible foe 1 m off, and a
+    mind he can see by Radar is still a mind he can target (6E1 p.242: the
+    Fringe is a roll for the affected Sense; the others are untouched).
+    `perceive` checks for this roller at its two roll sites and never asks
+    it for dice."""
+
+    def roll_dice(self, count, sides):
+        raise AssertionError("NotRolled is never asked for dice")
 
 
 # Canonical ``via`` token per sense xmlid. Most are the lowercased xmlid
@@ -543,11 +559,14 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
         # Invisibility: a non-mental sense whose group the target's Invisibility
         # covers can't normally perceive it — but a ≤2m physical sense can spot
         # the Fringe (the tell-tale shimmer) on a PER roll, unless the power has
-        # No Fringe (6E1 p340).
+        # No Fringe (6E1 p.242).
         if sense.group in inv_groups:
             if (not inv_no_fringe
                     and "fringe" not in detail
                     and _distance(observer, target, scene) <= _FRINGE_RANGE_M):
+                if isinstance(roller, NotRolled):
+                    detail["fringe"] = "not rolled"
+                    continue
                 per_target = per_roll_target(observer)
                 per_roll = sum(roller.roll_dice(3, 6))
                 if per_roll <= per_target:
@@ -578,6 +597,9 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
             detail["range_modifier"] = rng
             if eff_per <= 0:
                 # Too far to perceive distinctly even on a 3 (6E2 p9) → hidden.
+                continue
+            if isinstance(roller, NotRolled):
+                detail["stealth_contest"] = "not rolled"
                 continue
             perceived, per_roll, stealth_roll = _opposed_perceives(
                 eff_per, eff_stealth, roller)

@@ -233,7 +233,7 @@ def test_the_view_reads_the_recorded_roll_and_rolls_none(monkeypatch):
 
 def test_an_unrolled_contest_is_not_a_find_on_the_board():
     """Bob is 1 m from the Invisible alice and has rolled nothing: he has
-    not found her (`sight.unrolled`). Carol, ten metres off, is a read."""
+    not found her (`perception.NotRolled`). Carol, ten metres off, is a read."""
     view = state_view(an_invisible_fighter_session(close_enough_for_the_fringe=True))
     bob = next(c for c in view.combatants if c.id == "bob")
     carol = next(c for c in view.combatants if c.id == "carol")

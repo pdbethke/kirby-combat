@@ -907,7 +907,7 @@ class FightRead(BaseEvent):
 class PerceptionRolled(BaseEvent):
     """A perception roll he made at the top of his Phase (`kirby_combat.sight`).
 
-    A Fringe PER roll within 2 m of an Invisible man (6E1 p.340), or the PER
+    A Fringe PER roll within 2 m of an Invisible man (6E1 p.242), or the PER
     vs Stealth contest against a Hidden one. ``dice`` is every roll drawn, in
     order, so `Sight.of` replays `perceive` to the same answer; the outcome
     is kept beside it for a reader of the log. It holds until his next Phase

@@ -122,7 +122,8 @@ class CombatantStateView:
     #: THIS IS WHERE UNSEEN-NESS LIVES, and it is per observer, which is
     #: the granularity the engine's own Hide contest resolves at: one
     #: enemy may lose a man while another keeps him in view. A contest
-    #: nobody has rolled this Phase is not a find (`sight.unrolled`).
+    #: nobody has rolled this Phase is not a find by the sense that needed it
+    #: (`perception.NotRolled`).
     perceives: list[str]
 
 

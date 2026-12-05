@@ -2,7 +2,7 @@
 
 THE DEFECT (review I4, 2026-12-05; RULING F10, controller). The menu's
 perception gate called `perception.perceive` with no roller, so a Fringe PER
-roll within 2 m of an Invisible man (6E1 p.340) or a Hidden man's Stealth
+roll within 2 m of an Invisible man (6E1 p.242) or a Hidden man's Stealth
 contest (6E2 p.9 and p.127; Western Hero p.29) drew fresh, secrets-seeded
 dice: the same fight gave different menus from the same seed, and the roll
 that decided "he can shoot him" was on no row. A bare ``except Exception``
@@ -30,7 +30,7 @@ making this roll last until the beginning of the character's next Phase"
 RULINGS (fix round 1), each in the report:
 
 - The roll costs him no time. 6E2 p.127 makes a Nontargeting PER roll a Half
-  Phase Action; the Fringe roll (6E1 p.340) and a Hidden man's contest are
+  Phase Action; the Fringe roll (6E1 p.242) and a Hidden man's contest are
   the engine's Targeting-Sense rolls and are made at no cost, as the engine
   made them before (only now on the record). Cost if wrong: a man finds an
   Invisible foe for free.
@@ -38,7 +38,8 @@ RULINGS (fix round 1), each in the report:
   roll at the top of his Phase, and holds until his next Phase begins
   (p.127). A pair that only comes to need one mid-Phase (he moved to within
   2 m of the Invisible man) has no roll this Phase: an unrolled contest is
-  not won (`UNROLLED`). Cost if wrong: one Phase late finding a man he
+  not won by the sense that needed it, and his other senses still count
+  (`perception.NotRolled`). Cost if wrong: one Phase late finding a man he
   closed on.
 """
 from __future__ import annotations
@@ -48,7 +49,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Mapping
 
-from kirby_combat.perception import Perception, WouldRoll
+from kirby_combat.perception import NotRolled, Perception, WouldRoll
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
@@ -82,13 +83,6 @@ class ReplayRoller:
 
     def roll(self, *args, **kwargs):
         raise WouldRoll()
-
-
-def unrolled(mind_scan_locked: bool) -> Perception:
-    """A contest nobody rolled is not won: he does not perceive the man. A
-    Mind Scan lock needs no dice (6E1 p.265, "a two-way circuit")."""
-    return Perception(targetable_physical=False, targetable_mental=mind_scan_locked,
-                      kind="unrolled")
 
 
 @dataclass(frozen=True)
@@ -135,7 +129,10 @@ class Sight:
             return _perceive_with(self, observer, target, scene,
                                   ReplayRoller(self.rolled.get(target.id, ())))
         except WouldRoll:
-            return unrolled(target.id in self.mind_scan_locks)
+            # A contest nobody rolled this Phase is lost by the sense that
+            # needed it; every other sense still counts (`NotRolled`,
+            # re-review N-M2).
+            return _perceive_with(self, observer, target, scene, NotRolled())
 
 
 def rolled_perception(session: "CombatSession", observer_id: str

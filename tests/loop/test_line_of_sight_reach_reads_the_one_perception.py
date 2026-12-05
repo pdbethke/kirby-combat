@@ -97,7 +97,7 @@ def test_ravels_picture_agrees(invisible, reaches):
 
 def test_a_read_of_reach_never_rolls(monkeypatch):
     """1 m from an Invisible man, perceiving him is a Fringe PER roll (6E1
-    p.340 / 6E2 p.13): a read does not make it, so he is not reached yet."""
+    p.242 / 6E2 p.13): a read does not make it, so he is not reached yet."""
     from kirby_combat import perception
 
     def no_fresh_dice():

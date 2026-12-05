@@ -97,7 +97,7 @@ def test_the_phase_menu_carries_his_flash(mods):
                                             (((6, 6, 6),), False)])
 def test_an_invisible_friend_at_1_m_is_found_by_the_recorded_roll(rolled, offered):
     """1 m from an Invisible friend, perceiving him is a Fringe PER roll (6E1
-    p.340). The menu draws no dice: it replays the roll the loop recorded, and
+    p.242). The menu draws no dice: it replays the roll the loop recorded, and
     with none recorded he is not found."""
     session = _session(_aid("RANGED", "LOS"), apart_m=1.0)
     sight = _sight(concealment={"brick": (True, False)},

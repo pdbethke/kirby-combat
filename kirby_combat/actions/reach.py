@@ -143,7 +143,7 @@ def reaches_at_range(session, attacker, target, attack, *,
     pictures and offer builders, not by a resolution, and dice drawn here
     would be fresh and unrecorded, which a replay cannot reproduce. Where
     perceiving him would take a roll (a Fringe PER roll within 2 m of an
-    Invisible man, 6E1 p.340; a Hidden man's Stealth contest, 6E2 p.13),
+    Invisible man, 6E1 p.242; a Hidden man's Stealth contest, 6E2 p.13),
     nothing is decided yet, and an LOS power does NOT reach him: the menu's
     own perception gate makes that roll, with the Phase's dice, when it
     offers the shot. Cost if wrong: within 2 m of an Invisible man, or

@@ -39,7 +39,7 @@ condition is: his STUN, his Entangle and his held action are things you
 learn by looking.
 
 THE PAGE NEVER ROLLS. Perceiving a hidden or Invisible man can be a contest
-(a Fringe PER roll, Stealth against PER --- 6E1 p.340, 6E2 p.13). The menu
+(a Fringe PER roll, Stealth against PER --- 6E1 p.242, 6E2 p.13). The menu
 already made that roll when it was enumerated; rolling it again here could
 give a different answer, and the page would then contradict the menu it
 lists. So where `perceive` would roll, this reads the menu instead: he is
