@@ -63,7 +63,7 @@ class Illusion:
     page: str
     #: What the victim perceives, for the offer's summary.
     shows: str
-    #: The illusionist vanishes from his perception (p.250, major change:
+    #: the illusionist vanishes from his perception (p.250, major change:
     #: important things, foes among them, disappear if they are there).
     hides_caster: bool
     #: His own side look and act like enemies (p.250, major change).
@@ -133,13 +133,13 @@ def illusion_named(name: str) -> Illusion:
 
 #: RULING, 6E1 p.253: the defense against illusory damage is the one that fits the
 #: illusory attack: PD for a fist, ED for a laser. The engine's illusory attack is
-#: the book's own example, the Varanyi's energy pistol, so ED. The GM option to
+#: the book's own example, an alien's energy pistol, so ED. The GM option to
 #: add Mental Defense is not taken: Mental Defense already came off the Effect
 #: Roll that sized the attack.
 ILLUSORY_ATTACK_DEFENSE = "ed"
 
 #: Normal Damage costs 5 Active Points per 1d6 (6E1 p.249 prices a Blast so),
-#: which is how p.253's Storvak example turns 40 points of effect rolled, divided by 5 into 8d6.
+#: which is how p.253's example (the illusionist) turns 40 points of effect rolled, divided by 5 into 8d6.
 _ACTIVE_POINTS_PER_DIE = 5
 
 

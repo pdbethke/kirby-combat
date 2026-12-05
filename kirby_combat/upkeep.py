@@ -12,7 +12,7 @@ THE RULES, page by page (6E1 unless marked):
   * p.129: once a Constant Power is on he need only pay its END each Phase,
     keeping Line Of Sight to where it is and paying on each of his Phases. p.130:
     that END is paid at the start of his Phase, before he does anything.
-  * p.129 (Sorrel): two uses of one Constant power are two things to
+  * p.129 (the caster): two uses of one Constant power are two things to
     keep up --- He pays END to keep up each use of the Constant Power, 20 END a
     Phase in all. So nothing here counts uses; each pays its own way.
   * p.369: a Charge usually lasts one Phase; p.403:

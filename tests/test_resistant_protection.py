@@ -81,7 +81,7 @@ def test_the_split_comes_from_the_build_not_from_a_guess():
 
 
 def test_bought_protection_adds_to_total_defense_too():
-    """6E2 p.105's Chiron: natural PD 4 plus leather armor PD 3 is 7, and
+    """6E2 p.105, the swordsman: natural PD 4 plus leather armor PD 3 is 7, and
     the armor is not capped at 4. Resistant defense protects against
     Normal Damage as well, so it must reach the PD column, not only rPD."""
     stats = _stats(PROTECTION)

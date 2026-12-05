@@ -1,7 +1,7 @@
 """A Self Only damaging power is offered as `self_destruct`, as a last resort
 (squad tactics spec, 7).
 
-The Destroid's Self Destruct System (RKA 8d6, Self Only, 1 Charge which Never
+The robot villain's Self Destruct System (RKA 8d6, Self Only, 1 Charge which Never
 Recovers) stays unbuilt as an ordinary attack (`test_self_only_is_not_an_attack`).
 It is offered to a man who is Entangled or Grabbed (capture is imminent), or
 who sits in a squad that is more than half down and makes an INT Roll at the
@@ -34,7 +34,7 @@ _PLACES = {"mark": (0, 0, 0), "bot": (1, 0, 0), "b": (20, 6, 0), "c": (20, -6, 0
 
 
 def _bomb():
-    """RKA 8d6, Self Only, no range: the Destroid's Self Destruct System."""
+    """RKA 8d6, Self Only, no range: the robot villain's Self Destruct System."""
     return shaped_blast("sd", 8, name="Self Destruct System", xmlid="RKA",
                         damage_type="killing", defense_type="pd", range_m=0,
                         is_ranged=False, self_only=True)

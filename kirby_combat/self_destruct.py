@@ -1,7 +1,7 @@
 """When a man sets off a power he bought Self Only (squad tactics spec, 7).
 
 A damaging power bought with the custom limitation "Self Only"
-(`power_modifiers.CustomLimitation`; the Destroid's "Self Destruct System",
+(`power_modifiers.CustomLimitation`; the robot villain's "Self Destruct System",
 RKA 8d6, 1 Charge which Never Recovers) affects only its user. It is not
 offered as an ordinary attack (`power_modifiers.unbuilt_reasons`, since
 0.31.0); it is offered as `self_destruct`, and only as a last resort, in one

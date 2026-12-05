@@ -55,7 +55,7 @@ def _breach(session: Any, wall_id: str):
     """Put a hole in a wall and leave the building standing.
 
     6E2 p.172's own worked example is the authority for what a wall's
-    BODY buys: Chiron chops a 5 PD, 6 BODY wall, takes 5 through, and it
+    BODY buys: The swordsman chops a 5 PD, 6 BODY wall, takes 5 through, and it
     is damaged and still up, and one more good hit will break through it.
     Cutting through a wall is a HOLE. The book is describing a
     breach and never a demolition, and the Objects Table agrees about the

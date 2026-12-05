@@ -1741,7 +1741,7 @@ def enumerate_actions(
     # this replaced were menu rulings with no page behind them: p.172's
     # Barrier lasts until it is destroyed, p.188 lets a man
     # Keep several Darkness fields up together as long as he pays END for each,
-    # and p.129's Sorrel keeps two uses of one Constant power going at once. What
+    # and p.129, the caster keeps two uses of one Constant power going at once. What
     # limits him is END, Charges and the reserve.
     from kirby_combat.charges import has_charges_left
     from kirby_combat.upkeep import not_built, slot_on
@@ -2959,7 +2959,7 @@ def enumerate_actions(
 
             for enemy in alive_enemies:
                 # A FULL MOVE for both. 6E2 p.72: a Move By is a Full Move that
-                # carries him past the target (Starling covers his whole 30m);
+                # carries him past the target (the flyer covers his whole 30m);
                 # it is a Half Phase of TIME, not a Half Move of distance.
                 if _charge_connects(enemy.id, running_m):
                     actions.append(LegalAction(

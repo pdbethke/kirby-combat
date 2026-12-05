@@ -18,7 +18,7 @@ standing in the open. Nobody shooting AT Doc paid anything.
 
 So taking cover was strictly harmful --- it cost you two OCV and bought
 you nothing --- and every tactic that valued cover valued it backwards.
-The book's own example is the other way round: Ardwin ducks behind a rock
+The book's own example is the other way round: The hero ducks behind a rock
 before firing, and with about half of her covered the soldiers shooting back
 take -2 OCV (6E2 p.45).
 
@@ -63,7 +63,7 @@ def test_a_wall_at_the_targets_end_is_the_targets_cover():
 def test_a_wall_at_the_shooters_end_is_not():
     """The shooter is behind it. It hides HIM, and hides nothing of the
     man he is aiming at -- he simply fires over it, which is what the
-    book's Ardwin does."""
+    book's the hero does."""
     assert compute_cover_level(
         shooter_pos=SHOOTER, target_pos=TARGET,
         target_is_prone_or_diving=False, scene=_lot(wall_x=1.0),

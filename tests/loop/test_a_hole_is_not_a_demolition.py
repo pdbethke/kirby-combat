@@ -14,7 +14,7 @@ House. Four pistol shots.
 THE BOOK ALREADY SAYS A WALL IS SMALL. 6E2 p.173's Objects Table: a
 Wooden wall is PD 4 / ED 3 / BODY 3, a Home outside wall PD 4 / ED 6 /
 BODY 3, a Brick wall PD 5 / ED 10 / BODY 3. Ours were BODY 8. And p.172's
-own worked example says what that BODY buys --- Chiron chops a 5 PD, 6
+own worked example says what that BODY buys --- the swordsman chops a 5 PD, 6
 BODY wall, takes 5 through, and it is damaged and still up, and one more good
 hit will break through it. Cutting through a wall is a HOLE. The book is not
 describing a demolition and never was.

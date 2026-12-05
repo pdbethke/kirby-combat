@@ -1,7 +1,7 @@
 # RAW alignment — the book's own examples, executed
 
-The HERO System rulebooks teach through named worked examples: Ardwin
-recovering from being Stunned, Starling flying past Brannoch, Corvin fighting
+The HERO System rulebooks teach through named worked examples: The hero
+recovering from being Stunned, the flyer flying past the brick, the blind man fighting
 blind. Each states exact numbers, which makes them the sharpest available test
 of whether an engine implements the rules or merely resembles them.
 
@@ -74,23 +74,23 @@ example, rather than citing the page, is what caught it.
 
 **Script:** `examples/raw_blinded_per_opponent.py` · **Verdict:** rule and example agree; conformance asserted
 
-**The book's scenario, paraphrased.** Corvin is blinded by a Flash and can
+**The book's scenario, paraphrased.** the blind man is blinded by a Flash and can
 perceive nobody with a Targeting Sense. He is halved on both OCV and DCV
 hand-to-hand; at Range his OCV drops to zero and his DCV is halved. He then
-spends a Half Phase Action on a Hearing PER Roll against one attacker, Dunmar,
-and makes it — and against Dunmar **only** he is at -1 DCV and half OCV
+spends a Half Phase Action on a Hearing PER Roll against one attacker, the man he hears,
+and makes it — and against the man he hears **only** he is at -1 DCV and half OCV
 hand-to-hand, and at full DCV and half OCV at Range. Against everyone else the
 unmitigated numbers still stand, until the benefit lapses at the start of his
 next Phase.
 
-**What Kirby produces**, giving Corvin 8 OCV / 8 DCV (the page states ratios and
+**What Kirby produces**, giving the blind man 8 OCV / 8 DCV (the page states ratios and
 a flat modifier, not his CVs):
 
 | | HTH OCV | HTH DCV | Ranged OCV | Ranged DCV |
 |---|---|---|---|---|
 | Before the Flash | 8 | 8 | 8 | 8 |
 | Blinded, vs anyone | 4 | 4 | 0 | 4 |
-| Blinded, vs **Dunmar** after the Hearing PER Roll | 4 | **7** | **4** | **8** |
+| Blinded, vs **the man he hears** after the Hearing PER Roll | 4 | **7** | **4** | **8** |
 | Blinded, vs everyone else, same Segment | 4 | 4 | 0 | 4 |
 | After the benefit lapses | 4 | 4 | 0 | 4 |
 
@@ -155,5 +155,5 @@ Honest gaps, listed so the absence is visible rather than implied:
 | Aborting to Dodge | 6E2 p.24 | a driver that spends the aborted Phase |
 | Adding damage to a weapon | 6E2 p.101 | turns on a GM ruling rather than a rule; not mechanically reproducible |
 
-Corvin fighting blind used to head this table. It was the acceptance criterion
+The blind man fighting blind used to head this table. It was the acceptance criterion
 for the sense-affecting-powers spec, and it now has an entry of its own above.

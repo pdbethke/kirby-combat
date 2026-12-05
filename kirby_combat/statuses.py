@@ -668,11 +668,11 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     DEX), 9, 10 or 11.
 
     So the book's own example runs DCV and Abort back to normal for
-    Ardwin in Segments 9, 10, and 11 -- the whole stretch between her
+    the hero in Segments 9, 10, and 11 -- the whole stretch between her
     recovery Phase (Segment 8) and her NEXT full Phase (Segment 12). The
     earlier version of this function stopped the window at that NEXT
     full Phase instead of at the recovery Phase's own Segment, which
-    denied Ardwin's Abort and halved her DCV for three Segments (9, 10,
+    denied the hero's Abort and halved her DCV for three Segments (9, 10,
     11) the book explicitly restores her in -- one full Phase too long.
 
     **The fix: the window runs from the Stunning hit through the END of
@@ -684,7 +684,7 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     the VERY NEXT ``SegmentAdvanced`` after that -- regardless of whether
     it is one of the combatant's own Phase segments -- clears back to
     "none". That is exactly one Segment of "recovering", matching
-    Ardwin's Segment 8 alone, not Segments 8-11.
+    the hero's Segment 8 alone, not Segments 8-11.
 
     **Residual approximation, documented rather than hidden (matching
     ``_is_stunned``'s own honesty about its early-clear bias):** the book
@@ -694,10 +694,10 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     DEX-order information (``statuses_for`` folds a Segment-granularity
     log, not a DEX-ordered action queue), so it cannot represent that
     precise edge. Ending the window at the CLOSE of the recovery Segment
-    (rather than at Ardwin's DEX within it) over-penalises by at most
+    (rather than at the hero's DEX within it) over-penalises by at most
     the post-DEX portion of that ONE Segment -- versus the prior bug's
     over-penalisation by up to a full Phase (three Segments, in
-    Ardwin's case). The direction of the residual error is
+    the hero's case). The direction of the residual error is
     "conservative": a combatant who should already be free to Abort or
     act at full DCV, for the sliver of the recovery Segment before their
     own DEX comes up, is still shown as recovering. No engine layer this

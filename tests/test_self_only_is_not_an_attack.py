@@ -1,7 +1,7 @@
 """A power bought Self Only is never fired at anyone else.
 
 HD's custom advantage or limitation is XMLID="MODIFIER", and its name is the
-whole of its meaning. The Destroid's Self Destruct System is "RKA 8d6; 1
+whole of its meaning. The robot villain's Self Destruct System is "RKA 8d6; 1
 Charge which Never Recovers (-4), Self Only (-2), No Range (-1/2)": it blows
 the Destroid up and nobody else. The engine read no custom limitation at all,
 so it offered the RKA as an ordinary attack, and in a local fight the Destroid

@@ -15,7 +15,7 @@ WHEN EACH ONE COMES DOWN (6E1 unless marked):
       - he must see it (p.129, keep Line Of Sight to where the Power is, LOST_LINE_OF_SIGHT);
       - he pays for it, a Charge or its END (p.129, p.369, p.403;
         NO_CHARGES / NO_END).
-    Each pays for itself. p.129's Sorrel keeps two uses of one Constant
+    Each pays for itself. p.129, the caster keeps two uses of one Constant
     power going and pays END to keep each use going, 20 END a Phase in all;
     p.188: he may keep several Darkness fields up together as long as he pays
     END for each. Nothing limits how many he keeps up but what he can pay.

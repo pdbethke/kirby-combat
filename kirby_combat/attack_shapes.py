@@ -49,7 +49,7 @@ SHAPED_DOOR_KINDS = frozenset({
 
 #: Kinds whose resolver places a shaped power's AREA itself, on its own
 #: path (`actions/area_effects.py`): an Area Flash blinds everyone in it
-#: (6E1 p.228, p.326's Kasdrevan), an Area Entangle binds everyone in it
+#: (6E1 p.228, p.326, the blaster), an Area Entangle binds everyone in it
 #: (6E1 p.220). Instant only: a Constant or Damage Over Time one is not
 #: built.
 AREA_EFFECT_KINDS = frozenset({"flash", "entangle"})

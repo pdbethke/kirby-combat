@@ -200,7 +200,7 @@ def test_lock_out_takes_the_offer_away_while_it_runs():
 
 
 def test_a_defence_that_applies_once_is_spent_and_then_gone():
-    """6E1 p.332's acid on Hemdring, as a Killing 1d6 against his rPD 2 (the
+    """6E1 p.332's acid on the armored man, as a Killing 1d6 against his rPD 2 (the
     fixture's): doses of 1, 3 and 2 BODY. The first is soaked (1 of the 2
     spent); the second takes the last point and lets 2 through; the third
     meets no defense and all 2 land."""
@@ -232,7 +232,7 @@ class _SingleDice(Dice):
 
 
 def test_a_second_use_is_a_second_maintained_attack():
-    """6E1 p.129: he could attack the same man again and so affect him twice, paying END to start and keep up each use --- Sorrel keeps two going at once. Batch C ended the
+    """6E1 p.129: he could attack the same man again and so affect him twice, paying END to start and keep up each use --- the caster keeps two going at once. Batch C ended the
     first use when the power was used again; the page keeps both."""
     enc = _fight(shaped_blast("a-beam", 4, constant=True))
     fired = []

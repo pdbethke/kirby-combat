@@ -349,7 +349,7 @@ def the_lot() -> Scene:
             # THE BOOK'S OWN NUMBERS. 6E2 p.173's Objects Table: a Home
             # outside wall is PD 4 / ED 6 / BODY 3. These were BODY 8, and
             # p.172's worked example says what a wall's BODY actually buys
-            # --- Chiron chops a 5 PD, 6 BODY wall and it is damaged and still
+            # --- the swordsman chops a 5 PD, 6 BODY wall and it is damaged and still
             # up, and one more good hit will break through it. That is a HOLE,
             # not a demolition.
             #

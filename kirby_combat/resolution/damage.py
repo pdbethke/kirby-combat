@@ -44,7 +44,7 @@ def stun_for_body_taken(stun_taken: int, body_taken: int) -> int:
     the BODY that got through.
 
     6E2 p.105: Normal or Killing, every point of BODY that gets through his
-    defenses also costs him 1 STUN. Brannoch (PD 40, 5
+    defenses also costs him 1 STUN. The brick (PD 40, 5
     of it Resistant) takes "5 BODY, 0 STUN" from a .44 and so takes 5 STUN whatever his defenses.
 
     A FLOOR, NOT AN ADDITION: STUN that already got through is not added

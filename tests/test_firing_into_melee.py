@@ -25,7 +25,7 @@ THREE THINGS THE PAGE INSISTS ON, and each is a test here:
 -2 OCV IS A JUDGEMENT, and a grounded one. The page leaves the figure to
 the GM (by how many are fighting, how fast they move about and how big they
 are), and its own Behind Cover example on the same page prices a rock that
-"protects roughly half of Ardwin" at -2 OCV. One man held in front of another
+"protects roughly half of the hero" at -2 OCV. One man held in front of another
 is the same shape of obstruction, so -2 is the default and the template can
 change it.
 """

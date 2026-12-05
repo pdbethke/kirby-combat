@@ -455,7 +455,7 @@ class CustomLimitation(str, Enum):
     would be guessing.
     """
 
-    #: The power affects only its user (the Destroid's Self Destruct System).
+    #: The power affects only its user (the robot villain's Self Destruct System).
     SELF_ONLY = "self only"
 
 
@@ -490,7 +490,7 @@ def unbuilt_reasons(power: Any) -> list[str]:
         if spec is not None:
             out.extend(spec.unbuilt)
     if getattr(power, "self_only", False):
-        # It affects only its user. When he would set it off (the Destroid's
+        # It affects only its user. When he would set it off (the robot villain's
         # self-destruct: to avoid capture, or when it judges the squad is
         # lost) is not built, and offered against anyone else it is a
         # different power.

@@ -1,7 +1,7 @@
 """BODY that gets through costs STUN, whatever the defenses did to the STUN.
 
 6E2 p.105: Normal or Killing, every point of BODY that gets through his
-defenses also costs him 1 STUN. The book's own example is Brannoch, PD
+defenses also costs him 1 STUN. The book's own example is the brick, PD
 40 with 5 of it Resistant, shot for 10 BODY / 30 STUN: he would take 5 BODY and
 no STUN, but since BODY got through he takes at least 1 STUN per BODY, so 5
 STUN whatever his defenses.

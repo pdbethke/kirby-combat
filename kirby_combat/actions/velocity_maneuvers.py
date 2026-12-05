@@ -10,7 +10,7 @@ module corrects:
 
   * it took the fraction of the STUN and BODY that got THROUGH THE
     TARGET'S defenses and applied it to the attacker with no defenses of
-    his own. 6E2 p.73's example runs the other way: Starling rolls 23 STUN and
+    his own. 6E2 p.73's example runs the other way: The flyer rolls 23 STUN and
     8 BODY: the target takes it all and the attacker takes half, 11 STUN and 4
     BODY, against which his PD counts as usual. The fraction is of the ROLL,
     and his defenses apply;

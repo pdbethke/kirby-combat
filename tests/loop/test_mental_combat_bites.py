@@ -251,7 +251,7 @@ def test_an_order_is_in_force_but_not_obeyed_before_the_first_breakout_roll():
 
 
 def test_he_breaks_out_on_his_first_phase_and_acts_freely():
-    """The Darkmind example (6E1 p.152): the Breakout Roll succeeds and
+    """The mentalist example (6E1 p.152): the Breakout Roll succeeds and
     keeps his whole Phase to act --- psi is a target again."""
     session = _controlled("spare", extra=[_person("rando", "solo", dex=20)])
     result, menu = _marks_phase(session, (1, 1, 1))

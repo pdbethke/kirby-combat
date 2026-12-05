@@ -34,8 +34,10 @@ Every change here is a defect fixed or a ruling on a rule the book leaves open, 
 26. **The row marks a half die among the dice that counted** (fix round 1, review M6). When a DC trim leaves a 1/2d6, the last die kept is read as one (`compute_damage`), and `damage_counted` did not say so. The row gains `damage_counted_half_dice` (the indices read as a 1/2d6, one per Reduced Penetration packet that has one), from the new required `DamageResult.half_dice_at`.
 27. **Whether he is Surprised is rolled with the fight's dice and is on the log** (batch D item 1; 6E1 p.242 Fringe, 6E2 p.52 Surprised, 6E2 p.24 no Abort when Surprised, 6E2 p.127 a roll holds until his next Phase). `recording._surprise_for` asked `perception.is_surprised` with no roller, so 1 m from an Invisible attacker the defender's Fringe PER roll drew fresh, unseeded dice every time it was asked (the Abort check and the attack each drew their own): the same seed fought two ways (his DCV halved for Surprise or not) and the roll was on no row. A bare `except Exception` around it read any fault, including every flat stat block, as "not surprised". Now `sight.surprise_roll` rolls it with the fight's dice when the attack is announced (`loop.reactions.react_to_attack`, before the Abort) and again at the attack doors that have the fight's dice (`recording.resolve_attack_in_session`, `lingering`), idempotently, and records it as `PerceptionRolled` (detail `rolled:as_attacked`); a roll he made at the top of his own Phase is read back, not rolled again. `sight.surprised_by` replays it; a roll nobody made is lost by the sense that needed it (as `Sight.of`). RULING (implementer): a flat stat block is 6E2 p.9's normal human here too (`as_sensing_observer`), with no Danger Sense, so an Invisible attacker can Surprise one; it never could. Seam test: the same seed gives the same fight with an Invisible attacker at 1 m, and it replays.
 28. **Book text is cited, not quoted** (batch D item 2). Every quoted span of five or more words in the package, tests, examples, docs/gaps.md and this CHANGELOG was matched against the codex text of every book; each one the codex holds word for word (or nearly, where the codex text has a typo) is now a plain-words paraphrase that keeps its book and page, and a citation was added where none was near. Comments, docstrings and printed example text only: no behaviour change. Left as written: HD template data the parsers and tables read (maneuver EFFECT strings, power and modifier option names, a size Complication's text), short engine messages, and Peter's own words and our rulings.
+29. **Every attack on a man rolls his Surprise; every owed roll takes the fight's dice or refuses** (batch D fix round 1; 6E2 p.52, 6E1 p.242). A Drain, Aid, Dispel, Flash or Entangle folded its Attack Roll without rolling the target's Surprise PER roll, so 1 m from an Invisible attacker the unmade roll read as lost and he was Surprised every time; the same went for an Area's per-target rolls and an Autofire burst. Every door that folds an attack on a man now goes through `recording.fold_with_surprise`, which rolls it with the fight's dice and records it first (`adjust.attack_roll`, `targeted_effects.effect_attack_roll`, `area_effects._per_target_hit` and `autofire_resolvers._burst_roll` return the session with the roll). The resolution row names the PER dice it read (`surprise_per_dice`, None when nothing was rolled). The roll and its replay go through the one perception path, `sight.Sight` (Flash and Mind Scan locks included). The 19 `roller or session.dice_roller` / `if roller is None: roller = session.dice_roller` fallbacks are gone: the roller is a required argument, and an owed roll with none refuses by name (`fight_dice.owed`); with no dice an owed Knockback and the optional wound Bleeding were skipped silently, and a Grab escape fell back to comparing STR. RULING (implementer, corrected): a fold with no recorded roll reads it as lost (the Fringe did not find him), which only a bare read (a prediction) now sees: every door that resolves an attack rolls first. Book example character names are replaced by role names throughout (controller ruling).
 
 ### BREAKING
+- Batch D fix round 1: `recording.resolve_attack_in_session`, `Grab.escape`, `Encounter.advance_segment`, `Darkness.place`, the Images placement and disbelief rolls and the Nontargeting PER Roll take a REQUIRED `roller` (None only where nothing is owed; an owed roll with none raises `ValueError` naming it). `adjust.attack_roll` and `targeted_effects.effect_attack_roll` return `(session, to_hit)`; `targeted_effects.roll_record(session, actor_id, target_id, to_hit)`. `sight.surprised_by(session, observer, attacker)` drops `attacker_invisible` (read from the fight).
 - `AttackPower.line_of_sight` is REQUIRED (keyword-only, no default). A recorded fight without it is refused by name (`serialization.from_dict.FightPredates044`). kirby-ai's tests construct `AttackPower` in 8 files and must pass it.
 - **Requires kirby-cost >= 0.13.1** (`GenericObject.is_ranged`).
 - `actions.brace._a_steady_shot(action, *, session, actor_id)`: `session` and `actor_id` are required (RULING F8 asks the STR Minimum).
@@ -427,7 +429,7 @@ Haymaker cost a Phase and did nothing: its +4 DC and -5 DCV came from `modifiers
 - **Deleted:** the `Haymaker` class's `modifiers_for_pending_attack` and `declare`'s `planned_attack_action_type`.
 
 ### Examples
-- **`examples/raw_abort_to_dodge.py`** — 6E2 p.24's Abort examples through `run_phase`: Larkin's Segment 6 Dodge, the Abort before his DEX, the Abort from a Held Action, the SPD 4 Block a Segment early, and no Abort after acting.
+- **`examples/raw_abort_to_dodge.py`** — 6E2 p.24's Abort examples through `run_phase`: The dodger's Segment 6 Dodge, the Abort before his DEX, the Abort from a Held Action, the SPD 4 Block a Segment early, and no Abort after acting.
 - **`examples/raw_adding_damage.py`** — 6E2 p.101 (club and sword), p.99 (STR on a 1d6 HKA), p.70 (the Haymaker and the Block that ruins it).
 
 ## 0.35.0 — 2026-11-12
@@ -472,7 +474,7 @@ Haymaker cost a Phase and did nothing: its +4 DC and -5 DCV came from `modifiers
   - Line Of Sight (p.129), and Stunned or Knocked Out as the Segment ends (p.347, 6E2 p.107).
   - `lingering` (Constant attacks) and `standing_areas` (Constant zones, Damage Shields) now pay through it, so they too run on Charges; their two copies of the slot check are gone.
 - **New module `kept_up`: Darkness fields and Images share one Constant lifetime.** It replaces `darkness_fields`' upkeep; `darkness_fields` keeps only the field record.
-  - At the top of his Phase each thing he keeps pays for itself. p.129's Sorrel keeps two uses going at "20 END per Phase", and p.188: he may keep several Darkness fields up together as long as he pays END for each.
+  - At the top of his Phase each thing he keeps pays for itself. p.129, the caster keeps two uses going at "20 END per Phase", and p.188: he may keep several Darkness fields up together as long as he pays END for each.
   - Off at the end of a Segment he is Stunned in; off on a Recovery (6E2 p.131).
   - **Images now do all of this.** Until now an Image cost nothing, was kept up by nothing, and never came down.
 - **No count limits.** The one-wall, one-field and one-Image guards are gone. They had no page behind them, and the wall guard looked among the constructs, where a raised wall never is. END, Charges and the reserve limit him.
@@ -597,7 +599,7 @@ No event shape changes.
 
 Three findings from a local Tessaly fight. Requires **kirby-cost >= 0.6.4** (the build doc keeps a custom modifier's name).
 
-- **A Self Only power is never fired at anyone else.** HD's custom advantage or limitation is XMLID="MODIFIER", and its name is its meaning. The Destroid's Self Destruct System is "RKA 8d6; 1 Charge which Never Recovers, Self Only, No Range": the engine read no custom limitation, offered it as an attack, and the Destroid put 57 STUN into Tessaly with it and kept fighting. New `power_modifiers.CustomLimitation` (the names the engine reads, matched whole, case aside; RULING in its docstring) and `custom_limitations_of(power)`; `AttackPower.self_only`. A Self Only attack is unbuilt (`unbuilt_reasons`), so not offered: when a Destroid sets it off (to avoid capture, or when it judges the squad is lost; Peter, 2026-11-02) is not built yet. Tests: `tests/test_self_only_is_not_an_attack.py`, `tests/loop/test_offered_means_resolves.py`.
+- **A Self Only power is never fired at anyone else.** HD's custom advantage or limitation is XMLID="MODIFIER", and its name is its meaning. The robot villain's Self Destruct System is "RKA 8d6; 1 Charge which Never Recovers, Self Only, No Range": the engine read no custom limitation, offered it as an attack, and the robot put 57 STUN into Tessaly with it and kept fighting. New `power_modifiers.CustomLimitation` (the names the engine reads, matched whole, case aside; RULING in its docstring) and `custom_limitations_of(power)`; `AttackPower.self_only`. A Self Only attack is unbuilt (`unbuilt_reasons`), so not offered: when a robot sets it off (to avoid capture, or when it judges the squad is lost; Peter, 2026-11-02) is not built yet. Tests: `tests/test_self_only_is_not_an_attack.py`, `tests/loop/test_offered_means_resolves.py`.
 - **Every STUN/BODY/END change names who caused it.** New field `VitalsChanged.caused_by` (schema regenerated): the attacker for a hit and for the knockback, fall or collapse it brings; the man himself for a cost he paid (END, STUN for END, a Side Effect, recoil); None for a hazard or a fading adjustment. **Breaking:** `record_vitals_change`, `impact.impact_damage`, `impact.fall`, `impact.keep_footing`, `collapse.bring_it_down` and `actions.recording._apply_damage` require `caused_by=`. Tests: `tests/loop/test_the_record_says_who_did_it.py`.
 - **`events_involving(session, combatant_id)`** (import surface): the rows of the record that concern one fighter, as actor, target or cause; the acting order and other rows that merely list everyone are left out. Raises KeyError for a combatant the fight does not have. Module `session/involvement.py`; tests `tests/loop/test_events_involving.py`.
 
@@ -791,8 +793,8 @@ Movement and END. **Behaviour changes** for every consumer: superheroic fights n
 **Four findings from kirby-app's 0.22.0 demo recording (Dravik vs HARLOW), two of them defects.**
 Each one is pinned by a seam test through `run_phase`.
 
-- **BODY that gets through costs STUN** (6E2 p.105: "1 STUN for every 1 point of BODY damage
-  that gets through his defenses"). Nothing applied this floor. A killing attack against a man
+- **BODY that gets through costs STUN** (6E2 p.105: each point of BODY that gets through his
+  defenses costs him a point of STUN as well). Nothing applied this floor. A killing attack against a man
   with no resistant defense took his BODY and left his STUN alone: in the demo, HARLOW (ED 35,
   rED 0) went to -1 BODY having lost 1 STUN. `resolution.damage.stun_for_body_taken` is now
   applied last at every door that subtracts defenses: the attack pipeline (`actions/base.py`),
@@ -800,8 +802,8 @@ Each one is pinned by a seam test through `run_phase`.
   `VitalsChanged` always agreed with each other; both were below the rule.
   `test_dr_50_normal_does_not_apply_to_killing` had asserted the defect (STUN 0 with 4 BODY
   through) and is corrected.
-- **A repeated Presence Attack rolls a die less each time** (6E2 p.140: "-1d6 on the second
-  attack, -2d6 on the third attack, and so forth"), counted per target from the fight's log
+- **A repeated Presence Attack rolls a die less each time** (6E2 p.140: one die less on the
+  second, two less on the third, and so on), counted per target from the fight's log
   (`pre_attacks.landing.repeats_against`), so a group roll is judged on each target's own dice.
   A shout down to 0d6 is no longer offered (`without_spent_shouts`), since it can affect nobody.
   HARLOW rolled 4d6 in all eight Phases; the repeats now fall 4, 3, 2, 1 and then the offer is
@@ -981,7 +983,7 @@ the build into `AttackPower.area` / `.constant` / `.damage_over_time` /
   gate for Move By is now a Full Move (6E2 p.72).
 - **Side Effects** (6E1 p.395-397): on a failed Activation Roll, or every use
   if "always occurs"; sized by the table, applied as Normal Damage at 5 AP a
-  die with no defenses (labelled ruling, from p.397's Arkelos example).
+  die with no defenses (labelled ruling, from p.397's example (the wizard)).
 - **Increased Endurance Cost** (6E1 p.376): END x the bought multiple; the
   driver charged x2 whatever the build said.
 - **Not offered any more** (cannot be built faithfully): Surface / Any Area /
@@ -1058,7 +1060,7 @@ deleted api driver and checked against the book.
   (`pre_attacks/in_the_phase.HALF_PHASE_EXCLUDED`, each kind cited).
 - **PRE Defense corrected.** `resolve_presence_attack(target_pre_defense=)`
   used to subtract dice 1-for-1, which is not a 6E rule; it now raises the PRE
-  the roll is judged against (6E2 p.137; 6E1 p.178 "Presence Defense" is
+  the roll is judged against (6E2 p.137; 6E1 p.180 "Presence Defense" is
   "+20 PRE, Only To Protect Against Presence Attacks"). `PresenceAttackResult`
   gains `resisting_pre`; `effective_dice` is now every die rolled.
 
@@ -1315,8 +1317,8 @@ has no reader; `rapid_fire` is offered at constructs its resolver refuses.
 ## 0.20.2 — 2026-10-26
 
 **Trip and Disarm roll with the character's bare-handed Strike.** Both are
-STR maneuvers (6E2 p.58's maneuver table; p.62: "To use Disarm, the character
-makes an Attack Roll"), and enumeration offers them to anyone with STR 5+.
+STR maneuvers (6E2 p.58's maneuver table; p.62: a Disarm is made with an Attack
+Roll), and enumeration offers them to anyone with STR 5+.
 The resolver instead borrowed the first entry of `actor.attacks`, so:
 
 - a fighter with no attack powers raised `UnresolvableAction` for a Disarm or

@@ -3861,7 +3861,7 @@ def _compute_damage_dice(power, xmlid: str) -> tuple[int, bool, bool]:
     level_value=1.0`` with ``base_cost=0`` — matching 6E1 p243, 15 Character
     Points for each 1d6 of killing attack. The old formula therefore rendered
     EVERY killing attack at roughly half its real damage: Dravik's 3d6
-    "Dragori Sniper Rifle" came through as 1d6+½, which cannot scratch a
+    "sniper rifle" came through as 1d6+½, which cannot scratch a
     DEF 6 wall. The ``base_cost >= 15`` branch never fired either — base_cost
     is 0 on all of them.
     """

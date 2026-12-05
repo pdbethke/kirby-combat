@@ -127,7 +127,7 @@ class session_holds:                                  # noqa: N801
 
 #: 6E2 p.45 leaves the figure to the GM --- By how many are fighting, how fast
 #: they move about and how big they are. Its own Behind Cover example on the same
-#: page prices a rock that "protects roughly half of Ardwin" at -2 OCV, and one
+#: page prices a rock that "protects roughly half of the hero" at -2 OCV, and one
 #: man held in front of another is the same shape of obstruction. A judgement, and
 #: a grounded one; a campaign that disagrees changes it.
 DEFAULT_MELEE_COVER_OCV = -2

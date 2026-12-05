@@ -161,7 +161,7 @@ def test_an_illusion_is_not_obeyed_before_the_first_breakout_roll():
 def test_a_phantom_attack_hurts_only_after_the_first_failed_breakout_roll():
     """p.253: a Mental Illusion's damage counts only once the target has failed his first Breakout Roll. The cap is the lesser of the
     Effect Roll and the power's Active Points: min(48, 40) = 40 -> 8d6
-    (the Storvak example: 40 points / 5 = 8d6). Eight 2s = 16 STUN, less
+    (the illusionist example: 40 points / 5 = 8d6). Eight 2s = 16 STUN, less
     ED 5 = 11. STUN only at +10."""
     session, payload = _illusion("phantom_attack", effect=6, levels=8, active_cost=40)
     assert payload["established"] is True and payload["illusion_dice"] == 8

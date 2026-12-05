@@ -2,7 +2,7 @@
 
 `VitalsChanged` said what happened to a man and never by whom. Asked "who
 knocked Tessaly out", the only answer was to line the rows up by sequence
-number and guess which `ActionResolved` each one belonged to: the Destroid's
+number and guess which `ActionResolved` each one belonged to: the robot villain's
 57 STUN and the knockback's 29 more were two anonymous rows. `caused_by` is
 the combatant whose act caused the change: the attacker for a hit and for
 the knockback and fall it brings, the man himself for a cost he paid.
