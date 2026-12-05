@@ -231,3 +231,88 @@ def _detail_of(result: Perception) -> tuple[str, ...]:
             out.append(f"{key}:{value}")
     return tuple(out)
 
+
+
+def surprise_roll(session: "CombatSession", observer_id: str, attacker_id: str,
+                  roller) -> "CombatSession":
+    """Roll, with the fight's dice, whether ``observer_id`` perceives
+    ``attacker_id`` as the attack comes, if that needs a roll and he has none
+    this Phase; record it as `PerceptionRolled` (batch D item 1).
+
+    Surprise (6E2 p.52) turns on whether he perceives the attacker, and 1 m
+    from an Invisible man that is a Fringe PER roll (6E1 p.242). Until
+    0.44.0 `actions.recording._surprise_for` let `perceive` draw fresh,
+    unseeded dice for it, every time it was asked, and wrote none down.
+
+    A roll he made at the top of his own Phase holds until his next (6E2
+    p.127, `rolled_perception`), so it is not rolled again: asking twice
+    would make him find the man twice. A Hidden attacker is not rolled for:
+    the Hide he won is on the log and is not re-litigated
+    (`recording._surprise_for`). Idempotent, so every door that resolves an
+    attack may call it; the loop calls it when the attack is announced,
+    before the Abort (`loop.reactions.react_to_attack`), so the Abort and
+    the attack read one answer.
+    """
+    from kirby_combat.concealment import concealment_for
+    from kirby_combat.perception import NoDice, is_surprised, surprise_perception
+    from kirby_combat.sense_penalties import as_sensing_observer
+    from kirby_combat.session.apply import apply_event
+    from kirby_combat.session.events import PerceptionRolled, make_author_engine
+
+    scene = session.scene
+    observer = session.combatants.get(observer_id)
+    attacker = session.combatants.get(attacker_id)
+    if scene is None or observer is None or attacker is None:
+        return session                  # no map or no such man: nothing to perceive
+    if attacker_id in rolled_perception(session, observer_id):
+        return session
+    invisible, hidden = concealment_for(session, observer_id=observer_id).get(
+        attacker_id, (False, False))
+    if hidden:
+        return session
+    sensing = as_sensing_observer(observer)
+    try:
+        is_surprised(observer=sensing, attacker=attacker, scene=scene,
+                     roller=NoDice(), attacker_invisible=invisible)
+        return session                  # a read: no roll owed
+    except WouldRoll:
+        pass
+    if roller is None:
+        raise ValueError(
+            f"{observer_id!r} owes a PER roll to perceive {attacker_id!r} "
+            "(6E1 p.242) and no roller was given: pass the fight's dice")
+    dice = RecordingRoller(roller)
+    result = surprise_perception(observer=sensing, attacker=attacker, scene=scene,
+                                 roller=dice, attacker_invisible=invisible,
+                                 attacker_hidden=False)
+    return apply_event(session, PerceptionRolled(
+        id=str(uuid.uuid4()), session_id=session.id,
+        sequence=len(session.event_log) + 1,
+        timestamp=datetime.now(timezone.utc), author=make_author_engine(),
+        combatant_id=observer_id, target_id=attacker_id,
+        dice=tuple(dice.rolls),
+        perceived_physical=bool(result.targetable_physical),
+        perceived_mental=bool(result.targetable_mental),
+        detail=_detail_of(result) + ("rolled:as_attacked",),
+        turn=int(session.timeline.turn), segment=int(session.timeline.segment),
+    ))
+
+
+def surprised_by(session: "CombatSession", observer, attacker, *,
+                 attacker_invisible: bool) -> bool:
+    """`perception.is_surprised`, read off the log: the dice are the ones
+    `surprise_roll` or `roll_perception` recorded. Rolls nothing. A roll
+    nobody made is lost by the sense that needed it, and his other senses
+    still count (`perception.NotRolled`, the reading `Sight.of` gives)."""
+    from kirby_combat.perception import is_surprised
+    from kirby_combat.sense_penalties import as_sensing_observer
+
+    sensing = as_sensing_observer(observer)
+    rolled = rolled_perception(session, observer.id).get(attacker.id, ())
+    try:
+        return is_surprised(observer=sensing, attacker=attacker, scene=session.scene,
+                            roller=ReplayRoller(rolled),
+                            attacker_invisible=attacker_invisible)
+    except WouldRoll:
+        return is_surprised(observer=sensing, attacker=attacker, scene=session.scene,
+                            roller=NotRolled(), attacker_invisible=attacker_invisible)

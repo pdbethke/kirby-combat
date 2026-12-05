@@ -12,6 +12,7 @@ recorded dice (`sight.Sight.of`) and draws none of its own.
 """
 from __future__ import annotations
 
+import kirby_dice
 import pytest
 from combat_fixtures import an_invisible_fighter_session
 from kirby_dice import FakeRoller, RandomRoller
@@ -27,7 +28,7 @@ def no_fresh_dice(monkeypatch):
     def refused():
         raise AssertionError("perception drew fresh, unseeded dice")
 
-    monkeypatch.setattr(perception.RandomRoller, "fresh", staticmethod(refused))
+    monkeypatch.setattr(kirby_dice.RandomRoller, "fresh", staticmethod(refused))
 
 
 def _menu(session, who="bob"):

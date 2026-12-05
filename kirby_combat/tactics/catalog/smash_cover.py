@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from kirby_combat.perception import perceive
+from kirby_combat.perception import NoDice, perceive
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
 
@@ -102,7 +102,7 @@ def _screening_wall(situation: Situation) -> str | None:
     walls = {getattr(w, "id", None): w
              for w in (getattr(scene, "walls", None) or [])}
     for enemy in situation.enemies:
-        occluder = perceive(situation.actor, enemy, scene).occluder_id
+        occluder = perceive(situation.actor, enemy, scene, roller=NoDice()).occluder_id
         if not occluder:
             continue
         wall = walls.get(occluder)

@@ -98,12 +98,12 @@ def test_ravels_picture_agrees(invisible, reaches):
 def test_a_read_of_reach_never_rolls(monkeypatch):
     """1 m from an Invisible man, perceiving him is a Fringe PER roll (6E1
     p.242 / 6E2 p.13): a read does not make it, so he is not reached yet."""
-    from kirby_combat import perception
+    import kirby_dice
 
     def no_fresh_dice():
         raise AssertionError("a read of reach drew fresh dice")
 
-    monkeypatch.setattr(perception.RandomRoller, "fresh", staticmethod(no_fresh_dice))
+    monkeypatch.setattr(kirby_dice.RandomRoller, "fresh", staticmethod(no_fresh_dice))
     s = _ravel_and_bokor(1.0, invisible=True)
     log = len(s.event_log)
     assert reaches_at_range(s, s.combatants["bokor"], s.combatants["ravel"],

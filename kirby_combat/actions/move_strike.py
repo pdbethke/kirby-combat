@@ -234,6 +234,15 @@ def resolve_move_strike(
     if scene is not None and observer is not None and target is not None:
         from kirby_combat.perception import perceive
 
+        if roller is None:
+            # No fresh dice (batch D item 1): the gate may owe a Fringe PER
+            # roll (6E1 p.242) or a Stealth contest, and only the caller's
+            # dice can make it replayable.
+            raise ValueError(
+                "resolve_move_strike consults perception (scene, observer and "
+                "target given) and needs roller=: the fight's dice, or "
+                "perception.NoDice for a read")
+
         perc = perceive(
             observer, target, _scene_after_close(scene, observer.id, landing),
             target_invisible=target_invisible, target_hidden=target_hidden,

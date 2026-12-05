@@ -138,7 +138,7 @@ def test_invisibility_reads_real_option_and_adder_groups():
 
 # --- Task 4: Perception + perceive() LoS/occlusion core ------------------------
 
-from kirby_combat.perception import perceive, Perception
+from kirby_combat.perception import NoDice, perceive, Perception
 from kirby_combat.scene import (
     AmbientConditions, Position, Scene, SceneBounds, Wall,
 )
@@ -177,7 +177,7 @@ def _two_combatant_scene(observer, target, *, wall: bool = False) -> Scene:
 def test_perceive_clear_los_is_targetable_via_sight():
     obs, tgt = _real_character(), _real_character()
     scene = _two_combatant_scene(obs, tgt, wall=False)
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is True
     assert "normal_sight" in p.via or "NORMALSIGHT" in p.via
 
@@ -185,7 +185,7 @@ def test_perceive_clear_los_is_targetable_via_sight():
 def test_perceive_occluded_by_wall_is_not_physically_targetable():
     obs, tgt = _real_character(), _real_character()
     scene = _two_combatant_scene(obs, tgt, wall=True)
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is False
     assert p.kind == "occluded"
 
@@ -195,7 +195,7 @@ def test_occluded_perception_carries_real_wall_id():
     obs, tgt = _real_character(), _real_character()
     scene = _two_combatant_scene(obs, tgt, wall=True)
     # The wall helper builds a wall with id="w".
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.kind == "occluded"
     assert p.occluder_id == "w"
 
@@ -203,7 +203,7 @@ def test_occluded_perception_carries_real_wall_id():
 def test_no_scene_means_no_occluder_id():
     # Fix I2: scene-less / no-position call → occluder_id is None (no gate).
     obs, tgt = _real_character(), _real_character()
-    p = perceive(obs, tgt, None)
+    p = perceive(obs, tgt, None, roller=NoDice())
     assert p.occluder_id is None
 
 
@@ -272,14 +272,14 @@ def test_sight_invisible_target_not_seen_by_sight_but_seen_by_radar():
     scene = _two_combatant_scene(obs, tgt, wall=False)
     # obs has only Sight-group senses → sight-invisible target is unperceived
     # (20m apart, so the Fringe doesn't apply).
-    p = perceive(obs, tgt, scene, target_invisible=True)
+    p = perceive(obs, tgt, scene, target_invisible=True, roller=NoDice())
     assert p.targetable_physical is False
     assert p.kind == "invisible"
     # ...but give the observer a Radar (non-Sight group) sense → perceived.
     obs_radar = _hero_with_sense("RADAR")
     obs_radar.id = "observer"
     scene2 = _two_combatant_scene(obs_radar, tgt, wall=False)
-    p2 = perceive(obs_radar, tgt, scene2, target_invisible=True)
+    p2 = perceive(obs_radar, tgt, scene2, target_invisible=True, roller=NoDice())
     assert p2.targetable_physical is True
     assert "radar" in p2.via
 
@@ -387,7 +387,7 @@ def test_mind_scan_perceives_through_a_wall_mentally():
     obs.id = "observer"
     scene.combatant_positions["observer"] = Position(0, 5, 1.5)
     p = perceive(obs, tgt, scene, target_invisible=True,  # sight-invisible too
-                 mind_scan_locked=True)
+                 mind_scan_locked=True, roller=NoDice())
     assert p.targetable_physical is False      # can't punch/shoot
     assert p.targetable_mental is True         # mental LOS via the lock
     assert "mindscan" in p.via
@@ -403,7 +403,7 @@ def test_owning_mind_scan_finds_nobody_without_a_lock():
     scene = _two_combatant_scene(obs, tgt, wall=True)
     obs.id = "observer"
     scene.combatant_positions["observer"] = Position(0, 5, 1.5)
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_mental is False
     assert "mindscan" not in p.via
 
@@ -415,15 +415,15 @@ def test_the_locked_mind_reaches_back_without_a_mind_scan_of_its_own():
     tgt = _real_character()                     # the scanned mind: no Mind Scan
     scanner = _hero_with_sense("MINDSCAN")
     scene = _two_combatant_scene(tgt, scanner, wall=True)
-    assert perceive(tgt, scanner, scene).targetable_mental is False
-    back = perceive(tgt, scanner, scene, mind_scan_locked=True)
+    assert perceive(tgt, scanner, scene, roller=NoDice()).targetable_mental is False
+    back = perceive(tgt, scanner, scene, mind_scan_locked=True, roller=NoDice())
     assert back.targetable_mental is True and back.via == ("mindscan",)
 
 
 def test_is_surprised_true_when_unperceived_and_no_danger_sense():
     obs, attacker = _real_character(), _real_character()
     scene = _two_combatant_scene(obs, attacker, wall=True)  # observer can't see attacker
-    assert is_surprised(observer=obs, attacker=attacker, scene=scene) is True
+    assert is_surprised(observer=obs, attacker=attacker, scene=scene, roller=NoDice()) is True
 
 
 def test_danger_sense_negates_surprise():
@@ -432,7 +432,7 @@ def test_danger_sense_negates_surprise():
     scene = _two_combatant_scene(obs, attacker, wall=True)
     obs.id = "observer"
     scene.combatant_positions["observer"] = Position(0, 5, 1.5)
-    assert is_surprised(observer=obs, attacker=attacker, scene=scene) is False
+    assert is_surprised(observer=obs, attacker=attacker, scene=scene, roller=NoDice()) is False
 
 
 class _SkillStub:
@@ -541,7 +541,7 @@ def test_is_surprised_true_for_invisible_attacker():
     assert is_surprised(
         observer=obs, attacker=attacker, scene=scene,
         attacker_invisible=True,
-    ) is True
+     roller=NoDice()) is True
 
 
 def test_is_surprised_false_when_nonsight_sense_perceives_invisible_attacker():
@@ -563,7 +563,7 @@ def test_is_surprised_false_when_nonsight_sense_perceives_invisible_attacker():
     assert is_surprised(
         observer=obs_radar, attacker=attacker, scene=scene,
         attacker_invisible=True,
-    ) is False
+     roller=NoDice()) is False
 
 
 # --- Test gaps: mental Invisibility vs Mind Scan; Penetrative through wall -----
@@ -602,7 +602,7 @@ def test_mental_invisibility_blocks_mind_scan():
     scene = _two_combatant_scene(obs, tgt, wall=True)
     obs.id = "observer"
     scene.combatant_positions["observer"] = Position(0, 5, 1.5)
-    p = perceive(obs, tgt, scene, target_invisible=True)
+    p = perceive(obs, tgt, scene, target_invisible=True, roller=NoDice())
     assert p.targetable_mental is False
     assert "mindscan" not in p.via
 
@@ -650,7 +650,7 @@ def test_penetrative_sense_perceives_through_a_wall():
     scene = _two_combatant_scene(obs, tgt, wall=True)   # Sight is blocked
     obs.id = "observer"
     scene.combatant_positions["observer"] = Position(0, 5, 1.5)
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is True   # Penetrative sense ignores the wall
 
 
@@ -787,7 +787,7 @@ def test_perceive_sight_flashed_observer_cannot_see():
     tgt = _hero_with_sense("NORMALSIGHT")
     tgt.id = "target"
     scene = _two_combatant_scene(obs, tgt, wall=False)
-    p = perceive(obs, tgt, scene, observer_flashed_groups=frozenset({SIGHT}))
+    p = perceive(obs, tgt, scene, observer_flashed_groups=frozenset({SIGHT}), roller=NoDice())
     assert p.targetable_physical is False
     assert p.kind == "invisible"
 
@@ -800,7 +800,7 @@ def test_perceive_radar_observer_unaffected_by_sight_flash():
     tgt = _hero_with_sense("NORMALSIGHT")
     tgt.id = "target"
     scene = _two_combatant_scene(obs, tgt, wall=False)
-    p = perceive(obs, tgt, scene, observer_flashed_groups=frozenset({SIGHT}))
+    p = perceive(obs, tgt, scene, observer_flashed_groups=frozenset({SIGHT}), roller=NoDice())
     assert p.targetable_physical is True
     assert "radar" in p.via
 
@@ -903,7 +903,7 @@ def test_darkness_zone_blocks_sight_on_crossing_ray():
     obs = _hero_with_sense("NORMALSIGHT")
     tgt = _hero_with_sense("NORMALSIGHT")
     scene = _scene_with_constructs(obs, tgt, [_darkness_zone(sense_group="sight")])
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is False
     assert p.kind in ("occluded", "invisible")
 
@@ -921,7 +921,7 @@ def test_darkness_beats_penetrative_sight_sense():
     assert spatial[0].group == SIGHT
     tgt = _hero_with_sense("NORMALSIGHT")
     scene = _scene_with_constructs(obs, tgt, [_darkness_zone(sense_group="sight")])
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is False   # Darkness beats Nightvision
 
 
@@ -929,7 +929,7 @@ def test_non_sight_sense_perceives_through_sight_darkness():
     obs = _hero_with_sense("RADAR")         # RADIO group
     tgt = _hero_with_sense("NORMALSIGHT")
     scene = _scene_with_constructs(obs, tgt, [_darkness_zone(sense_group="sight")])
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is True
     assert "radar" in p.via
 
@@ -951,7 +951,7 @@ def test_creator_with_immunity_sees_through_own_darkness():
             "target": Position(20, 5, 1.5),
         },
     )
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is True    # creator + immunity sees through
 
 
@@ -972,7 +972,7 @@ def test_creator_without_immunity_is_blind_in_own_darkness():
             "target": Position(20, 5, 1.5),
         },
     )
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_physical is False   # creator without immunity is blind
 
 
@@ -990,7 +990,7 @@ def test_mental_darkness_blocks_mind_scan():
         elevation_range_m=(0.0, 3.0), sense_group="mental",
     )
     scene = _scene_with_constructs(obs, tgt, [sight_dz, mental_dz])
-    p = perceive(obs, tgt, scene)
+    p = perceive(obs, tgt, scene, roller=NoDice())
     assert p.targetable_mental is False
     assert "mindscan" not in p.via
 
@@ -999,7 +999,7 @@ def test_darkness_gate_fails_open_without_scene_or_positions():
     obs = _hero_with_sense("NORMALSIGHT")
     tgt = _hero_with_sense("NORMALSIGHT")
     # scene-less call → no darkness gate, still perceives by sight via no-scene
-    p = perceive(obs, tgt, None)
+    p = perceive(obs, tgt, None, roller=NoDice())
     assert p.targetable_physical is True
 
 

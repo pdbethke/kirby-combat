@@ -268,8 +268,8 @@ def _surprise_for(session: CombatSession, actor, target):
     Surprised bonus". So no angle is computed here, and none should be.
     """
     from kirby_combat.concealment import concealment_for
-    from kirby_combat.perception import is_surprised
     from kirby_combat.resolution.surprise import surprise_for
+    from kirby_combat.sight import surprised_by
 
     scene = getattr(session, "scene", None)
     if scene is None:
@@ -284,14 +284,29 @@ def _surprise_for(session: CombatSession, actor, target):
     if hidden:
         return surprise_for(target=target, perceives_attacker=False)
 
-    try:
-        blind = is_surprised(
-            observer=target, attacker=actor, scene=scene,
-            attacker_invisible=invisible, attacker_hidden=hidden,
-        )
-    except Exception:
-        return None                     # fail OPEN: never invent a surprise
+    # THE DICE ARE ON THE LOG (batch D item 1). A Fringe PER roll (6E1
+    # p.242) was drawn here from fresh, unseeded dice on every asking, and a
+    # bare ``except Exception`` read any fault as "not surprised". Now it is
+    # read back: `sight.surprise_roll` rolled it with the fight's dice when
+    # the attack was announced (or his own Phase did, 6E2 p.127), and
+    # `sight.surprised_by` replays it. A stat block is 6E2 p.9's normal
+    # human (`as_sensing_observer`) rather than a fault to swallow.
+    blind = surprised_by(session, target, actor, attacker_invisible=invisible)
     return surprise_for(target=target, perceives_attacker=not blind)
+
+
+def _roll_for_surprise(session: CombatSession, attack: AttackInput, roller
+                       ) -> CombatSession:
+    """`sight.surprise_roll` for the man this attack is aimed at, before the
+    fold reads it (`_surprise_for`). A door with a session and the fight's
+    dice calls this; the fold itself stays a read."""
+    from kirby_combat.sight import surprise_roll
+
+    attacker_id = getattr(attack.attacker, "id", None)
+    target_id = getattr(attack.target, "id", None)
+    if attacker_id not in session.combatants or target_id not in session.combatants:
+        return session
+    return surprise_roll(session, target_id, attacker_id, roller)
 
 
 def _activation_check(session: CombatSession, attack: AttackInput, roller):
@@ -775,7 +790,12 @@ def resolve_attack_in_session(
 
     # EVERY PER-FIGHT CONDITION ON THE TWO CVs, at this one door. See
     # `_fold_session_cvs`: these rules reached the plain-attack resolver and
-    # none of the other six callers that arrive here.
+    # none of the other six callers that arrive here. Whether he is
+    # Surprised may need his PER roll: made now with the fight's dice and
+    # recorded, unless the announcement or his own Phase already made it
+    # (`sight.surprise_roll`, batch D item 1).
+    if attack.surprise is None:
+        session = _roll_for_surprise(session, attack, roller or session.dice_roller)
     attack = _fold_session_cvs(session, attack, combat_type)
 
     cover_level, cover_ocv = _cover_against(session, attack, template)

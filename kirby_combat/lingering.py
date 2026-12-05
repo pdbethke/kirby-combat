@@ -639,7 +639,7 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
     """
     from kirby_combat.actions.recording import (
         _activation_check, _cover_against, _fold_session_cvs,
-        _record_failed_activation, _spend_attack_end, apply_side_effects,
+        _record_failed_activation, _roll_for_surprise, _spend_attack_end, apply_side_effects,
     )
     from kirby_combat.endurance import end_cost
     from kirby_combat.models import AttackResult
@@ -658,6 +658,8 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         return apply_side_effects(s, attack, template, roller=roller,
                                   failed=True), result
 
+    if attack.surprise is None:
+        session = _roll_for_surprise(session, attack, roller)
     folded = _fold_session_cvs(session, attack, combat_type)
     cover_level, cover_ocv = _cover_against(session, folded, template)
     if cover_ocv:

@@ -554,8 +554,16 @@ def react_to_attack(
     from kirby_combat.actions.held_action import HeldAction
     from kirby_combat.actions.reactive.abort import mark_aborting, mark_aborting_with_held
 
+    from kirby_combat.sight import surprise_roll
+
     taken: list[tuple[str, Reaction]] = []
     for defender_id in area_defenders(session, attacker, incoming):
+        # Whether he is Surprised (6E2 p.24 refuses a Surprised man the
+        # Abort, p.52 halves his DCV) may need his PER roll against an
+        # Invisible attacker (6E1 p.242): rolled once, here, with the
+        # fight's dice, and read by the Abort and the attack alike.
+        if incoming.kind in REACTABLE_KINDS:
+            session = surprise_roll(session, defender_id, attacker.id, roller)
         menu = reaction_menu(session, attacker, incoming, defender_id)
         if not menu:
             continue

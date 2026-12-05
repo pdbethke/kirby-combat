@@ -206,9 +206,9 @@ def test_the_view_reads_the_recorded_roll_and_rolls_none(monkeypatch):
     could show a man his character had not found. It now reads the same
     `sight.Sight` the menu reads: the roll recorded on the log
     (`PerceptionRolled`), and rolls nothing itself."""
+    import kirby_dice
     from kirby_dice import FakeRoller
 
-    from kirby_combat import perception
     from kirby_combat.enumeration import _MOVEMENT_ACTION_KINDS
     from kirby_combat.loop.run import _situation_for
     from kirby_combat.sight import roll_perception
@@ -216,7 +216,7 @@ def test_the_view_reads_the_recorded_roll_and_rolls_none(monkeypatch):
     def no_fresh_dice():
         raise AssertionError("the view drew fresh dice")
 
-    monkeypatch.setattr(perception.RandomRoller, "fresh", staticmethod(no_fresh_dice))
+    monkeypatch.setattr(kirby_dice.RandomRoller, "fresh", staticmethod(no_fresh_dice))
     for dice, found in (([3, 3, 3], True), ([6, 6, 6], False)):
         session = roll_perception(
             an_invisible_fighter_session(close_enough_for_the_fringe=True),

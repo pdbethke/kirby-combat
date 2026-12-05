@@ -37,7 +37,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from kirby_combat.perception import perceive
+from kirby_combat.perception import NoDice, perceive
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
 
@@ -53,7 +53,7 @@ def _occluded_enemy(situation: Situation) -> Any | None:
     if scene is None:
         return None
     for enemy in situation.enemies:
-        if perceive(situation.actor, enemy, scene).occluder_id:
+        if perceive(situation.actor, enemy, scene, roller=NoDice()).occluder_id:
             return enemy
     return None
 

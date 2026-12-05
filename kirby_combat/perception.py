@@ -9,7 +9,6 @@ from kirby_combat.parts import parts_of
 import math
 from dataclasses import dataclass, field
 
-from kirby_dice import RandomRoller
 from kirby_combat.resolution.line_of_sight import has_line_of_sight
 from kirby_world.geometry import (
     first_blocking_surface, first_blocking_wall, path_crosses_polygon, point_in_polygon_xy,
@@ -484,7 +483,7 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
              target_hidden: bool = False, stealth_movement_modifier: int = 0,
              observer_flashed_groups: frozenset[str] = frozenset(),
              mind_scan_locked: bool = False,
-             roller=None) -> Perception:
+             roller) -> Perception:
     """Per-sense perception (spec §1). Sight + bought Targeting senses resolve
     LoS/occlusion; per-Sense-Group Invisibility blocks the covered senses
     (with a ≤2m Fringe PER roll unless the power has No Fringe); a Hidden
@@ -495,13 +494,18 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
     the lock is earned with an MCV Attack Roll and an Effect Roll (6E1
     p.263-265). A lock is "a two-way circuit" (p.265), so the locked-on mind
     has the same line of sight back even with no Mind Scan of its own.
-    Pure: no DB, no mutation."""
+    Pure: no DB, no mutation.
+
+    ``roller`` is REQUIRED and has no fallback (batch D item 1): the fight's
+    dice (`sight.RecordingRoller` over the Phase's roller), recorded dice
+    replayed (`sight.ReplayRoller`), `NoDice` for a read that must not roll,
+    or `NotRolled` for a contest nobody rolled. Until 0.44.0 a caller that
+    passed none got fresh, unseeded dice, so the same seed could fight two
+    ways and the roll was on no row."""
     if roller is None:
-        # KNOWN DEFECT (2026-11-26): a caller that passes no roller gets
-        # fresh, unrecorded dice for any PER roll or Stealth contest, so
-        # such a read cannot be replayed. Kept as before, now named, until
-        # every caller threads the Phase's roller.
-        roller = RandomRoller.fresh()
+        raise ValueError(
+            "perceive needs a roller: the fight's dice, recorded dice "
+            "(sight.ReplayRoller), NoDice for a read, or NotRolled")
 
     via_physical: list[str] = []
     via_mental: list[str] = []
@@ -662,7 +666,7 @@ def has_combat_sense(hero) -> bool:
     return _has_talent(hero, "COMBAT_SENSE")
 
 
-def is_surprised(*, observer, attacker, scene, roller=None,
+def is_surprised(*, observer, attacker, scene, roller,
                  attacker_invisible: bool = False,
                  attacker_hidden: bool = False) -> bool:
     """Whether ``observer`` is Surprised by ``attacker`` (spec §1e).
@@ -680,13 +684,30 @@ def is_surprised(*, observer, attacker, scene, roller=None,
 
     The "observer is not already expecting attacks" gate (turn/awareness state)
     is applied by the driver, which knows the combat clock — this function only
-    answers the pure perception question."""
+    answers the pure perception question.
+
+    ``roller`` is required (see `perceive`): `sight.surprise_roll` rolls it
+    with the fight's dice and records it, and `actions.recording` replays
+    the recorded dice here."""
     from kirby_combat.identity import build_in_play
 
-    if _has_talent(build_in_play(observer), "DANGER_SENSE"):
+    # Danger Sense is a Talent on a BUILD; a flat stat block has none to
+    # read (and `build_in_play` refuses one), so he has no Danger Sense.
+    if (getattr(observer, "hero", None) is not None
+            and _has_talent(build_in_play(observer), "DANGER_SENSE")):
         return False
-    p = perceive(observer, attacker, scene,
-                 target_invisible=attacker_invisible,
-                 target_hidden=attacker_hidden,
-                 roller=roller)
+    p = surprise_perception(observer=observer, attacker=attacker, scene=scene,
+                            roller=roller, attacker_invisible=attacker_invisible,
+                            attacker_hidden=attacker_hidden)
     return not (p.targetable_physical or p.targetable_mental)
+
+
+def surprise_perception(*, observer, attacker, scene, roller,
+                        attacker_invisible: bool,
+                        attacker_hidden: bool) -> Perception:
+    """The `Perception` `is_surprised` judges, with the same inputs, so the
+    roll `sight.surprise_roll` records is the roll `is_surprised` replays."""
+    return perceive(observer, attacker, scene,
+                    target_invisible=attacker_invisible,
+                    target_hidden=attacker_hidden,
+                    roller=roller)

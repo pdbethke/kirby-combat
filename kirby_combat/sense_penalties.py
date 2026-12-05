@@ -504,15 +504,19 @@ def cannot_perceive(session: "CombatSession", observer, opponent) -> bool:
     "I could not read his senses".
     """
     from kirby_combat.actions.flash import Flash
-    from kirby_combat.perception import perceive
+    from kirby_combat.perception import NoDice, perceive
 
     if observer is None or opponent is None:
         return False
     _, flashed = Flash.is_flashed(session, getattr(observer, "id", ""))
+    # A READ: no concealment is passed, so `perceive` owes no roll, and
+    # `NoDice` refuses loudly if that ever changes (batch D item 1) rather
+    # than drawing unrecorded dice.
     perception = perceive(
         as_sensing_observer(observer), opponent,
         getattr(session, "scene", None),
         observer_flashed_groups=frozenset(flashed),
+        roller=NoDice(),
     )
     return not perception.targetable_physical
 

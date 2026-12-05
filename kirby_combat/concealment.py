@@ -201,12 +201,11 @@ def perceives(session, observer, target, *, roller, **kwargs: Any) -> bool:
     NOT ALWAYS A READ, WHICH IS WHY `roller` IS REQUIRED. `perceive` rolls
     in exactly two places: the PER roll for an Invisible target's Fringe
     within 2 m, and a Hidden target's opposed Stealth contest. Every other
-    pair is deterministic. `perceive` builds its own `RandomRoller` when
-    handed none, so a caller that omitted it would get a different answer
-    for those two pair kinds on every call --- which is fine for a
-    one-shot question and fatal for anything replayed. There is no
-    default here: the caller says which roller, or the call does not
-    happen.
+    pair is deterministic. Until 0.44.0 `perceive` built its own fresh
+    `RandomRoller` when handed none, so a caller that omitted it got a
+    different answer for those two pair kinds on every call --- fatal for
+    anything replayed. `perceive` now refuses a missing roller too (batch
+    D item 1): the caller says which roller, or the call does not happen.
 
     `sense_penalties.cannot_perceive` is a NARROWER question and stays its
     own predicate: it asks only `targetable_physical`, because a CV
