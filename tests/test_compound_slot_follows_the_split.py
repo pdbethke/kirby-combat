@@ -105,3 +105,18 @@ def test_a_compound_slot_takes_no_share_between_off_and_full():
     ids = {sl.name: sl.slot_id for sl in fw.slots}
     with pytest.raises(ValueError, match="Shellblast.*cannot be split"):
         validate_split(fw, {ids["Shellblast"]: 25, ids["Bolt"]: 0})
+
+
+def test_a_compound_parts_attack_is_in_its_slot():
+    """Fix round 1, M8. Slot rules (the split's END, Lockout, one slot a
+    Phase) key on the attack's ``slot_id``/``framework_id``. A Compound
+    part's parent is the compound, not the framework, so its attack had an
+    empty ``slot_id`` and no slot rule saw it as the Multipower's. It now
+    carries its slot's, live and rebuilt."""
+    live = _split(_man(), shellblast=45, bolt=15)
+    (fw,) = live.framework_view()
+    ids = {sl.name: sl.slot_id for sl in fw.slots}
+    for who in (live, _rebuilt(live)):
+        zap = next(a for a in who.attacks if a.name == "Zap")
+        assert zap.slot_id == ids["Shellblast"]
+        assert zap.framework_id == fw.framework_id

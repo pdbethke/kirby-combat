@@ -758,6 +758,7 @@ def _slot_contribution(power, points: int, *, str_for_augmentation: int,
             descend(part)
 
     descend(priced)
+    slot = _slot_identity(power)
     attacks: list[AttackPower] = []
     movement: list[MovementCapability] = []
     defenses: list[DefenseItem] = []
@@ -775,7 +776,8 @@ def _slot_contribution(power, points: int, *, str_for_augmentation: int,
             # an id-less slot derives its id from id(power); the copy's differs.
             attack = replace(attack, slot_id=_slot_id_of(power))
         if attack is not None:
-            attacks.append(attack)
+            attacks.append(attack if obj is priced
+                           else _with_enclosing_slot(attack, slot))
         # A slot holding points is on the sheet (`pd_ed_points`), so a PD/ED
         # slot's Hardened share (6E1 p.149) is an item here as it is live.
         # Without it a rebuilt man kept the written item whatever the split.
@@ -1382,7 +1384,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         """
         out: list[AttackPower] = []
         seen_ids: set[int] = set()  # recursion guard, not xmlid dedup
-        def _walk(power_list):
+        def _walk(power_list, enclosing=None):
             for p in power_list or []:
                 pid = id(p)
                 if pid in seen_ids:
@@ -1413,8 +1415,9 @@ class HeroCombatant(Stunnable, CombatParticipant):
                                 # an id-less slot derives its id from id(power);
                                 # the copy's differs from the original's.
                                 built = replace(built, slot_id=slot_id)
-                            out.append(built)
-                _walk(parts_of(p))
+                            out.append(_with_enclosing_slot(built, enclosing))
+                own = _slot_identity(p)
+                _walk(parts_of(p), own if own["slot_id"] else enclosing)
 
         _walk(self._build().powers)
         # Carried weapons. Second, so an innate power keeps its position in
@@ -3992,6 +3995,42 @@ class MeleeViewNeedsTheBuild(Exception):
     `_try_attack`'s "not an attack that builds" net cannot swallow it."""
 
 
+def _slot_identity(power) -> dict[str, str]:
+    """The framework slot ``power`` IS: ``slot_id``, ``framework_xmlid``,
+    ``framework_id``, ``framework_name``, all "" for a power that is no
+    slot (its ``parent`` is no framework). The one reading, for an attack
+    built from the slot and for the parts of a Compound Power slot, whose
+    own parent is the compound (`_with_enclosing_slot`)."""
+    from kirby_cost.io.framework_access import framework_kind
+
+    parent = getattr(power, "parent", None)
+    fw_kind = None
+    if parent is not None:
+        try:
+            fw_kind = framework_kind(parent)
+        except Exception:
+            fw_kind = None
+    if not fw_kind:
+        return {"slot_id": "", "framework_xmlid": "", "framework_id": "",
+                "framework_name": ""}
+    return {"slot_id": _slot_id_of(power),
+            "framework_xmlid": getattr(parent, "xmlid", "") or "",
+            "framework_id": str(getattr(parent, "id", "") or ""),
+            "framework_name": getattr(parent, "name", "") or ""}
+
+
+def _with_enclosing_slot(attack: AttackPower, slot: dict[str, str] | None
+                         ) -> AttackPower:
+    """A Compound Power part's attack, placed in the slot the compound
+    fills (6E1 p.121, p.404-406): its own parent is the compound, so it
+    read as no slot and no slot rule (the split, Lockout, the slot's END)
+    saw it. Fix round 1, M8. An attack already in a slot, or outside any,
+    is returned as it is."""
+    if slot is None or not slot["slot_id"] or attack.slot_id:
+        return attack
+    return replace(attack, **slot)
+
+
 class RangeNotStated(LookupError):
     """An attack power with no ``range_value``: its maximum Range (6E1
     p.131, p.346) is the cost engine's to state. Not a ValueError, so
@@ -4028,21 +4067,11 @@ def _build_attack_power(
     name = (getattr(power, "name", None) or "").strip() or xmlid
 
     # Framework slot identity — slots are top-level powers whose .parent is a framework.
-    parent = getattr(power, "parent", None)
-    if _fw_access and parent is not None:
-        try:
-            fw_kind = framework_kind(parent)
-        except Exception:
-            fw_kind = None
-    else:
-        fw_kind = None
-    framework_xmlid = (getattr(parent, "xmlid", "") or "") if fw_kind else ""
-    framework_id = (str(getattr(parent, "id", "") or "") if fw_kind else "")
-    framework_name = ((getattr(parent, "name", "") or "") if fw_kind else "")
-    if fw_kind:
-        slot_id = _slot_id_of(power)
-    else:
-        slot_id = ""
+    identity = _slot_identity(power)
+    slot_id = identity["slot_id"]
+    framework_xmlid = identity["framework_xmlid"]
+    framework_id = identity["framework_id"]
+    framework_name = identity["framework_name"]
 
     # AVAD / NND detection — uses the Task-1 accessor which reads assigned_modifiers[].input.
     if _fw_access:
