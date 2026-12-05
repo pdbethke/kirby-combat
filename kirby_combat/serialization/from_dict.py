@@ -130,9 +130,10 @@ class FightPredates043(ValueError):
 
 
 class FightPredates044(ValueError):
-    """A recorded AttackPower with no `line_of_sight`: the fight was recorded
-    before kirby-combat 0.44.0, when an attack's maximum Range became the
-    cost engine's (6E1 p.131, p.346), and must be re-recorded."""
+    """A fight recorded before kirby-combat 0.44.0, which must be
+    re-recorded: an AttackPower with no `line_of_sight` (an attack's maximum
+    Range became the cost engine's, 6E1 p.131, p.346), or a framework slot
+    with no `attacks` (a Compound Power slot is all its attack parts)."""
 
 
 def _coerce_field(field_type: Any, value: Any) -> Any:
@@ -441,6 +442,15 @@ def _snapshot_from_dict(data: dict) -> Any:
     for record in (data, data.get("other_identity") or {}):
         for fw in record.get("frameworks", ()):
             for slot in fw.get("slots", ()):
+                if "attacks" not in slot:
+                    raise FightPredates044(
+                        f"combatant snapshot {data.get('id')!r}: slot "
+                        f"{slot.get('slot_id')!r} of framework "
+                        f"{fw.get('framework_id')!r} has no `attacks` --- it "
+                        "was recorded before 0.44.0, when a slot carried one "
+                        "`attack` and a Compound Power slot showed only its "
+                        "last attack part. Re-record it from the canonical "
+                        "character with HeroCombatant.from_build(...).")
                 if "steps" not in slot:
                     raise ValueError(
                         f"combatant snapshot {data.get('id')!r}: slot "

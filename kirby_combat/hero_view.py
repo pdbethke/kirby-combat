@@ -1467,10 +1467,9 @@ class HeroCombatant(Stunnable, CombatParticipant):
         from kirby_cost.io.framework_access import framework_kind
 
         parent = getattr(power, "parent", None)
-        try:
-            kind = framework_kind(parent) if parent is not None else None
-        except Exception:
-            kind = None
+        # None is the one "not a slot" answer (`_slot_identity`); a fault
+        # in the cost engine raises (re-review N3).
+        kind = framework_kind(parent) if parent is not None else None
         if not kind:
             return None
         framework_id = str(getattr(parent, "id", "") or "")
@@ -2408,11 +2407,14 @@ class HeroCombatant(Stunnable, CombatParticipant):
         )
         from kirby_combat.models import FrameworkView, PricedSlotView, SlotView
 
-        attack_by_slot: dict[str, "AttackPower"] = {
-            a.slot_id: a for a in _with_adjusted_dice(
-                self._attacks_from_build(at_split=False), self.state.adjusted_dice)
-            if a.slot_id
-        }
+        # Every attack of each slot, in the order written: a Compound Power
+        # slot's attack parts all carry its slot id (`_with_enclosing_slot`),
+        # and the slot is all of them at once (6E1 p.121; re-review N2).
+        attacks_by_slot: dict[str, list["AttackPower"]] = {}
+        for a in _with_adjusted_dice(
+                self._attacks_from_build(at_split=False), self.state.adjusted_dice):
+            if a.slot_id:
+                attacks_by_slot.setdefault(a.slot_id, []).append(a)
         ladders = self._ladders() if priced else None
         out: list[FrameworkView] = []
         for p in (self._build().powers or []):
@@ -2424,16 +2426,16 @@ class HeroCombatant(Stunnable, CombatParticipant):
             slots: list[SlotView] = []
             for child in framework_slots(self._build(), p):
                 cx = (getattr(child, "xmlid", "") or "").upper()
-                # Exact same formula as _build_attack_power so attack_by_slot links.
+                # Exact same formula as _build_attack_power so attacks_by_slot links.
                 sid = _slot_id_of(child)
-                atk = attack_by_slot.get(sid)
+                atks = tuple(attacks_by_slot.get(sid, ()))
                 plain = dict(
                     slot_id=sid,
                     name=_slot_label(child, hero=self.hero),
                     active_points=int(getattr(child, "active_cost", 0) or 0),
                     variable=slot_is_variable(p, child),
-                    kind=("attack" if atk is not None else "other"),
-                    attack=atk,
+                    kind=("attack" if atks else "other"),
+                    attacks=atks,
                 )
                 slots.append(
                     SlotView(**plain) if ladders is None else PricedSlotView(
@@ -4004,12 +4006,12 @@ def _slot_identity(power) -> dict[str, str]:
     from kirby_cost.io.framework_access import framework_kind
 
     parent = getattr(power, "parent", None)
-    fw_kind = None
-    if parent is not None:
-        try:
-            fw_kind = framework_kind(parent)
-        except Exception:
-            fw_kind = None
+    # `framework_kind` answers None for a parent that is no framework (its
+    # tests are isinstance, and raise nothing): that is the one "not a slot"
+    # case. Anything it raises is a cost-engine fault and is not read as
+    # "no slot", which would take the slot's rules off the power (re-review
+    # N3).
+    fw_kind = framework_kind(parent) if parent is not None else None
     if not fw_kind:
         return {"slot_id": "", "framework_xmlid": "", "framework_id": "",
                 "framework_name": ""}

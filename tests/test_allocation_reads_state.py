@@ -28,7 +28,7 @@ from kirby_combat.template import CombatTemplate
 
 def _view() -> FrameworkView:
     slots = [SlotView(slot_id=i, name=i, active_points=p, variable=True,
-                      kind="attack", attack=None)
+                      kind="attack", attacks=())
              for i, p in (("bolt", 40), ("wind", 40), ("wall", 40))]
     return FrameworkView(framework_id="kmp", xmlid="MULTIPOWER", name="MP",
                          kind="multipower", reserve_or_pool=60, slots=slots)
@@ -44,7 +44,7 @@ def _priced_view() -> FrameworkView:
         framework_id="kmp", xmlid="MULTIPOWER", name="MP", kind="multipower",
         reserve_or_pool=60, slots=[PricedSlotView(
             slot_id=sl.slot_id, name=sl.name, active_points=sl.active_points,
-            variable=True, kind="attack", attack=None,
+            variable=True, kind="attack", attacks=(),
             steps=tuple(SlotStep(p, f"{p} pts", SlotEffect.nothing())
                         for p in range(0, sl.active_points + 1, 10)))
             for sl in _view().slots])

@@ -201,7 +201,7 @@ def test_a_priced_slot_view_must_state_its_steps():
     from kirby_combat.models import PricedSlotView
     with pytest.raises(TypeError):
         PricedSlotView(slot_id="a", name="a", active_points=1, variable=True,
-                       kind="other")
+                       kind="other", attacks=())
 
 
 def test_the_rebuilt_plain_view_equals_the_live_plain_view():

@@ -276,7 +276,11 @@ class SlotView:
     active_points: int
     variable: bool
     kind: str                       # "attack" | "defense" | "movement" | "other"
-    attack: "AttackPower | None" = None
+    #: Every attack the slot makes, in the order written: one for a Blast
+    #: slot, one per attack part of a Compound Power slot (6E1 p.121, all
+    #: its powers at once), none for a slot that attacks nobody. Required:
+    #: a slot says what it attacks with, or that it attacks with nothing.
+    attacks: tuple[AttackPower, ...] = field(kw_only=True)
 
 
 @dataclass

@@ -11,7 +11,7 @@ def test_framework_view_exposes_multipower_reserve_and_typed_slots():
     assert all(s.slot_id and s.name for s in mp.slots)
     assert all(isinstance(s.variable, bool) and s.active_points >= 0 for s in mp.slots)
     # an AVAD attack slot is linked and carries its alternate defense
-    assert any(s.attack is not None and s.attack.avad for s in mp.slots)
+    assert any(a.avad for s in mp.slots for a in s.attacks)
     # attack slots are classified as kind="attack"
     assert any(s.kind == "attack" for s in mp.slots)
 

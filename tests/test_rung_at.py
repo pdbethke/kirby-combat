@@ -12,7 +12,7 @@ from kirby_combat.split_menu import rung_at
 def _slot():
     steps = tuple(SlotStep(p, f"{p} pts" if p else "", SlotEffect.nothing())
                   for p in (0, 3, 6, 9, 12))
-    return PricedSlotView("rp", "Resistant Protection", 12, True, "defense",
+    return PricedSlotView("rp", "Resistant Protection", 12, True, "defense", attacks=(),
                           steps=steps)
 
 

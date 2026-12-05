@@ -60,7 +60,7 @@ class _WithFramework(_SyntheticCombatant):
                 return FrameworkView(v.framework_id, v.xmlid, v.name, v.kind,
                                      v.reserve_or_pool, [
                     PricedSlotView(s.slot_id, s.name, s.active_points, s.variable,
-                                   s.kind, s.attack, steps=(
+                                   s.kind, attacks=s.attacks, steps=(
                                        SlotStep(0, "", SlotEffect.nothing()),
                                        SlotStep(s.active_points, s.name,
                                                 SlotEffect.nothing())))
@@ -105,9 +105,9 @@ def _psi(*, lockout: bool):
         kind="multipower", reserve_or_pool=120,
         slots=[
             SlotView(slot_id="src-MINDCONTROL", name="Will", active_points=60,
-                     variable=False, kind="attack"),
+                     variable=False, kind="attack", attacks=()),
             SlotView(slot_id="src-MENTALBLAST", name="Mind Blast", active_points=60,
-                     variable=False, kind="attack"),
+                     variable=False, kind="attack", attacks=()),
         ],
     )
     fields = {f.name: getattr(base, f.name) for f in dataclasses.fields(base)}

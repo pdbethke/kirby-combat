@@ -37,6 +37,11 @@ _CHARS = ("STR", "DEX", "CON", "BODY", "STUN", "END", "SPD", "PD", "ED",
 
 
 def _man():
+    return _man_with_parts([])
+
+
+def _man_with_parts(more_parts: list[dict]):
+    """`_man`, with ``more_parts`` added to Shellblast after Zap and Shell."""
     from kirby_cost.io.build_json import build_from_json
 
     from kirby_combat.hero_view import HeroCombatant
@@ -56,6 +61,7 @@ def _man():
                   "levels": 6, "input": "ED"},
                  {"id": "990904", "xmlid": "FORCEFIELD", "name": "Shell",
                   "levels": 10, "pd_levels": 5, "ed_levels": 5},
+                 *more_parts,
              ]},
             {"id": "990905", "xmlid": "ENERGYBLAST", "name": "Bolt",
              "levels": 4, "input": "ED", "parent": "990901",
@@ -120,3 +126,55 @@ def test_a_compound_parts_attack_is_in_its_slot():
         zap = next(a for a in who.attacks if a.name == "Zap")
         assert zap.slot_id == ids["Shellblast"]
         assert zap.framework_id == fw.framework_id
+
+
+def test_the_framework_view_shows_a_compound_slot_whole():
+    """Re-review N2. After M8 every attack part of a Compound slot carries
+    the slot's id, and the framework view kept one attack per slot id, so a
+    slot with two attack parts showed only the last (6E1 p.121: a Compound
+    Power is all its powers at once). The view carries every attack part,
+    in the order they are written, live and rebuilt, and the page's slot
+    line names each."""
+    from kirby_combat.brief_detail import framework_lines
+
+    sear = {"id": "990906", "xmlid": "ENERGYBLAST", "name": "Sear",
+            "levels": 2, "input": "ED"}
+    live = _split(_man_with_parts([sear]), shellblast=55, bolt=0)
+    for who in (live, _rebuilt(live)):
+        (fw,) = who.framework_view()
+        slot = next(sl for sl in fw.slots if sl.name == "Shellblast")
+        assert slot.kind == "attack"
+        assert [(a.name, a.damage_dice) for a in slot.attacks] == [
+            ("Zap", 6), ("Sear", 2)]
+        bolt = next(sl for sl in fw.slots if sl.name == "Bolt")
+        assert [a.name for a in bolt.attacks] == ["Bolt"]
+    from types import SimpleNamespace
+
+    page = framework_lines(SimpleNamespace(actor=live, menu=[]))
+    line = next(ln for ln in page if "Shellblast" in ln)
+    assert "Zap 6d6 normal as bought" in line and "Sear 2d6 normal as bought" in line
+
+
+def test_a_slot_recorded_with_one_attack_is_refused_by_name():
+    """A snapshot from before 0.44.0 carries `attack`, not `attacks`: it is
+    refused, not read as a slot that attacks nobody (old fights are
+    disposable, Peter 2026-12-03)."""
+    from kirby_combat.serialization import from_dict, to_dict
+    from kirby_combat.serialization.from_dict import FightPredates044
+
+    data = json.loads(json.dumps(to_dict(_split(_man(), shellblast=45, bolt=15))))
+
+    def _old(node):
+        if isinstance(node, dict):
+            if "attacks" in node and "steps" in node:
+                atks = node.pop("attacks")
+                node["attack"] = atks[-1] if atks else None
+            for v in node.values():
+                _old(v)
+        elif isinstance(node, list):
+            for v in node:
+                _old(v)
+
+    _old(data)
+    with pytest.raises(FightPredates044, match="attacks"):
+        from_dict(data)

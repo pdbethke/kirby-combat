@@ -65,7 +65,7 @@ def _framework(reserve, slot_points):
         framework_id="fw1", xmlid="MULTIPOWER", name="Brick Tricks",
         kind="multipower", reserve_or_pool=reserve,
         slots=[SlotView(slot_id=f"s{i}", name=f"s{i}", active_points=p,
-                        variable=False, kind="attack")
+                        variable=False, kind="attack", attacks=())
                for i, p in enumerate(slot_points, 1)],
     )
 
@@ -176,9 +176,9 @@ def test_a_fighter_with_no_attack_is_offered_his_weapon_first():
         kind="multipower", reserve_or_pool=45,
         slots=[
             SlotView(slot_id="legs", name="Leaping", active_points=44,
-                     variable=False, kind="movement"),
+                     variable=False, kind="movement", attacks=()),
             SlotView(slot_id="claws", name="Rending", active_points=45,
-                     variable=False, kind="attack"),
+                     variable=False, kind="attack", attacks=()),
         ],
     )
     from fixtures.synthetic_hero import synthetic_combatant
@@ -232,11 +232,11 @@ def test_it_does_not_offer_to_disarm_a_fighter_mid_fight():
         kind="multipower", reserve_or_pool=45,
         slots=[
             SlotView(slot_id="claws", name="Rending", active_points=45,
-                     variable=False, kind="attack"),
+                     variable=False, kind="attack", attacks=()),
             SlotView(slot_id="legs", name="Leaping", active_points=44,
-                     variable=False, kind="movement"),
+                     variable=False, kind="movement", attacks=()),
             SlotView(slot_id="skin", name="Armour", active_points=45,
-                     variable=False, kind="defense"),
+                     variable=False, kind="defense", attacks=()),
         ],
     )
     # Claws are ON, and they are the only thing he can hit with.
@@ -272,9 +272,9 @@ def test_he_may_trade_his_weapon_for_the_legs_to_reach_anybody():
         kind="multipower", reserve_or_pool=45,
         slots=[
             SlotView(slot_id="claws", name="Rending", active_points=45,
-                     variable=False, kind="attack"),
+                     variable=False, kind="attack", attacks=()),
             SlotView(slot_id="legs", name="Iron Grasshopper",
-                     active_points=44, variable=False, kind="movement"),
+                     active_points=44, variable=False, kind="movement", attacks=()),
         ],
     )
     from fixtures.synthetic_hero import synthetic_combatant
@@ -310,9 +310,9 @@ def test_the_offer_names_its_slots_and_what_it_switches_off():
         framework_id="fw1", xmlid="MULTIPOWER", name="Wind Magic",
         kind="multipower", reserve_or_pool=60,
         slots=[SlotView(slot_id="s1", name="Lightning Bolt", active_points=60,
-                        variable=False, kind="attack"),
+                        variable=False, kind="attack", attacks=()),
                SlotView(slot_id="s2", name="Wall Of Wind", active_points=45,
-                        variable=False, kind="other")],
+                        variable=False, kind="other", attacks=())],
     )
     # His Wall is up and he switches to the Bolt (a switch AWAY from his
     # only attack slot is withheld from an armed man: the O.K. Corral guard).
@@ -356,9 +356,9 @@ def test_the_brief_shows_the_reserve_in_use_and_what_fixed_means():
         framework_id="fw1", xmlid="MULTIPOWER", name="Wind Magic",
         kind="multipower", reserve_or_pool=60,
         slots=[SlotView(slot_id="s1", name="Wind Riding", active_points=60,
-                        variable=True, kind="other"),
+                        variable=True, kind="other", attacks=()),
                SlotView(slot_id="s3", name="Wall Of Wind", active_points=45,
-                        variable=False, kind="other")],
+                        variable=False, kind="other", attacks=())],
     )
     actor = _actor(fw)
     s = session_of(actor, fighter("foe", side=Side.named("y")))
@@ -375,7 +375,7 @@ def test_the_brief_shows_the_reserve_in_use_and_what_fixed_means():
         kind="multipower", reserve_or_pool=60,
         slots=[PricedSlotView(slot_id=sl.slot_id, name=sl.name,
                               active_points=sl.active_points,
-                              variable=sl.variable, kind=sl.kind,
+                              variable=sl.variable, kind=sl.kind, attacks=sl.attacks,
                               steps=(SlotStep(0, "", SlotEffect.nothing()),
                                      SlotStep(sl.active_points, f"{sl.name} up",
                                               SlotEffect.nothing())))

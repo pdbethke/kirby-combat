@@ -29,7 +29,7 @@ def _framework():
         kind="multipower", reserve_or_pool=45,
         slots=[PricedSlotView(
             slot_id=f"s{i}", name=f"s{i}", active_points=40, variable=False,
-            kind="attack",
+            kind="attack", attacks=(),
             steps=tuple(SlotStep(p, f"{p} pts", SlotEffect.nothing())
                         for p in (0, 40))) for i in (1, 2)],
     )

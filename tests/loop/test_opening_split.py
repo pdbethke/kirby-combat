@@ -48,9 +48,9 @@ def _magic(fid="kmp", name="Merrick's Magic"):
     return FrameworkView(
         framework_id=fid, xmlid="MULTIPOWER", name=name, kind="multipower",
         reserve_or_pool=60,
-        slots=[PricedSlotView("wind", "Wind", 60, True, "other", steps=_rungs(60, 5)),
-               PricedSlotView("bolt", "Bolt", 60, True, "other", steps=_rungs(60, 5)),
-               PricedSlotView("wall", "Wall", 45, False, "other", steps=_rungs(45, 45))])
+        slots=[PricedSlotView("wind", "Wind", 60, True, "other", attacks=(), steps=_rungs(60, 5)),
+               PricedSlotView("bolt", "Bolt", 60, True, "other", attacks=(), steps=_rungs(60, 5)),
+               PricedSlotView("wall", "Wall", 45, False, "other", attacks=(), steps=_rungs(45, 45))])
 
 
 def _fixed_only(fid="fmp"):
@@ -58,8 +58,8 @@ def _fixed_only(fid="fmp"):
     return FrameworkView(
         framework_id=fid, xmlid="MULTIPOWER", name="Claws and Legs",
         kind="multipower", reserve_or_pool=45,
-        slots=[PricedSlotView("claws", "Claws", 30, False, "other", steps=_rungs(30, 30)),
-               PricedSlotView("legs", "Legs", 30, False, "other", steps=_rungs(30, 30))])
+        slots=[PricedSlotView("claws", "Claws", 30, False, "other", attacks=(), steps=_rungs(30, 30)),
+               PricedSlotView("legs", "Legs", 30, False, "other", attacks=(), steps=_rungs(30, 30))])
 
 
 def _vpp():
@@ -78,7 +78,8 @@ class _Multipowered(_SyntheticCombatant):
         return [FrameworkView(v.framework_id, v.xmlid, v.name, v.kind,
                               v.reserve_or_pool,
                               [SlotView(s.slot_id, s.name, s.active_points,
-                                        s.variable, s.kind) for s in v.slots])
+                                        s.variable, s.kind, attacks=s.attacks)
+                               for s in v.slots])
                 for v in self._frameworks]
 
     def priced_framework(self, framework_id):

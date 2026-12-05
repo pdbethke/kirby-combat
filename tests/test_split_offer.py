@@ -310,7 +310,7 @@ def _fixed_only(reserve, costs, *, on):
     def view(priced):
         def slot(i, cost):
             plain = dict(slot_id=f"s{i}", name=f"Trick {i}", active_points=cost,
-                         variable=False, kind="other")
+                         variable=False, kind="other", attacks=())
             if not priced:
                 return SlotView(**plain)
             return PricedSlotView(**plain, steps=(
@@ -354,7 +354,7 @@ def test_a_multipower_with_one_variable_slot_is_still_offered_a_resplit():
 
     def view(priced):
         plain = dict(slot_id="v", name="Dial", active_points=30,
-                     variable=True, kind="other")
+                     variable=True, kind="other", attacks=())
         slot = (PricedSlotView(**plain, steps=tuple(
             SlotStep(p, f"Dial {p}", SlotEffect.nothing()) for p in (0, 10, 20, 30)))
             if priced else SlotView(**plain))
@@ -458,10 +458,10 @@ def _with_a_free_slot():
     return FrameworkView(
         framework_id="fw", xmlid="MULTIPOWER", name="Odds", kind="multipower",
         reserve_or_pool=60,
-        slots=[PricedSlotView("bolt", "Bolt", 60, True, "attack", steps=tuple(
+        slots=[PricedSlotView("bolt", "Bolt", 60, True, "attack", attacks=(), steps=tuple(
                    SlotStep(p, f"Bolt {p}", SlotEffect.nothing())
                    for p in range(0, 61, 5))),
-               PricedSlotView("naked", "Naked", 0, True, "other", steps=(
+               PricedSlotView("naked", "Naked", 0, True, "other", attacks=(), steps=(
                    SlotStep(0, "", SlotEffect.nothing()),
                    SlotStep(1, "Naked Resistant", SlotEffect.nothing())))])
 

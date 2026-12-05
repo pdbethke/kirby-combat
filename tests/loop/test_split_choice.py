@@ -35,18 +35,18 @@ def _view():
     return FrameworkView(
         framework_id="kmp", xmlid="MULTIPOWER", name="Merrick's Magic",
         kind="multipower", reserve_or_pool=60,
-        slots=[PricedSlotView("wind", "Wind", 60, True, "other", steps=_rungs(60, 1)),
-               PricedSlotView("bolt", "Bolt", 60, True, "attack", steps=_rungs(60, 5)),
-               PricedSlotView("wall", "Wall", 45, False, "other", steps=_rungs(45, 45))])
+        slots=[PricedSlotView("wind", "Wind", 60, True, "other", attacks=(), steps=_rungs(60, 1)),
+               PricedSlotView("bolt", "Bolt", 60, True, "attack", attacks=(), steps=_rungs(60, 5)),
+               PricedSlotView("wall", "Wall", 45, False, "other", attacks=(), steps=_rungs(45, 45))])
 
 
 def _plain_view():
     return FrameworkView(
         framework_id="kmp", xmlid="MULTIPOWER", name="Merrick's Magic",
         kind="multipower", reserve_or_pool=60,
-        slots=[SlotView("wind", "Wind", 60, True, "other"),
-               SlotView("bolt", "Bolt", 60, True, "attack"),
-               SlotView("wall", "Wall", 45, False, "other")])
+        slots=[SlotView("wind", "Wind", 60, True, "other", attacks=()),
+               SlotView("bolt", "Bolt", 60, True, "attack", attacks=()),
+               SlotView("wall", "Wall", 45, False, "other", attacks=())])
 
 
 def _choice(current=None):
@@ -204,7 +204,7 @@ def test_an_unpriced_view_cannot_check_a_variable_share():
 def test_a_fixed_only_split_needs_no_ladder():
     view = FrameworkView(
         framework_id="f", xmlid="MULTIPOWER", name="F", kind="multipower",
-        reserve_or_pool=45, slots=[SlotView("a", "A", 45, False, "other")])
+        reserve_or_pool=45, slots=[SlotView("a", "A", 45, False, "other", attacks=())])
     assert validate_split(view, {"a": 45}) == 45
 
 

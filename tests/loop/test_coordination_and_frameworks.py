@@ -59,7 +59,7 @@ def _slot(slot_id: str, points: int, *, variable: bool = False):
     variable one with a rung at every point as stand-ins, a fixed one with
     just off and on."""
     plain = dict(slot_id=slot_id, name=slot_id.title(), active_points=points,
-                 variable=variable, kind="attack", attack=None)
+                 variable=variable, kind="attack", attacks=())
     from kirby_combat.hero_view import SlotEffect, SlotStep
     from kirby_combat.models import PricedSlotView
 

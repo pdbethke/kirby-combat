@@ -915,13 +915,15 @@ def framework_lines(situation: "PhaseSituation") -> list[str]:
             out.append("  nothing in it yet")
         for slot in fw.slots:
             bits = [f"{slot.active_points} AP", "variable" if slot.variable else "fixed"]
-            atk = slot.attack
-            if atk is not None:
+            # Every attack the slot makes (a Compound slot makes all its
+            # parts' at once, 6E1 p.121), each named when there are several.
+            for atk in slot.attacks:
                 dice = f"{atk.damage_dice}{'½' if atk.half_die else ''}d6"
                 if atk.plus_one:
                     dice += "+1"
                 kind = "killing" if atk.damage_type == "killing" else "normal"
-                bits.append(f"{dice} {kind} as bought")
+                named = f"{atk.name} " if len(slot.attacks) > 1 else ""
+                bits.append(f"{named}{dice} {kind} as bought")
                 if atk.avad:
                     bits.append(f"NND, stopped only by {atk.avad_defense or 'its named defense'}")
             if points is not None:
