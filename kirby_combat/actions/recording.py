@@ -876,6 +876,11 @@ def resolve_attack_in_session(
             from kirby_combat.resolution.knockback import compute_knockback
 
             pool = kb_roller.roll_dice(kb_count, 6)
+            # ON THE ROW: `dice_rolled` reads `struck.dice`, and a pool
+            # rolled here never reached it, so a row said "3 dice, 8 m"
+            # with `dice_rolled["knockback"]` empty and the roll could not
+            # be checked from the log (the arsenal fight, seed 5).
+            struck = replace(struck, dice=replace(struck.dice, knockback=list(pool)))
             kb = compute_knockback(
                 body=kb_body, knockback_dice=list(pool),
                 kb_resistance_m=int(result.defense.knockback_resistance),
