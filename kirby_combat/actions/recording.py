@@ -1088,6 +1088,12 @@ def resolve_attack_in_session(
         # drawn (`damage_taken`). Empty on a miss.
         "damage_counted": ([int(v) for v in result.damage.dice_values.damage]
                            if result.damage is not None else []),
+        # ...and which of those were read as a 1/2d6 (their index in
+        # ``damage_counted``): a trim that leaves a half die reads the last
+        # kept die as one (`compute_damage`), so a reader summing the list
+        # must halve these (fix round 1, review M6).
+        "damage_counted_half_dice": (list(result.damage.half_dice_at)
+                                     if result.damage is not None else []),
         # WHAT EACH ROLLED MONEY DEFENSE DID (6E1 p.394, 6E2 p.110): its id,
         # the location or the 3d6 total and the roll it needed, and whether
         # it counted. Empty when none was judged (`armor_coverage`).

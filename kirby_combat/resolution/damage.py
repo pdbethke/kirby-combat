@@ -200,6 +200,7 @@ def compute_damage(
         is_partial=False,
         audit=audit,
         packets=(body,),
+        half_dice_at=((len(damage_values) - 1,) if half_die_value is not None else ()),
     )
 
 
@@ -227,8 +228,13 @@ def _compute_split(
         f"{'½' if power.half_die else ''}d6 {power.damage_type} in two packets")]
     killing = power.damage_type == "killing"
     bodies: list[int] = []
+    half_at: list[int] = []
     stun = 0
+    start = 0
     for n, (packet, values) in enumerate(values_by_packet(power, dice.damage), 1):
+        if packet.half:
+            half_at.append(start + len(values) - 1)
+        start += len(values)
         part = replace(power, damage_dice=packet.full, half_die=packet.half,
                        plus_one=packet.plus_one, minus_one=packet.minus_one)
         half = values[-1] if packet.half else None
@@ -258,6 +264,7 @@ def _compute_split(
         is_partial=False,
         audit=audit,
         packets=tuple(bodies),
+        half_dice_at=tuple(half_at),
     )
 
 

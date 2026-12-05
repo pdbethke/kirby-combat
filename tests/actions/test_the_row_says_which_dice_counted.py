@@ -66,3 +66,31 @@ def test_a_miss_counts_none():
         session, _attack(attacker, target, dc_modifier=-2, to_hit=(6, 6, 6)),
         session.template)
     assert _row(session)["damage_counted"] == []
+
+
+def test_a_trim_that_leaves_a_half_die_says_so():
+    """Review M6: 3d6 Killing less 1 DC is 2 1/2d6 (6E2 p.201; 6E2 p.99's
+    DC steps): three dice drawn, the last read as a 1/2d6. The row names it,
+    so a reader summing `damage_counted` halves that one."""
+    attacker, target = _attacker(), _target()
+    session = _session(attacker, target)
+    power = replace(attacker.attacks[0], no_knockback=True, damage_type="killing",
+                    damage_dice=3, half_die=False, plus_one=False)
+    attack = AttackInput(
+        attacker=attacker, target=target, power=power, distance_m=0, aim=None,
+        shots_fired=1, dc_modifier=-1,
+        dice=DiceValues(to_hit=[3, 3, 3], damage=[4, 5, 6], stun_multiplier=[3]))
+    session, result = resolve_attack_in_session(session, attack, session.template)
+    row = _row(session)
+    assert row["damage_counted"] == [4, 5, 6]
+    assert row["damage_counted_half_dice"] == [2]
+    assert result.damage.body == 4 + 5 + 3          # the 6 read as a 1/2d6
+    assert divergence(session) == []
+
+
+def test_no_half_die_names_none():
+    attacker, target = _attacker(), _target()
+    session = _session(attacker, target)
+    session, _ = resolve_attack_in_session(
+        session, _attack(attacker, target, dc_modifier=-2), session.template)
+    assert _row(session)["damage_counted_half_dice"] == []

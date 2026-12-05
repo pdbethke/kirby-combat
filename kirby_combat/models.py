@@ -647,6 +647,11 @@ class DamageResult:
     #: ``body``. Required (keyword-only): one construction site,
     #: `resolution/damage.compute_damage`.
     packets: tuple[int, ...] = field(kw_only=True)
+    #: Which of ``dice_values.damage`` were read as a 1/2d6 (their index):
+    #: the last die of an attack with a half die, or of each Reduced
+    #: Penetration packet that has one. A reader summing the dice must
+    #: halve these (`half_die_face`). Required, as ``packets``.
+    half_dice_at: tuple[int, ...] = field(kw_only=True)
 
 
 @dataclass
