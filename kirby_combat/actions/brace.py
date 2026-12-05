@@ -199,6 +199,7 @@ def _a_steady_shot(action: LegalAction, *, session: CombatSession,
     1/2 DCV for it, UNLESS a STR Minimum bites on it now
     (`money_gear.str_minimum_deltas` not (0, 0): MONEY gear he is short of
     STR for), when the Brace's -5 STR Minimum (6E2 p.62, p.201) is its gain.
+    Asked for the offer's own shots: an Autofire offer's burst, else one.
     """
     from kirby_combat.actions.adjust import range_m
     from kirby_combat.defences import threatens_a_man
@@ -213,10 +214,18 @@ def _a_steady_shot(action: LegalAction, *, session: CombatSession,
         if not view.is_ranged:
             return False
         if view.no_range_modifier or view.line_of_sight:
+            from kirby_combat.loop.autofire_resolvers import (
+                AUTOFIRE, AUTOFIRE_SPRAY, offered_shots,
+            )
             from kirby_combat.money_gear import str_minimum_deltas
 
+            # The offer's own shots, as the attack door asks them
+            # (`attack.shots_fired`): a burst keeps Autofire's +5 STR
+            # Minimum that one shot takes off (6E2 p.201).
+            shots = (offered_shots(action)
+                     if action.kind in (AUTOFIRE, AUTOFIRE_SPRAY) else 1)
             return str_minimum_deltas(session, actor_id, view,
-                                      shots=1) != (0, 0)
+                                      shots=shots) != (0, 0)
         return True
     from kirby_combat.actions.adjust import line_of_sight
 

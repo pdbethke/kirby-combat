@@ -542,3 +542,37 @@ def test_a_str_minimum_makes_a_no_range_modifier_attack_worth_bracing(
                         power_xmlid="RKA", power_name="gun", summary="",
                         _attack_view=gun)
     assert _a_steady_shot(offer, session=None, actor_id="ravel") is steady
+
+
+@pytest.mark.parametrize("kind,action_id,shots", [
+    ("attack", "attack:gun", 1),
+    ("autofire", "autofire:bokor:gun:5", 5),
+    ("autofire_spray", "autofire_spray:line:gun:3", 3),
+])
+def test_the_str_minimum_is_asked_for_the_offers_own_shots(monkeypatch, kind,
+                                                           action_id, shots):
+    """Re-review M4 gap. The listed STR Minimum includes Autofire's +5 and a
+    single shot takes it back off (6E2 p.201; Peter's ruling 2026-12-03), so
+    a man able to fire one shot can be short for the burst. F8's exception
+    asked `shots=1` for every offer; it asks the offer's own shot count, as
+    the attack door does (`attack.shots_fired`)."""
+    from shaped import shaped_blast
+
+    import kirby_combat.money_gear as money_gear
+    from kirby_combat.actions.brace import _a_steady_shot
+    from kirby_combat.enumeration import LegalAction
+
+    asked: list[int] = []
+
+    def deltas(session, actor_id, power, *, shots):
+        asked.append(shots)
+        return (0, 0) if shots == 1 else (-1, -1)
+
+    monkeypatch.setattr(money_gear, "str_minimum_deltas", deltas)
+    gun = replace(shaped_blast("gun", 2), range_m=0.0, line_of_sight=True,
+                  no_range_modifier=True, is_ranged=True)
+    offer = LegalAction(action_id=action_id, kind=kind, target_id="bokor",
+                        power_xmlid="RKA", power_name="gun", summary="",
+                        _attack_view=gun)
+    assert _a_steady_shot(offer, session=None, actor_id="ravel") is (shots > 1)
+    assert asked == [shots]
