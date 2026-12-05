@@ -13,7 +13,7 @@ thigh behind the barrel, at full damage, no cover level).
 Hand-built: a barrel (cover 2/4: 6E2 p.45's example, a roll of 12 or more
 hits the rock) between a shooter and his mark, Hit Locations on, every die
 scripted: the to-hit 3d6 are 3, 3, 3 (a 9 hits), the location 3d6 6, 4, 4
-(14: behind the barrel) or 3, 3, 3 (9: the chest, exposed).
+(14: behind the barrel) or 3, 3, 3 (9: the shoulder, exposed).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from kirby_combat.side import Side
 LOCATIONS = replace(TEMPLATE, use_hit_locations=True)
 
 BEHIND_THE_BARREL = [6, 4, 4]     # 14: covered at cover 2 (12 or more)
-IN_THE_OPEN = [3, 3, 3]           # 9: the chest, exposed
+IN_THE_OPEN = [3, 3, 3]           # 9: the shoulder, exposed
 
 
 def _power(mode: str):

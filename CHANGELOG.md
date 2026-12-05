@@ -16,11 +16,14 @@ Every change here is a defect fixed or a ruling on a rule the book leaves open, 
 - A two-identity man's `other_identity` record is checked for the same keys as his own views (less `side`, plus `characteristics`, `in_hero_id`, `instant_change`) and refused by name (`ValueError`) when one is missing; it raised a bare `KeyError` (parked minor after R26).
 - A Constant attack's landing row carries `aim` and `hit_location_dice`. A fight recorded before 0.44.0 with a Constant attack that hit is refused by name (`KeyError`, "carries no hit location") when its next dose is resolved, as 0.43.0 did for Damage Over Time.
 
+### The O.K. Corral benchmark
+Run by the controller on batch A (items 1-3 above): 34 phases, {'Earps': 3} standing, unchanged from 0.43.0. The batch B result is below.
+
 ### Known limits / not built
 - **Brace against an object (RULING F1, controller 2026-12-05) is NOT built.** F1 has Brace offered when a ranged attack's only targets are objects, with its +2 OCV against the Range Modifier on the `attack_construct` roll. There is no such roll: `attack_construct` and Rapid Fire at a construct auto-hit (`loop/resolvers._resolve_attack_construct`, `_rapid_fire_at_construct`), the known divergence from 6E2 p.172 (an object of human size is DCV 3, Target Size per 6E2 p.53) documented in `resolution/object_damage.py`. Offered now, a Brace would only halve his DCV. Waiting on a decision: build the object Attack Roll at both object doors first, then F1.
 
 ### Downstream
-- **kirby-ai** (pinned `kirby-combat>=0.43.0,<0.44.0`): must widen its pin to take 0.44.0. It reads none of `slot_defence_terms`, `aim` or `hit_location_dice` (checked). A seat pricing a Constant or one-defense Damage Over Time attack by `odds` is unaffected (`odds` never modelled later doses).
+- **kirby-ai** (pinned `kirby-combat>=0.43.0,<0.44.0`): must widen its pin to take 0.44.0. It reads none of the new or changed keys: the snapshot's `slot_defenses`, the one-defense Damage Over Time row's `location`, the Constant landing row's `aim` and `hit_location_dice`, or the Damage Over Time landing row's `found_cover` (checked by grep). A seat pricing a Constant or one-defense Damage Over Time attack by `odds` is unaffected (`odds` never modelled later doses).
 - **kirby-api** is parked; a recorded fight it holds from before 0.44.0 is refused, not upgraded (Peter, 2026-12-03: old fights are disposable).
 - **Release order:** kirby-combat 0.44.0 alone; no kirby-cost or kirby-arsenal release is needed.
 
