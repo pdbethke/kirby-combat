@@ -4139,7 +4139,11 @@ def _build_attack_power(
     # (kirby-cost `range_value`, HD's getRangeValue: -1 is Line Of Sight,
     # 0 no range). This read Active Points as metres (a tenth of the book,
     # and growing with Advantages), falling back to ``levels`` and 0.0.
-    if xmlid in {"HKA", "KILLINGATTACKHTH", "STR", "HANDTOHANDATTACK", "HA"}:
+    # A Hand-To-Hand kind (HKA, HA, ...) is No Range unless it is bought
+    # Ranged or Line Of Sight (6E1 p.132, p.344, p.346): kirby-cost's
+    # `range_value` already says which (0 for the plain power). RULING F7
+    # (controller, 2026-12-05). "STR" is his bare Strike, no power at all.
+    if xmlid == "STR":
         range_value = 0
     else:
         if not hasattr(power, "range_value"):

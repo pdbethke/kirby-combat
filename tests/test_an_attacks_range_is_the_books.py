@@ -59,3 +59,34 @@ def test_a_line_of_sight_blast_has_no_metres_and_no_range_modifier():
     assert a.is_ranged is True
     assert a.no_range_modifier is True
     assert a.range_m == 0.0
+
+
+def _hka(*mods: str):
+    from kirby_cost.io.build_json import build_from_json
+
+    from kirby_combat.hero_view import HeroCombatant
+
+    require_template()
+    hero = build_from_json({
+        "name": "t", "template": "builtIn.Heroic6E.hdt", "base_points": 175,
+        "disad_points": 50, "experience": 0,
+        "characteristics": [{"xmlid": x, "levels": 0} for x in _CHARS],
+        "powers": [{"id": "991102", "xmlid": "HKA", "name": "Claws",
+                    "levels": 2, "modifiers": [{"xmlid": m} for m in mods]}],
+        "skills": [], "perks": [], "talents": [], "martial_arts": [],
+        "disadvantages": [], "equipment": []})
+    (attack,) = HeroCombatant.from_build(hero, id="t").attacks
+    return attack
+
+
+@pytest.mark.parametrize("mods,metres,ranged,los", [
+    ((), 0.0, False, False),                  # plain HTH: no range
+    (("RANGED",), 300.0, True, False),        # 10m x 30 base points
+    (("RANGED", "LOS"), 0.0, True, True),
+])
+def test_a_hand_to_hand_kind_bought_ranged_reaches_as_bought(mods, metres, ranged, los):
+    """RULING F7 (controller, 2026-12-05; 6E1 p.132, p.344, p.346): an HKA
+    bought Ranged or Line Of Sight reaches as the Advantage says; only the
+    plain one stays at 0m. kirby-cost's `range_value` knows which."""
+    a = _hka(*mods)
+    assert (a.range_m, a.is_ranged, a.line_of_sight) == (metres, ranged, los)

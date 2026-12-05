@@ -650,13 +650,17 @@ def _placement_range_modifier(session: "CombatSession", actor, point, power) -> 
     """The Range Modifier on the Attack Roll that places a thing at a point
     (6E2 p.40: an attack at Range takes the Range Modifier; the step it
     takes in an Attack Roll is 6E2 p.38's sixth). None for a power bought No Range Modifier (6E1
-    p.346, HD's NORANGEMODIFIER)."""
+    p.346, HD's NORANGEMODIFIER), and none for a Line Of Sight power (6E1
+    p.346: not subject to the Range Modifier; kirby-cost's ``range_value``
+    -1, `actions.adjust.line_of_sight`)."""
     from kirby_combat.perception import range_modifier
     from kirby_combat.power_modifiers import _find
 
     from kirby_combat.actions.brace import range_ocv_delta
 
-    if _find(power, "NORANGEMODIFIER") is not None:
+    from kirby_combat.actions.adjust import line_of_sight
+
+    if _find(power, "NORANGEMODIFIER") is not None or line_of_sight(power):
         return 0
     distance = _distance_to(session, actor, point)
     modifier = 0 if distance is None else range_modifier(distance)

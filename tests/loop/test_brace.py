@@ -198,8 +198,8 @@ def test_a_ranged_offer_that_threatens_nobody_is_no_steady_shot(kind):
                            power_xmlid=None, power_name=None, summary="",
                            _attack_view=view)
 
-    assert _a_steady_shot(offer(kind)) is False
-    assert _a_steady_shot(offer("flash")) is True
+    assert _a_steady_shot(offer(kind), session=None, actor_id="ravel") is False
+    assert _a_steady_shot(offer("flash"), session=None, actor_id="ravel") is True
 
 
 def test_brace_is_a_zero_phase_action():
@@ -502,3 +502,43 @@ def test_no_brace_when_every_ranged_offer_moves_him():
     moving = [replace(a, kind="move_strike") for a in ranged]
     assert brace_offers(session, session.combatants["ravel"], moving) == []
     assert brace_offers(session, session.combatants["ravel"], ranged) != []
+
+
+@pytest.mark.parametrize("mods,offered", [
+    ((), True),                            # Standard Range: +2 vs the Range Modifier
+    (("LOS",), False),                     # 6E1 p.346: no Range Modifier to cancel
+    (("NORANGEMODIFIER",), False),
+])
+def test_no_brace_for_an_attack_with_no_range_modifier(mods, offered):
+    """RULING F8 (controller, 2026-12-05): Brace's +2 cancels only the Range
+    Modifier (6E2 p.62); an attack that takes none steadies nothing, and
+    he would pay 1/2 DCV for it. (Unless a STR Minimum bites: the MONEY
+    case, `money_gear.str_minimum_deltas`; a power has none.)"""
+    shooter = _built("ravel", [{"id": "990206", "xmlid": "ENERGYBLAST",
+                                "name": "Zap", "levels": 6, "input": "ED",
+                                "modifiers": [{"xmlid": m} for m in mods]}])
+    kinds = [a.kind for a in _situation_for(_session(10, ravel=shooter), "ravel").menu]
+    assert (BRACE in kinds) is offered
+
+
+@pytest.mark.parametrize("deltas,steady", [((0, 0), False), ((-1, -1), True)])
+def test_a_str_minimum_makes_a_no_range_modifier_attack_worth_bracing(
+        monkeypatch, deltas, steady):
+    """RULING F8's exception: when a STR Minimum bites on the attack now
+    (MONEY gear he is short of STR for), the Brace's -5 STR Minimum (6E2
+    p.62, p.201) is its gain, so it is offered though there is no Range
+    Modifier to cancel."""
+    from shaped import shaped_blast
+
+    import kirby_combat.money_gear as money_gear
+    from kirby_combat.actions.brace import _a_steady_shot
+    from kirby_combat.enumeration import LegalAction
+
+    monkeypatch.setattr(money_gear, "str_minimum_deltas",
+                        lambda session, actor_id, power, *, shots: deltas)
+    gun = replace(shaped_blast("gun", 2), range_m=0.0, line_of_sight=True,
+                  no_range_modifier=True, is_ranged=True)
+    offer = LegalAction(action_id="attack:gun", kind="attack", target_id="bokor",
+                        power_xmlid="RKA", power_name="gun", summary="",
+                        _attack_view=gun)
+    assert _a_steady_shot(offer, session=None, actor_id="ravel") is steady

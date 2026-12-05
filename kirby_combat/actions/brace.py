@@ -174,7 +174,8 @@ def _moved_this_phase(session: CombatSession, combatant_id: str) -> bool:
                for e in _in_this_phase(session, combatant_id))
 
 
-def _a_steady_shot(action: LegalAction) -> bool:
+def _a_steady_shot(action: LegalAction, *, session: CombatSession,
+                   actor_id: str) -> bool:
     """A Ranged ATTACK he can make standing still (6E2 p.62).
 
     RULING (Peter, 2026-12-04), on 6E2 p.62: Brace steadies an attack, a
@@ -191,6 +192,13 @@ def _a_steady_shot(action: LegalAction) -> bool:
     the Adjustment offers already make; mental powers, range LOS, are not).
     An offer with no view is no attack at all, and one that moves him
     spends the Brace (`_MOVES_WITH_THE_ATTACK`).
+
+    RULING F8 (controller, 2026-12-05): an attack that takes no Range
+    Modifier (Line Of Sight, 6E1 p.346, or bought No Range Modifier) has
+    nothing for the +2 to cancel, so it steadies nothing and he would pay
+    1/2 DCV for it, UNLESS a STR Minimum bites on it now
+    (`money_gear.str_minimum_deltas` not (0, 0): MONEY gear he is short of
+    STR for), when the Brace's -5 STR Minimum (6E2 p.62, p.201) is its gain.
     """
     from kirby_combat.actions.adjust import range_m
     from kirby_combat.defences import threatens_a_man
@@ -202,8 +210,19 @@ def _a_steady_shot(action: LegalAction) -> bool:
     if not threatens_a_man(action.kind):
         return False
     if isinstance(view, AttackPower):
-        return view.is_ranged
-    return range_m(view) > 0
+        if not view.is_ranged:
+            return False
+        if view.no_range_modifier or view.line_of_sight:
+            from kirby_combat.money_gear import str_minimum_deltas
+
+            return str_minimum_deltas(session, actor_id, view,
+                                      shots=1) != (0, 0)
+        return True
+    from kirby_combat.actions.adjust import line_of_sight
+
+    # A Flash, Entangle or Drain bought Line Of Sight has no metres
+    # (`range_m` 0) and no Range Modifier: nothing to steady (F8).
+    return range_m(view) > 0 and not line_of_sight(view)
 
 
 def brace_offers(session: CombatSession, actor: Any,
@@ -214,7 +233,8 @@ def brace_offers(session: CombatSession, actor: Any,
     cannot fire now (empty, withheld) is not one he braces for."""
     from kirby_combat.enumeration import LegalAction
 
-    if not any(_a_steady_shot(a) for a in menu):
+    if not any(_a_steady_shot(a, session=session, actor_id=actor.id)
+               for a in menu):
         return []
     if braced(session, actor.id) or _moved_this_phase(session, actor.id):
         return []
