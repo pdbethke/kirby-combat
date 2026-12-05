@@ -115,33 +115,44 @@ def sightings(situation: "PhaseSituation") -> dict[str, Sighting]:
     """Every enemy's and every standing ally's `Sighting`, keyed by id.
 
     The same inputs `run_phase` hands the menu's gate --- the scene, the
-    concealment map folded from the fight, the Mind Scan locks --- so the
-    two answer the same question the same way.
+    concealment map folded from the fight, the Mind Scan locks AND his
+    Flash --- read through the engine's one door,
+    `concealment.perception_of`, so the two answer the same question the
+    same way. It asked `perceive` itself and left out his Flash, so a man
+    Flashed in the Sight Group saw on his page and in his threat picture
+    every enemy his menu offered him no shot at (batch B fix round 2,
+    flagged; fixed in batch C item 5).
+
+    With no fight (a hand-built situation) there is no concealment, Flash or
+    lock to read, and he is asked as the scene-less fight he is.
     """
-    from kirby_combat.concealment import concealment_for
-    from kirby_combat.mental.continuing import mind_scan_locks
     from kirby_combat.perception import NoDice, WouldRoll, perceive
     from kirby_combat.sense_penalties import as_sensing_observer
 
     session = situation.session
     actor = situation.actor
-    scene = getattr(session, "scene", None) if session is not None else None
-    conceal = (concealment_for(session, observer_id=actor.id)
-               if session is not None else {})
-    locks = mind_scan_locks(session, actor.id) if session is not None else frozenset()
-    observer = as_sensing_observer(actor)
+    if session is not None:
+        from kirby_combat.concealment import perception_of
+        from kirby_combat.mental.continuing import mind_scan_locks
+
+        locks = mind_scan_locks(session, actor.id)
+
+        def _perceive(other):
+            return perception_of(session, actor, other, roller=NoDice())
+    else:
+        locks = frozenset()
+
+        def _perceive(other):
+            return perceive(as_sensing_observer(actor), other, None,
+                            target_invisible=False, target_hidden=False,
+                            mind_scan_locked=False, roller=NoDice())
 
     out: dict[str, Sighting] = {}
     # Allies too: an Invisible friend is as unseen as an Invisible foe.
     for enemy in [*situation.enemies, *situation.allies]:
-        invisible, hidden = conceal.get(enemy.id, (False, False))
         locked = enemy.id in locks
         try:
-            p = perceive(
-                observer, enemy, scene,
-                target_invisible=bool(invisible), target_hidden=bool(hidden),
-                mind_scan_locked=locked, roller=NoDice(),
-            )
+            p = _perceive(enemy)
         except WouldRoll:
             out[enemy.id] = _sighting_from_menu(situation, enemy.id, locked)
             continue
