@@ -11,8 +11,9 @@ on no row. A bare ``except Exception`` around the call hid any fault as
 Now the roll is the defender's own perception roll (`sight`): one he made at
 the top of his last Phase holds until his next (6E2 p.127) and is read back;
 with none on the log, the fight's roller makes it when the attack is
-announced and it is recorded as `PerceptionRolled`. `perceive` and
-`is_surprised` take a roller with no fallback.
+announced and it is recorded as `PerceptionRolled`. `perceive` takes a
+roller with no fallback; `is_surprised` takes his `Sight` and rolls nothing
+(final review M3).
 """
 from __future__ import annotations
 
@@ -97,9 +98,10 @@ def test_perceive_and_is_surprised_take_no_default_roller():
     bob, alice = session.combatants["bob"], session.combatants["alice"]
     with pytest.raises(TypeError):
         perception.perceive(bob, alice, session.scene, target_invisible=True)
+    # is_surprised reads his Sight and rolls nothing: it needs no roller,
+    # and refuses to run without the Sight (no concealment default).
     with pytest.raises(TypeError):
-        perception.is_surprised(observer=bob, attacker=alice, scene=session.scene,
-                                attacker_invisible=True)
+        perception.is_surprised(observer=bob, attacker=alice, scene=session.scene)
 
 
 def test_the_same_seed_gives_the_same_fight():

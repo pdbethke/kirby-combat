@@ -318,17 +318,15 @@ def surprise_roll(session: "CombatSession", observer_id: str, attacker_id: str,
 
 def surprised_by(session: "CombatSession", observer, attacker) -> bool:
     """Whether he is Surprised by ``attacker`` (6E2 p.52), read off the log:
-    perceiving him by no sense, through his `Sight` (concealment, Flash,
-    Mind Scan locks) and the dice `surprise_roll` or `roll_perception`
-    recorded, and no Danger Sense. Rolls nothing. A roll nobody made is
-    lost by the sense that needed it, and his other senses still count
-    (`perception.NotRolled`, the reading `Sight.of` gives)."""
-    from kirby_combat.perception import has_danger_sense
+    `perception.is_surprised` with his `Sight` this Phase (concealment, Flash,
+    Mind Scan locks and the dice `surprise_roll` or `roll_perception`
+    recorded). Rolls nothing. A roll nobody made is lost by the sense that
+    needed it, and his other senses still count (`perception.NotRolled`, the
+    reading `Sight.of` gives)."""
+    from kirby_combat.perception import is_surprised
 
-    if has_danger_sense(observer):
-        return False
-    seen = Sight.for_session(session, observer.id).of(observer, attacker, session.scene)
-    return not (seen.targetable_physical or seen.targetable_mental)
+    return is_surprised(observer=observer, attacker=attacker, scene=session.scene,
+                        sight=Sight.for_session(session, observer.id))
 
 
 def surprise_per_dice(session: "CombatSession", observer_id: str, attacker_id: str

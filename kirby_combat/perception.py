@@ -8,11 +8,15 @@ from __future__ import annotations
 from kirby_combat.parts import parts_of
 import math
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from kirby_combat.resolution.line_of_sight import has_line_of_sight
 from kirby_world.geometry import (
     first_blocking_surface, first_blocking_wall, path_crosses_polygon, point_in_polygon_xy,
 )
+
+if TYPE_CHECKING:
+    from kirby_combat.sight import Sight
 
 # Sense-group names — MUST match actions/flash.py's sense_group strings
 # ("sight" / "hearing" / "mental" / "radio"; smell as "smell").
@@ -666,34 +670,26 @@ def has_combat_sense(hero) -> bool:
     return _has_talent(hero, "COMBAT_SENSE")
 
 
-def is_surprised(*, observer, attacker, scene, roller,
-                 attacker_invisible: bool = False,
-                 attacker_hidden: bool = False) -> bool:
-    """Whether ``observer`` is Surprised by ``attacker`` (spec §1e).
+def is_surprised(*, observer, attacker, scene, sight: "Sight") -> bool:
+    """Whether ``observer`` is Surprised by ``attacker`` (6E2 p.52): he
+    perceives the attacker by NO sense (no physical, no mental) AND lacks
+    Danger Sense, which always negates Surprise.
 
-    The engine signal: the observer is Surprised iff it perceives the attacker
-    by NO sense (no physical, no mental) AND lacks Danger Sense. Danger Sense
-    always negates Surprise (6E1 — it warns of imminent danger regardless of
-    LoS). (Non-targeting-sense perception isn't modeled in v1 — see Perception
-    — so there's no third perception channel to check here.)
+    THE ONE SURPRISE ANSWER (final review M3). ``sight`` is his
+    `sight.Sight` this Phase: the attacker's concealment, his Flash, his Mind
+    Scan locks and the perception dice he rolled (at the top of his Phase,
+    `sight.roll_perception`, or when attacked, `sight.surprise_roll`). The
+    perception is `Sight.of`, the menu's own reading, with the stat-block
+    grounding; it rolls nothing. `sight.surprised_by` is this, with the
+    Sight read off a fight; a caller with no fight states the Sight
+    (`Sight.unobstructed`, or the concealment it means). Every argument is
+    required: no concealment flag defaults to "not concealed".
 
-    ``attacker_invisible`` / ``attacker_hidden`` carry the attacker's
-    concealment (the whole point of a sneak attack) into the perception check —
-    an Invisible or Hidden attacker the observer can't otherwise perceive
-    should come up Surprised.
-
-    The "observer is not already expecting attacks" gate (turn/awareness state)
-    is applied by the driver, which knows the combat clock — this function only
-    answers the pure perception question.
-
-    ``roller`` is required (see `perceive`): `sight.surprise_roll` rolls it
-    with the fight's dice and records it, and `actions.recording` replays
-    the recorded dice here."""
+    The "not already expecting attacks" half of p.52 (the combat clock) is
+    not judged here."""
     if has_danger_sense(observer):
         return False
-    p = surprise_perception(observer=observer, attacker=attacker, scene=scene,
-                            roller=roller, attacker_invisible=attacker_invisible,
-                            attacker_hidden=attacker_hidden)
+    p = sight.of(observer, attacker, scene)
     return not (p.targetable_physical or p.targetable_mental)
 
 
@@ -708,12 +704,3 @@ def has_danger_sense(observer) -> bool:
             and _has_talent(build_in_play(observer), "DANGER_SENSE"))
 
 
-def surprise_perception(*, observer, attacker, scene, roller,
-                        attacker_invisible: bool,
-                        attacker_hidden: bool) -> Perception:
-    """The `Perception` `is_surprised` judges, with the same inputs, so the
-    roll `sight.surprise_roll` records is the roll `is_surprised` replays."""
-    return perceive(observer, attacker, scene,
-                    target_invisible=attacker_invisible,
-                    target_hidden=attacker_hidden,
-                    roller=roller)

@@ -342,6 +342,14 @@ def test_hidden_target_runs_stealth_contest():
 # --- Task 6: Mind Scan / mental-LOS gate + is_surprised -----------------------
 
 from kirby_combat.perception import is_surprised
+from kirby_combat.sight import Sight
+
+
+def _invisible(target_id: str) -> Sight:
+    """His Sight with only ``target_id`` Invisible: nothing Flashed, no
+    locks, nothing rolled."""
+    return Sight(concealment={target_id: (True, False)}, flashed_groups=frozenset(),
+                 mind_scan_locks=frozenset(), rolled={})
 
 
 class _TalentStub:
@@ -422,7 +430,8 @@ def test_the_locked_mind_reaches_back_without_a_mind_scan_of_its_own():
 def test_is_surprised_true_when_unperceived_and_no_danger_sense():
     obs, attacker = _real_character(), _real_character()
     scene = _two_combatant_scene(obs, attacker, wall=True)  # observer can't see attacker
-    assert is_surprised(observer=obs, attacker=attacker, scene=scene, roller=NoDice()) is True
+    assert is_surprised(observer=obs, attacker=attacker, scene=scene,
+                        sight=Sight.unobstructed()) is True
 
 
 def test_danger_sense_negates_surprise():
@@ -431,7 +440,8 @@ def test_danger_sense_negates_surprise():
     scene = _two_combatant_scene(obs, attacker, wall=True)
     obs.id = "observer"
     scene.combatant_positions["observer"] = Position(0, 5, 1.5)
-    assert is_surprised(observer=obs, attacker=attacker, scene=scene, roller=NoDice()) is False
+    assert is_surprised(observer=obs, attacker=attacker, scene=scene,
+                        sight=Sight.unobstructed()) is False
 
 
 class _SkillStub:
@@ -533,14 +543,13 @@ def test_has_combat_sense_false_for_real_character():
 
 def test_is_surprised_true_for_invisible_attacker():
     # An Invisible attacker the observer can't otherwise perceive (Sight-only
-    # observer, no wall) → surprised, because is_surprised now threads the
-    # attacker's Invisibility into perceive().
+    # observer, no wall) → surprised, because is_surprised reads the
+    # attacker's Invisibility from his Sight.
     obs, attacker = _real_character(), _real_character()
     scene = _two_combatant_scene(obs, attacker, wall=False)
     assert is_surprised(
         observer=obs, attacker=attacker, scene=scene,
-        attacker_invisible=True,
-     roller=NoDice()) is True
+        sight=_invisible("target")) is True
 
 
 def test_is_surprised_false_when_nonsight_sense_perceives_invisible_attacker():
@@ -561,8 +570,7 @@ def test_is_surprised_false_when_nonsight_sense_perceives_invisible_attacker():
     )
     assert is_surprised(
         observer=obs_radar, attacker=attacker, scene=scene,
-        attacker_invisible=True,
-     roller=NoDice()) is False
+        sight=_invisible("target")) is False
 
 
 # --- Test gaps: mental Invisibility vs Mind Scan; Penetrative through wall -----
