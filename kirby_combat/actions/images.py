@@ -68,6 +68,8 @@ Scatter on a missed placement is likewise absent, matching
 """
 from __future__ import annotations
 
+from kirby_combat.fight_dice import owed
+
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -135,7 +137,7 @@ class Images:
         per_modifier: int = 0,
         apparent_dcv: int | None = None,
         ocv_modifier: int = 0,
-        roller=None,
+        roller,
     ) -> tuple[CombatSession, ImagePlacement]:
         """Make the placement Attack Roll and, on a hit, project the Image.
 
@@ -147,9 +149,6 @@ class Images:
         from kirby_combat.session.events import (
             ActionDeclared, ActionResolved, make_author_combatant,
         )
-
-        if roller is None:
-            roller = session.dice_roller
 
         caster = session.combatants.get(caster_id)
         base_ocv = caster.combat_stats().ocv if caster is not None else 0
@@ -178,7 +177,7 @@ class Images:
         )
         s = apply_event(session, declared)
 
-        roll = sum(roller.roll_dice(3, 6))
+        roll = sum(owed(roller, "the Images placement Attack Roll").roll_dice(3, 6))
         hit = roll <= target_number
         image_id = f"image-{uuid.uuid4().hex[:8]}" if hit else None
 
@@ -397,7 +396,7 @@ class Images:
         image_id: str,
         observer_id: str,
         extra_modifier: int = 0,
-        roller=None,
+        roller,
     ) -> tuple[CombatSession, DisbeliefResult]:
         """One observer's PER Roll to spot the Image as an Image.
 
@@ -420,9 +419,6 @@ class Images:
         from kirby_combat.session.apply import apply_event
         from kirby_combat.session.events import ActionResolved, make_author_combatant
 
-        if roller is None:
-            roller = session.dice_roller
-
         image = Images.get(session, image_id)
         observer = session.combatants.get(observer_id)
         if image is None or observer is None or not Images.perceived_by(
@@ -434,7 +430,7 @@ class Images:
 
         target_number = (per_roll_target(observer)
                          + int(image.per_modifier) + int(extra_modifier))
-        roll = sum(roller.roll_dice(3, 6))
+        roll = sum(owed(roller, "a PER Roll against the Images").roll_dice(3, 6))
         succeeded = roll <= target_number
 
         evt = ActionResolved(

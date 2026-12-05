@@ -180,7 +180,7 @@ def test_the_encounter_winds_the_presence_clock():
     assert before > 0
 
     encounter = Encounter(id="e", turn=1, segment=3, sessions=[session])
-    encounter = encounter.advance_segment()
+    encounter = encounter.advance_segment(roller=None)
     after = presence_state(encounter.sessions[0], "tom").segments_remaining
     assert after == before - 1, "one Segment of terror should have passed"
 
@@ -194,6 +194,6 @@ def test_it_winds_across_the_turn_boundary_too():
     session = _frozen(_started(), "tom")
     before = presence_state(session, "tom").segments_remaining
     encounter = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    encounter = encounter.advance_segment()
+    encounter = encounter.advance_segment(roller=None)
     after = presence_state(encounter.sessions[0], "tom").segments_remaining
     assert after == before - 1

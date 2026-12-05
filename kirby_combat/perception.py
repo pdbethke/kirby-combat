@@ -689,17 +689,23 @@ def is_surprised(*, observer, attacker, scene, roller,
     ``roller`` is required (see `perceive`): `sight.surprise_roll` rolls it
     with the fight's dice and records it, and `actions.recording` replays
     the recorded dice here."""
-    from kirby_combat.identity import build_in_play
-
-    # Danger Sense is a Talent on a BUILD; a flat stat block has none to
-    # read (and `build_in_play` refuses one), so he has no Danger Sense.
-    if (getattr(observer, "hero", None) is not None
-            and _has_talent(build_in_play(observer), "DANGER_SENSE")):
+    if has_danger_sense(observer):
         return False
     p = surprise_perception(observer=observer, attacker=attacker, scene=scene,
                             roller=roller, attacker_invisible=attacker_invisible,
                             attacker_hidden=attacker_hidden)
     return not (p.targetable_physical or p.targetable_mental)
+
+
+def has_danger_sense(observer) -> bool:
+    """Whether he has Danger Sense, which always negates Surprise.
+
+    Danger Sense is a Talent on a BUILD; a flat stat block has none to
+    read (and `build_in_play` refuses one), so he has no Danger Sense."""
+    from kirby_combat.identity import build_in_play
+
+    return (getattr(observer, "hero", None) is not None
+            and _has_talent(build_in_play(observer), "DANGER_SENSE"))
 
 
 def surprise_perception(*, observer, attacker, scene, roller,

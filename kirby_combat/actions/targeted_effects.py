@@ -29,20 +29,27 @@ if TYPE_CHECKING:
 
 
 def effect_attack_roll(session: "CombatSession", actor, target, power: Any,
-                       roller, template) -> "ToHitResult":
-    """The Attack Roll against DCV (6E1 p.217, p.228), through the one door."""
+                       roller, template) -> tuple["CombatSession", "ToHitResult"]:
+    """The Attack Roll against DCV (6E1 p.217, p.228), through the one door,
+    with the target's Surprise roll recorded first (`adjust.attack_roll`)."""
     from kirby_combat.actions.adjust import attack_roll
 
     return attack_roll(session, actor, target, power, roller, template)
 
 
-def roll_record(to_hit: "ToHitResult") -> dict:
-    """What the log keeps of the roll, on the hit's row or the miss's."""
+def roll_record(session: "CombatSession", actor_id: str, target_id: str,
+                to_hit: "ToHitResult") -> dict:
+    """What the log keeps of the roll, on the hit's row or the miss's: the
+    Attack Roll and the target's Surprise PER dice it read, if any (fix
+    round 1, review M1)."""
+    from kirby_combat.sight import surprise_per_dice
+
     return {
         "hit": bool(to_hit.hit), "roll": int(to_hit.roll),
         "target_number": int(to_hit.target_number),
         "effective_ocv": int(to_hit.effective_ocv),
         "target_dcv": int(to_hit.effective_dcv),
+        "surprise_per_dice": surprise_per_dice(session, target_id, actor_id),
     }
 
 
@@ -73,6 +80,6 @@ def record_miss(session: "CombatSession", actor, action: "LegalAction",
         result_payload={
             "type": effect_type, "kind": action.kind,
             "target_id": action.target_id, "success": False,
-            **roll_record(to_hit),
+            **roll_record(session, actor.id, action.target_id, to_hit),
         },
     ))

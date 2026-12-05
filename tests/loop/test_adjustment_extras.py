@@ -24,9 +24,9 @@ def _wrap(session, turns: int = 1):
     """Run the clock through ``turns`` Post-Segment 12s."""
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     for _ in range(turns):
-        enc = enc.advance_segment()                 # 12 -> 1: the fade
+        enc = enc.advance_segment(roller=None)                 # 12 -> 1: the fade
         for _ in range(11):
-            enc = enc.advance_segment()
+            enc = enc.advance_segment(roller=None)
     return enc.sessions[0]
 
 

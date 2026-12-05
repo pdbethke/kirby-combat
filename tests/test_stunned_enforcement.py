@@ -124,7 +124,7 @@ def _hitting_attack_for_stun(attacker, target) -> AttackInput:
 
 def _stun(session: CombatSession, attacker, target) -> CombatSession:
     attack = _hitting_attack_for_stun(attacker, target)
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert "Stunned" in result.status_changes  # sanity: the hit really qualifies
     return session
 
@@ -296,7 +296,7 @@ def test_stunned_cv_penalty_still_applies_during_recovery_phase():
 def test_stunned_cv_penalty_clears_right_after_the_recovery_segment_ends():
     """The penalty clears from the very next Segment after the recovery
     Phase's own Segment (Segment 3) -- Segment 4 here -- NOT at bob's
-    NEXT full Phase (Segment 6). 6E2 p.107's own Ardwin example is what
+    NEXT full Phase (Segment 6). 6E2 p.107's own the hero example is what
     pins this: she is restored to full DCV in Segments 9, 10, AND 11,
     the whole stretch up to (but not including) her next Phase at
     Segment 12 -- not merely at Segment 12 itself. (An earlier version of
@@ -432,10 +432,10 @@ def test_ardwin_recovers_from_being_stunned_verbatim_6e2_p107():
     from kirby_combat.actions.reactive.dodge import Dodge
     from kirby_combat.statuses import statuses_for
 
-    # DEX 20, SPD 3 -- Ardwin's own stated stats. CON well under the hit,
+    # DEX 20, SPD 3 -- the hero's own stated stats. CON well under the hit,
     # current STUN generous so this stays Stunned-while-conscious.
-    ardwin = synthetic_combatant(
-        id="ardwin", name="ardwin",
+    hero = synthetic_combatant(
+        id="hero", name="hero",
         ocv=8, dcv=9, omcv=5, dmcv=7,
         spd=3, dex=20, ego=15, str_=15, con=15, pre=15, rec=5,
         pd=0, ed=0, rpd=0, red=0, md=5, power_defense=0, flash_defense=0,
@@ -444,19 +444,19 @@ def test_ardwin_recovers_from_being_stunned_verbatim_6e2_p107():
     )
 
     # SPD 3 -> Phases at Segments 4, 8, 12 (tables.py SPEED_TO_SEGMENTS).
-    # Segment 8 is Ardwin's own recovery Phase, exactly per the book.
+    # Segment 8 is the hero's own recovery Phase, exactly per the book.
     for to_segment in (9, 10, 11):
         attacker = _attacker_for_stun()
-        session = _session(attacker, ardwin)
-        session = _stun(session, attacker, ardwin)
+        session = _session(attacker, hero)
+        session = _stun(session, attacker, hero)
         for seg in range(7, to_segment + 1):
             session = _advance(session, to_segment=seg, to_turn=1)
 
-        ids = statuses_for(session, "ardwin")
+        ids = statuses_for(session, "hero")
         assert not ids, (to_segment, ids)  # fully clear, matching the book
-        assert effective_dcv_for(session, "ardwin") == ardwin.dcv, to_segment
+        assert effective_dcv_for(session, "hero") == hero.dcv, to_segment
 
-        session, evt = Dodge.declare(session, "ardwin")
+        session, evt = Dodge.declare(session, "hero")
         assert evt.to_action == "dodge", to_segment
 
 
@@ -717,7 +717,7 @@ def test_stunned_combatant_still_receives_the_free_post_12_recovery():
     assert stun_before < 14, "the Stunning hit must actually have been applied"
 
     enc = Encounter(id="e1", segment=12, sessions=[session])
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
 
     bob_after = out.sessions[0].combatants["bob"]
     assert bob_after.state.current_stun > stun_before

@@ -29,6 +29,9 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
+from kirby_combat.fight_dice import owed
+from kirby_combat.sight import surprise_per_dice
+
 from kirby_combat.adjustments import (
     AdjustedCharacteristic, AdjustedPower, characteristic_choice, characteristic_targets,
     cost_per_die,
@@ -38,6 +41,7 @@ from kirby_combat.adjustments import (
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
+    from kirby_combat.models import ToHitResult
 
 #: The tail on a Variable Effect offer's id; the seat's answer appends the
 #: characteristics: ``<offer id>=CON+STUN`` (`adjustments.CharacteristicChoice`).
@@ -142,11 +146,18 @@ def _attack_view(power):
     )
 
 
-def attack_roll(session: "CombatSession", actor, target, power, roller, template):
+def attack_roll(session: "CombatSession", actor, target, power, roller, template
+                ) -> tuple["CombatSession", "ToHitResult"]:
     """6E1 p.197: Drain needs an Attack Roll ---
     against DCV, with every condition of the fight on both CVs, through the
-    same door every attack takes (`recording._fold_session_cvs`)."""
-    from kirby_combat.actions.recording import _fold_session_cvs
+    same door every attack takes (`recording.fold_with_surprise`).
+
+    Returns the session too: whether the target is Surprised (6E2 p.52) may
+    need his PER roll, made here with the fight's dice and recorded before
+    the fold reads it (fix round 1, review I1). Until then this door folded
+    without it, so an Invisible drainer at his elbow Surprised him every
+    time."""
+    from kirby_combat.actions.recording import fold_with_surprise
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.resolution.to_hit import resolve_to_hit
     from kirby_world.geometry import distance_3d
@@ -158,11 +169,12 @@ def attack_roll(session: "CombatSession", actor, target, power, roller, template
         there = position_of(session.scene, target.id)
         if here is not None and there is not None:
             distance = distance_3d(here, there)
-    attack = _fold_session_cvs(session, AttackInput(
+    session, attack = fold_with_surprise(session, AttackInput(
         attacker=actor, target=target, power=_attack_view(power),
-        distance_m=distance, aim=None, dice=DiceValues(to_hit=roller.roll_dice(3, 6)), shots_fired=1
-    ))
-    return resolve_to_hit(attack, template)
+        distance_m=distance, aim=None, shots_fired=1,
+        dice=DiceValues(to_hit=owed(roller, "the Attack Roll (6E1 p.197)").roll_dice(3, 6)),
+    ), None, roller)
+    return session, resolve_to_hit(attack, template)
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +220,7 @@ def apply_adjustment(
 
     6E1 p.138, Decreasing Expendable Abilities: a Drain changes both the
     Characteristic's current value and its maximum; an Aid to STUN or
-    END adds to what he has now (p.169's Gigawatt "gaining 10 STUN and 20
+    END adds to what he has now (p.169, the aided hero "gaining 10 STUN and 20
     END"). Returns the session and the points of the stat that moved.
     """
     from kirby_combat.session.apply import apply_event
@@ -330,9 +342,10 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
         "fade_interval_turns": fade_interval_turns(power),
     }
     if which == DRAIN:
-        to_hit = attack_roll(session, actor, target, power, roller, template)
+        session, to_hit = attack_roll(session, actor, target, power, roller, template)
         payload.update(hit=to_hit.hit, roll=to_hit.roll,
-                       target_number=to_hit.target_number)
+                       target_number=to_hit.target_number,
+                       surprise_per_dice=surprise_per_dice(session, target.id, actor.id))
         if not to_hit.hit:
             return _record(session, actor, action, payload), payload
         dot = _damage_over_time(power)
@@ -566,7 +579,7 @@ def _cancel_drains(session, actor_id: str, target_id: str, stat: str, points: in
 
 def _best_prior_roll(session, target_id: str, stat: str) -> int:
     """6E1 p.234, Repeated Healing: within a Day, a later Healing must beat his earlier roll to Heal him more, and heals only by the margin he beats it by it --- whoever made the earlier one
-    (Brother Willem against Brother Herbert's 4). A fight is shorter than a
+    (one healer against another's earlier 4). A fight is shorter than a
     Day, so every earlier Healing of this stat in it counts."""
     best = 0
     for evt in session.event_log:

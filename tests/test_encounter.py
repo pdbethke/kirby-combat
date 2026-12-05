@@ -72,13 +72,13 @@ def _encounter(*, acts_first, segment):
 
 def test_advancing_within_a_turn_increments_the_segment():
     e = Encounter(id="e1", turn=1, segment=3)
-    assert e.advance_segment().segment == 4
+    assert e.advance_segment(roller=None).segment == 4
 
 
 def test_segment_12_wraps_to_segment_1_of_the_next_turn():
     """6E2 p.18: a Turn consists of 12 Segments."""
     e = Encounter(id="e1", turn=1, segment=12)
-    nxt = e.advance_segment()
+    nxt = e.advance_segment(roller=None)
     assert (nxt.turn, nxt.segment) == (2, 1)
 
 
@@ -89,7 +89,7 @@ def test_a_new_encounter_starts_on_segment_12():
 
 def test_advance_returns_a_new_encounter_and_does_not_mutate():
     e = Encounter(id="e1", turn=1, segment=3)
-    e.advance_segment()
+    e.advance_segment(roller=None)
     assert e.segment == 3
 
 
@@ -344,7 +344,7 @@ def test_leaving_segment_12_gives_every_combatant_a_recovery():
     session = _session_with_vitals("s", current_stun=10, current_end=10)
     enc = Encounter(id="e1", segment=12, sessions=[session])
 
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
 
     combatant = _only_combatant(out)
     assert combatant.state.current_stun > 10
@@ -367,7 +367,7 @@ def test_a_ko_d_combatant_still_recovers():
     session = _session_with_vitals("s", current_stun=0, current_end=10)
     enc = Encounter(id="e1", segment=12, sessions=[session])
 
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
 
     assert _only_combatant(out).state.current_stun > 0
 
@@ -376,7 +376,7 @@ def test_no_recovery_when_leaving_a_segment_other_than_12():
     session = _session_with_vitals("s", current_stun=10, current_end=10)
     enc = Encounter(id="e1", segment=5, sessions=[session])
 
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
 
     assert _only_combatant(out).state.current_stun == 10
     assert _only_combatant(out).state.current_end == 10
@@ -388,7 +388,7 @@ def test_post_12_recovery_does_not_exceed_max():
     )
     enc = Encounter(id="e1", segment=12, sessions=[session])
 
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
 
     assert _only_combatant(out).state.current_stun == 20
     assert _only_combatant(out).state.current_end == 20
@@ -398,7 +398,7 @@ def test_post_12_recovery_emits_a_recovery_taken_event_per_combatant():
     session = _session_with_vitals("s", current_stun=10, current_end=10, rec=4)
     enc = Encounter(id="e1", segment=12, sessions=[session])
 
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
 
     events = out.sessions[0].event_log
     # 6E2 p.131's Post-Segment 12 Recovery is emitted first (it belongs
@@ -419,7 +419,7 @@ def test_advancing_a_segment_is_recorded_on_each_session():
     """Measured before this task: advance_segment moved the clock and the
     log held only ['SessionStarted']. Time left no trace."""
     enc = _encounter_with_two_sessions(segment=3)
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
     for s in out.sessions:
         kinds = [getattr(e, "kind", None) for e in s.event_log]
         assert "SegmentAdvanced" in kinds
@@ -430,7 +430,7 @@ def test_advancing_a_segment_is_recorded_on_each_session():
 def test_the_segment_12_wrap_is_recorded_with_the_new_turn():
     """6E2 p.18: a Turn is 12 Segments, so advancing past 12 wraps."""
     enc = _encounter_with_two_sessions(segment=12, turn=1)
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
     evt = [e for e in out.sessions[0].event_log
            if getattr(e, "kind", None) == "SegmentAdvanced"][-1]
     assert (evt.from_segment, evt.to_segment, evt.to_turn) == (12, 1, 2)
@@ -441,7 +441,7 @@ def test_each_sessions_event_sequence_stays_valid():
     """apply_event rejects a sequence that is not len(log)+1, and sessions
     have INDEPENDENT logs -- one shared counter would desync them."""
     enc = _encounter_with_two_sessions(segment=3)
-    out = enc.advance_segment().advance_segment()
+    out = enc.advance_segment(roller=None).advance_segment(roller=None)
     for s in out.sessions:
         seqs = [e.sequence for e in s.event_log]
         assert seqs == list(range(1, len(seqs) + 1)), seqs
@@ -461,7 +461,7 @@ def test_segment_advanced_is_recorded_after_post_12_recovery():
     session = _session_with_vitals("s", current_stun=10, current_end=10, rec=4)
     enc = Encounter(id="e1", segment=12, sessions=[session])
 
-    out = enc.advance_segment()
+    out = enc.advance_segment(roller=None)
 
     kinds = [e.kind for e in out.sessions[0].event_log]
     assert kinds == ["RecoveryTaken", "SegmentAdvanced"]
@@ -480,7 +480,7 @@ def test_post_12_recovery_uses_the_campaigns_resolved_template():
     enc = Encounter(id="e1", segment=12, sessions=[session])
     campaign = Campaign(id="c1", name="X", template=RAW_SUPERHEROIC)
 
-    out = enc.advance_segment(campaign=campaign)
+    out = enc.advance_segment(roller=None, campaign=campaign)
 
     assert _only_combatant(out).state.current_stun > 10
 

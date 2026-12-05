@@ -49,6 +49,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
+from kirby_combat.sight import surprise_per_dice
+
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
@@ -276,8 +278,9 @@ def resolve_dispel(session, actor, action, *, roller, template):
         "target_power_id": str(power.id),
         "target_power_xmlid": (power.xmlid or "").upper(),
     }
-    to_hit = attack_roll(session, actor, target, dispel, roller, template)
-    payload.update(hit=to_hit.hit, roll=to_hit.roll, target_number=to_hit.target_number)
+    session, to_hit = attack_roll(session, actor, target, dispel, roller, template)
+    payload.update(hit=to_hit.hit, roll=to_hit.roll, target_number=to_hit.target_number,
+                   surprise_per_dice=surprise_per_dice(session, target.id, actor.id))
     if not to_hit.hit:
         payload["dispelled"] = False
         return _record(session, actor, action, payload), payload

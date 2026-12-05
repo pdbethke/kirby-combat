@@ -124,7 +124,7 @@ def test_the_adjustment_applies_BEFORE_a_halving_not_after():
             power=power, distance_m=None, aim=None,
             dice=DiceValues(to_hit=[1, 1, 1], damage=[6] * 12), shots_fired=1
         ),
-        CombatTemplate.default_6e_superheroic(),
+        CombatTemplate.default_6e_superheroic(), roller=session.dice_roller
     )
     assert "Stunned" in result.status_changes, "sanity: bob is Stunned"
 
@@ -163,7 +163,7 @@ def test_draining_con_makes_a_blow_stun_that_otherwise_would_not():
                 power=power, distance_m=None, aim=None,
                 dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 5), shots_fired=1
             ),
-            CombatTemplate.default_6e_superheroic(),
+            CombatTemplate.default_6e_superheroic(), roller=session.dice_roller
         )
 
     # 15 STUN against CON 18 -- short of Stunning.
@@ -200,7 +200,7 @@ def test_aiding_con_makes_a_blow_fail_to_stun():
             power=power, distance_m=None, aim=None,
             dice=DiceValues(to_hit=[1, 1, 1], damage=[3] * 5), shots_fired=1
         ),
-        CombatTemplate.default_6e_superheroic(),
+        CombatTemplate.default_6e_superheroic(), roller=session.dice_roller
     )
     assert result.stun_dealt == 15
     assert "Stunned" not in result.status_changes, "CON 12 Aided to 20 holds"
@@ -220,8 +220,8 @@ def test_a_faded_adjustment_stops_affecting_the_stat():
     assert effective_dcv_for(session, "bob") == 5
 
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    enc = enc.advance_segment()          # Post-Segment 12: 5 CP return
+    enc = enc.advance_segment(roller=None)          # Post-Segment 12: 5 CP return
     assert effective_dcv_for(enc.sessions[0], "bob") == 6
     for _ in range(24):                  # two more Turns: all 15 back
-        enc = enc.advance_segment()
+        enc = enc.advance_segment(roller=None)
     assert effective_dcv_for(enc.sessions[0], "bob") == 8

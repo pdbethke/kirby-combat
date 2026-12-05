@@ -254,7 +254,7 @@ def _damage_was_all_normal(session, combatant_id: str) -> bool:
 
 
 def _apply_wound_bleeding(
-    session: "CombatSession", template: "CombatTemplate",
+    session: "CombatSession", template: "CombatTemplate", roller,
 ) -> "CombatSession":
     """6E2 p.115's optional Bleeding, rolled on Segment 1 of each Turn.
 
@@ -271,10 +271,6 @@ def _apply_wound_bleeding(
     if not getattr(template, "use_bleeding_rules", False):
         return session
 
-    roller = getattr(session, "dice_roller", None)
-    if roller is None:
-        return session
-
     for combatant_id in list(session.combatants):
         combatant = session.combatants[combatant_id]
         max_body = max_body_of(combatant)
@@ -285,7 +281,12 @@ def _apply_wound_bleeding(
         dice = bleeding_dice(body_lost, killing=killing)
         if dice <= 0:
             continue
-        loss = bleeding_result(roller.roll_dice(dice, 6))
+        # OWED, SO ROLLED: with no dice this skipped every bleed silently
+        # (fix round 1, review I2); now it refuses by name.
+        from kirby_combat.fight_dice import owed
+
+        loss = bleeding_result(
+            owed(roller, "a Bleeding roll (6E2 p.115)").roll_dice(dice, 6))
         session = apply_event(session, BleedingSuffered(
             id=str(uuid.uuid4()),
             session_id=session.id,
@@ -691,8 +692,14 @@ class Encounter:
             f"Encounter {self.id!r} has no template, no fights and no campaign: "
             "pass Encounter(template=...) or campaign=")
 
-    def advance_segment(self, *, campaign: "Campaign | None" = None) -> "Encounter":
+    def advance_segment(self, *, roller,
+                        campaign: "Campaign | None" = None) -> "Encounter":
         """Return a new Encounter one Segment later.
+
+        ``roller`` is the fight's dice, required (fix round 1, review I2):
+        the wrap rolls 6E2 p.115's optional wound Bleeding with it, and a
+        bleed that is owed with no dice refuses by name rather than being
+        skipped. None is accepted when nothing on this advance rolls.
 
         6E2 p.18: a Turn is 12 Segments, so advancing past Segment 12
         wraps to Segment 1 of the next Turn.
@@ -770,6 +777,7 @@ class Encounter:
                                     _apply_post_12_recovery(session, template),
                                 ),
                                 template,
+                                roller,
                             ),
                         ),
                     )),

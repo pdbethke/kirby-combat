@@ -135,7 +135,7 @@ def _session_with_a_stunned_combatant() -> CombatSession:
             knockback=[6, 6],
         ), shots_fired=1
     )
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert "Stunned" in result.status_changes    # the hit really qualifies
     return session
 

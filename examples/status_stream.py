@@ -224,6 +224,7 @@ def main() -> None:
     before = session
     session, _ = Grab.escape(
         session, escaper_id="vanguard", escaper_str=25, grabber_str=15,
+        roller=session.dice_roller,
     )
     show_step("Escape: 25 STR vs 15 STR -- escaper wins", before, session)
 

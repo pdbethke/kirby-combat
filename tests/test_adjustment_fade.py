@@ -58,9 +58,9 @@ def _wrap_turn(session, turns: int = 1):
     """Advance from Segment 12 through the wrap, `turns` times."""
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     for _ in range(turns):
-        enc = enc.advance_segment()
+        enc = enc.advance_segment(roller=None)
         while enc.segment != 12:
-            enc = enc.advance_segment()
+            enc = enc.advance_segment(roller=None)
     return enc.sessions[0]
 
 

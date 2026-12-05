@@ -55,6 +55,8 @@ Attack Roll, so it has no margin to count hits by), Autofire Skills.
 """
 from __future__ import annotations
 
+from kirby_combat.sight import surprise_per_dice
+
 import uuid
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -109,18 +111,20 @@ def _attack_input(session, actor, target, power, roller, template, *, ocv_modifi
     )
 
 
-def _burst_roll(session, attack, template):
+def _burst_roll(session, attack, template, roller):
     """The ONE Attack Roll, with every condition the door folds (6E2 p.44:
     "a normal Attack Roll"): `_fold_session_cvs`, then cover, in the door's
     own order."""
-    from kirby_combat.actions.recording import _cover_against, _fold_session_cvs
+    from kirby_combat.actions.recording import _cover_against, fold_with_surprise
     from kirby_combat.resolution.to_hit import resolve_to_hit
 
-    folded = _fold_session_cvs(session, attack, None)
+    # His Surprise roll first, with the fight's dice, recorded (fix round 1,
+    # review I1); the session it is on comes back with the roll.
+    session, folded = fold_with_surprise(session, attack, None, roller)
     _, cover_ocv = _cover_against(session, folded, template)
     if cover_ocv:
         folded = replace(folded, ocv_modifier=folded.ocv_modifier + cover_ocv)
-    return resolve_to_hit(folded, template)
+    return session, resolve_to_hit(folded, template)
 
 
 def _hits(to_hit, shots: int) -> int:
@@ -242,15 +246,16 @@ def _resolve_autofire(
         return _area_burst(session, actor, action, base, shots,
                            template=template, roller=roller)
 
-    to_hit = _burst_roll(session, base, template)
+    rolled, to_hit = _burst_roll(session, base, template, roller)
     hits = _hits(to_hit, shots)
-    s, decl_id = _declare(session, actor, AUTOFIRE, [target.id], power, shots)
+    s, decl_id = _declare(rolled, actor, AUTOFIRE, [target.id], power, shots)
     s, use = _use_row(s, actor, decl_id, {
         "kind": AUTOFIRE, "autofire_use": True, "target_id": target.id,
         "hit": to_hit.hit, "hits": hits, "shots_fired": shots,
         "roll": to_hit.roll, "target_number": to_hit.target_number,
         "effective_ocv": to_hit.effective_ocv, "target_dcv": to_hit.effective_dcv,
         "margin": to_hit.margin, **_power_fields(power),
+        "surprise_per_dice": surprise_per_dice(s, target.id, actor.id),
     })
     s = _pay(s, actor, power, shots, template)
     s = apply_side_effects(s, base, template, roller=roller, failed=False)

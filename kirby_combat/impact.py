@@ -130,7 +130,7 @@ def _dice(roller):
     if roller is None:
         raise ValueError(
             "a roll is owed (Knockback, a fall or a footing check) and no "
-            "roller was given: pass roller= or set CombatSession.dice_roller")
+            "roller was given: pass the fight's dice as roller=")
     return roller
 
 

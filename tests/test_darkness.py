@@ -206,7 +206,7 @@ def test_placing_darkness_hits_an_area_at_dcv_3():
         s, attacker_id="ana",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
         elevation_range_m=(0.0, 3.0),
-        sense_groups=["sight"],
+        sense_groups=["sight"], roller=s.dice_roller
     )
     assert result.hit is True
     assert result.target_dcv == 3
@@ -220,7 +220,7 @@ def test_a_missed_attack_roll_places_no_field():
         s, attacker_id="ana",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
         elevation_range_m=(0.0, 3.0),
-        sense_groups=["sight"],
+        sense_groups=["sight"], roller=s.dice_roller
     )
     assert result.hit is False
     assert result.construct_ids == ()
@@ -236,7 +236,7 @@ def test_a_placed_field_blinds_immediately():
         s, attacker_id="boz",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
         elevation_range_m=(0.0, 3.0),
-        sense_groups=["sight"],
+        sense_groups=["sight"], roller=s.dice_roller
     )
     assert result.hit
     assert _blocked(s) is True
@@ -253,7 +253,7 @@ def test_one_field_per_sense_group():
         s, attacker_id="ana",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
         elevation_range_m=(0.0, 3.0),
-        sense_groups=["sight", "hearing"],
+        sense_groups=["sight", "hearing"], roller=s.dice_roller
     )
     assert result.hit
     zones = [c for c in s.scene.constructs if c.kind == "darkness_zone"]
@@ -266,7 +266,7 @@ def test_placement_records_the_attack_on_the_log():
         s, attacker_id="ana",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
         elevation_range_m=(0.0, 3.0),
-        sense_groups=["sight"],
+        sense_groups=["sight"], roller=s.dice_roller
     )
     declared = [e for e in s.event_log
                 if e.kind == "ActionDeclared" and e.action_type == "darkness"]
@@ -281,7 +281,7 @@ def test_personal_immunity_is_threaded_through_placement():
         s, attacker_id="ana",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
         elevation_range_m=(0.0, 3.0),
-        sense_groups=["sight"], personal_immunity=True,
+        sense_groups=["sight"], personal_immunity=True, roller=s.dice_roller
     )
     assert _blocked(s, observer="ana", opponent="boz") is False
     assert _blocked(s, observer="boz", opponent="ana") is True

@@ -144,7 +144,7 @@ def test_a_one_turn_impairment_wears_off():
 
     encounter = Encounter(id="e", turn=1, segment=12, sessions=[session], template=RULES)
     for _ in range(12):
-        encounter = encounter.advance_segment()
+        encounter = encounter.advance_segment(roller=None)
     assert not active_wounds(encounter.sessions[0], "hit")
 
 

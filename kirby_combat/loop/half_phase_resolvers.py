@@ -101,7 +101,8 @@ def _resolve_attack_entangle(
     from kirby_combat.actions.entangle import (
         Entangle, counted_body, escape_body, escape_through,
     )
-    from kirby_combat.actions.recording import _fold_session_cvs, _spend_attack_end
+    from kirby_combat.actions.recording import _spend_attack_end, fold_with_surprise
+    from kirby_combat.sight import surprise_per_dice
     from kirby_combat.endurance import end_cost
     from kirby_combat.loop.resolvers import (
         _events_since, _record_outcome, _with_half_die,
@@ -118,6 +119,7 @@ def _resolve_attack_entangle(
     if hold is None:
         raise UnresolvableAction(action.kind, action.action_id)
 
+    rolled = session
     if paralysis:
         from kirby_combat.cv_modifiers import effective_omcv_for
         from kirby_combat.mental.mental_combat import resolve_mental_to_hit
@@ -139,18 +141,21 @@ def _resolve_attack_entangle(
         # The Entangle's DCV 0 is the man's own while he is in it (6E1
         # p.217: Entangled, "a DCV of 0"), and the fold puts him there; the
         # -3 OCV is targeting the thing rather than the man (p.218).
-        attack = _fold_session_cvs(session, AttackInput(
+        # His Surprise roll first, with the fight's dice, recorded (fix
+        # round 1, review I1).
+        rolled, attack = fold_with_surprise(session, AttackInput(
             attacker=actor, target=victim, power=power, distance_m=distance,
             aim=None, dice=DiceValues(to_hit=roller.roll_dice(3, 6)),
             ocv_modifier=TARGETED_ENTANGLE_OCV, shots_fired=1
-        ))
+        ), None, roller)
         to_hit = resolve_to_hit(attack, template)
         record = {"hit": bool(to_hit.hit), "roll": int(to_hit.roll),
                   "target_number": int(to_hit.target_number),
                   "effective_ocv": int(to_hit.effective_ocv),
-                  "target_dcv": int(to_hit.effective_dcv)}
+                  "target_dcv": int(to_hit.effective_dcv),
+                  "surprise_per_dice": surprise_per_dice(rolled, victim.id, actor.id)}
 
-    s = _spend_attack_end(session, actor, end_cost(power), template, power=power)
+    s = _spend_attack_end(rolled, actor, end_cost(power), template, power=power)
     if not to_hit.hit:
         s = _record_outcome(s, actor, action, {
             "kind": action.kind, "target_id": victim.id, "paralysis": paralysis,

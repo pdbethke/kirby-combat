@@ -9,7 +9,7 @@ Effect, the book says otherwise:
     one roll against the target point, DCV 3 (6E2 p.42).
   * Flash, 6E1 p.228: he rolls the Flash dice and counts their Normal Damage
     BODY; an Explosion 1d6 less effect for each 2m from the center
-    (also p.325). And p.326's Kasdrevan: a Selective or Nonselective Flash
+    (also p.325). And p.326, the blaster: a Selective or Nonselective Flash
     makes one Attack Roll with all its modifiers against each man in the
     radius, and each man hit is Flashed.
   * Entangle, 6E1 p.220: an Entangle Explosion is 1 BODY and 1 PD/ED weaker for
@@ -30,6 +30,8 @@ RULING, labelled: a Flash of several Sense Groups blinds the first, as the
 one-target resolver does (`_resolve_flash`).
 """
 from __future__ import annotations
+
+from kirby_combat.sight import surprise_per_dice
 
 import math
 from typing import TYPE_CHECKING, Any
@@ -70,9 +72,9 @@ def _view(actor, power):
         power, str_for_augmentation=actor.combat_stats().str_, hero=actor.hero)
 
 
-def _per_target_hit(session, actor, victim, view, dice_to_hit, template):
+def _per_target_hit(session, actor, victim, view, dice_to_hit, template, roller):
     """6E1 p.326: one Attack Roll for each target in the area against that target's own DCV, with every OCV modifier that applies, such as the Range Modifier."""
-    from kirby_combat.actions.recording import _fold_session_cvs
+    from kirby_combat.actions.recording import fold_with_surprise
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.resolution.to_hit import resolve_to_hit
 
@@ -83,7 +85,10 @@ def _per_target_hit(session, actor, victim, view, dice_to_hit, template):
     attack = AttackInput(attacker=session.combatants[actor.id], target=victim,
                          power=view, distance_m=distance, aim=None,
                          dice=DiceValues(to_hit=dice_to_hit), shots_fired=1)
-    return resolve_to_hit(_fold_session_cvs(session, attack, None), template)
+    # His Surprise roll first, with the fight's dice, recorded (fix round 1,
+    # review I1): returned with the hit so the caller carries it on.
+    session, folded = fold_with_surprise(session, attack, None, roller)
+    return session, resolve_to_hit(folded, template)
 
 
 def resolve_area_effect(session, actor, action: "LegalAction", *, template,
@@ -130,8 +135,8 @@ def resolve_area_effect(session, actor, action: "LegalAction", *, template,
         for victim_id, distance in placed.victims:
             victim = s.combatants[victim_id]
             if per_target:
-                hit = _per_target_hit(s, actor, victim, view,
-                                      roller.roll_dice(3, 6), template)
+                s, hit = _per_target_hit(s, actor, victim, view,
+                                         roller.roll_dice(3, 6), template, roller)
                 if not hit.hit:
                     results.append((victim_id, None))
                     continue
@@ -249,9 +254,12 @@ def resolve_area_drain(session, actor, action: "LegalAction", *, template, rolle
     for victim_id, _distance in placed.victims:
         victim = s.combatants[victim_id]
         if per_target:
-            hit = _per_target_hit(s, actor, victim, view, roller.roll_dice(3, 6), template)
+            s, hit = _per_target_hit(s, actor, victim, view, roller.roll_dice(3, 6),
+                                     template, roller)
             if not hit.hit:
-                payload["victims"][victim_id] = {"hit": False}
+                payload["victims"][victim_id] = {
+                    "hit": False,
+                    "surprise_per_dice": surprise_per_dice(s, victim_id, actor.id)}
                 continue
         power_defense = int(victim.combat_stats().power_defense)
         through = max(0, rolled - power_defense)
@@ -265,8 +273,9 @@ def resolve_area_drain(session, actor, action: "LegalAction", *, template, rolle
                     fade_interval_turns=interval,
                 )
                 drained[element.stat] = {"character_points": -points, "points_moved": moved}
-        payload["victims"][victim_id] = {"hit": True, "power_defense": power_defense,
-                                         "drained": drained}
+        payload["victims"][victim_id] = {
+            "hit": True, "power_defense": power_defense, "drained": drained,
+            "surprise_per_dice": surprise_per_dice(s, victim_id, actor.id)}
     return s, payload
 
 

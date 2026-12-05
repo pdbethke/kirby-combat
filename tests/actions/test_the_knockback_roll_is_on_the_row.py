@@ -54,3 +54,18 @@ def test_no_knockback_owed_rolls_and_records_none():
     session, _ = resolve_attack_in_session(session, attack, session.template,
                                            roller=FakeRoller([]))
     assert _row(session)["dice_rolled"]["knockback"] == []
+
+
+def test_a_knockback_owed_with_no_dice_refuses_by_name():
+    """Fix round 1, review I2: with no roller the door skipped an owed
+    Knockback silently (`kb_roller is not None`); now it refuses."""
+    import pytest
+
+    attacker, target = _attacker(), _target()
+    session = _session(attacker, target)
+    attack = AttackInput(
+        attacker=attacker, target=target, power=attacker.attacks[0],
+        distance_m=0, aim=None, shots_fired=1,
+        dice=DiceValues(to_hit=[3, 3, 3], damage=[6] * 10))
+    with pytest.raises(ValueError, match="Knockback roll"):
+        resolve_attack_in_session(session, attack, session.template, roller=None)

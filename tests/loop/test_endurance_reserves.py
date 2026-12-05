@@ -192,7 +192,7 @@ def test_he_draws_on_the_fullest_of_two():
 def _through_segment_12(session):
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session],
                     template=session.template)
-    return enc.advance_segment().sessions[0]
+    return enc.advance_segment(roller=None).sessions[0]
 
 
 def test_the_reserve_recovers_its_rec_after_segment_12_up_to_its_storage():

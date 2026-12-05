@@ -227,11 +227,11 @@ def test_a_dodge_reaches_the_flash_roll():
     enc = _effect_fight("FLASH", 6)
     s = enc.sessions[0]
     flash = s.combatants["caster"].hero.powers[-1]
-    plain = effect_attack_roll(s, s.combatants["caster"], s.combatants["mark"],
+    _, plain = effect_attack_roll(s, s.combatants["caster"], s.combatants["mark"],
                                flash, Dice(queue=[[5, 4, 4]]), TEMPLATE)
     assert plain.hit
     dodging, _ = Dodge.declare(s, "mark")
-    folded = effect_attack_roll(dodging, dodging.combatants["caster"],
+    _, folded = effect_attack_roll(dodging, dodging.combatants["caster"],
                                 dodging.combatants["mark"], flash,
                                 Dice(queue=[[5, 4, 4]]), TEMPLATE)
     assert not folded.hit
@@ -276,7 +276,7 @@ def test_a_shaped_power_is_never_aimed_at_a_construct():
 
 
 def test_a_self_only_power_is_not_offered_at_anyone():
-    """The Destroid's Self Destruct System is Self Only: it is never an attack
+    """The robot villain's Self Destruct System is Self Only: it is never an attack
     on another man (`power_modifiers.CustomLimitation`)."""
     from dataclasses import replace as _replace
 

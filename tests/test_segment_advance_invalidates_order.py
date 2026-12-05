@@ -58,7 +58,7 @@ def test_run_segment_writes_an_order_for_the_current_segment():
 
 def test_advancing_one_segment_clears_the_previous_order():
     enc = _encounter(segment=3).run_segment(roller=lambda: 10)
-    enc = enc.advance_segment()
+    enc = enc.advance_segment(roller=None)
 
     tl = enc.sessions[0].timeline
     assert tl.segment == 4
@@ -71,7 +71,7 @@ def test_the_worked_example_from_encounter_py():
     order no longer claims to describe Segment 3."""
     enc = _encounter(segment=3).run_segment(roller=lambda: 10)
     for _ in range(3):
-        enc = enc.advance_segment()
+        enc = enc.advance_segment(roller=None)
 
     tl = enc.sessions[0].timeline
     assert enc.segment == 6
@@ -83,7 +83,7 @@ def test_the_turn_wrap_also_clears_the_order():
     enc = _encounter(segment=12).run_segment(roller=lambda: 10)
     assert enc.sessions[0].timeline.acting_order  # sanity: there was one
 
-    enc = enc.advance_segment()          # 12 -> Turn 2 Segment 1
+    enc = enc.advance_segment(roller=None)          # 12 -> Turn 2 Segment 1
 
     tl = enc.sessions[0].timeline
     assert (enc.turn, enc.segment) == (2, 1)
@@ -98,6 +98,6 @@ def test_has_acted_flags_cannot_leak_across_segments():
     enc = _encounter(segment=3).run_segment(roller=lambda: 10)
     session = enc.sessions[0]
     session.timeline.acting_order[0].has_acted = True
-    enc = enc.advance_segment()
+    enc = enc.advance_segment(roller=None)
 
     assert enc.sessions[0].timeline.acting_order == []

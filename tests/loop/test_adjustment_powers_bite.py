@@ -170,7 +170,7 @@ def test_a_drain_stun_takes_current_stun_too_and_gives_it_back():
     assert chiron.combat_stats().max_stun == 40 - 12
     assert chiron.state.current_stun == 40 - 12
 
-    enc = Encounter(id="e", turn=1, segment=12, sessions=[after]).advance_segment()
+    enc = Encounter(id="e", turn=1, segment=12, sessions=[after]).advance_segment(roller=None)
     back = enc.sessions[0].combatants["chiron"]
     # 5 Character Points returned at Post-Segment 12 are 10 STUN.
     assert back.combat_stats().max_stun == 40 - 2

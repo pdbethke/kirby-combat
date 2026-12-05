@@ -41,7 +41,7 @@ def test_two_dcs_off_a_10d6_count_its_first_eight_dice():
     attacker, target = _attacker(), _target()
     session = _session(attacker, target)
     session, result = resolve_attack_in_session(
-        session, _attack(attacker, target, dc_modifier=-2), session.template)
+        session, _attack(attacker, target, dc_modifier=-2), session.template, roller=session.dice_roller)
     row = _row(session)
     assert row["dice_rolled"]["damage"] == [1, 2, 3, 4, 5, 6, 1, 2, 3, 4]
     assert row["damage_counted"] == [1, 2, 3, 4, 5, 6, 1, 2]
@@ -54,7 +54,7 @@ def test_untrimmed_every_die_counts():
     attacker, target = _attacker(), _target()
     session = _session(attacker, target)
     session, _ = resolve_attack_in_session(
-        session, _attack(attacker, target, dc_modifier=0), session.template)
+        session, _attack(attacker, target, dc_modifier=0), session.template, roller=session.dice_roller)
     row = _row(session)
     assert row["damage_counted"] == row["dice_rolled"]["damage"]
 
@@ -64,7 +64,7 @@ def test_a_miss_counts_none():
     session = _session(attacker, target)
     session, _ = resolve_attack_in_session(
         session, _attack(attacker, target, dc_modifier=-2, to_hit=(6, 6, 6)),
-        session.template)
+        session.template, roller=session.dice_roller)
     assert _row(session)["damage_counted"] == []
 
 
@@ -80,7 +80,7 @@ def test_a_trim_that_leaves_a_half_die_says_so():
         attacker=attacker, target=target, power=power, distance_m=0, aim=None,
         shots_fired=1, dc_modifier=-1,
         dice=DiceValues(to_hit=[3, 3, 3], damage=[4, 5, 6], stun_multiplier=[3]))
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     row = _row(session)
     assert row["damage_counted"] == [4, 5, 6]
     assert row["damage_counted_half_dice"] == [2]
@@ -92,5 +92,5 @@ def test_no_half_die_names_none():
     attacker, target = _attacker(), _target()
     session = _session(attacker, target)
     session, _ = resolve_attack_in_session(
-        session, _attack(attacker, target, dc_modifier=-2), session.template)
+        session, _attack(attacker, target, dc_modifier=-2), session.template, roller=session.dice_roller)
     assert _row(session)["damage_counted_half_dice"] == []

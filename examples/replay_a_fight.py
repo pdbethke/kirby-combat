@@ -210,7 +210,7 @@ def main() -> None:
     # ── 2. Record the same hit on the session's own log ──────────────────────
     rule("2. The same hit, recorded")
     live_session, result = resolve_attack_in_session(
-        encounter.sessions[0], attack, template,
+        encounter.sessions[0], attack, template, roller=encounter.sessions[0].dice_roller
     )
     assert "Stunned" in result.status_changes  # sanity: the hit really qualifies
     encounter = replace(encounter, sessions=[live_session])
@@ -226,17 +226,17 @@ def main() -> None:
     print("  12 -> 1 wraps the Turn (6E2 p.18): everyone gets a free")
     print("  Post-Segment 12 Recovery first (6E2 p.131), THEN SegmentAdvanced")
     print("  is logged for the Segment that just ended.")
-    encounter = encounter.advance_segment()          # 12 -> 1 (wrap + Recovery)
+    encounter = encounter.advance_segment(roller=None)          # 12 -> 1 (wrap + Recovery)
     show_statuses(encounter.sessions[0], VILLAIN.id, "after 12 -> 1 (not his Phase) ->")
     assert STUNNED in statuses_for(encounter.sessions[0], VILLAIN.id)
 
-    encounter = encounter.advance_segment()          # 1 -> 2
+    encounter = encounter.advance_segment(roller=None)          # 1 -> 2
     show_statuses(encounter.sessions[0], VILLAIN.id, "after 1 -> 2  (not his Phase) ->")
     assert STUNNED in statuses_for(encounter.sessions[0], VILLAIN.id)
     print("  Segment 12 is one of the villain's Phases too, but that Phase")
     print("  already happened — it takes his NEXT one (Segment 3) to clear.")
 
-    encounter = encounter.advance_segment()          # 2 -> 3 (his Phase)
+    encounter = encounter.advance_segment(roller=None)          # 2 -> 3 (his Phase)
     show_statuses(encounter.sessions[0], VILLAIN.id, "after 2 -> 3  (HIS Phase) ->")
     assert STUNNED not in statuses_for(encounter.sessions[0], VILLAIN.id)
     print("  stunned clears exactly on the Segment that is a Phase for HIM")
@@ -248,7 +248,7 @@ def main() -> None:
 
     # One more Segment for the log to carry past the clear point, so the
     # reconstruction below is a real truncation, not a same-length no-op.
-    encounter = encounter.advance_segment()          # 3 -> 4
+    encounter = encounter.advance_segment(roller=None)          # 3 -> 4
     final_session = encounter.sessions[0]
 
     # ── 4. The log, in order ──────────────────────────────────────────────────

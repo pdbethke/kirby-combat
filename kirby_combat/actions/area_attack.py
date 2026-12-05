@@ -177,7 +177,7 @@ def explosion_dice_lost(distance_m: float, *, killing: bool) -> int:
     """Dice an Explosion has lost this far from the target point.
 
     6E1 p.325: full effect at the target point and for 2m past it, then
-    one DC "for every 2m". The book's own example: Kasdrevan's 8d6, a man 5m
+    one DC "for every 2m". The book's own example: The blaster's 8d6, a man 5m
     from the target point takes the same roll with the two sixes taken off ---
     two dice at 5m.
 
@@ -186,7 +186,7 @@ def explosion_dice_lost(distance_m: float, *, killing: bool) -> int:
     labelled: the first, because it is the same arithmetic as every other
     Explosion --- whole dice, largest first --- on a 6m step, and the second
     would reach into the BODY total after the dice are read. The page's
-    own Arkelos example (4d6 RKA, 8m Radius) shows the GM ruling a third
+    own example, the wizard's, (4d6 RKA, 8m Radius) shows the GM ruling a third
     way for an area too small to diminish fully; this engine does not
     resize a step to the area bought.
     """
@@ -463,7 +463,6 @@ def area_use(session, attack, template, *, roller, declaration_event_id,
     spec: AreaSpec = attack.power.area
     attacker = session.combatants[attack.attacker.id]
     named = attack.target
-    roller = roller or session.dice_roller
     no_range = _no_range(attack.power)
 
     # AN AUTOFIRE BURST'S LANDING (6E2 p.45) arrives with the burst's one
@@ -610,7 +609,6 @@ def resolve_area_attack_in_session(
     landed, combat_type = placed.landed, placed.combat_type
     attacker = s.combatants[attack.attacker.id]
     named = attack.target
-    roller = roller or session.dice_roller
 
     # EVERY VICTIM, through the door, with the one roll and the one damage
     # roll. The power goes in without its Area so the door does not come

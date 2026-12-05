@@ -102,7 +102,7 @@ def test_stun_is_subtracted_from_the_session_combatant():
     s = _session(a, t)
     s2, result = resolve_attack_in_session(
         s, _attack(a, t, dice=[3, 3, 3, 3, 3, 3, 3, 3]),
-        _no_knockback(),
+        _no_knockback(), roller=s.dice_roller
     )
     assert result.hit
     assert result.stun_dealt > 0
@@ -114,7 +114,7 @@ def test_body_is_subtracted_from_the_session_combatant():
     s = _session(a, t)
     s2, result = resolve_attack_in_session(
         s, _attack(a, t, dice=[6, 6, 6, 6, 6, 6, 6, 6]),
-        _no_knockback(),
+        _no_knockback(), roller=s.dice_roller
     )
     assert result.body_dealt > 0
     assert s2.combatants["target"].current_body == 15 - result.body_dealt
@@ -124,7 +124,7 @@ def test_the_original_session_is_not_mutated():
     a, t = _attacker(), _target(stun=40)
     s = _session(a, t)
     resolve_attack_in_session(
-        s, _attack(a, t, dice=[3] * 8), _no_knockback(),
+        s, _attack(a, t, dice=[3] * 8), _no_knockback(), roller=s.dice_roller
     )
     assert s.combatants["target"].current_stun == 40
 
@@ -142,7 +142,7 @@ def test_an_attacker_takes_no_damage_from_their_own_attack():
     a, t = _attacker(), _target()
     s = _session(a, t)
     s2, result = resolve_attack_in_session(
-        s, _attack(a, t, dice=[3] * 8), _no_knockback(),
+        s, _attack(a, t, dice=[3] * 8), _no_knockback(), roller=s.dice_roller
     )
     before, after = s.combatants["attacker"], s2.combatants["attacker"]
     assert (after.current_stun, after.current_body) == (
@@ -166,11 +166,11 @@ def test_successive_attacks_accumulate():
     s = _session(a, t)
     tmpl = _no_knockback()
 
-    s, r1 = resolve_attack_in_session(s, _attack(a, t, dice=[3] * 8), tmpl)
+    s, r1 = resolve_attack_in_session(s, _attack(a, t, dice=[3] * 8), tmpl, roller=s.dice_roller)
     after_first = s.combatants["target"].current_stun
 
     # Second attack aims at the SAME stale handle `t` the caller still holds.
-    s, r2 = resolve_attack_in_session(s, _attack(a, t, dice=[3] * 8), tmpl)
+    s, r2 = resolve_attack_in_session(s, _attack(a, t, dice=[3] * 8), tmpl, roller=s.dice_roller)
 
     assert after_first == 40 - r1.stun_dealt
     assert s.combatants["target"].current_stun == after_first - r2.stun_dealt
@@ -185,10 +185,10 @@ def test_folds_onto_the_session_combatant_not_the_callers_handle():
     s = _session(a, t)
     tmpl = _no_knockback()
 
-    s, r1 = resolve_attack_in_session(s, _attack(a, t, dice=[3] * 8), tmpl)
+    s, r1 = resolve_attack_in_session(s, _attack(a, t, dice=[3] * 8), tmpl, roller=s.dice_roller)
     stale = t                                    # still reads 40 STUN
     assert stale.current_stun == 40
-    s, r2 = resolve_attack_in_session(s, _attack(a, stale, dice=[3] * 8), tmpl)
+    s, r2 = resolve_attack_in_session(s, _attack(a, stale, dice=[3] * 8), tmpl, roller=s.dice_roller)
 
     assert s.combatants["target"].current_stun == 40 - r1.stun_dealt - r2.stun_dealt
 
@@ -212,7 +212,7 @@ def test_a_miss_applies_no_damage():
             distance_m=0, aim=None,
             dice=DiceValues(to_hit=[6, 6, 6], damage=[6] * 8), shots_fired=1
         ),
-        _no_knockback(),
+        _no_knockback(), roller=s.dice_roller
     )
     assert result.hit is False
     assert s2.combatants["target"].current_stun == 40
@@ -227,7 +227,7 @@ def test_target_is_ko_once_applied_stun_reaches_zero():
     a, t = _attacker(), _target(stun=4)
     s = _session(a, t)
     s2, result = resolve_attack_in_session(
-        s, _attack(a, t, dice=[6] * 8), _no_knockback(),
+        s, _attack(a, t, dice=[6] * 8), _no_knockback(), roller=s.dice_roller
     )
     assert result.stun_dealt > 4
     assert s2.combatants["target"].is_ko is True
@@ -242,7 +242,7 @@ def test_target_absent_from_session_raises():
     with pytest.raises(KeyError, match="target"):
         resolve_attack_in_session(
             s, _attack(a, t, dice=[3] * 8),
-            _no_knockback(),
+            _no_knockback(), roller=s.dice_roller
         )
 
 
@@ -252,7 +252,7 @@ def test_the_recorded_payload_is_unchanged():
     a, t = _attacker(), _target()
     s = _session(a, t)
     s2, result = resolve_attack_in_session(
-        s, _attack(a, t, dice=[3] * 8), _no_knockback(),
+        s, _attack(a, t, dice=[3] * 8), _no_knockback(), roller=s.dice_roller
     )
     payload = s2.event_log[-1].result_payload
     assert payload["stun_dealt"] == result.stun_dealt

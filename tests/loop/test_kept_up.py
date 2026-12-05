@@ -5,7 +5,7 @@ something in the scene. The pages:
 
   * p.129-130: a Constant power's END is paid at the start of his Phase, before
     he does anything, and he must keep Line Of Sight to where the Power is.
-  * p.129 (Sorrel) and p.188: he may keep several up, each paying for
+  * p.129 (the caster) and p.188: he may keep several up, each paying for
     itself --- As long as he pays END for every field.
   * p.369 / p.403: a Charge on a Constant power lasts one Phase.
   * p.402: a Framework slot that loses the reserve stops working.
@@ -202,7 +202,7 @@ def test_it_goes_down_when_he_loses_sight_of_it():
 # ------------------------------------------------------- several at once
 
 def test_he_keeps_two_fields_and_pays_for_each():
-    """6E1 p.188: he may keep several Darkness fields up together as long as he pays END for each; p.129's Sorrel
+    """6E1 p.188: he may keep several Darkness fields up together as long as he pays END for each; p.129, the caster
     pays END to keep each use going, 20 END a Phase in all."""
     power = _Power("DARKNESS", 4, id="src-DARKNESS")
     power.end_usage = 3

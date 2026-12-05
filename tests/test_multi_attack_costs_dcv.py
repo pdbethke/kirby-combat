@@ -112,7 +112,7 @@ def test_the_penalty_lasts_the_phase_and_no_longer():
 
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     for _ in range(4):                      # into alice's next Phase
-        enc = enc.advance_segment()
+        enc = enc.advance_segment(roller=None)
     assert effective_dcv_for(enc.sessions[0], "alice") == 8
 
 

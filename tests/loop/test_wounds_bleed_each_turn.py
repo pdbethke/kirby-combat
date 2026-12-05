@@ -30,7 +30,7 @@ from kirby_dice import RandomRoller
 BLEEDING = replace(RAW_HEROIC, use_bleeding_rules=True)
 
 
-def _turn(template, *, body_lost: int):
+def _turn(template, *, body_lost: int, roller):
     combatants = [fighter("hurt", side=Side.named("a")),
                   fighter("well", side=Side.named("b"))]
     session = CombatSession.create(
@@ -39,7 +39,8 @@ def _turn(template, *, body_lost: int):
     session.combatants["hurt"] = apply_vitals_delta(
         session.combatants["hurt"], body=-body_lost)
     return Encounter(id="e", turn=1, segment=12, sessions=[session],
-                     template=template).advance_segment().sessions[0]
+                     template=template).advance_segment(
+        roller=roller).sessions[0]
 
 
 def _wound_bleeds(session):
@@ -49,7 +50,7 @@ def _wound_bleeds(session):
 
 
 def test_a_wounded_man_bleeds_stun_when_the_rules_are_on():
-    bleeds = _wound_bleeds(_turn(BLEEDING, body_lost=6))
+    bleeds = _wound_bleeds(_turn(BLEEDING, body_lost=6, roller=RandomRoller(seed=4)))
     assert bleeds, "6 BODY lost is 2d6 of STUN a Turn (6E2 p115)"
     assert bleeds[0].stun_lost > 0
     assert bleeds[0].combatant_id == "hurt"
@@ -57,17 +58,17 @@ def test_a_wounded_man_bleeds_stun_when_the_rules_are_on():
 
 def test_the_optional_rules_stay_off_unless_asked_for():
     """They are optional, and every existing fight ran without them."""
-    assert _wound_bleeds(_turn(RAW_HEROIC, body_lost=6)) == []
+    assert _wound_bleeds(_turn(RAW_HEROIC, body_lost=6, roller=RandomRoller(seed=4))) == []
 
 
 def test_an_unwounded_man_does_not_bleed():
-    assert _wound_bleeds(_turn(BLEEDING, body_lost=0)) == []
+    assert _wound_bleeds(_turn(BLEEDING, body_lost=0, roller=RandomRoller(seed=4))) == []
 
 
 def test_the_dice_are_recorded():
     """The extra BODY comes from a six, so a reader has to be able to see
     whether one was rolled."""
-    bleeds = _wound_bleeds(_turn(BLEEDING, body_lost=6))
+    bleeds = _wound_bleeds(_turn(BLEEDING, body_lost=6, roller=RandomRoller(seed=4)))
     assert len(bleeds[0].dice) == 2, bleeds[0].dice
 
 
@@ -77,7 +78,18 @@ def test_a_dying_man_takes_both_rules_in_one_turn():
     # Just past 0 BODY -- dying, but not yet Dead. Wound him harder than
     # -max BODY and the bleed-out correctly stops, because a corpse has
     # nothing left to lose.
-    session = _turn(BLEEDING, body_lost=12)
+    session = _turn(BLEEDING, body_lost=12, roller=RandomRoller(seed=4))
     rules = {e.rule for e in session.event_log
              if getattr(e, "kind", "") == "BleedingSuffered"}
     assert rules == {"bleed_out", "wound"}, rules
+
+
+def test_a_bleed_owed_with_no_dice_refuses_by_name():
+    """Fix round 1, review I2: with no dice the wound Bleeding was skipped
+    silently, so a wounded man never bled; now it refuses, naming the roll.
+    No roll owed, no dice needed."""
+    import pytest
+
+    with pytest.raises(ValueError, match="Bleeding roll"):
+        _turn(BLEEDING, body_lost=6, roller=None)
+    assert _wound_bleeds(_turn(BLEEDING, body_lost=0, roller=None)) == []

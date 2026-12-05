@@ -352,7 +352,7 @@ def main() -> None:
             # Recovery, since `self.segment` (< 12) doesn't hit the wrap
             # branch in `advance_segment`. Segment 12 itself is advanced
             # separately below, where the wrap IS the point.
-            encounter = encounter.advance_segment(campaign=campaign)
+            encounter = encounter.advance_segment(roller=None, campaign=campaign)
             # No further clock-syncing needed here: the NEXT `run_segment`
             # call (top of the next loop iteration) brings the session's
             # Timeline back into step with whatever Segment the Encounter
@@ -369,7 +369,7 @@ def main() -> None:
     # 6E2 p.131, "POST-SEGMENT 12 RECOVERY": after Segment 12 of every Turn,
     # everyone, Stunned men included, takes a free Post-Segment 12 Recovery.
     # Fires as part of this one call, on the wrap branch only.
-    encounter = encounter.advance_segment(campaign=campaign)
+    encounter = encounter.advance_segment(roller=None, campaign=campaign)
 
     print(f"\n  After:  Turn {encounter.turn}, Segment {encounter.segment}")
     after = {c.id: c for c in encounter.sessions[0].combatants.values()}

@@ -213,7 +213,7 @@ def begin_lingering(session, *, attacker_id: str, target_id: str, power,
 
     A Constant power used again is a SECOND maintained effect, not a
     replacement. 6E1 p.129: he could attack the same man again and so affect
-    him twice, paying END to start and keep up each use, and Sorrel's example
+    him twice, paying END to start and keep up each use, and the caster's example
     keeps two Darkness fields burning at once (20 END a Phase in all). Batch C
     ruled that a new use ended the old one; the page says otherwise, and
     the ruling is gone.
@@ -368,7 +368,7 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
                               template, roller, increments_remaining):
     """A dose against what is left of ONE application of his defense.
 
-    6E1 p.332's acid on Hemdring (PD 3/ED 3): 2 BODY, "his armor protects
+    6E1 p.332's acid on the armored man (PD 3/ED 3): 2 BODY, "his armor protects
     him"; then 4, his armor stops one more point and the rest, 3, gets through;
     then 3, takes all of it with no defense, because his defense was already
     overcome. The pool is the defense the attack works against
@@ -629,8 +629,9 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
     `LingeringAttackApplied` for `fire_due_doses` to dose.
     """
     from kirby_combat.actions.recording import (
-        _activation_check, _cover_against, _fold_session_cvs,
-        _record_failed_activation, _roll_for_surprise, _spend_attack_end, apply_side_effects,
+        _activation_check, _cover_against,
+        _record_failed_activation, _spend_attack_end, apply_side_effects,
+        fold_with_surprise, surprise_row,
     )
     from kirby_combat.endurance import end_cost
     from kirby_combat.models import AttackResult
@@ -639,7 +640,6 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         ActionDeclared, ActionResolved, make_author_combatant,
     )
 
-    roller = roller or session.dice_roller
     activated = _activation_check(session, attack, roller)
     if activated is not None and not activated["activated"]:
         s, result = _record_failed_activation(
@@ -649,9 +649,7 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         return apply_side_effects(s, attack, template, roller=roller,
                                   failed=True), result
 
-    if attack.surprise is None:
-        session = _roll_for_surprise(session, attack, roller)
-    folded = _fold_session_cvs(session, attack, combat_type)
+    session, folded = fold_with_surprise(session, attack, combat_type, roller)
     cover_level, cover_ocv = _cover_against(session, folded, template)
     if cover_ocv:
         folded = replace(folded, ocv_modifier=folded.ocv_modifier + cover_ocv)
@@ -729,6 +727,8 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         # It hit, and the hit found the cover, not him (6E2 p.45; RULING
         # F6): no increments follow.
         "found_cover": on_cover,
+        # The Surprise roll the fold read (fix round 1, review M1).
+        **surprise_row(s, folded),
     }
     if activated is not None:
         payload.update({"activated": True, "activation_roll": activated["roll"],

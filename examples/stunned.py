@@ -130,7 +130,7 @@ def main() -> None:
             knockback=[6, 6],
         ), shots_fired=1,
     )
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     print(f"  {STEELWRIGHT.name}'s Energy Blast hits for {result.stun_dealt} STUN "
           f"(CON {BOB.con}) -> status_changes={result.status_changes}")
     assert "Stunned" in result.status_changes  # this hit is meant to qualify
@@ -179,7 +179,7 @@ def main() -> None:
     print(f"  bob's current STUN before the wrap: {stun_before}")
 
     enc = Encounter(id="e1", segment=12, sessions=[session])
-    enc = enc.advance_segment()   # 12 -> 1: this IS the wrap that fires it
+    enc = enc.advance_segment(roller=None)   # 12 -> 1: this IS the wrap that fires it
     session = enc.sessions[0]
 
     stun_after = session.combatants["bob"].current_stun
@@ -200,8 +200,8 @@ def main() -> None:
     print('  is given its own row for "Recovering from being Stunned" --')
     print("  it does not lift the instant the narrower `stunned` id clears.")
 
-    enc = enc.advance_segment()  # -> segment 2
-    enc = enc.advance_segment()  # -> segment 3 (bob's Phase)
+    enc = enc.advance_segment(roller=None)  # -> segment 2
+    enc = enc.advance_segment(roller=None)  # -> segment 3 (bob's Phase)
     session = enc.sessions[0]
 
     show_statuses(session, "bob", "bob")
@@ -223,8 +223,8 @@ def main() -> None:
 
     # ── 6. Fully recovered — right after the recovery Segment, not bob's
     #      NEXT Phase ──────────────────────────────────────────────────────
-    rule("6. Segment 4 — fully recovered (6E2 p.107's Ardwin example)")
-    print('  6E2 p.107\'s own worked example (Ardwin, DEX 20 SPD 3, Stunned')
+    rule("6. Segment 4 — fully recovered (6E2 p.107's example (the hero))")
+    print('  6E2 p.107\'s own worked example (the hero, DEX 20 SPD 3, Stunned')
     print('  Segment 6) restores full DCV and allows the Abort in Segments 9,')
     print('  10, and 11 -- all THREE Segments between her recovery Phase')
     print('  (Segment 8) and her next full Phase (Segment 12), not merely at')
@@ -233,7 +233,7 @@ def main() -> None:
     print("  step 5 above) -- it is gone from the very next Segment onward,")
     print("  here Segment 4, well before bob's own next Phase at Segment 6.")
 
-    enc = enc.advance_segment()  # -> segment 4: the Segment right after the
+    enc = enc.advance_segment(roller=None)  # -> segment 4: the Segment right after the
                                   # recovery Segment -- gone from here, not
                                   # from bob's next own Phase (segment 6).
     session = enc.sessions[0]
@@ -246,7 +246,7 @@ def main() -> None:
     session, evt = Dodge.declare(session, "bob")
     print(f"  Dodge.declare succeeded: to_action={evt.to_action!r}")
     print("\n  bob is clear here, in Segment 4 -- two Segments before his own")
-    print("  next Phase (Segment 6) -- exactly the way Ardwin is clear in")
+    print("  next Phase (Segment 6) -- exactly the way the hero is clear in")
     print("  Segments 9-11, well before HER next Phase (Segment 12). See")
     print("  examples/raw_recover_from_stunned.py for the book's own example, driven and")
     print("  asserted Segment by Segment.")

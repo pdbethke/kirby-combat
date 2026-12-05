@@ -48,6 +48,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Literal, get_args
 
 from kirby_combat.actions import resolve_attack
+from kirby_combat.fight_dice import owed
 from kirby_combat.adjustments import adjusted_con, net_adjustment
 from kirby_combat.actions.reactive.abort import mark_aborting
 from kirby_combat.actions.reactive.block import Block, BlockResult
@@ -274,7 +275,7 @@ def _surprise_for(session: CombatSession, actor, target):
     if scene is None:
         return None                     # no map, no senses to model
     conceal = concealment_for(session, observer_id=getattr(target, "id", ""))
-    invisible, hidden = conceal.get(getattr(actor, "id", ""), (False, False))
+    _, hidden = conceal.get(getattr(actor, "id", ""), (False, False))
 
     # A RECORDED HIDE IS NOT RE-LITIGATED. `_resolve_hide` already ran the
     # contest -- Stealth against this watcher's PER, this Phase -- and the
@@ -286,11 +287,13 @@ def _surprise_for(session: CombatSession, actor, target):
     # THE DICE ARE ON THE LOG (batch D item 1). A Fringe PER roll (6E1
     # p.242) was drawn here from fresh, unseeded dice on every asking, and a
     # bare ``except Exception`` read any fault as "not surprised". Now it is
-    # read back: `sight.surprise_roll` rolled it with the fight's dice when
-    # the attack was announced (or his own Phase did, 6E2 p.127), and
-    # `sight.surprised_by` replays it. A stat block is 6E2 p.9's normal
-    # human (`as_sensing_observer`) rather than a fault to swallow.
-    blind = surprised_by(session, target, actor, attacker_invisible=invisible)
+    # read back: `sight.surprise_roll` rolled it with the fight's dice before
+    # the fold (`fold_with_surprise`), at the announcement, or in his own
+    # Phase (6E2 p.127), and `sight.surprised_by` replays it through his
+    # `Sight` (Flash and Mind Scan locks included). A stat block is 6E2
+    # p.9's normal human (`as_sensing_observer`) rather than a fault to
+    # swallow.
+    blind = surprised_by(session, target, actor)
     return surprise_for(target=target, perceives_attacker=not blind)
 
 
@@ -306,6 +309,36 @@ def _roll_for_surprise(session: CombatSession, attack: AttackInput, roller
     if attacker_id not in session.combatants or target_id not in session.combatants:
         return session
     return surprise_roll(session, target_id, attacker_id, roller)
+
+
+def fold_with_surprise(session: CombatSession, attack: AttackInput,
+                       combat_type: str | None, roller
+                       ) -> tuple[CombatSession, AttackInput]:
+    """Every per-fight condition on the two CVs (`_fold_session_cvs`), after
+    rolling, with the fight's dice, whether the man it is aimed at is
+    Surprised (6E2 p.52, `sight.surprise_roll`), if that needs a roll.
+
+    EVERY DOOR THAT FOLDS AN ATTACK ON A MAN COMES HERE (fix round 1,
+    review I1). The first pass rolled the Surprise only at the damaging
+    attack doors and at the announcement of a reactable kind, so a Drain,
+    Aid, Dispel, Flash or Entangle at an Invisible man's elbow read the
+    unmade roll as lost and Surprised him every time. ``roller`` None raises
+    when a roll is owed (the fight's dice are a required argument)."""
+    if attack.surprise is None:
+        session = _roll_for_surprise(session, attack, roller)
+    return session, _fold_session_cvs(session, attack, combat_type)
+
+
+def surprise_row(session: CombatSession, attack: AttackInput) -> dict[str, Any]:
+    """What the resolution row keeps of the Surprise roll (review M1): the
+    PER dice it read, or None when none were rolled."""
+    from kirby_combat.sight import surprise_per_dice
+
+    target_id = getattr(attack.target, "id", None)
+    attacker_id = getattr(attack.attacker, "id", None)
+    if target_id not in session.combatants or attacker_id is None:
+        return {"surprise_per_dice": None}
+    return {"surprise_per_dice": surprise_per_dice(session, target_id, attacker_id)}
 
 
 def _activation_check(session: CombatSession, attack: AttackInput, roller):
@@ -335,15 +368,13 @@ def _activation_check(session: CombatSession, attack: AttackInput, roller):
     matters. Rolling the Activation first would mean moving dice assembly
     to this door, a larger change than the rule needs.
 
-    The roller is the CALLER's when it has one --- a resolver holding the
-    Phase's roller passes it, so a seeded fight stays seeded --- and
-    `session.dice_roller` otherwise, which is the roller this module
-    already uses for a Presence Attack.
+    The roller is the CALLER's, the fight's own dice, so a seeded fight
+    stays seeded; with none, an owed roll raises by name (no fallback).
     """
     target = getattr(attack.power, "activation_roll", None)
     if target is None:
         return None
-    rolled = sum((roller or session.dice_roller).roll_dice(3, 6))
+    rolled = sum(owed(roller, "the Activation Roll (6E1 p.375)").roll_dice(3, 6))
     return {"activated": rolled <= int(target), "roll": rolled,
             "target": int(target)}
 
@@ -688,7 +719,7 @@ def resolve_attack_in_session(
     *,
     declaration_event_id: str | None = None,
     action_type: ActionKind = "attack",
-    roller=None,
+    roller,
     combat_type: str | None = None,
     payload_extras: "Callable[[AttackResult], dict[str, Any]] | None" = None,
     paid_use_event_id: str | None = None,
@@ -793,9 +824,7 @@ def resolve_attack_in_session(
     # Surprised may need his PER roll: made now with the fight's dice and
     # recorded, unless the announcement or his own Phase already made it
     # (`sight.surprise_roll`, batch D item 1).
-    if attack.surprise is None:
-        session = _roll_for_surprise(session, attack, roller or session.dice_roller)
-    attack = _fold_session_cvs(session, attack, combat_type)
+    session, attack = fold_with_surprise(session, attack, combat_type, roller)
 
     cover_level, cover_ocv = _cover_against(session, attack, template)
     if cover_ocv:
@@ -820,7 +849,7 @@ def resolve_attack_in_session(
         session, attack, template,
         combat_type=combat_type or (
             RANGED if attack.power.is_ranged else HTH),
-        roller=roller or session.dice_roller,
+        roller=roller,
     )
     if block is not None and block.success:
         return _record_blocked_attack(
@@ -845,7 +874,7 @@ def resolve_attack_in_session(
     # where it landed (RULING R19). `struck` is the attack as it met him; see
     # `kirby_combat.armor_coverage`.
     struck, armor_rows = armor_on_hit(session, attack, template, result,
-                                      roller=roller or session.dice_roller,
+                                      roller=roller,
                                       paid_use_event_id=paid_use_event_id)
     if any(not row["counts"] for row in armor_rows):
         result = resolve_attack(struck, template)
@@ -861,7 +890,7 @@ def resolve_attack_in_session(
         from kirby_combat.actions.reactive.roll_with_punch import try_roll_with_punch
 
         session, rolled_with = try_roll_with_punch(
-            session, attack, template, roller=roller or session.dice_roller)
+            session, attack, template, roller=roller)
         if rolled_with is not None and rolled_with["success"]:
             attack = replace(attack, damage_taken_factor=0.5)
             struck = replace(struck, damage_taken_factor=0.5)
@@ -882,7 +911,6 @@ def resolve_attack_in_session(
 
         kb_count = knockback_dice_for(session, attack, template,
                                       rolled_with_punch=rolled_with_punch)
-        kb_roller = roller or session.dice_roller
         # 6E1 p.329: an Autofire burst's Knockback is its largest hit's BODY
         # plus 1 per other hit, rolled once (`AttackInput.knockback_body_bonus`);
         # Double Knockback doubles the total (6E1 p.336).
@@ -891,10 +919,12 @@ def resolve_attack_in_session(
 
         kb_body = knockback_body(attack.power, knockback_body_rolled(result.damage),
                                  attack.knockback_body_bonus)
-        if kb_count and kb_body >= kb_count and kb_roller is not None:
+        if kb_count and kb_body >= kb_count:
             from kirby_combat.resolution.knockback import compute_knockback
 
-            pool = kb_roller.roll_dice(kb_count, 6)
+            # OWED, SO ROLLED: with no dice this skipped the Knockback
+            # silently (fix round 1, review I2); now it refuses by name.
+            pool = owed(roller, "a Knockback roll (6E2 p.116)").roll_dice(kb_count, 6)
             # ON THE ROW: `dice_rolled` reads `struck.dice`, and a pool
             # rolled here never reached it, so a row said "3 dice, 8 m"
             # with `dice_rolled["knockback"]` empty and the roll could not
@@ -968,7 +998,7 @@ def resolve_attack_in_session(
     # Here, after his damage and before the row, so the row can say where
     # he went and that he went down (`statuses.FELL`).
     s, landed = after_the_blow(
-        s, attack, result, roller=roller or session.dice_roller,
+        s, attack, result, roller=roller,
         template=template,
     )
     # WHAT THE WOUND DID (`wounds.after_the_wound`): the lethality options
@@ -977,12 +1007,12 @@ def resolve_attack_in_session(
     from kirby_combat.wounds import after_the_wound
 
     s, wounded = after_the_wound(
-        s, attack, result, roller=roller or session.dice_roller, template=template)
+        s, attack, result, roller=roller, template=template)
     # THE HORSES HEARD IT (`spooking`): every horse the shot was at, or
     # landed near, rolls PRE or bolts.
     from kirby_combat.spooking import after_a_shot
 
-    s = after_a_shot(s, attack, roller=roller or session.dice_roller)
+    s = after_a_shot(s, attack, roller=roller)
     from kirby_combat.statuses import FELL as _FELL
 
     if _FELL in wounded and _FELL in landed:
@@ -1100,6 +1130,10 @@ def resolve_attack_in_session(
         # above says whether one counted. tests/test_the_log_shows_the_dice.py
         "to_hit_roll": result.to_hit.roll,
         "dice_rolled": _dice_rolled(struck),
+        # THE SURPRISE ROLL HE MADE, if one was needed (6E1 p.242 Fringe,
+        # 6E2 p.52): the PER dice the fold read, also on the log as
+        # `PerceptionRolled` (fix round 1, review M1).
+        **surprise_row(s, attack),
         # AND WHICH DAMAGE DICE COUNTED. A DC penalty (STR Minimum, 6E2
         # p.201; Damage Negation, 6E1 p.185; a climb, 6E2 p.49; Reduced By
         # Range, 6E1 p.390) comes off the attack before the roll, so the
@@ -1185,7 +1219,7 @@ def resolve_attack_in_session(
             from kirby_combat.standing_areas import contact_doses
 
             s = contact_doses(s, attacker_id, target_id, template=template,
-                              roller=roller or session.dice_roller,
+                              roller=roller,
                               contact_event_id=resolved.id)
         # 6E1 p.129: a Constant attack that hit is maintained from here ---
         # unless its landing found the cover (6E2 p.45): it hit the cover,
@@ -1221,13 +1255,13 @@ def resolve_attack_in_session(
             # The caller's roller, as `_activation_check` uses: one source
             # of randomness for the whole resolution, so a seeded fight
             # stays seeded and a session with no roller of its own works.
-            roller=roller or session.dice_roller,
+            roller=roller,
         )
 
     return s, result
 
 
-#: 6E1 p.397's own worked example: Arkelos's Major Side Effect on a
+#: 6E1 p.397's own worked example: The wizard's Major Side Effect on a
 #: 40-point Blast is a 30 Active Point attack (a 6d6 Blast) --- 5 Active
 #: Points to the die.
 SIDE_EFFECT_ACTIVE_POINTS_PER_DIE = 5
@@ -1245,7 +1279,7 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
     decides what the Side Effect is), and the build carries it only as words.
     RULING, labelled: the engine applies the table's size (Minor 15 AP or 1/4
     the power's, Major 30 or 1/2, Extreme 60 or all, 6E1 p.396) as Normal
-    Damage at 5 Active Points a die --- the book's own example, Arkelos's a 30
+    Damage at 5 Active Points a die --- the book's own example, the wizard's a 30
     Active Point attack (a 6d6 Blast)
     --- no defense stops the Side Effect and no Attack Roll is made
     (p.397). The build's words ride on the row so a reader sees what the
@@ -1295,7 +1329,7 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
         armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False, line_of_sight=False,
     )
     damage = compute_damage(
-        blast, DiceValues(damage=(roller or session.dice_roller).roll_dice(dice, 6)),
+        blast, DiceValues(damage=owed(roller, "a Side Effect (6E1 p.396)").roll_dice(dice, 6)),
         template,
     )
     victim = session.combatants[victim_id]

@@ -149,9 +149,9 @@ def _escape_session(dice):
 def test_the_escaper_who_rolls_more_BODY_breaks_free():
     # escaper 40 STR -> 8 dice, grabber 30 -> 6 dice. All 6s for the
     # escaper (2 BODY each), all 1s for the grabber (0 BODY each).
-    s3, esc = Grab.escape(
-        _escape_session([[6] * 8, [1] * 6]),
-        escaper_id="bob", escaper_str=40, grabber_str=30)
+    s = _escape_session([[6] * 8, [1] * 6])
+    s3, esc = Grab.escape(s, escaper_id="bob", escaper_str=40, grabber_str=30,
+                          roller=s.dice_roller)
     assert esc.success is True
     assert Grab.is_grabbed(s3, "bob") == (False, None)
 
@@ -159,9 +159,9 @@ def test_the_escaper_who_rolls_more_BODY_breaks_free():
 def test_the_escaper_who_rolls_less_stays_held():
     # The WEAKER pool wins here, which a comparison could never express:
     # escaper 40 STR rolling all 1s loses to grabber 30 STR rolling 6s.
-    s3, esc = Grab.escape(
-        _escape_session([[1] * 8, [6] * 6]),
-        escaper_id="bob", escaper_str=40, grabber_str=30)
+    s = _escape_session([[1] * 8, [6] * 6])
+    s3, esc = Grab.escape(s, escaper_id="bob", escaper_str=40, grabber_str=30,
+                          roller=s.dice_roller)
     assert esc.success is False
     is_g, by = Grab.is_grabbed(s3, "bob")
     assert is_g is True
@@ -171,7 +171,8 @@ def test_the_escaper_who_rolls_less_stays_held():
 def test_escape_when_not_grabbed_raises():
     s = _session()
     with pytest.raises(ValueError, match="not grabbed"):
-        Grab.escape(s, escaper_id="bob", escaper_str=20, grabber_str=30)
+        Grab.escape(s, escaper_id="bob", escaper_str=20, grabber_str=30,
+                    roller=FakeRoller([]))
 
 
 # ---- Throw (per 6E1 STR/THROWING TABLE) ----

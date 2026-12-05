@@ -63,7 +63,7 @@ def _shoot(mode: str, location_dice: list[int]):
         dice=DiceValues(to_hit=[3, 3, 3], damage=[3, 3],
                         hit_location=list(location_dice),
                         stun_multiplier=[3]))
-    s, result = resolve_attack_in_session(s, attack, LOCATIONS)
+    s, result = resolve_attack_in_session(s, attack, LOCATIONS, roller=s.dice_roller)
     return s, result
 
 

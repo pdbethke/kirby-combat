@@ -981,9 +981,9 @@ def _resolve_flash(
     # 6E1 p.228: he needs an Attack Roll; on a hit he rolls the Flash dice and
     # counts their Normal Damage BODY. This made no roll and summed the pips. See
     # `actions/targeted_effects.py`.
-    to_hit = effect_attack_roll(session, actor, target, power, roller, template)
+    rolled, to_hit = effect_attack_roll(session, actor, target, power, roller, template)
     if not to_hit.hit:
-        new_session = record_miss(session, actor, action, to_hit,
+        new_session = record_miss(rolled, actor, action, to_hit,
                                   effect_type="flash_attack")
         return ResolvedAction(
             session=new_session, kind=action.kind, action_id=action.action_id,
@@ -993,11 +993,11 @@ def _resolve_flash(
     body = counted_body(roller.roll_dice(_levels(action), 6))
 
     new_session, result = Flash.apply(
-        session,
+        rolled,
         attacker_id=actor.id, target_id=target.id,
         sense_group=groups[0], body_dealt=body,
         flash_defense=int(target.combat_stats().flash_defense or 0),
-        attack_roll=roll_record(to_hit),
+        attack_roll=roll_record(rolled, actor.id, target.id, to_hit),
     )
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
@@ -1039,9 +1039,9 @@ def _resolve_entangle(
     # 6E1 p.217: Entangle needs an Attack Roll.
     # This bound every man it was aimed at. See `actions/targeted_effects.py`.
     target = session.combatants[action.target_id]
-    to_hit = effect_attack_roll(session, actor, target, power, roller, template)
+    rolled, to_hit = effect_attack_roll(session, actor, target, power, roller, template)
     if not to_hit.hit:
-        new_session = record_miss(session, actor, action, to_hit,
+        new_session = record_miss(rolled, actor, action, to_hit,
                                   effect_type="entangle_attack")
         return ResolvedAction(
             session=new_session, kind=action.kind, action_id=action.action_id,
@@ -1051,7 +1051,7 @@ def _resolve_entangle(
     body = counted_body(roller.roll_dice(dice, 6))
     per_die_pd, per_die_ed = entangle_default_defenses(dice)
     new_session, result = Entangle.apply(
-        session,
+        rolled,
         attacker_id=actor.id, target_id=action.target_id,
         entangle_body=body,
         entangle_pd=int(getattr(power, "entangle_pd", 0) or per_die_pd),
@@ -1060,7 +1060,7 @@ def _resolve_entangle(
         # attack it, and whether the victim may blast his way out.
         transparency=transparency_of(power),
         both_take_damage=both_take_damage(power),
-        attack_roll=roll_record(to_hit),
+        attack_roll=roll_record(rolled, actor.id, target.id, to_hit),
     )
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
@@ -2018,6 +2018,7 @@ def _resolve_grab_escape(
         # A Martial Grab holds on with more than its STR (6E2 p.94).
         grabber_str=(int(session.combatants[grabber_id].combat_stats().str_)
                      + Grab.holding_str_bonus(session, actor.id)),
+        roller=roller,
     )
     # The STR he used costs END (6E1 p.43's own example is Casual STR to break
     # out of a Grab); Casually, half's worth (6E1 p.134).

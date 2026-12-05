@@ -49,6 +49,8 @@ than hidden.
 """
 from __future__ import annotations
 
+from kirby_combat.fight_dice import owed
+
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -86,7 +88,7 @@ class Darkness:
         sense_groups: list[str],
         personal_immunity: bool = False,
         ocv_modifier: int = 0,
-        roller=None,
+        roller,
     ) -> tuple[CombatSession, DarknessResult]:
         """Make the Attack Roll and, on a hit, put the field on the scene.
 
@@ -118,9 +120,6 @@ class Darkness:
             make_author_combatant,
         )
 
-        if roller is None:
-            roller = session.dice_roller
-
         attacker = session.combatants.get(attacker_id)
         base_ocv = attacker.combat_stats().ocv if attacker is not None else 0
         effective_ocv = base_ocv + int(ocv_modifier)
@@ -149,7 +148,7 @@ class Darkness:
         )
         s = apply_event(session, declared)
 
-        roll = sum(roller.roll_dice(3, 6))
+        roll = sum(owed(roller, "the Darkness placement Attack Roll").roll_dice(3, 6))
         hit = roll <= target_number
 
         # One id per Sense Group, minted now so the ActionResolved can name

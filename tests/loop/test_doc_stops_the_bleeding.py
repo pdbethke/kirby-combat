@@ -106,7 +106,7 @@ def test_a_made_roll_stops_the_bleeding():
     assert after.event_log[-1].result_payload["stabilized"] is True
 
     ended = Encounter(id="e", turn=1, segment=12, sessions=[after],
-                      template=RAW_HEROIC).advance_segment().sessions[0]
+                      template=RAW_HEROIC).advance_segment(roller=None).sessions[0]
     assert ended.combatants["hurt"].state.current_body == -2, (
         "a stabilized man stops losing BODY (6E2 p109)")
 
@@ -117,7 +117,7 @@ def test_a_missed_roll_leaves_him_bleeding():
     assert after.event_log[-1].result_payload["stabilized"] is False
 
     ended = Encounter(id="e", turn=1, segment=12, sessions=[after],
-                      template=RAW_HEROIC).advance_segment().sessions[0]
+                      template=RAW_HEROIC).advance_segment(roller=None).sessions[0]
     assert ended.combatants["hurt"].state.current_body == -3
 
 
@@ -199,7 +199,7 @@ def test_a_missed_roll_after_a_made_one_leaves_him_stable():
                             template=RAW_HEROIC, roller=FakeRoller([[6, 6, 6]])).session
     assert missed.event_log[-1].result_payload["stabilized"] is False
     ended = Encounter(id="e", turn=1, segment=12, sessions=[missed],
-                      template=RAW_HEROIC).advance_segment().sessions[0]
+                      template=RAW_HEROIC).advance_segment(roller=None).sessions[0]
     assert ended.combatants["hurt"].state.current_body == -2
 
 

@@ -271,8 +271,8 @@ def _skip_reason(session: "CombatSession", combatant_id: str) -> str | None:
     off the field at y=-11 and was still asked to decide two Segments
     later, running to y=-23. The scoreboard knew; the loop did not.
 
-    AND SO IS THE PHASE HE ABORTED. 6E2 p.24: Larkin aborts to Dodge in
-    Segment 6, "when Segment 8 rolls around, Larkin can do nothing". The
+    AND SO IS THE PHASE HE ABORTED. 6E2 p.24: The dodger aborts to Dodge in
+    Segment 6, "when Segment 8 rolls around, the dodger can do nothing". The
     Abort WAS that Phase, taken early; handing it to him again gave every
     Dodge away for free.
     """
@@ -492,11 +492,10 @@ def _advance_to_an_actor(
         if encounter.segment >= SEGMENTS_PER_TURN:
             # 6E1 p.424: a raging man tries once more to recover, free, in
             # Post-Segment 12, if he has not tried that Turn. Rolled here, before
-            # the wrap, because it belongs to the Turn that is ending and
-            # `advance_segment` holds no dice.
+            # the wrap, because it belongs to the Turn that is ending.
             encounter = _with(encounter, rage_post_segment_12(
                 encounter.sessions[0], roller))
-        encounter = encounter.advance_segment(campaign=campaign)
+        encounter = encounter.advance_segment(roller=roller, campaign=campaign)
     return encounter, None
 
 

@@ -26,8 +26,8 @@ claim made here.
 
 **Three things that rule forces, and any design missing one is wrong:**
 
-1. **Per-opponent.** The 6E2 p.9 worked example (Corvin, blinded by a
-   Flash, who makes his Hearing PER Roll against Dunmar) has the same
+1. **Per-opponent.** The 6E2 p.9 worked example (the blind man, blinded by a
+   Flash, who makes his Hearing PER Roll against the man he hears) has the same
    combatant at different CVs against different attackers in the same
    Segment. So the CV seam this plugs into cannot be
    ``(session, combatant_id) -> factors``; it needs the opponent.
@@ -36,7 +36,7 @@ claim made here.
    *by design* (it has no page to ground other arithmetic in), so the
    seam grew a second, additive channel — ``*_delta`` keys — rather than
    an ungrounded factor like 0.875.
-3. **Mitigation is asymmetric across HTH and Range.** Perceiving Dunmar by
+3. **Mitigation is asymmetric across HTH and Range.** Perceiving the man he hears by
    Hearing restores **full** DCV at Range but only improves HTH DCV to
    -1, and lifts Ranged OCV from 0 to 1/2 while leaving HTH OCV at 1/2.
    A single "blind, mitigated" boolean folded into one factor cannot
@@ -81,6 +81,8 @@ sense-affecting-powers plan; it converges on ``_targeting_senses_blocked``
 rather than growing a second implementation.
 """
 from __future__ import annotations
+
+from kirby_combat.fight_dice import owed
 
 import uuid
 from dataclasses import dataclass
@@ -142,7 +144,7 @@ def senses_of(combatant) -> list:
     treating its absence as "nothing blocks him" makes the whole
     inability-to-sense rule a no-op for exactly those combatants. That
     defect shipped once already (caught by ``examples/raw_blinded_per_opponent.py``: a
-    Flashed Corvin reporting a full 8 DCV), so the fallback is written down
+    Flashed the blind man reporting a full 8 DCV), so the fallback is written down
     once and shared rather than re-derived by each caller that needs it.
 
     Grounded, not invented: 6E2 p.9 names Sight as the only Targeting
@@ -212,7 +214,7 @@ def _targeting_senses_blocked(
     applied to build-backed combatants and silently did nothing for
     everyone else, which is precisely the "a structure half the engine
     ignores" outcome. Caught by ``examples/raw_blinded_per_opponent.py`` on its first
-    run: Corvin, Flashed, reported a full 8 DCV. The fallback is grounded
+    run: The blind man, Flashed, reported a full 8 DCV. The fallback is grounded
     rather than invented — 6E2 p.9 names Sight as the only Targeting
     Sense a normal human has — so a stat block flashed in the Sight Group
     is blind and one flashed in the Hearing Group is not, matching what
@@ -266,7 +268,7 @@ class NontargetingPerceptionResult:
 
 
 class NontargetingPerception:
-    """Corvin's Hearing PER Roll against Dunmar, as engine state.
+    """The blind man's Hearing PER Roll against the man he hears, as engine state.
 
     **Why this is its own action rather than a call into
     ``perception.perceive``:** ``perceive()`` answers "does a TARGETING
@@ -298,7 +300,7 @@ class NontargetingPerception:
         target_id: str,
         sense_group: str,
         target_number: int | None = None,
-        roller=None,
+        roller,
     ) -> tuple["CombatSession", NontargetingPerceptionResult]:
         """Spend a Half Phase Action on a Nontargeting PER Roll.
 
@@ -318,9 +320,6 @@ class NontargetingPerception:
         from kirby_combat.session.events import (
             ActionDeclared, ActionResolved, make_author_combatant,
         )
-
-        if roller is None:
-            roller = session.dice_roller
 
         observer = session.combatants.get(observer_id)
         if target_number is None:
@@ -347,7 +346,7 @@ class NontargetingPerception:
         )
         s = apply_event(session, declared)
 
-        roll = sum(roller.roll_dice(3, 6))
+        roll = sum(owed(roller, "a Nontargeting PER Roll").roll_dice(3, 6))
         succeeded = roll <= int(target_number)
 
         resolved = ActionResolved(

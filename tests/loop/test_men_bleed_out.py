@@ -41,7 +41,7 @@ def _turn_ending_with(body_by_id: dict[str, int]):
 
     encounter = Encounter(id="e", turn=1, segment=12, sessions=[session],
                           template=RAW_HEROIC)
-    return encounter.advance_segment().sessions[0]
+    return encounter.advance_segment(roller=None).sessions[0]
 
 
 def test_a_dying_man_loses_a_body_at_the_end_of_the_turn():
@@ -89,7 +89,7 @@ def test_a_corpse_stops_bleeding():
         c, body=dead_at - c.state.current_body)
 
     after = Encounter(id="e", turn=1, segment=12, sessions=[session],
-                      template=RAW_HEROIC).advance_segment().sessions[0]
+                      template=RAW_HEROIC).advance_segment(roller=None).sessions[0]
     assert after.combatants["hurt"].state.current_body == dead_at
 
 

@@ -20,7 +20,7 @@ This example builds one Campaign, one World, and TWO Scenes in it:
   Combat begins on Segment 12 (6E2 p.20, "BEGINNING COMBAT"), which is
   why `Encounter.segment` defaults to 12; a Turn is 12 Segments (6E2
   p.18, "SEGMENT"), so advancing the clock past Segment 12 wraps to
-  Segment 1 of the next Turn. `Encounter.advance_segment()` is exercised
+  Segment 1 of the next Turn. `Encounter.advance_segment(roller=None)` is exercised
   here to show that wrap happening.
 
 Same World, same hierarchy, two different scenes -- the only thing that
@@ -127,7 +127,7 @@ def main() -> None:
 
     print("\n  Advancing the clock a few Segments:")
     for _ in range(3):
-        new_encounter = base.encounter.advance_segment()
+        new_encounter = base.encounter.advance_segment(roller=None)
         base = replace(base, encounter=new_encounter)
         world = replace(world, scenes=[house, base])
         campaign = replace(campaign, worlds=[world])
@@ -136,10 +136,10 @@ def main() -> None:
     print("\n  ...and driving it straight through the Segment 12 -> Turn+1 wrap:")
     encounter = base.encounter
     while encounter.segment < 12:
-        encounter = encounter.advance_segment()
+        encounter = encounter.advance_segment(roller=None)
     print(f"    at Turn {encounter.turn}, Segment {encounter.segment} (12)")
-    wrapped = encounter.advance_segment()
-    print(f"    advance_segment() -> Turn {wrapped.turn}, Segment {wrapped.segment}")
+    wrapped = encounter.advance_segment(roller=None)
+    print(f"    advance_segment(roller=None) -> Turn {wrapped.turn}, Segment {wrapped.segment}")
     base = replace(base, encounter=wrapped)
     world = replace(world, scenes=[house, base])
     campaign = replace(campaign, worlds=[world])

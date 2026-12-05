@@ -500,7 +500,7 @@ def test_statuses_for_stunned_appears_after_qualifying_hit():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert "Stunned" in result.status_changes  # sanity: the hit really qualifies
 
     assert STUNNED in statuses_for(session, "bob")
@@ -517,7 +517,7 @@ def test_statuses_for_stunned_disappears_after_the_combatants_next_phase():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, _ = resolve_attack_in_session(session, attack, session.template)
+    session, _ = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert STUNNED in statuses_for(session, "bob")
 
     session = _advance(session, to_segment=1, to_turn=2)
@@ -536,7 +536,7 @@ def test_statuses_for_stunned_survives_a_segment_that_is_not_the_combatants_phas
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, _ = resolve_attack_in_session(session, attack, session.template)
+    session, _ = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert STUNNED in statuses_for(session, "bob")
 
     session = _advance(session, to_segment=1, to_turn=2)
@@ -555,7 +555,7 @@ def test_statuses_for_dead_appears_and_persists():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert "Dead" in result.status_changes  # sanity: the hit really qualifies
 
     assert DEAD in statuses_for(session, "bob")
@@ -584,7 +584,7 @@ def test_statuses_for_dead_does_not_also_read_as_recovering_from_stunned():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert "Stunned" in result.status_changes
     assert "Dead" in result.status_changes
 
@@ -670,7 +670,7 @@ def test_statuses_for_lethal_hit_yields_both_dead_and_knocked_out():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert result.status_changes == ["Stunned", "Knocked Out", "Dead"]
 
     # Isolate the non-vitals sources: with live is_ko False, KNOCKED_OUT can
@@ -692,7 +692,7 @@ def test_statuses_for_knocked_out_from_payload_alone_when_vitals_never_move():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert "Knocked Out" in result.status_changes  # sanity: 30 - 36 <= 0
     assert "Dead" not in result.status_changes
 
@@ -711,7 +711,7 @@ def test_statuses_for_knocked_out_payload_clears_on_recovery_taken():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, _ = resolve_attack_in_session(session, attack, session.template)
+    session, _ = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert KNOCKED_OUT in statuses_for(session, "bob")
 
     # Revive first: this test is about the PAYLOAD source clearing, and a
@@ -731,7 +731,7 @@ def test_statuses_for_knocked_out_payload_unaffected_by_unrelated_recovery():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, _ = resolve_attack_in_session(session, attack, session.template)
+    session, _ = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert KNOCKED_OUT in statuses_for(session, "bob")
 
     session = _recover(session, "attacker")
@@ -768,7 +768,7 @@ def test_statuses_for_dead_still_implies_knocked_out_after_one_recovery_taken():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert result.status_changes == ["Stunned", "Knocked Out", "Dead"]
     assert set(statuses_for(session, "bob")) == {DEAD, KNOCKED_OUT, STUNNED}
 
@@ -792,11 +792,11 @@ def test_statuses_for_dead_survives_a_full_turn_wrap_via_encounter():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert result.status_changes == ["Stunned", "Knocked Out", "Dead"]
 
     encounter = Encounter(id="e1", turn=1, segment=12, sessions=[session])
-    encounter = encounter.advance_segment()  # wraps: Segment 12 -> Turn 2, Segment 1
+    encounter = encounter.advance_segment(roller=None)  # wraps: Segment 12 -> Turn 2, Segment 1
     assert encounter.turn == 2
     assert encounter.segment == 1
 
@@ -818,7 +818,7 @@ def test_statuses_for_dead_implies_knocked_out_even_with_no_payload_source():
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, _ = resolve_attack_in_session(session, attack, session.template)
+    session, _ = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     session = _revive(session, "bob")
     assert session.combatants["bob"].is_ko is False  # live KO source ruled out
 
@@ -845,7 +845,7 @@ def test_statuses_for_stunned_clears_on_next_segment_advanced_when_spd_is_zero()
     session = _session(attacker, target)
     attack = _hitting_attack_for_stun(attacker, target)
 
-    session, result = resolve_attack_in_session(session, attack, session.template)
+    session, result = resolve_attack_in_session(session, attack, session.template, roller=session.dice_roller)
     assert "Stunned" in result.status_changes
     assert STUNNED in statuses_for(session, "bob")
 

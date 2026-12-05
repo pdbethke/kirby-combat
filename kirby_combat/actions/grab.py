@@ -205,11 +205,13 @@ class Grab:
         escaper_id: str,
         escaper_str: int,
         grabber_str: int,
+        roller,
     ) -> tuple[CombatSession, GrabResult]:
         """Attempt to escape a grab. Emits action_type="grab_escape" events.
 
-        Raises ValueError if escaper isn't currently grabbed. Escaper wins iff
-        escaper_str > grabber_str (grabber wins ties).
+        Raises ValueError if escaper isn't currently grabbed. Both roll 1d6
+        per 5 STR and count BODY; the escaper wins on more, the grabber on a
+        tie (6E2 p.66). ``roller`` is the fight's dice, required.
         """
         from kirby_combat.session.apply import apply_event
 
@@ -223,17 +225,16 @@ class Grab:
         # per 5 STR and count BODY, which is why a weaker man can get
         # lucky -- the whole reason the book rolls.
         #
-        # The dice come from the session's roller so a seeded fight stays
-        # reproducible; when there is none, the STR comparison is kept as
-        # the degenerate fallback rather than inventing a roller here.
-        roller = getattr(session, "dice_roller", None)
-        if roller is not None:
-            escaper_body = _body_of(roller, Grab.escape_dice(escaper_str))
-            grabber_body = _body_of(roller, Grab.escape_dice(grabber_str))
-            outcome = Grab.escape_outcome(
-                escaper_body=escaper_body, grabber_body=grabber_body)
-        else:
-            outcome = ("free_spent" if escaper_str > grabber_str else "held")
+        # The fight's dice, required (fix round 1, review I2): with none
+        # this fell back to comparing STR, the very reading the contest
+        # replaced, and now it refuses by name.
+        from kirby_combat.fight_dice import owed
+
+        dice = owed(roller, "the Grab escape roll (6E2 p.66)")
+        escaper_body = _body_of(dice, Grab.escape_dice(escaper_str))
+        grabber_body = _body_of(dice, Grab.escape_dice(grabber_str))
+        outcome = Grab.escape_outcome(
+            escaper_body=escaper_body, grabber_body=grabber_body)
         success = outcome != "held"
         result = GrabResult(
             success=success,
