@@ -5,16 +5,15 @@ the offer, and its resolver (`loop/resolvers._resolve_flash`,
 `_resolve_entangle`) blinds or binds the one man named. Bought with Area Of
 Effect, the book says otherwise:
 
-  * 6E1 p.321: an Area Of Effect power "affects all the characters in the
-    area ... it affects them all the same", one roll against the target
-    point, DCV 3 (6E2 p.42).
-  * Flash, 6E1 p.228: "he rolls the Flash dice and counts the Normal Damage
-    BODY"; an Explosion "loses 1d6 of effect per 2m out from the center"
+  * 6E1 p.321: an Area Of Effect power everyone in the area is affected alike,
+    one roll against the target point, DCV 3 (6E2 p.42).
+  * Flash, 6E1 p.228: he rolls the Flash dice and counts their Normal Damage
+    BODY; an Explosion 1d6 less effect for each 2m from the center
     (also p.325). And p.326's Kasdrevan: a Selective or Nonselective Flash
-    makes "an Attack Roll (with all applicable modifiers) against each
-    target in the radius. Any target hit by this second roll is Flashed."
-  * Entangle, 6E1 p.220: "An Entangle Explosion loses 1 BODY and 1 PD/1 ED
-    for each 2m out from the center" (p.325 says the same).
+    makes one Attack Roll with all its modifiers against each man in the
+    radius, and each man hit is Flashed.
+  * Entangle, 6E1 p.220: an Entangle Explosion is 1 BODY and 1 PD/ED weaker for
+    each 2m from the center (p.325 says the same).
 
 So the use is made exactly as an Area attack's is --- `area_attack.area_use`,
 the one place an Area is rolled, scattered, filled, paid for and written
@@ -23,8 +22,8 @@ down --- and each man in it is Flashed or Entangled through the same
 BODY roll every victim shares.
 
 NOT BUILT, and so not offered (`area_effect_unbuilt`): a Constant or Damage
-Over Time Flash or Entangle (a Constant Area Entangle's "BODY of the most
-recent roll made prior to his entering", p.220, needs a zone of its own),
+Over Time Flash or Entangle (a Constant Area Entangle's the BODY of the latest
+roll before he came in, p.220, needs a zone of its own),
 and any Area part `power_modifiers` cannot read.
 
 RULING, labelled: a Flash of several Sense Groups blinds the first, as the
@@ -72,9 +71,7 @@ def _view(actor, power):
 
 
 def _per_target_hit(session, actor, victim, view, dice_to_hit, template):
-    """6E1 p.326: "a separate Attack Roll against every target in the area
-    ... at that target's normal DCV; the character suffers any relevant
-    modifiers to his OCV, such as the Range Modifier"."""
+    """6E1 p.326: one Attack Roll for each target in the area against that target's own DCV, with every OCV modifier that applies, such as the Range Modifier."""
     from kirby_combat.actions.recording import _fold_session_cvs
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.resolution.to_hit import resolve_to_hit
@@ -141,7 +138,7 @@ def resolve_area_effect(session, actor, action: "LegalAction", *, template,
             lost = (explosion_dice_lost(distance, killing=False)
                     if spec.explosion else 0)
             if kind == "flash":
-                # 6E1 p.228: "loses 1d6 of effect per 2m"; the largest die
+                # 6E1 p.228: 1d6 less effect for each 2m; the largest die
                 # first (p.325).
                 kept = rolled[: max(0, len(rolled) - lost)]
                 s, result = Flash.apply(
@@ -153,7 +150,7 @@ def resolve_area_effect(session, actor, action: "LegalAction", *, template,
                 pd, ed = entangle_default_defenses(dice_count)
                 pd = int(getattr(power, "entangle_pd", 0) or pd)
                 ed = int(getattr(power, "entangle_ed", 0) or ed)
-                # 6E1 p.220: "loses 1 BODY and 1 PD/1 ED for each 2m".
+                # 6E1 p.220: 1 BODY and 1 PD/ED less for each 2m.
                 body = max(0, counted_body(rolled) - lost)
                 if body <= 0:
                     results.append((victim_id, None))
@@ -180,8 +177,8 @@ def area_drain_unbuilt(power: Any) -> list[str]:
     """Why a shaped Drain cannot be carried out, or [].
 
     Built: an Instant Radius, Cone or Line Drain bought against
-    characteristics. 6E1 p.143: "If an Adjustment Power has this Advantage,
-    it affects everyone in the area equally".
+    characteristics. 6E1 p.143: an Adjustment Power with this Advantage affects
+    everyone in the area the same.
 
     Not built, so not offered: a Constant or Damage Over Time Drain (no
     zone carries an Adjustment), a Surface or Any Area one (as for Flash and
@@ -208,8 +205,8 @@ def resolve_area_drain(session, actor, action: "LegalAction", *, template, rolle
     """Drain everyone in the Area, from one Attack Roll and one Effect Roll.
 
     6E1 p.197's Drain, made as an Area use (`area_attack.area_use`: the roll
-    at the target point, DCV 3, the scatter, who is in it, END): "it affects
-    everyone in the area equally" (6E1 p.143), so the one Effect Roll is
+    at the target point, DCV 3, the scatter, who is in it, END): it affects
+    everyone in the area the same (6E1 p.143), so the one Effect Roll is
     each victim's, less HIS Power Defense (p.197), halved against a defence
     (p.143). A Selective or Nonselective Area rolls again against each one
     (6E1 p.326). Returns (session, payload) as `resolve_aid_or_drain` does.
@@ -277,8 +274,7 @@ def resolve_area_drain(session, actor, action: "LegalAction", *, template, rolle
 # An Area Mind Control (6E1 p.154)
 # ---------------------------------------------------------------------------
 
-#: 6E1 p.154: "Characters target Area Of Effect Mental Powers using OMCV
-#: against DMCV 3."
+#: 6E1 p.154: an Area Of Effect Mental Power is aimed with OMCV at DMCV 3.
 AREA_MENTAL_DMCV = 3
 
 
@@ -307,13 +303,12 @@ def resolve_area_mind_control(session, actor, action: "LegalAction", *,
                               template, roller) -> "ResolvedAction":
     """Mind Control everyone in the Area with ONE order (6E1 p.154).
 
-    "Characters target Area Of Effect Mental Powers using OMCV against DMCV
-    3. A character doesn't need to have Line Of Sight on all possible
-    targets in the Area Of Effect ... he need only have LOS to the target
-    point", and "the effect must be the same for everyone in the Area Of
-    Effect" --- one order, and (as every Area's one damage roll, 6E1 p.321)
-    one Effect Roll, each victim's EGO + the order and his Mental Defense
-    against it (`resolve_mind_control_in_session`). The use is placed like
+    An Area Of Effect Mental Power is aimed with OMCV at DMCV 3, and needs Line
+    Of Sight only to the target point, not to every man in the area, and
+    everyone in the area takes the same effect --- one order, and (as every
+    Area's one damage roll, 6E1 p.321) one Effect Roll, each victim's EGO + the
+    order and his Mental Defense against it
+    (`resolve_mind_control_in_session`). The use is placed like
     any Area (`area_attack.area_use`, scatter on a miss included) with the
     OMCV roll handed in as its Attack Roll. A Selective or Nonselective Area
     rolls again, OMCV against each victim's own DMCV (6E1 p.326).

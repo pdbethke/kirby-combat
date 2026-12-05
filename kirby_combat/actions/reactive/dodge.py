@@ -22,7 +22,7 @@ class Dodge:
     def dcv_bonus(session: CombatSession, combatant_id: str) -> int:
         """Return +3 while his Dodge is standing, else 0.
 
-        6E2 p.24: what he aborted to lasts "until his next Phase after"
+        6E2 p.24: what he aborted to lasts until the Phase after his next
         the one he gave up --- longer than the lockout, which is why this
         reads the Abort's own window rather than `is_aborting`. The window
         is closed by `apply_event`; his latest Abort is the only one held,

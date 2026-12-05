@@ -405,8 +405,8 @@ class Images:
         the Image's net ``per_modifier`` (negative for bought realism,
         positive for a complexity bonus) plus ``extra_modifier`` — which is
         where a caller puts the things 6E1 p.239 leaves to the GM: the
-        imperfect-copy bonus from a failed INT Roll, the "being on the
-        outside looking in" adjustment, or an observer's special knowledge.
+        imperfect-copy bonus from a failed INT Roll, the watching from outside
+        the illusion adjustment, or an observer's special knowledge.
 
         **A success does not remove the Image** (6E1 p.239 says so in as
         many words): the observer keeps perceiving it and now knows it is

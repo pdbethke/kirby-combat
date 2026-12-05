@@ -6,26 +6,23 @@ a man could Block, win, and take the punch anyway. The `block` resolver rolled
 its contest in the blocker's own Phase against the attacker's BARE OCV, with no
 attack in the air at all, so the roll was against nothing and stopped nothing.
 
-6E2 p.59 puts the roll where the attack is: "A character who wants to Block
-must declare his intention before his attacker makes an Attack Roll. To
-attempt a Block, he must make an Attack Roll against his opponent's OCV (not
-DCV). This is his opponent's OCV as modified by the attack the opponent is
-making." So a Block is DECLARED (on his Phase, or by Aborting to it,
-`loop/reactions.py`) as an `AbortDeclared(to_action="block")`, and it is
+6E2 p.59 puts the roll where the attack is: a Block is declared before the
+attacker rolls, and is an Attack Roll against the attacker's OCV (not DCV) as
+his attack modifies it. So a Block is DECLARED (on his Phase, or by Aborting to
+it, `loop/reactions.py`) as an `AbortDeclared(to_action="block")`, and it is
 ROLLED here, from the attack door, when a hand-to-hand blow arrives:
 
-* "If he succeeds, he Blocks the attack and takes no damage (and no
-  Knockdown or Knockback)" --- the door records the attack as stopped.
-* "If the Block misses, the attack doesn't automatically hit the Blocker; the
-  attacker still has to succeed with his Attack Roll" --- the door carries on.
-* 6E2 p.60: a man who has Blocked "can Block additional attacks made against
-  him (by the same or different characters) ... before his next Phase", each
-  at a cumulative -2; "If the character misses any of his Blocks, he cannot
-  Block further attacks."
-* 6E2 p.59: "Blocks only affect Ranged attacks with the GM's permission" ---
+* a successful Block stops the attack: no damage, no Knockdown, no Knockback
+  (6E2 p.59) --- the door records the attack as stopped.
+* a missed Block does not mean the attack hits him; the attacker must still
+  make his own Attack Roll --- the door carries on.
+* 6E2 p.60: a man who has Blocked may Block further attacks on him, from the
+  same man or others, until his next Phase, each at a cumulative -2; once he
+  misses a Block he can Block nothing further.
+* 6E2 p.59: a Block works against Ranged attacks only if the GM allows it ---
   only hand-to-hand attacks are Blocked here.
-* 6E2 p.60: "Generally, a character cannot Block an attack he cannot
-  perceive" --- the engine's one perception predicate decides.
+* 6E2 p.60: as a rule he cannot Block an attack he cannot perceive --- the
+  engine's one perception predicate decides.
 
 The CV bonuses of a Block "are general ones" (6E2 p.59): `block_dcv_bonus`
 is folded onto every attack at the door, the way `Dodge.dcv_bonus` is. A
@@ -47,7 +44,7 @@ if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
     from kirby_combat.template import CombatTemplate
 
-#: 6E2 p.60: "Each additional roll is made at a cumulative -2 penalty".
+#: 6E2 p.60: each further Block is at a further -2.
 ADDITIONAL_BLOCK_PENALTY = -2
 
 #: The ``to_action`` an Abort or a declared Block records.
@@ -58,8 +55,8 @@ def standing_block_id(session: "CombatSession", combatant_id: str) -> str | None
     """The id of the `AbortDeclared` his current Block stands on, or None.
 
     The window on the timeline says whether a Block is standing (it closes
-    when his next Phase is spent, 6E2 p.24's "until his next Phase after
-    that"); the declaration's id is what each roll against it is recorded
+    when his next Phase is spent, 6E2 p.24, until the Phase after his next
+    one); the declaration's id is what each roll against it is recorded
     under, so the cumulative penalty can be counted off the log.
     """
     window = session.timeline.aborts.get(combatant_id)
@@ -110,7 +107,7 @@ def try_block(
 
     ``attack`` must be the attack AS IT WILL BE ROLLED --- every per-fight
     condition already folded on --- because the Block is rolled against
-    "his opponent's OCV as modified by the attack the opponent is making".
+    the attacker's OCV as his attack modifies it.
     """
     from kirby_combat.actions.recording import resolve_block_in_session
     from kirby_combat.cv_modifiers import effective_ocv_for

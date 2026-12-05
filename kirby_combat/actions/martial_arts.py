@@ -274,11 +274,11 @@ MANEUVER_DCV_DELTA = "maneuver_dcv_delta"
 def maneuver_dcv_delta(session: CombatSession, combatant_id: str) -> int:
     """The DCV modifier this combatant's last martial maneuver left him at.
 
-    6E2 p.93: a maneuver's DCV is "the maneuver's modification to the
-    attacker's DCV"; 6E2 p.68's Grab example gives its duration: "He misses.
-    He remains at DCV 6 until his next Phase." The deleted api driver
-    RECORDED this delta and applied it to nothing, so a Defensive Strike
-    (+3 DCV) defended no better than a Haymaker.
+    6E2 p.93: a maneuver's DCV is the maneuver's change to the attacker's DCV;
+    6E2 p.68's Grab example gives its duration: he misses, and stays at DCV 6
+    until his next Phase. The deleted api driver RECORDED this delta and
+    applied it to nothing, so a Defensive Strike (+3 DCV) defended no better
+    than a Haymaker.
 
     Folded forward out of the log like `cv_modifiers._took_a_multi_attack`:
     set by the maneuver's own ``ActionResolved``, cleared by the next

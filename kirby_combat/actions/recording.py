@@ -191,13 +191,12 @@ def cover_ocv_for_level(level: int) -> int:
 def cover_ocv(level: int, *, template, target) -> int:
     """The OCV cover costs THIS shot: the table's, or none with Hit Locations.
 
-    6E2 p.45, "BEHIND COVER WITH HIT LOCATIONS": "If the campaign uses the
-    optional Hit Location Table, Behind Cover works differently. ... Once
-    the GM determines what's Behind Cover, combat occurs normally. If an
-    attack hits the Behind Cover character, roll the Hit Location. If the
-    Hit Location rolled is Behind Cover, the attack strikes the cover
-    instead." So with Hit Locations the cover is the location roll it
-    blocks (`hit_location.exposed_through_cover`), not an OCV penalty as
+    6E2 p.45, "BEHIND COVER WITH HIT LOCATIONS": with the optional Hit Location
+    Table Behind Cover works another way: once the GM settles what the cover
+    hides, the fight runs as usual, and when an attack hits, the Hit Location
+    is rolled; a covered location means the cover took the hit. So with Hit
+    Locations the cover is the location roll it blocks
+    (`hit_location.exposed_through_cover`), not an OCV penalty as
     well. This charged both: every shot at a man behind a barrel at the
     Corral paid -2 OCV AND lost its 12+ location rolls to the barrel
     (2026-11-27), and the Cowboys hit 4 shots in 26.
@@ -264,8 +263,8 @@ def _surprise_for(session: CombatSession, actor, target):
     successful Hide recorded who lost track of whom.
 
     NOT GEOMETRY. p.52 refuses the positional reading outright: moving
-    behind a man who can see you "does not per se earn an attacker a
-    Surprised bonus". So no angle is computed here, and none should be.
+    behind a man who can see you does not of itself give the attacker a
+    Surprised bonus. So no angle is computed here, and none should be.
     """
     from kirby_combat.concealment import concealment_for
     from kirby_combat.resolution.surprise import surprise_for
@@ -440,8 +439,8 @@ def _record_blocked_attack(
 ) -> tuple[CombatSession, AttackResult]:
     """Log an attack a Block stopped, and return a null result.
 
-    6E2 p.59: the blocker "takes no damage (and no Knockdown or
-    Knockback)". The attack WAS made, so it is declared and resolved like
+    6E2 p.59: the blocker takes no damage, no Knockdown and no Knockback. The
+    attack WAS made, so it is declared and resolved like
     any other --- ``hit: False``, no damage, the Block's numbers beside it
     --- and the attacker pays its END and its Charge: he swung, and the
     swing was turned aside. ``to_hit`` is None and the three CV keys are
@@ -617,7 +616,7 @@ def _fold_session_cvs(
     ocv_delta += familiarity_ocv_delta(session, attacker_id, attack.power)
     # THE HANDS (6E2 p.201): a One-and-a-Half-Handed gun in one hand is -1 OCV.
     ocv_delta += hands_ocv_delta(session, attacker_id, attack.power)
-    # A BIG TARGET (`size`): "+2 OCV for others to hit", off his own sheet.
+    # A BIG TARGET (`size`): +2 OCV for anyone else to hit him, off his own sheet.
     from kirby_combat.size import ocv_to_hit
 
     ocv_delta += ocv_to_hit(session.combatants[target_id])
@@ -640,9 +639,9 @@ def _fold_session_cvs(
     # gave up his next Phase for a bonus nothing read. Added here rather
     # than as a `cv_modifiers` source because it is a flat bonus a
     # combatant DECLARED, not a condition he is under.
-    # And a standing Block's DCV: "The CV bonuses obtained from Block are
-    # general ones; they apply against all characters" (6E2 p.59). +0 for
-    # the plain maneuver, a Martial Block's +2 (6E2 p.93).
+    # And a standing Block's DCV: the CV bonuses a Block gives are general and
+    # count against everyone (6E2 p.59). +0 for the plain maneuver, a Martial
+    # Block's +2 (6E2 p.93).
     from kirby_combat.actions.reactive.blocking import block_dcv_bonus
 
     dcv_delta = ((effective - base_dcv) + Dodge.dcv_bonus(session, target_id)
@@ -659,8 +658,8 @@ def _fold_session_cvs(
 
     dcv_delta += haymaker_dcv_delta(session, target_id)
 
-    # 6E2 p.49: from a difficult face he "subtract[s] 2 DCs from all
-    # attacks". A condition of the ATTACKER's, on the DC channel the pure
+    # 6E2 p.49: from a difficult face he takes 2 DCs off every attack. A
+    # condition of the ATTACKER's, on the DC channel the pure
     # resolver trims (`actions/base.py`). See `climbing_state`.
     from kirby_combat.climbing_state import climbing_dc_penalty
 
@@ -810,7 +809,7 @@ def resolve_attack_in_session(
         attack = replace(attack, target_cover_level=cover_level)
 
     # A STANDING BLOCK MEETS THE BLOW HERE, before the blow is rolled ---
-    # 6E2 p.59: "If he succeeds, he Blocks the attack and takes no damage".
+    # 6E2 p.59: a successful Block stops the attack and he takes no damage.
     # Asked at the door every hand-to-hand attack reaches, against the
     # attack as it will be rolled (folded and covered just above). See
     # `actions/reactive/blocking.py`.
@@ -851,8 +850,8 @@ def resolve_attack_in_session(
     if any(not row["counts"] for row in armor_rows):
         result = resolve_attack(struck, template)
 
-    # ROLLING WITH THE PUNCH (6E2 p.90): "after the opponent's Attack Roll
-    # succeeds, but before he rolls damage". A defender who chose it when
+    # ROLLING WITH THE PUNCH (6E2 p.90): once the attacker's Attack Roll has hit
+    # and before damage is rolled. A defender who chose it when
     # asked (`loop/reactions.py`) rolls here, and a success halves what he
     # takes "after defenses" --- the same `damage_taken_factor` a Thrown
     # man's Breakfall uses --- so the pure resolver is asked again with
@@ -1176,8 +1175,7 @@ def resolve_attack_in_session(
         s = apply_side_effects(s, attack, template, roller=roller, failed=False)
         # A BLOW THAT LANDED HAND TO HAND TOUCHED HIM: a Damage Shield, or a
         # Surface somebody laid on either man, hurts the other one (6E1
-        # p.323: "Any attacker who makes a successful HTH Combat attack
-        # against a character with a Damage Shield takes the damage", and
+        # p.323: anyone who lands a HTH attack on a man with a Damage Shield takes its damage, and
         # the shield's wearer's own punch carries it too).
         from kirby_combat.sense_penalties import HTH as _HTH
 
@@ -1230,7 +1228,7 @@ def resolve_attack_in_session(
 
 
 #: 6E1 p.397's own worked example: Arkelos's Major Side Effect on a
-#: 40-point Blast is "30 Active Points of damage (Blast 6d6)" --- 5 Active
+#: 40-point Blast is a 30 Active Point attack (a 6d6 Blast) --- 5 Active
 #: Points to the die.
 SIDE_EFFECT_ACTIVE_POINTS_PER_DIE = 5
 
@@ -1239,18 +1237,17 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
                        *, roller, failed: bool) -> CombatSession:
     """Side Effects on the attacker, when they occur (6E1 p.395-397).
 
-    When: "Each time the character's attempt to activate or use the power
-    fails" (``failed``) --- the engine's failing roll is the Activation Roll
-    (6E1 p.375) --- or on every use when bought "occurring every time he
-    uses the power".
+    When: whenever an attempt to turn on or use the power fails (``failed``)
+    --- the engine's failing roll is the Activation Roll
+    (6E1 p.375) --- or on every use when bought each time he uses the power.
 
-    What: the book leaves the effect to the character's description ("The
-    exact nature of a Side Effect is up to the character"), and the build
-    carries it only as words. RULING, labelled: the engine applies the
-    table's size (Minor 15 AP or 1/4 the power's, Major 30 or 1/2, Extreme
-    60 or all, 6E1 p.396) as Normal Damage at 5 Active Points a die --- the
-    book's own example, Arkelos's "30 Active Points of damage (Blast 6d6)"
-    --- with "no defenses against the Side Effect" and "no Attack Roll"
+    What: the book leaves the effect to the character's description (the player
+    decides what the Side Effect is), and the build carries it only as words.
+    RULING, labelled: the engine applies the table's size (Minor 15 AP or 1/4
+    the power's, Major 30 or 1/2, Extreme 60 or all, 6E1 p.396) as Normal
+    Damage at 5 Active Points a die --- the book's own example, Arkelos's a 30
+    Active Point attack (a 6d6 Blast)
+    --- no defense stops the Side Effect and no Attack Roll is made
     (p.397). The build's words ride on the row so a reader sees what the
     character meant.
 
@@ -1268,12 +1265,11 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
 
     points = spec.severity.active_points(int(attack.power.active_points or 0))
     if spec.environment_only:
-        # 6E1 p.396: it affects "the environment around the character
-        # instead of the character himself", and "the character should
-        # rarely, if ever, be allowed to cause damage to others with it or
-        # derive any sort of combat advantage". So it happens, on the same
-        # occasions as any Side Effect, and it is written down --- and it
-        # moves no number in the fight. Nobody's STUN, no Attack Roll.
+        # 6E1 p.396: it affects the surroundings instead of the character, and
+        # should seldom if ever let him hurt others or gain any edge in a fight.
+        # So it happens, on the same occasions as any Side Effect, and it is
+        # written down --- and it moves no number in the fight. Nobody's STUN, no
+        # Attack Roll.
         last = next((e for e in reversed(session.event_log)
                      if getattr(e, "kind", "") == "ActionResolved"), None)
         return apply_event(session, ActionResolved(
@@ -1361,21 +1357,20 @@ def resolve_mental_blast_in_session(
     ``ActionResolved`` payload -- so ``statuses_for`` picks up a mental
     Stunned with no change to ``statuses.py`` at all.
 
-    Mental Blast deals STUN only by default (6E1 p.249: "Mental Blasts only
-    do STUN damage, have no effect on inanimate objects, and do no
-    Knockback" -- ``MentalBlastResult.body_dealt`` is hard-coded to 0 in
+    Mental Blast deals STUN only by default (6E1 p.249: a Mental Blast does
+    STUN only, does nothing to lifeless objects, and does no Knockback --
+    ``MentalBlastResult.body_dealt`` is hard-coded to 0 in
     the pure resolver accordingly, ``mental/mental_blast.py:37``), so
     ``body_before`` and ``body_after`` are passed through unchanged below
     -- ``determine_status_changes``'s ``"Dead"`` branch (``body_after <=
     -max_body``) can therefore never fire from a Mental Blast as this
     resolver is built today.
 
-    6E2 p.106, "STUNNING": "If the STUN done to a character by a single
-    attack (after subtracting defenses) exceeds his CON, he's Stunned...
-    A Stunned character's DCV and DMCV instantly drop to ½." The rule is
-    stated generically for STUN dealt by a single attack and calls out
-    DMCV by name, so it applies to Mental Blast exactly as it does to a
-    physical attack -- ``determine_status_changes``'s ``stun_dealt > con``
+    6E2 p.106, "STUNNING": STUN from one attack, after defenses, that is more
+    than his CON Stuns him, and a Stunned man's DCV and DMCV fall at once to
+    half. The rule is stated generically for STUN dealt by a single attack and
+    calls out DMCV by name, so it applies to Mental Blast exactly as it does to
+    a physical attack -- ``determine_status_changes``'s ``stun_dealt > con``
     check (the same "exceeds", not "meets or exceeds") is reused unmodified.
 
     If ``declaration_event_id`` is omitted, an ``ActionDeclared`` is emitted

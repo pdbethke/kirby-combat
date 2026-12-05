@@ -1,11 +1,11 @@
 """A one-target Flash or Entangle: the Attack Roll first.
 
-6E1 p.228: "To use Flash, a character must make an Attack Roll. If he
-succeeds, he rolls the Flash dice and counts the Normal Damage BODY." 6E1
-p.217, Entangle, word for word the same. `loop/resolvers._resolve_flash` and
-`_resolve_entangle` made no roll at all --- every Flash and every Entangle in
-every fight landed --- and the Flash summed the pips for its BODY, so a 6d6
-Flash blinded for about 21 Segments where the book's count gives about 7.
+6E1 p.228: Flash needs an Attack Roll; on a hit he rolls the Flash dice and
+counts their Normal Damage BODY. 6E1 p.217, Entangle, word for word the same.
+`loop/resolvers._resolve_flash` and `_resolve_entangle` made no roll at all ---
+every Flash and every Entangle in every fight landed --- and the Flash summed
+the pips for its BODY, so a 6d6 Flash blinded for about 21 Segments where the
+book's count gives about 7.
 
 THE ONE DOOR. The roll is `actions/adjust.attack_roll`, the Drain/Aid/Dispel
 roll: an `AttackInput` folded by `recording._fold_session_cvs` (Dodge,

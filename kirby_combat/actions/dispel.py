@@ -1,12 +1,9 @@
 """Dispel turns a power off, and its owner turns it back on (6E1 p.195).
 
-"To use Dispel, the character must declare what power or ability he's trying
-to Dispel, then make an Attack Roll. If he succeeds, he rolls and totals the
-Dispel dice and subtracts the target's Power Defense (if any). If the
-remaining total exceeds the Active Point total of the target power, the
-target power is Dispelled - that is, it stops working. Dispel is an all or
-nothing attack ... The victim of a Dispel may 'restart' the Dispelled power,
-but he has to start from scratch - he must perform any preparations again."
+Dispel names the power it goes after and needs an Attack Roll; on a hit its
+dice total, less any Power Defense, must beat the target power's Active Points,
+and then that power stops; it is all or nothing, and the victim may start the
+power again from the beginning, redoing any preparation.
 
 origin/main rolled the dice, recorded the total and turned nothing off.
 
@@ -37,8 +34,8 @@ NOT BUILT, so not offered:
   Powers" and "Energy Powers");
 - a Dispel on a combatant rebuilt from a snapshot, whose views were
   recorded rather than derived and cannot leave a power out;
-- Dispelling an incoming attack with a Held Action (6E1 p.195). "Assuming
-  the Dispel applies to the attack" --- and no corpus Dispel names an attack
+- Dispelling an incoming attack with a Held Action (6E1 p.195). If the Dispel
+  works against the attack --- and no corpus Dispel names an attack
   power: the 13 INPUTs are Magic, Magic Powers, Technological Object,
   Summon, Invisibility, Fire, Fire Powers, Holy Powers, Electronic Devices,
   Electricity Powers, Electrical Device Powers, EM Spectrum-Based Powers and
@@ -55,7 +52,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: "Dispel cannot affect Characteristics; use Drain for that sort of effect"
+#: Dispel cannot touch Characteristics; a Drain does that
 #: (6E1 p.195). A characteristic bought as a power is still one.
 _CHARACTERISTICS = frozenset({
     "STR", "DEX", "CON", "INT", "EGO", "PRE", "OCV", "DCV", "OMCV", "DMCV",
@@ -219,10 +216,10 @@ def _key(text: str) -> str:
 def dispellable_on(dispel, target) -> list:
     """The target's powers this Dispel is bought against, by power type.
 
-    INPUT names the power (6E1 p.195: "must declare what power or ability
-    he's trying to Dispel"); it matches a power whose xmlid it spells
-    ("Invisibility", "Force Field"). Empty for a special-effect group and
-    for a snapshot-rebuilt target --- see the module docstring.
+    INPUT names the power (6E1 p.195: names the power or ability it goes
+    after); it matches a power whose xmlid it spells ("Invisibility", "Force
+    Field"). Empty for a special-effect group and for a snapshot-rebuilt target
+    --- see the module docstring.
     """
     if getattr(target, "snapshot", None) is not None:
         return []
@@ -242,9 +239,7 @@ def dispellable_on(dispel, target) -> list:
 
 def resistance(power) -> int:
     """The Active Points a Dispel must exceed: the power's own, doubled for
-    each level of Difficult To Dispel (6E1 p.335: "it doubles the Active
-    Points in that power (not including the points spent on this Advantage)
-    for purposes of determining the effects of Dispel")."""
+    each level of Difficult To Dispel (6E1 p.335: counts the power's Active Points twice (leaving out this Advantage's own cost) against a Dispel)."""
     from kirby_combat.hero_view import _modifier_levels
 
     active = int(float(getattr(power, "active_cost", 0) or 0))
@@ -291,7 +286,7 @@ def resolve_dispel(session, actor, action, *, roller, template):
     power_defense = int(target.combat_stats().power_defense)
     total = max(0, rolled - power_defense)
     needed = resistance(power)
-    # "If the remaining total EXCEEDS the Active Point total" --- the
+    # If what is left is MORE than the Active Points (6E1 p.195) --- the
     # driver this replaces dispelled on a tie (>=), which the page does not.
     success = total > needed
     payload.update(active_points_rolled=rolled, power_defense=power_defense,
@@ -312,7 +307,7 @@ def resolve_dispel(session, actor, action, *, roller, template):
 def restart_dispelled(session: "CombatSession", combatant_id: str) -> "CombatSession":
     """Turn his dispelled powers back on, at the start of his Phase.
 
-    6E2 p.20: "Other Zero Phase Actions include activating a Power". Called
+    6E2 p.20: turning a Power on is also a Zero Phase Action. Called
     by `run_phase` once it knows he can act this Phase.
     """
     from kirby_combat.session.apply import apply_event

@@ -31,10 +31,10 @@ class WallCollision:
     impact_position: Position
     distance_into_wall_m: float        # KB distance "lost" to the wall (target took collision damage from full KB)
     #: The structure's PD and BODY, which cap the impact dice (6E2 p.118:
-    #: "the most dice of Knockback damage a character can take when he hits
-    #: a structure equals the PD + BODY of the structure"). ``pd is None``
-    #: is a wall authored with no DEF -- an indestructible one -- and the
-    #: caller must decide what that caps at; it is not zero.
+    #: a man knocked into a structure takes at most as many dice of Knockback
+    #: damage as its PD plus BODY). ``pd is None`` is a wall authored with no DEF
+    #: -- an indestructible one -- and the caller must decide what that caps at;
+    #: it is not zero.
     pd: int | None
     body: int
 
@@ -103,8 +103,7 @@ def _just_inside(bounds, start: Position, end: Position) -> Position:
 
 
 def away_from(source: Position, body: Position) -> tuple[float, float]:
-    """The unit direction straight away from ``source`` (6E2 p.118: "opposite
-    the direction from which the attack came")."""
+    """The unit direction straight away from ``source`` (6E2 p.118: away from the side the attack came from)."""
     return _unit_xy(source, body)
 
 
@@ -123,9 +122,8 @@ def resolve_forced_movement(
     Walls and impermeable constructs stop it at the impact point. A body
     that ends unsupported FALLS -- unless it was ``airborne`` to begin
     with (a flyer), who is moved through the air and stays there: 6E2
-    p.118, "If the character's so high up in the air that he hits nothing
-    ... he takes no damage at all", and a flyer is able "to right himself
-    and fly under his own power".
+    p.118, a man so high up that he strikes nothing takes no damage at all, and
+    a flyer is able to get himself level and fly on.
     """
     return resolve_forced_movement_past(
         combatant_id=combatant_id, start=start, direction_xy=direction_xy,

@@ -1,10 +1,10 @@
 """Martial Dodge and Martial Block: what a bought maneuver adds to the plain one.
 
-6E2 p.93: Martial Dodge and Martial Block "function identically to the
-regular Combat Maneuvers of similar name, but with different modifiers to
-OCV, DCV, and damage". The table on the same page prices them: Martial Dodge
-DCV +5 ("Dodge, Affects All Attacks, Abort") against Dodge's +3 (6E2 p.58),
-Martial Block OCV +2 / DCV +2 ("Block, Abort") against Block's +0 / +0.
+6E2 p.93: Martial Dodge and Martial Block work like the standard maneuvers of
+the same name, with their own OCV, DCV and damage modifiers. The table on the
+same page prices them: Martial Dodge DCV +5 ("Dodge, Affects All Attacks,
+Abort") against Dodge's +3 (6E2 p.58), Martial Block OCV +2 / DCV +2 ("Block,
+Abort") against Block's +0 / +0.
 
 So a fighter who bought one does not get a second action. He gets the plain
 action at his maneuver's numbers, and this module is where those numbers are
@@ -22,8 +22,8 @@ option nobody should take.
 WHERE THE KIRBY-API DRIVER WAS WRONG (corrected here). It folded a Martial
 Block's DCV value into the BLOCK ROLL. The roll is an Attack Roll (6E2 p.59),
 so it is the maneuver's OCV column that improves it; the DCV column is a DCV
-bonus, and 6E2 p.59 says Block's CV bonuses "are general ones; they apply
-against all characters". Both are applied, each to its own CV.
+bonus, and 6E2 p.59 says Block's CV bonuses are general, and count against
+everyone. Both are applied, each to its own CV.
 
 SEPARATE FROM `actions/maneuver_effects.py`, deliberately. That decoder turns
 an OFFENSIVE maneuver's EFFECT into a `MartialEffect` and refuses Block and
@@ -136,11 +136,11 @@ class EscapeManeuver:
 def _decode_escape(mv: Any) -> EscapeManeuver | None:
     """A Martial Escape's bonus, or None for anything else.
 
-    6E2 p.94: "The character adds the STR from this maneuver to his own STR
-    when rolling BODY to break out from a Grab; the additional STR has no
-    other effect." HD writes it "[STRDC] vs. Grabs" (Main6E.hdt), at +5 STR a
-    DC (6E2 p.94: "+5 STR to any Maneuver that grants extra STR for limited
-    purposes"); a custom one writes "[DAMAGE]" with damage type STR.
+    6E2 p.94: this maneuver's STR adds to his own only for the BODY roll to
+    break out of a Grab, and does nothing else. HD writes it "[STRDC] vs.
+    Grabs" (Main6E.hdt), at +5 STR a DC (6E2 p.94: +5 STR to a maneuver whose
+    extra STR is for a limited use); a custom one writes "[DAMAGE]" with damage
+    type STR.
 
     STRICT, like the offensive decoder: an element this does not know ---
     Reversal's "Grab Two Limbs" after the escape --- means it is not read.

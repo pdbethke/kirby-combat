@@ -2,15 +2,14 @@
 
 per HERO 6E1 p.228:
 - Flash targets a specific sense group (sight, hearing, smell/taste, mental, radio)
-- Segments flashed = max(0, body_dealt - flash_defense): "the number of
-  Segments the target's Sense(s) is (are) disabled"
-- "Begin counting the Segments in the Segment in which the character uses
-  the Flash attack", so the count falls by one each Segment the clock
-  leaves (``Flash.tick_all``, wound by ``Encounter.advance_segment``). This
-  docstring used to say "1 segment recovers per phase", and nothing called
-  ``recover`` at all, so a Flash never ended.
-- A man already Flashed in a Sense Group "can't suffer any further effect
-  from other Flashes of the same Sense Group" until the first wears off
+- Segments flashed = max(0, body_dealt - flash_defense): how many Segments the
+  target's Sense or Senses stay out
+- the count starts in the Segment the Flash is used, so the count falls by one
+  each Segment the clock leaves (``Flash.tick_all``, wound by
+  ``Encounter.advance_segment``). This docstring used to say "1 segment recovers
+  per phase", and nothing called ``recover`` at all, so a Flash never ended.
+- A man already Flashed in a Sense Group takes no more effect from another
+  Flash of the same Sense Group until the first wears off
 - The CV penalties are 6E2 p.9's, folded by ``kirby_combat.sense_penalties``
 
 Multi-sense tracking: a combatant can be flashed in multiple groups
@@ -60,9 +59,8 @@ class Flash:
         from kirby_combat.session.apply import apply_event
 
         segments = max(0, body_dealt - flash_defense)
-        # 6E1 p.228: "If a character's affected by a Flash, generally he
-        # can't suffer any further effect from other Flashes of the same
-        # Sense Group ... until the first Flash wears off." The roll is
+        # 6E1 p.228: a man under a Flash takes no more effect from another Flash
+        # of the same Sense Group until the first one ends. The roll is
         # still recorded; the blinding it would have caused is not, so the
         # first Flash's count is not reset by the second.
         already, _ = Flash.is_flashed(session, target_id, sense_group)

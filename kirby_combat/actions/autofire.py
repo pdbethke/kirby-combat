@@ -2,20 +2,14 @@
 
 Pure numbers; the burst itself is resolved in `actions/autofire_attack.py`.
 
-6E2 p.44, single target: "the character decides how many times he wants to
-fire the attack, up to a maximum of the number of 'shots' he has purchased
-... He makes a normal Attack Roll. If the Attack Roll succeeds, the character
-hits the target one time; in addition, for every full 2 points by which the
-Attack Roll succeeds, he hits the target an additional time ... A single
-target cannot be hit more times than the number of 'shots' fired."
+6E2 p.44, single target: he picks how many shots to fire, up to the number
+bought, and makes one Attack Roll: a hit lands once, plus once more for each
+full 2 points of margin, and never more often than the shots fired.
 
-6E2 p.44, multiple targets: "a character declares the targets and counts the
-line of meters 'connecting' all the targets. He suffers a -1 OCV penalty for
-each 2m in the line. He must make a separate Attack Roll for each target
-fired at, and each target can only get hit one time. He must fire a minimum
-of one shot into each 2m 'area' of the line, even if no target occupies it
-... If the character misses one of the targets, he may continue down the
-line attempting to hit other targets."
+6E2 p.44, multiple targets: he names the targets and counts the meters of the
+line joining them, at -1 OCV per 2m of it; each target takes its own Attack
+Roll and at most one hit; at least one shot goes into every 2m of the line,
+empty or not, and a miss on one target does not stop him trying the rest.
 
 CORRECTED: the multi-target helper charged each target only the line up to
 it (-0 for the first, then a running total). The page charges the whole line
@@ -53,14 +47,14 @@ def burst_hits_on(to_hit, shots: int) -> int:
 
 
 def line_penalty(line_m: float) -> int:
-    """6E2 p.44: "-1 OCV penalty for each 2m in the line" (a negative OCV
+    """6E2 p.44: -1 OCV for every 2m of the line (a negative OCV
     modifier; a part of 2m is not a 2m)."""
     return -(int(max(0.0, line_m)) // 2)
 
 
 def shots_for_line(targets: int, line_m: float) -> int:
     """Shots a multi-target burst must fire: one into each 2m 'area' of the
-    line, "even if no target occupies it", and never fewer than one per
+    line, whether or not anyone stands there, and never fewer than one per
     target. RULING, labelled: a part of a 2m area at the end of the line is
     an area (a shot must reach it, or the last man is not in the line)."""
     return max(int(targets), math.ceil(max(0.0, line_m) / 2.0))

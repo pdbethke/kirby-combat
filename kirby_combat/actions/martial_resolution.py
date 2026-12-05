@@ -15,8 +15,8 @@ maneuver's DCV held until his next Phase (6E2 p.68, through
 * Shove: the man pushed 1m per 5 STR, hurt only by a wall (6E2 p.81);
 * Martial Flash: a Flash on the Sense Group it was bought against (6E1 p.228);
 * Must Follow Grab: Crush is a Squeeze, Grappling Throw a Throw, of the man
-  he is holding, in a later Phase --- "an Attack Action (it doesn't
-  automatically succeed, requires an Attack Roll" (6E2 p.64);
+  he is holding, in a later Phase --- An Attack Action, not automatic, needing
+  an Attack Roll (6E2 p.64);
 * Must Follow Block: refused unless his last Block of THIS attacker succeeded
   and he has not acted since (`reactive.blocking.block_follow_ups`);
 * FMove: `actions/martial_fmove.py`, the charge around this same blow.
@@ -88,9 +88,9 @@ def base_payload(actor, target, mv, effect: MartialEffect, result) -> dict:
     if hit and effect.target_falls:
         fell.append(target.id)
     # JUDGEMENT: the thrower goes down when the throw is made. 6E2 p.94
-    # describes Sacrifice Throw's fall as part of the throw landing ("the
-    # victim ... must land within 2m of the Thrower - and the Thrower himself
-    # ends up prone"); it says nothing of a miss.
+    # describes Sacrifice Throw's fall as part of the throw landing (the victim
+    # lands within 2m of the thrower, and the thrower goes prone too); it says
+    # nothing of a miss.
     if hit and effect.actor_falls:
         fell.append(actor.id)
     strength = int(actor.combat_stats().str_)
@@ -102,7 +102,7 @@ def base_payload(actor, target, mv, effect: MartialEffect, result) -> dict:
         "is_prone_after": target.id in fell,
         FELL: fell,
         # 6E2 p.68: a Grab that lands puts the grabber at 1/2 DCV, which
-        # "replaces the -2 DCV penalty, it's not in addition to it".
+        # Takes the place of the -2 DCV penalty rather than adding to it.
         MANEUVER_DCV_DELTA: (None if (effect.grab and hit) else int(mv.dcv)),
     }
     if effect.grab:
@@ -196,8 +196,8 @@ def blow(session, actor, target, action, mv, effect: MartialEffect, *,
             p["disarm_str"] = strength + effect.str_bonus
             if result.hit:
                 # 6E2 p.62: the Attack Roll first, then the STR contest.
-                # Martial Disarm's bonus is "only for purposes of determining
-                # the outcome of the Disarm STR Versus STR Contest" (p.94).
+                # Martial Disarm's bonus is only in the STR against STR contest
+                # that settles the Disarm (p.94).
                 contest = W.disarm_contest(
                     roller, attacker_str=strength + effect.str_bonus,
                     defender_str=int(target.combat_stats().str_))
@@ -252,13 +252,12 @@ def blow(session, actor, target, action, mv, effect: MartialEffect, *,
 def _shove_plan(session, actor, target, power, effect: MartialEffect):
     """Where the Shove would put him, and the damage a wall would do.
 
-    6E2 p.81: "the victim is moved back 1m for every 5 points of STR the
-    Shoving character uses ... Shoving does no damage to a target unless he's
-    Shoved into a surface such as a wall. In that case, he takes the
-    attacker's STR damage, but cannot take more damage than the PD + BODY of
-    the object he collides with." The maneuver's [STRDC] is STR "to Shove":
-    it moves him further and hurts no harder (as Martial Grab's STR "does not
-    add to damage done", 6E2 p.94).
+    6E2 p.81: the victim goes back 1m for each 5 STR used to shove him; a Shove
+    does no damage unless it drives him into something like a wall, and then he
+    takes the attacker's STR damage, never more than the PD plus BODY of what
+    he hits. The maneuver's [STRDC] is STR "to Shove":
+    it moves him further and hurts no harder (as Martial Grab's STR adds
+    nothing to the damage, 6E2 p.94).
 
     Planned BEFORE the roll, as `_throw_grabbed` plans its throw, because the
     damage the roll carries depends on whether there is a wall.
@@ -266,7 +265,7 @@ def _shove_plan(session, actor, target, power, effect: MartialEffect):
     NOT MODELLED: the target resisting with STR or Flight, or dropping to the
     ground on a DEX roll (p.81) --- each is the victim's own choice, which the
     loop does not ask him for; Knockback Resistance reducing the distance is
-    "At the GM's option".
+    at the GM's option.
     """
     from dataclasses import replace
 
@@ -327,9 +326,7 @@ def _carry_out_shove(session, target_id, plan, *, roller, template, caused_by):
 # ---------------------------------------------------------------------------
 
 def _flash(session, actor, target, effect: MartialEffect, *, roller):
-    """6E1 p.228: "he rolls the Flash dice and counts the Normal Damage BODY.
-    The total number of BODY rolled, minus the target's Flash Defense (if
-    any), is the number of Segments the target's Sense(s) is (are) disabled."
+    """6E1 p.228: he rolls the Flash dice and counts their Normal Damage BODY; that BODY, less any Flash Defense, is how many Segments the target's Sense or Senses stay out.
     1d6 per DC (kirby-cost ``Maneuver.flash_dc``)."""
     from kirby_combat.actions.flash import Flash
     from kirby_combat.resolution.damage import _body_for_normal_die
@@ -352,16 +349,14 @@ def _on_the_held_man(session, actor, target, action, mv, effect: MartialEffect,
                      *, template, roller):
     """A Squeeze (Crush) or a Throw (Grappling Throw) of the man he holds.
 
-    6E2 p.64: "If the Grabber wants to Squeeze, Slam, or Throw his victim in a
-    later Phase, doing so is an Attack Action (it doesn't automatically
-    succeed, requires an Attack Roll, and so forth) ... If the Attack Roll for
-    a Squeeze or Slam fails, the victim takes no damage but remains Grabbed."
-    A Squeeze "does regular STR damage ... the character retains his hold";
-    a Throw "requires him to let go of the victim".
+    6E2 p.64: a Squeeze, Slam or Throw in a later Phase is an Attack Action
+    with its own Attack Roll, not automatic; a failed Squeeze or Slam does no
+    damage and he stays held. A Squeeze ordinary STR damage, and he keeps his
+    hold; a Throw means letting go of the victim (6E2 p.64).
 
     * CRUSH is the Squeeze, with the maneuver's DCs (its "[NORMALDC]"). The
       hold stays, hit or miss. A Martial Grab's holding STR does not add
-      (p.64: "It doesn't increase the damage done by Squeezing").
+      (p.64: does not raise a Squeeze's damage).
     * GRAPPLING THROW ("[NORMALDC] Strike; Target Falls; Must Follow Grab")
       is a Throw: RULING, the hold ends hit or miss, as the plain Throw of a
       held man rules (`resolvers._throw_grabbed`); he falls where he stood,

@@ -1,16 +1,11 @@
 """Rolling With A Punch (6E2 p.90): half the damage, more Knockback.
 
-"Roll With A Punch allows a character to take less damage from a HTH attack.
-This Maneuver is unique because a character may perform it after he's been
-struck by an opponent's attack (i.e., after the opponent's Attack Roll
-succeeds, but before he rolls damage). To Roll With A Punch, the character
-must make an Attack Roll against his attacker's OCV (like Block); this roll
-has a -2 OCV penalty. If successful, the character takes only half the STUN
-and BODY that the attack would have normally done. (Halve the total after
-defenses have been applied.) However, the attacker rolls one less die for
-Knockback ... A character may not Roll With A Punch against multiple
-attacks". And: "A character may Abort to Roll With A Punch. However, he
-cannot do so if he's unable to act or Abort to an Action."
+Roll With A Punch cuts the damage of a HTH attack, and may be used after the
+blow has landed (after the Attack Roll hits, before damage is rolled): an
+Attack Roll at -2 OCV against the attacker's OCV, as for Block; on a success he
+takes half the STUN and BODY, halved after defenses, and the attacker rolls one
+die fewer for Knockback; it cannot be used against several attacks. And: he may
+Abort to Roll With A Punch, unless he cannot act or Abort at all (6E2 p.90).
 
 WHEN HE DECIDES. The loop asks a defender one question, before anything is
 rolled (`loop/reactions.react_to_attack`, 6E2 p.24's moment). The book lets
@@ -23,7 +18,7 @@ declared (his next Phase given up, or the Held Action used) and the roll
 made. Since he would know nothing at the door he did not know at the
 question except that it hit, the decision is the one the book gives him.
 
-"Any sort of HTH Combat attack" (p.90) and never "multiple attacks": offered
+Any HTH attack (p.90) and never "multiple attacks": offered
 only against a single hand-to-hand blow (`OFFERED_AGAINST`).
 """
 from __future__ import annotations
@@ -42,12 +37,11 @@ ROLL_WITH_PUNCH = "roll_with_punch"
 #: The conditional choice, recorded when he makes it.
 READY = "roll_with_punch_ready"
 
-#: 6E2 p.90: "this roll has a -2 OCV penalty".
+#: 6E2 p.90: at -2 OCV.
 OCV_PENALTY = -2
 
 #: The single hand-to-hand blows he may roll with. Not Sweep, Multiple
-#: Attack or Rapid Fire: "may not Roll With A Punch against multiple
-#: attacks" (p.90).
+#: Attack or Rapid Fire: cannot be used against several attacks (p.90).
 OFFERED_AGAINST = frozenset({"attack", "strike", "maneuver", "move_strike",
                              "reposition_strike"})
 
@@ -137,7 +131,7 @@ def try_roll_with_punch(
     if ready is None:
         return session, None
     if not may_abort(session, defender_id, session.combatants[attacker_id]):
-        # "he cannot do so if he's unable to act or Abort to an Action"
+        # Unless he cannot act or Abort at all
         # (p.90): something between the question and the blow took that
         # away. The choice lapses, recorded.
         return _record(session, ready, defender_id, attacker_id,

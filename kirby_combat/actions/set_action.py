@@ -61,8 +61,8 @@ class Set:
         "Pending" means the most recent Set declaration has no
         corresponding ActionResolved.
 
-        THE TARGET IS PART OF THE RULE. 6E2 p.81 grants the bonus "to all
-        attacks against that target until he loses his Set" --- not to
+        THE TARGET IS PART OF THE RULE. 6E2 p.81 grants the bonus on every
+        attack at that target for as long as his Set holds --- not to
         whatever the attacker swings at next. This ignored the target
         entirely, so a man who drew a bead on Wyatt Earp shot Ike Clanton
         more accurately for it.

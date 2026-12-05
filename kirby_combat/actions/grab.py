@@ -31,8 +31,8 @@ RELEASED = "grab_release"
 
 
 #: What is left of the escaper's Phase after each `Grab.escape_outcome`
-#: (6E2 p.126): "has a Full Phase in which to act"; "is free, but may take no
-#: more Actions that Phase"; and held, his Phase gone.
+#: (6E2 p.126): keeps his whole Phase to act; is loose, but does nothing more that
+#: Phase; and held, his Phase gone.
 GRAB_ESCAPE_REGAINED = {"free_acting": "full", "free_spent": "none", "held": "none"}
 
 
@@ -167,9 +167,8 @@ class Grab:
 
     # ------------------------------------------------------------------ escape
     #: Breaking out hurts nobody. 6E2 p.66 and Western Hero p.104 both
-    #: say so in the same words: "This deals no damage to either
-    #: character." Named so a reader does not have to infer it from the
-    #: absence of a damage field.
+    #: say so in the same words: neither man takes any damage. Named so a reader
+    #: does not have to infer it from the absence of a damage field.
     escape_deals_damage = False
 
     @staticmethod
@@ -181,14 +180,12 @@ class Grab:
     def escape_outcome(*, escaper_body: int, grabber_body: int) -> str:
         """Who wins the struggle, and what it cost.
 
-        THREE STATES, not two. Western Hero p.104: "If the victim rolls
-        more BODY damage than the grabber, then they break free but may
-        take no other actions. If the victim rolls double the damage of
-        the grabber, then the escape took no time and the victim has
-        their full phase to take advantage of."
+        THREE STATES, not two. Western Hero p.104: a victim who rolls more BODY
+        than the grabber is free but does nothing else that Phase; one who
+        rolls double is free at no time cost and keeps his whole Phase.
 
-        6E2 p.66 gives ties to the grabber: "if the Grabber's total is
-        higher or the rolls tie, the victim remains Grabbed."
+        6E2 p.66 gives ties to the grabber: on a higher grabber total or a tie,
+        the victim stays held.
 
         Returns "held" | "free_spent" | "free_acting".
         """
@@ -323,11 +320,10 @@ class Grab:
     def holding_str_bonus(session: CombatSession, combatant_id: str) -> int:
         """Extra STR the grab holding this combatant brings to his escape.
 
-        6E2 p.94, Martial Grab: "the character receives a bonus to his STR.
-        This bonus only helps the character hold the target; it does not add
-        to damage done by squeezing or throwing the victim." So it reaches
-        the break-out contest and nothing else. 0 for a plain Grab, and for
-        a man nobody is holding.
+        6E2 p.94, Martial Grab: he gets extra STR that only helps him keep
+        hold; it adds nothing to the damage of a squeeze or a throw. So it
+        reaches the break-out contest and nothing else. 0 for a plain Grab, and
+        for a man nobody is holding.
 
         Read off the SAME row `is_grabbed` folds, so the two can never
         disagree about which grab is current.

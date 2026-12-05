@@ -20,10 +20,10 @@ def abort_windows(
     """Which Phase an Abort declared now gives up, and when its bonus ends.
 
     6E2 p.24, "HOW TO ABORT AN ACTION". The Phase given up is THIS
-    Segment's if he has one here and has not yet used it ("he still had
-    his full Phase left in Segment 5 and could use it to Abort to Dodge"),
+    Segment's if he has one here and has not yet used it (his Phase in Segment
+    5 was still unused, so he could Abort with it to a Dodge),
     and otherwise his next one (Larkin, attacked in Segment 6, gives up
-    Segment 8). The bonus lasts "until his next Phase after that".
+    Segment 8). The bonus lasts until the Phase after his next one (6E2 p.24).
 
     Both read his SPD as it stands NOW, and are recorded on the event, so
     a later Drain does not move a window already opened.
@@ -48,8 +48,7 @@ def abort_windows(
 
 
 def _ruin_a_haymaker(session: CombatSession, combatant_id: str) -> CombatSession:
-    """6E2 p.70: he "may Abort to a defensive Action ... but doing so ruins
-    the Haymaker"."""
+    """6E2 p.70: he may Abort to a defensive Action, which spoils the Haymaker."""
     from kirby_combat.actions import haymaker
 
     winding_up = haymaker.pending(session, combatant_id)
@@ -71,10 +70,9 @@ def mark_aborting(
     the event itself.
 
     Raises ValueError if the combatant has already aborted this phase, OR
-    (6E2 p.106, "Stunning": "The character remains Stunned and can take no
-    Action until his next Phase (he cannot even Abort to a defensive
-    Action). A character who's Stunned or recovering from being Stunned
-    can take no Actions...") if the combatant is currently Stunned or
+    (6E2 p.106, "Stunning": he stays Stunned and does nothing until his next
+    Phase, not even an Abort to a defensive Action; a man Stunned or recovering
+    from it takes no Actions) if the combatant is currently Stunned or
     recovering from being Stunned. The WIDER window (not merely the
     narrower ``stunned`` status id) is deliberate: the quoted second
     sentence generalizes "can take no Actions" -- which an Abort
@@ -90,8 +88,8 @@ def mark_aborting(
     `actions/recording.py::resolve_block_in_session` all call THIS
     function rather than emitting `AbortDeclared` themselves -- so denying
     it here denies Abort-to-Dodge and Abort-to-Block (and Dive for Cover)
-    in one place, matching the rule's own "he cannot even Abort to a
-    defensive Action" (no carve-out by which defensive Action).
+    in one place, matching the rule's own he may not even Abort to a defensive
+    Action (6E2 p.106) (no carve-out by which defensive Action).
 
     Denial style: raises ValueError, matching the sibling precondition
     failure two lines below (`is_aborting`) -- both are "this Action is
@@ -140,13 +138,12 @@ def mark_aborting_with_held(
 ) -> tuple[CombatSession, AbortDeclared]:
     """Abort using a HELD Action rather than his next Phase (6E2 p.24).
 
-    "If he's Holding a Phase or Half Phase, he may Abort to use his Held
-    Action to perform a defensive Action; in that case he doesn't lose any
-    more Phases." The Phase he gives up is the one he was already Holding,
-    so the window records NOW as the Phase used (he cannot Abort again in
-    this Segment) and his next Phase, which he keeps, as the end of the
-    bonus. The caller releases the Held Action itself
-    (`HeldAction.release`); this only opens the window.
+    A man Holding a Phase or Half Phase may spend the Held Action on the
+    defensive Action he Aborts to, and then loses no further Phases. The Phase
+    he gives up is the one he was already Holding, so the window records NOW as
+    the Phase used (he cannot Abort again in this Segment) and his next Phase,
+    which he keeps, as the end of the bonus. The caller releases the Held
+    Action itself (`HeldAction.release`); this only opens the window.
 
     Same refusals as `mark_aborting`: one Abort at a time, and not while
     Stunned (6E2 p.106).

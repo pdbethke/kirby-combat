@@ -86,7 +86,7 @@ class AttackAction:
         # THE AIM BEATS THE ROLL (6E2 p.111's Placed Shot: the character
         # chose the location, so the dice do not choose it for him).
         # Otherwise the table is rolled, which is step 1 of BOTH damage
-        # procedures -- "Roll 3d6 and consult the first two columns" --
+        # procedures -- Roll 3d6 and read the first two columns --
         # and is why `DiceValues.hit_location` exists. Nothing wrote it
         # and nothing read it, so a heroic campaign got hit locations only
         # on deliberately aimed shots, which is not the rule.
@@ -149,8 +149,8 @@ class AttackAction:
         # 5. Knockback
         # ------------------------------------------------------------------
         knockback: KnockbackResult | None = None
-        # 6E2 p.116: "Use the total amount of BODY ROLLED on the attack
-        # dice, regardless of the target's defenses". This used BODY DEALT
+        # 6E2 p.116: count the BODY the attack dice rolled, whatever his
+        # defenses. This used BODY DEALT
         # -- after defenses -- so a punch that a brick's PD stopped cold
         # never moved him, and one that got through moved him by what got
         # through. And it ran on an EMPTY knockback pool, because nothing

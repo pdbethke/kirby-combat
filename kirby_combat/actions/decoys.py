@@ -5,7 +5,8 @@
 through it (`disbelieve`). Nothing outside its own tests asked any of it:
 `enumerate_actions` takes ``decoy_targets`` and `loop/run.py` did not pass
 it, so an Image conjured in a fight was never something anybody could shoot.
-(How long one stands, and that a caster may keep several, is `kept_up`.) This module is the two halves the parked kirby-api driver carried
+(How long one stands, and that a caster may keep several, is `kept_up`.) This
+module is the two halves the parked kirby-api driver carried
 (``_decoy_targets_for``, ``_resolve_attack_decoy``), moved onto the engine's
 own Image model.
 
@@ -19,18 +20,17 @@ not ask, and the offer's own promise is a decoy that draws fire, so the Image
 is of the caster himself. The offer against it reads exactly as an offer
 against him would ("the full fool", in the driver's words), apart from its id.
 
-ATTACKING ONE. 6E1 p.239: "Images cannot cause any physical effects and are
-totally intangible", and "Normally, Images react in an appropriate manner to
-outside phenomena ... However, this may make it easier for observers to detect
-that the Image is, in fact, just an Image." So the attack is made and spent ---
-declared, its END paid, its Charge counted --- and lands on nothing; and the
-attacker, who has just interacted with it, makes the PER Roll 6E1 p.239 gives
-"characters who perceive an Image", at the Image's own modifier. A success is
+ATTACKING ONE. 6E1 p.239: an Image has no physical effect at all and cannot be
+touched, and an Image may be made to respond sensibly to what goes on around
+it, but doing so can make it easier to see through. So the attack is made and
+spent --- declared, its END paid, its Charge counted --- and lands on nothing;
+and the attacker, who has just interacted with it, makes the PER Roll 6E1 p.239
+gives anyone who perceives an Image, at the Image's own modifier. A success is
 the observer's alone (`Images.disbelieved_by` is keyed per observer), and the
 Image does not vanish: it drops off HIS menu and keeps fooling everyone else.
 
-NOT MODELLED: a Touch-Group Image (6E1 p.239's "feels, to the touch, like what
-it seems to be") and the complexity bonus for an Image reacting to being hit.
+NOT MODELLED: a Touch-Group Image (6E1 p.239, seems to the touch to be what it
+looks like) and the complexity bonus for an Image reacting to being hit.
 The offer carries no description of what the Image does, so the roll is at the
 modifier the Image was projected with.
 """

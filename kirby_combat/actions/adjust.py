@@ -7,9 +7,9 @@ THE CONSUMER'S OLD DRIVER (deleted in kirby-api 70ad60f) is where this was
 ported from, and it was wrong in ways this corrects:
 
 - it fell back to STR when the power named something it did not parse
-  (`_AID_STAT_DEFAULT`, `_DRAIN_STAT_DEFAULT`). 6E1 p.137: "A character must
-  specify exactly which of a character's Characteristics or Powers he's
-  affecting". A power naming what this engine cannot adjust is NOT OFFERED;
+  (`_AID_STAT_DEFAULT`, `_DRAIN_STAT_DEFAULT`). 6E1 p.137: the user names
+  exactly which Characteristic or Power of the target he adjusts. A power
+  naming what this engine cannot adjust is NOT OFFERED;
 - it applied the dice total as POINTS of the stat. 6E1 p.137 divides by the
   characteristic's cost per point, and p.143 halves the effect against a
   defensive one;
@@ -20,8 +20,8 @@ ported from, and it was wrong in ways this corrects:
 - its Healing restored the roll as STUN and a quarter of it as BODY, "as a
   heuristic". 6E1 p.234 heals the Characteristic the power is bought for,
   never above its starting value, at half effect for BODY and STUN (p.143;
-  the p.234 example: "Healing BODY 2d6 spell (maximum effect 12 points, or
-  6 BODY)"), and only by the margin over earlier rolls (p.234).
+  the p.234 example: a 2d6 Healing BODY spell (12 points at most, so 6 BODY)),
+  and only by the margin over earlier rolls (p.234).
 """
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ HEAL = "heal"
 
 def power_action_suffix(target: AdjustedPower) -> str:
     """The tail an offer's action_id carries when it names one of the
-    target's powers (6E1 p.137: "he has to specify exactly which Blast")."""
+    target's powers (6E1 p.137: he names which Blast he means)."""
     return f"power={target.source_id}"
 
 
@@ -143,7 +143,7 @@ def _attack_view(power):
 
 
 def attack_roll(session: "CombatSession", actor, target, power, roller, template):
-    """6E1 p.197: "To use Drain, a character must make an Attack Roll" ---
+    """6E1 p.197: Drain needs an Attack Roll ---
     against DCV, with every condition of the fight on both CVs, through the
     same door every attack takes (`recording._fold_session_cvs`)."""
     from kirby_combat.actions.recording import _fold_session_cvs
@@ -206,8 +206,8 @@ def apply_adjustment(
     """Record ``character_points`` (signed) on one stat of the target, and
     move the current value of an expendable one with it.
 
-    6E1 p.138, Decreasing Expendable Abilities: a Drain "affects both the
-    current total of that Characteristic and the maximum"; an Aid to STUN or
+    6E1 p.138, Decreasing Expendable Abilities: a Drain changes both the
+    Characteristic's current value and its maximum; an Aid to STUN or
     END adds to what he has now (p.169's Gigawatt "gaining 10 STUN and 20
     END"). Returns the session and the points of the stat that moved.
     """
@@ -235,8 +235,8 @@ def apply_adjustment(
     return session, moved
 
 
-#: 6E1 p.141: "The Character Points gained or lost via an Adjustment Power
-#: (except Healing) fade/return at the rate of 5 Character Points per Turn."
+#: 6E1 p.141: points gained or lost to an Adjustment Power, Healing aside, fade or
+#: come back at 5 Character Points a Turn.
 STANDARD_FADE_PER_TURN = 5
 
 #: Delayed Return Rate (6E1 p.142; HD's DELAYEDRETURNRATE options): still 5
@@ -337,8 +337,7 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
             return _record(session, actor, action, payload), payload
         dot = _damage_over_time(power)
         if dot is not None:
-            # 6E1 p.331: "the first increment of damage affects the target
-            # one time period after the character uses the attack". The use
+            # 6E1 p.331: the first dose lands one interval after the attack is used. The use
             # is the Attack Roll; each increment is a Drain of its own,
             # dosed on the clock by `lingering.fire_due_doses`.
             from kirby_combat.lingering import begin_lingering
@@ -351,16 +350,15 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
                                       adjusts=tuple(a.stat for a in adjusted))
             return session, payload
     else:
-        # 6E1 p.169: "If the target's willing to be affected by the Aid,
-        # including when the character uses his Aid on himself, the Attack
-        # Roll succeeds automatically". Aid is offered only on the actor
-        # and his own side.
+        # 6E1 p.169: against a willing target, the user himself included, the
+        # Aid's Attack Roll succeeds automatically. Aid is offered only on the
+        # actor and his own side.
         payload.update(hit=True)
 
     rolled = roll_effect(power, roller)
     payload["rolled"] = rolled
     if which == DRAIN:
-        # "then subtracts the target's Power Defense (if any)" (p.197).
+        # Less the target's Power Defense, if he has any (p.197).
         power_defense = int(target.combat_stats().power_defense)
         rolled = max(0, rolled - power_defense)
         payload["power_defense"] = power_defense
@@ -373,13 +371,13 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
         already = _live_cp(session, target.id, element.stat)
         if which == AID:
             # MAXIMUM EFFECT (6E1 p.169, p.138): what is already Aided on this
-            # stat counts against it, "the largest maximum for any of the
-            # Powers used" -- which, for one power, is this one's.
+            # stat counts against it, the highest maximum among the Powers used
+            # -- which, for one power, is this one's.
             cap = halved_for(element, maximum_effect(power))
             signed = max(0, min(points, cap - max(0, already)))
         else:
-            # "There's no limit to the amount of Character Points a character
-            # can Drain" (p.197); the stat floors at 0 where it is read.
+            # Drain has no cap on the points it can take (p.197); the stat floors
+            # at 0 where it is read.
             signed = -points
         per_point = _per_point(target, element)
         moved = points_for(already + signed, per_point) - points_for(already, per_point)
@@ -431,7 +429,7 @@ def _element_of(stat: str):
 
 def _power_defense_spent(session, lingering_id: str) -> int:
     """Power Defense this one Damage Over Time Drain has already used up
-    (6E1 p.331, "Target's defenses only apply once")."""
+    (6E1 p.331, the target's defenses count only once)."""
     return sum(
         int((e.result_payload or {}).get("power_defense_absorbed", 0) or 0)
         for e in session.event_log
@@ -503,8 +501,7 @@ def drain_dose(session, effect, power, *, roller, increments_remaining: int):
 # ---------------------------------------------------------------------------
 
 #: What HD writes in a Healing's INPUT for 6E1 p.236's Simplified Healing:
-#: "The total on the Healing dice Heals STUN damage, and the Normal Damage
-#: BODY on the Healing dice Heals BODY damage."
+#: the Healing dice's total heals STUN and their Normal Damage BODY count heals BODY.
 _SIMPLIFIED = frozenset({"SIMPLIFIED", "SIMPLIFIED HEALING"})
 
 
@@ -515,11 +512,10 @@ def is_simplified(power) -> bool:
 def healing_targets(power) -> tuple[AdjustedCharacteristic, ...] | None:
     """What a Healing restores, or None when it is not built here.
 
-    Any characteristic: 6E1 p.234, "Healing can Heal back BODY or other
-    Characteristics lost in any manner, such as injuries, diseases,
-    poisons, Drains". A fight takes away only BODY, STUN and END by damage;
-    every characteristic can be Drained, and Healing cancels what a Drain
-    took (`drained_points`).
+    Any characteristic: 6E1 p.234, Healing restores BODY or any Characteristic
+    lost to any cause, such as wounds, disease, poison or a Drain. A fight
+    takes away only BODY, STUN and END by damage; every characteristic can be
+    Drained, and Healing cancels what a Drain took (`drained_points`).
     """
     if is_simplified(power):
         return (AdjustedCharacteristic("STUN"), AdjustedCharacteristic("BODY"))
@@ -529,9 +525,7 @@ def healing_targets(power) -> tuple[AdjustedCharacteristic, ...] | None:
 def drained_points(session, target_id: str, stat: str) -> int:
     """Points of ``stat`` a Drain holds him below his starting value: the net
     of every Adjustment on it, when negative. 6E1 p.236: a characteristic an
-    Aid holds above its starting value "cannot be Healed, even if the effect
-    of the positive Adjustment Power has been slightly reduced by a
-    competing negative Adjustment Power" --- so the NET is what counts."""
+    Aid holds above its starting value cannot be Healed even when a negative Adjustment has trimmed the positive one a little --- so the NET is what counts."""
     for live in live_adjustments(session, target_id):
         if live.stat == stat and live.character_points < 0:
             return -live.points
@@ -571,9 +565,7 @@ def _cancel_drains(session, actor_id: str, target_id: str, stat: str, points: in
 
 
 def _best_prior_roll(session, target_id: str, stat: str) -> int:
-    """6E1 p.234, Repeated Healing: within a Day, a later Healing "has to roll
-    more than [the earlier roll] to Heal [him] further, and can only Heal him
-    to the extent his roll exceeds" it --- whoever made the earlier one
+    """6E1 p.234, Repeated Healing: within a Day, a later Healing must beat his earlier roll to Heal him more, and heals only by the margin he beats it by it --- whoever made the earlier one
     (Brother Willem against Brother Herbert's 4). A fight is shorter than a
     Day, so every earlier Healing of this stat in it counts."""
     best = 0
@@ -589,12 +581,11 @@ def _best_prior_roll(session, target_id: str, stat: str) -> int:
 def resolve_heal(session, actor, action, *, roller, template):
     """Healing (6E1 p.234). Returns (session, payload).
 
-    "Using Healing constitutes an Attack Action and requires an Attack Roll.
-    The GM may dispense with the Attack Roll in the case of a willing
-    subject" --- RULING: dispensed with, since it is offered only on the
-    healer and his own side. "Healing cannot boost Characteristics or Powers
-    above their starting values", and "The points gained from Healing do not
-    fade", so it is a `VitalsChanged`, never an `AdjustmentApplied`.
+    Healing is an Attack Action with an Attack Roll, which the GM may waive for
+    a willing subject --- RULING: dispensed with, since it is offered only on
+    the healer and his own side. Healing never raises a Characteristic or Power
+    above its starting value, and points restored by Healing do not fade (6E1
+    p.234), so it is a `VitalsChanged`, never an `AdjustmentApplied`.
     """
     from kirby_combat.resolution.damage import _body_for_normal_die, half_die_face
     from kirby_combat.adjustments import effect_dice
@@ -614,8 +605,8 @@ def resolve_heal(session, actor, action, *, roller, template):
     # Per stat, the CHARACTER POINTS rolled (before the margin rule) and the
     # points of the stat they buy.
     if is_simplified(power):
-        # 6E1 p.236: the total heals STUN; the dice "counted like Normal
-        # Damage BODY" heal BODY. Simplified Healing restores those directly
+        # 6E1 p.236: the total heals STUN; the dice counted as Normal Damage BODY
+        # heal BODY. Simplified Healing restores those directly
         # --- the example heals "20 STUN and 6 BODY" off a 20 --- so no
         # halving. Its ½d6 counts BODY as 6E2 p.100's does.
         from kirby_combat.resolution.damage import half_die_body

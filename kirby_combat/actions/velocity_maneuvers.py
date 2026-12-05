@@ -10,27 +10,26 @@ module corrects:
 
   * it took the fraction of the STUN and BODY that got THROUGH THE
     TARGET'S defenses and applied it to the attacker with no defenses of
-    his own. 6E2 p.73's example runs the other way: Starling rolls "23
-    STUN, 8 BODY. Brannoch takes full damage ... and Starling takes half the
-    damage - 11 STUN, 4 BODY (he can apply his PD to reduce it, of
-    course)". The fraction is of the ROLL, and his defenses apply;
-  * it never moved anybody. 6E2 p.72: a Move By is "a Full Move past his
-    target ... Hit or miss, the character finishes at the end of his
-    movement path"; a Move Through that misses "keeps traveling in a
-    straight line through the point where the target was standing";
-  * Move Through's attacker always took half. 6E2 p.72: "If the attack did
-    no Knockdown or Knockback, then the attacker takes the full damage
-    instead".
+    his own. 6E2 p.73's example runs the other way: Starling rolls 23 STUN and
+    8 BODY: the target takes it all and the attacker takes half, 11 STUN and 4
+    BODY, against which his PD counts as usual. The fraction is of the ROLL,
+    and his defenses apply;
+  * it never moved anybody. 6E2 p.72: a Move By is a Full Move carrying him
+    past the target, and whether he hits or not he ends at the end of his path; a
+    Move Through that misses carries on in a straight line through the spot where
+    the target stood;
+  * Move Through's attacker always took half. 6E2 p.72: if the blow did neither
+    Knockdown nor Knockback, the attacker takes the full damage.
 
 THE RULE, 6E2 p.72. Move By: (STR/2) + (v/10)d6, -2 OCV / -2 DCV, the
 attacker takes one-third. Move Through: STR + (v/6)d6, -v/10 OCV, -3 DCV,
-the attacker takes half (full with no Knockback). "Halve a character's STR
-before determining the STR damage he does with a Move By" --- halved STR
-goes through the cost engine's `strike_dice`, which keeps the half die a
-remainder buys (6E2 p.72's own example halves 3d6 to 1 1/2d6 instead; the
-rule text is followed, per the engine's standing preference). The DCV
-penalty holds until his next Phase, through the same key a martial
-maneuver's does (`martial_arts.MANEUVER_DCV_DELTA`).
+the attacker takes half (full with no Knockback). Halve his STR before working
+out a Move By's STR damage --- halved STR goes through the cost engine's
+`strike_dice`, which keeps the half die a remainder buys (6E2 p.72's own
+example halves 3d6 to 1 1/2d6 instead; the rule text is followed, per the
+engine's standing preference). The DCV penalty holds until his next Phase,
+through the same key a martial maneuver's does
+(`martial_arts.MANEUVER_DCV_DELTA`).
 
 THE REFUSAL. A charge that cannot end in contact (walls, distance, a drop)
 is refused at resolution exactly as enumeration refuses to offer it: he
@@ -38,15 +37,14 @@ does not run and does not swing. This is the driver's
 `_velocity_charge_refusal`, kept.
 
 RULINGS, labelled: velocity is his full combat Running, the speed he can
-reach (6E2 p.72: he "doesn't necessarily have to travel his Full Move to get
-the damage for his full velocity"); a Move Through that hits stops where it
-hit (6E2 p.73's third follow-through option, "stop where he hit the
-target"); and the recoil fraction rounds down. A Move Through's attacker
-takes half only when the blow did Knockback or knocked the man down
-(Knockback's knocked-down result, or Knockdown, 6E2 p.114,
-`wounds.knocked_down_on`), and the full damage otherwise, under every
-template (6E2 p.72; fix round 1, review I2: with Knockback switched off by
-the campaign it used to give half every time).
+reach (6E2 p.72: he need not use his whole Full Move to do damage for his full
+velocity); a Move Through that hits stops where it hit (6E2 p.73's third
+follow-through option, halt where he struck the target); and the recoil
+fraction rounds down. A Move Through's attacker takes half only when the blow
+did Knockback or knocked the man down (Knockback's knocked-down result, or
+Knockdown, 6E2 p.114, `wounds.knocked_down_on`), and the full damage otherwise,
+under every template (6E2 p.72; fix round 1, review I2: with Knockback switched
+off by the campaign it used to give half every time).
 """
 from __future__ import annotations
 
@@ -59,7 +57,7 @@ if TYPE_CHECKING:
     from kirby_combat.enumeration import LegalAction
     from kirby_combat.loop.registry import ResolvedAction
 
-#: 6E2 p.72: "attacker takes 1/3 damage" / "attacker takes ½ or full damage".
+#: 6E2 p.72: "attacker takes 1/3 damage" / the attacker takes half or all of the damage.
 MOVE_BY_RECOIL = 1.0 / 3.0
 MOVE_THROUGH_RECOIL = 0.5
 MOVE_THROUGH_RECOIL_NO_KNOCKBACK = 1.0

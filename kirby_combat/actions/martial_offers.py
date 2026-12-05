@@ -10,8 +10,8 @@ offers, each gated on the fact its rule turns on:
     - Must Follow Block: only the man whose blow he Blocked, in the Phase
       after (`reactive.blocking.block_follow_ups`);
     - Disarm / Takeaway: one offer per weapon in the target's hand
-      (`kirby_combat.weapons`) --- a Disarm "knocks a weapon or other object
-      out of the target's hand" (6E2 p.62), so a man holding nothing is not
+      (`kirby_combat.weapons`) --- a Disarm knocks a weapon or other thing from
+      the target's hand (6E2 p.62), so a man holding nothing is not
       offered one; a Takeaway (6E2 p.69) only of a weapon he has the free
       hands for (RULING R6, `grips`);
     - FMove: a charge that can END in contact on his full Running (6E2 p.72),
@@ -24,8 +24,8 @@ offers, each gated on the fact its rule turns on:
       offered as it stands, with any weapon in hand.
 * DISARM (``disarm``), the plain maneuver (6E2 p.62), per weapon in reach.
 * PICK UP (``pick_up_weapon``), per weapon on the ground within reach, or
-  within a Half Move (6E2 p.62: "a Half Phase Action to move to the weapon
-  ... plus another Half Phase Action to pick it up").
+  within a Half Move (6E2 p.62: a Half Phase to reach the weapon and another
+  Half Phase to pick it up).
 """
 from __future__ import annotations
 

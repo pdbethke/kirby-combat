@@ -128,9 +128,9 @@ def resolve_object_throw(
 # ---------------------------------------------------------------------------
 
 #: 6E2 p.83's Throwing Table, the STANDING THROW column: extra STR -> metres.
-#: Read off the page row by row. A Grab-and-Throw "is a Standing Throw,
-#: unless the Grabber begins a Phase with a Grabbed victim and the GM lets
-#: him move before making the Throw" (6E2 p.64).
+#: Read off the page row by row. A Grab-and-Throw is a Standing Throw, unless the
+#: grabber starts his Phase holding the victim and the GM lets him move first (6E2
+#: p.64).
 STANDING_THROW_M: tuple[tuple[int, float], ...] = (
     (1, 1.0), (2, 1.5), (3, 2.0), (4, 3.0), (5, 4.0), (6, 5.0), (7, 5.5),
     (8, 6.0), (9, 7.0), (10, 8.0), (11, 9.0), (12, 9.5), (13, 10.0),
@@ -150,11 +150,10 @@ STR_TO_LIFT_A_MAN = 10
 def standing_throw_distance_m(thrower_str: int) -> float:
     """How far a man of ``thrower_str`` throws another man (6E2 p.83).
 
-    "Compare the character's STR to the STR necessary for the character to
-    pick up the object ... the result is the 'Extra Strength' used with the
-    accompanying Throwing Table." A row between two of the table's is read
-    at the lower one (RULING: the page lists rows, not a formula). Above
-    100 extra STR the table's own step from 45 upward, +4m per +5 STR, is
+    Set his STR against the STR needed to lift the object; the surplus is the
+    Extra Strength read on the Throwing Table. A row between two of the table's
+    is read at the lower one (RULING: the page lists rows, not a formula).
+    Above 100 extra STR the table's own step from 45 upward, +4m per +5 STR, is
     continued (RULING). No extra STR is no distance: he is thrown down where
     he stands.
     """

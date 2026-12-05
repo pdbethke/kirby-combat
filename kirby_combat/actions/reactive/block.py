@@ -1,7 +1,7 @@
 """Block — Attack Roll vs attacker's OCV. On success, attack is negated.
 
 Per 6E2 p59 §Using Block:
-    "To Block, a character makes an Attack Roll against the attacker's OCV"
+    a Block is an Attack Roll against the attacker's OCV
 
 The blocker rolls 3d6 and succeeds iff:
     blocker_OCV + 11 - blocker_roll >= attacker_OCV
@@ -69,7 +69,7 @@ class Block:
         """Record the "acts first" priority a successful Block earns.
 
         Per 6E2 p.60, "ACTING FIRST": a character who successfully Blocks
-        an attack may "act first (regardless of relative DEX)" if his next
+        an attack may acts first whatever the DEX if his next
         Phase and the attacker's next Phase fall in the same Segment --
         and the same passage is explicit this holds "even if [the
         attacker] does not attack again", so it cannot be resolved as a

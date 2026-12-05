@@ -10,16 +10,15 @@ the resolver never re-reads a string.
 
 WHAT IS DECODED, and where each rule comes from:
 
-* ``[NORMALDC]`` --- STR + the maneuver's DCs as Normal Damage: "STR means the
-  Maneuver does STR/5 in d6 of Normal Damage" (6E2 p.93), "+1 DC for each +1
-  DC from the Maneuver" (6E2 p.101).
-* ``[KILLINGDC]`` --- Killing Strike: "Rules regarding adding STR (as if to an
-  HKA) ... apply" (6E2 p.93); 3 DC per 1d6 of Killing Damage (6E2 p.99;
-  6E1 p.244 "+1 Damage Class for every 5 points of STR").
+* ``[NORMALDC]`` --- STR + the maneuver's DCs as Normal Damage: STR here means
+  the maneuver does STR/5 d6 of Normal Damage (6E2 p.93), one extra DC for each
+  extra DC the maneuver gives (6E2 p.101).
+* ``[KILLINGDC]`` --- Killing Strike: STR adds to it as it would to an HKA (6E2
+  p.93); 3 DC per 1d6 of Killing Damage (6E2 p.99; 6E1 p.244 one Damage Class for
+  each 5 STR).
 * ``[NNDDC]`` --- Nerve Strike / Choke Hold NND: each DC of an NND attack is
-  1/2d6 (6E2 p.99), STR adds nothing ("Martial Maneuvers that don't add dice of
-  damage - such as Killing Damage strikes, NND Strikes ... can't be used to add
-  damage", 6E2 p.101).
+  1/2d6 (6E2 p.99), STR adds nothing (maneuvers that add no dice, such as a
+  Killing Strike or an NND Strike, cannot add damage, 6E2 p.101).
 * ``[FLASHDC]`` --- Martial Flash: 1d6 of Flash per DC (kirby-cost
   ``Maneuver.flash_dc``, HD's own reading) against the Sense Group the
   maneuver's INPUT names, resolved as the Flash power is (6E1 p.228).
@@ -30,19 +29,18 @@ WHAT IS DECODED, and where each rule comes from:
   hand, and is read only when it agrees with the DCs HD costed.
 * ``Grab One/Two/Three Limbs`` --- a Grab (6E2 p.67; Martial Grab p.94; Choke
   Hold p.86 / p.93). A Grab that also does damage is a Grab with its free
-  Squeeze: "If the Grabber chooses to Squeeze ... in the same Segment in which
-  he ... successfully Grabbed him, the Squeeze ... does not require an Attack
-  Roll" (6E2 p.64), so the damage lands when the Grab does.
+  Squeeze: a Squeeze made in the very Segment the Grab succeeded needs no
+  Attack Roll (6E2 p.64), so the damage lands when the Grab does.
 * ``Disarm`` --- a Disarm (6E2 p.62; Martial Disarm p.94).
-* ``Grab Weapon`` + ``to take weapon away`` --- 6E2 p.69: "A character can
-  choose to Grab a target's weapon, Accessible Focus, or other held or
-  carried object instead of the target himself ... use normal Grab rules to
-  see if the attacker succeeds" (Takeaway, Disarming Throw).
+* ``Grab Weapon`` + ``to take weapon away`` --- 6E2 p.69: instead of the man
+  himself he may Grab his weapon, an Accessible Focus or another thing he holds
+  or carries, and the ordinary Grab rules decide whether it works (Takeaway,
+  Disarming Throw).
 * ``Shove`` (``to Shove``) --- 6E2 p.81's Shove.
 * ``Target Falls`` / ``You Fall`` --- the target / the attacker ends prone
   (Legsweep, Martial Throw, Sacrifice Throw, 6E2 p.94).
 * ``+v/10`` / ``+v/5`` --- velocity damage: +1 DC per full 10m (5m) of
-  velocity, "anything less than that has no effect" (6E2 p.101). A plain
+  velocity, less than that does nothing (6E2 p.101). A plain
   ``maneuver`` composes no movement, so its velocity is 0.
 * ``FMove`` --- the maneuver is made as part of a Full Move, which is what a
   Move By or Move Through is (6E2 p.72): see `actions/martial_fmove.py`.
@@ -51,13 +49,13 @@ WHAT IS DECODED, and where each rule comes from:
   are 6E2 p.59-60).
 * ``Must Follow Grab`` --- Crush, Grappling Throw: usable only on a man the
   attacker is holding, i.e. a Squeeze or Throw "in a later Phase" (6E2 p.64).
-* ``Crush`` --- the Squeeze of 6E2 p.64 ("regular STR damage ... the character
-  retains his hold"), with the maneuver's DCs on top.
+* ``Crush`` --- the Squeeze of 6E2 p.64 (ordinary STR damage, and he keeps his
+  hold), with the maneuver's DCs on top.
 * ``Strike`` --- the word that decorates a damage token; it states no damage of
   its own.
-* Extra Damage Classes (``EXTRADC``): "Each Extra DC adds one Damage Class to
-  any Maneuver ... or +5 STR to any Maneuver that grants extra STR for limited
-  purposes" (6E2 p.94). The caller folds them into the DC count it passes.
+* Extra Damage Classes (``EXTRADC``): each Extra DC adds a Damage Class to a
+  maneuver, or +5 STR to a maneuver whose extra STR is for a limited use (6E2
+  p.94). The caller folds them into the DC count it passes.
 
 FMove, Must Follow, Crush, Grab Weapon, Shove and Martial Flash are HERO System
 Martial Arts elements, not rows of 6E2's table. Each is built because the 6E
@@ -365,8 +363,7 @@ def decode_maneuver(mv) -> MartialEffect:
 
 
 def velocity_dcs(effect: MartialEffect, velocity_mps: float) -> int:
-    """+1 DC per FULL 10m (or 5m) of velocity; "anything less than that has
-    no effect" (6E2 p.101)."""
+    """+1 DC per FULL 10m (or 5m) of velocity; less than that does nothing (6E2 p.101)."""
     if effect.velocity_divisor is None:
         return 0
     return int(max(0.0, float(velocity_mps)) // effect.velocity_divisor)
@@ -379,14 +376,12 @@ def nnd_dice(damage_classes: int) -> tuple[int, bool]:
 
 
 #: The NND maneuvers' defense, for `resolution/defense.py`'s named-defense
-#: match. 6E2 p.94, Nerve Strike: "The target takes full damage from the
-#: Nerve Strike unless he has rigid armor protecting his vulnerable spots or
-#: PD Resistant Protection."
+#: match. 6E2 p.94, Nerve Strike: the Nerve Strike does full damage unless rigid
+#: armor covers his weak points or he has Resistant Protection PD.
 NND_DEFENSE = "Resistant Protection (PD) or rigid armor"
-#: 6E2 p.86, Choke: "The defense against this NND is having rigid armor on
-#: the neck, Resistant Protection PD on the neck, or Life Support:
-#: Self-Contained Breathing." The last is matched by
-#: `defense._target_has_named_defense` on the combatant's own Life Support.
+#: 6E2 p.86, Choke: this NND is stopped by rigid armor or Resistant Protection PD
+#: on the neck, or by Life Support: Self-Contained Breathing. The last is matched
+#: by `defense._target_has_named_defense` on the combatant's own Life Support.
 CHOKE_DEFENSE = (
     "Resistant Protection (PD) or rigid armor, or Life Support "
     "(Self-Contained Breathing)")
@@ -402,15 +397,15 @@ def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: fl
     * NORMAL: STR dice (kirby-cost's ``strike_dice``, half die included,
       6E2 p.98) + 1d6 per DC (6E2 p.101) + 1d6 per full 10m (5m) of
       velocity (6E2 p.101). STR only if the maneuver adds it.
-    * KILLING: DCs + STR/5 (6E2 p.93 "as if to an HKA"; 6E1 p.244), at 3 DC
+    * KILLING: DCs + STR/5 (6E2 p.93 as it would to an HKA; 6E1 p.244), at 3 DC
       per die (6E2 p.99) --- the driver bumped Normal dice and switched the
       type, so a Killing Strike rolled 1d6 of Killing per DC.
     * NND: 1/2d6 per DC, no STR (6E2 p.99, p.101), STUN only (6E1 p.328).
     * NONE (a Grab, Disarm, Takeaway or Shove) and FLASH: no damage dice; the
       roll is the whole of it (a Flash rolls its own dice, 6E1 p.228).
 
-    END: "They do not cost END to use, though the character has to pay END
-    for any STR used with them" (6E2 p.93). So the power's Active Points are
+    END: they cost no END themselves, but he pays END for any STR he puts
+    behind them (6E2 p.93). So the power's Active Points are
     the STR it uses, and a maneuver that uses none costs nothing.
     """
     from kirby_cost.engine.damage import KILLING, dice_for, str_damage_classes, strike_dice
@@ -448,8 +443,8 @@ def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: fl
 
 
 #: The Advantages that make an attack's Damage Classes cost more than the
-#: table's 5 Active Points (6E2 p.99-100: those that "directly affect how the
-#: victim takes damage"). A weapon carrying one has a different DC rate,
+#: table's 5 Active Points (6E2 p.99-100: those that change how the victim takes
+#: the damage). A weapon carrying one has a different DC rate,
 #: which this engine does not price yet, so a maneuver is not offered with it.
 def _advantaged(weapon) -> bool:
     return bool(weapon.armor_piercing or weapon.penetrating
@@ -459,17 +454,16 @@ def _advantaged(weapon) -> bool:
 def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: float):
     """The ``AttackPower`` for a maneuver made WITH a weapon (6E2 p.101).
 
-    "Maneuvers add damage at the standard rate, +1 DC for each +1 DC from the
-    Maneuver, regardless of the type of damage done": a Martial Strike (+2 DC)
-    takes a 3d6 club to 5d6 and a 1d6 HKA sword to 1 1/2d6. Velocity DCs add
-    the same way. The weapon is everything else: its damage type, its
-    defence, its STR (already in its dice), its END.
+    A maneuver adds one DC for each DC it grants, whatever kind of damage it
+    does: a Martial Strike (+2 DC) takes a 3d6 club to 5d6 and a 1d6 HKA sword
+    to 1 1/2d6. Velocity DCs add the same way. The weapon is everything else:
+    its damage type, its defence, its STR (already in its dice), its END.
 
-    Only a maneuver that adds dice can do this: "Martial Maneuvers that don't
-    add dice of damage - such as Killing Damage strikes, NND Strikes ... can't
-    be used to add damage to weapons". Raises ``UnbuildableManeuver`` for
-    those, for a weapon that isn't Normal or Killing damage, and for an
-    Advantaged weapon (its DC rate, 6E2 p.99, is not priced here yet).
+    Only a maneuver that adds dice can do this: maneuvers that add no dice,
+    such as a Killing Strike or an NND Strike, cannot add damage to a weapon
+    (6E2 p.101). Raises ``UnbuildableManeuver`` for those, for a weapon that
+    isn't Normal or Killing damage, and for an Advantaged weapon (its DC rate,
+    6E2 p.99, is not priced here yet).
     """
     from dataclasses import replace as _replace
 
