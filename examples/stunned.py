@@ -150,7 +150,7 @@ def main() -> None:
 
     # ── 3. An Abort refused ──────────────────────────────────────────────
     rule("3. Abort to Dodge — REFUSED")
-    print('  6E2 p.106: "...he cannot even Abort to a defensive Action."')
+    print("  6E2 p.106: a Stunned man may not even Abort to a defensive Action.")
     try:
         Dodge.declare(session, "bob")
         print("  Dodge.declare succeeded -- THIS WOULD BE THE BUG.")
@@ -159,8 +159,8 @@ def main() -> None:
 
     # ── 4. The free Post-Segment 12 Recovery still arrives ─────────────────
     rule("4. Segment 12 wraps — the free Post-Segment 12 Recovery")
-    print('  6E2 p.131: "...all characters (even Stunned ones) get a free')
-    print('  Post-Segment 12 Recovery."')
+    print("  6E2 p.131: everyone, Stunned men included, takes the free")
+    print("  Post-Segment 12 Recovery.")
 
     # Bob's STUN HAS moved: `apply_event` folds the `VitalsChanged` the
     # attack emitted, so the hit above really took its 20 off him. His
@@ -195,8 +195,8 @@ def main() -> None:
 
     # ── 5. The recovery Phase itself is consumed ────────────────────────────
     rule("5. Segment 3 — bob's own Phase, spent recovering (6E2 p.107)")
-    print('  6E2 p.107: "...recovering from being Stunned is all he can do')
-    print('  that Phase." 6E2 p.39: the SAME DCV/hit-location 1/2 penalty')
+    print("  6E2 p.107: recovering is all he does that Phase.")
+    print('  6E2 p.39: the SAME DCV/hit-location 1/2 penalty')
     print('  is given its own row for "Recovering from being Stunned" --')
     print("  it does not lift the instant the narrower `stunned` id clears.")
 

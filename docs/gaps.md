@@ -602,8 +602,7 @@ times. It should never have been offered to most of them. The HERO
 System Equipment Guide p.69 lists the limitations every firearm is built
 with:
 
-    "Beam: Bullets can't be Spread, and only make relatively small
-     'punctures'..."
+    a bullet cannot be Spread; it only makes a small hole.
 
 THE BUILD DATA ALREADY SAID SO. The corral arsenal carries `BEAM` on
 every pistol, revolver and rifle. `hero_view` parsed `REDUCEDEND`,
@@ -650,12 +649,9 @@ of those offers it was not a legal thing to do.
 
 6E2 p.59, twice over:
 
-    "Blocks only affect Ranged attacks with the GM's permission,
-     according to special rules (see below)."
+    a Block works against Ranged attacks only if the GM allows it, under special rules.
 
-    "A character can normally Block any HTH Combat attack, including
-     Disarms, Chokes, Grabs/Grab Bys, Move Bys/Throughs, sword blows,
-     most No Range attacks..."
+    as a rule any HTH attack can be Blocked: Disarms, Chokes, Grabs and Grab Bys, Move Bys and Move Throughs, sword cuts, most No Range attacks.
 
 `_melee_gate` already decides reach for melee attacks, Move By, Move
 Through, Coordinate and Spreading. The Block offer never asked it, so a
@@ -688,9 +684,7 @@ recorded in the test rather than left to be rediscovered.
 Listed as suspicious in the western to-do: `haymaker` offered 502 times
 to men holding guns. The book settles it against me, 6E2 p.71:
 
-    "Firearms: A character can Haymaker a gunshot, unless the GM forbids
-     him to. This could represent carefully aiming to hit the most
-     vulnerable part of a target."
+    a gunshot may be Haymakered unless the GM says no, as careful aim at a weak spot.
 
 No change made. Recorded because a suspicion that was checked and
 dismissed is worth as much to the next reader as one that was confirmed
@@ -706,11 +700,9 @@ across the western benchmarks and taken zero times.
 
 6E2 p.46:
 
-    "A character cannot 'Coordinate' with himself."
+    a man cannot Coordinate with himself.
 
-    "To Coordinate attacks, the characters must attack on the same DEX
-     on the same Phase... Faster characters may have to Hold their
-     Actions to wait for comrades who have lower DEXs."
+    Coordinated attackers must strike on the same DEX in the same Phase, so a quicker man may Hold to wait for a slower comrade.
 
 The offer was gated on `alive_enemies and allow_coordinate`, and
 `allow_coordinate` is a parameter defaulting True that **nothing in this
@@ -732,8 +724,7 @@ count that matters is the zero.)
 
 ### The other half is a KNOWN HOLE, not an assumption
 
-6E2 p.46 also requires the partners to "attack on the same DEX on the
-same Phase". `enumerate_actions` takes no `segment` argument and holds no
+6E2 p.46 also requires the partners to strike on the same DEX in the same Phase. `enumerate_actions` takes no `segment` argument and holds no
 phase table, so it cannot ask. That gate belongs to the driver --- which
 the offer's own comment already says "resolves roll + join + execution
 semantics". Written down here so the next reader finds a hole rather
@@ -760,23 +751,15 @@ things were wrong with it at once.**
 
 6E2 p.81:
 
-    "This Combat Maneuver represents the effects of taking extra time to
-     aim at a target with a Ranged attack, thereby improving one's
-     accuracy. Set does not work with HTH Combat attacks. An attacker who
-     wants to Set must spend a Full Phase aiming at the target (this is
-     known in some genres as 'drawing a bead')... A character who has Set
-     on a target receives a +1 OCV to all attacks against that target
-     until he loses his Set. A character must Set on a specific target
-     (either an individual or an object); he can't just Set until a
-     target presents itself."
+    Set is extra time spent aiming a Ranged attack (not HTH): a Full Phase spent aiming at one named target, man or object, earns +1 OCV against it for as long as the Set holds; he cannot Set on a target that has not appeared yet.
 
 | # | defect |
 |---|---|
-| 1 | offered with `target_id=None` --- "he can't just Set until a target presents itself" |
+| 1 | offered with `target_id=None` --- He cannot Set on a target that has not appeared yet (6E2 p.81) |
 | 2 | offered unconditionally, including to an actor with only HTH attacks |
 | 3 | **`Set.ocv_bonus` was read by NOTHING but its own unit test** |
 | 4 | the bonus ignored the target, where the rule grants it only against the man aimed at |
-| 5 | the summary said "telegraphed strike" (melee flavour) and "+1 OCV next phase" (the rule says "until he loses his Set") |
+| 5 | the summary said "telegraphed strike" (melee flavour) and "+1 OCV next phase" (the rule says for as long as his Set holds (6E2 p.81)) |
 
 **(3) is this repo's dominant defect class in its purest form.** The
 resolver declared the Set; no attack resolution ever asked for the
@@ -948,8 +931,7 @@ Two specifics checked rather than assumed:
 
 * `move_by` does read velocity --- `_velocity_mps` takes RUNNING off the
   build --- so the `v/10` term is live, and the offer is only ever made
-  via running. 6E2 p.72 forbids a Move By "with Extra-Dimensional
-  Movement, FTL Travel, Teleportation, or any MegaScaled movement", and
+  via running. 6E2 p.72 forbids a Move By with Extra-Dimensional Movement, FTL Travel, Teleportation or MegaScaled movement, and
   the engine never offers one.
 * `climb` in a flat lot looked wrong at 73 picks. It is C.S. Fly's
   boarding house west wall, a real building, offered 14 times in three
@@ -1107,10 +1089,7 @@ all --- while `Grab.escape` sat in the package unused, tie rule and all.
 
 6E2 p.64 is explicit that the struggle is immediate:
 
-    "To Grab an opponent, a character must make an Attack Roll with
-     appropriate modifiers. If successful, he has Grabbed his opponent.
-     (As described below under Escaping From Grabs, the victim
-     immediately gets a Casual STR roll to break free, if desired.)"
+    a Grab is an Attack Roll with the usual modifiers; on a hit the man is held, and he may at once try a Casual STR roll to get loose
 
 Its own pair of offers (`escape:grab:full` / `escape:grab:casual`), not
 the Entangle ladder: an Entangle escape chews through BODY and DEF, a
@@ -1160,10 +1139,7 @@ than a guess.
 
 Asked as a defect, answered by the page. 6E2 p.66:
 
-    "When a Grabbed character tries to escape from his captor, both
-     characters roll 1d6 for each 5 STR they have and count the Normal
-     Damage BODY... Trying to break out of a Grab does no damage to
-     either character."
+    to escape a Grab both men roll 1d6 per 5 STR and compare the Normal Damage BODY; the struggle hurts neither of them.
 
 There is no attack-to-escape for a Grab. The attack-to-escape rules on
 6E2 p.126 are about an ENTANGLE, and the engine offers `escape_attack`
@@ -1177,10 +1153,7 @@ STR 20 man ALWAYS escaped a STR 10 man and a STR 10 man NEVER escaped a
 STR 11 one. Two books disagree, and Western Hero p.104 --- the genre book
 for this benchmark --- adds a third outcome:
 
-    "If the victim rolls more BODY damage than the grabber, then they
-     break free but may take no other actions. If the victim rolls double
-     the damage of the grabber, then the escape took no time and the
-     victim has their full phase to take advantage of."
+    a victim who rolls more BODY than the grabber is free but does nothing else that Phase; one who rolls double is free at no time cost and keeps his whole Phase.
 
 So: `escape_dice` (1d6 per 5 STR), `escape_outcome` returning
 held / free_spent / free_acting, and `escape_deals_damage = False`
@@ -1214,7 +1187,7 @@ Chain forced end to end after the restore: `pickup` 8, `throw_object` 6,
 ### Genuinely still missing: letting go of a PERSON
 
 There is no action kind for it. A grabber can Squeeze, Slam or Throw
-(6E2 p.64) and Throw "obviously means you let go of them" --- so hurling
+(6E2 p.64) and Throw letting go of the man, plainly --- so hurling
 a man is the only way to put him down, while Western Hero p.104 prices
 holding at half DCV against everyone else in the lot. Neither book prices
 the release itself, so the time cost would be a judgement; that is a new
@@ -1232,11 +1205,7 @@ never worth doing to a man you could simply shoot.
 Western Hero p.104 --- the genre book for these benchmarks --- prices it,
 and 6E2 p.64-66 agrees:
 
-    "Assuming the Grabber holds on, the Grabber and victim are now 1/2
-     DCV. The Grabber is full OCV against the victim and the victim is -3
-     OCV against the Grabber; both are 1/2 OCV against other targets.
-     These OCV and DCV modifiers for Grabbing and being Grabbed end
-     immediately when the victim breaks free or is released."
+    while the hold lasts both men are at 1/2 DCV; the grabber keeps full OCV against his victim, the victim is at -3 OCV against the grabber, and each is at 1/2 OCV against anyone else; all of this ends the moment the victim is free or let go.
 
 `cv_modifiers_for` folds Stunned, multi-attack, sense penalties and
 Presence effects, and had no notion of a Grab.
@@ -1270,12 +1239,7 @@ already use.
 
 Asked directly, and the book has it:
 
-    "If the roll misses solely as a result of the Behind Cover OCV
-     penalty (i.e., it misses by less than or equal to the penalty), then
-     the attacker may have actually hit the cover --- one of the other
-     people in the melee... The attacker must make another Attack Roll
-     against that target, using only his base OCV (no bonuses from
-     Combat Skill Levels, Combat Maneuvers, or the like apply)."
+    a shot that misses only because of the Behind Cover penalty (missing by no more than the penalty) may have struck the cover, here one of the other men in the melee; the attacker rolls again against that man with his base OCV only (no Skill Levels, maneuvers or other bonuses).
 
 So a near-miss at a man in a hold can land on the man he is holding. The
 engine already has Behind Cover, hit locations and a `cover-penalty` rule
@@ -1289,27 +1253,17 @@ Asked directly --- "if you attack someone who is holding someone, is
 there a rule on whether the held person has a chance of being hit" ---
 and 6E2 p.45 has it:
 
-    "Gamemasters may, if they wish, use the normal Behind Cover rules
-     when a character tries to make a Ranged Attack against a character
-     in the middle of a HTH Combat with one or more other persons
-     ('firing into melee')... If the roll misses solely as a result of
-     the Behind Cover OCV penalty (i.e., it misses by less than or equal
-     to the penalty), then the attacker may have actually hit the cover
-     - one of the other people in the melee... The attacker must make
-     another Attack Roll against that target, using only his base OCV
-     (no bonuses from Combat Skill Levels, Combat Maneuvers, or the like
-     apply)."
+    the GM may treat a Ranged attack at a man in a HTH fight with others (firing into melee) under the Behind Cover rules: a shot that misses only because of that penalty (by no more than the penalty) may have struck one of the others in the melee, and the attacker rolls again against him with his base OCV only (no Skill Levels, maneuvers or other bonuses).
 
 Three things the page insists on, and each is a test:
 
-* **The near-miss band is CLOSED.** "misses by less than or equal to the
-  penalty". A shot that misses by MORE missed on its own merits and
+* **The near-miss band is CLOSED.** missing by no more than the penalty (6E2 p.45). A shot that misses by MORE missed on its own merits and
   endangers nobody.
 * **The second roll is BASE OCV ONLY.** No Combat Skill Levels, no
   maneuver, no Set, no Grab factor, no cover, no Surprise. A marksman
   gets no help hitting the man he was trying not to hit --- and a man
   shooting uphill in the dark gets no extra excuse either.
-* **It is OPTIONAL.** "Gamemasters may, if they wish", so it is
+* **It is OPTIONAL.** at the GM's option, so it is
   template-gated like 6E2 p.115's Bleeding and OFF by default. A rule
   that can hurt a combatant nobody aimed at is not one a campaign should
   acquire without asking.

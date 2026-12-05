@@ -23,8 +23,7 @@ WHY THEY DISAGREE. The parenthetical says to halve STR *before* converting to
 damage: STR 15 -> 7 STR -> 7/5 = 1 DC, so 1 + 3 = 4 DC. The example instead
 converts first and halves the dice: STR 15 -> 3d6, halved to 1 1/2d6, so
 1 1/2 + 3 = 4 1/2d6. The parenthetical exists specifically to forbid that --
-"that eliminates potential problems with trying to halve a half-die of
-damage" -- and the example then halves a die anyway.
+Which avoids halving a half die of damage (6E2 p.72) -- and the example then halves a die anyway.
 
 Kirby follows the rule. Distance past the target and the attacker's one-third
 self-damage match the example exactly; only the STR half-step differs.

@@ -7,12 +7,10 @@ timeline (see its docstring — Lightning Reflexes' Phase restriction and
 Block's "acts first" priority had both stood as documented no-ops until
 something drove the clock; this is that something).
 
-6E2 p.18, "SEGMENT": "Characters who can perform an Action in a Segment
-(i.e., who have a Phase in that Segment) do so in order of their DEX
-values" — and DEX is counted among the characters PRESENT, not
-per-fight, which is why `run_segment` resolves ONE scene-wide order
-across every session in the Encounter even though this example only
-uses one.
+6E2 p.18, "SEGMENT": in a Segment, the men who have a Phase act in DEX order —
+and DEX is counted among the characters PRESENT, not per-fight, which is why
+`run_segment` resolves ONE scene-wide order across every session in the
+Encounter even though this example only uses one.
 
 Three combatants, one Scene, one Encounter, one Turn:
 
@@ -22,7 +20,7 @@ Three combatants, one Scene, one Encounter, one Turn:
             before a DEX 20 rival — Segment 3 shows that beat happening.
             Segment 6 shows the OTHER half of the same rule: electing
             the bonus for one Action forfeits the rest of the Phase
-            ("no movement, acrobatics, or other Actions", 6E1 p.116(c)).
+            (nothing else: no movement, no acrobatics, no other Action, 6E1 p.116(c)).
             Vex elects it, then a different action is declared anyway —
             `apply_event` raises, caught and printed here rather than
             left to crash the example, because the raise IS the point.
@@ -32,7 +30,7 @@ Three combatants, one Scene, one Encounter, one Turn:
             something visible to restore.
 
 The loop below drives Segments 1 through 12 of Turn 1 (a full Turn,
-6E2 p.18: "a Turn consists of 12 Segments"), prints who has a Phase each
+6E2 p.18: twelve Segments make a Turn), prints who has a Phase each
 Segment (most are empty — SPD 3/4 combatants don't act every Segment),
 then calls `Encounter.advance_segment` once more to show the Segment 12
 -> Turn 2 Segment 1 wrap and the free Post-Segment 12 Recovery
@@ -196,9 +194,8 @@ def main() -> None:
             ocv=6, dcv=6, omcv=3, dmcv=3, spd=4, dex=16, ego=10, int_=10,
             str_=13, con=15, pre=13, rec=6, pd=6, ed=6, stun=25, body=12, end=30,
         ),
-        # 6E1 p.116, verbatim example: "A character with a base DEX of 16
-        # and +6 Lightning Reflexes (total effective DEX 16 + 6 = 22) would
-        # act before a character with a base DEX of 20." SINGLE scope, so
+        # 6E1 p.116, verbatim example: DEX 16 with +6 Lightning Reflexes acts on
+        # 22, ahead of a man with DEX 20. SINGLE scope, so
         # only "Shuriken" gets the bonus — and only "Shuriken" may be
         # declared in a Phase where the bonus is elected (6E1 p.116(c)).
         talents=[_lightning_reflexes_talent(
@@ -313,10 +310,10 @@ def main() -> None:
         show_acting_order(encounter, segment)
 
         if segment == 6:
-            # 6E1 p.116(c): "he may only execute the specific Action or
-            # maneuver he purchased Lightning Reflexes for... no movement,
-            # acrobatics, or other Actions." Vex elected the bonus for
-            # "Shuriken" above; declaring "Move" instead must be refused.
+            # 6E1 p.116(c): Lightning Reflexes covers only the Action or maneuver
+            # it was bought for, and nothing else: no movement, no acrobatics, no
+            # other Action. Vex elected the bonus for "Shuriken" above; declaring
+            # "Move" instead must be refused.
             fight = encounter.sessions[0]
             bad_declare = ActionDeclared(
                 id=str(uuid.uuid4()), session_id=fight.id,
@@ -369,9 +366,9 @@ def main() -> None:
     show_vitals("talon", before["talon"])
     show_vitals("bruiser", before["bruiser"])
 
-    # 6E2 p.131, "POST-SEGMENT 12 RECOVERY": "After Segment 12 each Turn,
-    # all characters (even Stunned ones) get a free Post-Segment 12
-    # Recovery." Fires as part of this one call, on the wrap branch only.
+    # 6E2 p.131, "POST-SEGMENT 12 RECOVERY": after Segment 12 of every Turn,
+    # everyone, Stunned men included, takes a free Post-Segment 12 Recovery.
+    # Fires as part of this one call, on the wrap branch only.
     encounter = encounter.advance_segment(campaign=campaign)
 
     print(f"\n  After:  Turn {encounter.turn}, Segment {encounter.segment}")

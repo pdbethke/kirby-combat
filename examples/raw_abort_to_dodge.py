@@ -19,7 +19,7 @@ text; open your own copy:
   3. Holding a Phase when he's attacked, he Aborts with the Held Action and
      loses no further Phase. (The book's example is a Half Move followed by
      a Held Half Phase; here he Holds his whole Phase. The clause is the
-     same one: "Holding a Phase or Half Phase".)
+     same one: holding a Phase or a Half Phase (6E2 p.24).)
   4. A DEX 20, SPD 4 character (Phases 3, 6, 9, 12) Aborts his Segment 3
      Phase in Segment 2, to Block. He can do nothing in Segment 3, and
      attacks in Segment 6.

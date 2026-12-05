@@ -24,8 +24,8 @@ Three things changed (see this repo's 2026-08-27 record-outcomes plan):
     payload: SET when a recorded hit's ``status_changes`` names
     "Stunned", CLEAR on the first ``SegmentAdvanced`` afterward that lands
     on this combatant's own Phase — 6E2 p.107, "RECOVERING FROM BEING
-    STUNNED": "Recovering from being Stunned requires a Full Phase... he
-    recovers from being Stunned when his DEX occurs in the Segment" of his
+    STUNNED": it takes a Full Phase to recover from being Stunned, and he is
+    recovered when his DEX comes up in the Segment of his
     next Phase (Task 4).
 
 That is the headline this example exists to show: **``stunned`` appearing,

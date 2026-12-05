@@ -1,9 +1,8 @@
 """The house, and the base — a Scene at rest, a Scene keeping time.
 
-6E2 p.8, "COMBAT AND NONCOMBAT TIME": "Unless it looks like there's going
-to be a fight (or some other sequence you need to detail precisely, like
-a car chase), you don't have to be exact about things like time or
-distance." Most of a campaign is NOT combat. Five people cooking dinner
+6E2 p.8, "COMBAT AND NONCOMBAT TIME": outside a fight (or a chase or the like
+that must be run step by step) the GM need not track time and distance exactly.
+Most of a campaign is NOT combat. Five people cooking dinner
 and doing chores in a house is a perfectly ordinary scene, and it needs
 none of a HERO Turn's machinery to be complete.
 

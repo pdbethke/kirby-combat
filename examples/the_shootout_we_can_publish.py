@@ -390,10 +390,10 @@ def the_fight(seed: int = DEMO_SEED, *, chooser=None):
     scene = the_scene()
 
     # 6E2 p.115's optional Bleeding rules, ON. The page frames them as a
-    # choice -- "In situations where a character can get immediate
-    # medical care, there's no need to use the Bleeding rules" -- and a
-    # gunfight behind a saloon in 1881 is the case they were written for.
-    # 6E2 p.109's bleeding to DEATH is core and applies either way.
+    # choice -- Where a wounded man gets medical care straight away the Bleeding
+    # rules need not be used -- and a gunfight behind a saloon in 1881 is the
+    # case they were written for. 6E2 p.109's bleeding to DEATH is core and
+    # applies either way.
     template = replace(RAW_HEROIC, use_bleeding_rules=True)
 
     roller = RandomRoller(seed=seed)

@@ -349,9 +349,9 @@ def the_lot() -> Scene:
             # THE BOOK'S OWN NUMBERS. 6E2 p.173's Objects Table: a Home
             # outside wall is PD 4 / ED 6 / BODY 3. These were BODY 8, and
             # p.172's worked example says what a wall's BODY actually buys
-            # --- Chiron chops a 5 PD, 6 BODY wall and it is "damaged but
-            # still standing; another good blow will cut THROUGH it
-            # easily". That is a HOLE, not a demolition.
+            # --- Chiron chops a 5 PD, 6 BODY wall and it is damaged and still
+            # up, and one more good hit will break through it. That is a HOLE,
+            # not a demolition.
             #
             # `part_of` names the building each is a face of, so running
             # the BODY out breaches the wall instead of levelling the
@@ -618,10 +618,11 @@ class PresetSplitSeat:
     to `inner`.
 
     The preset is the opening's standard combat set when the offer carries one
-    (the player's own choice), else the preset that buys the most attack dice (the first, on a tie) -- read off the preset's effect text, so the seat prices
-    nothing itself. It never re-splits an opened Multipower: the split in
-    force stands, and the loop never answers for it. This is a stand-in until
-    kirby-ai ships its own `choose_split`.
+    (the player's own choice), else the preset that buys the most attack dice
+    (the first, on a tie) -- read off the preset's effect text, so the seat
+    prices nothing itself. It never re-splits an opened Multipower: the split
+    in force stands, and the loop never answers for it. This is a stand-in
+    until kirby-ai ships its own `choose_split`.
     """
 
     name = "preset-split"
