@@ -77,7 +77,7 @@ class _Man:
 
 def _situation(enemies, distances=None) -> Situation:
     return Situation(actor=_Man("wyatt", [_Gun()]), allies=[], enemies=enemies,
-                     distances_m=dict(distances or {}), reach_m=2.0)
+                     distances_m=dict(distances or {}), reach_m=2.0, menu_targets=frozenset())
 
 
 def _tactic():

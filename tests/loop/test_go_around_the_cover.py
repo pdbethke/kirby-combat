@@ -102,7 +102,7 @@ def _situation(scene=None):
     ).start()
     return Situation(actor=session.combatants["tom"], allies=[],
                      enemies=[session.combatants["virgil"]],
-                     current_segment=12, turn=1, session=session)
+                     current_segment=12, turn=1, session=session, menu_targets=frozenset())
 
 
 def test_it_applies_when_a_wall_is_in_the_way():
@@ -141,7 +141,7 @@ def test_no_scene_means_no_wall_to_go_around():
     ).start()
     situation = Situation(actor=session.combatants["tom"], allies=[],
                           enemies=[session.combatants["virgil"]],
-                          current_segment=12, turn=1, session=session)
+                          current_segment=12, turn=1, session=session, menu_targets=frozenset())
     assert GoAroundTheCover().applicable(situation) is False
 
 

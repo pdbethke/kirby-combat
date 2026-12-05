@@ -98,7 +98,7 @@ def test_the_tactic_asks_the_shared_ladder():
     tactic = TakeCoverWhenHurt()
     for stun, expected in ((40, False), (20, False), (19, True), (10, True)):
         actor = _Body(stun, 40)
-        situation = Situation(actor=actor, allies=[], enemies=[])
+        situation = Situation(actor=actor, allies=[], enemies=[], menu_targets=frozenset())
         assert tactic.applicable(situation) is expected
         assert (classify_health(actor) != "healthy") is expected
 
@@ -233,7 +233,7 @@ def test_the_bricks_posture_asks_the_shared_ladder_too():
             max_stun=40, max_body=12, max_end=40,
             current_stun=stun, current_body=12, current_end=40,
         )
-        situation = Situation(actor=actor, allies=[], enemies=[])
+        situation = Situation(actor=actor, allies=[], enemies=[], menu_targets=frozenset())
         assert tactic.applicable(situation) is expected
         assert (classify_health(actor) == "healthy") is expected
 
@@ -256,7 +256,7 @@ def test_the_brick_with_no_stun_track_still_does_not_stand():
 
     assert classify_health(actor) == "healthy"
     assert StandAndTakeIt().applicable(
-        Situation(actor=actor, allies=[], enemies=[])) is False
+        Situation(actor=actor, allies=[], enemies=[], menu_targets=frozenset())) is False
 
 
 @pytest.mark.parametrize("stun,max_stun,expected", [
@@ -292,7 +292,7 @@ def test_the_rationale_says_the_percentage_the_tactic_turned_on():
         rec=6, attacks=[blast],
     )
     enemy = _fighter(stun=40, max_stun=40)
-    situation = Situation(actor=actor, allies=[], enemies=[enemy])
+    situation = Situation(actor=actor, allies=[], enemies=[enemy], menu_targets=frozenset())
     pct = stun_percent(actor)
 
     assert f"{pct}% STUN" in TakeCoverWhenHurt().execute(situation).rationale

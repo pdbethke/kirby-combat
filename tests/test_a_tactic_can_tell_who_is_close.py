@@ -42,7 +42,7 @@ class _Man:
 
 def _situation(**kw) -> Situation:
     return Situation(actor=_Man("wyatt"), allies=[],
-                     enemies=[_Man("ike"), _Man("frank")], **kw)
+                     enemies=[_Man("ike"), _Man("frank")], **kw, menu_targets=frozenset())
 
 
 def test_a_man_at_arms_length_is_in_reach():

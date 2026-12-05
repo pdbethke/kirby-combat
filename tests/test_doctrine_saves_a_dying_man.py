@@ -61,7 +61,7 @@ def _situation(allies, *, skills=None, enemies=(), session=None) -> Situation:
         actor=_Man("doc_holliday"), allies=allies,
         enemies=list(enemies),
         actor_skills=dict(skills or {"PARAMEDICS": 11}),
-        session=session,
+        session=session, menu_targets=frozenset(),
     )
 
 

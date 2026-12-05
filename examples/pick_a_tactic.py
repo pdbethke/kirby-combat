@@ -135,7 +135,7 @@ def main() -> None:
     print("   first match wins, so the ordering IS the rule.)")
 
     actor, enemy = cast[0], cast[4]
-    situation = Situation(actor=actor, allies=[], enemies=[enemy])
+    situation = Situation(actor=actor, allies=[], enemies=[enemy], menu_targets=frozenset())
     applicable = tactics_for(situation)
 
     print(f"\nTactics applying to {actor.name} ({classify_role(actor)}) "
@@ -154,7 +154,7 @@ def main() -> None:
         hurt = _Fighter(actor.name, actor.attacks, actor.maneuver_view(),
                         stun=stun, max_stun=40)
         names = {t.name for t in tactics_for(
-            Situation(actor=hurt, allies=[], enemies=[enemy]))}
+            Situation(actor=hurt, allies=[], enemies=[enemy], menu_targets=frozenset()))}
         advises_cover = "take_cover_when_hurt" in names
         print(f"  STUN {stun:>3}/40  {classify_health(hurt):<9} "
               f"take cover: {'yes' if advises_cover else 'no'}")

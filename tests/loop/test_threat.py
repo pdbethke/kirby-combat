@@ -69,7 +69,7 @@ def _unarmed(id_="ike"):
 
 def _threat(actor, enemies, session=None):
     return Situation(actor=actor, allies=[], enemies=list(enemies),
-                     current_segment=12, turn=1, session=session).threat
+                     current_segment=12, turn=1, session=session, menu_targets=frozenset()).threat
 
 
 # ---- The menace floor: what you can see before anything happens ----
@@ -190,6 +190,6 @@ def test_keep_range_picks_the_dangerous_melee_enemy_not_the_first_one():
     # Ike first, deliberately: roster order is what used to decide.
     situation = Situation(actor=_gunman("doc"), allies=[],
                           enemies=[_unarmed("ike"), _monster("power_lad")],
-                          current_segment=12, turn=1)
+                          current_segment=12, turn=1, menu_targets=frozenset())
     assert tactic.applicable(situation)
     assert tactic.execute(situation).steps[0].target_id == "power_lad"

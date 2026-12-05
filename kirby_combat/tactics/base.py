@@ -96,9 +96,9 @@ class Situation:
     #: WHOM each kind can reach this Phase. `close_and_strike` aims its
     #: strike at the most dangerous man a strike is offered against, rather
     #: than at the most dangerous man and then finding no such offer (the
-    #: arsenal fight, 2026-12-05). Empty when the Situation was built with no
-    #: menu, like `menu_kinds`.
-    menu_targets: frozenset = frozenset()
+    #: arsenal fight, 2026-12-05). REQUIRED (no default): a caller with no
+    #: menu says so with an empty set.
+    menu_targets: frozenset = field(kw_only=True)
 
     def in_reach(self, enemy_id: str) -> bool:
         """Whether `enemy_id` is close enough to touch.

@@ -8,12 +8,12 @@ offered `move_strike` only at the Pikeman, so the chooser found the KIND,
 missed the MAN, and dropped the whole tactic --- walking at the Shotgunner
 (its third step, on the menu) included. An unchosen offer is a defect report.
 
-Two fixes, both doctrine:
-- the tactic's own basis ("closing and striking in one phase denies the
-  target a phase to retreat") names a strike THIS Phase: each step aims at
-  the most dangerous enemy the menu offers that step against;
-- the chooser reads a plan's steps as preferences: a step whose man is not
-  offered gives way to the plan's next step, not to the next tactic.
+The fix is the tactic's: its own basis ("closing and striking in one phase
+denies the target a phase to retreat") names a strike THIS Phase, so each
+step aims at the most dangerous enemy the menu offers that step against
+(`Situation.menu_targets`). The chooser is unchanged (review I1, fix round 1:
+reading a plan's later steps as alternatives would change every multi-step
+tactic whose steps are a SEQUENCE).
 
 Hand-built fighters only (Peter's own kind of thing).
 """
@@ -25,15 +25,13 @@ from kirby_dice import RandomRoller
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat.encounter import Encounter
 from kirby_combat.ending import state_terms
-from kirby_combat.enumeration import LegalAction
 from kirby_combat.loop import TacticChooser, run_phase
-from kirby_combat.loop.chooser import PhaseSituation
 from kirby_combat.models import AttackPower
 from kirby_combat.scene.scene import AmbientConditions, Position, Scene, SceneBounds
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.session.parity import divergence
 from kirby_combat.side import Side
-from kirby_combat.tactics.base import Plan, PlanStep, Situation
+from kirby_combat.tactics.base import Situation
 from kirby_combat.tactics.library import all_tactics
 from kirby_combat.template import CombatTemplate
 
@@ -80,38 +78,6 @@ def test_the_tactic_aims_its_strike_at_a_man_the_menu_offers():
     steps = {s.kind: s.target_id for s in tactic.execute(situation).steps}
     assert steps["move_strike"] == "bokor", "strike the man he can reach now"
     assert steps["move"] == "powerlad", "walking still goes at the worst of them"
-
-
-def test_the_chooser_reads_on_when_a_step_names_a_man_not_offered():
-    class _Plan:
-        name, priority, basis, narrative_summary = "p", 999, None, ""
-
-        def applicable(self, s):
-            return True
-
-        def execute(self, s):
-            return Plan(tactic_name="p", rationale="", steps=[
-                PlanStep(kind="move_strike", target_id="powerlad"),
-                PlanStep(kind="move", target_id="powerlad")])
-
-    def offer(kind, target):
-        return LegalAction(action_id=f"{kind}:{target}", kind=kind, target_id=target,
-                           power_xmlid=None, power_name=None, summary=kind)
-
-    from kirby_combat.loop import chooser as chooser_module
-
-    situation = PhaseSituation(
-        actor=_claws(), allies=[], segment=12, turn=1,
-        enemies=[fighter("bokor", side=VILLAINS), fighter("powerlad", side=VILLAINS)],
-        # A decoy first: the fallback would take it.
-        menu=[offer("dodge", None), offer("move_strike", "bokor"),
-              offer("move", "powerlad")])
-    real = chooser_module.tactics_for
-    chooser_module.tactics_for = lambda s: [_Plan()]
-    try:
-        assert TacticChooser().choose(situation) == "move:powerlad"
-    finally:
-        chooser_module.tactics_for = real
 
 
 def test_offered_resolved_folded_and_replayed():

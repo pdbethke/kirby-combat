@@ -47,7 +47,7 @@ def _situation(actor, side_members, *, enemies=None):
     return Situation(
         actor=actor, allies=[m for m in side_members if m is not actor],
         enemies=enemies or [_man("monster", side="solo")],
-        current_segment=12, turn=1, session=session)
+        current_segment=12, turn=1, session=session, menu_targets=frozenset())
 
 
 def test_a_side_that_has_lost_half_its_men_leaves():
@@ -93,5 +93,5 @@ def test_no_session_means_no_opinion():
     side must not guess that it has broken."""
     actor = _man("morgan")
     situation = Situation(actor=actor, allies=[], enemies=[_man("m", side="solo")],
-                          current_segment=12, turn=1)
+                          current_segment=12, turn=1, menu_targets=frozenset())
     assert not _tactic().applicable(situation)

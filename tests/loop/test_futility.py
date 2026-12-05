@@ -96,7 +96,7 @@ def _situation(events):
     actor = fighter("wyatt", side=Side.named("law"), armed=True)
     monster = fighter("power_lad", side=Side.solo("power_lad"), armed=True)
     return Situation(actor=actor, allies=[], enemies=[monster],
-                     current_segment=12, turn=1, session=_Log(events))
+                     current_segment=12, turn=1, session=_Log(events), menu_targets=frozenset())
 
 
 def test_it_does_not_fire_before_the_evidence_is_in():
@@ -152,7 +152,7 @@ def test_a_side_pools_what_it_watched():
     situation = Situation(
         actor=actor, allies=allies,
         enemies=[fighter("power_lad", side=Side.solo("power_lad"), armed=True)],
-        current_segment=12, turn=1, session=_Log(events))
+        current_segment=12, turn=1, session=_Log(events), menu_targets=frozenset())
     assert _tactic().applicable(situation), (
         "three men watched three bullets bounce; that is a fact between them"
     )
@@ -168,7 +168,7 @@ def test_an_enemys_failure_teaches_you_nothing():
     situation = Situation(
         actor=actor, allies=[],
         enemies=[fighter("power_lad", side=Side.solo("power_lad"), armed=True)],
-        current_segment=12, turn=1, session=_Log(events))
+        current_segment=12, turn=1, session=_Log(events), menu_targets=frozenset())
     assert not _tactic().applicable(situation)
 
 
@@ -180,5 +180,5 @@ def test_one_man_still_needs_three_of_his_own():
     situation = Situation(
         actor=actor, allies=[],
         enemies=[fighter("power_lad", side=Side.solo("power_lad"), armed=True)],
-        current_segment=12, turn=1, session=_Log(events))
+        current_segment=12, turn=1, session=_Log(events), menu_targets=frozenset())
     assert not _tactic().applicable(situation)

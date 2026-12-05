@@ -42,7 +42,7 @@ def test_a_plan_step_names_its_kind():
 
 def test_situation_defaults_are_empty_not_none():
     """A tactic reads these without checking; None would crash mid-fight."""
-    s = Situation(actor=object(), allies=[], enemies=[])
+    s = Situation(actor=object(), allies=[], enemies=[], menu_targets=frozenset())
     assert s.scene_features == []
     assert s.actor_complications == []
     assert s.actor_skills == {}

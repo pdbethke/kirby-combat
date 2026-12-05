@@ -52,14 +52,19 @@ class CloseAndStrike(Tactic):
             # the worst one out of it (the arsenal fight's Swordsman,
             # 2026-12-05: `move_strike` at the Pikeman was on his menu, the
             # plan named the Shotgunner, and he fell through to a Presence
-            # Attack). No offer of the kind (or no menu at all): the most
-            # dangerous man, and the chooser reads on to the next step.
+            # Attack).
+            if not situation.enemies:
+                return None
             offered = [e for e in situation.enemies
                        if (kind, e.id) in situation.menu_targets]
-            pool = offered or situation.enemies
-            if not pool:
-                return None
-            return max(pool, key=lambda e: threat.get(e.id, 0.0)).id
+            if offered:
+                return max(offered, key=lambda e: threat.get(e.id, 0.0)).id
+            # No enemy offered this kind: the step names the most dangerous
+            # man, as the plan did before, and the chooser, finding him not
+            # offered, does not take it (legality wins). Not a substitute
+            # target: nothing is aimed at a man the menu does not offer.
+            return max(situation.enemies, key=lambda e: threat.get(e.id, 0.0)).id
+
         return Plan(
             tactic_name=self.name,
             rationale=(

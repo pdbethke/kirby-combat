@@ -41,7 +41,7 @@ def _tactic():
 
 def _situation(actor, enemies):
     return Situation(actor=actor, allies=[], enemies=list(enemies),
-                     current_segment=12, turn=1)
+                     current_segment=12, turn=1, menu_targets=frozenset())
 
 
 def _brick(id_="brick"):

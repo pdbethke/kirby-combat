@@ -72,7 +72,7 @@ def _situation():
     return Situation(
         actor=_Fighter("actor"),
         allies=[_Fighter("ally")],
-        enemies=[_Fighter("mark"), _Fighter("other")],
+        enemies=[_Fighter("mark"), _Fighter("other")], menu_targets=frozenset(),
     )
 
 
@@ -132,7 +132,7 @@ def _situation_with_cover():
     base = _situation()
     return Situation(actor=base.actor, allies=base.allies, enemies=base.enemies,
                      distances_m={"mark": 10.0, "other": 20.0},
-                     session=SimpleNamespace(scene=scene))
+                     session=SimpleNamespace(scene=scene), menu_targets=frozenset())
 
 
 _PLANS = list(_plans())

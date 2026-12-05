@@ -50,7 +50,7 @@ def _tactic():
 def _situation():
     return Situation(actor=_claws(), allies=[],
                      enemies=[fighter("billy", side=Side.named("cow"))],
-                     current_segment=12, turn=1)
+                     current_segment=12, turn=1, menu_targets=frozenset())
 
 
 def test_the_plan_closes_before_it_strikes():

@@ -102,7 +102,7 @@ def _situation(scene, *, gun=None):
     ).start()
     return Situation(actor=session.combatants["tom"], allies=[],
                      enemies=[session.combatants["virgil"]],
-                     current_segment=12, turn=1, session=session)
+                     current_segment=12, turn=1, session=session, menu_targets=frozenset())
 
 
 def test_the_plan_names_the_wall_not_the_man():
@@ -139,7 +139,7 @@ def test_no_scene_means_no_cover_to_smash():
     ).start()
     situation = Situation(actor=session.combatants["tom"], allies=[],
                           enemies=[session.combatants["virgil"]],
-                          current_segment=12, turn=1, session=session)
+                          current_segment=12, turn=1, session=session, menu_targets=frozenset())
     assert SmashCover().applicable(situation) is False
 
 

@@ -91,7 +91,7 @@ class _Man:
 
 def _situation(enemies) -> Situation:
     return Situation(actor=_Man("wyatt_earp", [_Gun()]), allies=[],
-                     enemies=enemies)
+                     enemies=enemies, menu_targets=frozenset())
 
 
 def _tactic():

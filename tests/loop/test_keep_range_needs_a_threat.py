@@ -43,7 +43,7 @@ def _tactic():
 def _situation(*enemies):
     return Situation(actor=fighter("wyatt", side=Side.named("law"), armed=True),
                      allies=[], enemies=list(enemies),
-                     current_segment=12, turn=1)
+                     current_segment=12, turn=1, menu_targets=frozenset())
 
 
 def test_it_fires_against_a_man_with_a_knife():

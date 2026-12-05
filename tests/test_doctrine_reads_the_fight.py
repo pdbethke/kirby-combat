@@ -53,7 +53,7 @@ def _presence_situation(session):
     from kirby_combat.tactics.base import Situation
 
     return Situation(actor=_Pre("blight", 20), allies=[],
-                     enemies=[_Pre("a1", 10), _Pre("a2", 10)], session=session)
+                     enemies=[_Pre("a1", 10), _Pre("a2", 10)], session=session, menu_targets=frozenset())
 
 
 def test_presence_attack_is_not_advised_once_his_last_did_nothing():
