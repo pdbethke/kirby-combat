@@ -401,7 +401,7 @@ _REQUIRED_SNAPSHOT_KEYS = (
     "attacks", "defenses", "csls", "senses", "movement", "reserves",
     "maneuvers", "frameworks", "is_npc", "is_mentalist", "has_combat_sense",
     "has_self_contained_breathing", "skill_rolls", "defence_terms",
-    "slot_characteristics", "slot_defence_terms",
+    "slot_characteristics", "slot_defence_terms", "slot_defenses",
 )
 
 
@@ -487,6 +487,9 @@ def _views_from_dict(data: dict, CombatantSnapshot, *, in_hero_id: bool,
             for sid, c in data["slot_characteristics"].items()},
         slot_defence_terms={
             str(sid): from_dict(t) for sid, t in data["slot_defence_terms"].items()},
+        slot_defenses={
+            str(sid): [from_dict(d) for d in items]
+            for sid, items in data["slot_defenses"].items()},
         in_hero_id=in_hero_id,
         other_identity=other_identity,
     )

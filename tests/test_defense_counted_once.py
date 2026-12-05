@@ -393,3 +393,62 @@ def test_a_resistant_pd_slot_reads_the_same_live_and_rebuilt(held):
     for who in (live, _rebuilt(live), _rebuilt(_rebuilt(live))):
         s = who.combat_stats()
         assert (s.pd, s.rpd) == want
+
+
+# ---- A Hardened PD Multipower slot, live and rebuilt -------------------
+
+def _hardened_shell_man(counted: bool):
+    """The Resistant PD 10 slot above, Hardened too (6E1 p.149), marked
+    AFFECTS_TOTAL "No" (HD's usual marking) or, ``counted``, "Yes"."""
+    from kirby_cost.io.build_json import build_from_json
+
+    from kirby_combat.hero_view import HeroCombatant
+    from tests.corpus import require_template
+
+    require_template()
+    hero = build_from_json({
+        "name": "t", "template": "builtIn.Heroic6E.hdt", "base_points": 175,
+        "disad_points": 50, "experience": 0,
+        "characteristics": [{"xmlid": x, "levels": 0} for x in _CHARS],
+        "powers": [
+            {"id": "990801", "xmlid": "MULTIPOWER", "name": "Tricks",
+             "base_cost": 30.0},
+            {"id": "990802", "xmlid": "PD", "name": "Shell", "levels": 10,
+             "parent": "990801", "affects_total": counted,
+             "affects_primary": counted,
+             "modifiers": [{"xmlid": "RESISTANT"}, {"xmlid": "HARDENED"}]},
+            {"id": "990803", "xmlid": "ENERGYBLAST", "name": "Zap",
+             "levels": 4, "input": "ED", "parent": "990801"},
+        ],
+        "skills": [], "perks": [], "talents": [], "martial_arts": [],
+        "disadvantages": [], "equipment": []})
+    return HeroCombatant.from_build(hero, id="t")
+
+
+@pytest.mark.parametrize("counted", [False, True])
+@pytest.mark.parametrize("held", ["full", "none"])
+def test_a_hardened_pd_slot_reads_the_same_live_and_rebuilt(held, counted):
+    """6E1 p.404-406: the slot gives what the split holds; 6E1 p.149 and
+    p.327: Armor Piercing acts against half a defense that is not Hardened.
+    Held in full, Resistant Hardened PD 10 over natural PD 2, hit with AP:
+    natural 2 halves to 1, the 10 stays: 11, 10 resistant. Held at none:
+    natural PD 2 halves to 1, none resistant. Live, rebuilt and rebuilt
+    twice read the same items and the same defense. Marked "Yes", the
+    rebuilt man kept the written Hardened item whatever the split (a PD/ED
+    slot's `SlotEffect` carried no items to swap); marked "No", the written
+    list holds no item for the slot while its rung, held, has one, so the
+    swap takes out the written share (`slot_defenses`), not the rung's."""
+    man = _hardened_shell_man(counted)
+    (fw,) = man.framework_view()
+    shell = next(sl for sl in fw.slots if sl.name == "Shell")
+    split = {sl.slot_id: 0 for sl in fw.slots}
+    split[shell.slot_id] = shell.active_points if held == "full" else 0
+    live = replace(man, state=replace(
+        man.state, slot_points={fw.framework_id: split}))
+    want = (11, 10) if held == "full" else (1, 0)
+    items = live.defense_view()
+    assert bool(items) == (held == "full")
+    for who in (live, _rebuilt(live), _rebuilt(_rebuilt(live))):
+        assert who.defense_view() == items
+        d = compute_defense(who, _attack(ap=1))
+        assert (d.total_defense, d.resistant_defense) == want

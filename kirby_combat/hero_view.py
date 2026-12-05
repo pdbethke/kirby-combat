@@ -449,6 +449,14 @@ class CombatantSnapshot:
     #: Until 0.43.0's last fix he took out the full rung's terms, which the
     #: written total need not hold, and a Resistant PD slot read rPD -10 off.
     slot_defence_terms: dict
+    #: Each framework slot's items in ``defenses`` AS WRITTEN (slot id ->
+    #: list of `DefenseItem`), off the same walk and classification, so a
+    #: Hardened PD/ED slot HD marks AFFECTS_TOTAL "No" holds no item here,
+    #: as it holds none there. A rebuilt combatant takes these out of the
+    #: recorded items and puts in the ones his split's rung gives
+    #: (`HeroCombatant.defense_view`). Until 0.44.0 he took out the full
+    #: rung's items, which the written list need not hold.
+    slot_defenses: dict
     #: The identity these views were recorded in (6E1 p.388). Read off the
     #: combatant's own state at record time, never assumed.
     in_hero_id: bool
@@ -530,6 +538,7 @@ class CombatantSnapshot:
             defence_terms=combatant._defence_terms_as_written(),
             slot_characteristics=combatant._slot_characteristics_as_written(),
             slot_defence_terms=combatant._slot_defence_terms_as_written(),
+            slot_defenses=combatant._slot_defenses_as_written(),
             in_hero_id=combatant.state.in_hero_id,
             other_identity=other_identity,
         )
@@ -716,10 +725,13 @@ def _slot_contribution(power, points: int, *, str_for_augmentation: int,
     if attack is not None and attack.slot_id and attack.slot_id != _slot_id_of(power):
         # an id-less slot derives its id from id(power); the copy's differs.
         attack = replace(attack, slot_id=_slot_id_of(power))
+    # A slot holding points is on the sheet (`pd_ed_points`), so a PD/ED
+    # slot's Hardened share (6E1 p.149) is an item here as it is live.
+    # Without it a rebuilt man kept the written item whatever the split.
+    defenses = _defense_items_of(DefencePurchase(priced, PdEdPoints.ON_SHEET))
     return SlotEffect(
         attack=attack,
-        defenses=(_power_to_defense_items(priced, xmlid)
-                  if xmlid in _DEFENSE_XMLIDS else []),
+        defenses=defenses,
         movement=[] if movement is None else [movement],
         # A slot holding points is on the sheet whatever HD's flag says
         # (`contribution_from_held_slot`); a rebuilt combatant shifts his
@@ -936,6 +948,27 @@ class HeroCombatant(Stunnable, CombatParticipant):
             key = _slot_id_of(read.purchase)
             if key in out:
                 out[key] = out[key] + defence_terms(read.purchase, pd_ed=read.pd_ed)
+        return out
+
+    def _slot_defenses_as_written(self) -> dict:
+        """Each framework slot's share of the defense items as written: slot
+        id -> its items, from the SAME walk and classification
+        `defense_view` reads (``[]`` for a slot the walk does not read, off,
+        out of play, or a PD/ED slot that is neither Hardened nor counted).
+        What a snapshot records (`slot_defenses`). A rebuilt combatant
+        re-records his own."""
+        if self.snapshot is not None:
+            return self._recorded().slot_defenses
+        from kirby_cost.io.framework_access import framework_kind, framework_slots
+
+        build = self._build()
+        out: dict = {_slot_id_of(slot): []
+                     for fw in build.powers or [] if framework_kind(fw) is not None
+                     for slot in framework_slots(build, fw)}
+        for read in self._as_bought()._defence_purchases():
+            key = _slot_id_of(read.purchase)
+            if key in out:
+                out[key] = out[key] + _defense_items_of(read)
         return out
 
     def _slot_characteristics_as_written(self) -> dict:
@@ -1932,18 +1965,26 @@ class HeroCombatant(Stunnable, CombatParticipant):
         the sheet.
         """
         if self.snapshot is not None:
+            # Out goes what the WRITTEN list holds for each slot
+            # (`slot_defenses`, the same walk), not its full rung's items:
+            # a Hardened PD/ED slot HD leaves off the total as written has
+            # no item there, while its rung, held, is on the sheet and has
+            # one (as `slot_defence_terms` does for the stat block).
+            written = self._recorded().slot_defenses
+            swaps = []
+            for slot_id, full, chosen in self._slot_choices():
+                if slot_id not in written:
+                    raise KeyError(
+                        f"the recording holds no written defense items for "
+                        f"slot {slot_id!r}; re-record the combatant")
+                swaps.append((replace(full, defenses=list(written[slot_id])),
+                              chosen))
             return self._recorded_split(
-                self._recorded().defenses, lambda e: e.defenses)
+                self._recorded().defenses, lambda e: e.defenses, swaps=swaps)
 
         items: list[DefenseItem] = []
         for read in self._defence_purchases():
-            xmlid = (getattr(read.purchase, "xmlid", None) or "").upper()
-            if xmlid in _DEFENSE_XMLIDS:
-                items.extend(_power_to_defense_items(read.purchase, xmlid))
-            elif xmlid in ("PD", "ED"):
-                item = _hardened_pd_ed_item(read)
-                if item is not None:
-                    items.append(item)
+            items.extend(_defense_items_of(read))
         return items
 
     def movement_view(self) -> list[MovementCapability]:
@@ -3440,6 +3481,20 @@ def _damage_reduction_class(power, option_id: str) -> str:
         f"names no damage class: INPUT is {getattr(power, 'input', None)!r} and "
         f"OPTIONID {option_id!r}; 6E1 p.185 buys it against Physical, Energy "
         "or Mental attacks")
+
+
+def _defense_items_of(read: DefencePurchase) -> list[DefenseItem]:
+    """The defense items one purchase of the walk gives: a defense Power's
+    (`_power_to_defense_items`), or a PD/ED Power's Hardened share
+    (`_hardened_pd_ed_item`). The one reading `defense_view` and the
+    snapshot's `slot_defenses` share."""
+    xmlid = (getattr(read.purchase, "xmlid", None) or "").upper()
+    if xmlid in _DEFENSE_XMLIDS:
+        return _power_to_defense_items(read.purchase, xmlid)
+    if xmlid in ("PD", "ED"):
+        item = _hardened_pd_ed_item(read)
+        return [] if item is None else [item]
+    return []
 
 
 def _hardened_pd_ed_item(read: DefencePurchase) -> DefenseItem | None:
