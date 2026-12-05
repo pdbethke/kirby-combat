@@ -298,12 +298,19 @@ def _dose(session, effect: Lingering, power, *, template, roller,
     )
 
     count = dice_to_roll(bare, whole_dice_rolled(bare))
+    damage = roller.roll_dice(count, 6)
+    if effect.mode is LingeringMode.DAMAGE_OVER_TIME:
+        # Every dose hurts where the attack landed (RULING, Peter
+        # 2026-12-05, with R19): no fresh location roll.
+        aim, location_dice = landing_location(session, effect)
+    else:
+        aim, location_dice = None, roller.roll_dice(3, 6)
     attack = AttackInput(
         attacker=attacker, target=target, power=bare, distance_m=None,
-        aim=None,
+        aim=aim,
         dice=DiceValues(
-            to_hit=[], damage=roller.roll_dice(count, 6),
-            hit_location=roller.roll_dice(3, 6), stun_multiplier=roller.roll_dice(1, 6),
+            to_hit=[], damage=damage,
+            hit_location=location_dice, stun_multiplier=roller.roll_dice(1, 6),
         ),
         fixed_to_hit=fixed, shots_fired=1
     )
@@ -317,6 +324,34 @@ def _dose(session, effect: Lingering, power, *, template, roller,
         },
     )
     return session
+
+
+def landing_row(session, effect: Lingering) -> dict:
+    """The row of the hit that landed ``effect``: the last `ActionResolved`
+    before its `LingeringAttackApplied`, on the same target, from the same
+    power. Raises when no row landed it."""
+    before = [e for e in session.event_log if e.sequence < effect.applied_seq]
+    for event in reversed(before):
+        if getattr(event, "kind", None) != "ActionResolved":
+            continue
+        payload = event.result_payload or {}
+        if (payload.get("target_id") == effect.target_id
+                and str(payload.get("power_source_id")) == effect.power_source_id):
+            return payload
+    raise KeyError(f"no row landed lingering attack {effect.id!r}")
+
+
+def landing_location(session, effect: Lingering) -> tuple[str | None, list[int]]:
+    """``(aim, 3d6 location dice)`` the Damage Over Time attack landed with
+    (RULING, Peter 2026-12-05). A recording made before the landing kept
+    them is refused by name rather than read as an unaimed, unrolled hit."""
+    payload = landing_row(session, effect)
+    if "hit_location_dice" not in payload:
+        raise KeyError(
+            f"the row that landed Damage Over Time attack {effect.id!r} "
+            "carries no hit location; it was recorded before every dose "
+            "kept the landing's (kirby-combat 0.43.0)")
+    return payload["aim"], list(payload["hit_location_dice"])
 
 
 def _absorbed_so_far(session, effect: Lingering) -> tuple[int, int]:
@@ -638,6 +673,11 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         # The armor judgement where it landed (`armor_coverage.judge`): each
         # rolled money defense's location or 3d6 total, and whether it counts.
         "armor": armor_rows,
+        # WHERE IT LANDED, kept for every dose (RULING, Peter 2026-12-05;
+        # 6E2 p.110-111): the aim, else the 3d6 the hit drew. A dose reads
+        # these back (`landing_location`) and rolls no location of its own.
+        "aim": folded.aim,
+        "hit_location_dice": list(folded.dice.hit_location or []),
     }
     if activated is not None:
         payload.update({"activated": True, "activation_roll": activated["roll"],

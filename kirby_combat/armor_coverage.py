@@ -518,19 +518,14 @@ def landing_rows(session: CombatSession, lingering_id: str) -> list[dict] | None
                   None)
     if effect is None:
         return None
-    before = [e for e in session.event_log if e.sequence < effect.applied_seq]
-    for event in reversed(before):
-        if getattr(event, "kind", None) != "ActionResolved":
-            continue
-        payload = event.result_payload or {}
-        if (payload.get("target_id") == effect.target_id
-                and str(payload.get("power_source_id")) == effect.power_source_id):
-            if "armor" not in payload:
-                raise KeyError(
-                    f"the row that landed lingering attack {lingering_id!r} "
-                    "carries no armor judgement")
-            return list(payload["armor"])
-    raise KeyError(f"no row landed lingering attack {lingering_id!r}")
+    from kirby_combat.lingering import landing_row
+
+    payload = landing_row(session, effect)
+    if "armor" not in payload:
+        raise KeyError(
+            f"the row that landed lingering attack {lingering_id!r} "
+            "carries no armor judgement")
+    return list(payload["armor"])
 
 
 #: Why a dose's row says a defense does not count when the landing never
