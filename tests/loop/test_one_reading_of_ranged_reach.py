@@ -50,33 +50,36 @@ def _scene(apart_m: float, *, wall: bool):
                              "b": Position(apart_m, 0.0, 0.0)})
 
 
-def _pair():
+def _pair(scene):
+    """``a`` and ``b`` in a session on ``scene``: `reaches_at_range` reads
+    the fight (concealment, Flash, locks), not a bare scene."""
     from conftest import fighter
+    from shaped import session_on
 
-    return fighter("a"), fighter("b")
+    s = session_on(scene, fighter("a"), fighter("b"))
+    return s, s.combatants["a"], s.combatants["b"]
 
 
 def test_standard_range_reaches_its_metres_and_no_further():
-    a, b = _pair()
+    s, a, b = _pair(_scene(401.0, wall=False))
     view = _view()
-    assert reaches_at_range(a, b, view, distance_m=400.0, scene=_scene(400.0, wall=False))
-    assert not reaches_at_range(a, b, view, distance_m=401.0, scene=_scene(401.0, wall=False))
+    assert reaches_at_range(s, a, b, view, distance_m=400.0)
+    assert not reaches_at_range(s, a, b, view, distance_m=401.0)
     assert ranged_reach_m(view) == 400.0
 
 
 @pytest.mark.parametrize("wall,reaches", [(False, True), (True, False)])
 def test_line_of_sight_reaches_whom_he_perceives(wall, reaches):
-    a, b = _pair()
+    s, a, b = _pair(_scene(900.0, wall=wall))
     view = _view(range_m=0.0, line_of_sight=True, no_range_modifier=True)
-    assert reaches_at_range(a, b, view, distance_m=900.0,
-                            scene=_scene(900.0, wall=wall)) is reaches
+    assert reaches_at_range(s, a, b, view, distance_m=900.0) is reaches
     assert ranged_reach_m(view) == math.inf
 
 
 def test_a_melee_attack_is_not_asked():
     from kirby_combat.actions.reach import RangedAttackHasNoReach  # noqa: F401
-    a, b = _pair()
+    s, a, b = _pair(_scene(1.0, wall=False))
     melee = _view(range_m=0.0, is_ranged=False)
     with pytest.raises(ValueError, match="melee"):
-        reaches_at_range(a, b, melee, distance_m=1.0, scene=_scene(1.0, wall=False))
+        reaches_at_range(s, a, b, melee, distance_m=1.0)
     assert ranged_reach_m(melee) == 0.0

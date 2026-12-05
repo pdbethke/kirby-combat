@@ -34,7 +34,25 @@ RULINGS
   cost engine's `range_value` (`AttackPower.range_m`); a Line Of Sight
   power (6E1 p.346; every Mental Power) has no metres and reaches whom he
   perceives (RULING F4, controller 2026-12-05). Both through the one
-  reading, `actions.reach.reaches_at_range`. KNOWN ENGINE GAP, recorded for a later fix:
+  reading, `actions.reach.reaches_at_range`, whose perception is the
+  engine's one door (`concealment.perception_of`: his Invisibility and
+  Hide, the attacker's Flash, Mind Scan locks) and never rolls.
+* SENSES: WHAT HE KNOWS OF THEM (fix round 2). "Can reach me" for an
+  enemy's Line Of Sight power would otherwise be decided by the ENEMY's
+  own senses: a sense that pierces a wall, which he has never been shown,
+  would show up as "reaches me through the wall", the capability leak the
+  SEEN ruling exists to stop. So for an enemy's power (and for his
+  squadmates' lines) an LOS reach also needs the map's line of sight, as a
+  Standard Range power's does; the exception is a Mind Scan lock carrying a
+  mental power, which he knows of because the lock is two-way (6E1 p.265).
+  His concealment is his own to know, and an enemy's Flash is in the log.
+  RULING: what -- an LOS reach in his picture of an enemy needs the map's
+  line of sight unless a lock carries it; why -- his picture uses only what
+  he knows; cost if wrong: an enemy with a wall-piercing Targeting Sense is
+  shown as not reaching him through a wall. Residual, accepted: perception
+  still uses the enemy's real senses against his Invisibility, so an enemy
+  whose unseen non-Sight Targeting Sense finds an Invisible man in plain
+  view is shown as reaching him. KNOWN ENGINE GAP, recorded for a later fix:
   `enumerate_actions` does not yet gate maximum range on ranged offers (only
   line of sight), so an enemy may be OFFERED a shot this picture says
   cannot reach. The picture follows the rule, not the gap.
@@ -150,12 +168,16 @@ def view_named(enemy: Any, name: str) -> Any | None:
 
 
 def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
-               sight: dict[tuple[str, str], bool]) -> bool:
+               sight: dict[tuple[str, str], bool], *,
+               his_own: bool) -> bool:
     """Whether ``enemy``'s power reaches ``target_id`` from where each stands.
     See the module docstring's REACH ruling. ``sight`` caches line of sight
     per (attacker, man): it does not depend on the power, only on Indirect.
     ``enemy`` is whoever wields ``view``: `i_can_reach` passes the fighter
-    himself, with the enemy as ``target_id``."""
+    himself, with the enemy as ``target_id``, and ``his_own=True``: his own
+    senses are his to know. For an enemy's power (``his_own=False``) a Line
+    Of Sight reach also needs the map's line of sight unless a Mind Scan
+    lock carries a mental power (the module docstring's SENSES ruling)."""
     from kirby_world.geometry import distance_3d
 
     from kirby_combat.actions.reach import attack_reach_m, within_reach
@@ -182,14 +204,21 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
     from kirby_combat.actions.reach import reaches_at_range
 
     target = session.combatants[target_id]
-    if not reaches_at_range(enemy, target, view, distance_m=d, scene=scene):
+    if not reaches_at_range(session, enemy, target, view, distance_m=d):
         return False
     if view.line_of_sight:
-        return True                 # perceiving him is its line (6E1 p.346)
-    from kirby_combat.enumeration import _has_modifier
+        if his_own:
+            return True             # perceiving him is its line (6E1 p.346)
+        from kirby_combat.mental.continuing import mind_scan_locks
+        from kirby_combat.odds import is_mental
 
-    if _has_modifier(view, "INDIRECT"):
-        return True
+        if is_mental(view) and target_id in mind_scan_locks(session, enemy.id):
+            return True             # the lock is two-way, so known (6E1 p.265)
+    else:
+        from kirby_combat.enumeration import _has_modifier
+
+        if _has_modifier(view, "INDIRECT"):
+            return True
     key = (enemy.id, target_id)
     if key not in sight:
         sight[key] = has_line_of_sight(scene, here, there)
@@ -274,12 +303,14 @@ def threat_picture(situation: PhaseSituation) -> ThreatPicture:
             # A Surface covers one man (6E1 p.323): no radius, nobody
             # else caught.
             area = view is not None and rolled_against_the_point(view)
-            can_reach_me = _can_reach(session, enemy, view, me.id, sight)
+            can_reach_me = _can_reach(session, enemy, view, me.id, sight,
+                                      his_own=False)
             reaches_me = reaches_me or can_reach_me
             mine_reached |= {
                 cid for cid in my_men
                 if (can_reach_me if cid == me.id
-                    else _can_reach(session, enemy, view, cid, sight))}
+                    else _can_reach(session, enemy, view, cid, sight,
+                                 his_own=False))}
             # `size_m` for every shape: for a Cone or Line it is a bound
             # (its length), not an exact reach.
             radius = float(view.area.size_m) if area else None
@@ -296,7 +327,8 @@ def threat_picture(situation: PhaseSituation) -> ThreatPicture:
     mine = (None, *getattr(me, "attacks", ()))
     i_can_reach = frozenset(
         e.id for e in perceived
-        if any(_can_reach(session, me, view, e.id, sight) for view in mine))
+        if any(_can_reach(session, me, view, e.id, sight, his_own=True)
+               for view in mine))
     cover, reach_m = _cover(situation, perceived)
     return ThreatPicture(lines=tuple(lines), enemies_who_can_reach_me=reaching,
                          men_she_can_reach=men_she_can_reach,

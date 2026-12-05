@@ -64,10 +64,17 @@ def _powers(menu: Iterable[LegalAction]) -> list:
 
 
 def _in_reach(session, actor, victim, power, reach_m: float) -> bool:
+    from kirby_combat.concealment import perception_of
     from kirby_combat.loop.run import distances_from
-    from kirby_combat.perception import perceive
+    from kirby_combat.perception import NoDice, WouldRoll
 
-    seen = perceive(actor, victim, session.scene)
+    # The engine's one perception door (concealment, Flash, locks), read
+    # without dice: an offer builder is a READ (`reaches_at_range`'s
+    # RULING), and a contest not yet rolled is no sight of him.
+    try:
+        seen = perception_of(session, actor, victim, roller=NoDice())
+    except WouldRoll:
+        return False
     mental = (getattr(power, "xmlid", "") or "").upper() == "MENTALBLAST"
     if not (seen.targetable_mental if mental else seen.targetable_physical):
         return False
@@ -81,8 +88,8 @@ def _in_reach(session, actor, victim, power, reach_m: float) -> bool:
         # p.346, RULING F4): `actions.reach.reaches_at_range`.
         from kirby_combat.actions.reach import reaches_at_range
 
-        return reaches_at_range(actor, victim, power, distance_m=distance,
-                                scene=session.scene)
+        return reaches_at_range(session, actor, victim, power,
+                                distance_m=distance)
     return distance <= max(reach_m, float(power.reach_m))
 
 

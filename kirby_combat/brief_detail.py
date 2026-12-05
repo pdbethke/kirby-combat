@@ -62,20 +62,6 @@ if TYPE_CHECKING:
 # Perception, without dice
 # ─────────────────────────────────────────────────────────────────────────
 
-class _WouldRoll(Exception):
-    """`perceive` asked for dice. The menu holds the answer instead."""
-
-
-class _NoDice:
-    """A roller that refuses. See the module docstring: the page never rolls."""
-
-    def roll_dice(self, count, sides):
-        raise _WouldRoll()
-
-    def roll(self, *args, **kwargs):
-        raise _WouldRoll()
-
-
 @dataclass(frozen=True)
 class Sighting:
     """What the actor perceives of one enemy, as the menu's gate does."""
@@ -134,7 +120,7 @@ def sightings(situation: "PhaseSituation") -> dict[str, Sighting]:
     """
     from kirby_combat.concealment import concealment_for
     from kirby_combat.mental.continuing import mind_scan_locks
-    from kirby_combat.perception import perceive
+    from kirby_combat.perception import NoDice, WouldRoll, perceive
     from kirby_combat.sense_penalties import as_sensing_observer
 
     session = situation.session
@@ -154,9 +140,9 @@ def sightings(situation: "PhaseSituation") -> dict[str, Sighting]:
             p = perceive(
                 observer, enemy, scene,
                 target_invisible=bool(invisible), target_hidden=bool(hidden),
-                mind_scan_locked=locked, roller=_NoDice(),
+                mind_scan_locked=locked, roller=NoDice(),
             )
-        except _WouldRoll:
+        except WouldRoll:
             out[enemy.id] = _sighting_from_menu(situation, enemy.id, locked)
             continue
         out[enemy.id] = Sighting(

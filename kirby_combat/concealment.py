@@ -28,7 +28,10 @@ of flattening "unseen by somebody" into "unseen".
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from kirby_combat.perception import Perception
 
 #: What `_resolve_hide` writes, and the key nothing read.
 UNSEEN_BY = "unseen_by"
@@ -210,6 +213,31 @@ def perceives(session, observer, target, *, roller, **kwargs: Any) -> bool:
     penalty is about aiming a physical attack, where this asks whether the
     target can be reached by any sense at all.
     """
+    result = _perception(session, observer, target, roller=roller, **kwargs)
+    return bool(result.targetable_physical or result.targetable_mental)
+
+
+def perception_of(session, observer, target, *, roller) -> "Perception":
+    """The whole `Perception` of ``target`` by ``observer``, as the menu's
+    gate is handed it: concealment, the observer's Flash and the stat-block
+    grounding (as `perceives`), AND the Mind Scan locks folded from the
+    fight (`mental.continuing.mind_scan_locks`, 6E1 p.263-266), which
+    `perceives` leaves to its caller.
+
+    For a reader that needs the physical/mental split `perceives` folds
+    away: a Line Of Sight power reaches a mind it holds by a lock but not a
+    body (`actions.reach.reaches_at_range`). ``roller`` is required, as at
+    `perceives`; a READ passes `perception.NoDice` and says what a
+    `perception.WouldRoll` means to it.
+    """
+    from kirby_combat.mental.continuing import mind_scan_locks
+
+    locked = target.id in mind_scan_locks(session, observer.id)
+    return _perception(session, observer, target, roller=roller,
+                       mind_scan_locked=locked)
+
+
+def _perception(session, observer, target, *, roller, **kwargs: Any) -> "Perception":
     from kirby_combat.actions.flash import Flash
     from kirby_combat.perception import perceive
     from kirby_combat.sense_penalties import as_sensing_observer
@@ -219,7 +247,6 @@ def perceives(session, observer, target, *, roller, **kwargs: Any) -> bool:
     invisible, hidden = conceal.get(getattr(target, "id", ""), (False, False))
     _, flashed = Flash.is_flashed(session, getattr(observer, "id", ""))
     kwargs.setdefault("observer_flashed_groups", frozenset(flashed))
-    result = perceive(as_sensing_observer(observer), target, scene,
-                      target_invisible=invisible, target_hidden=hidden,
-                      roller=roller, **kwargs)
-    return bool(result.targetable_physical or result.targetable_mental)
+    return perceive(as_sensing_observer(observer), target, scene,
+                    target_invisible=invisible, target_hidden=hidden,
+                    roller=roller, **kwargs)

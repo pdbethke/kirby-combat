@@ -326,6 +326,24 @@ class Perception:
     detail: dict = field(default_factory=dict)
 
 
+class WouldRoll(Exception):
+    """`perceive` asked a `NoDice` roller for dice: the answer needs a roll
+    (a Fringe PER roll, a Stealth contest) that a read does not make."""
+
+
+class NoDice:
+    """A roller that refuses. A READ of perception (the page, the threat
+    picture, a reading of reach) never rolls: a roll drawn there would be
+    fresh, unrecorded dice, which a replay cannot reproduce. The caller
+    catches `WouldRoll` and says what an undecided contest means to it."""
+
+    def roll_dice(self, count, sides):
+        raise WouldRoll()
+
+    def roll(self, *args, **kwargs):
+        raise WouldRoll()
+
+
 # Canonical ``via`` token per sense xmlid. Most are the lowercased xmlid
 # (e.g. MINDSCAN -> "mindscan"); a few read better snake-cased.
 _VIA_ALIASES: dict[str, str] = {

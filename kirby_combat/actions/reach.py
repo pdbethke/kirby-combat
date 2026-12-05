@@ -122,28 +122,47 @@ def ranged_reach_m(attack) -> float:
     return float(attack.range_m)
 
 
-def reaches_at_range(attacker, target, attack, *, distance_m: float,
-                     scene) -> bool:
-    """Whether a RANGED attack of ``attacker``'s reaches ``target``.
+def reaches_at_range(session, attacker, target, attack, *,
+                     distance_m: float) -> bool:
+    """Whether a RANGED attack of ``attacker``'s reaches ``target`` in
+    ``session``.
 
     Standard Range (6E1 p.131): ``distance_m`` within its metres; line of
     fire is the caller's (an Indirect power needs none). Line Of Sight (6E1
     p.346): any distance at which he perceives the man (RULING F4,
-    controller 2026-12-05), by the engine's own `perception.perceive`,
-    mentally for a mental power (6E1 p.104-105) and with Targeting senses
-    and sight otherwise. The one reading for every reader of ranged reach:
-    the threat picture, the Entangle offers, the tactics. A melee attack is
-    not asked (`attack_reach_m`); asking raises.
+    controller 2026-12-05), mentally for a mental power (6E1 p.104-105) and
+    with Targeting senses and sight otherwise. The perception is the
+    engine's one door, `concealment.perception_of`: the man's Invisibility
+    and Hide, the attacker's Flash, the stat-block grounding and the Mind
+    Scan locks (a lock carries a mental power to a mind he cannot see, 6E1
+    p.266; never a physical one). The one reading for every reader of
+    ranged reach: the threat picture, the Entangle offers, the tactics. A
+    melee attack is not asked (`attack_reach_m`); asking raises.
+
+    RULING (fix round 2): THIS IS A READ AND NEVER ROLLS --- it is asked by
+    pictures and offer builders, not by a resolution, and dice drawn here
+    would be fresh and unrecorded, which a replay cannot reproduce. Where
+    perceiving him would take a roll (a Fringe PER roll within 2 m of an
+    Invisible man, 6E1 p.340; a Hidden man's Stealth contest, 6E2 p.13),
+    nothing is decided yet, and an LOS power does NOT reach him: the menu's
+    own perception gate makes that roll, with the Phase's dice, when it
+    offers the shot. Cost if wrong: within 2 m of an Invisible man, or
+    against a Hidden one, a reader is told an LOS power does not reach him
+    that the menu, rolling, may yet offer.
     """
     if not attack.is_ranged:
         raise ValueError(
             f"{attack.name!r} is a melee attack: its reach is "
             "attack_reach_m (6E2 p.56), not a range")
     if attack.line_of_sight:
+        from kirby_combat.concealment import perception_of
         from kirby_combat.odds import is_mental
-        from kirby_combat.perception import perceive
+        from kirby_combat.perception import NoDice, WouldRoll
 
-        seen = perceive(attacker, target, scene)
+        try:
+            seen = perception_of(session, attacker, target, roller=NoDice())
+        except WouldRoll:
+            return False
         return (seen.targetable_mental if is_mental(attack)
                 else seen.targetable_physical)
     return float(distance_m) <= float(attack.range_m) + _EPS_M
