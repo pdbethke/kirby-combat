@@ -41,11 +41,12 @@ RULINGS, labelled: velocity is his full combat Running, the speed he can
 reach (6E2 p.72: he "doesn't necessarily have to travel his Full Move to get
 the damage for his full velocity"); a Move Through that hits stops where it
 hit (6E2 p.73's third follow-through option, "stop where he hit the
-target"); the recoil fraction rounds down; and with Knockback switched off
-by the campaign the attacker takes half, because "no Knockback" on p.72
-describes an immovable target ("it's like running into a wall"), not a
-campaign that does not measure it. Knockdown is not modelled, so only a
-Knockback that moved the target counts as one.
+target"); and the recoil fraction rounds down. A Move Through's attacker
+takes half only when the blow did Knockback or knocked the man down
+(Knockback's knocked-down result, or Knockdown, 6E2 p.114,
+`wounds.knocked_down_on`), and the full damage otherwise, under every
+template (6E2 p.72; fix round 1, review I2: with Knockback switched off by
+the campaign it used to give half every time).
 """
 from __future__ import annotations
 

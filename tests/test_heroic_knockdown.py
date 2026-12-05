@@ -62,15 +62,20 @@ def test_the_heroic_template_uses_knockdown_not_knockback():
     assert CombatTemplate.by_name("6e-superheroic").use_knockback is True
 
 
-def test_a_disabling_hit_puts_him_down_and_throws_him_nowhere():
-    """24 BODY x 1/2 for the Leg = 12, over his 10 BODY: Disabling."""
+def test_a_disabling_hit_puts_him_down_by_knockdown_not_knockback():
+    """24 BODY x 1/2 for the Leg = 12, over his 10 BODY: Disabling. He goes
+    back by Knockdown's rule (24 rolled over his 10, item 23; moved on a map
+    in tests/loop/test_knockdown_moves_him.py), and there is no Knockback."""
     session, result, row = _shoot(_fight(), "Leg", [6, 6, 6, 6], [])
     assert result.body_dealt == 12
     assert row[KNOCKDOWN]["severity"] == "disabled"
     assert row[KNOCKDOWN]["fell"] is True and row[KNOCKDOWN]["rolled"] is False
     assert WOUND not in row, "the Impairing/Disabling effects stay off"
     assert PRONE in statuses_for(session, "hit")
-    assert not (row.get("knockback") or {}).get("meters"), "no Knockback in Heroic"
+    assert "knockback" not in row, "no Knockback in Heroic"
+    assert row["dice_rolled"]["knockback"] == []
+    # No map here, so his 24 - 10 = 14 m goes nowhere (as Knockback's does).
+    assert row[KNOCKDOWN]["moved"] == {"distance_m": 0.0}
     assert divergence(session) == []
 
 

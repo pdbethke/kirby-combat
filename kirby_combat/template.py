@@ -136,7 +136,9 @@ class CombatTemplate:
     # THE LETHALITY OPTIONS. Western Hero's Gritty Campaign (book p.168)
     # turns "every single optional rule" that makes combat dangerous on;
     # 6E2 offers each separately, so each is its own switch. Off in every
-    # template but `GRITTY_HEROIC` (Peter, 2026-11-27).
+    # template but `GRITTY_HEROIC` (Peter, 2026-11-27), except Knockdown
+    # (`use_knockdown`), which every Heroic template has on in place of
+    # Knockback (RULING F5, 2026-12-05).
     #: 6E2 p.110: BODY taken calls for an EGO Roll, -1 per full 2 BODY of
     #: the hit; a failure costs his next Phase's offensive actions.
     use_wounding: bool
