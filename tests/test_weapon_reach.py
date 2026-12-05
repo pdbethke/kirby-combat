@@ -365,8 +365,8 @@ def test_threat_picture_sees_the_spear_reach():
                      _man("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("foe", "b"), scene=_scene(3.0))
     spear = session.combatants["spear"]
-    assert _can_reach(session, spear, _named(spear, "Pole"), "foe", {}) is True
-    assert _can_reach(session, spear, None, "foe", {}) is False
+    assert _can_reach(session, spear, _named(spear, "Pole"), "foe", {}, his_own=True) is True
+    assert _can_reach(session, spear, None, "foe", {}, his_own=True) is False
 
 
 # ---------------------------------------------------------------------------
