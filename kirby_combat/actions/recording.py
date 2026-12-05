@@ -1081,6 +1081,13 @@ def resolve_attack_in_session(
         # above says whether one counted. tests/test_the_log_shows_the_dice.py
         "to_hit_roll": result.to_hit.roll,
         "dice_rolled": _dice_rolled(struck),
+        # AND WHICH DAMAGE DICE COUNTED. A DC penalty (STR Minimum, 6E2
+        # p.201; Damage Negation, 6E1 p.185; a climb, 6E2 p.49; Reduced By
+        # Range, 6E1 p.390) comes off the attack before the roll, so the
+        # trimmed attack is what is rolled: its leading dice of the pool
+        # drawn (`damage_taken`). Empty on a miss.
+        "damage_counted": ([int(v) for v in result.damage.dice_values.damage]
+                           if result.damage is not None else []),
         # WHAT EACH ROLLED MONEY DEFENSE DID (6E1 p.394, 6E2 p.110): its id,
         # the location or the 3d6 total and the roll it needed, and whether
         # it counted. Empty when none was judged (`armor_coverage`).
