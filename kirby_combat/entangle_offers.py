@@ -1,28 +1,30 @@
 """What the menu offers around an Entangle, beyond the victim's escape ladder.
 
-1. AN OUTSIDE ATTACK ON THE ENTANGLE (6E1 p.218-219). "A character may target
-   most types of Entangle specifically, without damaging the character inside
-   it ... at -3 OCV. Typically an Entangle targeted in this manner has DCV 0".
-   And for a Mental Paralysis: "Another character can target a Mental
-   Paralysis without targeting its victim; the Mental Paralysis has DMCV 3",
-   and only "Mental Blasts (but not other Mental Powers)" affect it, against
-   its Mental Defense. The deleted api driver did neither; a man glued to the
-   floor could be freed only by himself.
+1. AN OUTSIDE ATTACK ON THE ENTANGLE (6E1 p.218-219). Most Entangles can be
+   targeted on their own, sparing the man inside, at -3 OCV against the
+   Entangle's DCV 0 (p.218). A Mental Paralysis can likewise be targeted
+   apart from its victim, at DMCV 3, and only a Mental Blast touches it,
+   against its Mental Defense (p.219). The deleted api driver did neither;
+   a man glued to the floor could be freed only by himself.
+
+   WHAT IS PERCEIVED IS THE HOLD (fix round 3): an Entangle is in plain
+   view, and gives away an Invisible man caught in it (6E1 p.242); RULING
+   F9 (controller, 2026-12-05) reads a Hidden man's the same way. See
+   `_in_reach`.
 
    NOT OFFERED, by the book or because it is not built:
-   * Takes No Damage From Attacks +1 (STR_ONLY): "cannot be attacked,
-     damaged, or affected by outside attackers at all" (p.221).
+   * Takes No Damage From Attacks +1 (STR_ONLY): no outside attack affects
+     it at all (p.221).
    * Takes No Damage +1/4 or +1/2 (LIMITED / ALL), and Entangle And
-     Character Both Take Damage: the targeted attack carries on into the man
-     inside ("the damage affects the Entangle and then the Entangled
-     character", p.221; "he and the Entangle both take damage", p.220). The
-     overflow onto the victim is not built, so neither is offered.
+     Character Both Take Damage: an attack on it carries on into the man
+     inside (p.220-221). That overflow onto the victim is not built, so
+     neither is offered.
    * An Area, Autofire, Constant or Damage Over Time power: one plain shot.
    RULING: offered for an ALLY's Entangle. Freeing a friend is what the rule
    is for; breaking an enemy out of his bonds is a gift nobody asks for.
 
 2. THE VICTIM'S OWN LADDER, narrowed: a +1 Takes No Damage Entangle leaves
-   him "only ... his STR (or EGO, for Mental Paralysis Entangles)", so no
+   him only his STR, or his EGO for a Mental Paralysis (p.221), so no
    escape by attacking it (`ladder_for`).
 """
 from __future__ import annotations
@@ -36,10 +38,10 @@ if TYPE_CHECKING:
 
 ATTACK_ENTANGLE = "attack_entangle"
 
-#: 6E1 p.218: "at -3 OCV" against "DCV 0".
+#: 6E1 p.218: -3 OCV, against the Entangle's DCV 0.
 TARGETED_ENTANGLE_OCV = -3
 TARGETED_ENTANGLE_DCV = 0
-#: 6E1 p.219: "the Mental Paralysis has DMCV 3 for this purpose".
+#: 6E1 p.219: a targeted Mental Paralysis is DMCV 3.
 TARGETED_PARALYSIS_DMCV = 3
 
 
@@ -63,34 +65,46 @@ def _powers(menu: Iterable[LegalAction]) -> list:
     return list(seen.values())
 
 
-def _in_reach(session, actor, victim, power, reach_m: float) -> bool:
-    from kirby_combat.concealment import perception_of
+def _in_reach(session, actor, victim, power, reach_m: float, *,
+              paralysis: bool) -> bool:
+    """Whether ``power`` reaches the hold on ``victim``.
+
+    WHAT IS PERCEIVED IS THE HOLD, not the man (fix round 3, R2-1). The
+    shot is at the Entangle, targeted on its own (6E1 p.218), and an
+    Entangle is in plain view where he is: an Invisible man in one is given
+    away by it (6E1 p.242), and a Hidden one likewise (RULING F9,
+    controller 2026-12-05) --- `concealment.perception_of_entangle_on`. A
+    Mental Paralysis is no thing in view: it is reached through his mind,
+    his concealment and the Mind Scan locks counted
+    (`concealment.perception_of`). Both are READS, without dice
+    (`actions.reach.reaches_at_range`'s RULING).
+    """
+    from kirby_combat.concealment import perception_of, perception_of_entangle_on
     from kirby_combat.loop.run import distances_from
     from kirby_combat.perception import NoDice, WouldRoll
 
-    # The engine's one perception door (concealment, Flash, locks), read
-    # without dice: an offer builder is a READ (`reaches_at_range`'s
-    # RULING), and a contest not yet rolled is no sight of him.
+    read = perception_of if paralysis else perception_of_entangle_on
     try:
-        seen = perception_of(session, actor, victim, roller=NoDice())
+        seen = read(session, actor, victim, roller=NoDice())
     except WouldRoll:
         return False
-    mental = (getattr(power, "xmlid", "") or "").upper() == "MENTALBLAST"
-    if not (seen.targetable_mental if mental else seen.targetable_physical):
+    if paralysis:
+        return bool(seen.targetable_mental)     # a Mental Blast at his mind
+    if not seen.targetable_physical:
         return False
-    if mental:
-        return True                      # what he perceives mentally, he can reach
     distance = (distances_from(session.scene, actor, [victim]) or {}).get(victim.id)
     if distance is None:
         return True                      # a fight on no map gates no range
-    if power.is_ranged:
-        # The one reading of ranged reach (6E1 p.131; Line Of Sight 6E1
-        # p.346, RULING F4): `actions.reach.reaches_at_range`.
-        from kirby_combat.actions.reach import reaches_at_range
+    if not power.is_ranged:
+        return distance <= max(reach_m, float(power.reach_m))
+    if power.line_of_sight:
+        # A Line Of Sight power reaches what he perceives (6E1 p.346,
+        # RULING F4), and the hold is perceived (above).
+        return True
+    # Standard Range by its metres (6E1 p.131), the one reading.
+    from kirby_combat.actions.reach import reaches_at_range
 
-        return reaches_at_range(session, actor, victim, power,
-                                distance_m=distance)
-    return distance <= max(reach_m, float(power.reach_m))
+    return reaches_at_range(session, actor, victim, power, distance_m=distance)
 
 
 def attack_entangle_offers(session: "CombatSession", actor, allies: Iterable,
@@ -116,10 +130,11 @@ def attack_entangle_offers(session: "CombatSession", actor, allies: Iterable,
             for power in powers:
                 blast = (power.xmlid or "").upper() == "MENTALBLAST"
                 if paralysis and not blast:
-                    continue             # "Mental Blasts (but not other Mental Powers)"
+                    continue             # only a Mental Blast touches it (6E1 p.219)
                 if not paralysis and (blast or getattr(power, "is_mental", False)):
                     continue             # a mental power does not touch a physical Entangle
-                if not _in_reach(session, actor, ally, power, reach_m):
+                if not _in_reach(session, actor, ally, power, reach_m,
+                                 paralysis=paralysis):
                     continue
                 which = "Mental Paralysis" if paralysis else "Entangle"
                 cv = (f"against DMCV {TARGETED_PARALYSIS_DMCV}" if paralysis
@@ -147,5 +162,5 @@ def ladder_for(session: "CombatSession", actor_id: str,
     paralysis = Entangle.held(session, actor_id, mental_paralysis=True)
     if paralysis is None or paralysis.transparency is not Transparency.STR_ONLY:
         return list(menu)
-    # 6E1 p.221: "only ... EGO, for Mental Paralysis Entangles".
+    # 6E1 p.221: only his EGO, for a Mental Paralysis.
     return [a for a in menu if not a.action_id.startswith("escape:paralysis:attack:")]

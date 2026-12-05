@@ -213,11 +213,12 @@ def perceives(session, observer, target, *, roller, **kwargs: Any) -> bool:
     penalty is about aiming a physical attack, where this asks whether the
     target can be reached by any sense at all.
     """
-    result = _perception(session, observer, target, roller=roller, **kwargs)
+    result = _perception(session, observer, target, roller=roller,
+                         target_concealed=True, **kwargs)
     return bool(result.targetable_physical or result.targetable_mental)
 
 
-def perception_of(session, observer, target, *, roller) -> "Perception":
+def perception_of(session, observer, target, *, roller) -> Perception:
     """The whole `Perception` of ``target`` by ``observer``, as the menu's
     gate is handed it: concealment, the observer's Flash and the stat-block
     grounding (as `perceives`), AND the Mind Scan locks folded from the
@@ -234,17 +235,35 @@ def perception_of(session, observer, target, *, roller) -> "Perception":
 
     locked = target.id in mind_scan_locks(session, observer.id)
     return _perception(session, observer, target, roller=roller,
-                       mind_scan_locked=locked)
+                       target_concealed=True, mind_scan_locked=locked)
 
 
-def _perception(session, observer, target, *, roller, **kwargs: Any) -> "Perception":
+def perception_of_entangle_on(session, observer, victim, *, roller) -> Perception:
+    """The `Perception` of the physical ENTANGLE holding ``victim``, which an
+    outside attack targets on its own (6E1 p.218).
+
+    The Entangle is a thing in plain view where he is: an Invisible man
+    caught in one is given away by it (6E1 p.242), and RULING F9
+    (controller, 2026-12-05) reads a Hidden man's the same way. So his
+    Invisibility and his Hide do not hide it; everything else
+    `perception_of` reads still does: the observer's Flash, the stat-block
+    grounding, walls between them. A Mental Paralysis is not a thing in
+    view, so it is not asked here (`perception_of`, his mind).
+    """
+    return _perception(session, observer, victim, roller=roller,
+                       target_concealed=False)
+
+
+def _perception(session, observer, target, *, roller, target_concealed: bool,
+                **kwargs: Any) -> Perception:
     from kirby_combat.actions.flash import Flash
     from kirby_combat.perception import perceive
     from kirby_combat.sense_penalties import as_sensing_observer
 
     scene = getattr(session, "scene", None)
     conceal = concealment_for(session, observer_id=getattr(observer, "id", ""))
-    invisible, hidden = conceal.get(getattr(target, "id", ""), (False, False))
+    invisible, hidden = (conceal.get(getattr(target, "id", ""), (False, False))
+                         if target_concealed else (False, False))
     _, flashed = Flash.is_flashed(session, getattr(observer, "id", ""))
     kwargs.setdefault("observer_flashed_groups", frozenset(flashed))
     return perceive(as_sensing_observer(observer), target, scene,

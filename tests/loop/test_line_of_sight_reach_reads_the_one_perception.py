@@ -33,7 +33,6 @@ from kirby_combat.session.parity import divergence
 from kirby_combat.side import Side
 from kirby_combat.switched_powers import Switched
 from kirby_combat.threat_picture import threat_picture
-
 from tests.corpus import require_authored
 from tests.test_desolidification import _ravel, _take
 
@@ -99,7 +98,7 @@ def test_ravels_picture_agrees(invisible, reaches):
 def test_a_read_of_reach_never_rolls(monkeypatch):
     """1 m from an Invisible man, perceiving him is a Fringe PER roll (6E1
     p.340 / 6E2 p.13): a read does not make it, so he is not reached yet."""
-    import kirby_combat.perception as perception
+    from kirby_combat import perception
 
     def no_fresh_dice():
         raise AssertionError("a read of reach drew fresh dice")
@@ -115,7 +114,7 @@ def test_a_read_of_reach_never_rolls(monkeypatch):
 def _mentalist_behind_the_wall(locked: bool):
     from tests.loop.test_mental_combat_bites import _behind_the_wall, _lock
 
-    psi, mark, s, _scene = _behind_the_wall()
+    psi, _mark, s, _scene = _behind_the_wall()
     if locked:
         s = _lock(s, psi)
     # As `hero_view` writes a Mental Blast off its build (6E1 p.104-105:
@@ -149,9 +148,10 @@ def test_his_picture_uses_no_sense_of_the_enemys_he_has_not_seen(monkeypatch):
     Bokor carries a sense that pierces it, which he has never been shown. His
     picture asks the map's line of sight as well (as for a Standard Range
     power); a Mind Scan lock on him is the one exception, being two-way."""
-    import kirby_combat.concealment as concealment
-    from kirby_combat.perception import Perception
     from kirby_combat.scene.scene import Position, Wall
+
+    from kirby_combat import concealment
+    from kirby_combat.perception import Perception
 
     s = _ravel_and_bokor(10.0, invisible=False)
     s = _used(s, "bokor", _powder(s).name)
@@ -183,3 +183,45 @@ def test_his_picture_uses_no_sense_of_the_enemys_he_has_not_seen(monkeypatch):
 class _Seen:
     perceived = True
     physical = True
+
+
+def test_his_own_line_of_sight_reach_reads_the_menus_answer(monkeypatch):
+    """Re-review 2, M-a. Finding a Hidden man is a Stealth contest (6E2
+    p.13) the menu's gate rolls with the Phase's dice; the page reads that
+    answer back (`brief_detail.sightings`). His own Line Of Sight reach in
+    the picture read the no-dice perception instead, which cannot decide a
+    contest, and dropped a man the menu offers him a shot at."""
+    from shaped import armed, encounter_on, scene_with
+
+    from kirby_combat.enumeration import LegalAction
+
+    los = replace(_powder_like(), range_m=0.0, line_of_sight=True,
+                  no_range_modifier=True, is_ranged=True)
+    s = encounter_on(scene_with({"me": (0, 0, 0), "her": (20, 0, 0)}),
+                     armed("me", los, side=Side.named("heroes"), dex=30),
+                     armed("her", None, side=Side.named("villains"), dex=5)
+                     ).sessions[0]
+    s = apply_event(s, ActionResolved(
+        id=str(uuid.uuid4()), session_id=s.id, sequence=len(s.event_log) + 1,
+        timestamp=datetime.now(UTC), author=make_author_combatant("her"),
+        declaration_event_id="",
+        result_payload={"kind": "hide", "hit": False, "unseen_by": ["me"],
+                        "status_changes": []}))
+    cls = type(s.combatants["her"])
+    real = cls.skill_roll_value
+    monkeypatch.setattr(cls, "skill_roll_value", lambda self, x: (
+        13 if (self.id, x) == ("her", "STEALTH") else real(self, x)))
+    shot = LegalAction(action_id="attack:her:zap", kind="attack", target_id="her",
+                       power_xmlid=los.xmlid, power_name=los.name, summary="",
+                       _attack_view=los)
+    actor = s.combatants["me"]
+    pic = threat_picture(PhaseSituation(
+        actor=actor, menu=[shot], enemies=[s.combatants["her"]], allies=[],
+        distances_m={}, session=s))
+    assert pic.i_can_reach == frozenset({"her"})
+
+
+def _powder_like():
+    from conftest import blast
+
+    return blast("zap", 4)

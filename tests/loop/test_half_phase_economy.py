@@ -457,39 +457,3 @@ def test_a_line_of_sight_blast_shoots_an_entangle_off_past_any_metres(los, offer
     kinds = {a.kind for a in _situation_for(s, "a").menu}
     assert ("attack_entangle" in kinds) is offered
 
-
-def test_no_shot_at_an_entangle_on_a_friend_he_has_lost_track_of(monkeypatch):
-    """Fix round 2, N1. The friend Hid and the shooter is among those who
-    lost him (6E2 p.13): finding him again is a Stealth contest, which an
-    offer builder does not roll (`reaches_at_range`'s RULING), so the Line
-    Of Sight shot that frees him is not offered. It was, through a bare
-    `perceive` that knew nothing of the Hide."""
-    import uuid
-    from datetime import UTC, datetime
-
-    from kirby_combat.loop.run import _situation_for
-    from kirby_combat.session.apply import apply_event
-    from kirby_combat.session.events import ActionResolved, make_author_combatant
-
-    zap = replace(blast("a-eb", 4), range_m=0.0, line_of_sight=True,
-                  no_range_modifier=True, is_ranged=True)
-    scene = scene_with({"a": (0, 0, 0), "c": (30, 0, 0), "b": (40, 0, 0)})
-    enc = encounter_on(scene, armed("a", zap, side=VILLAINS, dex=30),
-                       armed("c", None, side=VILLAINS, dex=5),
-                       armed("b", None, side=HEROES, dex=10))
-    s, _ = Entangle.apply(enc.sessions[0], attacker_id="b", target_id="c",
-                          entangle_body=2, entangle_pd=2, entangle_ed=2,
-                          transparency=Transparency.NONE, both_take_damage=False)
-    s = apply_event(s, ActionResolved(
-        id=str(uuid.uuid4()), session_id=s.id, sequence=len(s.event_log) + 1,
-        timestamp=datetime.now(UTC), author=make_author_combatant("c"),
-        declaration_event_id="",
-        result_payload={"kind": "hide", "hit": False, "unseen_by": ["a"],
-                        "status_changes": []}))
-    # The friend has Stealth 13- (a man without it cannot Hide: `perceive`).
-    cls = type(s.combatants["c"])
-    real = cls.skill_roll_value
-    monkeypatch.setattr(cls, "skill_roll_value", lambda self, x: (
-        13 if (self.id, x) == ("c", "STEALTH") else real(self, x)))
-    kinds = {a.kind for a in _situation_for(s, "a").menu}
-    assert "attack_entangle" not in kinds

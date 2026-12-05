@@ -49,10 +49,18 @@ RULINGS
   RULING: what -- an LOS reach in his picture of an enemy needs the map's
   line of sight unless a lock carries it; why -- his picture uses only what
   he knows; cost if wrong: an enemy with a wall-piercing Targeting Sense is
-  shown as not reaching him through a wall. Residual, accepted: perception
-  still uses the enemy's real senses against his Invisibility, so an enemy
-  whose unseen non-Sight Targeting Sense finds an Invisible man in plain
-  view is shown as reaching him. KNOWN ENGINE GAP, recorded for a later fix:
+  shown as not reaching him through a wall. RESIDUAL, ACCEPTED, IN BOTH
+  DIRECTIONS: before the map is asked, perception still runs the ENEMY's
+  real senses against his Invisibility and Hide (there is no fold of the
+  senses he has seen an enemy use). So an enemy whose unseen non-Sight
+  Targeting Sense finds an Invisible or Hidden man in plain view is shown
+  as reaching him; and an enemy WITHOUT such a sense is shown as not
+  reaching him, which tells him that enemy has none. Either way one bit
+  about senses he has not seen leaks; closing it needs that fold.
+  HIS OWN Line Of Sight attacks read the page's `Sighting` (the menu's own
+  answer, any contest rolled with the Phase's dice), not the no-dice
+  perception, so the picture never drops a man the menu offers him.
+  KNOWN ENGINE GAP, recorded for a later fix:
   `enumerate_actions` does not yet gate maximum range on ranged offers (only
   line of sight), so an enemy may be OFFERED a shot this picture says
   cannot reach. The picture follows the rule, not the gap.
@@ -82,7 +90,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from kirby_combat.actions.area_attack import rolled_against_the_point
-from kirby_combat.brief_detail import sightings
+from kirby_combat.brief_detail import Sighting, sightings
 from kirby_combat.defences import Defence, answers_to, threatens_a_man
 from kirby_combat.judgement import powers_seen
 
@@ -169,15 +177,17 @@ def view_named(enemy: Any, name: str) -> Any | None:
 
 def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
                sight: dict[tuple[str, str], bool], *,
-               his_own: bool) -> bool:
+               his_sighting: Sighting | None) -> bool:
     """Whether ``enemy``'s power reaches ``target_id`` from where each stands.
     See the module docstring's REACH ruling. ``sight`` caches line of sight
     per (attacker, man): it does not depend on the power, only on Indirect.
     ``enemy`` is whoever wields ``view``: `i_can_reach` passes the fighter
-    himself, with the enemy as ``target_id``, and ``his_own=True``: his own
-    senses are his to know. For an enemy's power (``his_own=False``) a Line
-    Of Sight reach also needs the map's line of sight unless a Mind Scan
-    lock carries a mental power (the module docstring's SENSES ruling)."""
+    himself, with the enemy as ``target_id``, and ``his_sighting``, the
+    page's `Sighting` of that enemy (the menu's own answer, contests
+    included): a Line Of Sight attack of his reaches whom it says he
+    perceives. For an enemy's power ``his_sighting`` is None, and a Line Of
+    Sight reach also needs the map's line of sight unless a Mind Scan lock
+    carries a mental power (the module docstring's SENSES ruling)."""
     from kirby_world.geometry import distance_3d
 
     from kirby_combat.actions.reach import attack_reach_m, within_reach
@@ -202,15 +212,20 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
                  else attack_reach_m(enemy, view))
         return within_reach(d, reach).in_reach
     from kirby_combat.actions.reach import reaches_at_range
+    from kirby_combat.odds import is_mental
 
+    if view.line_of_sight and his_sighting is not None:
+        # His own: the menu already decided whom he perceives, with the
+        # Phase's dice where it took a contest (6E2 p.13); the no-dice
+        # read cannot decide one, so it would drop a man the menu offers.
+        # Perceiving him is the power's line (6E1 p.346).
+        return (his_sighting.mental if is_mental(view)
+                else his_sighting.physical)
     target = session.combatants[target_id]
     if not reaches_at_range(session, enemy, target, view, distance_m=d):
         return False
     if view.line_of_sight:
-        if his_own:
-            return True             # perceiving him is its line (6E1 p.346)
         from kirby_combat.mental.continuing import mind_scan_locks
-        from kirby_combat.odds import is_mental
 
         if is_mental(view) and target_id in mind_scan_locks(session, enemy.id):
             return True             # the lock is two-way, so known (6E1 p.265)
@@ -304,13 +319,13 @@ def threat_picture(situation: PhaseSituation) -> ThreatPicture:
             # else caught.
             area = view is not None and rolled_against_the_point(view)
             can_reach_me = _can_reach(session, enemy, view, me.id, sight,
-                                      his_own=False)
+                                      his_sighting=None)
             reaches_me = reaches_me or can_reach_me
             mine_reached |= {
                 cid for cid in my_men
                 if (can_reach_me if cid == me.id
                     else _can_reach(session, enemy, view, cid, sight,
-                                 his_own=False))}
+                                 his_sighting=None))}
             # `size_m` for every shape: for a Cone or Line it is a bound
             # (its length), not an exact reach.
             radius = float(view.area.size_m) if area else None
@@ -327,7 +342,8 @@ def threat_picture(situation: PhaseSituation) -> ThreatPicture:
     mine = (None, *getattr(me, "attacks", ()))
     i_can_reach = frozenset(
         e.id for e in perceived
-        if any(_can_reach(session, me, view, e.id, sight, his_own=True)
+        if any(_can_reach(session, me, view, e.id, sight,
+                          his_sighting=sees[e.id])
                for view in mine))
     cover, reach_m = _cover(situation, perceived)
     return ThreatPicture(lines=tuple(lines), enemies_who_can_reach_me=reaching,
