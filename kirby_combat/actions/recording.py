@@ -395,7 +395,7 @@ def _record_failed_activation(
             "power_xmlid": attack.power.xmlid,
             "power_name": getattr(attack.power, "name", None),
             "damage_type": getattr(attack.power, "damage_type", None),
-            "is_ranged": bool(getattr(attack.power, "is_ranged", False)),
+            "is_ranged": attack.power.is_ranged,
             "segment": s.timeline.segment,
             # ONE SHAPE for every attack row. There was no roll, and the
             # keys say so rather than going missing.
@@ -472,7 +472,7 @@ def _record_blocked_attack(
             "power_source_id": getattr(attack.power, "source_id", None),
             "power_name": getattr(attack.power, "name", None),
             "damage_type": getattr(attack.power, "damage_type", None),
-            "is_ranged": bool(getattr(attack.power, "is_ranged", False)),
+            "is_ranged": attack.power.is_ranged,
             "segment": s.timeline.segment,
             "effective_ocv": None,
             "target_dcv": None,
@@ -562,7 +562,7 @@ def _fold_session_cvs(
     # a man throwing a Trip on p.9's Ranged row -- OCV to ZERO instead of
     # halved, which is wrong by five and in the punishing direction.
     if combat_type is None:
-        combat_type = RANGED if getattr(attack.power, "is_ranged", False) else HTH
+        combat_type = RANGED if attack.power.is_ranged else HTH
 
     # A caller that decided the Surprise itself keeps it -- a GM override
     # and `resolution/surprise.py`'s own tests both do -- and everyone else
@@ -800,7 +800,7 @@ def resolve_attack_in_session(
     s, block = try_block(
         session, attack, template,
         combat_type=combat_type or (
-            RANGED if getattr(attack.power, "is_ranged", False) else HTH),
+            RANGED if attack.power.is_ranged else HTH),
         roller=roller or session.dice_roller,
     )
     if block is not None and block.success:
@@ -1040,7 +1040,7 @@ def resolve_attack_in_session(
         # never the build.
         "power_name": getattr(attack.power, "name", None),
         "damage_type": getattr(attack.power, "damage_type", None),
-        "is_ranged": bool(getattr(attack.power, "is_ranged", False)),
+        "is_ranged": attack.power.is_ranged,
         "target_id": target_id,
         # WHY it was harder than the bare CVs suggest. A to-hit that moved
         # silently is indistinguishable from a bad roll, both to a reader
@@ -1144,7 +1144,7 @@ def resolve_attack_in_session(
         from kirby_combat.sense_penalties import HTH as _HTH
 
         hand_to_hand = (combat_type == _HTH if combat_type is not None
-                        else not getattr(attack.power, "is_ranged", False))
+                        else not attack.power.is_ranged)
         if result.hit and hand_to_hand:
             from kirby_combat.standing_areas import contact_doses
 

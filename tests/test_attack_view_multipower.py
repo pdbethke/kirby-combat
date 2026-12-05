@@ -43,6 +43,9 @@ class StubPower:
             return -1
         if "NORANGE" in mods:
             return 0
+        if (self.xmlid in ("HKA", "HA", "HANDTOHANDATTACK", "KILLINGATTACKHTH")
+                and "RANGED" not in mods):
+            return 0                           # a plain HTH kind (6E1 p.131)
         return 10 * int(self.active_cost or self.levels * 5)
 
 

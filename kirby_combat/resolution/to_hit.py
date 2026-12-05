@@ -38,7 +38,7 @@ def _csl_reaches(csl, power) -> bool:
     breadth = Breadth[name] if name in Breadth.__members__ else None
     answer = reaches(breadth, getattr(csl, "named_attacks", "") or "",
                      (getattr(power, "name", None), getattr(power, "framework_name", None)),
-                     bool(getattr(power, "is_ranged", False)))
+                     power.is_ranged)
     return answer is Reach.YES
 
 
@@ -51,7 +51,7 @@ def range_penalty_of(attack: AttackInput) -> int:
     (`actions/recording._fold_session_cvs`) and the Area aim read it to fold
     a Brace (6E2 p.62), which can cancel it up to 0 and no further.
     """
-    if getattr(attack.power, "no_range_modifier", False):
+    if attack.power.no_range_modifier:
         return 0
     if attack.power.range_m is not None and attack.distance_m is not None:
         return _range_penalty(attack.distance_m)
@@ -94,7 +94,7 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     #    Applied only if the power has a range AND distance is provided.
     # ------------------------------------------------------------------
     rng_penalty = 0
-    if getattr(attack.power, "no_range_modifier", False):
+    if attack.power.no_range_modifier:
         # 6E1 p.346. The audit must say WHY it is zero: a zero that was
         # bought with an Advantage and a zero that means "nobody measured"
         # are different facts, and for a long time this line only ever

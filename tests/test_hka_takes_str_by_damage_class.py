@@ -27,6 +27,7 @@ class _HKA:
     name = "Claws"
     parent = None
     assigned_modifiers: list = []
+    range_value = 0                 # kirby-cost's: a plain HTH kind
 
     def __init__(self, levels, adders=()):
         self.levels = levels

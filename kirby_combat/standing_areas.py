@@ -1059,7 +1059,7 @@ def resolve_surface_use(session, attack, template, *, roller,
     """
     from kirby_combat.actions.recording import resolve_attack_in_session
 
-    if not getattr(attack.power, "is_ranged", False):
+    if not attack.power.is_ranged:
         raise ValueError(
             f"{getattr(attack.power, 'name', '?')!r} is a Damage Shield (a "
             "Surface with No Range, 6E1 p.323): it is raised, never fired; "

@@ -42,6 +42,7 @@ class _ImagesPower:
     levels = 5
     option_id = None
     assigned_adders: list = []
+    range_value = 250               # kirby-cost's: 10m a base point (6E1 p.131)
 
 
 def _caster(id: str, side: str):

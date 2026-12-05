@@ -30,6 +30,7 @@ class _Barrier:
     name = "Force Wall"
     levels = 6
     id = "fw-1"
+    range_value = 300               # kirby-cost's: 10m a base point (6E1 p.131)
 
 
 def _raised():
