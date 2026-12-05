@@ -197,7 +197,16 @@ _ON_SHEET = (("rpd", "rpd"), ("red", "red"), ("md", "md"),
 
 
 def _missing_from_sheet(man) -> dict:
-    """Points an `on_sheet` item claims that his stat block does not hold."""
+    """Both directions of "each point once" for a man fresh from his build
+    (no split, no Drain), with no PD or ED bought as Equipment:
+
+    * points an `on_sheet` item claims that his stat block does not hold;
+    * natural PD/ED (his stat block less the Resistant Protection on it)
+      other than kirby-cost's own characteristic total, which already holds
+      every PD/ED Power it counts (RULING R25, controller, 2026-12-04).
+    """
+    from kirby_cost.model.activation import ActivationContext
+
     stats = man.combat_stats()
     items = [i for i in man.defense_view() if i.on_sheet]
     out = {}
@@ -205,6 +214,12 @@ def _missing_from_sheet(man) -> dict:
         claimed = sum(getattr(i, item_attr) for i in items)
         if claimed > getattr(stats, stat_attr):
             out[stat_attr] = (claimed, getattr(stats, stat_attr))
+    ctx = ActivationContext(in_hero_id=man.state.in_hero_id)
+    for xmlid, stat_attr, item_attr in (("PD", "pd", "pd"), ("ED", "ed", "ed")):
+        natural = getattr(stats, stat_attr) - sum(getattr(i, item_attr) for i in items)
+        sheet = int(man.hero.temporal_characteristic(xmlid, ctx))
+        if natural != sheet:
+            out[f"natural {xmlid}"] = (natural, sheet)
     return out
 
 
@@ -223,6 +238,8 @@ LIBRARY_ENV = "KIRBY_COMBAT_HDC_LIBRARY"
 
 
 def test_every_on_sheet_point_is_on_the_sheet_across_the_library():
+    """Over a library: no on-sheet point missing from the stat block, and
+    no PD/ED beyond kirby-cost's own total."""
     root = os.environ.get(LIBRARY_ENV)
     if not root:
         pytest.skip(f"{LIBRARY_ENV} is not set: no .hdc library to scan")
@@ -243,3 +260,46 @@ def test_every_on_sheet_point_is_on_the_sheet_across_the_library():
         if missing:
             gaps[os.path.relpath(path, root)] = missing
     assert gaps == {}
+
+
+# ---- PD and ED bought as Powers: the sheet already totals them ----------
+#
+# RULING R25 (controller, 2026-12-04): kirby-cost's characteristic total
+# (the sheet) owns PD/ED points. It already counts a PD or ED Power HD adds
+# to the total (AFFECTS_TOTAL), anywhere in his powers; the defense walk adds
+# only what the sheet does not hold (the Resistant share, Hardened, Resistant
+# Protection). 6E2 p.105: defenses bought as Powers add to natural PD/ED,
+# once.
+
+def _pd_power(id_, levels, *, resistant=False, xmlid="PD"):
+    return {"id": id_, "xmlid": xmlid, "name": "Thick", "levels": levels,
+            "modifiers": [{"xmlid": "RESISTANT"}] if resistant else []}
+
+
+def test_a_pd_power_adds_once():
+    """Natural PD 2 and a PD Power of 5: PD 7 (it read 12)."""
+    man = _built([_pd_power("990501", 5)])
+    d = compute_defense(man, _attack(killing=False))
+    assert (d.total_defense, d.resistant_defense) == (7, 0)
+    assert _missing_from_sheet(man) == {}
+
+
+def test_a_pd_power_inside_a_compound_adds_once():
+    """The same, Resistant, inside a Compound: PD 7, 5 of it resistant."""
+    man = _built([_compound(_pd_power("990502", 5, resistant=True),
+                            {"id": "990503", "xmlid": "KBRESISTANCE",
+                             "name": "Mass", "levels": 2})])
+    d = compute_defense(man, _attack())
+    assert (d.total_defense, d.resistant_defense) == (7, 5)
+    assert _missing_from_sheet(man) == {}
+
+
+def test_resistant_pd_and_ed_bought_as_one_compound():
+    """A beast's hide: Resistant PD 6 and Resistant ED 6 as one Compound,
+    over natural PD/ED 2: PD 8 and ED 8, 6 of each resistant."""
+    man = _built([_compound(_pd_power("990504", 6, resistant=True),
+                            _pd_power("990505", 6, resistant=True, xmlid="ED"))])
+    for defense in ("pd", "ed"):
+        d = compute_defense(man, _attack(defense=defense))
+        assert (d.total_defense, d.resistant_defense) == (8, 6)
+    assert _missing_from_sheet(man) == {}

@@ -61,7 +61,7 @@ import weakref
 from dataclasses import dataclass, field, fields, replace
 from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, NamedTuple, Optional
 
 from kirby_cost.engine.csl import breadth_of, named_text
 from kirby_cost.model.activation import (
@@ -712,7 +712,10 @@ def _slot_contribution(power, points: int, *, str_for_augmentation: int,
         defenses=(_power_to_defense_items(priced, xmlid)
                   if xmlid in _DEFENSE_XMLIDS else []),
         movement=[] if movement is None else [movement],
-        defence=defence_terms(priced),
+        # A slot holding points is on the sheet whatever HD's flag says
+        # (`contribution_from_held_slot`); a rebuilt combatant shifts his
+        # recorded PD/ED by ``characteristics`` below, so the terms add none.
+        defence=defence_terms(priced, pd_ed=PdEdPoints.ON_SHEET),
         characteristics=_held_characteristics(priced),
     )
 
@@ -902,7 +905,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         with no framework opened (what `CombatantSnapshot` records)."""
         if self.snapshot is not None:
             return self._recorded().defence_terms
-        return sum((defence_terms(p) for p in
+        return sum((defence_terms(p.purchase, pd_ed=p.pd_ed) for p in
                     self._as_bought()._defence_purchases()),
                    DefenceTerms.none())
 
@@ -911,7 +914,14 @@ class HeroCombatant(Stunnable, CombatParticipant):
         framework opened, as kirby-cost counts it as written
         (`contribution_from_purchase`: HD's AFFECTS_TOTAL decides), in his
         current identity: slot id -> {xmlid: amount}. What a snapshot
-        records beside his characteristics (`slot_characteristics`)."""
+        records beside his characteristics (`slot_characteristics`).
+
+        A rebuilt combatant has no build to walk; he re-records what he was
+        recorded with, as `_defence_terms_as_written` does. (Latent until
+        PD/ED slots joined `_CHARACTERISTIC_SLOT_XMLIDS`: re-recording a
+        rebuilt man dropped every characteristic slot.)"""
+        if self.snapshot is not None:
+            return self._recorded().slot_characteristics
         from kirby_cost.io.framework_access import framework_kind, framework_slots
         from kirby_cost.model.activation import contribution_from_purchase
 
@@ -1318,7 +1328,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
                 return None
             return self._fitted(purchase, _DEFENCE_WALK_XMLIDS)
 
-        return defence_purchases(self._build(), fit=fit)
+        return defence_purchases(self._build(), fit=fit,
+                                 held_slots=self._held_slots())
 
     def _powers_fitted(self, xmlids: frozenset) -> list:
         """``hero.powers`` with each framework slot of a kind in ``xmlids`` at
@@ -1565,7 +1576,9 @@ class HeroCombatant(Stunnable, CombatParticipant):
         layers state deltas on top.
         """
         return _compute_stats_from_hero(
-            hero, purchases=defence_purchases(hero, fit=as_written), slots={})
+            hero, purchases=defence_purchases(hero, fit=as_written,
+                                              held_slots={}),
+            slots={})
 
     # ─────────────────────────────────────────────────────────────────────
     # Views (consumed by the resolution layer)
@@ -1889,10 +1902,10 @@ class HeroCombatant(Stunnable, CombatParticipant):
                 self._recorded().defenses, lambda e: e.defenses)
 
         items: list[DefenseItem] = []
-        for purchase in self._defence_purchases():
-            xmlid = (getattr(purchase, "xmlid", None) or "").upper()
+        for read in self._defence_purchases():
+            xmlid = (getattr(read.purchase, "xmlid", None) or "").upper()
             if xmlid in _DEFENSE_XMLIDS:
-                items.extend(_power_to_defense_items(purchase, xmlid))
+                items.extend(_power_to_defense_items(read.purchase, xmlid))
         return items
 
     def movement_view(self) -> list[MovementCapability]:
@@ -2930,13 +2943,16 @@ _STAT_XMLIDS = (
 
 
 #: The characteristics a framework slot adds to through the split
-#: (`HeroCombatant._held_slots`, `SlotEffect.characteristics`). PD and ED
-#: are left out: bought as Powers they are already totalled at the split as
-#: defence terms (`defence_terms`, `_STAT_POWER_XMLIDS`), and kirby-cost
-#: reads them as written, as it did before splits existed.
+#: (`HeroCombatant._held_slots`, `SlotEffect.characteristics`), PD and ED
+#: included: RULING R25 (controller, 2026-12-04), the sheet (kirby-cost's
+#: characteristic total) owns PD/ED points, so a PD slot is totalled there at
+#: the split (`contribution_from_held_slot`) and its defence terms add no
+#: levels (`PdEdPoints.ON_SHEET`). Until 0.43.0 PD/ED slots were left out
+#: here and added as defence terms instead, on top of whatever kirby-cost
+#: had already totalled.
 #: The movement characteristics a purchase can add to (6E1 p.160).
 _MOVE_CHARACTERISTICS = ("RUNNING", "LEAPING")
-_CHARACTERISTIC_SLOT_XMLIDS = (frozenset(_STAT_XMLIDS) - {"PD", "ED"}) | set(_MOVE_CHARACTERISTICS)
+_CHARACTERISTIC_SLOT_XMLIDS = frozenset(_STAT_XMLIDS) | set(_MOVE_CHARACTERISTICS)
 
 
 def _characteristic_value(
@@ -3060,8 +3076,11 @@ def resistant_protection_split(p) -> tuple[int, int, int, int]:
     return (levels // 2 + (levels % 2), levels // 2, 0, 0)
 
 
-def defence_terms(p) -> "DefenceTerms":
-    """One purchase's terms (`_compute_stats_from_hero` composes them)."""
+def defence_terms(p, *, pd_ed: PdEdPoints) -> "DefenceTerms":
+    """One purchase's terms (`_compute_stats_from_hero` composes them).
+
+    ``pd_ed`` is where a PD or ED Power's levels are counted
+    (`pd_ed_points`); it is read only for those two kinds."""
     pd_bonus = ed_bonus = rpd = red = md = powd = flashd = 0
     naked_resistant: dict[str, int] = {"PD": 0, "ED": 0, "MD": 0,
                                        "POWD": 0, "FLASHD": 0}
@@ -3078,16 +3097,23 @@ def defence_terms(p) -> "DefenceTerms":
         red += split_ed
         md += split_md
         powd += split_powd
-    elif xmlid == "PD":
-        pd_bonus += levels
+    elif xmlid in ("PD", "ED"):
+        # RULING R25 (controller, 2026-12-04): the sheet owns PD/ED points.
+        # A PD or ED Power the sheet totals adds no levels here (it is in
+        # the characteristic already); this purchase adds only its
+        # Resistant share. One the sheet leaves off (HD's AFFECTS_TOTAL
+        # "No") is not counted at all. See `pd_ed_points`.
+        if pd_ed is PdEdPoints.NOT_COUNTED:
+            return _terms()
+        if pd_ed is PdEdPoints.ADDED_HERE:
+            if xmlid == "PD":
+                pd_bonus += levels
+            else:
+                ed_bonus += levels
         # If this PD-power row carries a RESISTANT advantage, the
         # whole bonus is resistant.
         if _has_assigned_modifier(p, "RESISTANT"):
-            naked_resistant["PD"] += levels
-    elif xmlid == "ED":
-        ed_bonus += levels
-        if _has_assigned_modifier(p, "RESISTANT"):
-            naked_resistant["ED"] += levels
+            naked_resistant[xmlid] += levels
     elif xmlid == "MENTALDEFENSE":
         md += levels
     elif xmlid == "POWERDEFENSE":
@@ -3151,7 +3177,48 @@ def compose_defences(cv_pd: int, cv_ed: int, t: "DefenceTerms") -> tuple:
     )
 
 
-def defence_purchases(build, *, fit) -> list:
+class PdEdPoints(Enum):
+    """Where a PD or ED Power's levels are counted (RULING R25, controller,
+    2026-12-04: the sheet, kirby-cost's characteristic total, owns them)."""
+
+    #: kirby-cost's characteristic total already holds them: a purchase in
+    #: his powers HD adds to the total (its AFFECTS_TOTAL flag, read through
+    #: `contribution_from_purchase`), or a framework slot his split holds
+    #: (`contribution_from_held_slot`, which ignores the flag). 6E2 p.105:
+    #: defenses bought as Powers add to his natural PD/ED, once.
+    ON_SHEET = "on_sheet"
+    #: Equipment, which kirby-cost's characteristic walk never reaches
+    #: (`LoadedHero.characteristic_states` walks his powers only): counted
+    #: here, as kirby-cost would count it.
+    ADDED_HERE = "added_here"
+    #: HD's AFFECTS_TOTAL "No": situational, left off the sheet by kirby-cost
+    #: (`kirby_cost.model.activation._affects_the_characteristic`), and so
+    #: off here.
+    NOT_COUNTED = "not_counted"
+
+
+def pd_ed_points(purchase, *, in_equipment: bool, held_slots: dict) -> PdEdPoints:
+    """Where ``purchase``'s PD/ED levels are counted, from kirby-cost's own
+    rules (no list of kinds of our own): ``held_slots`` is the split passed
+    to the sheet (`HeroCombatant._held_slots`, ``{}`` as written)."""
+    from kirby_cost.model.activation import contribution_from_purchase
+
+    if not in_equipment and str(getattr(purchase, "id", "") or "") in held_slots:
+        return PdEdPoints.ON_SHEET
+    if contribution_from_purchase(purchase) is None:
+        return PdEdPoints.NOT_COUNTED
+    return PdEdPoints.ADDED_HERE if in_equipment else PdEdPoints.ON_SHEET
+
+
+class DefencePurchase(NamedTuple):
+    """One purchase of `defence_purchases`: what to read, and where its
+    PD/ED levels are counted."""
+
+    purchase: Any
+    pd_ed: PdEdPoints
+
+
+def defence_purchases(build, *, fit, held_slots: dict) -> list[DefencePurchase]:
     """Every purchase his defenses are read from, each once: ``build.powers``
     then ``build.equipment``, descending into each purchase's parts
     (framework slots, Lists, Compound Power parts; `parts.parts_of`).
@@ -3172,12 +3239,13 @@ def defence_purchases(build, *, fit) -> list:
     nothing, a purchase not in play in his identity); an off purchase's
     parts are off with it. Each purchase is visited once by identity, so a
     slot a build lists both at the top level and inside its framework is
-    read once.
+    read once. Each comes with where its PD/ED levels are counted
+    (`pd_ed_points`; ``held_slots`` is the split the sheet is read at).
     """
-    out: list = []
+    out: list[DefencePurchase] = []
     seen: set[int] = set()
 
-    def walk(objects) -> None:
+    def walk(objects, *, in_equipment: bool) -> None:
         for obj in objects or ():
             if id(obj) in seen:
                 continue
@@ -3185,11 +3253,12 @@ def defence_purchases(build, *, fit) -> list:
             read = fit(obj)
             if read is None:
                 continue
-            out.append(read)
-            walk(parts_of(obj))
+            out.append(DefencePurchase(read, pd_ed_points(
+                obj, in_equipment=in_equipment, held_slots=held_slots)))
+            walk(parts_of(obj), in_equipment=in_equipment)
 
-    walk(getattr(build, "powers", None))
-    walk(getattr(build, "equipment", None))
+    walk(getattr(build, "powers", None), in_equipment=False)
+    walk(getattr(build, "equipment", None), in_equipment=True)
     return out
 
 
@@ -3273,7 +3342,7 @@ def _compute_stats_from_hero(
     # until 2026-12-01 a bodysuit bought as Equipment gave its wearer rPD 0
     # (6E2 p.105: bought defenses add).
     for p in purchases:
-        terms = terms + defence_terms(p)
+        terms = terms + defence_terms(p.purchase, pd_ed=p.pd_ed)
     pd, ed, rpd, red, md, powd, flashd = compose_defences(
         cv("PD"), cv("ED"), terms)
 

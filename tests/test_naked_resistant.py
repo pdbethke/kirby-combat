@@ -157,9 +157,12 @@ def test_resistant_advantage_on_bare_pd_power_row() -> None:
             assigned_modifiers=[StubModifier(xmlid="RESISTANT")],
         ),
     ]
-    c = _make(pd=10, powers=powers)
+    # The stub's sheet is what kirby-cost totals: natural 10 plus the PD
+    # Power's 10, which the sheet holds (RULING R25, controller, 2026-12-04;
+    # it used to be added a second time here).
+    c = _make(pd=20, powers=powers)
     s = c.combat_stats()
-    # Total PD = 10 char + 10 power = 20; rPD = 10 (just the power)
+    # Total PD = 20 on the sheet; rPD = 10 (just the power)
     assert s.pd == 20
     assert s.rpd == 10
 

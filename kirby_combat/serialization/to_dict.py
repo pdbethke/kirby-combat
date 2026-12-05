@@ -204,7 +204,8 @@ def to_dict(obj: Any) -> Any:
             )
             base = _compute_stats_from_hero(
                 obj.hero, ActivationContext(in_hero_id=obj.state.in_hero_id),
-                purchases=defence_purchases(obj.hero, fit=as_written),
+                purchases=defence_purchases(obj.hero, fit=as_written,
+                                            held_slots={}),
                 slots={})
             snapshot["undrained"] = {
                 "ocv": base.ocv, "dcv": base.dcv, "omcv": base.omcv,
