@@ -30,9 +30,11 @@ RULINGS
   as far as its size (as enumeration's `_no_range_area_covers`); a ranged
   power must be inside its range and have line of sight
   (`resolution.line_of_sight.has_line_of_sight`, 6E1 p.339 for Indirect).
-  RULING: a ranged power's range is a MAXIMUM, the metres `hero_view` sets
-  from its Active Points (`AttackPower.range_m`; the loader cites no page
-  for the cap itself). KNOWN ENGINE GAP, recorded for a later fix:
+  A ranged power's range is a MAXIMUM: 10m a base point (6E1 p.131), the
+  cost engine's `range_value` (`AttackPower.range_m`); a Line Of Sight
+  power (6E1 p.346; every Mental Power) has no metres and reaches whom he
+  perceives (RULING F4, controller 2026-12-05). Both through the one
+  reading, `actions.reach.reaches_at_range`. KNOWN ENGINE GAP, recorded for a later fix:
   `enumerate_actions` does not yet gate maximum range on ranged offers (only
   line of sight), so an enemy may be OFFERED a shot this picture says
   cannot reach. The picture follows the rule, not the gap.
@@ -177,8 +179,13 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
         reach = (float(enemy.combat_stats().reach_m) if view is None
                  else attack_reach_m(enemy, view))
         return within_reach(d, reach).in_reach
-    if d > float(view.range_m or 0) + _EPS_M:
+    from kirby_combat.actions.reach import reaches_at_range
+
+    target = session.combatants[target_id]
+    if not reaches_at_range(enemy, target, view, distance_m=d, scene=scene):
         return False
+    if view.line_of_sight:
+        return True                 # perceiving him is its line (6E1 p.346)
     from kirby_combat.enumeration import _has_modifier
 
     if _has_modifier(view, "INDIRECT"):

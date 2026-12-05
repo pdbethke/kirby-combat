@@ -6,7 +6,7 @@ Blocked shots chip the wall but cost END — acceptable exchange when
 staying alive longer wins the attrition fight.
 
 Preconditions:
-  * Actor has at least one ranged damaging attack (range_m > 0,
+  * Actor has at least one ranged damaging attack (is_ranged, Line Of Sight too,
     damage_dice > 0, non-mental).
 
 Terrain linkage:
@@ -49,7 +49,7 @@ class FightFromCover(Tactic):
             tactic_name=self.name,
             rationale=(
                 f"Actor has ranged attack ({best.name}, {best.damage_dice}d6, "
-                f"range {best.range_m}m). Moving to cover then shooting "
+                f"range {'line of sight' if best.line_of_sight else f'{best.range_m}m'}). Moving to cover then shooting "
                 "maximises defense while maintaining offense."
             ),
             steps=[

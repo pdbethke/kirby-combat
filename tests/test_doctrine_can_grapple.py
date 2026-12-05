@@ -59,6 +59,7 @@ class _Stats:
 
 class _Gun:
     xmlid = "RKA"; name = "Colt revolver"; damage_dice = 2; range_m = 100.0
+    is_ranged, line_of_sight = True, False
 
 
 class _Man:

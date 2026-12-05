@@ -7,7 +7,7 @@ their next phase. Best used against a high-damage incoming strike
 where eating the full damage would stun or KO the defender.
 
 Preconditions:
-  * Actor has at least one melee attack (range_m == 0) — Block is an
+  * Actor has at least one melee attack (not is_ranged) — Block is an
     HTH maneuver and requires the actor to have melee capability.
 
 Terrain linkage:

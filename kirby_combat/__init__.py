@@ -177,6 +177,12 @@ from kirby_combat.resolution.object_damage import (  # noqa: E402
 from kirby_combat.resolution.reduced_by_range import (  # noqa: E402
     range_is_known_for,
 )
+# The one reading of whether a ranged attack reaches a man (6E1 p.131;
+# Line Of Sight 6E1 p.346, RULING F4): seats rank and gate by it rather
+# than reading `range_m`, which is 0.0 for a Line Of Sight attack.
+from kirby_combat.actions.reach import (  # noqa: E402
+    ranged_reach_m, reaches_at_range,
+)
 from kirby_combat.tables import range_penalty  # noqa: E402
 from kirby_combat.template import CombatTemplate, RAW_SUPERHEROIC  # noqa: E402
 from kirby_combat.serialization import from_dict, json_schema, to_dict  # noqa: E402
@@ -325,7 +331,7 @@ __all__ = [
     "ImpactTarget", "apply_attack_to_construct", "apply_autofire_to_construct",
     "blocking_wall_for_shot", "compute_damage", "compute_defense",
     "compute_impact_damage_dice", "gate_ranged_attack", "has_line_of_sight",
-    "range_is_known_for", "range_penalty",
+    "range_is_known_for", "range_penalty", "ranged_reach_m", "reaches_at_range",
     # Rules configuration
     "CombatTemplate", "RAW_SUPERHEROIC",
     # Terrain durability, 6E2 p173

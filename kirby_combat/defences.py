@@ -160,7 +160,7 @@ def is_hth(kind: str, view: Any) -> bool:
 
 def _ranged(view: Any) -> bool:
     # The same reading `loop.reactions._is_hth` makes of a view's range.
-    return bool(getattr(view, "is_ranged", (getattr(view, "range_m", 0) or 0) > 0))
+    return bool(view.is_ranged)     # Line Of Sight too (6E1 p.346)
 
 
 _THREAT_KINDS = (PRESENCE_KINDS | MENTAL_KINDS | DARKNESS_KINDS | FLASH_KINDS

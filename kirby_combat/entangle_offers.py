@@ -76,9 +76,14 @@ def _in_reach(session, actor, victim, power, reach_m: float) -> bool:
     distance = (distances_from(session.scene, actor, [victim]) or {}).get(victim.id)
     if distance is None:
         return True                      # a fight on no map gates no range
-    if getattr(power, "is_ranged", False):
-        return distance <= float(getattr(power, "range_m", 0) or 0)
-    return distance <= max(reach_m, float(getattr(power, "reach_m", 0) or 0))
+    if power.is_ranged:
+        # The one reading of ranged reach (6E1 p.131; Line Of Sight 6E1
+        # p.346, RULING F4): `actions.reach.reaches_at_range`.
+        from kirby_combat.actions.reach import reaches_at_range
+
+        return reaches_at_range(actor, victim, power, distance_m=distance,
+                                scene=session.scene)
+    return distance <= max(reach_m, float(power.reach_m))
 
 
 def attack_entangle_offers(session: "CombatSession", actor, allies: Iterable,

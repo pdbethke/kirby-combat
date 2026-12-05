@@ -64,6 +64,7 @@ class _Gun:
     name = "Colt revolver"
     damage_dice = 2
     range_m = 100.0
+    is_ranged, line_of_sight = True, False
 
 
 class _Fists:
@@ -71,6 +72,7 @@ class _Fists:
     name = "Fists"
     damage_dice = 2
     range_m = 0.0
+    is_ranged, line_of_sight = False, False
 
 
 class _Man:

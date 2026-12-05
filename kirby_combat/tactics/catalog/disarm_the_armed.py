@@ -40,11 +40,11 @@ def _is_a_weapon(attack) -> bool:
     """A thing that can be taken out of a hand.
 
     Reach is the test, not the xmlid: a Disarm removes a WEAPON, and a
-    man's fists are not one. `range_m > 0` is how this package already
+    man's fists are not one. `is_ranged` is how this package already
     separates a gun from a punch (`_is_melee`), so the same question gets
     the same answer here.
     """
-    return (getattr(attack, "range_m", 0) or 0) > 0
+    return attack.is_ranged
 
 
 def _armed_enemies(situation: Situation) -> list:

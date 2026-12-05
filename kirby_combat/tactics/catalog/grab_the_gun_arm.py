@@ -37,8 +37,7 @@ def _armed(enemy) -> bool:
     Grab that pins a man's fists buys far less than one that pins the
     hand holding a Colt.
     """
-    return any((getattr(a, "range_m", 0) or 0) > 0
-               for a in attacks_in_sight(enemy))
+    return any(a.is_ranged for a in attacks_in_sight(enemy))
 
 
 def _grabbable(situation: Situation) -> list:
@@ -82,7 +81,7 @@ class GrabTheGunArm(Tactic):
         # that does the most damage if it is left free.
         target = max(candidates, key=lambda e: max(
             (getattr(a, "damage_dice", 0) or 0) for a in attacks_in_sight(e)
-            if (getattr(a, "range_m", 0) or 0) > 0))
+            if a.is_ranged))
         name = getattr(target, "name", None) or getattr(target, "id", "him")
         return Plan(
             tactic_name=self.name,

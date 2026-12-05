@@ -363,3 +363,52 @@ def test_bare_hands_reach_an_enemy_beside_him_and_no_farther():
                        armed("her", None, side=VILLAINS),
                        armed("me", None, side=HEROES)).sessions[0]
     assert threat_picture(_situation(far)).i_can_reach == frozenset()
+
+
+# ── Line Of Sight powers reach whom he perceives (fix round 1, I1) ────────────
+
+def _ravel_and_bokor(apart_m: float, *, wall: bool = False):
+    """Peter's Ravel and Bokor as written, ``apart_m`` apart. Each has a
+    Line Of Sight mental power (Ravel's Brain Poke, Bokor's Tetrodotoxin
+    Powder: 6E1 p.346, range_value -1) and a Standard Range one."""
+    from dataclasses import replace
+
+    import pytest
+
+    from kirby_combat.hero_view import HeroCombatant
+    from kirby_combat.scene.scene import Position, Wall
+    from tests.corpus import require_authored
+
+    ravel = replace(HeroCombatant.from_build(require_authored("Ravel"), id="me"),
+                    side=HEROES)
+    bokor = replace(HeroCombatant.from_build(require_authored("Bokor"), id="her"),
+                    side=VILLAINS)
+    los = [a for a in bokor.attacks if a.line_of_sight]
+    if not los:
+        pytest.fail("Bokor's build holds no Line Of Sight attack")
+    walls = [Wall(id="w", name="brick", height_m=6.0, blocks_los=True,
+                  blocks_movement=True,
+                  segment=(Position(apart_m / 2, -20.0, 0.0),
+                           Position(apart_m / 2, 20.0, 0.0)),
+                  cover_level=4, body=10, def_value=6,
+                  climb_difficulty=0)] if wall else []
+    scene = scene_with({"me": (0, 0, 0), "her": (apart_m, 0, 0)}, walls=walls)
+    return encounter_on(scene, ravel, bokor).sessions[0]
+
+
+def test_a_line_of_sight_power_reaches_past_every_standard_range():
+    """70m: past Bokor's Digitalis dust (50m, 6E1 p.131), so only his Line Of
+    Sight Tetrodotoxin Powder reaches. Item 8 made its range_m 0.0 and the
+    picture read it as reaching nobody."""
+    s = _ravel_and_bokor(70.0)
+    s = _use(s, "her", next(a.name for a in s.combatants["her"].attacks
+                            if a.line_of_sight))
+    pic = threat_picture(_situation(s))
+    assert pic.enemies_who_can_reach_me == 1
+    assert any(line.can_reach_me for line in pic.lines)
+    assert pic.i_can_reach == frozenset({"her"})        # his Brain Poke
+
+
+def test_a_line_of_sight_power_reaches_nobody_he_cannot_perceive():
+    s = _ravel_and_bokor(70.0, wall=True)
+    assert threat_picture(_situation(s)).i_can_reach == frozenset()

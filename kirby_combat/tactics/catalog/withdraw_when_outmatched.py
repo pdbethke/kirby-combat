@@ -47,15 +47,18 @@ from kirby_combat.tactics.library import register
 def _longest_reach(combatant) -> float:
     """The furthest this fighter can hurt anybody, in metres.
 
-    A melee-only fighter's reach is `reach_m`; a gun's is `range_m`.
+    A melee-only fighter's reach is `reach_m`; a gun's is `ranged_reach_m`.
     Reading the max over both means an unarmed man scores about a metre
     and a rifleman scores a hundred, which is the comparison that
     matters.
     """
+    from kirby_combat.actions.reach import ranged_reach_m
+
     best = 0.0
     for attack in getattr(combatant, "attacks", None) or []:
-        best = max(best, float(getattr(attack, "range_m", 0.0) or 0.0),
-                   float(getattr(attack, "reach_m", 0.0) or 0.0))
+        # A Line Of Sight attack reaches without limit (6E1 p.346):
+        # `ranged_reach_m` is the one reading.
+        best = max(best, ranged_reach_m(attack), float(attack.reach_m))
     return best
 
 

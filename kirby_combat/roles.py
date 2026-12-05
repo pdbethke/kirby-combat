@@ -41,13 +41,16 @@ def classify_role(
     Decision tree (first match wins):
       * has mental / control attack → "controller"
       * has support power (Aid / Healing / Succor) → "support"
-      * primary attack has range_m ≥ 50 → "ranged_blaster"
+      * an attack reaching 50m or more (`actions.reach.ranged_reach_m`;
+        a Line Of Sight one without limit) → "ranged_blaster"
       * fallback → "aggressive_brawler"
 
     The names match the four starter profiles seeded by PR-1's
     migration. Future profile additions can land alongside without
     reshaping this function.
     """
+    from kirby_combat.actions.reach import ranged_reach_m
+
     powers = list(getattr(combatant, "attacks", []) or [])
     xmlids = {(p.xmlid or "").upper() for p in powers}
     if xmlids & MENTAL_XMLIDS:
@@ -55,7 +58,7 @@ def classify_role(
     if xmlids & SUPPORT_XMLIDS:
         return "support"
     longest_range = max(
-        (float(getattr(p, "range_m", 0) or 0) for p in powers),
+        (ranged_reach_m(p) for p in powers),   # Line Of Sight: no limit (6E1 p.346)
         default=0.0,
     )
     if longest_range >= 50:

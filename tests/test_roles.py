@@ -25,6 +25,12 @@ class _Power:
     range_m: float = 0.0
     id: int = field(default_factory=lambda: next(_IDS))
 
+    @property
+    def is_ranged(self) -> bool:
+        return self.range_m > 0
+
+    line_of_sight = False
+
 
 @dataclass
 class _Maneuver:

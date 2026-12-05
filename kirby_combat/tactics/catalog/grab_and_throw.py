@@ -7,7 +7,7 @@ Even without environmental targets a throw creates distance and
 disrupts the enemy's next action.
 
 Preconditions:
-  * Actor's best attack is melee (range_m == 0) AND STR ≥ 30
+  * Actor's best attack is melee (not is_ranged) AND STR ≥ 30
     (≥6d6 STR unarmed — robust enough to reliably complete a grab).
 
 Terrain linkage:

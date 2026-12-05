@@ -435,3 +435,24 @@ def test_a_prone_target_is_easier_to_hit():
         return out.session.combatants["b"].state.current_stun < 40
     assert not landed(False)
     assert landed(True)
+
+
+@pytest.mark.parametrize("los,offered", [(False, False), (True, True)])
+def test_a_line_of_sight_blast_shoots_an_entangle_off_past_any_metres(los, offered):
+    """Fix round 1, I2. The ally is 30m off; the Blast's Standard Range is
+    20m (6E1 p.131), so plain it does not reach. Bought Line Of Sight (6E1
+    p.346, RULING F4) it reaches whom he sees: item 8 made its range_m 0.0
+    and the offer read it as reaching nobody."""
+    from kirby_combat.loop.run import _situation_for
+
+    zap = replace(blast("a-eb", 4), range_m=0.0 if los else 20.0,
+                  line_of_sight=los, no_range_modifier=los, is_ranged=True)
+    scene = scene_with({"a": (0, 0, 0), "c": (30, 0, 0), "b": (40, 0, 0)})
+    enc = encounter_on(scene, armed("a", zap, side=VILLAINS, dex=30),
+                       armed("c", None, side=VILLAINS, dex=5),
+                       armed("b", None, side=HEROES, dex=10))
+    s, _ = Entangle.apply(enc.sessions[0], attacker_id="b", target_id="c",
+                          entangle_body=2, entangle_pd=2, entangle_ed=2,
+                          transparency=Transparency.NONE, both_take_damage=False)
+    kinds = {a.kind for a in _situation_for(s, "a").menu}
+    assert ("attack_entangle" in kinds) is offered

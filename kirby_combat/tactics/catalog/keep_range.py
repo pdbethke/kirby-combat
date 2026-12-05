@@ -5,8 +5,8 @@ should stay back.  The enemy must spend their move to close; every
 meter of separation is a free phase advantage for the shooter.
 
 Preconditions (combatant-shaped — Situation carries no distance data):
-  * Actor has at least one ranged attack (range_m > 0).
-  * At least one enemy lacks any ranged attack (range_m == 0 on all
+  * Actor has at least one ranged attack (`is_ranged`, Line Of Sight too).
+  * At least one enemy lacks any ranged attack (none `is_ranged` among
     their attacks, or they have no attacks at all).
 
 Note: if ALL enemies also have ranged attacks the range advantage is
@@ -25,8 +25,7 @@ def _has_any_ranged(combatant) -> bool:
     for a in getattr(combatant, "attacks", []):
         if (
             (a.damage_dice or 0) > 0
-            and a.range_m is not None
-            and a.range_m > 0
+            and a.is_ranged          # Line Of Sight too (6E1 p.346)
             and (a.xmlid or "").upper() not in _MENTAL_XMLIDS
         ):
             return True

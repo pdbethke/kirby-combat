@@ -225,6 +225,10 @@ UNDEMONSTRATED = {
     # Range test (6E1 p.390) instead of mirroring it. The engine's examples
     # never need to ask it: `enumerate_actions` does, inside the menu.
     "range_is_known_for",
+    # Added 0.44.0 (fix round 1, I1-I3): the one reading of ranged reach,
+    # so a seat never gates on `range_m` (0.0 for Line Of Sight, 6E1
+    # p.346). The examples never ask: the engine's readers do.
+    "ranged_reach_m", "reaches_at_range",
 }
 
 
@@ -300,3 +304,11 @@ def test_range_is_known_for_is_on_the_surface():
 
     assert "range_is_known_for" in kirby_combat.__all__
     assert kirby_combat.range_is_known_for is range_is_known_for
+
+
+def test_the_one_reading_of_ranged_reach_is_on_the_surface():
+    import kirby_combat
+    from kirby_combat.actions.reach import ranged_reach_m, reaches_at_range
+
+    assert kirby_combat.ranged_reach_m is ranged_reach_m
+    assert kirby_combat.reaches_at_range is reaches_at_range

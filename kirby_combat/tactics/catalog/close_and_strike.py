@@ -6,7 +6,7 @@ the strongest HTH or HKA.  If already adjacent, skip the move and
 strike immediately.
 
 Preconditions:
-  * Actor's best attack (highest damage_dice) is melee (range_m == 0
+  * Actor's best attack (highest damage_dice) is melee (not is_ranged
     or uses_str True with no range).
 
 The STR-based strike through ``actor.attacks`` already reflects the

@@ -22,6 +22,7 @@ failed. `shortfall_m` gives the caller "1.4m short of reach" to write down.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 #: Tolerance for float noise in computed landing positions. A target at
@@ -105,3 +106,44 @@ def maneuver_reach_m(combatant, wielded) -> float:
         return float(combatant.combat_stats().reach_m)
     return attack_reach_m(combatant, wielded)
 
+
+
+def ranged_reach_m(attack) -> float:
+    """How far a RANGED attack reaches, in metres: its maximum Range (6E1
+    p.131, `AttackPower.range_m`), or without limit for a Line Of Sight
+    attack (6E1 p.346; `math.inf`), which `reaches_at_range` gates by
+    perception instead. 0.0 for a melee attack, whose reach is
+    `attack_reach_m`. The one reading of "how far can this hurt anybody"
+    for every reader that ranks attacks by reach (tactics, roles)."""
+    if not attack.is_ranged:
+        return 0.0
+    if attack.line_of_sight:
+        return math.inf
+    return float(attack.range_m)
+
+
+def reaches_at_range(attacker, target, attack, *, distance_m: float,
+                     scene) -> bool:
+    """Whether a RANGED attack of ``attacker``'s reaches ``target``.
+
+    Standard Range (6E1 p.131): ``distance_m`` within its metres; line of
+    fire is the caller's (an Indirect power needs none). Line Of Sight (6E1
+    p.346): any distance at which he perceives the man (RULING F4,
+    controller 2026-12-05), by the engine's own `perception.perceive`,
+    mentally for a mental power (6E1 p.104-105) and with Targeting senses
+    and sight otherwise. The one reading for every reader of ranged reach:
+    the threat picture, the Entangle offers, the tactics. A melee attack is
+    not asked (`attack_reach_m`); asking raises.
+    """
+    if not attack.is_ranged:
+        raise ValueError(
+            f"{attack.name!r} is a melee attack: its reach is "
+            "attack_reach_m (6E2 p.56), not a range")
+    if attack.line_of_sight:
+        from kirby_combat.odds import is_mental
+        from kirby_combat.perception import perceive
+
+        seen = perceive(attacker, target, scene)
+        return (seen.targetable_mental if is_mental(attack)
+                else seen.targetable_physical)
+    return float(distance_m) <= float(attack.range_m) + _EPS_M
