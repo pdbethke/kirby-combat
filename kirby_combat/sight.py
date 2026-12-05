@@ -146,14 +146,31 @@ def rolled_perception(session: "CombatSession", observer_id: str
     and a Haymaker spend the Phase, and their later menus (the Held Action
     used out of turn, the Haymaker landing) must still see the man he found.
     A log with no `FightRead` of his (a hand-built session) counts every roll.
+
+    A PHASE THAT ENDS BEFORE HIS READ ENDS THE WINDOW TOO (final review M1).
+    A man Stunned or recovering, held by a Presence Attack, surrendered, lost
+    in a Mental Illusion, coming back on the board, or skipped (down, or the
+    Phase already spent on an Abort) spends the Phase before `read_the_fight`
+    runs, so no `FightRead` marks its start. Every Phase of his ends in
+    exactly one `PhaseSpent` (`loop/run._mark_acted`), so a `PhaseSpent` with
+    no `FightRead` of his since his previous one is a Phase that began without
+    a read: the window closes there. It closes at that Phase's end rather
+    than its start; nothing such a Phase does before the spend reads his
+    recorded perception dice, so the answer is the same.
     """
     out: dict[str, tuple[tuple[int, ...], ...]] = {}
+    read_this_phase = False
     for event in session.event_log:
         kind = getattr(event, "kind", None)
         if getattr(event, "combatant_id", None) != observer_id:
             continue
         if kind == "FightRead":
             out = {}
+            read_this_phase = True
+        elif kind == "PhaseSpent":
+            if not read_this_phase:
+                out = {}
+            read_this_phase = False
         elif kind == "PerceptionRolled":
             out[event.target_id] = tuple(tuple(r) for r in event.dice)
     return out
