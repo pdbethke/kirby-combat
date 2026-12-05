@@ -169,11 +169,20 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
     # THE RECOIL: a fraction of what was ROLLED, against his own defenses.
     if result.hit and result.damage is not None:
         if through:
-            knocked = (result.knockback is not None
-                       and not result.knockback.resisted
-                       and result.knockback.distance_m > 0)
-            fraction = (MOVE_THROUGH_RECOIL
-                        if knocked or not template.use_knockback
+            # 6E2 p.72: half if the blow did Knockback OR Knockdown, the full
+            # damage if it did neither. It read Knockback alone and gave half
+            # whenever the template had Knockback off, so under every Heroic
+            # template (Knockdown, RULING F5) a Move Through that knocked
+            # nobody down cost half (fix round 1, review I2).
+            from kirby_combat.wounds import knocked_down_on
+
+            knocked = ((result.knockback is not None
+                        and not result.knockback.resisted
+                        and result.knockback.distance_m > 0)
+                       or (result.knockback is not None
+                           and result.knockback.knocked_down)
+                       or knocked_down_on(_row_of(session, actor.id, action.kind)))
+            fraction = (MOVE_THROUGH_RECOIL if knocked
                         else MOVE_THROUGH_RECOIL_NO_KNOCKBACK)
         else:
             fraction = MOVE_BY_RECOIL
@@ -194,6 +203,18 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
         session=session, kind=action.kind, action_id=action.action_id,
         result=result, events=_events_since(start_session, session),
     )
+
+
+def _row_of(session, attacker_id: str, kind: str) -> dict:
+    """The row this maneuver's blow just wrote (`resolve_attack_in_session`,
+    labelled with ``maneuver``). Raises when there is none: the recoil is read
+    off the blow, never guessed."""
+    for event in reversed(session.event_log):
+        payload = getattr(event, "result_payload", None) or {}
+        if (event.kind == "ActionResolved" and payload.get("maneuver") == kind
+                and getattr(event.author, "id", None) == attacker_id):
+            return payload
+    raise LookupError(f"no {kind} row by {attacker_id!r} to read the recoil from")
 
 
 def _recoil(session, attacker_id, power, result, fraction, *, template):

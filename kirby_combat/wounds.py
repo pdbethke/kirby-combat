@@ -213,6 +213,20 @@ def after_the_wound(session: "CombatSession", attack: Any, result: Any, *,
     return session, out
 
 
+def knocked_down_on(row: dict) -> bool:
+    """Whether the blow this row records Knocked him Down (6E2 p.114): under
+    the Impairing/Disabling rule (`wound["knockdown"]`) or on its own
+    (`KNOCKDOWN`). RULING (fix round 1, I2): "did Knockdown" (6E2 p.72) is
+    the man going down; an Impairing hit he keeps his feet against (a made
+    DEX Roll) knocked nobody down, though he gives ground."""
+    alone = row.get(KNOCKDOWN)
+    if alone is not None and alone["fell"]:
+        return True
+    wound = row.get(WOUND)
+    down = wound.get("knockdown") if wound is not None else None
+    return bool(down is not None and down["fell"])
+
+
 def knockdown(session, wound: dict, *, roller) -> dict:
     """6E2 p.114: an Impairing wound is a DEX Roll or fall; Disabling, down.
 
