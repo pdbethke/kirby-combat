@@ -55,7 +55,7 @@ def _eb(dice=6):
         half_die=False, plus_one=False,
         damage_type="normal", defense_type="ed", range_m=60.0,
         uses_str=False, str_min=0,
-        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True,
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True, line_of_sight=False,
     )
 
 
@@ -65,7 +65,7 @@ def _hka(dice=2):
         half_die=False, plus_one=False,
         damage_type="killing", defense_type="pd", range_m=0.0,
         uses_str=True, str_min=0,
-        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False,
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False, line_of_sight=False,
     )
 
 

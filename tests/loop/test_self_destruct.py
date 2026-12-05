@@ -44,7 +44,8 @@ def _one_charge(man, power_id="sd"):
     """Give ``man`` the build power behind his view, with 1 Charge."""
     charges = SimpleNamespace(xmlid="CHARGES", alias_for_vector="1", option_id="ONE")
     man.hero.powers.append(SimpleNamespace(
-        id=power_id, xmlid="RKA", assigned_modifiers=[charges], sub_powers=[]))
+        id=power_id, xmlid="RKA", assigned_modifiers=[charges], sub_powers=[],
+        range_value=0))                  # kirby-cost's: a self-only blast
     return man
 
 

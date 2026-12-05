@@ -47,7 +47,7 @@ def _power(active_points, *, dice=8, charges=None, reduced_end=False):
         range_m=100.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True,
         source_id="eb", active_points=active_points,
-        charges=charges, reduced_end=reduced_end, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        charges=charges, reduced_end=reduced_end, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 
 

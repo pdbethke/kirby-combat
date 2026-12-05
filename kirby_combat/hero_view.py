@@ -2039,7 +2039,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             is_ranged=False,
             reach_m=stats.reach_m, reduced_penetration=False, reduced_by_range=False,
             # His bare hand: no weapon, no weapon Reach (6E2 p.203).
-            weapon_reach_m=0.0,
+            weapon_reach_m=0.0, line_of_sight=False,
         )
 
     def _str_characteristic_id(self) -> Optional[str]:
@@ -3981,6 +3981,12 @@ class MeleeViewNeedsTheBuild(Exception):
     `_try_attack`'s "not an attack that builds" net cannot swallow it."""
 
 
+class RangeNotStated(LookupError):
+    """An attack power with no ``range_value``: its maximum Range (6E1
+    p.131, p.346) is the cost engine's to state. Not a ValueError, so
+    `_try_attack`'s "not an attack" test cannot swallow it."""
+
+
 def _build_attack_power(
     power,
     *,
@@ -4126,29 +4132,32 @@ def _build_attack_power(
     except (TypeError, ValueError):
         active_points = 0
 
-    # Range: HKA / STR-based attacks have no range; RKA + Blast etc. do.
+    # Range. 6E1 p.131: Standard Range is 10m x the Character Points of the
+    # BASE power (Adders and Advantages not counted); No Range is HTH
+    # range. 6E1 p.346: a Line Of Sight power has no Range in metres and no
+    # Range Modifier but needs line of sight. The cost engine derives it
+    # (kirby-cost `range_value`, HD's getRangeValue: -1 is Line Of Sight,
+    # 0 no range). This read Active Points as metres (a tenth of the book,
+    # and growing with Advantages), falling back to ``levels`` and 0.0.
     if xmlid in {"HKA", "KILLINGATTACKHTH", "STR", "HANDTOHANDATTACK", "HA"}:
-        range_m = 0.0
+        range_value = 0
     else:
-        # Standard 6E ranged power: range = active points / 5 in meters.
-        # We don't have active_cost for sure (some HDC parses fail);
-        # fall back to levels * 5 / 5 = levels meters.
-        ap = getattr(power, "active_cost", None)
-        try:
-            range_m = float(ap) if ap else float(getattr(power, "levels", 0))
-        except (TypeError, ValueError):
-            range_m = 0.0
-
-    # NO RANGE (-1/2). 6E1 p.131: "If a Power has No Range, the character
-    # using it ... only has to be in HTH Combat range to use it." HD writes
-    # the Limitation NORANGE (NORANGEMODIFIER is the +1/2 Advantage, a
-    # different thing). It was never read, so every No Range power --- a
-    # Damage Shield, a No Range Cone, a Blast bought as a punch (6E1 p.233)
-    # --- was fired from across the map at its full Active Points in metres.
+        if not hasattr(power, "range_value"):
+            raise RangeNotStated(
+                f"{getattr(power, 'name', '?')!r} ({xmlid}, id "
+                f"{getattr(power, 'id', '?')}) states no range_value: pass "
+                "the cost engine's (kirby-cost GenericObject.range_value, "
+                "metres, -1 for Line Of Sight)")
+        range_value = int(power.range_value)
+    # NO RANGE (-1/2, HD's NORANGE; NORANGEMODIFIER is the +1/2 Advantage,
+    # a different thing). kirby-cost already gives it 0; kept explicit.
     if _has_modifier(power, "NORANGE"):
-        range_m = 0.0
-
-    is_ranged = range_m > 0
+        range_value = 0
+    line_of_sight = range_value == -1
+    range_m = float(range_value) if range_value > 0 else 0.0
+    is_ranged = range_m > 0 or line_of_sight
+    if line_of_sight:
+        no_range_modifier = True
     # A melee attack reaches as far as he does (6E2 p.56) plus its own
     # weapon's Reach (6E2 p.203, bought as Stretching on the weapon, 6E1
     # p.286; `weapon_reach_m`).
@@ -4216,5 +4225,5 @@ def _build_attack_power(
         framework_name=framework_name,
         slot_id=slot_id,
         reduced_penetration=reduced_penetration,
-        reduced_by_range=reduced_by_range,
+        reduced_by_range=reduced_by_range, line_of_sight=line_of_sight,
     )

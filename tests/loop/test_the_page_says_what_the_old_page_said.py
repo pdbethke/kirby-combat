@@ -266,7 +266,7 @@ def _mentalist(id_: str, side: str, dex: int):
             xmlid="MENTALBLAST", name="Mind Blast", damage_dice=6, half_die=False,
             plus_one=False, damage_type="normal", defense_type="md", range_m=None,
             uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
-            increased_stun_mult=0, source_id=f"{id_}-mb", is_ranged=False, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0)],
+            increased_stun_mult=0, source_id=f"{id_}-mb", is_ranged=False, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False)],
     )
     return c
 

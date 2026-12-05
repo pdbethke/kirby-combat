@@ -258,6 +258,13 @@ class AttackPower:
     #: for the weapon's by carrying a sentinel. Keyword-only, as
     #: `reduced_penetration` is.
     weapon_reach_m: float = field(kw_only=True)
+    #: A Line Of Sight attack (6E1 p.346; a Mental Power's range, or the +1/2
+    #: Advantage): no maximum Range in metres (``range_m`` is 0.0) and no
+    #: Range Modifier, but he must have line of sight. kirby-cost's
+    #: ``range_value`` -1. REQUIRED, with no default, keyword-only, as
+    #: `reduced_penetration` is: a sentinel in ``range_m`` would be read as
+    #: metres by any reader that forgot it.
+    line_of_sight: bool = field(kw_only=True)
 
 
 @dataclass
@@ -494,6 +501,7 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
             increased_stun_mult=0,
             is_ranged=False,
             reach_m=BASE_REACH_M, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+            line_of_sight=False,
         )
 
     @property

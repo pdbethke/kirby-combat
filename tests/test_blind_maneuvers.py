@@ -62,7 +62,7 @@ def _blast(source_id: str) -> AttackPower:
         damage_type="normal", defense_type="ed", range_m=100,
         uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        source_id=source_id, is_ranged=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        source_id=source_id, is_ranged=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 
 

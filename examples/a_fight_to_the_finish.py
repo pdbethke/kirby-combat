@@ -67,7 +67,7 @@ BLAST = AttackPower(
     # `_is_melee` reads THIS field first. A 100m Blast left at the
     # False default is classified hand-to-hand and gated away by
     # reach the moment a Scene supplies real distances.
-    is_ranged=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+    is_ranged=True, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
 )
 
 

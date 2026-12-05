@@ -40,6 +40,19 @@ class _StubPower:
     assigned_adders: list = field(default_factory=list)
     id: int = field(default_factory=lambda: next(_STUB_IDS))
 
+    @property
+    def range_value(self) -> int:
+        """kirby-cost's maximum Range (0.44.0 reads it): -1 for a mental
+        power's Line Of Sight (6E1 p.346), 0 for No Range, else 10m a base
+        point (6E1 p.131)."""
+        mods = {getattr(m, "xmlid", "") for m in self.assigned_modifiers}
+        if self.xmlid in ("EGOATTACK", "MENTALBLAST", "MINDCONTROL",
+                          "MENTALILLUSIONS", "TELEPATHY", "MINDSCAN"):
+            return -1
+        if "NORANGE" in mods:
+            return 0
+        return 10 * int(self.active_cost or self.levels * 5)
+
 
 @dataclass
 class _StubChar:

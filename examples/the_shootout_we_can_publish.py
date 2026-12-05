@@ -65,7 +65,7 @@ def revolver(name: str, dice: int = 2, *, minus_one: bool = True,
         defense_type="pd", range_m=range_m, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
         is_ranged=True, source_id=f"gun-{name.lower().replace(' ', '-')}",
-        charges=charges, active_points=30, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        charges=charges, active_points=30, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 
 
@@ -77,7 +77,7 @@ def shotgun() -> AttackPower:
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=15.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True,
-        source_id="gun-coach", charges=2, active_points=45, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        source_id="gun-coach", charges=2, active_points=45, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 
 

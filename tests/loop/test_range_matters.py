@@ -142,7 +142,7 @@ def _to_hit_at(distance_m: float, *, bought_off: bool):
         plus_one=False, damage_type="normal", defense_type="pd",
         range_m=200.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=True,
-        no_range_modifier=bought_off, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        no_range_modifier=bought_off, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
     return resolve_to_hit(
         AttackInput(

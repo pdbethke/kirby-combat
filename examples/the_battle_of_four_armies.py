@@ -80,7 +80,7 @@ def _blast(source_id: str) -> AttackPower:
         # False default is classified hand-to-hand and gated away by
         # reach the moment a Scene supplies real distances.
         is_ranged=True,
-        source_id=source_id, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        source_id=source_id, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 
 

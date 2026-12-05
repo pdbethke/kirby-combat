@@ -26,7 +26,7 @@ def _fist() -> AttackPower:
         damage_type="normal", defense_type="pd", range_m=0,
         uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        source_id="w2", is_ranged=False, reach_m=2.0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        source_id="w2", is_ranged=False, reach_m=2.0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 
 

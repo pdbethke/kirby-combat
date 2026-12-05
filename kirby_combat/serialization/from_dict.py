@@ -129,6 +129,12 @@ class FightPredates043(ValueError):
     must be re-recorded."""
 
 
+class FightPredates044(ValueError):
+    """A recorded AttackPower with no `line_of_sight`: the fight was recorded
+    before kirby-combat 0.44.0, when an attack's maximum Range became the
+    cost engine's (6E1 p.131, p.346), and must be re-recorded."""
+
+
 def _coerce_field(field_type: Any, value: Any) -> Any:
     """Best-effort coerce a primitive value into its declared type.
 
@@ -557,6 +563,15 @@ def from_dict(data: Any) -> Any:
                 "an attack to carry its weapon's own Reach (6E2 p.203). "
                 "Re-record it from the canonical character with "
                 "HeroCombatant.from_build(...).")
+        elif type_name == "AttackPower" and "line_of_sight" not in data:
+            # Old fights are disposable (Peter, 2026-12-03), as above.
+            raise FightPredates044(
+                f"attack {data.get('name')!r} (source {data.get('source_id')!r}) "
+                "was recorded without `line_of_sight`: the fight predates "
+                "kirby-combat 0.44.0, when an attack's maximum Range became "
+                "10m a base point (6E1 p.131) and a Line Of Sight attack "
+                "stopped being read as metres (6E1 p.346). Re-record it "
+                "from the canonical character with HeroCombatant.from_build(...).")
         elif type_name == "DefenseItem" and "on_sheet" not in data:
             # Same: a defense recorded before 0.43.0 does not say whether
             # its points are on the stat block (`DefenseItem.on_sheet`).

@@ -88,7 +88,7 @@ def targets_for(action, power, target) -> tuple:
 
 
 def is_ranged(power) -> bool:
-    """6E1 p.169 (Aid) and p.234 (Healing) are No Range; p.197's Drain is
+    """6E1 p.169 (Aid) and p.233 (Healing) are No Range; p.197's Drain is
     "10m x Base Points"; the Ranged Advantage (6E1 p.132, p.344) makes a No
     Range power ranged. The cost engine says which: `is_ranged` (kirby-cost
     0.13.1, HD's own ``range_value != 0`` test). HD's ``range`` field says
@@ -138,6 +138,7 @@ def _attack_view(power):
         # A touch Drain bought on a long weapon reaches with it (6E2 p.203,
         # 6E1 p.286); a ranged one has no Reach (RULING R22).
         weapon_reach_m=0.0 if is_ranged(power) else weapon_reach_m(power),
+        line_of_sight=line_of_sight(power),
     )
 
 

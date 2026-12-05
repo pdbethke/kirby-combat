@@ -39,7 +39,7 @@ def blast(source_id: str, dice: int = 8, range_m: int = 100) -> AttackPower:
         # Blast was classified hand-to-hand and the reach gate dropped it
         # the moment the loop started passing real distances. It looked
         # exactly like the Scene plumbing breaking ranged attacks.
-        is_ranged=range_m > 0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        is_ranged=range_m > 0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 
 

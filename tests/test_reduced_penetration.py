@@ -40,7 +40,7 @@ def _claws(dice: int, *, killing: bool = True, half: bool = False,
         damage_type="killing" if killing else "normal", defense_type="pd",
         range_m=0.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, source_id="claws",
-        reduced_penetration=split, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False,
+        reduced_penetration=split, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False, line_of_sight=False,
     )
 
 

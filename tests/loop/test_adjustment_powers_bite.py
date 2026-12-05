@@ -185,7 +185,7 @@ def test_a_drain_on_a_power_takes_its_dice():
         xmlid="HKA", name="Claws", damage_dice=2, half_die=False, plus_one=False,
         damage_type="killing", defense_type="pd", range_m=0.0, uses_str=True,
         str_min=0, armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        source_id="claws", active_points=30, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False,
+        source_id="claws", active_points=30, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False, line_of_sight=False,
     )
     wolf = fighter("wolf", side=HEROES, armed=False)
     wolf.attacks.append(hka)

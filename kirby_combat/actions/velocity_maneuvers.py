@@ -147,7 +147,7 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
         increased_stun_mult=0,
         # 6E2 p.133: STR costs 1 END per 10 points used, the price of any
         # 10 Active Points. The movement's own END is the move's.
-        active_points=str_used, is_ranged=False, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        active_points=str_used, is_ranged=False, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
     ocv = -math.floor(velocity / 10.0) if through else MOVE_BY_OCV
     dcv = MOVE_THROUGH_DCV if through else MOVE_BY_DCV

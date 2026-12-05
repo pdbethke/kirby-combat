@@ -34,7 +34,7 @@ def _bite(dice: int, *, half: bool = False, plus_one: bool = False,
         range_m=30.0, uses_str=False, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, source_id="nip",
         reduced_penetration=False, reduced_by_range=False,
-        weapon_reach_m=0.0, is_ranged=True,
+        weapon_reach_m=0.0, is_ranged=True, line_of_sight=False,
     )
 
 

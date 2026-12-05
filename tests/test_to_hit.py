@@ -64,7 +64,7 @@ def make_power(range_m: float | None = None) -> AttackPower:
         armor_piercing=0,
         penetrating=0,
         increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
-        is_ranged=range_m is not None and range_m > 0,
+        is_ranged=range_m is not None and range_m > 0, line_of_sight=False,
     )
 
 

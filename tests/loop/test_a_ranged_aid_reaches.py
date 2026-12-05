@@ -1,6 +1,6 @@
-"""A Ranged Aid reaches; a plain one is touch (6E1 p.169, p.234, p.132).
+"""A Ranged Aid reaches; a plain one is touch (6E1 p.169, p.233, p.132).
 
-Aid (6E1 p.169) and Healing (6E1 p.234) are No Range powers; bought with the
+Aid (6E1 p.169) and Healing (6E1 p.233) are No Range powers; bought with the
 Ranged Advantage (6E1 p.132, p.344) they work at Standard Range. HD's
 ``range`` field says only whether a power is ranged BY DEFAULT and stays
 "No" on a Ranged Aid; kirby-cost's `is_ranged` and `range_value` (0.13.1)

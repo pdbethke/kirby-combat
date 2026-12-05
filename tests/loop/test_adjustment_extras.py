@@ -98,9 +98,9 @@ def _area_drain(*adders, input="DEX"):
     power = _AreaPower("DRAIN", "Weakening Cloud", 3,
                        assigned_modifiers=[_area(7, *adders)])
     power.input = input
-    power.range, power.range_value = "Yes", 300
+    power.range = "Yes"
     power.is_ranged = True                         # kirby-cost 0.13.1
-    return power
+    return power                                   # range_value: 10m x 30 = 300
 
 
 def test_an_area_drain_drains_everyone_in_it_from_one_roll():

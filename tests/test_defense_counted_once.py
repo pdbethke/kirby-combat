@@ -67,7 +67,7 @@ def _attack(*, killing=True, defense="pd", ap=0, dice=4) -> AttackPower:
         defense_type=defense, range_m=0.0, uses_str=False, str_min=0,
         armor_piercing=ap, penetrating=0, increased_stun_mult=0,
         source_id="claws", is_ranged=False, reduced_penetration=False,
-        reduced_by_range=False, weapon_reach_m=0.0)
+        reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False)
 
 
 def test_two_resistant_protections_and_natural_pd():

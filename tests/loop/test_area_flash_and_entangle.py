@@ -52,6 +52,14 @@ class _Power:
     sub_powers: list = field(default_factory=list)
     id: int = field(default_factory=lambda: next(_IDS))
 
+    @property
+    def range_value(self) -> int:
+        """kirby-cost's maximum Range: Line Of Sight (-1) for a Mental
+        Power (6E1 p.346), else 10m a base point (6E1 p.131)."""
+        if self.xmlid in ("MINDCONTROL", "EGOATTACK", "MENTALBLAST"):
+            return -1
+        return 10 * int(self.active_cost)
+
 
 def _area(size=7, *adders):
     return _Mod("AOE", levels=size, option_id="RADIUS",

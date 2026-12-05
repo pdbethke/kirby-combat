@@ -47,3 +47,15 @@ def test_an_attack_recorded_without_reduced_by_range_is_refused_by_name():
     with pytest.raises(FightPredates043,
                        match="without `reduced_by_range`.*Re-record"):
         from_dict(old)
+
+
+def test_an_attack_recorded_before_0_44_is_refused_by_name():
+    """0.44.0: the attack states `line_of_sight` (6E1 p.346, batch B item 8);
+    a row without it held Active Points as its range and is refused."""
+    from kirby_combat.serialization.from_dict import FightPredates044
+
+    old = _without_the_key(to_dict(session_of(fighter("a"), fighter("b"))),
+                           "line_of_sight")
+    with pytest.raises(FightPredates044,
+                       match="without `line_of_sight`.*predates kirby-combat 0.44.0"):
+        from_dict(old)

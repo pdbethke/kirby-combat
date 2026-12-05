@@ -14,7 +14,7 @@ WHAT CHANGED (2026-10-26):
   special-effect group such as "Fire Powers", or a ratio split it cannot
   read) is NOT OFFERED: an offer the resolver would have to guess at is
   the shape this engine has removed everywhere else.
-- Aid and Healing are No Range (6E1 p.169, p.234): an ally across the map
+- Aid and Healing are No Range (6E1 p.169; Healing p.233): an ally across the map
   is not offered. Drain's range is "10m x Base Points" (p.197), Dispel's
   the same (p.195); both come from the cost engine.
 - Healing is offered only on someone who has lost something it restores:

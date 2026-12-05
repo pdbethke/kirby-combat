@@ -38,7 +38,7 @@ def _claws(id_="lad"):
         plus_one=False, damage_type="killing", defense_type="pd",
         range_m=0.0, uses_str=True, str_min=0, armor_piercing=0,
         penetrating=0, increased_stun_mult=0, is_ranged=False, reach_m=1.0,
-        source_id="lad-hka", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0,
+        source_id="lad-hka", reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     ))
     return c
 
