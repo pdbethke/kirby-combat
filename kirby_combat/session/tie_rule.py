@@ -2,12 +2,10 @@
 
 6E2 p.21 gives a default and an explicit alternative:
 
-    "the GM should resolve the situation by having both characters make
-    DEX Rolls ... The character who succeeds with his DEX Roll by the most
-    gets to act first"
+    the GM has both men roll DEX, and whoever makes it by more goes first
 
-    "Alternately, the GM may dispense with the DEX Roll ... the character
-    with the highest INT acts first (if their INTs are also tied, use PRE)"
+    or the GM may skip the DEX Roll and let the higher INT act first, then the
+    higher PRE if INT ties
 
 RANDOM is not from the books; it is the campaign option the engine already
 declared as `template.randomize_dex_ties` and never wired up.
@@ -40,8 +38,8 @@ def dex_roll_target(dex: int) -> int:
 
     Callers MUST pass printed DEX (`stats.dex`), never any effective/boosted
     DEX. 6E1 p.116 is explicit that a power like Lightning Reflexes which
-    lets a character act sooner does not touch his Skill Rolls: "his
-    Agility Skill Rolls remain 12-". Lightning Reflexes' effective-DEX boost
+    lets a character act sooner does not touch his Skill Rolls: his Agility
+    Skill Rolls stay at 12-. Lightning Reflexes' effective-DEX boost
     applies to acting order only -- this function must never be handed
     that boosted value, so it takes the plain characteristic as a
     bare int (not a combatant, so there is nothing to read the wrong field

@@ -44,7 +44,7 @@ def determine_status_changes(
     # 6E2 p.109's own example: 10 BODY dies at −10, 8 BODY at −8.
     dead = body_after <= -max_body
 
-    # Dying: "A character at or below 0 BODY is dying" (6E2 p.109), and
+    # Dying: a man at 0 BODY or below is dying (6E2 p.109), and
     # he loses 1 BODY each Turn until he is Dead or someone stops it ---
     # see `dying.bleed_out`, applied at the Post-Segment 12 hook the same
     # page puts it on.
@@ -52,9 +52,9 @@ def determine_status_changes(
     # NOT KNOCKED OUT, and this is the distinction the engine was missing:
     # `is_down` folds "STUN <= 0 or BODY <= 0" into one boolean, which is
     # the right answer to "can he keep fighting" and the wrong DESCRIPTION
-    # of what happened. 6E2 p.105: "A character can have 0 BODY or
-    # negative BODY and still have lots of STUN --- he's dying, but awake
-    # and active." A replay showed a man at 0 BODY badged only "KO".
+    # of what happened. 6E2 p.105: a man at 0 BODY or less may still have plenty
+    # of STUN, dying but awake and acting. A replay showed a man at 0 BODY badged
+    # only "KO".
     #
     # NOT ALSO DEAD. Past the threshold there is nothing left to bleed
     # out, and two mutually exclusive words on one status card help

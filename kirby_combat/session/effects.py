@@ -41,11 +41,7 @@ class AdjustmentEffect:
 
 @dataclass(frozen=True)
 class AdjustmentInstance:
-    """One Adjustment on one stat, tracked on its own (6E1 p.139: "each one
-    affects a character separately for purposes of determining when the
-    character recovers lost points - they don't all lump together ... track
-    each use of Drain separately", and "You should also apply this rule to
-    positive Adjustment Powers").
+    """One Adjustment on one stat, tracked on its own (6E1 p.139: each use returns on its own clock rather than being pooled; track every Drain separately, and positive Adjustment Powers work the same way).
 
     ``id`` is the `AdjustmentApplied` that started it. ``turn_ends`` counts
     the Post-Segment 12s that have passed since it landed (a
@@ -207,10 +203,9 @@ def flash_state(session: "CombatSession", combatant_id: str) -> FlashState:
     """Walk the log accumulating FlashApplied / FlashRecovered events.
 
     A FlashApplied on a Sense Group already Flashed changes NOTHING. 6E1
-    p.228: "If a character's affected by a Flash, generally he can't suffer
-    any further effect from other Flashes of the same Sense Group ... until
-    the first Flash wears off." This fold used to ADD the second Flash's
-    Segments (citing "6E2 §Flash", which says no such thing) while
+    p.228: a man under a Flash takes no more effect from another Flash of the
+    same Sense Group until the first one ends. This fold used to ADD the second
+    Flash's Segments (citing "6E2 §Flash", which says no such thing) while
     ``Flash.is_flashed`` overwrote with them: two folds, two answers, neither
     the book's. ``Flash.apply`` no longer emits one, and this fold agrees
     with the rule for a log that has one. FlashRecovered sets the explicit

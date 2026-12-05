@@ -1,30 +1,30 @@
 """What a Presence Attack does to the PHASE --- the attacker's and the target's.
 
-Three rules the deleted driver (the parked consumer's driver, removed in kirby-api 70ad60f) enforced
-and the engine's loop did not:
+Three rules the deleted driver (the parked consumer's driver, removed in
+kirby-api 70ad60f) enforced and the engine's loop did not:
 
 1. **A Presence Attack takes No Time** (6E2 p.25, Actions Table: "Make a
-   Presence Attack --- No Time"; p.20: a character may make one "or perform
-   any other Actions that take no time" even on top of a Full Phase Action).
+   Presence Attack --- No Time"; p.20: a character may make one or take any
+   other Action that costs no time even on top of a Full Phase Action).
    The loop spent the attacker's Phase on it, so shouting cost as much as
    shooting and nobody ever did both.
 
    ONE PER PHASE IS A RULING, NOT THE BOOK. p.20 says Actions that take no
-   time may be performed "as often as he wishes". A chooser offered a free
+   time may be performed as many times as he likes. A chooser offered a free
    action with no limit can pick it forever --- the driver's first version
    did exactly that and looped without end --- and the dice of a second
    shout in the same breath would be a second roll at the same men for the
    same moment. So: one Presence Attack per Phase, in his own Phase. Recorded
    here as a GM ruling.
 
-2. **Impressed: he hesitates** (6E2 p.139, at PRE: "He hesitates enough so
-   that the attacker may act before him that Phase"). `presence_state` has
+2. **Impressed: he hesitates** (6E2 p.139, at PRE: he pauses long enough that
+   the attacker may act before him that Phase). `presence_state` has
    folded `yields_to_id` for a long time and nothing read it. Now, at the
    top of his next Phase, if the man who impressed him still has a Phase to
    come in this Segment, he steps back behind him (`PresenceYielded`).
 
 3. **Very impressed: a Half Phase Action only** (6E2 p.139, at PRE+10: he
-   "only performs a Half Phase Action during his next Phase").
+   acts for only a Half Phase in his next Phase).
    `PresenceTier.half_phase` was never read. `half_phase_only` answers it;
    `kirby_combat/action_time.py` gives him one Half Phase instead of two,
    the same economy every other Phase runs on.

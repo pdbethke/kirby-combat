@@ -1,11 +1,10 @@
 """The MCV Attack Roll, on the live path --- one door for every Mental Power.
 
-6E1 p.150: "Characters target Mental Powers with Mental Combat Value (MCV),
-using an MCV Attack Roll"; p.151: "Once a character makes a successful MCV
-Attack Roll, he makes an Effect Roll." The arithmetic has lived in
-``mental_combat.resolve_mental_to_hit`` for a long time and was called by its
-unit tests and nothing else, so every Mental Blast, Mind Control, Telepathy
-and Mental Illusion the engine ever resolved hit automatically.
+6E1 p.150: Mental Powers are aimed with MCV, by an MCV Attack Roll; p.151:
+after a successful MCV Attack Roll he makes an Effect Roll. The arithmetic has
+lived in ``mental_combat.resolve_mental_to_hit`` for a long time and was called
+by its unit tests and nothing else, so every Mental Blast, Mind Control,
+Telepathy and Mental Illusion the engine ever resolved hit automatically.
 
 ONE FUNCTION, because this engine's dominant defect is a rule at one door
 and not the others (`actions/recording.py::_fold_session_cvs`). The CVs are
@@ -14,8 +13,7 @@ so a Stunned target's halved DMCV (6E2 p.106) and an Aid or Drain to either
 value apply here exactly as they do to an OCV. The pure arithmetic is still
 ``resolve_mental_to_hit``'s; this hands it the modifiers as deltas.
 
-No Range Modifier (6E1 p.150: "The Range Modifier does not apply to Mental
-Powers").
+No Range Modifier (6E1 p.150: Mental Powers take no Range Modifier).
 """
 from __future__ import annotations
 

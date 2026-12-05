@@ -4,13 +4,13 @@ Two things a man may do when it is NOT his Phase, both of which the parked
 kirby-api driver did and the engine did not:
 
 1. **ABORT TO A DEFENCE WHEN ATTACKED** (driver ``_maybe_abort``, deleted in
-   70ad60f). 6E2 p.24: "Typically a character must declare an Abort when an
-   attacker announces he's attacking that character, but before any rolls are
-   made." Dodge and Block were offered only on the defender's OWN Phase, so
-   the out-of-turn Abort --- the reason Abort exists --- never happened.
+   70ad60f). 6E2 p.24: an Abort is usually declared when an attacker says he is
+   attacking the man, before any dice are rolled. Dodge and Block were offered
+   only on the defender's OWN Phase, so the out-of-turn Abort --- the reason
+   Abort exists --- never happened.
 
-2. **USING A HELD ACTION** (driver ``_resolve_release_held``). 6E2 p.22: "A
-   character can usually use a Held Action ... at any time". The engine let a
+2. **USING A HELD ACTION** (driver ``_resolve_release_held``). 6E2 p.22: a Held
+   Action can usually be used whenever he likes. The engine let a
    man Hold and never asked him again: `run_phase` passed no
    ``open_held_action_ids``, so ``release_held`` was never offered, and a held
    Phase was simply a Phase thrown away.
@@ -161,9 +161,7 @@ def nameable_powers(combatant) -> tuple[str, ...]:
 
 
 def _used_his_phase_this_segment(session: "CombatSession", combatant_id: str) -> bool:
-    """6E2 p.24: "Once a character has performed an Attack Action or otherwise
-    used his full Phase in a particular Segment, he cannot Abort to any
-    Action until the next Segment.\""""
+    """6E2 p.24: after an Attack Action, or once his whole Phase in a Segment is used, he cannot Abort to anything until the next Segment."""
     timeline = session.timeline
     return any(
         slot.combatant_id == combatant_id and slot.has_acted
@@ -181,9 +179,9 @@ def may_abort(session: "CombatSession", defender_id: str, attacker) -> bool:
     * already Aborted, inside the lockout (6E2 p.24);
     * Stunned or recovering (6E2 p.106: "he cannot even Abort");
     * used his Phase this Segment (6E2 p.24, quoted on the helper above);
-    * Surprised (6E2 p.24: "Characters who are Surprised normally cannot
-      Abort their next Phase; they have, after all, been taken unawares");
-    * concentrating (6E1 p.374: "nor may he Dodge or take any other Actions").
+    * Surprised (6E2 p.24: a Surprised man usually cannot Abort his next Phase,
+      having been caught off guard);
+    * concentrating (6E1 p.374: and may not Dodge or take any other Action).
     """
     from kirby_combat.actions.reactive.abort import is_aborting
     from kirby_combat.actions.recording import _surprise_for
@@ -199,8 +197,7 @@ def may_abort(session: "CombatSession", defender_id: str, attacker) -> bool:
     if (_used_his_phase_this_segment(session, defender_id)
             and usable_hold(session, defender_id) is None):
         # A Held Action is the exception: Larkin, having made a Half Move
-        # and Held the rest, "could Abort to Dodge and sacrifice his Held
-        # Half Phase" (6E2 p.24).
+        # and Held the rest, could give up his Held Half Phase to Abort to a Dodge (6E2 p.24).
         return False
     from kirby_combat.rage import rage_state
 
@@ -213,8 +210,8 @@ def may_abort(session: "CombatSession", defender_id: str, attacker) -> bool:
     from kirby_combat.concentration import concentrating
 
     if concentrating(session, defender_id) is not None:
-        # 6E1 p.374: concentrating, "nor may he Dodge or take any other
-        # Actions" until his next Phase.
+        # 6E1 p.374: concentrating, and may not Dodge or take any other Action
+        # until his next Phase.
         return False
     surprise = _surprise_for(session, attacker, defender)
     if surprise is not None and surprise.applies:
@@ -273,8 +270,7 @@ _DIVE_BEARINGS = 24
 
 
 def dive_mode(session: "CombatSession", defender_id: str) -> str:
-    """The mode he dives with. 6E2 p.87 moves him "with the mode of movement
-    used". RULING: the mode he is using now is Flight if he is in the air
+    """The mode he dives with. 6E2 p.87 moves him by the movement mode he was using. RULING: the mode he is using now is Flight if he is in the air
     (`impact.is_airborne`) and Running otherwise."""
     from kirby_combat.impact import is_airborne
 
@@ -384,8 +380,8 @@ def reaction_menu(
 
     No Abort at all for a kind that is not an attack on a man
     (`REACTABLE_KINDS`), or for a target that is not a combatant (an Image).
-    Block is offered only against hand-to-hand attacks (6E2 p.59: "Blocks
-    only affect Ranged attacks with the GM's permission"). Against an Area
+    Block is offered only against hand-to-hand attacks (6E2 p.59: a Block works
+    against Ranged attacks only if the GM allows it). Against an Area
     Of Effect attack rolled at the point Dodge, Block and Roll With The
     Punch are not offered (6E1 p.321, `defences`); a Surface is rolled
     against his DCV (6E1 p.323) and takes the single-target menu. Dive for
@@ -485,7 +481,7 @@ def _dive(session: "CombatSession", defender_id: str, attacker_id: str,
           offer: LegalAction, *, roller) -> "CombatSession":
     """Make the Dive for Cover ``offer`` names, now, at the announcement.
 
-    6E2 p.87: he is at the point "when the attack goes off" only if the dive
+    6E2 p.87: he is at the point when the attack is made only if the dive
     is made before it does, so the DEX Roll is made here and the area reads
     its victims after the move. Success records `MovementResolved` to the
     destination, and he is prone (`statuses._is_prone`). Failure moves
@@ -547,9 +543,9 @@ def react_to_attack(
     ``roller`` is the loop's dice: a Dive for Cover rolls its DEX Roll here
     (6E2 p.87, `_dive`).
 
-    A man Holding his Action Aborts with it: 6E2 p.24, "If he's Holding a
-    Phase or Half Phase, he may Abort to use his Held Action to perform a
-    defensive Action; in that case he doesn't lose any more Phases."
+    A man Holding his Action Aborts with it: 6E2 p.24, a man Holding a Phase or
+    Half Phase may spend the Held Action on the defensive Action he Aborts to,
+    and then loses no further Phases.
     """
     from kirby_combat.actions.held_action import HeldAction
     from kirby_combat.actions.reactive.abort import mark_aborting, mark_aborting_with_held
@@ -619,8 +615,7 @@ def _held_at(session: "CombatSession", held: "HeldActionDeclared") -> tuple[int,
 
 
 def _lapsed(session: "CombatSession", held: "HeldActionDeclared") -> bool:
-    """6E2 p.22: "he loses any Held Action when the next Segment in which he
-    has a Phase begins, because he can only have one Phase at a time.\""""
+    """6E2 p.22: his Held Action is lost when the next Segment in which he has a Phase starts, since he can hold only one Phase at a time."""
     from kirby_combat.session.timeline import next_phase
     from kirby_combat.tables import segments_for_spd
 
@@ -674,10 +669,9 @@ _NOT_FROM_A_HOLD = frozenset({"hold", "release_held"})
 def _contest_dex(session, holder, actor, roller) -> tuple[bool, str]:
     """6E2 p.22's contested DEX Roll: does the holder act before the actor?
 
-    "If two characters want to perform an Action at the same time, each
-    character should make a DEX Roll ... the character whose DEX Roll
-    succeeds by the most gets to act first. If both characters make the roll
-    by the same amount, their Held Actions occur simultaneously."
+    Two men who want to act at the same moment each roll DEX, and the one who
+    makes it by more goes first; equal margins mean both Held Actions happen at
+    once.
 
     RULING: this engine resolves one action at a time, so "simultaneously"
     cannot be run as such; a tie goes to the man whose Phase it is, and the

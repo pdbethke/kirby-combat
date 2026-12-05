@@ -1,28 +1,23 @@
 """Mental Illusions --- an ILLUSION named before the roll, the level it needs,
 what the victim then does, and the damage an illusory attack can deal.
 
-6E1 p.250: the mentalist makes an MCV Attack Roll; "If he succeeds, he defines
-the illusion he wants the target to perceive, and the GM determines what level
-of effect he needs on the Mental Illusions Effects Table to create that
-illusion. The character then makes a standard Effect Roll, subtracts the
-target's Mental Defense (if any), and compares the result ... If the Effect
-Roll is not sufficient to reach the desired level, the attack has no effect
-... If the Effect Roll is high enough ... the illusion is established in the
-target's mind; the target won't know he's experiencing an illusion until he
-succeeds with a Breakout Roll." Modelled exactly as Mind Control's ORDER was:
-the attacker picks one of ``ILLUSIONS`` as the offer, and an established
-result is a continuing effect folded by ``mental/continuing.py``, broken by
-the same Breakout Rolls ("On the target's first Phase after a Mental Illusion
-is established, he may attempt to see through or 'disbelieve' the illusion by
-making a Breakout Roll", p.250).
+6E1 p.250: the mentalist makes an MCV Attack Roll; on a hit he describes the
+illusion and the GM sets the level needed on the Mental Illusions Effects
+Table; the Effect Roll, less any Mental Defense, must reach that level or
+nothing happens, and if it does the illusion takes hold and the target does not
+know it until he makes a Breakout Roll. Modelled exactly as Mind Control's
+ORDER was: the attacker picks one of ``ILLUSIONS`` as the offer, and an
+established result is a continuing effect folded by ``mental/continuing.py``,
+broken by the same Breakout Rolls (in his first Phase after the illusion takes
+hold he may try to see through it with a Breakout Roll, p.250).
 
 THE SET OF ILLUSIONS is the book's own combat-relevant examples from each row
 of the Effects Table (p.250 lists what each level covers; p.251 the EGO+30
 row; p.253 harmful illusions). RULING, cosmetic changes (EGO+0) are not
-offered: p.250's cosmetic list ("making friends look like (but not act like)
-enemies", "a handgun looks like a different model handgun") changes nothing
-the victim does, and "For the first three levels of Mental Illusions, the
-victim still interacts with the real world" (p.251).
+offered: p.250's cosmetic list (friends seem to be enemies, though they do not
+behave like them, one handgun seems to be another model) changes nothing
+the victim does, and at the three lowest levels of Mental Illusions the victim
+still deals with the real world (p.251).
 
 NOT APPLIED, as for Mind Control: the +/-10 for an illusion that matches or
 contradicts a Psychological Complication, the +20 to make it remembered as
@@ -47,10 +42,9 @@ from kirby_combat.tables import mental_illusion_degree
 class IllusoryHarm(enum.Enum):
     """What an illusory attack may take off the victim (6E1 p.251 table, p.253).
 
-    "If the attacker declares his Effect Roll at +10, the victim can take
-    STUN from illusory attacks; if at +20, the character can take BODY and
-    STUN." Normal Damage either way (p.253: "A character can take Normal
-    Damage from a Mental Illusion").
+    An Effect Roll declared at +10 lets illusory attacks do him STUN; at +20,
+    STUN and BODY. Normal Damage either way (p.253: a Mental Illusion can do
+    Normal Damage).
     """
     STUN = "stun"
     STUN_AND_BODY = "stun_and_body"
@@ -70,12 +64,12 @@ class Illusion:
     #: What the victim perceives, for the offer's summary.
     shows: str
     #: The illusionist vanishes from his perception (p.250, major change:
-    #: "important objects (enemies, ...) ... vanish if present").
+    #: important things, foes among them, disappear if they are there).
     hides_caster: bool
     #: His own side look and act like enemies (p.250, major change).
     allies_as_foes: bool
     #: He perceives nobody to fight (p.250, completely alters the setting:
-    #: "a battlefield appears to be a peaceful meadow").
+    #: a battlefield seems to be a quiet meadow).
     no_foes: bool
     #: He no longer interacts with the real world (p.251, EGO+30).
     entranced: bool
@@ -83,8 +77,8 @@ class Illusion:
     harm: IllusoryHarm | None
 
 
-#: p.253: "Typically causing damage requires at least 'major changes to
-#: setting' (EGO +10)", plus the table's +10 (STUN) or +20 (BODY and STUN).
+#: p.253: doing damage usually needs at least major changes to the setting (EGO
+#: +10), plus the table's +10 (STUN) or +20 (BODY and STUN).
 _MAJOR = 10
 ILLUSIONS: tuple[Illusion, ...] = (
     Illusion(
@@ -137,24 +131,20 @@ def illusion_named(name: str) -> Illusion:
         ) from None
 
 
-#: RULING, 6E1 p.253: "The defense against damage from illusions is the
-#: appropriate defense for the illusory attack: PD for an illusory fist, ED
-#: for an illusory laser beam". The engine's illusory attack is the book's
-#: own example, the Varanyi's energy pistol, so ED. The GM option to add
-#: Mental Defense is not taken: Mental Defense already came off the Effect
+#: RULING, 6E1 p.253: the defense against illusory damage is the one that fits the
+#: illusory attack: PD for a fist, ED for a laser. The engine's illusory attack is
+#: the book's own example, the Varanyi's energy pistol, so ED. The GM option to
+#: add Mental Defense is not taken: Mental Defense already came off the Effect
 #: Roll that sized the attack.
 ILLUSORY_ATTACK_DEFENSE = "ed"
 
 #: Normal Damage costs 5 Active Points per 1d6 (6E1 p.249 prices a Blast so),
-#: which is how p.253's Storvak example turns "40 (the points of effect
-#: rolled on the dice)/5" into 8d6.
+#: which is how p.253's Storvak example turns 40 points of effect rolled, divided by 5 into 8d6.
 _ACTIVE_POINTS_PER_DIE = 5
 
 
 def illusory_attack_dice(effect_total: int, power_active_points: int) -> int:
-    """6E1 p.253: "The maximum Active Points in an illusory attack equals the
-    Effect Roll achieved with the Mental Illusions dice or the Active Points
-    in the Mental Illusions power, whichever is less." The Effect Roll
+    """6E1 p.253: an illusory attack's Active Points are capped at the lower of the Mental Illusions Effect Roll and the power's own Active Points. The Effect Roll
     "achieved" is the one after Mental Defense, the figure compared with the
     table."""
     if power_active_points <= 0:
@@ -206,8 +196,7 @@ def resolve_mental_illusion(
         raise ValueError(
             f"Combatant {attacker.id} is not marked as mentalist; cannot use Mental Illusion"
         )
-    # 6E1 p.151: "Roll these dice, total them, and subtract the target's
-    # Mental Defense (if any)."
+    # 6E1 p.151: roll and total these dice, less any Mental Defense.
     rolled = sum(effect_dice_values)
     total = max(0, rolled - int(target.md))
     margin = total - target.ego

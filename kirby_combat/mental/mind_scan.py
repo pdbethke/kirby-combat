@@ -1,19 +1,17 @@
 """Mind Scan --- finding a mind, and the lock-on that lets other powers reach it.
 
-6E1 p.263-266. A character with Mind Scan "makes an MCV Attack Roll versus the
-DMCV of the target mind" at an OMCV penalty for the number of minds searched
-(`attack_roll.mind_scan_omcv_modifier`). If it hits, "He declares the desired
-Mind Scan level and makes a standard Effect Roll using the Mind Scan Effects
-Table. If the Effect Roll is not enough to reach the desired level, the Mind
-Scan has no effect ... If the Effect Roll is enough to achieve the desired
-effect, the character has 'locked on' to the target with Mind Scan."
+6E1 p.263-266. A character with Mind Scan an MCV Attack Roll against the target
+mind's DMCV at an OMCV penalty for the number of minds searched
+(`attack_roll.mind_scan_omcv_modifier`). If it hits, he names the Mind Scan
+level he wants and makes an Effect Roll on the Mind Scan Effects Table; short
+of that level the Mind Scan does nothing, and reaching it locks him on to the
+target.
 
-The Effects Table (p.266) is read against "total rolled on Mind Scan dice -
-Mental Defense". Its levels:
+The Effects Table (p.266) is read against the Mind Scan dice total less Mental Defense. Its levels:
 
 * Greater than EGO --- Mind Link or first-level Telepathy, the direction.
-* EGO +10 --- "Mentalist can use all Mental Powers ... on target".
-* EGO +20 --- "He can attack with all attacks."
+* EGO +10 --- The mentalist may use any of his Mental Powers on the target.
+* EGO +20 --- He may use every attack he has.
 
 A fight scans for one reason --- to put Mental Powers on somebody it cannot
 see --- so the level a combatant DECLARES is ``mental_powers``. The other two

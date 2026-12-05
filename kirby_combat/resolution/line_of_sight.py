@@ -4,10 +4,9 @@ Composes scene.geometry.line_of_sight_clear (raycast against walls) with the
 Indirect advantage carve-out per 6E1 p339 §USING INDIRECT POWERS IN COMBAT.
 
 Per 6E1 p339:
-    "Indirect does not allow an attacker to bypass a target's personal
-     defenses [...] The purpose of Indirect is to get the Source Point of
-     the attack on the other side of the obstacle, or to create a Path for
-     the attack that bypasses the obstacle to hit the target point."
+    Indirect does not get past the target's own defenses; it only moves where
+    the attack starts to the far side of an obstacle, or gives it a path around
+    the obstacle to the target point.
 
 The engine encodes this as a single boolean: indirect_advantage = True
 means LoS is automatic for the attack-targeting check (the wall doesn't
@@ -49,8 +48,8 @@ def has_line_of_sight(
         return False
     # A solid floor blocks sight as surely as a wall. Surfaces were never
     # consulted here, so a combatant under a rooftop could be seen and shot
-    # through it (6E1 p150 -- LOS is "direct perception ... with a Targeting
-    # Sense"). Checked after walls so the cheaper, far more common wall gate
+    # through it (6E1 p150 -- LOS is perceiving him directly with a Targeting
+    # Sense). Checked after walls so the cheaper, far more common wall gate
     # short-circuits first.
     return first_blocking_surface(
         attacker_pos, target_pos, getattr(scene, "surfaces", None),

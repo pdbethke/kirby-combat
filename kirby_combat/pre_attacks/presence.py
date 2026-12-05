@@ -9,8 +9,8 @@ Citation: 6E2 p139 (PRE Attack effects table).
 PRE DEFENSE RAISES THE PRE THE ROLL IS JUDGED AGAINST; IT REMOVES NO DICE.
 This module used to say PRE Defense "reduces incoming PRE-attack dice as if
 it were Resistant Defense", and subtracted it from the dice 1-for-1. That is
-not a 6E rule. 6E2 p.137: "Compare the total of the Presence Attack to the
-defender's PRE"; and 6E has no Presence Defense Power --- 6E1 p.178's example
+not a 6E rule. 6E2 p.137: set the Presence Attack's total against the
+defender's PRE; and 6E has no Presence Defense Power --- 6E1 p.178's example
 "Presence Defense" is "+20 PRE; Only To Protect Against Presence Attacks
 (-1)". So a target's PRE Defense is PRE he adds when resisting, and nothing
 else (`pre_attacks/landing.py::pre_defense_of` reads it off the build).
@@ -74,12 +74,11 @@ def resolve_presence_attack(
 
     `target_stunned`, new in Task 3 of ``conditions-must-bite``, defaults
     to ``False`` so every existing caller (none of which pass it) gets
-    today's behaviour back unchanged. 6E2 p.106: "A character who's
-    Stunned or recovering from being Stunned... cannot be affected by
-    Presence Attacks." This function stays a pure resolver of the values
-    it's handed -- it takes no `CombatSession` and does not derive
-    Stunned itself; a session-aware caller (this engine's own recording
-    layer, or kirby-api's driver) is expected to read
+    today's behaviour back unchanged. 6E2 p.106: a man Stunned or recovering
+    from it is not affected by Presence Attacks. This function stays a pure
+    resolver of the values it's handed -- it takes no `CombatSession` and does
+    not derive Stunned itself; a session-aware caller (this engine's own
+    recording layer, or kirby-api's driver) is expected to read
     ``statuses.stunned_or_recovering_for`` and pass the bool in, exactly
     the same shape as `target_pre_defense` already being a caller-supplied
     number rather than something this function looks up.
@@ -148,7 +147,7 @@ def can_act_after(effect: str) -> bool:
 
     Preserves the previous MEANING under the corrected 6E2 p138 names: only
     the worst tiers stop a target outright. RAW is stricter — at "awed"
-    (PRE+20) the target "will not act for 1 Full Phase" (6E2 p139) — but
+    (PRE+20) the target does not act for one Full Phase (6E2 p139) — but
     consuming the table's mechanical consequences is separate work from
     correcting the table.
     """

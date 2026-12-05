@@ -5,32 +5,27 @@ THE ENGINE NEVER READ AUTOFIRE. 62 attack views in the corpus carry it (42
 characters: submachine guns, laser cannons, Flame Barrage, Thornshooting);
 every one fired like a single shot, and `power_modifiers` refused the ten
 Autofire Areas outright. Rapid Fire was offered with them instead, which 6E2
-p.77 forbids: "A character cannot use an Autofire attack as part of a
-Multiple Attack sequence unless he knows the Rapid Autofire Skill".
+p.77 forbids: an Autofire attack can be part of a Multiple Attack only with the
+Rapid Autofire Skill.
 
 THE BOOK, quoted where it is used:
 
-* 6E2 p.44 (single target): one Attack Roll; "the character hits the target
-  one time; in addition, for every full 2 points by which the Attack Roll
-  succeeds, he hits the target an additional time", never more than the
+* 6E2 p.44 (single target): one Attack Roll; a hit lands once, plus once more
+  for each full 2 points of margin on the Attack Roll, never more than the
   shots fired. `actions/autofire.burst_hits`.
 * 6E2 p.44 (multiple targets): the whole line's -1 OCV per 2m on every roll,
-  "a separate Attack Roll for each target", "each target can only get hit
-  one time", a shot into every 2m of the line, and a miss does not stop the
+  one Attack Roll for each target, each target takes at most one hit, a shot
+  into every 2m of the line, and a miss does not stop the
   rest. `actions/autofire.line_penalty`, `shots_for_line`.
-* 6E1 p.329: "A character must pay Endurance (or use up Charges) for each
-  shot he takes"; "Each hit from a Autofire attack applies separately
-  against the target's defenses"; Knockback is "the BODY of the largest
-  attack and add +1 BODY for each additional hit" (6E2 p.116 says the same
-  as "+2m for each additional attack that hit").
-* 6E2 p.44: "Each Autofire shot counts as a separate attack for purposes of
-  determining if the target's Stunned". So each hit is its own pass through
-  the attack door.
-* 6E2 p.45 (Autofire Area, one target point): "the Attack Roll determines
-  how many shots hit the target. The rest are considered misses and have no
-  effect"; and "If the attack misses entirely, make one calculation for
-  where the shots would scatter to ... then apply the damage from that one
-  attack to the affected area."
+* 6E1 p.329: END (or a Charge) is paid for every shot; each Autofire hit counts
+  against his defenses by itself; Knockback is the BODY of the biggest hit, +1
+  BODY for each further hit (6E2 p.116 says the same as 2m more for each further
+  hit).
+* 6E2 p.44: each Autofire shot counts as its own attack when deciding whether
+  he is Stunned. So each hit is its own pass through the attack door.
+* 6E2 p.45 (Autofire Area, one target point): the Attack Roll decides how many
+  shots hit; the others miss and do nothing; and on a clean miss, work out once
+  where the shots scatter, and apply that one attack's damage there.
 
 THE SHAPE, and why. A burst is ONE use of the power --- one Activation Roll
 (6E1 p.375), one declaration, one row carrying the power's id and the shots
@@ -44,12 +39,11 @@ Area's landings are Area uses, each through `area_use` with the burst's roll.
 
 RULINGS, labelled where made:
   * the menu offers the full burst (the most shots the power and its Charges
-    allow) and the single shot (the plain `attack` offer, 6E1 p.329: "he can
-    always choose to fire fewer shots (even just one shot)"), not every count
+    allow) and the single shot (the plain `attack` offer, 6E1 p.329: he may
+    always fire fewer shots, down to one), not every count
     between;
   * the Knockback hit is resolved LAST, so the man is hit by every shot
-    before he flies (6E2 p.116: "The Knockback doesn't protect the character
-    from being hit by any of the Autofire hits");
+    before he flies (6E2 p.116: being knocked back does not save him from the other Autofire hits);
   * a spray's line runs nearest-first from the shooter (6E2 p.44 lets the
     attacker choose; nothing on the menu says how).
 
@@ -194,7 +188,7 @@ def _pay(session, actor, power, shots: int, template):
 def _knockback_order(power, dice_per_hit: list, template) -> list[tuple[Any, bool]]:
     """Each hit's dice, with the one that carries the burst's Knockback last.
 
-    6E1 p.329: "use the BODY of the largest attack" --- BODY ROLLED, as for
+    6E1 p.329: take the BODY of the biggest hit --- BODY ROLLED, as for
     any Knockback (6E2 p.116), so it is read off the dice before anyone's
     defenses, by the same `compute_damage` the door uses.
     """

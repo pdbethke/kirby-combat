@@ -95,9 +95,8 @@ _LADDER = ("no_effect", "impressed", "very_impressed", "awed", "cowed",
 def one_level_lighter(tier: str) -> str:
     """One rung down 6E2 p.139's ladder.
 
-    6E2 p.137: "the effects of a Presence Attack are reduced by one level
-    when applied to anyone against whom the attack isn't specifically
-    directed." Nobody swung at the onlookers --- the blow was aimed at the
+    6E2 p.137: a Presence Attack is one level weaker on anyone it was not aimed
+    at. Nobody swung at the onlookers --- the blow was aimed at the
     man it killed --- so what they take is a level lighter than what a
     Presence Attack thrown AT them would have been.
 
@@ -131,7 +130,7 @@ def presence_from_violence(
 
     WITNESSES ARE EVERY OTHER COMBATANT, which is a simplification and
     should be said out loud: 6E2 p.137 makes a Presence Attack land on
-    "everyone who can hear the character performing it", and this engine
+    everyone who can hear him make it, and this engine
     has a perception layer that could answer that properly. Gating on it
     is the right follow-up; assuming a 5.5m lot is within earshot is fine
     for now and wrong in a warehouse.

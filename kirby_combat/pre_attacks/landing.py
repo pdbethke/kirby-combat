@@ -19,12 +19,11 @@ group, so the two cannot drift apart again:
   table, and the rule here is that a rule that cannot be cited does not
   ship.
 * **One roll for a group.** A group Presence Attack is one terrifying moment
-  judged against each target's PRE (6E2 p.137: it "affects everyone who
-  can hear the character performing it, provided it's intended for them").
-* **A repeat is worth a die less** (6E2 p.140): "Each time a character
-  repeats a Presence Attack, he gets -1d6 of effect (-1d6 on the second
-  attack, -2d6 on the third attack, and so forth)", against "the same
-  targets". Counted per target from the fight's own log
+  judged against each target's PRE (6E2 p.137: it reaches everyone who can hear
+  him, if it is meant for them).
+* **A repeat is worth a die less** (6E2 p.140): each repeat of a Presence
+  Attack is 1d6 weaker (-1d6 the second time, -2d6 the third, and so on), against
+  "the same targets". Counted per target from the fight's own log
   (``repeats_against``), so one group roll is judged on each man's own
   dice. Only CHOSEN Presence Attacks count: the one a violent blow makes
   (``violence.py``) is the blow's, not a shout he repeated. The count is

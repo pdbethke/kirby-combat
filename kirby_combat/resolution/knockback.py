@@ -34,12 +34,10 @@ from kirby_combat.template import CombatTemplate
 class ImpactTarget:
     """A structure the target may slam into. None means open ground.
 
-    6E2 p118: "Regardless of the amount of Knockback rolled, the most dice of
-    Knockback damage a character can take when he hits a structure equals the
-    PD + BODY of the structure. If he's Knocked Back for more meters than two
-    times (2x) the structure's PD + BODY, he takes PD + BODY dice of damage,
-    the structure (or part thereof) shatters, and he continues through the
-    hole (otherwise, he stops)."
+    6E2 p118: however much Knockback is rolled, a man hitting a structure takes
+    at most its PD plus BODY in dice; Knocked Back more than twice that in
+    meters, he takes those dice, breaks through and keeps going, and otherwise
+    he stops.
 
     ``breakable=False`` is a structure that cannot shatter (an authored
     indestructible wall): the cap still applies, and he always stops.
@@ -57,18 +55,16 @@ class ImpactTarget:
 def does_knockback(power) -> bool:
     """Can this power knock anybody back at all (6E2 p.116)?
 
-    "You should limit Knockback to attacks that do damage by directly
-    striking the target - for example, punches, Blasts, Killing Attacks"
-    -- so physical and energy damage against PD or ED. "Attacks that don't
-    inflict BODY damage (such as Mental Blasts and Attack Powers bought
-    with the AVAD Advantage) usually don't cause Knockback." And No
+    Knockback is for attacks that do their damage by striking the target
+    directly, such as punches, Blasts and Killing Attacks
+    -- so physical and energy damage against PD or ED. Attacks that do no BODY,
+    such as Mental Blasts and AVAD attacks, usually cause no Knockback. And No
     Knockback (6E1 p.147) "never does Knockback".
 
-    Does Knockback (+1/4, HD's DOESKB; 6E1 p.335) "enables an Attack Power
-    that normally doesn't do Knockback to do Knockback. The attacker should
-    count the Normal Damage BODY on the effect dice (even if the attack
-    doesn't do BODY damage)" -- which is the BODY `compute_damage` counts
-    for every normal attack, AVAD included.
+    Does Knockback (+1/4, HD's DOESKB; 6E1 p.335) lets an Attack Power that
+    does no Knockback do some, counting the Normal Damage BODY of the effect
+    dice even when the attack does no BODY -- which is the BODY
+    `compute_damage` counts for every normal attack, AVAD included.
     """
     if getattr(power, "no_knockback", False):
         return False
@@ -86,10 +82,8 @@ def knockback_body(power, body_rolled: int, bonus: int) -> int:
 
     The BODY rolled plus any BODY added for Knockback purposes (an Autofire
     burst's +1 per further hit, 6E1 p.329), doubled for Double Knockback:
-    6E1 p.336, "the amount of BODY is doubled for the purposes of
-    determining Knockback before the Knockback Roll is made (If the Power
-    ... allows the character to add points of BODY for Knockback purposes,
-    add those points of BODY before applying the doubling ...)".
+    6E1 p.336, the BODY counts double for Knockback before the Knockback Roll,
+    and any BODY a power adds for Knockback is added before the doubling.
     """
     total = int(body_rolled) + int(bonus)
     return total * 2 if getattr(power, "double_knockback", False) else total
@@ -111,7 +105,7 @@ def compute_impact_damage_dice(distance_m: float, impact_target: ImpactTarget | 
     cap = impact_target.pd + impact_target.body
     if impact_target.breakable and distance_m > impact_target.threshold_m:
         return (cap, True)
-    # "1d6 Normal Damage for every full 2m of Knockback taken", capped.
+    # 1d6 Normal Damage for each full 2m of Knockback (6E2 p.118), capped.
     return (min(int(distance_m) // 2, cap), False)
 
 
@@ -177,7 +171,7 @@ def compute_knockback(
     )
 
     if distance <= 0:
-        # 6E2 p.116: "If the result is 0, the defender is Knocked Down."
+        # 6E2 p.116: a result of 0 knocks the defender down.
         # RULING: only a BODY-minus-roll of exactly 0 knocks him down. A
         # positive result that Knockback Resistance cancels leaves him
         # standing -- the Power exists to keep a man on his feet, and the

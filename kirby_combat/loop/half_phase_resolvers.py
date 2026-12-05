@@ -65,8 +65,7 @@ def _resolve_snap_out_of_rage(
 
     The attempt is the caller's Action; the roll is the raging man's own
     recovery roll, `RageRolled(reason="snapped_out")`, and it counts as his
-    attempt this Turn for the free Post-Segment 12 one ("if he hasn't
-    attempted to recover in that Turn").
+    attempt this Turn for the free Post-Segment 12 one (if he has not tried to recover that Turn).
     """
     from kirby_combat.loop.resolvers import _events_since, _record_outcome
     from kirby_combat.rage import RecoveryOccasion, rage_state, try_to_recover
@@ -96,8 +95,8 @@ def _resolve_attack_entangle(
     power's BODY against the Entangle's PD or ED as the power targets.
     Mental Paralysis: a Mental Blast's MCV Attack Roll against DMCV 3, its
     dice counted as Normal Damage BODY against the paralysis's Mental Defense
-    ("if it's a STUN-only attack, count the 'BODY' as if it were a Normal
-    Damage attack"). The attacker pays the power's END either way.
+    (a STUN-only attack's BODY is counted as for Normal Damage (6E1 p.219)).
+    The attacker pays the power's END either way.
     """
     from kirby_combat.actions.entangle import (
         Entangle, counted_body, escape_body, escape_through,

@@ -14,7 +14,7 @@ chosen, which no unit test can catch.
 THE STAKES ARE IN THE RULE. 6E2 p.105/109: a character at 0 or negative
 BODY is DYING, loses 1 BODY per Turn, and dies at negative his starting
 BODY. Death is inevitable without intervention. 6E2 p.115 gives the
-attempt to anybody, "even just the Everyman 8- roll", so this tactic does
+attempt to anybody, even the everyman 8- roll, so this tactic does
 NOT gate on having Paramedics --- a bad roll beats no attempt.
 
 KO IS NOT DYING, and the difference decides whether this fires at all. A

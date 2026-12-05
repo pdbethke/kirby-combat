@@ -7,10 +7,9 @@ Penetrating attack resolved exactly like an ordinary one. `DefenseItem
 .impenetrable` was parsed and ignored the same way. A player paid points
 for both.
 
-THE MINIMUM (6E1 p.344): "no matter how high those defenses, the target
-takes a minimum of 1 point of effect for every 1 'Normal Damage BODY'
-rolled on the dice or the damage he'd take from the attack after applying
-his defenses, whichever is greater" --- on a Normal attack's STUN, a
+THE MINIMUM (6E1 p.344): however strong his defenses, he takes at least 1 point
+of effect for each Normal Damage BODY rolled, or what the attack does through
+his defenses if that is more --- on a Normal attack's STUN, a
 Killing attack's BODY, never with an AVAD. Damage Reduction cannot reduce
 it (p.186, p.188: the RKA 4d6 rolling 5, 3, 2, 2 still does 4 BODY). Until
 0.33 this read p.188's example as ONE BODY PER DIE on every attack, which
@@ -18,11 +17,10 @@ agrees with the book only on a roll with no 1s and no 6s, put a Normal
 attack's minimum on BODY where the book puts it on STUN, and was applied
 before Damage Reduction, which then cut it.
 
-IMPENETRABLE ANSWERS IT, level for level (6E1 p.149): "A Defense Power
-with this Advantage is particularly resistant to Penetrating attacks. An
-attack with Penetrating applies normally ...; the usual 'minimum damage'
-effect is ignored. Characters can buy Impenetrable multiple times to
-counteract multiple purchases of Penetrating." Same shape as Hardened
+IMPENETRABLE ANSWERS IT, level for level (6E1 p.149): a Defense Power with
+Impenetrable stands up to Penetrating: a Penetrating attack works as usual but
+loses its minimum damage, and Impenetrable may be bought more than once against
+Penetrating bought more than once. Same shape as Hardened
 against Armor Piercing, and implemented beside it for that reason.
 
 WHOSE Impenetrable COUNTS. Hardened is explicitly per-defense --- 6E1
@@ -31,8 +29,8 @@ which is why `defense.py` halves only the unhardened portion. The book
 does not draw that distinction for Impenetrable, and it could not mean
 the same thing here: a minimum is a single number applied once, not a
 quantity split across items. So the target's BEST Impenetrable is the one
-that answers, which is the reading that makes "buy it multiple times to
-counteract multiple purchases" work.
+that answers, which is the reading that makes bought more than once to answer
+more than one purchase (6E1 p.149) work.
 """
 from __future__ import annotations
 
@@ -87,12 +85,12 @@ def normal_body_on(power: Any, damage_values) -> int:
 def penetrating_minimum(power: Any, target: Any, damage_values) -> PenetratingMinimum:
     """The minimum this hit does, for the roll it made (6E1 p.344).
 
-    "no matter how high those defenses, the target takes a minimum of 1
-    point of effect for every 1 'Normal Damage BODY' rolled on the dice"
+    However strong his defenses, he takes at least 1 point of effect for each
+    Normal Damage BODY rolled
     --- on the STUN of a Normal attack, on the BODY of a Killing one (the
     book's presumption; a buyer may put it on STUN, which no sheet field
-    records). Never on a Normal attack's BODY, and "It also may not be
-    used with AVADs". Impenetrable ignores it level for level (p.149).
+    records). Never on a Normal attack's BODY, and nor may it be used with an
+    AVAD. Impenetrable ignores it level for level (p.149).
 
     0.32 and before floored BODY at one per DIE on every Penetrating
     attack: right for p.188's example only because 5, 3, 2, 2 is four

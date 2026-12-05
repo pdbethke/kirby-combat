@@ -408,8 +408,8 @@ class AdjustmentApplied(BaseEvent):
     """An Aid, a Drain (6E1 p.169, p.197) landing on one stat of one target.
 
     ``delta`` is CHARACTER POINTS, signed: + for an Aid, - for a Drain. 6E1
-    p.137 applies an Adjustment "to the Active Points of a Characteristic or
-    Power", and the 5-points-per-Turn fade (6E1 p.141) comes off those, so
+    p.137 applies an Adjustment on a Characteristic's or Power's Active Points,
+    and the 5-points-per-Turn fade (6E1 p.141) comes off those, so
     that is the unit the fold walks. ``stat`` is the characteristic's xmlid
     ("DEX") or ``"POWER:<source id>"`` for one attack power's dice.
 
@@ -461,10 +461,10 @@ class EntangleApplied(BaseEvent):
     no_teleport_levels: int = 0
     #: A Mental Paralysis (6E1 p.219): escaped with EGO not STR, defended by
     #: ``entangle_md`` instead of PD/ED, and a separate Entangle from any
-    #: physical one ("physical Entangles don't add to Mental Paralysis
-    #: Entangles, and vice-versa"). The False default exists only so a log
-    #: written before 0.22 still reads; every emitter states it
-    #: (`Entangle.apply` / `Entangle.apply_mental_paralysis`).
+    #: physical one (physical Entangles and Mental Paralysis do not add to each
+    #: other). The False default exists only so a log written before 0.22 still
+    #: reads; every emitter states it (`Entangle.apply` /
+    #: `Entangle.apply_mental_paralysis`).
     mental_paralysis: bool = False
     #: The Mental Paralysis's Resistant Mental Defense (6E1 p.219); 0 for a
     #: physical Entangle, whose defenses are ``entangle_pd``/``entangle_ed``.
@@ -544,7 +544,7 @@ class PresenceActionLost(BaseEvent):
     """The one Full Phase a Presence Attack costs its target (6E2 p.139).
 
     ITS OWN CLOCK, because the tier has two. At PRE+20 the book says
-    "will not act for 1 Full Phase and is at half DCV; about 5 Minutes":
+    does not act for one Full Phase and is at half DCV; about 5 Minutes:
     the DCV penalty runs the tier's duration and the LOST ACTION is a
     single Phase. Folding them together would delete a combatant from the
     whole fight on one good shout -- `awed` is five minutes and
@@ -578,12 +578,10 @@ class PresenceFaded(BaseEvent):
 class BreakoutRolled(BaseEvent):
     """A target's Breakout Roll against a continuing-effect Mental Power.
 
-    6E1 p.151: "Starting on the target's next Phase after being
-    successfully attacked with a continuing-effect Mental Power, he may
-    attempt to break free from the Power. These attempts are subconscious
-    and take no time". p.152 prices it: EGO Roll, -1 per 5 points the
-    effect beat its minimum, and later attempts at +1 after a Turn, +2
-    after a Minute and so on up the Time Chart.
+    6E1 p.151: from his next Phase after a continuing-effect Mental Power lands
+    he may try to break free, subconsciously and at no time cost. p.152 prices
+    it: EGO Roll, -1 per 5 points the effect beat its minimum, and later
+    attempts at +1 after a Turn, +2 after a Minute and so on up the Time Chart.
 
     ``effect_id`` is the id of the ``ActionResolved`` that established the
     effect --- Mind Control or a Mind Scan lock --- which is where the
@@ -607,13 +605,13 @@ class PhaseTimeUsed(BaseEvent):
     """Part of a Phase used by an Action that did NOT end it.
 
     6E2 p.20 sorts every Action by the time it takes: a Full Phase Action
-    takes the Phase; a Half Phase Action takes half of it, "a character can
-    perform two Half Phase Actions per Phase"; an Attack Action is a Half
-    Phase Action that ENDS the Phase; a Zero Phase Action and an Action that
-    takes no time leave it as it was. The loop spends a Phase with
-    `PhaseSpent`; this is the other half of the record --- the Actions after
-    which the same Phase came back to him --- so a fight replayed from its
-    log offers the second half exactly what the fight that ran offered it.
+    takes the Phase; a Half Phase Action takes half of it, a Phase holds two
+    Half Phase Actions; an Attack Action is a Half Phase Action that ENDS the
+    Phase; a Zero Phase Action and an Action that takes no time leave it as it
+    was. The loop spends a Phase with `PhaseSpent`; this is the other half of
+    the record --- the Actions after which the same Phase came back to him ---
+    so a fight replayed from its log offers the second half exactly what the
+    fight that ran offered it.
 
     ``time`` is an `action_time.ActionTime` value: ``"half"``, ``"zero"``
     or ``"no_time"``. ``action_kind`` / ``action_id`` name the offer taken.
@@ -632,13 +630,13 @@ class PhaseTimeUsed(BaseEvent):
 class ConcentrationBegan(BaseEvent):
     """A man used a power bought with the Concentration Limitation.
 
-    6E1 p.374-375: he is at ½ DCV or 0 DCV (the Limitation's value) "not
-    only during the Phase in which he activates the power, but until his
-    next Phase"; he "may not move more than 2m per Phase, nor may he Dodge
-    or take any other Actions"; and any STUN or BODY from an Attack Power
-    breaks it. ``dcv`` is a `concentration.ConcentrationDCV` value
-    (``"half"`` / ``"zero"``); ``oblivious`` is HD's OBLIVIOUS Adder ("totally
-    unaware of nearby events"). Folded by `kirby_combat/concentration.py`.
+    6E1 p.374-375: he is at ½ DCV or 0 DCV (the Limitation's value) through the
+    Phase he turns the power on and on until his next Phase; he may move no
+    more than 2m a Phase and may not Dodge or take any other Action; and any
+    STUN or BODY from an Attack Power breaks it. ``dcv`` is a
+    `concentration.ConcentrationDCV` value (``"half"`` / ``"zero"``);
+    ``oblivious`` is HD's OBLIVIOUS Adder ("totally unaware of nearby events").
+    Folded by `kirby_combat/concentration.py`.
     """
     kind: Literal["ConcentrationBegan"] = field(default="ConcentrationBegan", init=False)
     combatant_id: str = ""
@@ -683,11 +681,10 @@ class ForcedOffTheBoard(BaseEvent):
 class MinorFoeKilled(BaseEvent):
     """A minor NPC dead by one of 6E2 p.121-122's rules (`mooks.py`).
 
-    ``rule`` is ``zero_body`` ("Once a minor enemy hits 0 BODY, he falls
-    over dead"), ``stunned`` ("any time a minor NPC becomes Stunned by a
-    Normal Damage or Killing Damage attack, he's not Stunned - he's dead")
-    or ``hits`` (his `minor_hits` successful Attack Rolls have landed).
-    ``cause_event_id`` is the row that did it: the attack's
+    ``rule`` is ``zero_body`` (a minor foe at 0 BODY drops dead), ``stunned``
+    (whenever a Normal or Killing Damage attack would Stun a minor NPC, he is
+    dead instead) or ``hits`` (his `minor_hits` successful Attack Rolls have
+    landed). ``cause_event_id`` is the row that did it: the attack's
     ``ActionResolved``, or empty for 0 BODY reached any way. Folded onto
     his state (`HeroCombatState.dead_by_minor_rule`), so `is_down` and
     `statuses._is_dead` both read it.
@@ -761,11 +758,11 @@ class ReturnedToTheBoard(BaseEvent):
 class EnduranceReserveChanged(BaseEvent):
     """END into or out of one of a character's Endurance Reserves (6E1 p.207).
 
-    ``end`` is the change, negative for a spend: a power bought to "draw
-    energy from the Reserve" is paid for here, never from his own END, and
-    the Reserve "Recovers its REC in END each Turn" (``reason`` "recovery")
+    ``end`` is the change, negative for a spend: a power bought to take END
+    from the Reserve is paid for here, never from his own END, and
+    the Reserve recovers its REC in END each Turn (``reason`` "recovery")
     at the Post-Segment 12 Recovery --- even while he is Knocked Out, because
-    it "is 'independent' of the character". Clamped before it is written, so
+    it stands apart from the character (6E1 p.207). Clamped before it is written, so
     the log holds the END that really moved. Folded by
     `kirby_combat/endurance.py` (`reserve_end`).
     """
@@ -781,8 +778,8 @@ class EnduranceReserveChanged(BaseEvent):
 class PresenceYielded(BaseEvent):
     """An impressed man stepping back behind the one who impressed him.
 
-    6E2 p.139, at PRE: "He hesitates enough so that the attacker may act
-    before him that Phase." Applying it moves the target's first unspent
+    6E2 p.139, at PRE: he pauses long enough that the attacker may act before
+    him that Phase. Applying it moves the target's first unspent
     slot in this Segment's acting order to just after the attacker's, so a
     fight replayed from its log hands the Phases out in the same order.
     Written by `pre_attacks/in_the_phase.py`.
@@ -836,8 +833,8 @@ class TruceBroken(BaseEvent):
 class NerveRolled(BaseEvent):
     """A man's PRE Roll to stand when his side is breaking (`kirby_combat.nerve`).
 
-    Western Hero p.128: "you might make a PRE roll for a person facing
-    overwhelming odds to resist fleeing". ``modifiers`` is each penalty as
+    Western Hero p.128: a PRE roll may decide whether someone hopelessly
+    outnumbered stands or flees. ``modifiers`` is each penalty as
     ``"label:value"``; ``outcome`` is ``held``, ``fled`` (he breaks off from
     here on) or ``surrendered`` (6E2 p.139: he "may surrender, run away"; he
     is out of the fight). Recorded so a replay lands on the same outcome.
@@ -881,11 +878,9 @@ class RageRolled(BaseEvent):
 class FightRead(BaseEvent):
     """His roll to read the fight, made at the top of his Phase (6E1 p.93).
 
-    Tactics: "If the roll succeeds, the GM should give the player hints
-    about what his opponent intends to do next, and ways the character
-    could counteract his foe's maneuvers. A failed Tactics roll usually
-    means the character can't think of a way to beat the enemy, but it may
-    mean an incorrect tactic." A man without Tactics reads it on his INT
+    Tactics: a success means the GM hints at what the foe plans next and how to
+    answer it; a failure usually means no plan comes to mind, though it may
+    mean a wrong one. A man without Tactics reads it on his INT
     Roll (RULING, ported from the deleted api driver's soft trigger: Tactics
     is a bonus to reading a fight, not a gate). ``skill`` is ``"TACTICS"``
     or ``"INT"``; ``made_by`` is the margin (negative on a miss). Rolled by
@@ -951,10 +946,9 @@ class SelfDestructRolled(BaseEvent):
 class RageTargeted(BaseEvent):
     """A raging man turning on a new target after finishing the last.
 
-    6E1 p.424 (Enraged): having failed to recover, he "vents his anger on
-    other targets ... starting with the targets most closely related to his
-    original target"; p.425 (Berserk): he "attacks the nearest visible
-    target".
+    6E1 p.424 (Enraged): having failed to recover, he takes his rage out on
+    other targets, beginning with those nearest in kind to his first one; p.425
+    (Berserk): he attacks the closest target he can see.
     """
     kind: Literal["RageTargeted"] = field(default="RageTargeted", init=False)
     combatant_id: str = ""
@@ -970,13 +964,12 @@ class LingeringAttackApplied(BaseEvent):
     both in a JSON column on the combatant row (`continuous_effects`), so a
     fight rebuilt from its log had never been poisoned:
 
-      * Constant (HD's CONTINUOUS), 6E1 p.129: "the target takes damage ...
-        in every Segment in which the attacker has a Phase (on the
-        attacker's DEX) until the attacker turns off the Power, stops
-        maintaining it ... or loses LOS to the target."
+      * Constant (HD's CONTINUOUS), 6E1 p.129: the target is hurt in each
+        Segment the attacker has a Phase in, on his DEX, until the attacker turns
+        the Power off, stops keeping it up, or loses Line Of Sight to him.
       * Damage Over Time, 6E1 p.330-333: ``increments`` doses,
-        ``interval_segments`` apart, the first "one time period after the
-        character uses the attack", whatever the attacker does after.
+        ``interval_segments`` apart, the first one interval after the attack is
+        used, whatever the attacker does after.
 
     ``mode`` is a `kirby_combat.lingering.LingeringMode` value. Each later
     dose is an ``ActionResolved`` whose ``declaration_event_id`` is THIS
@@ -1215,13 +1208,13 @@ class SlotsAllocated(BaseEvent):
 class DarknessEnded(BaseEvent):
     """A Darkness field comes down (6E1 p.188) --- and what takes it down.
 
-    "A Darkness field remains in existence as long as the character pays
-    the END for it" (6E1 p.188): it is a Constant power, so it goes when he
-    stops paying, loses sight of it, takes a Recovery, is Stunned or Knocked
-    Out at the end of a Segment, turns it off, or its Framework slot loses
-    the reserve (`kept_up`, which says which page each reason comes from).
-    ``construct_ids`` are the fields ONE use put up (one per Sense Group,
-    `DarknessPlaced`); ``reason`` is an `upkeep.UpkeepEnd` value. `apply_event` folds it off
+    A Darkness field lasts as long as he pays END for it (6E1 p.188): it is a
+    Constant power, so it goes when he stops paying, loses sight of it, takes a
+    Recovery, is Stunned or Knocked Out at the end of a Segment, turns it off,
+    or its Framework slot loses the reserve (`kept_up`, which says which page
+    each reason comes from). ``construct_ids`` are the fields ONE use put up
+    (one per Sense Group, `DarknessPlaced`); ``reason`` is an
+    `upkeep.UpkeepEnd` value. `apply_event` folds it off
     `session.scene.constructs`.
     """
     kind: Literal["DarknessEnded"] = field(default="DarknessEnded", init=False)
@@ -1236,11 +1229,10 @@ class ChargeSpent(BaseEvent):
 
     A use spends its Charge through its `ActionResolved` (``power_source_id``,
     `charges.spent_charges`). Keeping a Charged Constant power up spends one
-    more each Phase with no use to carry it --- 6E1 p.369: "Each Charge
-    normally only lasts for one Phase"; p.403: "Constant Powers require one
-    Charge per Phase, as usual" --- so it is this row (`upkeep`).
-    ``power_source_id`` is the power's own id; `spent_charges` counts it
-    against the same pool a use would.
+    more each Phase with no use to carry it --- 6E1 p.369: a Charge usually
+    lasts one Phase; p.403: a Constant Power uses one Charge a Phase, as usual
+    --- so it is this row (`upkeep`). ``power_source_id`` is the power's own
+    id; `spent_charges` counts it against the same pool a use would.
     """
     kind: Literal["ChargeSpent"] = field(default="ChargeSpent", init=False)
     combatant_id: str = ""
@@ -1286,8 +1278,7 @@ class PowerDispelled(BaseEvent):
 @dataclass
 class PowerRestarted(BaseEvent):
     """He turns a dispelled power back on --- a Zero Phase Action at the
-    start of his Phase (6E2 p.20; 6E1 p.195: "The victim of a Dispel may
-    'restart' the Dispelled power")."""
+    start of his Phase (6E2 p.20; 6E1 p.195: the victim of a Dispel may start the power again)."""
     kind: Literal["PowerRestarted"] = field(default="PowerRestarted", init=False)
     combatant_id: str = ""
     power_id: str = ""
@@ -1417,8 +1408,9 @@ class FightTermsStated(BaseEvent):
     """The fight's terms (`kirby_combat.ending`): which stop condition decides
     it (``stop``, a `StopKind` value) and who confirms its end (``end_mode``,
     an `EndMode` value), and which economy its gear was bought in (``gear``,
-    a kirby-cost `GearEconomy` value, "points" or "money"). Stated once as the fight starts, in the same window
-    as `RulingsStated`; ``run_phase`` reads it and refuses a fight without
+    a kirby-cost `GearEconomy` value, "points" or "money"). Stated once as the
+    fight starts, in the same window as `RulingsStated`; ``run_phase`` reads it
+    and refuses a fight without
     it. Data only: nothing on the snapshot holds it."""
     FORMAT: ClassVar[int] = 2  # 2: gained `gear` (2026-12-02)
     kind: Literal["FightTermsStated"] = field(default="FightTermsStated", init=False)

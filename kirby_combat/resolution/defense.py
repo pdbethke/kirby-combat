@@ -111,9 +111,9 @@ def _target_has_named_defense(target, avad_defense: str) -> bool:
                 return True
 
     # LIFE SUPPORT (SELF-CONTAINED BREATHING), which Choke Hold's NND names
-    # (6E2 p.86: "The defense against this NND is ... Life Support:
-    # Self-Contained Breathing"). It is a Life Support power, not a defence
-    # item, so the walk below can never find it; the combatant answers.
+    # (6E2 p.86: this NND is stopped by Life Support: Self-Contained Breathing).
+    # It is a Life Support power, not a defence item, so the walk below can never
+    # find it; the combatant answers.
     if "SELF-CONTAINED BREATHING" in text:
         breathes = getattr(target, "has_self_contained_breathing", None)
         if callable(breathes) and breathes():
@@ -222,12 +222,10 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
     total_from_items = 0
     res_from_items = 0
     # HARDENED IS PER-DEFENSE, which is what decides the shape here. 6E1
-    # p.149: "A character cannot have partially Hardened defenses. A given
-    # defense must be all Hardened, or it's not Hardened at all. A
-    # character can, however, have some defenses that are Hardened, and
-    # others that are not." So Armor Piercing halves the UNHARDENED
-    # portion and leaves the rest alone --- a single flag on the target
-    # could not express that, and halving the combined total (which is
+    # p.149: a defense is either wholly Hardened or not Hardened at all, though a
+    # man may have some Hardened defenses and some not. So Armor Piercing halves
+    # the UNHARDENED portion and leaves the rest alone --- a single flag on the
+    # target could not express that, and halving the combined total (which is
     # what happened) ignored the Advantage entirely.
     hardened_total = 0
     hardened_res = 0
@@ -269,8 +267,8 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
 
         total_from_items += added_base
         res_from_items += added_res
-        # "Characters can buy Hardened multiple times to counteract
-        # multiple purchases of Armor Piercing" -- level against level.
+        # Hardened may be bought more than once to answer Armor Piercing bought
+        # more than once (6E1 p.149) -- level against level.
         # The item's own points are what is Hardened, wherever they are
         # counted.
         if power.armor_piercing > 0 and getattr(item, "hardened", 0) >= power.armor_piercing:

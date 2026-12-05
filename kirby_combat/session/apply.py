@@ -101,8 +101,8 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
                 event.intents),
             current_slot_index=0,
             # AND THE BLOCK PRIORITY IS SPENT HERE. 6E2 p.60 gives the
-            # successful blocker priority "in the next Phase in which they
-            # both act", so an order containing both men IS the spend ---
+            # successful blocker priority in the next Phase both of them act in,
+            # so an order containing both men IS the spend ---
             # applied AFTER the order was built from it, which is the
             # order `Encounter.run_segment` does these in. No second event
             # for the spend: it would be a second statement of one rule,
@@ -118,8 +118,8 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         return replace(session, event_log=new_log, timeline=new_timeline, updated_at=now)
 
     if kind == "PresenceYielded":
-        # 6E2 p.139: the impressed man "hesitates enough so that the
-        # attacker may act before him that Phase". His first unspent slot
+        # 6E2 p.139: the impressed man pauses long enough that the attacker may
+        # act before him that Phase. His first unspent slot
         # goes to just behind the attacker's first unspent slot; nobody
         # else's place changes. A yield that no longer fits (the attacker
         # has no later unspent slot) changes no order --- the loop only
@@ -162,7 +162,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
                 f"{[(s.combatant_id, s.has_acted) for s in new_order]})"
             )
         # Spending the Phase an Abort's bonus runs to ends it (6E2 p.24,
-        # "until his next Phase after that"): the Dodge guards him up to
+        # Until the Phase after his next one): the Dodge guards him up to
         # his DEX in that Segment and no further.
         new_aborts = dict(session.timeline.aborts)
         window = new_aborts.get(event.combatant_id)
@@ -409,7 +409,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         from kirby_combat.session.events import AbortDeclared as _AD
         assert isinstance(event, _AD)
         # One window per man: a second Abort replaces the first, which is
-        # 6E2 p.24's "or until he Aborts to do something else".
+        # 6E2 p.24, or until he Aborts to something else.
         new_aborts = dict(session.timeline.aborts)
         new_aborts[event.combatant_id] = AbortWindow(
             to_action=event.to_action,
@@ -718,9 +718,7 @@ def _fold_statuses(
 def _enforce_lightning_reflexes_phase_restriction(
     session: CombatSession, event: ActionDeclared,
 ) -> None:
-    """6E1 p.116(c): "he may only execute the specific Action or maneuver
-    he purchased Lightning Reflexes for... no movement, acrobatics, or
-    other Actions" in a Phase where he elects the bonus.
+    """6E1 p.116(c): Lightning Reflexes covers only the Action or maneuver it was bought for, and nothing else: no movement, no acrobatics, no other Action in a Phase where he elects the bonus.
 
     THE SEAM THIS ADDED: before this, ``apply_event`` performed no
     action-legality validation at all -- ``ActionDeclared`` was a pure

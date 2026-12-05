@@ -73,8 +73,8 @@ def _with_half_die(power, full_dice: int) -> int:
     """How many dice to ROLL for ``full_dice`` whole dice of ``power``.
 
     `compute_damage` reads the LAST die of `DiceValues.damage` as the
-    power's ½d6 whenever `power.half_die` is set (6E2 p.100: "Roll the half
-    die separately"). Every site here rolled `damage_dice` dice -- the whole
+    power's ½d6 whenever `power.half_die` is set (6E2 p.100: roll the half die
+    on its own). Every site here rolled `damage_dice` dice -- the whole
     dice only -- so a 4½d6 attack rolled four, `compute_damage` took the
     fourth as the half die, and the attack did 3½d6. One whole die short on
     every half-die attack in the engine: every 1½d6 HKA, every STR 15
@@ -97,9 +97,8 @@ def _with_half_die(power, full_dice: int) -> int:
 def _attack_dice(roller, dice_count: int) -> DiceValues:
     """Every die one attack on a PERSON needs, rolled in one place.
 
-    THE STUN MULTIPLIER WAS NEVER ROLLED. 6E2 p.100: "To determine the
-    STUN done, the character rolls a STUN Multiplier -- 1/2d6 -- and
-    multiplies the result by the amount of BODY done." `compute_damage`
+    THE STUN MULTIPLIER WAS NEVER ROLLED. 6E2 p.100: the STUN is a rolled STUN
+    Multiplier (1/2d6) times the BODY done. `compute_damage`
     implements that exactly, reading the die from
     `DiceValues.stun_multiplier`, and not one construction site in this
     module ever wrote the field. Its fallback is 1, `(1 + 1) // 2` is 1,
@@ -107,7 +106,7 @@ def _attack_dice(roller, dice_count: int) -> DiceValues:
     multiplier: STUN equal to BODY, forever.
 
     Heroic campaigns hid it. 6E2 p.100 offers the Hit Location table
-    "instead of a rolled STUN Multiplier" and `actions/base` takes that
+    in place of a rolled STUN Multiplier and `actions/base` takes that
     branch, so the O.K. Corral's shotgun to the shoulder really did do
     x3 and the benchmark looked right. Turn Hit Locations off -- the
     default superheroic template, and everything the model-driven line
@@ -139,11 +138,9 @@ def _attack_dice(roller, dice_count: int) -> DiceValues:
 def _maybe_stray(session, actor, action, result, *, template, roller):
     """A near-miss into a melee may hit somebody else (6E2 p.45).
 
-    "If the roll misses solely as a result of the Behind Cover OCV
-    penalty (i.e., it misses by less than or equal to the penalty), then
-    the attacker may have actually hit the cover - one of the other
-    people in the melee... The attacker must make another Attack Roll
-    against that target, using only his base OCV."
+    A shot that misses only because of the Behind Cover penalty (by no more
+    than the penalty) may have struck the cover, here another man in the melee,
+    and the attacker rolls again against him with his base OCV only.
 
     The second shot is a whole new attack against a different man, so it
     goes through `resolve_attack_in_session` like any other rather than
@@ -180,8 +177,7 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
         distance_m=_range_to(session, actor, bystander), aim=None,
         dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
         # BASE OCV ONLY, as this resolver BUILDS it: no Set and no Grab
-        # factor, because the page strips "Combat Skill Levels, Combat
-        # Maneuvers, or the like".
+        # factor, because the page strips Skill Levels, maneuvers and similar bonuses (6E2 p.45).
         #
         # NOT "no surprise", and not "no cover", which this comment claimed
         # while both were being applied a layer down. The stray goes
@@ -222,7 +218,7 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
 def _melee_cover(session, actor, target, template):
     """The other bodies between this shooter and his target (6E2 p.45).
 
-    OPTIONAL, and so template-gated: "Gamemasters may, if they wish".
+    OPTIONAL, and so template-gated: at the GM's option.
     Returns an inert `MeleeCover` when the campaign has not asked for the
     rule, so every call site can read `.ocv_penalty` without knowing.
     """
@@ -310,7 +306,7 @@ def _resolve_attack(
         # and was read by nothing but its own unit test -- so a man could
         # spend a Full Phase drawing a bead (6E2 p.81) and be no more
         # accurate for it. Asked with the TARGET because the rule grants
-        # the bonus "to all attacks against that target", not to whatever
+        # the bonus on every attack at that target, not to whatever
         # he swings at next.
         ocv_modifier=(_set_bonus(session, actor, target)
                       + _grab_cv(session, actor, target).ocv_delta),
@@ -445,10 +441,10 @@ def _resolve_mind_scan(
     """A Mind Scan for a mind the actor cannot see (6E1 p.263-266).
 
     The MCV Attack Roll takes the number-of-minds penalty, counted as every
-    standing combatant on the field but the scanner. "After a character fails
-    a Mind Scan Effect Roll ... Since he now knows the 'general location and
-    presence' of the target mind, he's subject to the modifier two steps
-    better" (p.265) --- +4, once an earlier scan of this mind has hit.
+    standing combatant on the field but the scanner. After a failed Mind Scan
+    Effect Roll he knows roughly where the mind is and that it is there, so he
+    takes the modifier two steps better (p.265) --- +4, once an earlier scan of
+    this mind has hit.
     """
     from kirby_combat.enumeration import _src_id
     from kirby_combat.mental.attack_roll import mind_scan_omcv_modifier
@@ -982,9 +978,9 @@ def _resolve_flash(
     )
 
     target = session.combatants[action.target_id]
-    # 6E1 p.228: "a character must make an Attack Roll. If he succeeds, he
-    # rolls the Flash dice and counts the Normal Damage BODY." This made no
-    # roll and summed the pips. See `actions/targeted_effects.py`.
+    # 6E1 p.228: he needs an Attack Roll; on a hit he rolls the Flash dice and
+    # counts their Normal Damage BODY. This made no roll and summed the pips. See
+    # `actions/targeted_effects.py`.
     to_hit = effect_attack_roll(session, actor, target, power, roller, template)
     if not to_hit.hit:
         new_session = record_miss(session, actor, action, to_hit,
@@ -1016,10 +1012,10 @@ def _resolve_entangle(
 ) -> ResolvedAction:
     """Entangle (6E1 p.217): trap the target in something with its own BODY.
 
-    "he rolls his Entangle dice and counts the Normal Damage BODY. The BODY
-    of the Entangle is the BODY rolled; the Entangle has 1 PD and 1 ED (both
-    Resistant) for each 1d6 of Entangle." This summed the pips for BODY and
-    gave the Entangle that sum as its PD and ED too.
+    He rolls the Entangle dice and counts their Normal Damage BODY; that is the
+    Entangle's BODY, and it has 1 Resistant PD and 1 Resistant ED per 1d6. This
+    summed the pips for BODY and gave the Entangle that sum as its PD and ED
+    too.
     """
     from kirby_combat.actions.entangle import (
         Entangle, both_take_damage, counted_body, entangle_default_defenses,
@@ -1040,7 +1036,7 @@ def _resolve_entangle(
         effect_attack_roll, record_miss, roll_record,
     )
 
-    # 6E1 p.217: "To use Entangle, a character must make an Attack Roll."
+    # 6E1 p.217: Entangle needs an Attack Roll.
     # This bound every man it was aimed at. See `actions/targeted_effects.py`.
     target = session.combatants[action.target_id]
     to_hit = effect_attack_roll(session, actor, target, power, roller, template)
@@ -1112,12 +1108,11 @@ def _resolve_block(
     A DECLARATION, like Dodge. This used to roll the contest here, in his
     own Phase, against the named enemy's bare OCV --- with no attack in the
     air, so the roll was made against nothing and the attack path never
-    read it. 6E2 p.59 rolls a Block "against his opponent's OCV as modified
-    by the attack the opponent is making", which only exists when the blow
-    arrives: `actions/reactive/blocking.try_block` makes that roll from the
+    read it. 6E2 p.59 rolls a Block against the attacker's OCV as his attack
+    modifies it, which only exists when the blow arrives:
+    `actions/reactive/blocking.try_block` makes that roll from the
     attack door, against whoever swings at him (6E2 p.60 lets one Block
-    meet "additional attacks made against him (by the same or different
-    characters)"), and a success stops the blow.
+    meet further attacks on him, from the same man or others), and a success stops the blow.
 
     The offer still names the enemy it was offered against --- the man in
     Reach he expects to swing --- and that is presentation only.
@@ -1360,11 +1355,11 @@ def _rapid_fire_at_construct(
     chip steel (`apply_autofire_to_construct`). Shots stop once it falls.
 
     THE TO-HIT IS THE SINGLE SHOT'S, on purpose: `attack_construct`
-    auto-hits, a known divergence from 6E2 p.172's "a human-sized
-    inanimate object typically has a DCV of 3" documented in
-    `resolution/object_damage.py`. Rolling the OCV ladder here and not
-    there would put the rule at one door and not the other; the ladder is
-    recorded so the fix, when it lands, lands at both together.
+    auto-hits, a known divergence from 6E2 p.172, an object the size of a man
+    usually has DCV 3 documented in `resolution/object_damage.py`. Rolling the
+    OCV ladder here and not there would put the rule at one door and not the
+    other; the ladder is recorded so the fix, when it lands, lands at both
+    together.
     """
     from kirby_combat.actions.rapid_fire import RapidFire
     from kirby_combat.constructs import constructs_in
@@ -1454,28 +1449,25 @@ def _throw_grabbed(session, actor, action: LegalAction, *, template, roller):
     and he stayed on his feet. Ported from the deleted driver's
     ``_resolve_throw``, checked against the book:
 
-    - AN ATTACK ROLL. "If the Grabber wants to ... Throw his victim in a
-      later Phase, doing so is an Attack Action (it doesn't automatically
-      succeed, requires an Attack Roll)" (p.64), at +0 OCV (p.58), and the
+    - AN ATTACK ROLL. A Throw in a later Phase is an Attack Action with its own
+      Attack Roll, not automatic (p.64), at +0 OCV (p.58), and the
       held man is at 1/2 DCV (`grappling.grab_cv`). CORRECTED: the driver
       auto-hit with +20 OCV. The same-Segment free Throw of p.64 is not
       offered (the Grab resolver would have to make it).
-    - DAMAGE: "the Thrower's STR damage, up to a maximum of the PD + BODY
-      of the surface (or object) he's Thrown into" (p.84) -- the bare
-      Strike, with no Haymaker or Hand-To-Hand Attack (p.64). The ground
-      carries no PD or BODY in a Scene, so only a wall caps it.
-    - BREAKFALL halves it: "reduce the damage taken from a Throw by half if
-      he makes a Breakfall roll at -1 for every 2d6 of damage" (p.85).
-      RULING: rolled as the Throw is made, since the penalty is known then
-      and only the hit decides whether it counts.
+    - DAMAGE: the thrower's STR damage, at most the PD plus BODY of what he is
+      thrown into (p.84) -- the bare Strike, with no Haymaker or Hand-To-Hand
+      Attack (p.64). The ground carries no PD or BODY in a Scene, so only a wall
+      caps it.
+    - BREAKFALL halves it: a Breakfall roll at -1 per 2d6 of damage halves the
+      damage of a Throw (p.85). RULING: rolled as the Throw is made, since the
+      penalty is known then and only the hit decides whether it counts.
     - HE MOVES a Standing Throw's distance (p.64, p.83's table) straight
       away from the thrower, stopping at a wall, and FALLS if he leaves an
       edge (`impact.fall`, the driver's rule).
-    - HE LANDS PRONE: "the target usually ends up prone" (p.84).
-    - THE GRAB ENDS, hit or miss. On a miss "the GM decides whether the
-      target was Thrown some harmless distance but is now unhindered, or if
-      he got out of the Thrower's grasp and is still within Reach" -- this
-      engine rules the second.
+    - HE LANDS PRONE: the target usually lands prone (p.84).
+    - THE GRAB ENDS, hit or miss. On a miss the GM decides whether he was
+      thrown a harmless distance and is free, or slipped the thrower's hold and
+      is still within Reach -- this engine rules the second.
 
     - THE THROWER ACTS FIRST when both men's next Phases share a Segment
       (p.84), recorded on the row (`throw_effects.THROWER_FIRST`) and
@@ -1739,13 +1731,12 @@ def _resolve_maneuver(
     """A martial maneuver the character bought (6E2 p.92-94), resolved now.
 
     A Martial Maneuver IS the attack, a Half Phase action like the Strike it
-    improves on (6E2 p.93: "They function identically to the regular Combat
-    Maneuvers of similar name, but with different modifiers"). This used to
-    DECLARE a static-table id for a later attack to read through
-    ``modifiers_for_pending_attack`` --- which nothing read --- and refused
-    every per-character maneuver the menu actually offered, because their
-    ``power_xmlid`` is "MANEUVER". So a martial artist's first maneuver
-    raised ``UnresolvableAction`` (prod 2026-10-26).
+    improves on (6E2 p.93: they work like the standard maneuvers of the same
+    name, with other modifiers). This used to DECLARE a static-table id for a
+    later attack to read through ``modifiers_for_pending_attack`` --- which
+    nothing read --- and refused every per-character maneuver the menu actually
+    offered, because their ``power_xmlid`` is "MANEUVER". So a martial artist's
+    first maneuver raised ``UnresolvableAction`` (prod 2026-10-26).
 
     Ported from the deleted kirby-api driver's ``_resolve_maneuver``, which
     resolved these live as "a STR strike modified by the maneuver's
@@ -2012,10 +2003,10 @@ def _resolve_grab_escape(
 
     casual = action.action_id.endswith(":casual")
     own_str = int(actor.combat_stats().str_)
-    # MARTIAL ESCAPE (6E2 p.94): "The character adds the STR from this
-    # maneuver to his own STR when rolling BODY to break out from a Grab".
-    # A maneuver is a Half Phase Action (6E2 p.93), so it is the full
-    # attempt that uses it; the Casual roll that takes no time does not.
+    # MARTIAL ESCAPE (6E2 p.94): this maneuver's STR adds to his own for the BODY
+    # roll to break out of a Grab. A maneuver is a Half Phase Action (6E2 p.93),
+    # so it is the full attempt that uses it; the Casual roll that takes no time
+    # does not.
     from kirby_combat.actions.reactive.martial import escape_maneuver
 
     martial = None if casual else escape_maneuver(actor)
@@ -2028,8 +2019,8 @@ def _resolve_grab_escape(
         grabber_str=(int(session.combatants[grabber_id].combat_stats().str_)
                      + Grab.holding_str_bonus(session, actor.id)),
     )
-    # The STR he used costs END (6E1 p.43's own example is "Casual STR ... to
-    # break out of a Grab"); Casually, half's worth (6E1 p.134).
+    # The STR he used costs END (6E1 p.43's own example is Casual STR to break
+    # out of a Grab); Casually, half's worth (6E1 p.134).
     from kirby_combat.actions.entangle import str_escape_end_cost
     from kirby_combat.actions.recording import _spend_attack_end
 
@@ -2074,8 +2065,8 @@ def _resolve_escape_str(
         Entangle, counted_body, escape_body, str_escape_dice,
     )
 
-    # COUNTED BODY, LESS THE ENTANGLE'S PD (6E1 p.218: enough BODY "to exceed
-    # the Entangle's defenses"; STR is Normal Damage, 6E2 p.100). This summed
+    # COUNTED BODY, LESS THE ENTANGLE'S PD (6E1 p.218: enough BODY to get past
+    # the Entangle's defenses; STR is Normal Damage, 6E2 p.100). This summed
     # the pips and soaked nothing, and a Casual attempt rolled full STR.
     hold = Entangle.held(session, actor.id, mental_paralysis=False)
     if hold is None:
@@ -2088,10 +2079,10 @@ def _resolve_escape_str(
         damage_body=escape_body(counted_body(roller.roll_dice(dice, 6)) if dice else 0, hold.pd),
         escape_type="casual" if casual else "full",
     )
-    # AND THE STR COSTS END: "1 END per 10 points of STR used" (6E1 p.43),
+    # AND THE STR COSTS END: 1 END per 10 STR used (6E1 p.43),
     # half's worth Casually (6E1 p.134). `str_escape_end_cost` was written
-    # for this and never called. NOT BUILT: p.43's "only has to pay the END
-    # cost for his STR once per Phase"; each attempt pays for its own STR.
+    # for this and never called. NOT BUILT: p.43, pays END for his STR only once
+    # a Phase; each attempt pays for its own STR.
     from kirby_combat.actions.entangle import str_escape_end_cost
     from kirby_combat.actions.recording import _spend_attack_end
 
@@ -2114,8 +2105,8 @@ def _resolve_escape_attack(
     No Attack Roll (6E1 p.218). The power's BODY --- rolled through the damage
     resolver, so Killing and Normal both count right --- less the Entangle's
     PD or ED as the power targets. Against a Mental Paralysis only a Mental
-    Blast works, its STUN-only dice counted "as if it were a Normal Damage
-    attack" against the paralysis's Mental Defense (6E1 p.219); the offer's
+    Blast works, its STUN-only dice counted counted as for a Normal Damage
+    attack against the paralysis's Mental Defense (6E1 p.219); the offer's
     ``escape:paralysis:`` id says which Entangle is meant.
     """
     from kirby_combat.actions.entangle import (
@@ -2178,7 +2169,7 @@ def _resolve_escape_ego(
         session, target_id=actor.id,
         damage_body=escape_body(body, hold.md), method="full_ego",
     )
-    # "this costs 1 END per 10 Character Points of EGO used" (6E1 p.219).
+    # At 1 END for each 10 points of EGO he puts in (6E1 p.219).
     from kirby_combat.actions.entangle import ego_escape_end_cost
     from kirby_combat.actions.recording import _spend_attack_end
 
@@ -2382,11 +2373,12 @@ def _resolve_push(
     from kirby_combat.resolution.damage_taken import pushed_power
 
     # The pushed Damage Class (6E2 p.99: a Killing die is 3 DC, so 1d6
-    # Killing pushed is 1d6+1; a Normal die is 1 DC). The attack AS PUSHED. RULING R13 (controller, 2026-12-03): its dice
-    # carry the pushed Damage Class, so every reader of `power.damage_dice`
-    # (Damage Negation's trim, which trims the attack as rolled; Reduced
-    # Penetration's split, which takes added DCs before halving, 6E1 p.390)
-    # reads the attack that is rolled, not the one on the sheet.
+    # Killing pushed is 1d6+1; a Normal die is 1 DC). The attack AS PUSHED.
+    # RULING R13 (controller, 2026-12-03): its dice carry the pushed Damage
+    # Class, so every reader of `power.damage_dice` (Damage Negation's trim,
+    # which trims the attack as rolled; Reduced Penetration's split, which takes
+    # added DCs before halving, 6E1 p.390) reads the attack that is rolled, not
+    # the one on the sheet.
     power = pushed_power(power, 1)
     attack = AttackInput(
         attacker=actor, target=target, power=power,
@@ -2447,10 +2439,9 @@ def _resolve_stabilize(
 ) -> ResolvedAction:
     """Stop a dying man losing BODY (6E2 p.109).
 
-    "Another character can stabilize a character at 0 or negative BODY
-    with a successful Paramedics roll (at -1 for every negative 2 BODY).
-    This doesn't give the wounded character back any BODY, it just
-    stabilizes his condition so he doesn't lose any more BODY."
+    A successful Paramedics roll by someone else (at -1 for each 2 BODY below
+    0) stabilizes a man at 0 BODY or below; it restores no BODY, it only stops
+    him losing more.
 
     So this restores NOTHING. What it changes is the end of every
     subsequent Turn: `encounter._apply_bleeding` reads the log for a
@@ -2472,7 +2463,7 @@ def _resolve_stabilize(
     needed = stabilize_target(paramedics_roll=paramedics,
                               current_body=patient.state.current_body)
     rolled = sum(roller.roll_dice(3, 6))
-    # 6E1 57: "a roll of 3 always succeeds, and a roll of 18 always fails".
+    # 6E1 57: a 3 always succeeds and an 18 always fails.
     made = rolled == 3 or (rolled != 18 and rolled <= needed)
 
     return _recorded(session, actor, action, made, {
@@ -2495,15 +2486,13 @@ def _resolve_force_wall(
     and the threat is not a barrier.
 
     WHAT THE BOOK ASKS OF IT (6E1 p.172):
-      * "To place a Barrier in the desired Area at Range, the character must
-        succeed with an Attack Roll against DCV 3", with the Range Modifier
+      * placing a Barrier at range takes an Attack Roll against DCV 3, with the Range Modifier
         (6E2 p.40). Within his Reach it is not at Range (6E2 p.40's table:
         "Within Reach (1m)"), and no roll is made.
-      * "Barrier is an Instant Power, so a character only pays END when he
-        first creates a Barrier" --- paid for the use, hit or miss, with a
-        Charge if it has them.
-      * "A Barrier, once created, is a physical object that remains in
-        existence until destroyed": nothing here or anywhere takes it down
+      * a Barrier is Instant, so END is paid only when it is made --- paid for
+        the use, hit or miss, with a Charge if it has them.
+      * once made, a Barrier is a physical object that lasts until it is
+        destroyed: nothing here or anywhere takes it down
         but damage, and nothing limits how many he raises.
     """
     import uuid
@@ -2735,14 +2724,13 @@ def _reposition(session, actor, action, *, template, roller, then_attack: bool):
 
     mode = action.mode or "running"
     x, y, z = action.reposition_dest
-    # 6E2 p.26: "A Full Move is defined as moving more than half of a
-    # character's movement distance ... a character who has made a Full
-    # Move can't perform any other Action in that Phase." So a reposition
-    # that ENDS IN AN ATTACK gets a Half Move and nothing more.
-    # `enumeration._melee_gate` has always applied that rule when deciding
-    # whether to OFFER the close (`half_move_m >= verdict.shortfall_m`);
-    # this handed the mover his whole Running anyway, and the sibling
-    # resolvers below already ask `_half_move` / `_full_move` by name.
+    # 6E2 p.26: a Full Move is more than half his movement, and after it he takes
+    # no other Action that Phase. So a reposition that ENDS IN AN ATTACK gets a
+    # Half Move and nothing more. `enumeration._melee_gate` has always applied
+    # that rule when deciding whether to OFFER the close (`half_move_m >=
+    # verdict.shortfall_m`); this handed the mover his whole Running anyway, and
+    # the sibling resolvers below already ask `_half_move` / `_full_move` by
+    # name.
     allowance = (_half_move(actor, mode) if then_attack
                  else _move_capacity(actor, mode))
     new_session, outcome = move_toward(
@@ -2824,8 +2812,8 @@ def _resolve_reposition(
 
 def _spend_end(session, combatant_id: str, cost: int, *, power):
     """Take a Push's END: the Pushed reposition (6E2 p.135) and the Pushed
-    attack (6E2 p.135), from the pool the pushed power draws on --- "Characters
-    can Push powers that get their END from an Endurance Reserve" (6E1
+    attack (6E2 p.135), from the pool the pushed power draws on --- A power fed
+    by an Endurance Reserve can be Pushed (6E1
     p.207). See `kirby_combat.endurance.spend_from`."""
     from kirby_combat.endurance import spend_from
 
@@ -3086,16 +3074,15 @@ def _resolve_disarm(
     THE DISARMING IS REAL NOW. This engine tracked no weapons, so a Disarm
     that landed took nothing away. The offer names the weapon
     (`kirby_combat.weapons`, an Accessible Focus in the target's hand,
-    6E1 p.379), and 6E2 p.62 decides it: "If the Attack Roll succeeds, the
-    two characters engage in a STR Versus STR Contest: each rolls 1d6 per 5
-    points of STR and counts the Normal Damage BODY. If the attacker's BODY
-    total is higher or the rolls tie, the Disarm succeeds and the target's
-    weapon or object goes flying 1d6+1 meters in the direction of the
-    strike". Off his sheet until somebody picks it up (`pick_up_weapon`).
+    6E1 p.379), and 6E2 p.62 decides it: on a hit the two men have a STR Versus
+    STR Contest, each rolling 1d6 per 5 STR and counting Normal Damage BODY; a
+    higher attacker total or a tie means the Disarm works and the weapon flies
+    1d6+1 meters the way the blow went. Off his sheet until somebody picks it
+    up (`pick_up_weapon`).
 
     NOT MODELLED: p.62's optional modifiers (unarmed against a weapon,
     two-handed weapons, a Surprised target's Casual STR, a Martial Disarm's
-    STR resisting), each "the GM may wish to" apply.
+    STR resisting), each the GM may choose to apply.
     """
     from kirby_combat import weapons as W
 
@@ -3138,10 +3125,7 @@ def _resolve_pick_up_weapon(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Pick a weapon up off the ground (6E2 p.25: "Pick up Disarmed weapon,
-    time required = 1/2 Phase"; p.62: "Recovering a Disarmed weapon typically
-    requires a Half Phase Action to move to the weapon ... plus another Half
-    Phase Action to pick it up").
+    """Pick a weapon up off the ground (6E2 p.25: picking up a Disarmed weapon takes a Half Phase; p.62: getting a Disarmed weapon back usually takes a Half Phase to reach it and another Half Phase to pick it up).
 
     The offer says whether he must move first (``reposition_dest`` is the
     weapon's spot): a Half Move to it, then the pick-up. Back in its owner's
@@ -3598,10 +3582,9 @@ def _resolve_multiple_attack(
 
 
 #: How badly a Climbing roll must miss before the climber falls. GM RULING,
-#: ported from the deleted driver: 6E1 p.70 says a failed roll "usually means
-#: the character cannot climb that area, but sometimes means a fall if the
-#: roll was spectacularly bad", and leaves "spectacularly" to the GM. Missing
-#: by 5 or more is this engine's reading.
+#: ported from the deleted driver: 6E1 p.70 says a failed roll usually means he
+#: cannot climb it, though a very bad roll may mean a fall, and leaves
+#: "spectacularly" to the GM. Missing by 5 or more is this engine's reading.
 CLIMB_SPECTACULAR_MISS = 5
 
 
@@ -3613,14 +3596,13 @@ def _climb(session, actor, action: LegalAction, *, fast: bool, roller, template)
     nobody, so a man spent Phase after Phase "climbing" at the foot of the
     wall. The driver it was carved out of did the climb; this ports it.
 
-    - THE ROLL. 6E1 p.70: "Most characters can climb ordinary things (like
-      ladders) without a Skill. A character with Climbing may climb
-      difficult surfaces with a successful Skill Roll." So a difficult face
-      (``climb_difficulty > 0``) is a Climbing roll at minus its
+    - THE ROLL. 6E1 p.70: most people climb ordinary things like ladders with
+      no Skill; a Climbing roll lets a man climb hard surfaces. So a difficult
+      face (``climb_difficulty > 0``) is a Climbing roll at minus its
       difficulty; an ordinary face needs no roll at the ordinary rate.
       CORRECTED from the driver, which made a man who HAD the Skill roll for
       a ladder the man without it walked up.
-    - HURRYING. "+2m per Phase per -3 penalty to the Climbing roll", so
+    - HURRYING. +2m a Phase for each -3 he takes on the Climbing roll (6E1 p.70), so
       ``climb_fast`` is always a roll, at -3 more (enumeration offers it
       only to a man with the Skill).
     - SUCCESS: he moves to the point the offer named (`movement_reach`
@@ -3692,9 +3674,8 @@ def _climb(session, actor, action: LegalAction, *, fast: bool, roller, template)
             "climbed": bool(outcome.reachable),
             "landing": [outcome.landing.x, outcome.landing.y, outcome.landing.z],
             "topped_out": topped_out,
-            # 6E2 p.49: "a character can eliminate these penalties with a
-            # successful Climbing roll ... separate from any roll needed to
-            # keep climbing". RULING in `climbing_state`: made with each
+            # 6E2 p.49: a Climbing roll removes these penalties, apart from any
+            # roll to keep climbing. RULING in `climbing_state`: made with each
             # climb by a man with the Skill, at the face's difficulty.
             "penalties_roll": (None if topped_out else skill_roll(
                 new_session, actor.id, "CLIMBING", modifier=-difficulty,

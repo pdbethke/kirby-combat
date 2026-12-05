@@ -1,23 +1,21 @@
 """Mental Entangle --- 6E1 p.219's MENTAL PARALYSIS, a real Entangle.
 
-"Characters can use Entangle to create a type of power called Mental
-Paralysis. Mental Paralysis Entangles must be built with these Advantages:
-ACV (uses OMCV against DMCV; +1/4), Takes No Damage From Attacks (+3/4, see
-text); and Works Against EGO, Not STR (+1/4)" (6E1 p.219). The corpus marks
-it with the VERSUSEGO modifier, which is what enumeration keys on.
+Entangle can be bought as a Mental Paralysis, which must have ACV (OMCV against
+DMCV; +1/4), Takes No Damage From Attacks (+3/4) and Works Against EGO, Not STR
+(+1/4) (6E1 p.219). The corpus marks it with the VERSUSEGO modifier, which is
+what enumeration keys on.
 
 So it is applied and escaped through the physical Entangle's own machinery
 (`actions/entangle.py`: the hold, the escape ladder, DCV 0, the breakout
 margin) with p.219's differences:
 
-* **BODY** is the Entangle's: "he rolls his Entangle dice and counts the
-  Normal Damage BODY" (p.217). Mental Defense takes NOTHING off it: "Mental
-  Defense neither adds to the character's EGO for purposes of breaking out
-  of, nor offers any other protection against, Mental Paralysis" (p.219).
-  (This module used to subtract the target's MD from the dice's pip total,
-  wrong twice over.)
-* **Defense**: "A Mental Paralysis has Resistant Mental Defense instead of
-  PD/ED." RULING: one point per die, the 1 PD/1 ED per 1d6 an Entangle has
+* **BODY** is the Entangle's: he rolls the Entangle dice and counts their
+  Normal Damage BODY (p.217). Mental Defense takes NOTHING off it: Mental Defense
+  neither raises his EGO for breaking free nor protects him from Mental Paralysis
+  in any other way (p.219). (This module used to subtract the target's MD from
+  the dice's pip total, wrong twice over.)
+* **Defense**: a Mental Paralysis has Resistant Mental Defense in place of PD
+  and ED. RULING: one point per die, the 1 PD/1 ED per 1d6 an Entangle has
   (p.217) carried over to the defense that replaces them; extra defense
   bought on the power is not read.
 * **Escape** with EGO, 1d6 per 5 points (`actions.entangle.ego_escape_dice`),

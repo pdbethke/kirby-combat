@@ -3,9 +3,8 @@
 6E2 p.52 splits the rule in two by whether the target was IN combat:
 
   * Out of combat: 1/2 DCV, **2x STUN**, and Placed Shot penalties halved.
-    "Double the STUN damage before applying defenses (and, in campaigns
-    using the Hit Locations rules, before applying the STUN modifier for
-    a location)."
+    STUN is doubled before defenses, and with Hit Locations before the
+    location's STUN modifier too.
   * In combat: 1/2 DCV only. Regular STUN, normal Placed Shot penalties.
 
 THE ORDERING IS THE RULE. Doubling after defenses would turn a hit that
@@ -25,13 +24,11 @@ The driver never applied it. Before this module, nothing outside
 halved a DCV or doubled a STUN for it.
 
 WHY THIS IS NOT FLANKING. p.52 goes out of its way to refuse the
-positional reading: "if the character knows about or can see an opponent,
-that opponent can't get a Surprised bonus just by making a Half Move
-behind the character before attacking ... moving behind a character
-before attacking does not per se earn an attacker a Surprised bonus."
-Surprise is a question about PERCEPTION and expectation, never about
-geometry, which is why `surprise_for` takes "does the target perceive the
-attacker" and no angle at all.
+positional reading: a foe the character knows of or can see earns no Surprised
+bonus just by a Half Move round behind him before attacking; getting behind him
+does not of itself give Surprise. Surprise is a question about PERCEPTION and
+expectation, never about geometry, which is why `surprise_for` takes "does the
+target perceive the attacker" and no angle at all.
 
 Example paraphrased; this project ships no rules text.
 """
@@ -78,7 +75,7 @@ class Surprise:
     def stun_multiplier(self) -> int:
         """2x STUN, and ONLY out of combat.
 
-        In combat the target "takes regular STUN damage from attacks" --
+        In combat the target takes normal STUN from attacks --
         p.52 is explicit, because anyone already in a fight expects to be
         attacked and has merely been caught from an unexpected quarter.
         """
@@ -99,7 +96,7 @@ class Surprise:
 
 
 def has_defense_maneuver(target) -> bool:
-    """6E2 p.52: "he's automatically prepared for them".
+    """6E2 p.52: he is ready for them as a matter of course.
 
     Scans skills, talents and powers rather than one of the three. It is
     a Skill on a real build; the breadth is there because synthetic

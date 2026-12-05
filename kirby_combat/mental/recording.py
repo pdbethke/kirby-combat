@@ -102,8 +102,8 @@ def record_mental_miss(
 ) -> "CombatSession":
     """A Mental Power whose MCV Attack Roll missed: declared, rolled, nothing.
 
-    No Effect Roll is made (6E1 p.151: the Effect Roll follows "a successful
-    MCV Attack Roll"), so no effect dice are drawn either.
+    No Effect Roll is made (6E1 p.151: the Effect Roll follows a hit with an
+    MCV Attack Roll), so no effect dice are drawn either.
     """
     now = datetime.now(timezone.utc)
     s, decl_id = _declare(session, attacker.id, target.id, action_type, None, now)
@@ -255,8 +255,8 @@ def illusion_strikes(session: "CombatSession", effect, roller) -> "CombatSession
     6E1 p.253: Normal Damage of ``illusion_dice`` (sized when it was cast, the
     lesser of the Effect Roll and the power's Active Points, /5), against
     the defense the illusory attack calls for (`ILLUSORY_ATTACK_DEFENSE`).
-    STUN only unless it was cast at the BODY-and-STUN level. "Illusory
-    attacks never do Knockback" --- none is rolled.
+    STUN only unless it was cast at the BODY-and-STUN level. Illusory attacks
+    do no Knockback --- none is rolled.
 
     Recorded the way a Mental Blast's damage is: a `VitalsChanged` through
     `_apply_damage`, then an ``ActionResolved`` (kind

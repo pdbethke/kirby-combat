@@ -490,10 +490,10 @@ def _advance_to_an_actor(
         encounter = _with(encounter, _haymaker.land_due(
             encounter.sessions[0], template=template, roller=roller))
         if encounter.segment >= SEGMENTS_PER_TURN:
-            # 6E1 p.424: a raging man "gets a free attempt to recover ... in
-            # Post-Segment 12 if he hasn't attempted to recover in that
-            # Turn". Rolled here, before the wrap, because it belongs to the
-            # Turn that is ending and `advance_segment` holds no dice.
+            # 6E1 p.424: a raging man tries once more to recover, free, in
+            # Post-Segment 12, if he has not tried that Turn. Rolled here, before
+            # the wrap, because it belongs to the Turn that is ending and
+            # `advance_segment` holds no dice.
             encounter = _with(encounter, rage_post_segment_12(
                 encounter.sessions[0], roller))
         encounter = encounter.advance_segment(campaign=campaign)
@@ -685,10 +685,10 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # same way `slot_allocation` above is assembled by this caller.
         # MAY HE ABORT AT ALL --- one question, and `mark_aborting`
         # refuses for two reasons. This asked only whether he had already
-        # aborted; 6E2 p.106's "a character who's Stunned or recovering
-        # from being Stunned ... cannot Abort to a defensive Action" was
-        # left to escape as a ValueError past `on_unresolvable="skip"`,
-        # which is what it did to a model-driven street fight.
+        # aborted; 6E2 p.106, a man Stunned or recovering from it cannot Abort to
+        # a defensive Action was left to escape as a ValueError past
+        # `on_unresolvable="skip"`, which is what it did to a model-driven street
+        # fight.
         can_abort=not (
             is_aborting(session, actor_id)
             or stunned_or_recovering_for(session, actor_id)
@@ -840,15 +840,15 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
             or phase_so_far(session, actor_id).half_kinds):
         menu = [a for a in menu if a.kind != "coordinate"]
     # WHAT IS LEFT OF THE PHASE (6E2 p.20). After a first Half Phase Action
-    # only what fits in the second; and a very impressed man "only performs
-    # a Half Phase Action during his next Phase" (6E2 p.139) from the start.
+    # only what fits in the second; and a very impressed man acts for only a Half
+    # Phase in his next Phase (6E2 p.139) from the start.
     # See `kirby_combat/action_time.py`.
     menu = rest_of_phase(session, actor_id, menu)
-    # NO CONCENTRATION AFTER MOVING: "He may not move more than 2m per
-    # Phase" (6E1 p.374), so not in a Phase whose first half moved him.
+    # NO CONCENTRATION AFTER MOVING: he may move no more than 2m a Phase (6E1
+    # p.374), so not in a Phase whose first half moved him.
     menu = not_after_moving(phase_so_far(session, actor_id).half_kinds, menu)
-    # A HELD HALF PHASE is used as one (6E2 p.22: "A character may perform a
-    # Half Phase Action and then Hold a Half Phase").
+    # A HELD HALF PHASE is used as one (6E2 p.22: he may take a Half Phase Action
+    # and Hold the other Half Phase).
     if holds_only_a_half(session, actor_id):
         menu = [a for a in menu if fits_in_a_half(a)]
     # WHAT THE ENGINE CANNOT CARRY OUT IS NOT OFFERED: a shaped power
@@ -1193,13 +1193,11 @@ def run_phase(
 
     actor = session.combatants[actor_id]
 
-    # BREAKOUT ROLLS FIRST. 6E1 p.151: "Starting on the target's next Phase
-    # after being successfully attacked with a continuing-effect Mental
-    # Power, he may attempt to break free ... These attempts are
-    # subconscious and take no time --- whether he succeeds or fails, he may
-    # still act in that Phase." Before anything else about his Phase,
-    # because "a character always gets one (but only one) Breakout Roll
-    # before he suffers the effects".
+    # BREAKOUT ROLLS FIRST. 6E1 p.151: from his next Phase after a
+    # continuing-effect Mental Power lands, he may try to break free; the attempt
+    # is subconscious and costs no time, so pass or fail he still acts that
+    # Phase. Before anything else about his Phase, because he always gets exactly
+    # one Breakout Roll before the effect takes hold (6E1 p.151).
     #
     # NOT TWICE IN ONE PHASE. A Phase can come back to the same man: after a
     # free Presence Attack (No Time, 6E2 p.25) or after he hesitated behind
@@ -1217,15 +1215,14 @@ def run_phase(
             session, spent = _mark_acted(session, actor_id, reason="surrendered")
             return _done(session, notes=[f"{actor_id} surrendered"])
         session = roll_breakouts(session, actor_id, roller)
-        # BREAKFALL TO HIS FEET, also taking no time (6E1 p.68: "gets to
-        # his feet as a Zero Phase Action"), so it comes before anything
+        # BREAKFALL TO HIS FEET, also taking no time (6E1 p.68: stands up as a
+        # Zero Phase Action), so it comes before anything
         # else he does with the Phase. See `standing.breakfall_to_feet`.
         session = breakfall_to_feet(session, actor_id, roller)
         # HIS CONSTANT ATTACKS, paid for and landing before he does
-        # anything else (6E1 p.130: "paid when the character's Phase
-        # begins, before he does anything else"). Before the Stunned gate
-        # deliberately: a Stunned man's Constant power turns off (6E1
-        # p.347), and that is decided here.
+        # anything else (6E1 p.130: paid at the start of his Phase, before he
+        # does anything). Before the Stunned gate deliberately: a Stunned man's
+        # Constant power turns off (6E1 p.347), and that is decided here.
         from kirby_combat.lingering import maintain_constant_attacks
 
         session = maintain_constant_attacks(
@@ -1247,10 +1244,9 @@ def run_phase(
         )
     actor = session.combatants[actor_id]
 
-    # STUNNED. 6E2 p.106: "A character who's Stunned or recovering from
-    # being Stunned can take no Actions"; p.107: "In the character's next
-    # full Phase after becoming Stunned, he recovers ... recovering from
-    # being Stunned is all he can do that Phase." `stunned_or_recovering_for`
+    # STUNNED. 6E2 p.106: a man Stunned or recovering from it takes no Actions;
+    # p.107: in his next full Phase after being Stunned he recovers, and
+    # recovering is all he does that Phase. `stunned_or_recovering_for`
     # has folded that window for a long time and gated the CV penalty, the
     # Abort and the move --- and NOTHING gated the Phase, so a Stunned man
     # chose an action every time his Phase came round. In prod fight
@@ -1291,21 +1287,21 @@ def run_phase(
     # Action at the start of a Phase (6E2 p.20), and he can take Actions this
     # Phase (the Stunned and Presence gates above have let him through), so
     # whatever was Dispelled off him is turned on before he chooses
-    # (6E1 p.195: "The victim of a Dispel may 'restart' the Dispelled power").
+    # (6E1 p.195: the victim of a Dispel may start the power again).
     if not continuing:
         session = restart_dispelled(session, actor_id)
         actor = session.combatants[actor_id]
 
-    # RAGE. 6E1 p.424: "Every Phase a character is in a situation where he
-    # can become Enraged, he should roll his chance"; and a raging man rolls
-    # to recover when he has finished with his target or run out of END.
-    # Only a man who will actually act this Phase rolls.
+    # RAGE. 6E1 p.424: each Phase he is in a situation that could Enrage him, he
+    # rolls for it; and a raging man rolls to recover when he has finished with
+    # his target or run out of END. Only a man who will actually act this Phase
+    # rolls.
     if not continuing:
         session = rage_phase_start(session, actor_id, roller)
         actor = session.combatants[actor_id]
 
-    # IMPRESSED. 6E2 p.139: "He hesitates enough so that the attacker may
-    # act before him that Phase." `presence_state` folded who he yields to
+    # IMPRESSED. 6E2 p.139: he pauses long enough that the attacker may act
+    # before him that Phase. `presence_state` folded who he yields to
     # and nothing read it. If that man still has a Phase to come in this
     # Segment, this one steps back behind it and the Phase is not spent.
     # Only before he has done anything with the Phase: a man who has taken
@@ -1319,9 +1315,9 @@ def run_phase(
             notes=[f"{actor_id} hesitates; {owed} acts first (6E2 p.139)"],
         )
 
-    # LOST IN A MENTAL ILLUSION (6E1 p.251, EGO+30): "the victim no longer
-    # interacts with his environment ... he won't actually perform these
-    # actions." See `_situation_for`, which builds an empty menu for him.
+    # LOST IN A MENTAL ILLUSION (6E1 p.251, EGO+30): the victim no longer deals
+    # with his surroundings and does not really carry out those actions. See
+    # `_situation_for`, which builds an empty menu for him.
     _roster = Roster(session)
     if obey(
         session, actor, _roster.enemies_of(actor),
@@ -1385,10 +1381,10 @@ def run_phase(
 
     session = break_if_betrayal(session, actor, action)
 
-    # THE TARGET MAY ABORT, NOW: "when an attacker announces he's attacking
-    # that character, but before any rolls are made" (6E2 p.24). His own
-    # chooser decides; the Dodge or Block he takes is read at the attack
-    # door. See `loop/reactions.react_to_attack`.
+    # THE TARGET MAY ABORT, NOW: when an attacker says he is attacking the man,
+    # before any dice are rolled (6E2 p.24). His own chooser decides; the Dodge
+    # or Block he takes is read at the attack door. See
+    # `loop/reactions.react_to_attack`.
     session, reactions = react_to_attack(session, actor, action, chooser,
                                          roller=roller)
     for defender_id, reaction in reactions:
@@ -1770,7 +1766,7 @@ def _entangle_holds(session: "CombatSession", actor_id: str):
     and shot people from inside the glue.
 
     `takes_no_damage` is the +1 Takes No Damage From Attacks (6E1 p.221),
-    which `EntangleApplied` now records: "he can only apply his STR", so no
+    which `EntangleApplied` now records: he may use only his STR, so no
     `escape_attack`. The +1/4 and +1/2 levels make it transparent to OUTSIDE
     attacks only; the victim may still attack it from inside (6E1 p.218).
     """

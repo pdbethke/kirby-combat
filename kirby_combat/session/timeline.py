@@ -59,12 +59,12 @@ class HeldAction:
 class AbortWindow:
     """One standing Abort and the two windows 6E2 p.24 gives it.
 
-    "HOW TO ABORT AN ACTION": once a character aborts he "cannot Abort
-    again or take any other Actions until after the Phase he Aborted has
-    passed" (the LOCKOUT, ending after `aborted`), and the modifiers he
-    gets from aborting "last until his next Phase after that" (the BONUS,
-    ending when he takes his Phase at `bonus_until`). Both are
-    (turn, segment) pairs, copied off the `AbortDeclared` that opened them.
+    "HOW TO ABORT AN ACTION": once a character aborts he may not Abort again or
+    do anything else until the Phase he gave up has gone by (the LOCKOUT,
+    ending after `aborted`), and the modifiers he gets from aborting lasts
+    until the Phase after his next (the BONUS, ending when he takes his Phase
+    at `bonus_until`). Both are (turn, segment) pairs, copied off the
+    `AbortDeclared` that opened them.
     """
     to_action: str
     aborted: tuple[int, int]
@@ -87,8 +87,8 @@ class Timeline:
     #: `AbortDeclared`; closed by `apply_event` when the clock passes its
     #: bonus Phase (`SegmentAdvanced`) or he spends that Phase
     #: (`PhaseSpent`). A man appears here at most once: aborting again
-    #: replaces the old window, which is the book's "or until he Aborts to
-    #: do something else".
+    #: replaces the old window, which is the book's or until he Aborts to
+    #: something else (6E2 p.24).
     aborts: dict[str, AbortWindow] = field(default_factory=dict)
     #: Carried Block "acts first" priority (6E2 p.60): blocker_id ->
     #: attacker_id. It lives HERE, on the timeline `apply_event` writes,
@@ -122,8 +122,8 @@ class Timeline:
 def _tie_key(c: StatBlockCombatant) -> tuple[int, int]:
     """The 6E2 p.21 tie ladder: highest INT first, then highest PRE.
 
-    Quoting p.21: "the GM may dispense with the DEX Roll ... the character
-    with the highest INT acts first (if their INTs are also tied, use PRE)".
+    Quoting p.21: the GM may skip the DEX Roll and let the higher INT act
+    first, then the higher PRE if INT ties.
 
     Note this is the book's *alternative* to a contested DEX Roll, not the
     default -- `TieRule.DEX_ROLL` implements the roll, and this ladder is
@@ -269,8 +269,8 @@ def restore_acting_order(
 def ordering_value(slot: "ActingSlot") -> int:
     """The characteristic a slot's *acting order* is decided on.
 
-    APG p.50: mental combat and mental powers "use EGO to determine who
-    acts first" -- so a mental action orders on EGO, not DEX, even though
+    APG p.50: mental combat and mental powers let EGO decide who goes first --
+    so a mental action orders on EGO, not DEX, even though
     the same combatant's physical actions in another segment still order
     on DEX. Whether a given slot is a mental action is per-declared-intent
     (`ActionIntent.is_mental`), not per-combatant: a telepath throwing a
@@ -286,7 +286,7 @@ def ordering_value(slot: "ActingSlot") -> int:
 
     This is initiative ONLY -- it must never reach `dex_roll_target`
     (session/tie_rule.py), which 6E1 p.116 requires stay on printed DEX
-    ("his Agility Skill Rolls remain 12-").
+    (his Agility Skill Rolls stay at 12-).
 
     A mental intent never gets the Lightning Reflexes bonus applied here,
     even when elected and even when the build has a matching grant --
@@ -316,14 +316,14 @@ def resolve_acting_order(
     """Resolve a provisional order into the final acting order for a segment.
 
     `acts_first` maps blocker_id -> attacker_id: a successful Block (6E2
-    p.60, "ACTING FIRST") lets the blocker "act first (regardless of
-    relative DEX)" in the next Segment where both his Phase and the
-    attacker's Phase fall -- and the book is explicit this holds "even if
-    [the attacker] does not attack again", so it is consulted purely off
-    who has a Phase this Segment, never off `intents`. A pair only takes
-    priority when BOTH the blocker and the named attacker have a slot in
-    `slots` this Segment (that is the "same Segment" condition the rule
-    states); an entry naming a combatant absent this Segment is inert here
+    p.60, "ACTING FIRST") lets the blocker acts first whatever the DEX in the
+    next Segment where both his Phase and the attacker's Phase fall -- and the
+    book is explicit this holds "even if [the attacker] does not attack again",
+    so it is consulted purely off who has a Phase this Segment, never off
+    `intents`. A pair only takes priority when BOTH the blocker and the named
+    attacker have a slot in `slots` this Segment (that is the "same Segment"
+    condition the rule states); an entry naming a combatant absent this Segment
+    is inert here
     -- see `consume_block_priority` for when such an entry is spent.
     Block priority is implemented here as an ABSOLUTE leading sort key,
     checked before `ordering_value` is even read -- it outranks the mental
@@ -352,11 +352,11 @@ def resolve_acting_order(
     action, plus any applied Lightning Reflexes bonus); DEX ties are then
     broken per `tie_rule` -- 6E2 p.21's default is a contested DEX Roll
     (TieRule.DEX_ROLL); the GM's stated alternative is highest INT then PRE
-    (TieRule.INT_THEN_PRE, "the character with the highest INT acts first
-    (if their INTs are also tied, use PRE)"); TieRule.RANDOM is not from
-    the books -- it is the campaign option the engine already declared as
-    `template.randomize_dex_ties` and never wired up. Remaining ties fall
-    back to stable ordering by combatant_id.
+    (TieRule.INT_THEN_PRE, the higher INT acts first, then the higher PRE if
+    INT ties); TieRule.RANDOM is not from the books -- it is the campaign
+    option the engine already declared as `template.randomize_dex_ties` and
+    never wired up. Remaining ties fall back to stable ordering by
+    combatant_id.
 
     `tie_rule` defaults to INT_THEN_PRE here -- not the campaign's book
     default of DEX_ROLL -- so existing callers/tests that don't pass a
@@ -407,9 +407,8 @@ def resolve_acting_order(
         for s in slots:
             if roller is None:
                 raise ValueError("TieRule.DEX_ROLL requires a roller callable")
-            # 6E2 p.21: "The character who succeeds with his DEX Roll by
-            # the most gets to act first" -- score is margin of success.
-            # `dex_at_phase` is printed DEX as captured by
+            # 6E2 p.21: whoever makes his DEX Roll by more goes first -- score is
+            # margin of success. `dex_at_phase` is printed DEX as captured by
             # `build_provisional_order_for_segment`, satisfying
             # `dex_roll_target`'s "callers MUST pass printed DEX" contract.
             tie_scores[s.combatant_id] = dex_roll_target(s.dex_at_phase) - _sum_roll(roller())

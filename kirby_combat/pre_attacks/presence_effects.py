@@ -50,7 +50,7 @@ COUNT is honest where an absolute "expires at segment N" would not be.
 * the **+5 / +10 PRE bonus** a target gets for resisting *contrary* Presence
   Attacks at the impressed / very-impressed and awed tiers;
 * the **EGO Roll to resist**, with its escalating −1 / −2 / −3 / −5 penalties.
-  6E2 p.139 gates this on the GM ("if the GM permits the target a chance"),
+  6E2 p.139 gates this on the GM (if the GM lets the target try),
   so it is a table ruling rather than a mechanic the engine can decide;
 * the **Psychological Complication** framing of the cowed and overwhelmed
   tiers, which is character-sheet territory, not combat resolution.
@@ -261,8 +261,8 @@ def can_act(session: "CombatSession", combatant_id: str) -> bool:
     the same question from a tier string alone. 6E2 p.139 stops the target
     outright from ``awed`` upward.
 
-    ONE PHASE, NOT THE WHOLE DURATION. At PRE+20 the book says "will not
-    act for 1 Full Phase and is at half DCV; about 5 Minutes" --- two
+    ONE PHASE, NOT THE WHOLE DURATION. At PRE+20 the book says does not act for
+    one Full Phase and is at half DCV; about 5 Minutes --- two
     clocks. `segments_remaining` runs the DCV penalty; `action_lost` says
     whether the single forfeited Phase has been spent. Reading only the
     tier would remove a combatant from the entire fight on one good shout

@@ -36,8 +36,8 @@ def resolve_telepathy(
         raise ValueError(
             f"Combatant {attacker.id} is not marked as mentalist; cannot use Telepathy"
         )
-    # 6E1 p.151: "Roll these dice, total them, and subtract the target's
-    # Mental Defense (if any)." This compared the bare dice with EGO.
+    # 6E1 p.151: roll and total these dice, less any Mental Defense. This
+    # compared the bare dice with EGO.
     rolled = sum(effect_dice_values)
     total = max(0, rolled - int(target.md))
     margin = total - target.ego

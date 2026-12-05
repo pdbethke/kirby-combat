@@ -7,10 +7,8 @@ Normal damage
 - STUN = sum of all full dice values
 - BODY per full die: 1 → 0, 2-5 → 1, 6 → 2
 - Half die (power.half_die=True): consume next dice value as half-die.
-    STUN += ceil(value / 2)            (6E2 p.100: "multiplied by one-half
-                                        and rounded up")
-    BODY += 1 if value >= 4 else 0     (6E2 p.100: "1 BODY if the roll is
-                                        a 4, 5, or 6")
+    STUN += ceil(value / 2)            (6E2 p.100: halved and rounded up)
+    BODY += 1 if value >= 4 else 0     (6E2 p.100: 1 BODY on a 4, 5 or 6)
 - Plus one (power.plus_one=True): STUN += 1, no BODY change
 - Minus one pip (power.minus_one=True): STUN -= 1, floored at 0
 
@@ -45,11 +43,9 @@ def stun_for_body_taken(stun_taken: int, body_taken: int) -> int:
     """The STUN a man takes once his defenses are done: never less than
     the BODY that got through.
 
-    6E2 p.105: "Regardless of whether an attack does Normal Damage or
-    Killing Damage, a character automatically takes 1 STUN for every 1
-    point of BODY damage that gets through his defenses." Brannoch (PD 40, 5
-    of it Resistant) takes "5 BODY, 0 STUN" from a .44 and so "takes 5
-    STUN regardless of his defenses".
+    6E2 p.105: Normal or Killing, every point of BODY that gets through his
+    defenses also costs him 1 STUN. Brannoch (PD 40, 5
+    of it Resistant) takes "5 BODY, 0 STUN" from a .44 and so takes 5 STUN whatever his defenses.
 
     A FLOOR, NOT AN ADDITION: STUN that already got through is not added
     to. Applied LAST, to the damage TAKEN (after defenses, Damage
@@ -90,8 +86,7 @@ def body_through(damage: DamageResult, defense: int) -> int:
 def half_die_face(value: int) -> int:
     """What a ½d6 reads as: the d6 face halved and ROUNDED UP, 1-3.
 
-    6E2 p.100: "The face value of the die is multiplied by one-half and
-    rounded up to get the number of STUN done." This was ``value // 2``,
+    6E2 p.100: the STUN is the die's face value halved and rounded up. This was ``value // 2``,
     which rounds DOWN: a 1 did no STUN at all, a 5 did 2, and every half
     die in the engine was worth half a point less than the book's on
     average. The STUN Multiplier's ½d6 (same page) was always read this
@@ -105,7 +100,7 @@ def half_die_face(value: int) -> int:
 
 
 def half_die_body(value: int) -> int:
-    """A normal attack's ½d6 BODY: "1 BODY if the roll is a 4, 5, or 6"
+    """A normal attack's ½d6 BODY: 1 BODY on a 4, 5 or 6
     (6E2 p.100). This said ``>= 5``, so a 4 did none."""
     return 1 if int(value) >= 4 else 0
 

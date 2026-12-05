@@ -14,20 +14,14 @@ THAN NOT AIMING, in every fight this engine has run.
 
 THE RULES, quoted, because the ordering is not what you would guess.
 
-KILLING (6E2 p.110): "Multiply the BODY rolled by the STUNx for the
-location hit INSTEAD of rolling a STUN Multiplier. The result is the
-amount of STUN done to the target before his defenses are applied.
-Subtract the target's appropriate defenses to determine how much STUN he
-takes." And: "Subtract the target's appropriate Resistant Defense from the
-BODY of the attack to determine the BODY done. Then multiply that BODY
-total by the BODYx."
+KILLING (6E2 p.110): multiply the BODY rolled by the location's STUNx in place
+of a STUN Multiplier; that is the STUN before defenses, and his defenses come
+off it. And: take his Resistant Defense from the attack's BODY, then multiply
+what is left by the BODYx.
 
-NORMAL (6E2 p.111): "Roll the dice to determine how much STUN damage the
-attack does. Then apply the target's defenses. Multiply the amount of
-damage the target takes AFTER applying his defenses by the modifier for
-that part of the body in the N STUN column." BODY the same way: "Subtract
-the target's appropriate defenses from the BODY of the attack ... Then
-multiply that BODY total by the BODYx."
+NORMAL (6E2 p.111): roll the STUN, apply his defenses, then multiply what got
+through by the location's N STUN modifier. BODY the same way: take his defenses
+from the attack's BODY, then multiply what is left by the BODYx.
 
 THE ASYMMETRY IS REAL AND IS THE POINT OF THIS MODULE. Killing STUN
 multiplies BEFORE defenses; Normal STUN multiplies AFTER. BODY always
@@ -35,10 +29,9 @@ multiplies after. Getting that backwards changes a head shot from lethal
 to survivable and is exactly the sort of thing a resolver written from
 memory gets wrong.
 
-A PLACED SHOT USES THE SAME NUMBERS (6E2 p.111): "If a character succeeds
-with an Attack Roll after applying the OCV modifier, his attack hits the
-location listed, doing the BODYx and STUNx listed." Aiming and rolling
-differ only in how the location is chosen.
+A PLACED SHOT USES THE SAME NUMBERS (6E2 p.111): a hit with the location's OCV
+modifier applied strikes that location, for its BODYx and STUNx. Aiming and
+rolling differ only in how the location is chosen.
 """
 from __future__ import annotations
 
@@ -72,11 +65,11 @@ def effect_for(location: str | None, *, template: Any) -> LocationEffect | None:
     uses was ignored. A location outside the list comes back None: the
     campaign has taken it out of play, so the multipliers do not apply.
 
-    NOT THE SAME THING as 6E2 p.45's cover case --- "Only Ardwin's head,
-    arms, shoulders, and chest are exposed, so any Hit Location roll of 12
-    or more hits the rock, doing no damage to her" --- which is per-TARGET
-    and per-cover, needs a map from cover to exposed locations that the
-    book leaves to the GM, and is not built here.
+    NOT THE SAME THING as 6E2 p.45's cover case --- Only head, arms, shoulders
+    and chest show above the rock, so a Hit Location roll of 12 or more strikes
+    the rock and does no harm --- which is per-TARGET and per-cover, needs a
+    map from cover to exposed locations that the book leaves to the GM, and is
+    not built here.
     """
     row = HIT_LOCATIONS.get(location or "")
     if row is None:
@@ -113,9 +106,8 @@ def killing_damage(body_rolled: int, *, total_defense: int,
     (BODYx 1/2) against 3 PD leaves 10, halved to "5 BODY".
 
     ``stun_multiplier`` is 6E2 p.52's doubling for a target Surprised out
-    of combat: "Double the STUN damage before applying defenses (and, in
-    campaigns using the Hit Locations rules, before applying the STUN
-    modifier for a location)." Killing STUN already multiplies ahead of
+    of combat: STUN is doubled before defenses, and with Hit Locations before
+    the location's STUN modifier too. Killing STUN already multiplies ahead of
     defenses, so it joins that product and the ordering is satisfied by
     construction. It NEVER touches BODY -- p.52 doubles STUN.
     """
@@ -165,20 +157,19 @@ def uses_hit_locations(template: Any, target: Any) -> bool:
 #: GM, exactly as `collapse.COLLAPSE_RADIUS_M` is a judgement about a
 #: footprint the book has no opinion on.
 #:
-#: THE EXAMPLE IS THE ANCHOR (6E2 p.45): "Only Ardwin's head, arms,
-#: shoulders, and chest are exposed, so any Hit Location roll of 12 or
-#: more hits the rock, doing no damage to her." Her rock is cover 2 on
-#: this engine's 0-4 scale, and 18 - 3*2 = 12 --- the FIRST BLOCKED roll,
-#: not the last exposed one, which is what "12 or more" says. The other
-#: levels follow the same three-rolls-per-level slope: cover 1 blocks 15
-#: and up, cover 3 blocks 9 and up, cover 4 blocks 6 and up --- leaving
+#: THE EXAMPLE IS THE ANCHOR (6E2 p.45): only head, arms, shoulders and chest show
+#: above the rock, so a Hit Location roll of 12 or more strikes the rock and does
+#: no harm. Her rock is cover 2 on this engine's 0-4 scale, and 18 - 3*2 = 12 ---
+#: the FIRST BLOCKED roll, not the last exposed one, which is what "12 or more"
+#: says. The other levels follow the same three-rolls-per-level slope: cover 1
+#: blocks 15 and up, cover 3 blocks 9 and up, cover 4 blocks 6 and up --- leaving
 #: only 3-5, the head, which is the cover table's own "full cover except
 #: head/torso" for the top band.
 #:
 #: The ordering does the work: `HIT_LOCATION_ROLL` runs head-first (3-5
 #: Head, 9 Shoulder, 10-11 Chest, 14 Thigh, 18 Foot; 6E2 p.111), so a man crouched
 #: behind something is exposed on the LOW rolls and covered on the high
-#: ones, which is what "12 or more hits the rock" describes.
+#: ones, which is what a roll of 12 or more strikes the rock describes.
 ROLLS_HIDDEN_PER_COVER_LEVEL = 3
 MAX_LOCATION_ROLL = 18
 
@@ -213,6 +204,6 @@ def exposed_through_cover(roll: int, *, cover_level: int) -> bool:
     level = max(0, min(4, int(cover_level or 0)))
     if level <= 0:
         return True
-    # STRICTLY LESS THAN: p.45's "12 or more hits the rock" makes 12 the
+    # STRICTLY LESS THAN: p.45, a roll of 12 or more strikes the rock makes 12 the
     # first blocked roll at cover 2, and 18 - 3*2 is 12.
     return int(roll) < MAX_LOCATION_ROLL - ROLLS_HIDDEN_PER_COVER_LEVEL * level
