@@ -23,6 +23,7 @@ WHAT CHANGED (2026-10-26):
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Callable
 
 from kirby_combat.actions.adjust import (
@@ -102,7 +103,19 @@ def _distance(scene, a, b) -> float | None:
     return distance_3d(here, there)
 
 
-def _in_range(actor, other, power, scene, distances) -> bool:
+@dataclass(frozen=True)
+class Sight:
+    """What the actor can perceive this Phase, as `enumerate_actions` was
+    handed it: the concealment map (``{id: (invisible, hidden)}``) and his
+    Flashed Sense Groups. A Line Of Sight power reaches whom he perceives
+    (RULING F4), so its reach reads these as the menu's gate does."""
+
+    concealment: dict
+    flashed_groups: frozenset
+
+
+def _in_range(actor, other, power, scene, distances, *, sight: Sight,
+              friend: bool) -> bool:
     """Whether ``power`` reaches ``other`` from where ``actor`` stands.
 
     Unknown distance (a fight with no map) is not gated, the same reading
@@ -117,12 +130,26 @@ def _in_range(actor, other, power, scene, distances) -> bool:
         return True
     if line_of_sight(power):
         # RULING F4 (controller, 2026-12-05; 6E1 p.346): any distance at
-        # which he can see the man, by the engine's own perception (sight
-        # and line of sight), not by metres. An enemy offer is gated again
-        # by the menu's perception pass, with what is concealed.
-        from kirby_combat.perception import perceive
+        # which he can see the man, by the engine's own perception, not by
+        # metres --- with what the fight conceals and his own Flash (batch C
+        # item 6): a bare `perceive` offered a Line Of Sight Aid at an
+        # Invisible friend, or by a Flashed medic, and only an ENEMY offer
+        # is gated again by the menu's perception pass.
+        from kirby_combat.perception import NoDice, WouldRoll, perceive
+        from kirby_combat.sense_penalties import as_sensing_observer
 
-        return perceive(actor, other, scene).targetable_physical
+        invisible, hidden = sight.concealment.get(other.id, (False, False))
+        try:
+            return perceive(
+                as_sensing_observer(actor), other, scene,
+                target_invisible=bool(invisible), target_hidden=bool(hidden),
+                observer_flashed_groups=sight.flashed_groups, roller=NoDice(),
+            ).targetable_physical
+        except WouldRoll:
+            # A READ never rolls. RULING (implementer, batch C item 6): an
+            # enemy is left to the menu's gate, which rolls; a friend has no
+            # later roll, so he is not reached this Phase.
+            return not friend
     if is_ranged(power):
         return d <= range_m(power) + _EPS_M
     return d <= float(actor.combat_stats().reach_m) + _EPS_M
@@ -149,6 +176,7 @@ def adjustment_offers(
     actor, *, enemies: list, allies: list, scene: Any,
     distances: dict[str, float] | None,
     limitation_label: Callable[[Any, Any], str],
+    sight: Sight,
 ) -> list:
     """Every Aid, Drain and Healing offer this actor has."""
     from kirby_combat.enumeration import LegalAction, _friendly, _power_action_id, is_down
@@ -190,7 +218,7 @@ def adjustment_offers(
     for ap in _powers(actor, "AID"):
         chars = characteristic_targets(ap)
         for friend in friends:
-            if not _in_range(actor, friend, ap, scene, distances):
+            if not _in_range(actor, friend, ap, scene, distances, sight=sight, friend=True):
                 continue
             who = "yourself" if friend.id == actor.id else _friendly(friend)
             if chars is None and _choosing(
@@ -217,7 +245,7 @@ def adjustment_offers(
         for friend in [actor, *[a for a in allies if a.id != actor.id]]:
             if not _has_lost(friend, chars):
                 continue
-            if not _in_range(actor, friend, ap, scene, distances):
+            if not _in_range(actor, friend, ap, scene, distances, sight=sight, friend=True):
                 continue
             who = "yourself" if friend.id == actor.id else _friendly(friend)
             named = " and ".join(c.xmlid for c in chars)
@@ -228,7 +256,7 @@ def adjustment_offers(
     for ap in _powers(actor, "DRAIN"):
         chars = characteristic_targets(ap)
         for enemy in enemies:
-            if is_down(enemy) or not _in_range(actor, enemy, ap, scene, distances):
+            if is_down(enemy) or not _in_range(actor, enemy, ap, scene, distances, sight=sight, friend=False):
                 continue
             if chars is None and _choosing(
                     "drain", enemy, ap, "DRAIN", _friendly(enemy),
@@ -255,6 +283,7 @@ def adjustment_offers(
 def dispel_offers(
     actor, *, enemies: list, scene: Any, distances: dict[str, float] | None,
     limitation_label: Callable[[Any, Any], str],
+    sight: Sight,
 ) -> list:
     """One Dispel offer per enemy power the Dispel is bought against.
 
@@ -268,7 +297,7 @@ def dispel_offers(
     out: list = []
     for ap in _powers(actor, "DISPEL"):
         for enemy in enemies:
-            if is_down(enemy) or not _in_range(actor, enemy, ap, scene, distances):
+            if is_down(enemy) or not _in_range(actor, enemy, ap, scene, distances, sight=sight, friend=False):
                 continue
             for power in dispellable_on(ap, enemy):
                 name = getattr(power, "name", None) or power.xmlid.title()

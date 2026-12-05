@@ -2116,11 +2116,15 @@ def enumerate_actions(
     # ADJUSTMENT AND HEALING POWERS (6E1 p.169, p.197, p.234). Offered on
     # the actor and each ally by name, and on enemies in range --- see
     # `adjustment_offers` for what changed and why.
-    from kirby_combat.adjustment_offers import adjustment_offers
+    from kirby_combat.adjustment_offers import Sight, adjustment_offers
 
+    # WHOM HE CAN SEE, for a Line Of Sight one (RULING F4): the same
+    # concealment and Flash the perception gate below reads (batch C item 6).
+    _sight = Sight(concealment=dict(concealment or {}),
+                   flashed_groups=frozenset(observer_flashed_groups or ()))
     actions.extend(adjustment_offers(
         actor, enemies=alive_enemies, allies=list(allies or []), scene=scene,
-        distances=distances, limitation_label=_limitation_label,
+        distances=distances, limitation_label=_limitation_label, sight=_sight,
     ))
     # DISPEL (6E1 p.195): one offer per enemy power it is bought against,
     # in range --- see `adjustment_offers.dispel_offers`.
@@ -2128,7 +2132,7 @@ def enumerate_actions(
 
     actions.extend(dispel_offers(
         actor, enemies=alive_enemies, scene=scene, distances=distances,
-        limitation_label=_limitation_label,
+        limitation_label=_limitation_label, sight=_sight,
     ))
     # PR-73: Block as a first-class declaration (not just abort).
     # 6E1 p373: Block has -2 OCV penalty BUT successful Block grants
