@@ -191,8 +191,8 @@ def block_follow_ups(session: "CombatSession", combatant_id: str) -> frozenset[s
     What a "Must Follow Block" maneuver (Counterstrike) may answer: HD's
     element for a maneuver usable only in the Phase after a successful Block
     of that attacker. 6E2 p.59-60 is the Block and the reward it already
-    carries ("acts before that attacker in the next Phase in which they both
-    act"); the HERO System Martial Arts element turns it into a blow.
+    carries (the blocker goes first in the next Phase both men act in); the
+    HERO System Martial Arts element turns it into a blow.
 
     Folded from the log: a successful Block roll (`kind="block"`, this module's
     row) adds its attacker; any Phase of his spent since --- acted, Stunned,
