@@ -41,7 +41,7 @@ from typing import Any
 DC_PER_KILLING_DIE = 3
 DC_PER_NORMAL_DIE = 1
 
-#: 6E2 p.137: "a character rolls 1d6 for every 5 points of PRE he has".
+#: 6E2 p.137: he rolls 1d6 for each 5 PRE.
 #: Presence enters the sum in its own native unit rather than a weight
 #: invented here.
 PRE_PER_DIE = 5.0

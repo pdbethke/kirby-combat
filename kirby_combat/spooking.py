@@ -1,11 +1,11 @@
 """A horse spooks at gunfire, and a horse that spooks bolts.
 
-THE RULE. Western Hero p.113: a horse not trained for it "will need to make
-a Presence Roll ... or become frightened and panic". RULING (Peter,
-2026-11-27): the roll is made each time it is shot at or a shot lands near
-it, with its Timid complication against it (`courage.COWARDLY`, -5 when
-Strong, the penalty `nerve` already gives); failing, it bolts. "Near" is
-within NEAR_M of where the shot was aimed: a judgement, for Peter to confirm.
+THE RULE. Western Hero p.113: a horse not trained for it must make a Presence
+Roll or take fright and panic. RULING (Peter, 2026-11-27): the roll is made
+each time it is shot at or a shot lands near it, with its Timid complication
+against it (`courage.COWARDLY`, -5 when Strong, the penalty `nerve` already
+gives); failing, it bolts. "Near" is within NEAR_M of where the shot was aimed:
+a judgement, for Peter to confirm.
 
 A bolt is the nerve rule's ``fled`` (`NerveRolled`), so the loop breaks it
 off the field exactly as it does a man who ran, and its cover goes with it

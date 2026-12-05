@@ -391,12 +391,10 @@ REALLOCATE_KIND = "reallocate"
 def reallocated_this_phase(session: "CombatSession", combatant_id: str) -> bool:
     """Has he already reallocated a Multipower in this Phase?
 
-    6E1 p.410: "A character can change the way his Multipower reserve
-    points are distributed or allocated as a Zero Phase Action. However,
-    unless the GM permits otherwise, he may not distribute or allocate
-    reserve points more than once in a Phase." The loop reads this to keep
-    the Phase his after a reallocation and to take the offer off the menu
-    when the same Phase comes back to him.
+    6E1 p.410: redistributing a Multipower's reserve is a Zero Phase Action,
+    but unless the GM allows otherwise only once a Phase. The loop reads this
+    to keep the Phase his after a reallocation and to take the offer off the
+    menu when the same Phase comes back to him.
     """
     from kirby_combat.pre_attacks.in_the_phase import _in_this_phase
 

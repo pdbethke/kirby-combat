@@ -1,17 +1,15 @@
 """Offers that exist because a Phase can now be spent in halves.
 
-* HALF MOVE (6E2 p.26): "A Half Move is defined as moving up to half of a
-  character's movement distance ... A character who's made a Half Move can
-  perform another Half Phase Action in that Phase". The menu had a Full Move
+* HALF MOVE (6E2 p.26): a Half Move is up to half his movement, and after it he
+  may still take another Half Phase Action that Phase. The menu had a Full Move
   (`move`) and a Half Move welded to a strike (`move_strike`), and nothing
   that moved half and left the other half free --- so a man could not step
   up and then pick which blow to throw, step up and Grab, or step behind a
   wall and Hide. One `half_move` per `move` the menu already offers: the same
   mode, the same man, half the distance (`loop/half_phase_resolvers.py`).
-* SNAPPING A MAN OUT OF A RAGE (6E1 p.424): "Other circumstances besides
-  defeating a target that allow a character to roll to recover from being
-  Enraged include ... when someone attempts to snap him out of it (sometimes
-  a dangerous task)". Offered to anyone with an Enraged or Berserk ally.
+* SNAPPING A MAN OUT OF A RAGE (6E1 p.424): besides beating his foe, a man may
+  also roll to come out of a rage when someone tries to bring him round, which
+  can be risky. Offered to anyone with an Enraged or Berserk ally.
   RULINGS: a Half Phase Action (`action_time.KIND_TIMES`); no range --- a
   shout carries across any field this engine builds; the danger the book
   warns of is the raging man's own next Phase, which is unchanged.

@@ -1,23 +1,21 @@
 """Change Clips: the reload a power bought with Clips allows (6E1 p.371).
 
-THE RULES. 6E1 p.371: "This represents a power whose Charges are broken down
-into several smaller 'clips' of fewer Charges ... It takes a Full Phase for a
-character to change Clips (unless he succeeds with a Fast Draw roll, see 6E1
-76)." 6E1 p.76: "If a character uses a weapon that has Charges bought with
-Clips (such as most firearms), a successful Fast Draw roll also allows him to
-change Clips as a Half Phase Action."
+THE RULES. 6E1 p.371: the Charges come in several smaller clips, and changing
+clips takes a Full Phase unless a Fast Draw roll succeeds (6E1 p.76). 6E1 p.76:
+with a weapon whose Charges have Clips, most firearms among them, a successful
+Fast Draw roll also changes clips as a Half Phase Action.
 
 A POWER WITH PLAIN CHARGES HAS ONE CLIP and no reload in the fight: the
-Equipment Guide (p.58) says "each gun comes with one 'clip' of ammunition
-unless noted otherwise", and Charges come back with the day, or with a box of
+Equipment Guide (p.58) says each gun has one clip of ammunition unless stated
+otherwise, and Charges come back with the day, or with a box of
 shells from the gun store (EG p.69), not between Phases.
 
 The common case is a hero with Charges and Clips --- "2 clips of 12 Charges"
 --- who until this ran his first clip dry and then had no attack at all.
 
 NOT BUILT: Increased Reloading Time (6E1 p.371's table: 2 Full Phases, a
-Turn, a Minute ...). That reload spans Phases during which "he can take no
-other Actions", which this loop cannot yet hold a man to, so such a power is
+Turn, a Minute ...). That reload spans Phases during which he does nothing
+else, which this loop cannot yet hold a man to, so such a power is
 offered no reload rather than a wrong one.
 
 The Fast Draw reload is rolled; a made roll takes a Half Phase and a missed

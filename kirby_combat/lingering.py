@@ -12,25 +12,23 @@ Almost none of that is in the book, and this module does not port it:
 
   * THERE IS NO CON SHAKE-OFF. 6E1 p.102 is not about Constant powers and
     no page gives a victim a CON Roll against one. 6E1 p.129 ends a Constant
-    attack when "the attacker turns off the Power, stops maintaining it
-    (i.e., stops paying END for it), or loses LOS to the target"; 6E1 p.333
+    attack when the attacker turns the Power off, stops paying END to keep it
+    up, or loses Line Of Sight to the target; 6E1 p.333
     ends a Damage Over Time when it runs its course, is negated by its
     stated counter, or is Adjusted to 0 Active Points. Nothing the victim
     rolls.
-  * A CONSTANT ATTACK FIRES ON THE ATTACKER'S PHASES (6E1 p.129: "in every
-    Segment in which the attacker has a Phase (on the attacker's DEX)"),
-    and lasts as long as he maintains it --- not four Phases.
-  * A DAMAGE OVER TIME FIRES ON ITS OWN CLOCK (6E1 p.331: "the first
-    increment of damage affects the target one time period after the
-    character uses the attack"), in whatever Segment that falls, and the
-    attack itself does no damage: "if a character wanted the power to
-    affect the target once when it was used, he could buy a Linked attack".
+  * A CONSTANT ATTACK FIRES ON THE ATTACKER'S PHASES (6E1 p.129: in each
+    Segment the attacker has a Phase in, on his DEX), and lasts as long as he
+    maintains it --- not four Phases.
+  * A DAMAGE OVER TIME FIRES ON ITS OWN CLOCK (6E1 p.331: the first dose lands
+    one interval after the attack is used), in whatever Segment that falls, and
+    the attack itself does no damage: a power meant to hit the target once on use
+    could be bought as a Linked attack.
   * EACH DOSE IS THE WHOLE ATTACK: its dice, the victim's defenses "to each
     damage increment" (6E1 p.332), Killing or Normal, BODY and STUN, and it
     can Stun him. So each one goes through the attack door
-    (`recording.resolve_attack_in_session`) with no Attack Roll ("The
-    attacker doesn't have to make further Attack Rolls", 6E1 p.129) and the
-    use already paid for.
+    (`recording.resolve_attack_in_session`) with no Attack Roll (the attacker
+    makes no more Attack Rolls, 6E1 p.129) and the use already paid for.
   * AVAD/NND (the driver's cobra venom) needs nothing here: the door's
     damage pipeline already applies the alternate defense and STUN-only.
 
@@ -153,9 +151,7 @@ def active_lingering(session, *, attacker_id: str | None = None,
 
 
 def locked_out(session, attacker_id: str, power, target_id: str) -> bool:
-    """6E1 p.332's Lock Out: "one use of the Damage Over Time attack 'locks
-    out' the attack for further use on that target until the first use
-    stops affecting him"."""
+    """6E1 p.332's Lock Out: one use of a Damage Over Time attack locks it out against that target until that use stops affecting him."""
     dot = _dot_of(power)
     if dot is None or not dot.lockout:
         return False
@@ -216,10 +212,9 @@ def begin_lingering(session, *, attacker_id: str, target_id: str, power,
     """Record that a Constant or Damage Over Time attack has hit.
 
     A Constant power used again is a SECOND maintained effect, not a
-    replacement. 6E1 p.129: "he could attack the same target a second time
-    and affect him with the power twice ... Each use of the power costs END
-    to activate and to maintain", and Sorrel's example keeps two Darkness fields
-    burning at once "(a total of 20 END per Phase)". Batch C
+    replacement. 6E1 p.129: he could attack the same man again and so affect
+    him twice, paying END to start and keep up each use, and Sorrel's example
+    keeps two Darkness fields burning at once (20 END a Phase in all). Batch C
     ruled that a new use ended the old one; the page says otherwise, and
     the ruling is gone.
     """
@@ -374,14 +369,13 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     """A dose against what is left of ONE application of his defense.
 
     6E1 p.332's acid on Hemdring (PD 3/ED 3): 2 BODY, "his armor protects
-    him"; then 4, "his armor absorbs one more point ... Hemdring takes the
-    remaining 3"; then 3, "takes all of this damage without any defense,
-    since his defense was already exceeded". The pool is the defense the
-    attack works against (`compute_defense`, so an AVAD's alternate
-    defense too): resistant against a Killing attack's BODY, total against
-    STUN and against Normal BODY, as for any hit (6E2 p.105). Damage
-    Reduction is not reapplied: the page spends the defense, not a share
-    of the damage.
+    him"; then 4, his armor stops one more point and the rest, 3, gets through;
+    then 3, takes all of it with no defense, because his defense was already
+    overcome. The pool is the defense the attack works against
+    (`compute_defense`, so an AVAD's alternate defense too): resistant against
+    a Killing attack's BODY, total against STUN and against Normal BODY, as for
+    any hit (6E2 p.105). Damage Reduction is not reapplied: the page spends the
+    defense, not a share of the damage.
     """
     from kirby_combat.adjustments import adjusted_con
     from kirby_combat.models import DiceValues
@@ -505,8 +499,7 @@ def _landing_effect(session, effect: Lingering, target, template):
 
 
 def _attacker_out_since(session, effect: Lingering) -> bool:
-    """6E1 p.347: a Constant power "turns off at the end of the Segment
-    whenever the character is asleep, Stunned, or Knocked Out"."""
+    """6E1 p.347: a Constant power switches off at the end of the Segment whenever he is asleep, Stunned or Knocked Out."""
     from kirby_combat.enumeration import is_down
     from kirby_combat.statuses import stunned_or_recovering_for
 
@@ -549,10 +542,10 @@ def _slot_still_on(session, effect: Lingering, power) -> bool:
 def maintain_constant_attacks(session, actor_id: str, *, template, roller):
     """At the start of the attacker's Phase: pay, then hurt, or let it go.
 
-    6E1 p.130: "The END cost for maintaining Constant Powers is paid when
-    the character's Phase begins, before he does anything else." Then the
-    target takes the damage, "in every Segment in which the attacker has a
-    Phase". Maintaining takes no Action, so the Phase is still his.
+    6E1 p.130: END to keep a Constant Power going is paid at the start of his
+    Phase, before he does anything. Then the target takes the damage, in each
+    Segment the attacker has a Phase in. Maintaining takes no Action, so the
+    Phase is still his.
     """
     from kirby_combat.enumeration import is_down
     from kirby_combat.upkeep import pay_for_the_phase
@@ -592,10 +585,9 @@ def maintain_constant_attacks(session, actor_id: str, *, template, roller):
 def fire_due_doses(session, *, template, roller):
     """Every Damage Over Time dose due by now, in the order it fell due.
 
-    6E1 p.332: "it continues working automatically ... If the caster is
-    Stunned or Knocked Out, or loses Line Of Sight on the target, the power
-    continues to function as intended." So nothing about the attacker is
-    asked --- only the clock.
+    6E1 p.332: it goes on working by itself, even if the caster is Stunned,
+    Knocked Out or loses Line Of Sight to the target. So nothing about the
+    attacker is asked --- only the clock.
     """
     now = absolute_segment(session.timeline.turn, session.timeline.segment)
     for effect in active_lingering(session, mode=LingeringMode.DAMAGE_OVER_TIME):
@@ -629,10 +621,9 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
                                  combat_type, payload_extras):
     """Use a Damage Over Time power: the Attack Roll, and no damage yet.
 
-    Reached from the attack door. 6E1 p.331: "the first increment of damage
-    affects the target one time period after the character uses the
-    attack". 6E1 p.332: "A character pays END for a Damage Over Time power
-    once, when he uses it." So the roll is made here with every condition
+    Reached from the attack door. 6E1 p.331: the first dose lands one interval
+    after the attack is used. 6E1 p.332: a Damage Over Time power costs END
+    once, when it is used. So the roll is made here with every condition
     the door folds onto any other attack (cover, blindness, Dodge, Drained
     CV), the END is paid once, and a hit is written down as a
     `LingeringAttackApplied` for `fire_due_doses` to dose.

@@ -11,8 +11,7 @@ The counts were in the builds the whole time. HSEG's Colt Peacemaker is
 sixteen, and Doc Holliday's coach gun has ONE --- which he has been firing
 four times a fight.
 
-6E1 p.334: "Each slot of a Charges power lets the character use the power
-the defined number of times per day." Charges are uses.
+6E1 p.334: each slot of a Charges power is that many uses a day. Charges are uses.
 
 WHOSE SUPPLY A USE COMES OUT OF is decided by what the Charges are bought
 on (`charge_pool`; Peter's ruling 2026-12-02):
@@ -266,8 +265,8 @@ def _uses(session: Any) -> dict[tuple[str, str], int]:
             payload = getattr(event, "result_payload", None) or {}
             source = payload.get("power_source_id")
             if source:
-                # 6E1 p.329: an Autofire burst "must ... use up Charges ...
-                # for each shot", and its use row says how many it fired
+                # 6E1 p.329: an Autofire burst must spend a Charge for every
+                # shot, and its use row says how many it fired
                 # (`actions/autofire_attack.py`). Every other use is one.
                 shots = payload.get("shots_fired")
                 used = 1 if shots is None else int(shots)
@@ -335,8 +334,8 @@ def _spent_charges_points(session: Any, combatant_id: str) -> dict[str, int]:
             payload = getattr(event, "result_payload", None) or {}
             source = payload.get("power_source_id")
             if source:
-                # 6E1 p.329: an Autofire burst "must ... use up Charges ...
-                # for each shot", and its use row says how many it fired
+                # 6E1 p.329: an Autofire burst must spend a Charge for every
+                # shot, and its use row says how many it fired
                 # (`actions/autofire_attack.py`). Every other use is one.
                 shots = payload.get("shots_fired")
                 used = 1 if shots is None else int(shots)
@@ -385,8 +384,7 @@ def _adder(mod: Any, xmlid: str):
 
 
 def clips_on(power: Any) -> int:
-    """How many clips its Charges come in. 6E1 p.371: "Charges are normally
-    purchased in a single 'clip'"; HD's ``CLIPS`` adder at level L is
+    """How many clips its Charges come in. 6E1 p.371: Charges usually come in one clip; HD's ``CLIPS`` adder at level L is
     "x[LVL] Clips" with LVLPOWER 2, i.e. 2^L clips. The Charges option is
     the count in ONE clip. A power with no Charges has no clips (0)."""
     mod = _charges_modifier(power)

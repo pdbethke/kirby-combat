@@ -762,13 +762,12 @@ def _fixed_set_offers(actor: Any, fv: Any, current: dict, *, actions: list,
 def barrier_not_built(power: Any) -> list[str]:
     """What on a Barrier changes how it lasts and is not carried out here.
 
-    6E1 p.172: "If a character wants a Barrier that he has to 'maintain,'
-    he should apply the Limitation Costs Endurance (to maintain; -½)", and
-    p.376: such a power costs END every Phase and "turns off when a
-    character is Stunned or Knocked Out". Raised as a plain Barrier it would
-    stand until destroyed, which is the thing that Limitation was taken to
-    give up. No Barrier in the corpus carries it (2026-11-12), so it is
-    refused rather than built.
+    6E1 p.172: a Barrier he must keep up takes the Limitation Costs Endurance
+    (to maintain; -1/2), and p.376: such a power costs END every Phase and
+    switches off when he is Stunned or Knocked Out. Raised as a plain Barrier
+    it would stand until destroyed, which is the thing that Limitation was
+    taken to give up. No Barrier in the corpus carries it (2026-11-12), so it
+    is refused rather than built.
     """
     from kirby_combat.power_modifiers import _find
 
@@ -810,8 +809,9 @@ def ranged_damaging_attacks(attacks: list[Any]) -> list[Any]:
     autofire nudge (Task 9).
 
     Predicate: damage_dice > 0, `is_ranged` (a Line Of Sight attack has no
-    metres and is ranged, 6E1 p.132), xmlid NOT in _MENTAL_ATTACK_XMLIDS.  The mental exclusion matters because
-    constructs are physical objects that do not have Mental Defense.
+    metres and is ranged, 6E1 p.132), xmlid NOT in _MENTAL_ATTACK_XMLIDS.  The
+    mental exclusion matters because constructs are physical objects that do
+    not have Mental Defense.
     """
     return [
         ap for ap in attacks
@@ -1180,14 +1180,12 @@ def enumerate_actions(
     if spent_charges:
         attack_powers = [ap for ap in attack_powers if _has_ammunition(ap)]
 
-    # AN EMPTY BATTERY RUNS NOTHING. 6E1 p.207: "If an Endurance Reserve
-    # doesn't function for any reason, a character can draw no END from
-    # it. That means he can't use any power that draws END only from the
-    # Endurance Reserve" --- and "A character cannot spend STUN in the place
-    # of Endurance Reserve END." Filtered at the source with the ammunition,
-    # for the same reason. ``reserve_end_left`` is the END in the Reserve he
-    # would draw on (`endurance.drawing_reserve`), or None when the campaign
-    # does not count END.
+    # AN EMPTY BATTERY RUNS NOTHING. 6E1 p.207: when an Endurance Reserve cannot
+    # work, he draws no END from it, and a power fed only by it cannot be used
+    # --- and STUN cannot stand in for Endurance Reserve END. Filtered at the
+    # source with the ammunition, for the same reason. ``reserve_end_left`` is
+    # the END in the Reserve he would draw on (`endurance.drawing_reserve`), or
+    # None when the campaign does not count END.
     if reserve_end_left is not None:
         from kirby_combat.endurance import end_cost
 
@@ -1203,11 +1201,11 @@ def enumerate_actions(
         except Exception:
             attack_powers = []
 
-    # A GRABBED MAN MAY STRUGGLE. 6E2 p.64: "the victim immediately gets
-    # a Casual STR roll to break free, if desired." The ladder below is
-    # keyed to `physical_entangle` and answers 6E1 p.217's Entangle only,
-    # so a man held by a Grab was offered no escape at all --- while
-    # `Grab.escape` sat in the package unused, tie rule and all.
+    # A GRABBED MAN MAY STRUGGLE. 6E2 p.64: and he may at once try a Casual STR
+    # roll to get free. The ladder below is keyed to `physical_entangle` and
+    # answers 6E1 p.217's Entangle only, so a man held by a Grab was offered no
+    # escape at all --- while `Grab.escape` sat in the package unused, tie rule
+    # and all.
     #
     # ITS OWN PAIR, not the Entangle ladder: an Entangle escape chews
     # through BODY and DEF, a Grab escape is STR against the grabber's
@@ -1270,12 +1268,12 @@ def enumerate_actions(
                 target_id=None, power_xmlid="TELEPORTATION", power_name=None,
                 summary="Teleport out of the Entangle (6E1 p218)",
             ))
-    # MENTAL PARALYSIS (6E1 p.219): an Entangle he breaks with EGO, "1d6 per 5
-    # points of EGO", or with a Mental Blast ("Mental Blasts (but not other
-    # Mental Powers)" can affect it); "Attacks with a physical manifestation
-    # ... cannot damage a Mental Paralysis", and Teleporting leaves him still
-    # paralysed, so neither is offered. Its own ladder: the two Entangles
-    # never add to each other, and a man in both must break both.
+    # MENTAL PARALYSIS (6E1 p.219): an Entangle he breaks with EGO, 1d6 for each
+    # 5 EGO, or with a Mental Blast (Mental Blasts, not other Mental Powers can
+    # affect it); attacks with a physical form cannot harm a Mental Paralysis,
+    # and Teleporting leaves him still paralysed, so neither is offered. Its own
+    # ladder: the two Entangles never add to each other, and a man in both must
+    # break both.
     if mental_paralysis is not None and mental_paralysis.body > 0:
         mp = mental_paralysis
         from kirby_combat.actions.entangle import ego_escape_dice
@@ -1732,21 +1730,19 @@ def enumerate_actions(
     #     the nearest enemy and refuse when the map cannot (these offers
     #     were once made on `has_scene` alone: 99 of 99 raised in a
     #     20-fight sweep). `placing.has_a_place_near_an_enemy`.
-    #   * its Framework slot holds the reserve (p.402: "When a character
-    #     allocates or re-allocates reserve/Pool points to a Constant or
-    #     Persistent Power, he must then turn the power on"; switching to
-    #     it is the `reallocate` offer). `upkeep.slot_on`.
+    # * its Framework slot holds the reserve (p.402: putting reserve or Pool
+    # points into a Constant or Persistent Power means he then has to turn it on;
+    # switching to it is the `reallocate` offer). `upkeep.slot_on`.
     #   * a Charge is left, if it has Charges (p.334). `has_charges_left`.
     #   * nothing on it changes how it lasts in a way the engine does not
     #     carry out (`upkeep.not_built`; for a Barrier also Costs Endurance
     #     to maintain, p.172 and p.376).
     # NOTHING LIMITS HOW MANY. The one-wall, one-field and one-Image guards
     # this replaced were menu rulings with no page behind them: p.172's
-    # Barrier "remains in existence until destroyed", p.188 lets a man
-    # "maintain more than one Darkness field at once, provided he pays the
-    # END cost for all fields", and p.129's Sorrel keeps two uses of one
-    # Constant power going at once. What limits him is END, Charges and the
-    # reserve.
+    # Barrier lasts until it is destroyed, p.188 lets a man
+    # Keep several Darkness fields up together as long as he pays END for each,
+    # and p.129's Sorrel keeps two uses of one Constant power going at once. What
+    # limits him is END, Charges and the reserve.
     from kirby_combat.charges import has_charges_left
     from kirby_combat.upkeep import not_built, slot_on
 
@@ -2036,13 +2032,12 @@ def enumerate_actions(
     #
     # ONE QUESTION, NOT ONE REASON. This was `already_aborted`, and
     # `mark_aborting` refuses for TWO reasons: a second abort in a Phase,
-    # and 6E2 p.106's "a character who's Stunned or recovering from being
-    # Stunned ... cannot Abort to a defensive Action". Gating only the
-    # first left the second to escape exactly as the paragraph above
-    # describes --- a ValueError past `on_unresolvable="skip"`, killing a
-    # model-driven street fight on its second seed. Naming the gate after
-    # the QUESTION rather than one of its answers is what stops the next
-    # reason leaking the same way.
+    # and 6E2 p.106, a man Stunned or recovering from it cannot Abort to a
+    # defensive Action. Gating only the first left the second to escape exactly
+    # as the paragraph above describes --- a ValueError past
+    # `on_unresolvable="skip"`, killing a model-driven street fight on its second
+    # seed. Naming the gate after the QUESTION rather than one of its answers is
+    # what stops the next reason leaking the same way.
     #
     # Passed in rather than read: enumeration holds no session, exactly as
     # `actor_holding` and the lockout ids are computed by the caller.
@@ -2061,15 +2056,14 @@ def enumerate_actions(
                 "attacks until your next phase (no attack)"
             ),
         ))
-    # DRAWING A BEAD, at a MAN, with a GUN. 6E2 p.81: "Set does not work
-    # with HTH Combat attacks... A character must Set on a specific target
-    # (either an individual or an object); he can't just Set until a
-    # target presents itself."
+    # DRAWING A BEAD, at a MAN, with a GUN. 6E2 p.81: Set is for Ranged attacks
+    # only, and must be on a named target, a man or an object, not one that has
+    # yet to appear.
     #
     # This was one offer per Phase with `target_id=None` and a summary
     # calling it a "telegraphed strike" -- melee flavour on a ranged-only
     # maneuver, promising "+1 OCV next phase" where the rule grants it
-    # "to all attacks against that target until he loses his Set".
+    # On every attack at that target for as long as his Set holds (6E2 p.81).
     # Offered 520 times across the western benchmarks, taken zero.
     # Computed here rather than reusing the `_has_ranged_attack` below it:
     # that binding is established further down for the Haymaker offer, and
@@ -2145,13 +2139,12 @@ def enumerate_actions(
 
         _block = block_maneuver(actor)
         for enemy in alive_enemies:
-            # YOU CANNOT BLOCK A BULLET. 6E2 p.59: "Blocks only affect
-            # Ranged attacks with the GM's permission, according to
-            # special rules", and the maneuver otherwise covers "any HTH
-            # Combat attack". `_melee_gate` already decides reach for
-            # melee attacks, Move By, Move Through, Coordinate and
-            # Spreading; this offer never asked it, so a man forty metres
-            # from a rifle was invited to block it -- 1,388 times across
+            # YOU CANNOT BLOCK A BULLET. 6E2 p.59: a Block works against Ranged
+            # attacks only if the GM allows it, under special rules, and the
+            # maneuver otherwise covers "any HTH Combat attack". `_melee_gate`
+            # already decides reach for melee attacks, Move By, Move Through,
+            # Coordinate and Spreading; this offer never asked it, so a man forty
+            # metres from a rifle was invited to block it -- 1,388 times across
             # the western benchmarks, taken zero times.
             #
             # 'direct' only, not 'close': a Block is declared against an
@@ -2202,10 +2195,9 @@ def enumerate_actions(
                     f"to MC degree ladder (APG p34)"
                 ),
             ))
-    # STABILIZE A DYING ALLY (6E2 p.109). "This unpleasant fate is not
-    # inevitable. Another character can stabilize a character at 0 or
-    # negative BODY with a successful Paramedics roll (at -1 for every
-    # negative 2 BODY)."
+    # STABILIZE A DYING ALLY (6E2 p.109). This end can be avoided: a successful
+    # Paramedics roll by someone else stabilizes a man at 0 BODY or below, at -1
+    # for each 2 BODY below 0.
     #
     # ALLIES ARE NEW HERE. This function has only ever been handed
     # ENEMIES; Aid and Healing target allies and work around it by
@@ -2216,7 +2208,7 @@ def enumerate_actions(
     # passing it costs nothing.
     #
     # Offered on the ALLY's condition, not the actor's skill: 6E2 p.115
-    # gives the attempt to anyone, "even just the Everyman 8- roll".
+    # gives the attempt to anyone, even the everyman 8- roll.
     for _ally in (allies or []):
         if _ally.state.current_body > 0:
             continue
@@ -2246,18 +2238,17 @@ def enumerate_actions(
 
     # PR-48/RAW: Coordinate attacks with same-phase allies against one
     # target. The driver resolves roll + join + execution semantics.
-    # A MAN ON HIS OWN CANNOT COORDINATE. 6E2 p.46: "A character cannot
-    # 'Coordinate' with himself." The offer was gated on
-    # `alive_enemies and allow_coordinate`, and `allow_coordinate` is a
-    # parameter defaulting True that nothing in this package ever sets --
-    # so the only condition ever really tested was that somebody was left
-    # to shoot at. Measured on the corral: 12 of 187 offers went to a man
-    # with no standing ally, the last Cowboy alive invited to coordinate
-    # with the dead. `run.py` passes fallen allies on purpose so a chooser
-    # knows who it has lost; that list must not read as a partner.
+    # A MAN ON HIS OWN CANNOT COORDINATE. 6E2 p.46: a man cannot Coordinate with
+    # himself. The offer was gated on `alive_enemies and allow_coordinate`, and
+    # `allow_coordinate` is a parameter defaulting True that nothing in this
+    # package ever sets -- so the only condition ever really tested was that
+    # somebody was left to shoot at. Measured on the corral: 12 of 187 offers
+    # went to a man with no standing ally, the last Cowboy alive invited to
+    # coordinate with the dead. `run.py` passes fallen allies on purpose so a
+    # chooser knows who it has lost; that list must not read as a partner.
     #
     # STILL UNENFORCED, and not enforceable here: 6E2 p.46 also requires
-    # the partners to "attack on the same DEX on the same Phase". This
+    # the partners to strike on the same DEX in the same Phase. This
     # function takes no `segment` and holds no phase table, so that half
     # belongs to the driver, which already resolves roll, join and
     # execution semantics.
@@ -2386,17 +2377,16 @@ def enumerate_actions(
             for ap in attack_powers:
                 if not ap.is_ranged:
                     continue
-                # 6E2 p.77: "A character cannot use an Autofire attack as
-                # part of a Multiple Attack sequence unless he knows the
-                # Rapid Autofire Skill" (not modelled). Its own burst is the
-                # `autofire` offer (`autofire_offers.py`).
+                # 6E2 p.77: an Autofire attack can be part of a Multiple Attack
+                # only with the Rapid Autofire Skill (not modelled). Its own
+                # burst is the `autofire` offer (`autofire_offers.py`).
                 if getattr(ap, "autofire", None) is not None:
                     continue
                 xmlid_upper = (ap.xmlid or "").upper()
                 if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                     continue
-                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: "Beam:
-                # Bullets can't be Spread". Every firearm in the corral
+                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: a bullet cannot
+                # be Spread. Every firearm in the corral
                 # arsenal carries the limitation and this offer ignored
                 # it, so a gunfighter was invited 95 times across the
                 # benchmarks to do something the rules forbid.
@@ -2489,8 +2479,8 @@ def enumerate_actions(
                 xmlid_upper = (ap.xmlid or "").upper()
                 if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                     continue
-                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: "Beam:
-                # Bullets can't be Spread". Every firearm in the corral
+                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: a bullet cannot
+                # be Spread. Every firearm in the corral
                 # arsenal carries the limitation and this offer ignored
                 # it, so a gunfighter was invited 95 times across the
                 # benchmarks to do something the rules forbid.
@@ -2535,8 +2525,8 @@ def enumerate_actions(
                 xmlid_upper = (ap.xmlid or "").upper()
                 if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                     continue
-                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: "Beam:
-                # Bullets can't be Spread". Every firearm in the corral
+                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: a bullet cannot
+                # be Spread. Every firearm in the corral
                 # arsenal carries the limitation and this offer ignored
                 # it, so a gunfighter was invited 95 times across the
                 # benchmarks to do something the rules forbid.
@@ -2968,8 +2958,8 @@ def enumerate_actions(
                     return True
 
             for enemy in alive_enemies:
-                # A FULL MOVE for both. 6E2 p.72: a Move By is "a Full
-                # Move past his target" (Starling covers his whole 30m);
+                # A FULL MOVE for both. 6E2 p.72: a Move By is a Full Move that
+                # carries him past the target (Starling covers his whole 30m);
                 # it is a Half Phase of TIME, not a Half Move of distance.
                 if _charge_connects(enemy.id, running_m):
                     actions.append(LegalAction(
@@ -3033,9 +3023,9 @@ def enumerate_actions(
             ),
         ))
 
-    # Getting up (6E2 p.51): "Getting back to one's feet takes a Half Phase
-    # Action". Offered only to a man on the ground; `prone` is folded from
-    # the fight by the caller (`loop/run.py`), the same way `can_abort` is.
+    # Getting up (6E2 p.51): standing up takes a Half Phase Action. Offered only
+    # to a man on the ground; `prone` is folded from the fight by the caller
+    # (`loop/run.py`), the same way `can_abort` is.
     if prone:
         actions.append(LegalAction(
             action_id="stand_up",
@@ -3310,11 +3300,10 @@ def enumerate_actions(
         if action.kind in _MENTAL_ACTION_KINDS:
             if not perc.targetable_mental:
                 return None
-            # Mind Control through a Mind Scan lock alone: "he must purchase
-            # the Telepathic Advantage for his Mind Control, simultaneously
-            # use Telepathy through the lock-on, or use some form of
-            # long-distance communication" (6E1 p.266). An order nobody can
-            # hear is not given.
+            # Mind Control through a Mind Scan lock alone: he needs the
+            # Telepathic Advantage on his Mind Control, Telepathy through the
+            # lock at the same time, or some other way to speak at a distance
+            # (6E1 p.266). An order nobody can hear is not given.
             if (action.kind == "mind_control" and perc.via == ("mindscan",)
                     and not _has_modifier(action._attack_view, "TELEPATHIC")):
                 return None
@@ -3879,7 +3868,7 @@ def enumerate_actions(
     #
     # The book needs no Flee maneuver -- moving away is moving. What was
     # missing is an offer pointing the other way. 6E2 p.139 supplies the
-    # consequence side at PRE+30 ("may surrender, run away or faint"),
+    # consequence side at PRE+30 (may give up, flee or faint),
     # whose 0 DCV the engine already consumes and whose running it could
     # not express.
     #
@@ -4020,8 +4009,8 @@ def enumerate_actions(
                 ("climb", CLIMB_BASE_M, 0),
                 ("climb_fast", CLIMB_FAST_M, CLIMB_FAST_PENALTY),
             ):
-                # 6E1 p.70's faster climb is "+2m per Phase per -3 penalty
-                # to the Climbing roll" -- a man with no Climbing roll has
+                # 6E1 p.70's faster climb is +2m a Phase for each -3 he takes on
+                # the Climbing roll -- a man with no Climbing roll has
                 # nothing to take the penalty on.
                 if kind == "climb_fast" and not _has_climbing:
                     continue

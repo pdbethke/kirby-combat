@@ -72,8 +72,8 @@ class CombatTemplate:
     # default. When a `Campaign` is supplied, resolution goes through
     # `campaign.resolve_template` (an Encounter's own `template`, when
     # set, overrides the Campaign's); with no Campaign it is the
-    # Encounter's own `template`, and an Encounter with neither raises. A GM changing `tie_rule` on a template
-    # now reaches the sort through that path.
+    # Encounter's own `template`, and an Encounter with neither raises. A GM
+    # changing `tie_rule` on a template now reaches the sort through that path.
     #
     # ALSO WIRED: `Encounter.run_segment()` (kirby_combat/encounter.py)
     # resolves a CombatTemplate the same way and passes its `tie_rule`
@@ -90,15 +90,15 @@ class CombatTemplate:
     tie_rule: TieRule
 
     # One-Hit Wonder optional rule
-    # MINOR NPCs, 6E2 p.121-122's optional rules, which "should only apply
-    # to minor or trivial NPCs" (a combatant's `minor_hits`; see
-    # `kirby_combat/mooks.py`). Each is the campaign's choice. They replace
-    # `one_hit_wonder_enabled` / `one_hit_wonder_pct`, which nothing read
-    # and which described a STUN threshold the book does not have.
-    #: "Once a minor enemy hits 0 BODY, he falls over dead."
+    # MINOR NPCs, 6E2 p.121-122's optional rules, which is for minor NPCs only (a
+    # combatant's `minor_hits`; see `kirby_combat/mooks.py`). Each is the
+    # campaign's choice. They replace `one_hit_wonder_enabled` /
+    # `one_hit_wonder_pct`, which nothing read and which described a STUN
+    # threshold the book does not have.
+    #: a minor foe at 0 BODY drops dead (6E2 p.122).
     minor_dead_at_zero_body: bool
-    #: "any time a minor NPC becomes Stunned by a Normal Damage or Killing
-    #: Damage attack, he's not Stunned - he's dead."
+    #: whenever a Normal or Killing Damage attack would Stun a minor NPC, he is
+    #: dead instead (6E2 p.122).
     minor_stunned_is_dead: bool
     #: Counting hits: a minor NPC dies to `minor_hits` successful Attack
     #: Rolls, a roll made by N or more counting as N.
@@ -116,21 +116,19 @@ class CombatTemplate:
     killing_stun_mult_fixed: int | None  # None → roll d3; int → fixed value
 
     # 6E2 p.115's optional Bleeding rules. OFF by default, because the
-    # page itself frames them as a choice -- "In situations where a
-    # character can get immediate medical care, there's no need to use
-    # the Bleeding rules" -- and because every fight this engine has run
-    # so far ran without them. A gunfight is the case they were written
-    # for; see `resolution/bleeding.py`.
+    # page itself frames them as a choice -- Where a wounded man gets medical
+    # care straight away the Bleeding rules need not be used -- and because every
+    # fight this engine has run so far ran without them. A gunfight is the case
+    # they were written for; see `resolution/bleeding.py`.
     #
     # 6E2 p.109's bleeding to DEATH is NOT gated by this and never should
     # be: it is a core rule, it applies only at or below 0 BODY, and it
     # takes BODY rather than STUN.
     use_bleeding_rules: bool
     #: 6E2 p.45's optional "firing into melee" rule. OFF by default,
-    #: because the page offers it rather than imposing it --- "Gamemasters
-    #: may, if they wish, use the normal Behind Cover rules when a
-    #: character tries to make a Ranged Attack against a character in the
-    #: middle of a HTH Combat" -- and because it can hurt a combatant
+    #: because the page offers it rather than imposing it --- The GM may treat a
+    #: Ranged attack at a man in the middle of a HTH fight under the usual Behind
+    #: Cover rules -- and because it can hurt a combatant
     #: nobody aimed at, which no campaign should acquire by default.
     use_firing_into_melee: bool
     # THE LETHALITY OPTIONS. Western Hero's Gritty Campaign (book p.168)
@@ -217,11 +215,10 @@ class CombatTemplate:
 #:
 #: END WAS OFF HERE, labelled "optional", and every fight the product ran
 #: used this template --- so nobody ever paid END for anything. The book
-#: says the opposite of optional: 6E2 p.133, "In Superheroic campaigns,
-#: many characters pay END just to maintain their Powers, so END is very
-#: important." Peter's ruling, 2026-10-29: superheroic counts END, for
-#: player characters and NPCs alike. A table that hand-waves it can still
-#: say so with its own template.
+#: says the opposite of optional: 6E2 p.133, in Superheroic games many characters
+#: pay END just to keep their Powers up, so END matters a great deal. Peter's
+#: ruling, 2026-10-29: superheroic counts END, for player characters and NPCs
+#: alike. A table that hand-waves it can still say so with its own template.
 RAW_SUPERHEROIC = CombatTemplate(
     name="RAW Superheroic",
     edition="6E",
@@ -294,7 +291,7 @@ RAW_HEROIC = CombatTemplate(
 #: ("6e-superheroic"), not the display `name` field ("RAW Superheroic")
 #: which is prose and may be reworded.
 #: The RAW templates with 6E2 p.121-122's minor-NPC rules on (`mooks.py`):
-#: "to make a game a little more like novels and movies". Peter's choice
+#: to make the game play more like a story or a film. Peter's choice
 #: (2026-10-31) of how a table turns them on, until GM-editable templates.
 CINEMATIC_SUPERHEROIC = replace(
     RAW_SUPERHEROIC, name="Cinematic Superheroic",
@@ -319,11 +316,10 @@ CINEMATIC_HEROIC_GANG = replace(
 )
 
 #: Western Hero's Gritty Campaign (book p.168; its Historical variant names
-#: Tombstone): "every single optional rule here that makes the game more
-#: challenging, dangerous, and difficult". RAW Heroic with each 6E2
-#: lethality option on, the optional Bleeding rules (6E2 p.115) on, and
-#: Knockdown instead of Knockback, which Western Hero p.112 calls "not
-#: ideal for most Western Hero campaigns". Peter, 2026-11-27, for the
+#: Tombstone): all of the optional rules that make play harder and more dangerous.
+#: RAW Heroic with each 6E2 lethality option on, the optional Bleeding rules (6E2
+#: p.115) on, and Knockdown instead of Knockback, which Western Hero p.112 calls
+#: not a good fit for most Western games. Peter, 2026-11-27, for the
 #: O.K. Corral: "gunfights were messy affairs never as cinematic as the
 #: movies". Fumbles are left out: 6E2 has no fumble rule.
 GRITTY_HEROIC = replace(

@@ -1,9 +1,8 @@
 """Encounter -- precise time for one Scene.
 
-6E2 p.8, "COMBAT AND NONCOMBAT TIME": "Unless it looks like there's going
-to be a fight (or some other sequence you need to detail precisely, like
-a car chase), you don't have to be exact about things like time or
-distance." An Encounter is that precisely-timed sequence -- it exists
+6E2 p.8, "COMBAT AND NONCOMBAT TIME": outside a fight (or a chase or the like
+that must be run step by step) the GM need not track time and distance exactly.
+An Encounter is that precisely-timed sequence -- it exists
 only while a scene needs Segment-level accounting, and it need not
 contain a fight at all: a rocket countdown with zero CombatSessions is a
 legitimate Encounter.
@@ -12,8 +11,8 @@ Combat begins on Segment 12 (6E2 p.20, "BEGINNING COMBAT"), which is why
 ``segment`` defaults to 12. A Turn is 12 Segments (6E2 p.18, "SEGMENT"),
 so advancing past Segment 12 wraps to Segment 1 of the next Turn.
 
-Post-Segment 12 Recovery (6E2 p.131: "After Segment 12 each Turn, all
-characters (even Stunned ones) get a free Post-Segment 12 Recovery") is
+Post-Segment 12 Recovery (6E2 p.131: after Segment 12 of every Turn, everyone,
+Stunned men included, takes a free Post-Segment 12 Recovery) is
 implemented here, in `advance_segment`, on the wrap step -- the acting
 order (`run_segment`, below) now puts the participants in play, so the
 Recovery this docstring used to defer "until the acting-order work"
@@ -60,14 +59,14 @@ def _apply_post_12_recovery(
     combatant in ``session``, emitting one ``RecoveryTaken`` event per
     combatant onto that same session's own event log.
 
-    6E2 p.131, "POST-SEGMENT 12 RECOVERY": "After Segment 12 each Turn,
-    all characters (even Stunned ones) get a free Post-Segment 12
-    Recovery." This applies to EVERY combatant unconditionally -- no
-    consciousness/status filter belongs here. `compute_recovery`'s
-    "post_12" branch (kirby_combat/resolution/recovery.py) already
-    applies REC unconditionally: unlike its "phase_12" branch, which
-    returns ``(0, 0)`` for a KO'd (``combatant.is_ko``) combatant,
-    "post_12" has no such check and falls straight through to `stun_delta
+    6E2 p.131, "POST-SEGMENT 12 RECOVERY": after Segment 12 of every Turn,
+    everyone, Stunned men included, takes a free Post-Segment 12 Recovery. This
+    applies to EVERY combatant unconditionally -- no consciousness/status
+    filter belongs here. `compute_recovery`'s "post_12" branch
+    (kirby_combat/resolution/recovery.py) already applies REC unconditionally:
+    unlike its "phase_12" branch, which returns ``(0, 0)`` for a KO'd
+    (``combatant.is_ko``) combatant, "post_12" has no such check and falls
+    straight through to `stun_delta
     = min(rec, max_stun - current_stun)`. So the "even Stunned ones"
     carve-out is already honored one layer down; duplicating a filter
     here would contradict the rule, not implement it. (This engine DOES
@@ -104,8 +103,8 @@ def _apply_post_12_recovery(
         # Over Time has taken (6E1 p.333). See `recovery_limits`.
         stun_delta, end_delta = allowed_recovery(
             session, session.combatants[combatant_id], stun_delta, end_delta)
-        # A CHEST, STOMACH OR VITALS WOUND (6E2 p.113, Impairing): "no longer
-        # receives his Post-Segment 12 Recoveries". See `wounds`.
+        # A CHEST, STOMACH OR VITALS WOUND (6E2 p.113, Impairing): loses his
+        # Post-Segment 12 Recoveries. See `wounds`.
         from kirby_combat.wounds import no_post_twelve_recovery
 
         if no_post_twelve_recovery(session, combatant_id):
@@ -121,10 +120,10 @@ def _apply_post_12_recovery(
             end_recovered=end_delta,
         ))
 
-    # AND EVERY ENDURANCE RESERVE, on the same hook: "An Endurance Reserve
-    # normally Recovers its REC in END each Turn ... during every
-    # Post-Segment 12 Recovery" (6E1 p.207). Its own row, because it is
-    # not his END. See `endurance.recover_reserves`.
+    # AND EVERY ENDURANCE RESERVE, on the same hook: an Endurance Reserve
+    # recovers its REC in END each Turn, at every Post-Segment 12 Recovery (6E1
+    # p.207). Its own row, because it is not his END. See
+    # `endurance.recover_reserves`.
     from kirby_combat.endurance import recover_reserves
 
     return recover_reserves(session)
@@ -133,8 +132,8 @@ def _apply_post_12_recovery(
 def _apply_bleeding(session: "CombatSession") -> "CombatSession":
     """6E2 p.109's bleeding to death, at the end of Segment 12.
 
-    "A character at or below 0 BODY is dying. He loses 1 BODY each Turn
-    (at the end of Segment 12)." That is THIS hook --- the one the free
+    A man at 0 BODY or less is dying and loses 1 BODY every Turn at the end of
+    Segment 12. That is THIS hook --- the one the free
     Post-Segment 12 Recovery already fires on --- and it only ever handed
     STUN back. So a dying man lay at -2 BODY for the rest of the fight,
     never got worse, never reached Death by attrition, and could not be
@@ -218,9 +217,9 @@ def is_stabilized(session, combatant_id: str) -> bool:
             stabilized = stabilized or bool(payload.get("stabilized"))
         elif (payload.get("kind") == "heal"
               and "BODY" in (payload.get("rolled_by_stat") or {})):
-            # 6E1 p.234: "Any successful use of a Healing BODY stops
-            # Bleeding automatically, but wounds not fully Healed can still
-            # reopen" --- which the next wound below does.
+            # 6E1 p.234: any Healing BODY that works stops Bleeding, though a
+            # wound not fully Healed can open again --- which the next wound
+            # below does.
             stabilized = True
         elif payload.get("body_dealt"):
             stabilized = False            # shot again; the wound is new
@@ -230,9 +229,8 @@ def is_stabilized(session, combatant_id: str) -> bool:
 def _damage_was_all_normal(session, combatant_id: str) -> bool:
     """Whether every hit this man took was Normal Damage.
 
-    6E2 p.115: "Blunt weapons or Normal Damage (from any kind of attack)
-    are less likely to induce Bleeding. Such damage is considered to be
-    -1 level on the Bleeding table." Read off the log, which has carried
+    6E2 p.115: blunt weapons and Normal Damage of any kind bleed less, one
+    level down on the Bleeding table. Read off the log, which has carried
     `damage_type` on every attack payload since the recording gained it,
     rather than kept as a second flag on the combatant that could drift.
 
@@ -260,9 +258,8 @@ def _apply_wound_bleeding(
 ) -> "CombatSession":
     """6E2 p.115's optional Bleeding, rolled on Segment 1 of each Turn.
 
-    "Whenever a character loses BODY, he will Bleed, thus losing STUN and
-    occasionally some extra BODY ... Wounded characters should roll the
-    dice on Segment 1 of each Turn."
+    Any man who loses BODY bleeds, losing STUN and now and then more BODY, and
+    a wounded man rolls on Segment 1 of each Turn.
 
     Gated on the template because the page frames it as optional. p.109's
     bleeding to DEATH is a different rule, is not optional, and fires at
@@ -333,10 +330,10 @@ def _apply_adjustment_fade(session: "CombatSession") -> "CombatSession":
     from kirby_combat.session.effects import adjustment_instances
     from kirby_combat.session.events import AdjustmentFaded
 
-    # EACH ADJUSTMENT ON ITS OWN (6E1 p.139: "The character recovers 5
-    # points per Turn from each Drain separately"), and each on its own
-    # clock: a Delayed Return Rate fades only every ``fade_interval_turns``
-    # Post-Segment 12s (6E1 p.142), counting this one.
+    # EACH ADJUSTMENT ON ITS OWN (6E1 p.139: he recovers 5 points a Turn from
+    # each Drain on its own), and each on its own clock: a Delayed Return Rate
+    # fades only every ``fade_interval_turns`` Post-Segment 12s (6E1 p.142),
+    # counting this one.
     for combatant_id in list(session.combatants):
         due = []
         for inst in adjustment_instances(session, combatant_id):
@@ -383,10 +380,10 @@ def _expendable_points(session, combatant_id: str, stat: str) -> int | None:
 def _expendable_fade(session, combatant_id: str, stat: str, before: int):
     """What a fading Adjustment does to the CURRENT value of an expendable.
 
-    6E1 p.138: Drained points "increase both his current Characteristic and
-    the maximum to which he can Recover it" as they return. An Aided STUN or
-    END that fades takes away only what is left of the boost: "any lost or
-    used points come out of the boosted points first" (p.169), so he loses
+    6E1 p.138: Drained points raise both his current Characteristic and the
+    maximum he can Recover it to as they return. An Aided STUN or
+    END that fades takes away only what is left of the boost: points lost or
+    spent come off the added points first (p.169), so he loses
     nothing he has already spent and is cut back to his new maximum at most.
     """
     from kirby_combat.adjustments import expendable_vital, live_adjustments
@@ -849,9 +846,8 @@ class Encounter:
         `Timeline.acting_order`, which is why both of those guards have
         stood as documented no-ops.
 
-        6E2 p.18, "SEGMENT": "Characters who can perform an Action in a
-        Segment (i.e., who have a Phase in that Segment) do so in order of
-        their DEX values" -- counting DEX among the characters PRESENT, not
+        6E2 p.18, "SEGMENT": in a Segment, the men who have a Phase act in DEX
+        order -- counting DEX among the characters PRESENT, not
         characters-in-your-fight. So the order below is built ONCE across
         every combatant in every one of `self.sessions`, exactly like
         `acting_order` builds one order for whatever combatants it is

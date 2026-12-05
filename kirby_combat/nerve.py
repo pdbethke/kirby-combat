@@ -1,11 +1,10 @@
 """Nerve: the PRE Roll a man makes when his side is breaking, and what failing does.
 
-THE RULE. Western Hero p.128, on PRE Rolls: "you can use them to help
-determine a character's reaction in situations that don't involve specific
-Presence Attacks. For example, you might make a PRE roll for a person facing
-overwhelming odds to resist fleeing." 6E1 p.47: PRE is "bravery,
+THE RULE. Western Hero p.128, on PRE Rolls: PRE rolls can help settle how a man
+reacts where no Presence Attack is involved, such as rolling PRE for someone
+hopelessly outnumbered to see whether he stands. 6E1 p.47: PRE is "bravery,
 confidence". And the outcome the book already names, 6E2 p.139 (a cowed
-man): "He may surrender, run away, or faint."
+man): he may give up, flee or faint.
 
 RULINGS (Peter, 2026-11-27), because the book leaves when, by how much and
 what failing means to the GM:

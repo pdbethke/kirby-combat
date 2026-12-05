@@ -139,14 +139,12 @@ DEAD = "dead"
 
 RECOVERING_FROM_STUNNED = "recoveringFromStunned"
 # 6E2 p.39's condition-modifier table gives this its OWN named row,
-# separate from "Stunned" -- "Recovering from being Stunned, Dcv = 1/2.
-# Recovering from being Stunned, hit locations = 1/2" -- the SAME penalty
-# as Stunned outright, but the book treats it as its own condition, not a
-# lingering tail of the first. 6E2 p.107, "RECOVERING FROM BEING STUNNED":
-# "In the character's next full Phase after becoming Stunned, he recovers
-# from being Stunned when his DEX occurs in the Segment... but he still
-# cannot act until his next Phase -- recovering from being Stunned is all
-# he can do that Phase."
+# separate from "Stunned" -- Recovering from Stunned: DCV halved, Hit Location
+# modifiers halved -- the SAME penalty as Stunned outright, but the book treats
+# it as its own condition, not a lingering tail of the first. 6E2 p.107,
+# "RECOVERING FROM BEING STUNNED": In his next full Phase after being Stunned he
+# is no longer Stunned when his DEX comes up, but still cannot act until the
+# Phase after; recovering is all he does that Phase.
 #
 # Named for camelCase-multiword parity with KNOCKED_OUT ("knockedOut")
 # rather than a Stunned-prefixed variant -- this is p.39's own name for a
@@ -195,12 +193,11 @@ ABORTED = "aborted"
 # session.timeline.aborted_this_phase.
 #
 # It falls off when the Phase he gave up has passed: 6E2 p.24, "HOW TO
-# ABORT AN ACTION" ("cannot Abort again or take any other Actions until
-# after the Phase he Aborted has passed"). This used to be a one-way latch
-# that nothing cleared, so one Dodge read as "aborted for the rest of the
-# fight". `aborted_this_phase` is now derived from `Timeline.aborts` and
-# the clock; the Dodge's DCV, which lasts one Phase longer, is read off the
-# same window by `Dodge.dcv_bonus`.
+# ABORT AN ACTION" (may not Abort again or do anything else until the Phase he
+# gave up has gone by). This used to be a one-way latch that nothing cleared, so
+# one Dodge read as "aborted for the rest of the fight". `aborted_this_phase` is
+# now derived from `Timeline.aborts` and the clock; the Dodge's DCV, which lasts
+# one Phase longer, is read off the same window by `Dodge.dcv_bonus`.
 
 HOLDING = "holding"
 # 6E2 p61 SS HOLD AN ACTION -- phase consumed, waiting on a declared trigger.
@@ -216,8 +213,8 @@ SURRENDERED = "surrendered"
 # its `NerveRolled`).
 
 FLINCHING = "flinching"
-# 6E2 p.110 WOUNDING (optional) -- a failed EGO Roll after taking BODY: "can't
-# take any offensive action in his next Phase". Folded by `wounds.flinching`
+# 6E2 p.110 WOUNDING (optional) -- a failed EGO Roll after taking BODY: cannot
+# attack in his next Phase. Folded by `wounds.flinching`
 # off the attack row's ``wounding`` payload until he spends a Phase.
 
 IN_THE_AIR = "inTheAir"
@@ -520,7 +517,7 @@ def _is_in_the_air(session: "CombatSession", combatant_id: str) -> bool:
 
 
 #: The `PhaseSpent.reason` for the Phase a Stunned man spends recovering
-#: (6E2 p.107: "recovering from being Stunned is all he can do that Phase").
+#: (6E2 p.107: recovering is all he does that Phase).
 STUN_RECOVERY = "stunned"
 
 
@@ -567,11 +564,10 @@ def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
     ``stun_dealt > con``).
 
     CLEAR (APPROXIMATE -- clears a Phase-fraction early; see below): 6E2
-    p.107, "RECOVERING FROM BEING STUNNED" -- "In the character's next full
-    Phase after becoming Stunned, he recovers from being Stunned when his
-    DEX occurs in the Segment. He regains his full DCV... but he still
-    cannot act until his next Phase -- recovering from being Stunned is
-    all he can do that Phase." The precise rule clears Stunned PARTWAY
+    p.107, "RECOVERING FROM BEING STUNNED" -- In his next full Phase after
+    being Stunned he is no longer Stunned when his DEX comes up and has his
+    full DCV back, but he still cannot act until the Phase after; recovering is
+    all he does that Phase. The precise rule clears Stunned PARTWAY
     THROUGH the Segment, at the character's DEX-ordered acting position,
     not at the Segment's start. This module has no acting-order position
     at this layer -- ``statuses_for`` folds a log of events, not a live
@@ -589,7 +585,7 @@ def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
     This means ``statuses_for`` reports him un-Stunned for the entire
     Segment his recovery Phase falls in, including the portion of that
     Segment (everyone whose DEX is higher than his) during which 6E2 says
-    "recovering from being Stunned is all he can do." The error is
+    recovering is all he does. The error is
     deliberately in the direction of clearing EARLY rather than of
     latching -- this branch's stated governing rule (see
     ``_is_knocked_out_from_payload``'s docstring: a status that never
@@ -635,7 +631,7 @@ def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
               and evt.reason == STUN_RECOVERY):
             # HIS RECOVERY PHASE WAS IN THE SEGMENT HE WAS HIT IN. Stunned
             # before his own DEX came up in Segment N, his Phase in N is
-            # "the character's next full Phase after becoming Stunned"
+            # His next full Phase after being Stunned
             # (6E2 p.107) --- and no `SegmentAdvanced` marks it, so the loop
             # records the forfeit and this reads it.
             stunned = False
@@ -648,11 +644,10 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     below -- read the CORRECTED WINDOW section before touching this
     function again).
 
-    6E2 p.106, "Stunning": "A character who's Stunned or recovering from
-    being Stunned can take no Actions, take no Recoveries (except his
-    free Post-Segment 12 Recovery), cannot move, and cannot be affected
-    by Presence Attacks." -- this is a WIDER window than the ``stunned``
-    status id above: ``_is_stunned`` clears at the START of the
+    6E2 p.106, "Stunning": a man Stunned or recovering from it takes no Actions
+    and no Recoveries (bar the free Post-Segment 12 one), cannot move, and is
+    not affected by Presence Attacks. -- this is a WIDER window than the
+    ``stunned`` status id above: ``_is_stunned`` clears at the START of the
     combatant's recovery Phase (see its own docstring for why that is
     the right edge for the ``stunned`` id specifically), but this
     consequence -- no Actions/no movement/PRE-Attack immunity -- is
@@ -662,20 +657,15 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     **CORRECTED WINDOW (6E2 p.107, quoted in full, since an earlier
     version of this function got the edge wrong by a whole Phase):**
 
-    > "In the character's next full Phase after becoming Stunned, he
-    > recovers from being Stunned when his DEX occurs in the Segment. He
-    > regains his full DCV (and Placed Shot modifiers return to normal),
-    > but he still cannot act until his next Phase -- recovering from
-    > being Stunned is all he can do that Phase. However, after
-    > recovering from being Stunned, a character may, if he wishes,
-    > Abort to a defensive Action (even in the same Segment in which he
-    > recovers from being Stunned). Example: Ardwin (DEX 20, SPD 3) is
-    > Stunned by an attack on Segment 6. She must use her Phase on
-    > Segment 8 to recover; she recovers on DEX 20 (so an enemy attacking
-    > her in Segment 8 with, say, DEX 15 would have to hit her at her
-    > full DCV). Ardwin cannot take any other Action until her next
-    > Phase on Segment 12, but may Abort her Phase in Segment 12 in
-    > Segments 8 (after her DEX occurs), 9, 10, or 11 if she so desires."
+    > in his next full Phase after being Stunned he is no longer Stunned when
+    his DEX comes up, his full DCV and Placed Shot modifiers return, but he
+    still cannot act until the Phase after, since recovering is all he does
+    that Phase; once recovered he may Abort to a defensive Action, even in that
+    Segment. Worked example, paraphrased: a DEX 20, SPD 3 hero Stunned in
+    Segment 6 spends her Segment 8 Phase recovering, on DEX 20 (so a DEX 15
+    attacker in Segment 8 faces her full DCV); she can do nothing else until
+    her Segment 12 Phase, but may Abort that Phase in Segments 8 (after her
+    DEX), 9, 10 or 11.
 
     So the book's own example runs DCV and Abort back to normal for
     Ardwin in Segments 9, 10, and 11 -- the whole stretch between her
@@ -783,8 +773,7 @@ def _is_recovering_from_stunned(session: "CombatSession", combatant_id: str) -> 
 
     6E2 p.39's condition table gives "Recovering from being Stunned" its
     own named row (DCV 1/2, hit locations 1/2 -- identical to "Stunned"),
-    and 6E2 p.107 narrates the same window: "recovering from being
-    Stunned is all he can do that Phase."
+    and 6E2 p.107 narrates the same window: recovering is all he does that Phase.
     """
     return stunned_or_recovering_for(session, combatant_id) and not _is_stunned(
         session, combatant_id
@@ -1119,11 +1108,10 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
 
         # DEAD also implies NOT recovering-from-Stunned (review finding,
         # ``2026-08-28-conditions-must-bite`` final-fix pass): "recovering"
-        # names an active process -- 6E2 p.107, "recovering from being
-        # Stunned is all he can do that Phase" -- and a corpse cannot
-        # undertake any process, active or passive. Without this, a lethal
-        # hit followed by one at-Phase `SegmentAdvanced` produces
-        # ``{dead, knockedOut, recoveringFromStunned}``, which names an
+        # names an active process -- 6E2 p.107, recovering is all he does that
+        # Phase -- and a corpse cannot undertake any process, active or passive.
+        # Without this, a lethal hit followed by one at-Phase `SegmentAdvanced`
+        # produces ``{dead, knockedOut, recoveringFromStunned}``, which names an
         # ongoing recovery for a combatant who, per this same line, is
         # unconditionally KNOCKED_OUT and DEAD. Discarding rather than
         # gating `_is_recovering_from_stunned`'s own fold on `not

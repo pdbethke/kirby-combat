@@ -5,18 +5,16 @@ kinds, and the Actions Table (6E2 p.25) prices the common ones:
 
 * **Full Phase Actions** take the whole Phase: a Full Move, a Recovery, the
   Multiple Attack, Set, recovering from being Stunned.
-* **Half Phase Actions** take half of it: "a character can perform two Half
-  Phase Actions per Phase" --- a Half Move, getting to one's feet, drawing a
-  weapon, picking up a Disarmed one, most PER and Skill Rolls.
-* **Attack Actions** "only take a Half Phase, but must be the last action the
-  character performs in the Phase ... a character can Half Move and then
-  attack, but can't attack and then Half Move". Dodging and Blocking are
-  Attack Actions too.
+* **Half Phase Actions** take half of it: a Phase holds two Half Phase Actions
+  --- a Half Move, getting to one's feet, drawing a weapon, picking up a Disarmed
+  one, most PER and Skill Rolls.
+* **Attack Actions** takes only a Half Phase but must be the last thing he does
+  in the Phase, so a Half Move may come before an attack but not after it (6E2
+  p.20). Dodging and Blocking are Attack Actions too.
 * **Zero Phase Actions** (activating a power, shifting a Multipower, using
-  STR Casually) may be performed "at the beginning of a Phase or after
-  performing a Half Phase Action, but not after performing an Attack Action
-  or a Full Phase Action"; and **Actions which take no time** (a Presence
-  Attack) whenever he wishes.
+  STR Casually) may be performed at the start of a Phase or after a Half Phase
+  Action, but not after an Attack Action or a Full Phase Action (6E2 p.20); and
+  **Actions which take no time** (a Presence Attack) whenever he wishes.
 
 THE LOOP GAVE A MAN ONE ACTION A PHASE. Every offer spent the slot, except
 four hand-written Zero Phase exits in `loop/run.py` (Instant Change, a
@@ -32,8 +30,8 @@ slot, so the next `run_phase` hands the same man the same Phase, with the
 menu cut to what is still legal (`rest_of_phase`). The same mechanism the
 Zero Phase exits already used, now with a record of how much was used.
 
-RULINGS (6E2 p.25: "The GM must decide how long an Action not listed on the
-Action Table takes, using the listed examples as guidelines"), each named on
+RULINGS (6E2 p.25: the GM rules how long an Action missing from the Action
+Table takes, by comparison with the ones listed), each named on
 its row of `KIND_TIMES` below.
 """
 from __future__ import annotations
@@ -52,7 +50,7 @@ if TYPE_CHECKING:
 class ActionTime(str, enum.Enum):
     """The time an Action takes (6E2 p.20)."""
 
-    #: "Actions which take no time ... whenever he wishes" (a Presence Attack).
+    #: actions that take no time, at any moment he likes (a Presence Attack).
     NO_TIME = "no_time"
     #: A Zero Phase Action: at the start of the Phase or after a Half Phase
     #: Action, never after an Attack Action or a Full Phase Action.
@@ -64,8 +62,8 @@ class ActionTime(str, enum.Enum):
     #: The whole Phase.
     FULL = "full"
     #: Holding: the rest of his Phase, kept for later (6E2 p.22). Allowed
-    #: after a Half Phase Action ("A character may perform a Half Phase
-    #: Action and then Hold a Half Phase"), and it ends what he does now.
+    #: after a Half Phase Action (he may take a Half Phase Action and Hold the
+    #: other Half Phase), and it ends what he does now.
     HOLD = "hold"
     #: Breaking out of an Entangle or a Grab with full force: the time it
     #: takes is decided by how well it went (6E2 p.126), see `breakout_time`.
@@ -119,10 +117,10 @@ KIND_TIMES: dict[str, tuple[ActionTime, str]] = {
     "reload": (_T.FULL, "Change Clips: a Full Phase (6E1 p.371)"),
     "fast_reload": (_T.ROLLED, "Change Clips with Fast Draw: Half Phase on a made roll (6E1 p.76)"),
     # RULING: lifting a loose object to throw is read as picking up a
-    # Disarmed weapon; 6E2 p.175 has a light object used "as part of a
-    # single Attack Action", and this offer is for the heavy ones.
+    # Disarmed weapon; 6E2 p.175 has a light object used inside one Attack
+    # Action, and this offer is for the heavy ones.
     "pickup": (_T.HALF, "RULING: as Pick up Disarmed weapon, 1/2 Phase (6E2 p.25)"),
-    # 6E2 p.20: "making most PER Rolls or Skill Rolls" is a Half Phase.
+    # 6E2 p.20: most PER Rolls and Skill Rolls is a Half Phase.
     # RULING: joining a Coordinated attack is its Teamwork roll (6E2 p.46),
     # and "making most ... Skill Rolls" is a Half Phase (6E2 p.20). It was an
     # Attack Action, which ended the Phase, so the man who joined never made
@@ -222,12 +220,11 @@ def rolled_time(resolved) -> ActionTime:
 def breakout_time(resolved) -> ActionTime:
     """What a full-force break-out took, by 6E2 p.126.
 
-    * Entangle: twice its remaining BODY or more frees him "and has a Full
-      Phase in which to act (i.e., it takes no time at all)"; at least its
-      remaining BODY frees him and he "may perform a Half Phase Action"; less
-      and he "may take no more Actions that Phase".
+    * Entangle: twice its remaining BODY or more frees him and keeps his whole
+      Phase, as if it took no time; at least its remaining BODY frees him and he
+      may take a Half Phase Action; less and he can do nothing more that Phase.
     * Grab: twice the Grabber's BODY frees him with a Full Phase; more than
-      the Grabber's frees him but "may take no more Actions that Phase"; and
+      the Grabber's frees him but can do nothing more that Phase (6E2 p.126); and
       failing leaves him held, his Phase gone.
 
     Read off what the resolver wrote, never re-rolled.
@@ -296,8 +293,7 @@ def phase_so_far(session: "CombatSession", combatant_id: str) -> PhaseSoFar:
 
 def halves_allowed(session: "CombatSession", combatant_id: str) -> int:
     """Two Half Phase Actions in a Phase (6E2 p.20); one for a man very
-    impressed by a Presence Attack, who "only performs a Half Phase Action
-    during his next Phase" (6E2 p.139)."""
+    impressed by a Presence Attack, who acts for only a Half Phase in his next Phase (6E2 p.139)."""
     from kirby_combat.pre_attacks.in_the_phase import half_phase_only
 
     return 1 if half_phase_only(session, combatant_id) else 2
@@ -312,7 +308,7 @@ def fits_in_a_half(action: "LegalAction") -> bool:
     """May this be taken in a single remaining Half Phase?
 
     A Half Phase Action, an Attack Action (it ends the Phase), a Zero Phase
-    Action (allowed "after performing a Half Phase Action", 6E2 p.20), a
+    Action (allowed once he has taken a Half Phase Action, 6E2 p.20), a
     No-Time Action, a Hold of what is left, or a break-out (whose time p.126
     decides afterwards). Not a Full Phase Action, and not two Half Phase
     Actions offered as one.
@@ -342,9 +338,8 @@ def rest_of_phase(session: "CombatSession", combatant_id: str,
 def holds_only_a_half(session: "CombatSession", combatant_id: str) -> bool:
     """Is the Action he is Holding the second half of a Phase?
 
-    6E2 p.22: "A character may perform a Half Phase Action and then Hold a
-    Half Phase ... and may perform the Held Half Phase Action later." Read off
-    the Phase his live Hold was declared in.
+    6E2 p.22: he may take a Half Phase Action, Hold the other Half Phase, and
+    use it later. Read off the Phase his live Hold was declared in.
     """
     from kirby_combat.loop.reactions import usable_hold
 

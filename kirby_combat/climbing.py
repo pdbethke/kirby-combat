@@ -40,8 +40,8 @@ def is_climbing(statuses: set[str]) -> bool:
 class ClimbModifiers:
     """Combat penalties while climbing, per 6E2 p48-49.
 
-    NOTE the rulebook disagrees with itself. 6E1 p70 summarises this as "a
-    climbing character's OCV and DCV are halved". The detailed treatment it
+    NOTE the rulebook disagrees with itself. 6E1 p70 summarises this as a man
+    climbing is at half OCV and half DCV. The detailed treatment it
     explicitly defers to (6E2 p48-49) says something different and more
     specific: DCV only, no OCV penalty, plus a -2 DC penalty 6E1 omits. This
     implements 6E2. Do not "fix" it back to 6E1 without a ruling.

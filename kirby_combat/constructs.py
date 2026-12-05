@@ -39,8 +39,9 @@ def damage_by_object(session) -> dict[str, int]:
         if getattr(event, "kind", "") != "ActionResolved":
             continue
         payload = getattr(event, "result_payload", None) or {}
-        # A MAN KNOCKED INTO IT (6E2 p.118: "both he and the structure take
-        # damage"), on the row of the blow that sent him (`impact.apply_knockback`).
+        # A MAN KNOCKED INTO IT (6E2 p.118: both the man and the structure are
+        # damaged), on the row of the blow that sent him
+        # (`impact.apply_knockback`).
         knockback = payload.get("knockback")
         if isinstance(knockback, dict):
             for struck in knockback.get("walls") or ():

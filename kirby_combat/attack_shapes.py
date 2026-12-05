@@ -31,12 +31,12 @@ if TYPE_CHECKING:
 #: THE MULTI-SHOT KINDS ARE IN, and Batch C's reason for leaving them out
 #: was wrong. It read 6E1 p.321 as requiring Autofire for a multi-shot
 #: Area; that page prices Autofire ON an Area, and 6E2 p.76 lists, among
-#: the Multiple Attacks a character may make, "use a Blast and an RKA, Area
-#: Of Effect against a single target or multiple targets". And a Constant
-#: power used again is another maintained use (6E1 p.129, "affect him with
-#: the power twice"). Each shot reaches the door, which shapes it.
+#: the Multiple Attacks a character may make, use a Blast and an Area Of Effect
+#: RKA on one target or on several. And a Constant power used again is another
+#: maintained use (6E1 p.129, hit him with the power two times). Each shot reaches
+#: the door, which shapes it.
 #:
-#: NOT IN: `spread` --- "Characters cannot Spread Area Of Effect attacks"
+#: NOT IN: `spread` --- An Area Of Effect attack cannot be Spread
 #: (6E1 p.321), and a Spread of a Constant or Damage Over Time power is not
 #: a rule the book writes.
 SHAPED_DOOR_KINDS = frozenset({

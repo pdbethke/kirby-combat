@@ -10,16 +10,15 @@ the switch and the fold; what each one CHANGES lives with its rule
 
 THE RULES (6E1 unless marked):
 
-  * "Other Zero Phase Actions include activating a Power, turning off a
-    Power ... Some Zero Phase Actions (such as turning on a specific Power)
-    can only be performed once in a Phase" (6E2 p.20). Both offers are Zero
-    Phase, and turning a given power ON is once a Phase.
+  * turning a Power on or off is a Zero Phase Action, and some, such as turning
+    a given Power on, may be done only once a Phase (6E2 p.20). Both offers are
+    Zero Phase, and turning a given power ON is once a Phase.
   * A Constant power costs END to activate, which is that Phase's END, and
     every Phase after it is kept up (p.129-130). Kept up by `kept_up`, with
     every other kept-up power: END each Phase, its Multipower slot holding
     the reserve (p.402), down when he is Stunned or Knocked Out as a
     Segment ends (p.347, 6E2 p.107) or Recovers (6E2 p.131).
-  * A Persistent power "is assumed to be on at all times" (p.130): never
+  * A Persistent power is taken to be always on (p.130): never
     switched, on whenever its slot holds the reserve. RULING: it is on for
     this module's purposes and is not offered or kept up here.
 

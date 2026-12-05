@@ -42,8 +42,8 @@ HIDE_BROKEN = "hide_broken"
 #: Every action kind that is an OVERT ATTACK and so gives a hider away.
 #:
 #: RULING (6E2 leaves this to the GM, and so it is recorded rather than
-#: cited as RAW): a Hide ends when the hider attacks. 6E2 p.52 names "a
-#: heretofore unseen sniper fires at the character" as the Surprise a hidden
+#: cited as RAW): a Hide ends when the hider attacks. 6E2 p.52 names a sniper no
+#: one had seen opens fire on him as the Surprise a hidden
 #: man earns --- the shot is what makes him seen, and the same page has a
 #: man revealing his powers spend his Surprise in the revealing. 6E1 p.127
 #: charges a hider -1 to his Stealth roll per 10 Active Points of an Obvious

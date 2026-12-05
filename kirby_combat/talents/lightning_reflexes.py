@@ -1,8 +1,7 @@
 """Lightning Reflexes (6E1 p.116) -- initiative only, never Agility rolls.
 
-    "A character with a base DEX of 16 and +6 Lightning Reflexes (total
-    effective DEX 16 + 6 = 22) would act before a character with a base DEX
-    of 20. However, his Agility Skill Rolls remain 12-."
+    DEX 16 with +6 Lightning Reflexes acts on 22, ahead of a man with DEX 20,
+    but his Agility Skill Rolls stay at 12-.
 
 Two consequences that shape this module:
 
@@ -10,13 +9,12 @@ Two consequences that shape this module:
      DEX Roll target (session/tie_rule.py's `dex_roll_target` takes plain
      printed DEX for exactly this reason) or to any other DEX-based roll.
   2. 6E1 p.116 continues: taking the bonus is an election that costs the
-     rest of the Phase ("he may only execute the specific Action or
-     maneuver he purchased Lightning Reflexes for... no movement,
-     acrobatics, or other Actions"). `phase_restricted_to`/
-     `restriction_for_slot` below enforce that forfeiture; the election
-     itself (`ActionIntent.elect_lightning_reflexes`) changes *ordering*
-     via `timeline.ordering_value`, and the restriction is what then
-     narrows what the combatant may declare that Phase.
+     rest of the Phase (Lightning Reflexes covers only the Action or maneuver
+     it was bought for, and nothing else: no movement, no acrobatics, no other
+     Action). `phase_restricted_to`/ `restriction_for_slot` below enforce that
+     forfeiture; the election itself (`ActionIntent.elect_lightning_reflexes`)
+     changes *ordering* via `timeline.ordering_value`, and the restriction is
+     what then narrows what the combatant may declare that Phase.
 
 The central trap this module exists to avoid (see `lightning_reflexes_bonus`
 docstring): every real Lightning Reflexes instance sampled from character
@@ -224,10 +222,7 @@ def lightning_reflexes_bonus(hero: Any, action_type: str) -> int:
 
 
 def phase_restricted_to(intent: "ActionIntent | None") -> str | None:
-    """6E1 p.116(c): "When a character uses Lightning Reflexes to increase
-    his effective DEX, he may only execute the specific Action or maneuver
-    he purchased Lightning Reflexes for... no movement, acrobatics, or
-    other Actions." The pure, intent-only view of that restriction:
+    """6E1 p.116(c): raising his DEX with Lightning Reflexes, he may do only the Action or maneuver it was bought for, and nothing else: no movement, no acrobatics, no other Action. The pure, intent-only view of that restriction:
     whichever ``action_type`` the combatant declared alongside the
     election is the only action legal this Phase; ``None`` when the bonus
     was not elected (the Phase is unrestricted) or ``intent`` is absent.
@@ -259,9 +254,8 @@ def _bonus_applied_by_ordering(slot: "ActingSlot") -> int:
     would otherwise cover the action. ``restriction_for_slot`` gates 6E1
     p.116(c)'s forfeiture on THIS -- whether the bonus actually reached
     ordering -- not on mere scope coverage, because 6E1 p.116(c) forfeits
-    the Phase for a character who "uses Lightning Reflexes to increase his
-    effective DEX"; a mental actor whose ordering ran on EGO increased
-    nothing.
+    the Phase for a character who raises his DEX with Lightning Reflexes; a
+    mental actor whose ordering ran on EGO increased nothing.
     """
     intent = slot.intent
     if intent is None or not intent.elect_lightning_reflexes:
@@ -288,11 +282,10 @@ def restriction_for_slot(slot: "ActingSlot") -> str | None:
          (``bonus_for_grants`` alone) would wrongly restrict a mental
          actor who elected the bonus but whose ordering never used it.
       2. If the grant that supplies the bonus is ALL-scoped, the
-         combatant is not meaningfully restricted: the "specific Action...
-         he purchased Lightning Reflexes for" IS every Action, so there is
-         nothing to narrow the Phase down to. Only a
-         SINGLE/LARGEGROUP/ALLRANGED-scoped grant narrows the Phase to the
-         one action/group/category it was bought for.
+         combatant is not meaningfully restricted: the the Action it was bought
+         for (6E1 p.116) IS every Action, so there is nothing to narrow the
+         Phase down to. Only a SINGLE/LARGEGROUP/ALLRANGED-scoped grant narrows
+         the Phase to the one action/group/category it was bought for.
     """
     intent = slot.intent
     restricted = phase_restricted_to(intent)

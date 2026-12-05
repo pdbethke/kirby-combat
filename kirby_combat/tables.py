@@ -44,7 +44,9 @@ HIT_LOCATIONS: dict[str, dict] = {
     "HeadShot":  {"label": "Head Shot",  "stunX": 5, "nStunX": 2,   "bodyX": 2,   "ocvMod": -4},
     # HighShot: upper body (head/shoulder/arm); -2 OCV
     "HighShot":  {"label": "High Shot",  "stunX": 3, "nStunX": 1,   "bodyX": 1,   "ocvMod": -2},
-    # BodyShot: center mass (Hands/Arms/Shoulders/Chest/Stomach/Vitals/Thighs/Legs); -1 OCV per 6E1 p465 §Combat Modifiers
+    # BodyShot: center mass
+    # (Hands/Arms/Shoulders/Chest/Stomach/Vitals/Thighs/Legs); -1 OCV per 6E1
+    # p465 §Combat Modifiers
     "BodyShot":  {"label": "Body Shot",  "stunX": 3, "nStunX": 1,   "bodyX": 1,   "ocvMod": -1},
     # LowShot: lower body (thigh/leg/foot); -2 OCV
     "LowShot":   {"label": "Low Shot",   "stunX": 2, "nStunX": 0.5, "bodyX": 0.5, "ocvMod": -2},
@@ -243,11 +245,11 @@ def mental_illusion_degree(effect_roll_total: int, target_ego: int) -> str:
 #: The 6E2 p138 Presence Attack Table, keyed on (roll total - target's PRE).
 #:
 #: 6E2 p139 is explicit that a roll which merely EQUALS the target's PRE has
-#: already landed: "If the total on the Presence Attack dice at least equals
-#: the target's PRE, the target is impressed." This table previously started
-#: at ``(0, "no_effect")``, which shifted every tier 10 points high and meant
-#: an attacker needed PRE+10 to buy the effect RAW grants at PRE+0 — a high
-#: PRE was a Characteristic you could pay for and not cash in.
+#: already landed: a Presence Attack total of at least the target's PRE impresses
+#: him. This table previously started at ``(0, "no_effect")``, which shifted every
+#: tier 10 points high and meant an attacker needed PRE+10 to buy the effect RAW
+#: grants at PRE+0 — a high PRE was a Characteristic you could pay for and not
+#: cash in.
 #:
 #: Names follow the book rather than paraphrasing it, because the old set
 #: ("impressed" sitting at +20) is what made the off-by-one-tier plausible in
@@ -262,7 +264,7 @@ PRESENCE_ATTACK_EFFECTS: list[tuple[int, str]] = [
 ]
 
 #: Tiers at which the target is too far gone to act. NOTE: RAW is stricter —
-#: at "awed" (PRE+20) the target "will not act for 1 Full Phase" — but
+#: at "awed" (PRE+20) the target does not act for one Full Phase (AVPA2 p.95) — but
 #: consuming the table's mechanical consequences is separate work from
 #: getting the table itself right, so this preserves the previous meaning
 #: (only the worst tiers stop a target) under the corrected names.

@@ -1,13 +1,11 @@
 """Which identity a character is in, and what he owns in it.
 
-THE RULE. 6E1 p.388: "A character can only use a power with Only In
-Alternate Identity ('OIAID') while he's in an alternate identity." HD's xmlid
-for that Limitation is ``OIHID``. And p.389: "the change must take at least a
-Full Phase, if not longer (during which the character can do nothing else)".
+THE RULE. 6E1 p.388: a power bought Only In Alternate Identity works only while
+he is in that identity. HD's xmlid for that Limitation is ``OIHID``. And p.389:
+the change takes a Full Phase or more, and he does nothing else meanwhile.
 6E1 p.133 says the same from the other side: activating a Power is a Zero
-Phase Action, "In some cases - such as when a Power has the Limitations Extra
-Time or Only In Alternate Identity - activating a Power may take longer
-(typically a Full Phase ...)".
+Phase Action, some Powers, such as those with Extra Time or Only In Alternate
+Identity, take longer to turn on, usually a Full Phase.
 
 THE DEFECT THIS CLOSES. ``HeroCombatState.in_hero_id`` gated the
 CHARACTERISTICS bought that way (kirby-cost's ``ActivationContext``) and
@@ -30,14 +28,13 @@ THE CHANGE. ``identity_change_offer`` builds the menu's offer and
 ``apply_event`` folds onto the combatant --- so a fight rebuilt from its log
 is in the same identity as the fight that ran.
 
-RULING (6E1 p.389 leaves it to the GM). The Limitation requires that "the
-change must take at least a Full Phase ... and/or there must be other
-difficulties". This engine rules the change a Full Phase Action, and a
-Zero Phase Action for a character who has bought the means to change
-instantly: the Instant Change Adder on Shape Shift or Multiform (6E1 p.272,
-p.281: "can shift shape as a Zero Phase Action"), or the Cosmetic Transform
-the book names Instant Change (6E1 p.133 points to it at 6E1 p.307 for
-"Characters who want to alter their clothing"). Such a character's OIAID is
+RULING (6E1 p.389 leaves it to the GM). The Limitation requires that the change
+takes at least a Full Phase, and/or has other difficulties. This engine rules
+the change a Full Phase Action, and a Zero Phase Action for a character who has
+bought the means to change instantly: the Instant Change Adder on Shape Shift
+or Multiform (6E1 p.272, p.281: may change shape as a Zero Phase Action), or
+the Cosmetic Transform the book names Instant Change (6E1 p.133 points to it at
+6E1 p.307 for characters who change their clothes). Such a character's OIAID is
 justified by the "other difficulties" branch, which is the GM's to enforce
 outside the fight.
 """
@@ -161,8 +158,8 @@ def _purchases(build: Any) -> Iterable[Any]:
 def build_has_alternate_identity(build: Any) -> bool:
     """Does anything on this build depend on which identity he is in?
 
-    6E1 p.388: "only characters who maintain two distinct identities can
-    use this Limitation" --- so a build carrying it has two, and one
+    6E1 p.388: only a character who keeps two separate identities may take this
+    Limitation --- so a build carrying it has two, and one
     without it has nothing a change would alter.
     """
     return any(has_modifier(p, OIHID, inherited=False)

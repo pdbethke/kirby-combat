@@ -49,7 +49,7 @@ def impact_power(dice: int, name: str) -> AttackPower:
     """The synthetic Normal Damage attack an impact is resolved as.
 
     6E2 p.118: Knockback damage is "1d6 Normal Damage"; 6E2 p.142:
-    "Falling damage is usually physical Normal Damage". So a normal attack
+    falls usually do physical Normal Damage. So a normal attack
     against PD, which no Knockback of its own (a landing does not knock
     anybody further).
     """
@@ -215,12 +215,11 @@ def fall(session, combatant_id: str, from_pos: "Position", *, roller, template,
          caused_by: str | None, landing=None) -> tuple["CombatSession", dict]:
     """He falls from ``from_pos`` to whatever is below and takes the damage.
 
-    6E2 p.142: "A character who falls 20m or less takes 1d6 damage per full
-    2m fallen" -- `kirby_world.resolve_fall` finds the surface and the dice.
-    6E1 p.68, Breakfall: "Each 4m (or fraction thereof) the character falls
-    imposes a -1 penalty on the roll. If the character succeeds with his
-    Breakfall roll by half (after applying the height modifier), he takes no
-    damage at all"; otherwise a success halves it. The driver applied full
+    6E2 p.142: a fall of 20m or less does 1d6 for each full 2m --
+    `kirby_world.resolve_fall` finds the surface and the dice.
+    6E1 p.68, Breakfall: each 4m fallen, or part of 4m, is -1 to the roll, and
+    making the Breakfall roll by half (after that modifier) means no damage at
+    all; otherwise a success halves it. The driver applied full
     damage to everybody; the save is new here.
 
     ``landing`` is an already-resolved `FallingResult` (a forced move finds
@@ -305,10 +304,9 @@ _CLINGING_DOES_NOT_HOLD = ("CANNOTRESISTKB", "REQUIRESASKILLROLL", "COSTSEND")
 def clinging_holds(session, combatant_id: str) -> bool:
     """Does his Clinging resist this Knockback (6E1 p.184)?
 
-    "A character using Clinging subtracts an extra 1d6 from all Knockback
-    rolls, as long as he's in contact with a solid surface."
+    Clinging takes another 1d6 off every Knockback roll while he touches a solid surface.
 
-    RULING, on "using": Clinging is Constant and "does not cost END to use"
+    RULING, on "using": Clinging is Constant and costs no END to use
     (6E1 p.184), so a man who owns it keeps it on, and the book's DEX Roll
     contest for switching it on in time is never needed. He is in contact
     with a solid surface when he is standing on one (not in the air, not
@@ -394,8 +392,8 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
       no deceleration"), at most the wall's PD + BODY. Breakfall cannot
       help. A wall authored with no DEF is uncapped (RULING).
     - OFF AN EDGE: he falls, and takes falling damage INSTEAD of the 1d6
-      per 4m for hitting the ground (RULING, on p.118's "the GM may ...
-      apply falling damage instead"). The driver charged him both.
+      per 4m for hitting the ground (RULING, on p.118, the GM may apply falling
+      damage in its place). The driver charged him both.
     - IN THE AIR, hitting nothing: no damage at all (p.118), and he is not
       Prone -- he is lying on nothing (RULING; the Half Phase to reorient
       is not modelled).
@@ -405,24 +403,21 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
       on the ground (p.116); Breakfall at no penalty keeps his feet (6E1
       p.68).
 
-    He ends Prone unless Breakfall saved him (p.116: "He ends up lying on
-    the ground ... and must spend a Half Phase to get up"). The driver set
-    nobody prone.
+    He ends Prone unless Breakfall saved him (p.116: he lands on the ground and
+    needs a Half Phase to get up). The driver set nobody prone.
 
-    THROUGH THE WALL (6E2 p.118): "If he's Knocked Back for more meters
-    than two times (2x) the structure's PD + BODY, he takes PD + BODY dice
-    of damage, the structure (or part thereof) shatters, and he continues
-    through the hole (otherwise, he stops). For every PD + BODY total worth
-    of structure a character is Knocked Back through, he flies back 2m
-    less." The worked example (Wardrake, 22m, a 6/2 wall 2m behind him)
-    "continues 22-2-8 = 12m more" --- the metres to the wall and then the
-    wall's PD + BODY in metres. The sentence and its own arithmetic do not
-    agree ("2m less" against the 8m taken off); this follows the
-    arithmetic, the only reading that produces a number (RULING). Each
-    further structure is judged on the Knockback he still has when he
+    THROUGH THE WALL (6E2 p.118): Knocked Back more than twice the structure's
+    PD plus BODY in meters, he takes PD plus BODY dice of damage, breaks
+    through, and keeps going (otherwise he stops), losing 2m of flight for each
+    PD plus BODY of structure he passes through. The worked example (Wardrake,
+    22m, a 6/2 wall 2m behind him) "continues 22-2-8 = 12m more" --- the metres
+    to the wall and then the wall's PD + BODY in metres. The sentence and its
+    own arithmetic do not agree ("2m less" against the 8m taken off); this
+    follows the arithmetic, the only reading that produces a number (RULING).
+    Each further structure is judged on the Knockback he still has when he
     reaches it, and the ground he finally lands on the same way.
 
-    "Both he and the structure take damage" (p.118). RULING: the structure
+    He and the structure both take damage (p.118). RULING: the structure
     takes the impact roll he took --- one roll, one collision --- as Normal
     Damage BODY against its DEF (6E2 p.172's objects rule). A structure he
     goes through has shattered whatever that roll says, and comes down
@@ -720,16 +715,15 @@ def keep_footing(session, target_id: str, result: "AttackResult", *, roller,
 
     GM RULING, ported from the driver (supported-vantages spec §5): the
     book prices standing on a ledge (6E2 p.39, -2 DCV on a narrow surface)
-    and says how to keep one's balance there (6E1 p.65, Acrobatics "can
-    also retain his balance when walking on narrow or difficult surfaces";
-    6E1 p.15, "a DEX Roll to walk along a narrow beam"), and leaves when a
-    roll is called for to the GM. This engine calls for one when an attack
-    hits him there. Stunned, Knocked Out or already Prone, he cannot keep
-    his feet.
+    and says how to keep one's balance there (6E1 p.65, Acrobatics can keep his
+    footing on narrow or awkward ground; 6E1 p.15, a DEX Roll to cross a narrow
+    beam), and leaves when a roll is called for to the GM. This engine calls
+    for one when an attack hits him there. Stunned, Knocked Out or already
+    Prone, he cannot keep his feet.
 
     The roll is the better of his DEX Roll (9 + DEX/5) and Acrobatics.
     CORRECTED from the driver, which also let Breakfall count: Breakfall's
-    footing use is "soft or slippery surfaces, such as ice, wet stone, mud"
+    footing use is soft or slick ground such as ice, wet rock or mud
     (6E1 p.68), which a ledge is not.
 
     On a failure he falls from the perch (`fall`) and ends Prone.

@@ -157,10 +157,10 @@ def pools_into_a_stun(
 ) -> bool:
     """Whether the coordinated window Stuns the target (6E2 p.106).
 
-    "If the STUN done to a character by a single attack (after subtracting
-    defenses) exceeds his CON, he's Stunned." A coordinated strike is one
-    attack for this purpose --- which is the whole reason to coordinate, and
-    why two blows that each fall short can together put someone down.
+    STUN from one attack, after defenses, that is more than his CON Stuns him.
+    A coordinated strike is one attack for this purpose --- which is the whole
+    reason to coordinate, and why two blows that each fall short can together
+    put someone down.
 
     Strictly greater than CON, matching `determine_status_changes`: the book
     says "exceeds", not "meets or exceeds".
@@ -182,9 +182,9 @@ def joined_this_segment(session: "CombatSession", combatant_id: str) -> bool:
     return False
 
 
-#: 6E1 p.76: Defense Maneuver II "Eliminates Multiple Attacker Bonuses as to
-#: attackers the character can perceive", III "to all attackers, even those
-#: which the character cannot perceive". HD's option ids for I-II .. I-IV.
+#: 6E1 p.76: Defense Maneuver II takes away Multiple Attacker Bonuses for
+#: attackers he can perceive, III against every attacker, even ones he cannot
+#: perceive. HD's option ids for I-II .. I-IV.
 _SPARES_PERCEIVED = frozenset({"TWO"})
 _SPARES_ALL = frozenset({"THREE", "FOUR"})
 
@@ -214,10 +214,9 @@ def multiple_attacker_dcv_delta(
     """The Multiple Attacker Bonus on this attack, as a DCV delta (<= 0).
 
     6E2 p.51, an OPTIONAL rule (`CombatTemplate.use_multiple_attacker_bonus`):
-    "If the attackers successfully Coordinate, the defender suffers a -1 DCV
-    for every attacker after the first, down to a minimum of 1/2 DCV ... The
-    DCV penalty applies only against those opponents who Coordinate their
-    attacks". ``dcv`` is his DCV against this attack before the bonus; the
+    when attackers Coordinate, the defender is at -1 DCV for each attacker
+    after the first, never below half DCV, and only against the men who
+    Coordinated. ``dcv`` is his DCV against this attack before the bonus; the
     floor is half of it, rounded in his favour (6E1 p.14, `apply_cv_factor`).
 
     RULING, stated: the book's coordinated blows land together and this
@@ -225,8 +224,8 @@ def multiple_attacker_dcv_delta(
     JOINED SO FAR this Segment. The first to swing gains nothing from those
     who join after him.
 
-    Not built: a defender who "ignore[s] some of them to concentrate on a
-    more dangerous opponent", and the MCV bonus for Coordinated Mental
+    Not built: a defender who disregards some of them to deal with a more
+    dangerous foe (6E2 p.51), and the MCV bonus for Coordinated Mental
     Powers (mental attacks take their own to-hit door).
     """
     if not session.template.use_multiple_attacker_bonus:

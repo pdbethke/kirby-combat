@@ -1,8 +1,8 @@
 """How much easier a big target is to hit, as his sheet says it.
 
 A Large or Huge body is bought as a Physical Complication whose text states
-the cost in the book's own terms: the Bestiary's Riding Horse carries "Large
-(4m; +2 OCV for others to hit, +2 to PER Rolls for others to perceive)". The
+the cost in the book's own terms: the Bestiary's Riding Horse carries Large:
+4m, and others get +2 OCV to hit him and +2 PER to perceive him (CV1 p.89). The
 number is read off that text, so a sheet that says +4 is +4. Peter's ruling,
 2026-11-27: read it off the sheet.
 """

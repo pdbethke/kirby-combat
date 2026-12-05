@@ -3,14 +3,12 @@
 Three things the Throw resolver (`loop/resolvers._throw_grabbed`) left
 unbuilt, each from the book:
 
-1. THE THROWER ACTS FIRST. 6E2 p.84: "if the Thrower and Thrown character
-   both have their next Phases in the same Segment, the Thrower
-   automatically gets to act first, regardless of relative DEX (the
-   Thrower's opponent is delayed until after the Throwing character's
-   DEX). This applies even if the character makes a Breakfall roll ...
-   and/or an Acrobatics roll to keep his feet, but at the GM's option does
-   not apply if the target's Breakfall roll succeeds by half." The GM's
-   option is not taken (RULING): the rule as written applies.
+1. THE THROWER ACTS FIRST. 6E2 p.84: if the thrower and the thrown man both
+   have their next Phase in the same Segment, the thrower goes first whatever the
+   DEX, the other waiting until after his DEX; this holds even if the victim makes
+   a Breakfall or an Acrobatics roll to stay up, though the GM may waive it when
+   the Breakfall is made by half. The GM's option is not taken (RULING): the rule
+   as written applies.
 
    Recorded on the Throw's own row (``thrower_first``: the Segment both
    men's next Phases fall in, or None), and folded back by
@@ -18,10 +16,9 @@ unbuilt, each from the book:
    (`Encounter.run_segment`). No event of its own: the row is the record
    of the Throw, and the Segment is a fact about it.
 
-2. KEEPING HIS FEET. 6E2 p.85: "A character may attempt to resist being
-   Thrown if he has the Acrobatics Skill. He can keep his feet (or land on
-   them) if he succeeds with an Acrobatics roll at -3. However, this
-   doesn't prevent him from taking damage from the Throw."
+2. KEEPING HIS FEET. 6E2 p.85: a man with Acrobatics may try to resist a Throw:
+   an Acrobatics roll at -3 keeps him on his feet or lands him on them, though he
+   still takes the Throw's damage.
 
 3. THE FALL'S OWN STUN CHECK. A Thrown man who leaves an edge falls
    (`impact.fall`), and that damage is an instance of its own, checked

@@ -9,29 +9,24 @@ slot check and none spent a Charge; this module is the one copy.
 
 THE RULES, page by page (6E1 unless marked):
 
-  * p.129: "Once a character has turned a Constant Power on, all he has to
-    do is spend END each Phase to keep it activated ... the character must
-    maintain a Line Of Sight to the location of the Power and pay the END
-    for the Power on each of his Phases." p.130: that END is "paid when the
-    character's Phase begins, before he does anything else".
+  * p.129: once a Constant Power is on he need only pay its END each Phase,
+    keeping Line Of Sight to where it is and paying on each of his Phases. p.130:
+    that END is paid at the start of his Phase, before he does anything.
   * p.129 (Sorrel): two uses of one Constant power are two things to
-    keep up --- "Sorrel has to pay END to maintain each use of the
-    Constant Power, for a total of 20 END per Phase". So nothing here
-    counts uses; each pays its own way.
-  * p.369: "Each Charge normally only lasts for one Phase"; p.403:
-    "Constant Powers require one Charge per Phase, as usual." A Charged
+    keep up --- He pays END to keep up each use of the Constant Power, 20 END a
+    Phase in all. So nothing here counts uses; each pays its own way.
+  * p.369: a Charge usually lasts one Phase; p.403:
+    a Constant Power uses one Charge a Phase, as usual. A Charged
     power keeps going on Charges, one each Phase, not on END.
-  * p.402: "If he changes the reserve/Pool allocation to another slot while
-    that Constant or Persistent Power is in use, the power immediately
-    ceases to operate unless it's bought Uncontrolled, with Continuing
-    Charges, or with some similar Power Modifier ... He must keep the
-    Framework's reserve or Pool allocated to that slot to maintain the
-    Constant or Persistent Power." (p.413 says the same of a VPP.)
+  * p.402: moving the reserve or Pool onto another slot while a Constant or
+    Persistent Power is running stops that power at once, unless it is
+    Uncontrolled, has Continuing Charges or a like modifier; to keep it going the
+    reserve or Pool must stay on its slot. (p.413 says the same of a VPP.)
 
 NOT BUILT, and so never offered (`not_built`): the three modifiers p.402
 names as exceptions change how a power ENDS, and nothing here carries them.
-Uncontrolled (p.354) runs on a pool of END its user chooses and stops on "a
-reasonably common and obvious set of circumstances" written on the build;
+Uncontrolled (p.354) runs on a pool of END its user chooses and stops on a
+fairly common, plainly seen set of circumstances written on the build;
 Continuing Charges (p.371-372) last by the Time Chart; Fuel Charges (p.373)
 burn by the second. Kept up by the plain rule they would end the way the
 modifier was bought to prevent, which is a wrong answer, not an
@@ -92,10 +87,10 @@ def slot_on(combatant: Any, power: Any, slot_allocation) -> bool:
     `slot_still_allocated` gives from the combatant's state, for enumeration, which is
     handed the allocation rather than the fight.
 
-    6E1 p.402: "When a character allocates or re-allocates reserve/Pool
-    points to a Constant or Persistent Power, he must then turn the power
-    on" --- the allocation comes first, so a Constant slot that is not
-    allocated is not offered; switching to it is the ``reallocate`` offer.
+    6E1 p.402: putting reserve or Pool points into a Constant or Persistent
+    Power means he then has to turn it on --- the allocation comes first, so a
+    Constant slot that is not allocated is not offered; switching to it is the
+    ``reallocate`` offer.
     """
     where = framework_slot(combatant, power)
     if where is None or not slot_allocation:
@@ -108,8 +103,7 @@ def slot_on(combatant: Any, power: Any, slot_allocation) -> bool:
 
 
 def slot_still_allocated(session, owner_id: str, power: Any) -> bool:
-    """6E1 p.402: he "must keep the Framework's reserve or Pool allocated to
-    that slot to maintain" it. A power in no Framework always is.
+    """6E1 p.402: he must keep the reserve or Pool on that slot to keep it going it. A power in no Framework always is.
 
     The slot is allocated while it holds points (6E1 p.404-406): a slot cut
     to 0 is off. A framework not yet opened is as the build has it
@@ -240,7 +234,7 @@ def pay_for_the_phase(session, owner_id: str, power: Any, *, template,
 # ---------------------------------------------------------- sight of it
 
 def sees(session, owner_id: str, point: tuple[float, float, float]) -> bool:
-    """6E1 p.129: "maintain a Line Of Sight to the location of the Power"."""
+    """6E1 p.129: keep Line Of Sight to where the Power is."""
     from kirby_world.geometry import line_of_sight_clear
     from kirby_world.scene import Position
 
@@ -256,9 +250,7 @@ def sees(session, owner_id: str, point: tuple[float, float, float]) -> bool:
 def stunned_or_out(session, owner_id: str) -> bool:
     """6E1 p.347 / 6E2 p.107: Stunned or Knocked Out NOW, as the Segment
     ends --- the ``stunned`` status, not `statuses.stunned_or_recovering_for`,
-    whose window runs on through the Segment he recovered in ("his Constant
-    Powers won't turn off, since he won't still be Stunned at the end of the
-    Segment", 6E2 p.107)."""
+    whose window runs on through the Segment he recovered in (his Constant Powers stay on, because he will be over being Stunned by the end of the Segment, 6E2 p.107)."""
     from kirby_combat.enumeration import is_down
     from kirby_combat.statuses import statuses_for
 

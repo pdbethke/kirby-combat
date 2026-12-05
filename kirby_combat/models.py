@@ -81,9 +81,9 @@ class AttackPower:
     #: `active_points` instead. See `kirby_combat.endurance.end_cost`.
     end_per_use: int | None = None
     #: Draws its END from an Endurance Reserve, not from the character (6E1
-    #: p.207: "A character with an Endurance Reserve must decide which powers
-    #: draw energy from the Reserve"). HD's USE_END_RESERVE, read off the
-    #: build. See `kirby_combat.endurance.pay_end`.
+    #: p.207: a man with an Endurance Reserve decides which powers are fed from
+    #: it). HD's USE_END_RESERVE, read off the build. See
+    #: `kirby_combat.endurance.pay_end`.
     uses_end_reserve: bool = False
     #: 6E1 p.375's Activation Roll: the 3d6 number this power must make to
     #: go off at all, or None when it was not bought with one. HD's options
@@ -97,14 +97,13 @@ class AttackPower:
     #: takes of "unlimited" versus "has a clip".
     activation_roll: int | None = None
     #: No Range Modifier (+1/2). 6E1 p.346: a power bought with it
-    #: "ignores the Range Modifier when making Attack Rolls", so it hits
+    #: takes no Range Modifier on its Attack Rolls, so it hits
     #: as well at maximum range as at point blank. NOT a reduction -- the
     #: penalty does not apply at all.
     no_range_modifier: bool = False
     #: Beam. The HERO System Equipment Guide p.69 lists the limitations
-    #: every firearm is built with and says it plainly: "Beam: Bullets
-    #: can't be Spread". Spreading widens an attack (6E2 p.51) and a
-    #: bullet does not widen.
+    #: every firearm is built with and says it plainly: a bullet cannot be Spread.
+    #: Spreading widens an attack (6E2 p.51) and a bullet does not widen.
     #:
     #: The corral arsenal has carried `BEAM` on every pistol since it was
     #: imported, and nothing read it -- so `spread` was offered 95 times
@@ -112,31 +111,28 @@ class AttackPower:
     #: Defaults False so a power that does not declare the limitation
     #: does not acquire one.
     beam: bool = False
-    #: No Knockback (-1/4), HD's NOKB. 6E1 p.147: "An Attack Power with
-    #: this Limitation never does Knockback, regardless of how much BODY
-    #: the attacker rolls." Also set on the engine's own synthetic powers
-    #: for things that are not blows -- a fall, a Throw's landing -- so the
-    #: impact itself never knocks anybody further. Defaults False, the same
-    #: reading as `beam`: a power that does not declare it does Knockback.
+    #: No Knockback (-1/4), HD's NOKB. 6E1 p.147: an Attack Power with this
+    #: Limitation does no Knockback, however much BODY is rolled. Also set on the
+    #: engine's own synthetic powers for things that are not blows -- a fall, a
+    #: Throw's landing -- so the impact itself never knocks anybody further.
+    #: Defaults False, the same reading as `beam`: a power that does not declare
+    #: it does Knockback.
     no_knockback: bool = False
-    #: Double Knockback (+1/2), HD's DOUBLEKB. 6E1 p.336: "the amount of
-    #: BODY is doubled for the purposes of determining Knockback before the
-    #: Knockback Roll is made". Bought once: "Characters can only buy Double
-    #: Knockback once for any given power" (the multiple purchases after it
+    #: Double Knockback (+1/2), HD's DOUBLEKB. 6E1 p.336: the BODY counts double
+    #: for Knockback, before the Knockback Roll. Bought once: Double Knockback may
+    #: be bought only once on a power (the multiple purchases after it
     #: are a GM's Stop Sign option, and no corpus power has two).
     double_knockback: bool = False
     #: Does Knockback (+1/4), HD's DOESKB. 6E1 p.335: a power that would do
-    #: none counts "the Normal Damage BODY on the effect dice" and rolls
+    #: none counts the Normal Damage BODY of the effect dice and rolls
     #: Knockback as usual. Read by the physical attack door only (an AVAD,
     #: a no-BODY attack). NOT BUILT for Mental Blast: `mental_blast` moves
     #: nobody, so the flag is carried there and has no effect yet.
     does_knockback: bool = False
-    #: Lockout (6E1 p.388): "A power with this Limitation prevents the
-    #: character from using some or all of his other powers when it's in
-    #: use. It's most commonly taken for a slot in a Power Framework that
-    #: prevents the character from using other slots in the Framework."
-    #: Carried on the view, like `beam`, so a rebuilt combatant (whose
-    #: snapshot keeps its attacks but has no build to read modifiers off)
+    #: Lockout (6E1 p.388): this Limitation stops him using some or all of his
+    #: other powers while it is in use, most often a Framework slot that bars the
+    #: other slots. Carried on the view, like `beam`, so a rebuilt combatant
+    #: (whose snapshot keeps its attacks but has no build to read modifiers off)
     #: still knows. What it blocks is `kirby_combat.lockout`'s business.
     #: Defaults False so a power that does not declare the limitation does
     #: not acquire one.
@@ -214,10 +210,10 @@ class AttackPower:
     #: attack; a burst is the `autofire` / `autofire_spray` kinds
     #: (`actions/autofire_attack.py`).
     autofire: Any = None
-    #: Persistent (6E1 p.130, p.334): "it's assumed to be on at all times,
-    #: even when the character is unconscious". A Persistent Damage Shield
-    #: or No Range aura is up from the first Segment and never needs
-    #: switching on (`kirby_combat/standing_areas.py`).
+    #: Persistent (6E1 p.130, p.334): it is taken to be always on, even while he
+    #: is unconscious. A Persistent Damage Shield or No Range aura is up from the
+    #: first Segment and never needs switching on
+    #: (`kirby_combat/standing_areas.py`).
     persistent: bool = False
     #: Uncontrolled (6E1 p.354): the power runs on an END pool its user
     #: feeds it, until a stated condition turns it off. Read so that the
@@ -586,22 +582,22 @@ class AttackInput:
     #: melee. 0 when the rule is off or nobody is in the way.
     melee_cover_ocv: int = 0
     #: A save that HALVES the damage taken (6E2 p.85: a Thrown character's
-    #: Breakfall "reduce[s] the damage taken from a Throw by half"). Applied
+    #: Breakfall halves the damage of a Throw). Applied
     #: after defenses and Damage Reduction, which is what "damage taken"
     #: is. 1.0 or 0.5 only; anything else raises in the resolver.
     damage_taken_factor: float = 1.0
     #: The Attack Roll this application does NOT make, because it was made
     #: elsewhere or is not made at all: an Area Of Effect's one roll against
-    #: its target point (6E1 p.321: "the character rolls damage once and
-    #: each victim takes that damage"), or a Constant / Damage Over Time
-    #: power's later damage, which takes "no further Attack Rolls" (6E1
-    #: p.129). None --- the ordinary case --- means roll it here.
+    #: its target point (6E1 p.321: damage is rolled once and each victim takes
+    #: it), or a Constant / Damage Over Time power's later damage, which takes "no
+    #: further Attack Rolls" (6E1 p.129). None --- the ordinary case --- means
+    #: roll it here.
     fixed_to_hit: "ToHitResult | None" = None
     #: BODY added to this hit's Knockback roll and to nothing else. 6E1 p.329:
-    #: "To calculate Knockback from an Autofire attack, use the BODY of the
-    #: largest attack and add +1 BODY for each additional hit" (6E2 p.116's
-    #: "+2m for each additional attack that hit", one roll instead of many).
-    #: Set on that one hit by `actions/autofire_attack.py`; 0 everywhere else.
+    #: Knockback from Autofire takes the BODY of the biggest hit, +1 BODY for each
+    #: further hit (6E2 p.116's 2m more for each further hit, one roll instead of
+    #: many). Set on that one hit by `actions/autofire_attack.py`; 0 everywhere
+    #: else.
     knockback_body_bonus: int = 0
     #: How many shots this use fires (6E2 p.201 reads it: a single shot from
     #: an Autofire weapon asks 5 less STR). 1 is not a project's value but the
@@ -677,7 +673,7 @@ class KnockbackResult:
     damage_dice: int
     resisted: bool
     target_passed_through: bool = False    # True if KB broke through a breakable object
-    #: 6E2 p.116: "If the result is 0, the defender is Knocked Down" --
+    #: 6E2 p.116: a result of 0 knocks the defender down --
     #: no distance, but he is on the ground and must spend a Half Phase
     #: getting up. Distinct from `resisted`, which is also true here.
     knocked_down: bool = False
@@ -774,13 +770,13 @@ class MovementCapability:
 class EnduranceReserve:
     """One Endurance Reserve a character owns (6E1 p.207).
 
-    "An independent source of Endurance that provides END to run Powers":
-    ``max_end`` is its storage, ``rec`` what it Recovers. It "normally
-    Recovers its REC in END each Turn" at the Post-Segment 12 Recovery, and
+    A separate store of END that runs powers:
+    ``max_end`` is its storage, ``rec`` what it Recovers. It recovers its REC
+    in END each Turn at the Post-Segment 12 Recovery, and
     keeps doing so while its owner is Knocked Out. ``recovers_every_turns``
     is how many Turns apart it Recovers --- 1, or longer when the REC was
-    bought with Extra Time ("You can decrease this return rate with a
-    Limitation") --- and None when it does not Recover in a fight at all
+    bought with Extra Time (a Limitation can slow that recovery (6E1 p.207))
+    --- and None when it does not Recover in a fight at all
     (no REC, or a Limited Recovery whose circumstance is never a fight).
 
     Its END left is not stored here: it is folded from the log

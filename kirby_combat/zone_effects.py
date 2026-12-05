@@ -18,25 +18,23 @@ The deleted driver rolled the dice, subtracted PD or ED and took STUN only.
 
 DROWNING (``suffocation``) is NOT a per-Segment loss, whatever the zone's
 trigger says, and this does not port `SUFFOCATION_BODY_PER_SEGMENT`. 6E2
-p.132: "A character who holds his breath ... expends a minimum of 1 END per
-Phase ... A character who runs out of END while not breathing expends STUN
-as END (see 6E2 131). A character who runs out of STUN then loses BODY,
-drowning at -1 BODY/Phase ... All characters drown at a minimum SPD of 2."
-And 6E2 p.133 prices STUN as END: "1d6 STUN Only damage for every 2 'END'
-(or fraction thereof) used, and no defense is allowed". So it fires in the
-Segments he has a Phase in, at SPD 2 or better.
+p.132: a man holding his breath spends at least 1 END a Phase; out of END he
+spends STUN as END (6E2 p.131), and out of STUN he loses 1 BODY a Phase,
+drowning; everyone drowns at SPD 2 at least. And 6E2 p.133 prices STUN as END:
+1d6 STUN Only damage, no defense, for every 2 END or part of 2. So it fires in
+the Segments he has a Phase in, at SPD 2 or better.
 
 A STATUS ZONE (``status``) puts the condition it names on whoever is in it,
 every Segment, when that condition is one this engine keeps: a place can put
 a man on the ground (``prone`` --- 6E2 p.51's Prone, folded from
 `statuses.FELL`). Any other name is the zone's special effect and nothing
-more (6E1 p.126: "The appearance of a Power depends on its special effect"),
+more (6E1 p.126: how a Power looks is down to its special effect),
 and the trigger is written down saying it changed nothing --- the deleted
 driver skipped status zones because it "never applies the status, so
 emitting a note would claim an effect that didn't happen"; this note says
 it did not.
 
-6E2 p.132's "does not get to Recover" while holding his breath is kept by
+6E2 p.132, does not Recover while holding his breath is kept by
 `recovery_limits.py`, at the two Recovery doors.
 """
 from __future__ import annotations
@@ -48,11 +46,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: 6E2 p.132: "All characters drown at a minimum SPD of 2".
+#: 6E2 p.132: everyone drowns at SPD 2 at least.
 DROWNING_MINIMUM_SPD = 2
-#: 6E2 p.132: "expends a minimum of 1 END per Phase".
+#: 6E2 p.132: spends at least 1 END a Phase.
 HOLDING_BREATH_END_PER_PHASE = 1
-#: 6E2 p.133: STUN as END, "1d6 ... for every 2 'END' (or fraction thereof)".
+#: 6E2 p.133: STUN as END, 1d6 for every 2 END or part of 2.
 STUN_AS_END_PER_DIE = 2
 #: 6E2 p.132: "drowning at -1 BODY/Phase".
 DROWNING_BODY_PER_PHASE = 1
@@ -172,8 +170,8 @@ def _drown(session, construct, combatant_id: str, *, roller):
             dice = -(-owed // STUN_AS_END_PER_DIE)
             stun = sum(roller.roll_dice(dice, 6))
         else:
-            # "If a character is already at 0 STUN or below when he runs
-            # out of END, he starts burning BODY right away."
+            # A man already at 0 STUN or below when his END runs out starts
+            # losing BODY at once (6E2 p.132).
             body = DROWNING_BODY_PER_PHASE
     session, cause = _triggered(session, construct.obj_id, combatant_id, {
         "kind": "suffocation", "end": end, "stun": stun, "body": body,

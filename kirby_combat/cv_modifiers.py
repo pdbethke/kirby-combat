@@ -76,11 +76,11 @@ def _stunned_or_recovering(session: "CombatSession", combatant_id: str) -> bool:
     ``statuses.py``'s ``_is_stunned`` already derives the narrower
     ``stunned`` status id, and — by that function's own documented
     design — clears it at the START of the combatant's recovery Phase,
-    matching 6E2 p.106-107's narrative text ("he recovers from being
-    Stunned when his DEX occurs in the Segment... he regains his full
-    DCV"). That clear edge is right for the ``stunned`` status id. But
-    p.39's penalty is a SEPARATE row that does not lift at that same
-    instant -- recovering-from-being-Stunned is its own condition with
+    matching 6E2 p.106-107's narrative text (he is no longer Stunned when his
+    DEX comes up in the Segment, and has his full DCV again). That clear edge
+    is right for the ``stunned`` status id. But p.39's penalty is a SEPARATE
+    row that does not lift at that same instant --
+    recovering-from-being-Stunned is its own condition with
     its own matching penalty -- so a CV-modifier source that gated only
     on ``STUNNED in statuses_for(...)`` would drop the penalty too early.
     The exact width of that extension -- one Segment (the recovery
@@ -108,14 +108,13 @@ def _stunned_or_recovering(session: "CombatSession", combatant_id: str) -> bool:
 def _stunned_cv_modifiers(session: "CombatSession", combatant_id: str) -> dict[str, float]:
     """Stunned's contribution to the seam.
 
-    6E2 p.106, "Stunning": "A Stunned character's DCV and DMCV instantly
-    drop to 1/2 (as do the modifiers for making Placed Shots against
-    him)." 6E2 p.39's condition table confirms both DCV and hit-location
-    factors for Stunned AND for recovering from being Stunned (see
-    ``_stunned_or_recovering`` above for why both are covered by one
-    check). DMCV is named explicitly in the p.106 quote but is not a row
-    of its own on p.39's table (that table predates this engine's DMCV
-    field); this module treats it identically to DCV since the p.106
+    6E2 p.106, "Stunning": a Stunned man's DCV and DMCV fall at once to half,
+    and so do the Placed Shot modifiers against him. 6E2 p.39's condition table
+    confirms both DCV and hit-location factors for Stunned AND for recovering
+    from being Stunned (see ``_stunned_or_recovering`` above for why both are
+    covered by one check). DMCV is named explicitly in the p.106 quote but is
+    not a row of its own on p.39's table (that table predates this engine's
+    DMCV field); this module treats it identically to DCV since the p.106
     text gives it the identical "drop to 1/2".
     """
     if not _stunned_or_recovering(session, combatant_id):
@@ -226,8 +225,7 @@ def _presence_cv_modifiers(
 def _illusion_cv_modifiers(
     session: "CombatSession", combatant_id: str,
 ) -> dict[str, float]:
-    """A man lost in an EGO+30 Mental Illusion (6E1 p.251): "Characters in
-    this state are usually at 1/2 DCV (possibly even 0 DCV)."
+    """A man lost in an EGO+30 Mental Illusion (6E1 p.251): such men are generally at half DCV, sometimes at 0.
 
     RULING: the usual case, 1/2 DCV. The 0 DCV and the "lesser reduction" for
     an illusion of a combat scene are GM options the engine does not take.
@@ -243,7 +241,7 @@ def _entangle_cv_modifiers(
     session: "CombatSession", combatant_id: str,
 ) -> dict[str, float]:
     """An Entangled man, physically or in a Mental Paralysis (an Entangle,
-    6E1 p.219): "his arms and legs are restrained, giving him a DCV of 0"
+    6E1 p.219): his limbs are bound and his DCV is 0
     (6E1 p.217). `ENTANGLED_DCV_FACTOR` has said so since 0.7.2 and nothing
     in the fight read it."""
     from kirby_combat.actions.entangle import ENTANGLED_DCV_FACTOR, Entangle
@@ -256,8 +254,7 @@ def _entangle_cv_modifiers(
 def _concentration_cv_modifiers(
     session: "CombatSession", combatant_id: str,
 ) -> dict[str, float]:
-    """Concentrating on a power (6E1 p.374): "at reduced DCV (1/2 or 0,
-    depending upon the Limitation's value)" until his next Phase. See
+    """Concentrating on a power (6E1 p.374): at lowered DCV (half or 0, as the Limitation is worth) until his next Phase. See
     `kirby_combat/concentration.py`."""
     from kirby_combat.concentration import concentrating
 
@@ -320,17 +317,15 @@ def _ground_cv_modifiers(
 ) -> dict[str, float]:
     """Where he is standing -- or lying -- against this opponent.
 
-    PRONE (6E2 p.51, p.129). "A prone target ... is at half DCV"; and from
-    Groundfighting, "characters on the ground ... are at half DCV when
-    attacked by non-prone characters. They have their full DCV against
-    attacks from other prone characters. Second, attacking from the ground
-    imposes a -2 OCV penalty on both HTH and Ranged attacks". Per
-    opponent, because the halving depends on whether the OTHER man is down
-    too. Prone was set (Trip, Knockback, a fall) and changed no CV until
-    this.
+    PRONE (6E2 p.51, p.129). A man lying prone is at half DCV; and from
+    Groundfighting, a man on the ground is at half DCV against standing
+    attackers but full DCV against other men on the ground, and attacking from
+    the ground costs -2 OCV in HTH and at range. Per opponent, because the
+    halving depends on whether the OTHER man is down too. Prone was set (Trip,
+    Knockback, a fall) and changed no CV until this.
 
-    A NARROW SURFACE (6E2 p.39): "On a narrow surface (tightrope, ledge),
-    DCV = -2." Read off the Surface he stands on (`is_precarious`).
+    A NARROW SURFACE (6E2 p.39): on a narrow footing (a tightrope, a ledge) DCV
+    -2. Read off the Surface he stands on (`is_precarious`).
 
     NOT BUILT: Groundfighting's untrained -2 OCV / 1/2 DCV between two
     prone men and PS: Groundfighting (both GM options on p.129).
@@ -410,8 +405,8 @@ class CVModifiers:
     omcv_factor: float = 1.0
     dmcv_factor: float = 1.0
     #: Applies to the OCV penalty an ATTACKER suffers for a Placed Shot
-    #: against this combatant (6E2 p.106: "as do the modifiers for making
-    #: Placed Shots against him") -- not one of this combatant's own CVs.
+    #: against this combatant (6E2 p.106: and so are the Placed Shot modifiers
+    #: against him) -- not one of this combatant's own CVs.
     hit_location_factor: float = 1.0
 
 
@@ -458,12 +453,9 @@ def apply_cv_factor(base: int, factor: float) -> int:
     sign-dependent arithmetic is easy to get backwards (and this module
     shipped that exact bug once -- see git history on this docstring):**
 
-    > "If a character already has a negative OCV and suffers a further
-    > penalty that would halve his OCV, halve the negative OCV and apply
-    > that half amount to reduce the OCV further; normal rounding rules
-    > apply. For example, if a character has OCV -4, halving reduces it
-    > to -6 (-4 plus half of -4, or -2). If he has OCV -3, halving
-    > reduces it to -4."
+    > a man already at negative OCV who takes a halving penalty adds half of
+    that negative OCV again, rounding as usual: OCV -4 becomes -6 (-4 and half
+    of -4), and OCV -3 becomes -4.
 
     So halving a POSITIVE (or zero) CV shrinks it toward zero as expected
     (``ceil(base * 0.5)``: 8 -> 4, 5 -> ceil(2.5) -> 3), but halving a
@@ -473,18 +465,16 @@ def apply_cv_factor(base: int, factor: float) -> int:
     ``tests/test_stunned_enforcement.py``
     (``test_apply_cv_factor_matches_6e2_p39_negative_worked_examples``).
     "Normal rounding rules apply" is 6E2 p.39 invoking 6E1 p.14's general
-    HERO rounding rule BY NAME ("always round off to the next whole
-    number in favor of the... character... .5 rounds up or down
-    [whichever is more beneficial]"). **This IS an extrapolation, not a
-    direct citation, and an earlier version of this docstring was right
-    to call it one -- a later revision overstated it and that overstatement
-    is corrected here.** 6E1 p.14's actual text is scoped to Character
-    Point arithmetic ("When you calculate the cost of something using
-    division or multiplication, always round off... in favor of the
-    Player Character") -- it is not a general-purpose combat-math rule,
-    and it names the PLAYER CHARACTER specifically, not "the character"
-    generically (see ``apply_hit_location_factor`` below for where that
-    distinction actually bites). 6E2 p.39 borrows the ROUNDING
+    HERO rounding rule BY NAME (round to the nearest whole number in the
+    character's favor, a half going whichever way helps him). **This IS an
+    extrapolation, not a direct citation, and an earlier version of this
+    docstring was right to call it one -- a later revision overstated it and
+    that overstatement is corrected here.** 6E1 p.14's actual text is scoped to
+    Character Point arithmetic (round any cost worked out by multiplying or
+    dividing in the Player Character's favor) -- it is not a general-purpose
+    combat-math rule, and it names the PLAYER CHARACTER specifically, not "the
+    character" generically (see ``apply_hit_location_factor`` below for where
+    that distinction actually bites). 6E2 p.39 borrows the ROUNDING
     DIRECTION ("round toward whoever benefits") for a combat-CV context
     p.14 was never written for; applying it here is defensible -- 6E2
     p.39 itself invokes "normal rounding rules" by name, so SOME external
@@ -531,16 +521,15 @@ def apply_hit_location_factor(base_penalty: int, factor: float) -> int:
     """Apply a hit-location/Placed-Shot factor to a base OCV penalty.
 
     **Deliberately separate from ``apply_cv_factor``, not a shared code
-    path.** 6E2 p.39's sign-aware halving clause ("a further penalty that
-    would halve his OCV... halve the negative OCV and apply that half
-    amount to reduce the OCV further") describes STACKING a new penalty
-    ON TOP OF a combatant's own already-penalized OCV -- a "penalty on a
-    penalty" scenario where the compounding effect is meant to make
+    path.** 6E2 p.39's sign-aware halving clause (a halving penalty on a
+    negative OCV adds half that negative value again) describes STACKING a new
+    penalty ON TOP OF a combatant's own already-penalized OCV -- a "penalty on
+    a penalty" scenario where the compounding effect is meant to make
     things worse. The hit-location factor is a different thing: 6E2 p.106
     states its own, unambiguous direction in the same sentence that sets
-    up DCV/DMCV halving -- "the modifiers for making Placed Shots against
-    him" (a Stunned target) "drop to half" -- i.e. the table constant
-    itself (``tables.py::HIT_LOCATIONS[...]["ocvMod"]``, e.g. Head's -8)
+    up DCV/DMCV halving -- The Placed Shot modifiers against him (a Stunned
+    target) "drop to half" -- i.e. the table constant itself
+    (``tables.py::HIT_LOCATIONS[...]["ocvMod"]``, e.g. Head's -8)
     is HALVED IN MAGNITUDE, unconditionally making it a smaller penalty,
     because a Stunned target is explicitly easier to aim at. There is no
     "already negative and now suffers a further penalty" framing here --
@@ -559,14 +548,13 @@ def apply_hit_location_factor(base_penalty: int, factor: float) -> int:
     a smaller penalty), not derived from 6E1 p.14. **p.14 does NOT
     ground this rounding choice the way an earlier version of this
     docstring claimed:** p.14 is a Character-Point cost rule that rounds
-    in favor of the PLAYER CHARACTER specifically ("always round off...
-    in favor of the Player Character"), and this function's caller is
-    whichever combatant is making the Placed Shot -- against a Stunned
-    target, that is routinely an NPC attacking a PC, the OPPOSITE of
-    p.14's stated beneficiary. Rounding toward zero here is grounded
-    directly in 6E2 p.106's own "drop to half" language (a smaller
-    penalty is what "half" of a penalty means, regardless of who is
-    rolling), not smuggled in as an extension of p.14's PC-favoring
+    in favor of the PLAYER CHARACTER specifically (round in the Player
+    Character's favor), and this function's caller is whichever combatant is
+    making the Placed Shot -- against a Stunned target, that is routinely an
+    NPC attacking a PC, the OPPOSITE of p.14's stated beneficiary. Rounding
+    toward zero here is grounded directly in 6E2 p.106's own "drop to half"
+    language (a smaller penalty is what "half" of a penalty means, regardless
+    of who is rolling), not smuggled in as an extension of p.14's PC-favoring
     rule to whichever side happens to attack: -8 * 0.5 = -4.0 -> -4
     (exact); an odd penalty like -5 * 0.5 = -2.5 -> ceil -> -2 (smaller
     penalty, not -3).
@@ -616,21 +604,18 @@ def _fold_cv_factors(base: int, factors: list[float]) -> int:
        formula does not compose multiplicatively the way the positive
        branch's does). That is a real, grounded reason on its own and
        does not need an invented zero-crossing story. The rule that
-       settles which composition is correct is 6E1 p.14: "If a
-       calculation involves two or more separate parts or stages, round
-       at each separate step of the calculation" -- each halving is its
+       settles which composition is correct is 6E1 p.14: when a calculation has
+       several steps, round after each one -- each halving is its
        own stage, so each is rounded (via ``apply_cv_factor``) before
        the next is applied, exactly what this function does. This
        function instead applies each 0.5 (or 1.0 no-op) one at a time,
        via ``apply_cv_factor``, to the RUNNING value: "halve it, then
        halve the result again" -- which is literally p.39's own phrasing
-       for a second halving ("a further penalty that would halve
-       his OCV").
+       for a second halving (a penalty that would halve his OCV).
     2. **A 0.0 factor wins and is applied LAST**, regardless of where it
-       appears in ``factors``: 6E2 p.39, "A reduction of OCV or DCV to 0
-       should generally be considered as 'reducing CV by a percentage,'
-       and thus be applied as the very last step in the OCV or DCV
-       calculation." Mathematically, 0 times anything is 0 regardless of
+       appears in ``factors``: 6E2 p.39, a cut of OCV or DCV to 0 is generally
+       treated as a percentage reduction and so is applied last of all.
+       Mathematically, 0 times anything is 0 regardless of
        order, so this only matters for how a 0.0 condition interacts with
        modifiers OUTSIDE this module (situational/maneuver/CSL bonuses,
        which this engine's resolvers -- ``resolution/to_hit.py`` -- add

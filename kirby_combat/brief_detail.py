@@ -111,7 +111,8 @@ def sightings(situation: "PhaseSituation") -> dict[str, Sighting]:
     `sight.Sight.of`, with this Phase's recorded perception dice, so the
     two answer the same question the same way (fix round 1, RULING F10:
     a contest the menu would have rolled is now read off the log, and the
-    page no longer guesses it from the offers the gate left). It asked `perceive` itself and left out his Flash, so a man
+    page no longer guesses it from the offers the gate left). It asked
+    `perceive` itself and left out his Flash, so a man
     Flashed in the Sight Group saw on his page and in his threat picture
     every enemy his menu offered him no shot at (batch B fix round 2,
     flagged; fixed in batch C item 5).
@@ -278,7 +279,7 @@ def trigger_conditions(combatant) -> list[str]:
 def limited_powers(combatant) -> list[str]:
     """Each Limited Power limitation's text (6E1 p.384), ``power: text``.
 
-    A Limited Power is restricted "in some way defined by character", so
+    A Limited Power is restricted in a way the player defines, so
     its text IS the rule, and only the sheet knows it. A limitation with
     no text says nothing a reader could act on and is left out.
     """
@@ -559,13 +560,12 @@ def order_lines(situation: "PhaseSituation") -> list[str]:
     stopped making sense.
 
     RULING: the page is the player's, not the character's. 6E1 p.255 says
-    the target "won't know he's experiencing Mind Control until he succeeds
-    with a Breakout Roll" --- the CHARACTER does not know. The player at a
+    the target does not know he is under Mind Control until he makes a Breakout
+    Roll --- the CHARACTER does not know. The player at a
     table is told the command his character must carry out, and 6E1 p.258
-    has him choose how: "he has to fight as effectively as he does when
-    he's under his own control". This is that telling, and no more: it
-    names the order and its effect, and it does not hand the choice to the
-    controller.
+    has him choose how: must fight as well as he would on his own behalf. This
+    is that telling, and no more: it names the order and its effect, and it
+    does not hand the choice to the controller.
 
     CORRECTED FROM THE OLD PAGE, which told its reader "This combatant is
     YOUR PUPPET ... as controller you may target either side" and graded

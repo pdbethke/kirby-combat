@@ -4,8 +4,8 @@
 
 * The character names a CIRCUMSTANCE that sets him off, a chance to go
   (8-, 11- or 14-) and a chance to recover (14-, 11- or 8-).
-* "Every Phase a character is in a situation where he can become Enraged,
-  he should roll his chance"; at or under it, he is Enraged.
+* each Phase he is in a situation that could Enrage him, he rolls for it; at or
+  under it, he is Enraged.
 * Enraged, he mindlessly attacks whoever (or whatever) enraged him, with no
   defensive maneuvers (Dodge, Block, or actions primarily defensive),
   ignoring other targets and teammates who need help.
@@ -14,8 +14,8 @@
   Out or kills them, then the nearest visible target.
 * He rolls to recover when he finishes with his target, when he runs out of
   END, and --- free --- in Post-Segment 12 if he has not tried that Turn.
-  Failing after finishing his target, an Enraged man turns on "the targets
-  most closely related to his original target".
+  Failing after finishing his target, an Enraged man turns on the targets
+  nearest in kind to his first target (6E1 p.424).
 
 THE DRIVER THIS PORTS (the parked consumer's, `_maybe_enter_rage` /
 `_maybe_recover_from_rage`, deleted in 70ad60f) got three things wrong, and
@@ -49,15 +49,15 @@ effect ("if hit by electricity") or about anything social is the GM's call,
 and the engine never rolls for it. ``classify`` is the whole of the reading
 and is tested clause by clause.
 
-Also built: the Concentration ban ("An Enraged (or Berserk) character cannot
-use any powers that have the Complication Concentration", p.424; the menu
-drops them, `RageMenu.narrowed`), and recovery when "someone attempts to snap
-him out of it" (the `snap_out_of_rage` offer, `half_phase_offers.py`).
+Also built: the Concentration ban (an Enraged or Berserk man cannot use a power
+bought with the Concentration Limitation, p.424; the menu
+drops them, `RageMenu.narrowed`), and recovery when someone tries to bring him
+round (the `snap_out_of_rage` offer, `half_phase_offers.py`).
 
-RULING, NO HOLDING. "When a character becomes Enraged, he mindlessly attacks
-the individual (or object) that Enrages him" (p.424). Holding an Action is
-waiting for a better moment, which is the one thing a mindless attack does
-not do; `hold` is not offered while he rages.
+RULING, NO HOLDING. An Enraged man attacks, without thought, whatever or
+whoever set him off (p.424). Holding an Action is waiting for a better moment,
+which is the one thing a mindless attack does not do; `hold` is not offered
+while he rages.
 
 NOT MODELLED, recorded rather than dropped: the CSL-to-DCV ban (nothing in the
 loop allocates Combat Skill Levels to DCV), and the GM option against powers
@@ -96,7 +96,7 @@ class RecoveryOccasion(enum.Enum):
 
     TARGET_DOWN = "target_down"            # "finishes with his target"
     OUT_OF_END = "out_of_end"              # "runs out of END"
-    SNAPPED_OUT = "snapped_out"            # "when someone attempts to snap him out of it"
+    SNAPPED_OUT = "snapped_out"            # When someone tries to bring him round
     POST_SEGMENT_12 = "post_segment_12"    # the free attempt each Turn
 
 
@@ -311,7 +311,7 @@ def _first_target(session, actor, rage: RageComplication, provoker: str | None) 
     from kirby_combat.roster import Roster
 
     if rage.berserk:
-        # p.425: "whoever's in front of them or nearest to them", friend or foe.
+        # p.425: whoever is in front of them or closest, friend or foe.
         return _nearest(session, actor.id, session.combatants.values())
     if provoker is not None and _standing(session, provoker):
         return provoker
@@ -327,8 +327,8 @@ def _next_target(session, actor, state: RageState) -> str | None:
 
     if state.berserk:
         return _nearest(session, actor.id, session.combatants.values())
-    # p.424: "starting with the targets most closely related to his original
-    # target". RULING: his side first, nearest first; then any enemy.
+    # p.424: beginning with the targets nearest in kind to his first target.
+    # RULING: his side first, nearest first; then any enemy.
     old = session.combatants.get(state.target_id or "")
     if old is not None:
         kin = [c for c in session.combatants.values()
@@ -460,10 +460,9 @@ def rage_post_segment_12(session: "CombatSession", roller) -> "CombatSession":
     return session
 
 
-#: What a raging man may not do: "defensive maneuvers, such as Dodge or
-#: Block, or ... actions the GM considers primarily defensive" (6E1 p.424;
-#: p.425 for Berserk). RULING: hiding, breaking contact and running for
-#: cover are primarily defensive.
+#: What a raging man may not do: defensive maneuvers such as Dodge or Block, or
+#: actions the GM judges mainly defensive (6E1 p.424; p.425 for Berserk). RULING:
+#: hiding, breaking contact and running for cover are primarily defensive.
 DEFENSIVE_KINDS = frozenset({
     "dodge", "block", "hide", "disengage", "move_to_cover", "reposition",
 })

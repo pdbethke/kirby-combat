@@ -1,10 +1,8 @@
 """Lockout: a framework slot that, while in use, shuts its siblings out.
 
-6E1 p.388: "A power with this Limitation prevents the character from using
-some or all of his other powers when it's in use. It's most commonly taken
-for a slot in a Power Framework that prevents the character from using
-other slots in the Framework (in situations where that normally wouldn't be
-the case)."
+6E1 p.388: this Limitation stops him using some or all of his other powers
+while it is in use, most often a Framework slot that bars the other slots where
+it otherwise would not.
 
 `enumerate_actions` has taken `blocked_lockout_ids` since the kirby-api
 driver's PR-96, and `run_phase` never passed it, so a Lockout limitation
@@ -13,8 +11,8 @@ fold that feeds it, from the fight's own log.
 
 WHAT IS BLOCKED --- the driver's ruling, kept: the slots that share the
 in-use Lockout slot's FRAMEWORK, and nothing else. A Lockout outside a
-framework prevents whatever its own text names ("can't use this while using
-Desolidification", 6E1 p.193), and nothing in a build says which powers that
+framework prevents whatever its own text names (cannot be used while he is
+Desolidified, 6E1 p.193), and nothing in a build says which powers that
 is in a form an engine can read, so it blocks nothing rather than inventing
 a set; the limitation text still reaches the chooser through the offer's
 `[limited: ...]` label.

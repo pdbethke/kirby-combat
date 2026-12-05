@@ -2,30 +2,29 @@
 
 THE RULES (6E1 unless marked):
 
-  * ON AND OFF. "Other Zero Phase Actions include activating a Power,
-    turning off a Power" and "Some Zero Phase Actions (such as turning on a
-    specific Power) can only be performed once in a Phase" (6E2 p.20). So
-    `desolidify` and `drop_desolid` are Zero Phase Actions and the Phase
-    comes back to him after either; turning it ON is once a Phase.
+  * ON AND OFF. Turning a Power on or off is also a Zero Phase Action and some
+    Zero Phase Actions, such as turning a given Power on, can be taken only once
+    in a Phase (6E2 p.20). So `desolidify` and `drop_desolid` are Zero Phase
+    Actions and the Phase comes back to him after either; turning it ON is once a
+    Phase.
   * KEPT UP. Desolidification is a Constant power: it costs END every Phase
     it is on (p.129-130) and comes down on the rules every kept-up power
     shares --- Stunned or Knocked Out as a Segment ends (p.347, 6E2 p.107),
     a Recovery (6E2 p.131), its Multipower slot losing the reserve (p.402),
     not being able to pay. The switch is `switched_powers` and the upkeep
     `kept_up`, so this module owns only what it changes.
-  * WHAT REACHES HIM (p.192): "immune to most physical and energy attacks,
-    including ones such as Drains and AVADs". Still affecting him: Mental
+  * WHAT REACHES HIM (p.192): immune to most physical and energy attacks,
+    Drains and AVADs among them. Still affecting him: Mental
     Powers (any power on an MCV roll), Sense-Affecting Powers, Presence
     Attacks, attacks through his breathing, an Adjustment Power or Dispel
     bought against Desolidification, and anything with Affects
     Desolidified.
-  * WHAT HE REACHES (p.193): "a Desolidified character cannot affect the
-    physical world in any way ... His attacks against the physical world
-    have no effect. He can't even affect solid targets with Mental Powers
-    or Sense-Affecting Powers" --- unless bought with Affects Physical
+  * WHAT HE REACHES (p.193): a Desolidified man cannot touch the physical
+    world: his attacks on it do nothing, and even his Mental and Sense-Affecting
+    Powers cannot reach solid targets --- unless bought with Affects Physical
     World.
-  * TWO DESOLID MEN (p.192): they "cannot automatically affect each other
-    unless their powers have similar special effects".
+  * TWO DESOLID MEN (p.192): they cannot affect each other unless their powers
+    share a special effect.
 
 RULINGS (each is a reading, not a quote):
 

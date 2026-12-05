@@ -1,7 +1,7 @@
 """Which hand holds each of a man's weapons.
 
-6E2 p.113: an Impairing wound to the hands, arms or shoulders is "-3 OCV for
-any attacks using that arm". `weapons` already knows WHO holds a weapon;
+6E2 p.113: an Impairing wound to the hands, arms or shoulders is -3 OCV with
+any attack made with that arm. `weapons` already knows WHO holds a weapon;
 this knows WHICH HAND, because a wound to the left arm does not spoil a gun
 in the right.
 

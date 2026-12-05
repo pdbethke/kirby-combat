@@ -5,12 +5,10 @@ away (6E2 p.62's whole consequence was missing) and Takeaway could not be
 offered at all. This module is where a held thing lives now: in its owner's
 hand, in somebody else's, or on the ground at a point on the map.
 
-WHAT COUNTS. 6E1 p.379: "An Accessible Focus is one that's easily taken away
-from the character ... An Accessible Focus can be hit by a Grab or other
-nonranged attack ... Some common examples of Accessible Foci include most
-weapons, shields, magic wands, and the like." An Inaccessible Focus "can't be
-hit with a Grab or otherwise attacked for purposes of taking it away from a
-character while that character is in combat". So the thing that can be taken
+WHAT COUNTS. 6E1 p.379: an Accessible Focus is easily taken from him and can be
+struck by a Grab or another non-ranged attack; most weapons, shields and wands
+are examples. An Inaccessible Focus cannot be Grabbed or attacked to take it
+from him while he is fighting. So the thing that can be taken
 is a purchase bought with HD's FOCUS modifier at OAF or IAF --- a gun, a club,
 a shield, a ray-gun Multipower --- whether it sits in his powers or his
 equipment, and it is the PURCHASE that is taken, with everything under it: a
@@ -46,7 +44,7 @@ owner's to take back.
 Either way its owner gets it back by taking it back (Disarm or Takeaway
 against the holder) or picking it up off the ground.
 
-NOT MODELLED: a Knocked Out man letting go ("he usually lets go of the Focus",
+NOT MODELLED: a Knocked Out man letting go (he generally lets go of the Focus,
 6E1 p.379: usually, the GM's call); breaking a Focus by attacking it; Fast
 Draw's Zero Phase pick-up (6E2 p.62); a weapon flying into or through a wall
 (it lands on the line of the blow, inside the map's bounds).
@@ -469,9 +467,7 @@ def str_body(roller, strength: int) -> tuple[int, list[int]]:
 
 
 def disarm_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
-    """6E2 p.62: "each rolls 1d6 per 5 points of STR and counts the Normal
-    Damage BODY. If the attacker's BODY total is higher or the rolls tie, the
-    Disarm succeeds"."""
+    """6E2 p.62: each rolls 1d6 per 5 STR and counts Normal Damage BODY, and a higher attacker total or a tie means the Disarm works."""
     a, a_faces = str_body(roller, attacker_str)
     d, d_faces = str_body(roller, defender_str)
     return {"attacker_str": int(attacker_str), "defender_str": int(defender_str),
@@ -482,9 +478,9 @@ def disarm_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
 
 def wrench_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
     """Wrenching a Grabbed Focus away. 6E2 p.69 sends a Grab of a weapon to
-    "normal Grab rules"; 6E1 p.379 states them for a Focus: it "is knocked
-    free if the attacker rolls more BODY for his attack than the defender
-    rolls BODY for his Strength". MORE: a tie leaves it where it is, which is
+    "normal Grab rules"; 6E1 p.379 states them for a Focus: it is knocked loose
+    if the attack rolls more BODY than the defender's STR roll does. MORE: a
+    tie leaves it where it is, which is
     also the Grab's own tie rule (6E2 p.66, the holder keeps his hold)."""
     a, a_faces = str_body(roller, attacker_str)
     d, d_faces = str_body(roller, defender_str)
@@ -496,8 +492,7 @@ def wrench_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
 
 def disarm_landing(session: "CombatSession", attacker_id: str, target_id: str,
                    metres: float):
-    """Where a Disarmed weapon lands: 6E2 p.62, "goes flying 1d6+1 meters in
-    the direction of the strike (attacker's choice, within reach)".
+    """Where a Disarmed weapon lands: 6E2 p.62, flies 1d6+1 meters the way the blow went (the attacker picks, within reach).
 
     RULING: the attacker's choice is straight on along the line of the blow,
     from him through the man he disarmed --- away from them both and the one

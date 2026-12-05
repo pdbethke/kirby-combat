@@ -3,15 +3,14 @@
 Two rules the book writes and the engine did not keep; Batch C listed both
 as missing.
 
-  * HOLDING HIS BREATH. 6E2 p.132: "A character who holds his breath does
-    not get to Recover, even on Post-Segment 12." The engine has drowned
-    men since Batch C (`zone_effects._drown`), and every one of them took
-    his free Post-Segment 12 Recovery under water.
-  * DAMAGE OVER TIME. 6E1 p.333: "In most cases, the victim of a Damage
-    Over Time attack cannot Recover any of the damage sustained until the
-    Damage Over Time has entirely run its course. He can still Recover STUN
-    or BODY lost to other means". So the STUN a running Damage Over Time
-    has taken from him is held back from every Recovery until it ends; the
+  * HOLDING HIS BREATH. 6E2 p.132: a man holding his breath does not Recover,
+    not even Post-Segment 12. The engine has drowned men since Batch C
+    (`zone_effects._drown`), and every one of them took his free Post-Segment 12
+    Recovery under water.
+  * DAMAGE OVER TIME. 6E1 p.333: usually the victim of a Damage Over Time
+    attack recovers none of its damage until it has finished, though he still
+    Recovers STUN or BODY lost in other ways. So the STUN a running Damage Over
+    Time has taken from him is held back from every Recovery until it ends; the
     rest comes back as usual.
 
 Both are asked of the man as the log has him now, by the two Recovery
@@ -98,7 +97,7 @@ def allowed_recovery(session: "CombatSession", combatant,
 
 def without_futile_recovery(session: "CombatSession", actor_id: str,
                             menu: list) -> list:
-    """A man holding his breath "does not get to Recover" (6E2 p.132), so a
+    """A man holding his breath does not Recover (6E2 p.132), so a
     Recovery is not offered to him: it would spend his Phase on nothing."""
     if not any(a.kind == "recover" for a in menu):
         return menu

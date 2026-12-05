@@ -17,8 +17,8 @@ Attack worth a Phase, and it is exactly what a picture gives away for
 free and a list of distances does not.
 
 THE THRESHOLD IS THE BOOK'S, NOT A FEEL. 6E1 p.322: the cheapest Area Of
-Effect (Radius) a character can buy, at +1/4, "can define a power's Radius
-as anything up to 4m", doubling per further quarter. A 4m radius spans
+Effect (Radius) a character can buy, at +1/4, may set a Radius at any size up
+to 4m, doubling per further quarter. A 4m radius spans
 8m, so a group whose widest gap is under that is one an ordinary,
 cheaply-bought area attack could catch several of. That is the question
 the line exists to answer.

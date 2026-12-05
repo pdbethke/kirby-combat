@@ -2,17 +2,16 @@
 
 What the book says, in our words:
 
-* A character using a power with Concentration "is at reduced DCV (1/2 or 0,
-  depending upon the Limitation's value)", and "must Concentrate not only
-  during the Phase in which he activates the power, but until his next
-  Phase" --- Instant powers included.
-* He is "only dimly aware of nearby events" and "may not move more than 2m
-  per Phase, nor may he Dodge or take any other Actions"; bought OBLIVIOUS,
-  "completely oblivious to the rest of the world".
-* "Concentration is interrupted if he takes any STUN or BODY damage from any
-  Attack Power", and the power turns off.
-* An Enraged or Berserk man "cannot use any powers that have the Complication
-  Concentration" (6E1 p.424).
+* A character using a power with Concentration has lowered DCV (half or 0, as
+  the Limitation is worth), and keeps Concentrating through the Phase he turns
+  the power on and on until his next Phase --- Instant powers included.
+* He is barely aware of what goes on around him (6E1 p.374) and may move no
+  more than 2m a Phase and may not Dodge or take any other Action (6E1 p.374);
+  bought OBLIVIOUS, cut off from everything around him.
+* any STUN or BODY from an Attack Power breaks his Concentration (6E1 p.374),
+  and the power turns off.
+* An Enraged or Berserk man may not use a power bought with the Concentration
+  Limitation (6E1 p.424).
 
 THE ENGINE READ NONE OF IT: a 0 DCV Concentration Blast cost its owner
 nothing in a fight. Now the use is written down (`ConcentrationBegan`) and
@@ -21,17 +20,17 @@ folded forward like every other condition:
 * DCV: `cv_modifiers` reads `concentrating` as a ½ or 0 factor.
 * NO ABORT: "nor may he Dodge" --- `loop/reactions.may_abort` refuses him.
 * THE PHASE HE USES IT IN: the power is an Attack Action and ends the Phase
-  anyway. What could come BEFORE it is a Half Move, and he "may not move
-  more than 2m per Phase": `not_after_moving` takes a Concentration power
+  anyway. What could come BEFORE it is a Half Move, and he may move no more
+  than 2m a Phase (6E1 p.374): `not_after_moving` takes a Concentration power
   off the second half of a Phase whose first half moved him (RULING: every
   Half Phase movement offer counts as more than 2m; none is offered shorter).
 * ENDS: at the start of the next Segment in which he has a Phase (the same
   reading `martial_arts.maneuver_dcv_delta` gives "until his next Phase"),
   or when STUN or BODY damage reaches him.
 
-RULINGS. The EGO Roll to keep concentrating when hurt is "At the GM's
-discretion" and is not taken: damage breaks it. OBLIVIOUS changes nothing
-further here: the one thing a dimly aware man could still do --- notice
+RULINGS. The EGO Roll to keep concentrating when hurt is at the GM's choice
+(Champions Powers p.88) and is not taken: damage breaks it. OBLIVIOUS changes
+nothing further here: the one thing a dimly aware man could still do --- notice
 something with a PER Roll at -3 --- is not a decision this engine models,
 and both levels already forbid the Abort and every other Action.
 """
@@ -60,7 +59,7 @@ class Concentrating:
 
 
 #: Kinds that move him: a Concentration power is not offered after one in the
-#: same Phase ("may not move more than 2m per Phase", 6E1 p.374).
+#: same Phase (may move no more than 2m a Phase, 6E1 p.374).
 MOVING_KINDS = frozenset({"half_move", "move_to_cover", "escape_teleport"})
 
 
@@ -93,7 +92,7 @@ def concentrating(session: "CombatSession", combatant_id: str) -> Concentrating 
         elif (kind == "VitalsChanged" and evt.combatant_id == combatant_id
               and evt.reason == "damage"
               and (int(evt.stun or 0) < 0 or int(evt.body or 0) < 0)):
-            # "interrupted if he takes any STUN or BODY damage" (p.374).
+            # Broken off by any STUN or BODY damage (p.374).
             live = None
     return live
 

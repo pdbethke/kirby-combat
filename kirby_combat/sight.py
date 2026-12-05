@@ -23,9 +23,8 @@ engine's standing rule (anti-metagaming, 2026-06-13) is that a man is not
 OFFERED a shot at someone he cannot perceive. Rolling after he chose would
 offer him the Invisible man first and tell him afterwards whether he was
 there. The book's timing agrees with rolling first: perceiving an Invisible
-opponent is a PER roll a character makes once a Phase, "the benefits of
-making this roll last until the beginning of the character's next Phase"
-(6E2 p.127, paraphrased).
+opponent is a PER roll a character makes once a Phase, what the roll gains him
+holds until his next Phase begins (6E2 p.127, paraphrased).
 
 RULINGS (fix round 1), each in the report:
 

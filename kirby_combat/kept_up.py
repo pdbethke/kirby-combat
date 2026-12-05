@@ -8,25 +8,23 @@ slot must hold is `upkeep`, which every maintained power shares.
 
 WHEN EACH ONE COMES DOWN (6E1 unless marked):
 
-  * At the start of his Phase (p.130: END is "paid when the character's
-    Phase begins, before he does anything else"), each one he keeps:
+  * At the start of his Phase (p.130: END is paid at the start of his Phase,
+    before he does anything), each one he keeps:
       - its power must still be his (else POWER_NOT_ON_BUILD);
       - its Framework slot must still hold the reserve (p.402, SLOT_SWITCHED);
-      - he must see it (p.129, "maintain a Line Of Sight to the location of
-        the Power", LOST_LINE_OF_SIGHT);
+      - he must see it (p.129, keep Line Of Sight to where the Power is, LOST_LINE_OF_SIGHT);
       - he pays for it, a Charge or its END (p.129, p.369, p.403;
         NO_CHARGES / NO_END).
     Each pays for itself. p.129's Sorrel keeps two uses of one Constant
-    power going and pays "END to maintain each use ... 20 END per Phase";
-    p.188: "A character may maintain more than one Darkness field at once,
-    provided he pays the END cost for all fields." Nothing limits how many
-    he keeps up but what he can pay.
+    power going and pays END to keep each use going, 20 END a Phase in all;
+    p.188: he may keep several Darkness fields up together as long as he pays
+    END for each. Nothing limits how many he keeps up but what he can pay.
   * At the end of a Segment in which he is Stunned or Knocked Out (p.347,
     6E2 p.107), all of his come down (OWNER_STUNNED). Not at his next
-    Phase: a man who recovered before the Segment ended "won't still be
-    Stunned at the end of the Segment" and keeps them (6E2 p.107).
-  * When he takes a Recovery, all of his (6E2 p.131: he "cannot even
-    maintain a Constant Power", RECOVERED).
+    Phase: a man who recovered before the Segment ended will no longer be
+    Stunned when the Segment ends and keeps them (6E2 p.107).
+  * When he takes a Recovery, all of his (6E2 p.131: he cannot keep even a
+    Constant Power going, RECOVERED).
   * When he turns one off, a Zero Phase Action (6E2 p.20, DROPPED): one
     offer per thing he keeps up, so he chooses which.
 
@@ -177,7 +175,7 @@ def kept_up_at_segment_end(session):
 
 
 def after_a_recovery(session, actor_id: str):
-    """6E2 p.131: a man who Recovers "cannot even maintain a Constant Power"."""
+    """6E2 p.131: a man who Recovers cannot keep even a Constant Power going."""
     for item in kept_up(session, owner_id=actor_id):
         session = end_kept(session, item, UpkeepEnd.RECOVERED)
     return session

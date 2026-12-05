@@ -1,8 +1,8 @@
 """Draw a weapon, put one away, or let one fall.
 
-THE RULES. 6E1 p.76 (Fast Draw): "A character with Fast Draw can draw a
-weapon as a Zero Phase Action instead of the usual Half Phase Action (see
-6E2 23)." So drawing is a Half Phase, and a Zero Phase with Fast Draw.
+THE RULES. 6E1 p.76 (Fast Draw): Fast Draw readies a weapon as a Zero Phase
+Action instead of the usual Half Phase (6E2 p.23). So drawing is a Half Phase,
+and a Zero Phase with Fast Draw.
 
 RULINGS (Peter, 2026-11-27), where the book is silent:
   * DROPPING a weapon in hand is a Zero Phase Action. It lands at his feet,

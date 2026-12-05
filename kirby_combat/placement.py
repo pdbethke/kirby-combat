@@ -135,10 +135,10 @@ def _record_move(session, combatant_id, start, outcome):
 
 #: RULING (Peter, 2026-10-31): no move ends within this of another
 #: combatant. 6E2 p.56: Reach is "1 meter around himself", and HTH is
-#: between characters "within Reach of one another" --- men in contact,
+#: between characters within Reach of each other --- men in contact,
 #: grappling included, stand up to a metre apart, not on one point. 6E2
-#: p.31's Teleport safety system puts a man in "the closest space from the
-#: target point where he fits"; a move here does the same, without the
+#: p.31's Teleport safety system puts a man in the nearest space to the target
+#: point he fits into; a move here does the same, without the
 #: damage, because he sees where he is going. See
 #: tests/loop/test_no_two_men_in_one_place.py.
 PERSONAL_SPACE_M = 1.0

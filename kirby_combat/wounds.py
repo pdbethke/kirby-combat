@@ -6,12 +6,11 @@ follow from BODY taken, called by `recording.resolve_attack_in_session`
 right after `impact.after_the_blow` and before the row, so the row can say
 what the wound did.
 
-**WOUNDING (6E2 p.110, `CombatTemplate.use_wounding`).** "A character who
-takes BODY damage for any reason must make an EGO Roll at -1 for every full
-2 BODY the character has taken. ... If the roll fails, the character can't
-take any offensive action in his next Phase - he can't shoot, strike back,
-or use any offensive Combat Maneuver. He may still move to Behind Cover,
-Dodge, or use any other neutral or defensive Combat Maneuver."
+**WOUNDING (6E2 p.110, `CombatTemplate.use_wounding`).** any BODY damage calls
+for an EGO Roll at -1 per full 2 BODY taken; a failure means no offensive
+action in his next Phase (no shooting, no striking back, no offensive
+maneuver), though he may still take cover, Dodge or use any neutral or
+defensive maneuver.
 
   * RULING (Peter, 2026-11-27): the BODY is THIS hit's, not the running
     total.
@@ -27,12 +26,11 @@ Dodge, or use any other neutral or defensive Combat Maneuver."
     offence the page takes away.
 
 **IMPAIRING AND DISABLING (6E2 p.113-114, `use_impairing_disabling`, with
-Hit Locations).** "Whenever the BODY damage done to an area ... is more than
-half the character's total BODY, that area is Impaired"; more than his total
-BODY, Disabled. The BODY is the hit's BODY taken, after defenses and the
-location's BODYx (Western Hero p.154: "after defenses"). Effects in the
-fight, from Western Hero's table (p.154), the campaign book these fights
-run under:
+Hit Locations).** BODY done to one area that is more than half his total BODY
+Impairs that area; more than his total BODY, Disabled. The BODY is the hit's
+BODY taken, after defenses and the location's BODYx (Western Hero p.154: "after
+defenses"). Effects in the fight, from Western Hero's table (p.154), the
+campaign book these fights run under:
 
   * HEAD: Knocked Out (to -10 STUN), and -2 to his CVs after.
   * HANDS, ARMS, SHOULDERS: -3 OCV with any attack made with that arm
@@ -41,12 +39,11 @@ run under:
   * THIGHS, LEGS, FEET: -2 DCV and Running halved.
 
   RULING (Peter, 2026-11-27): head and torso effects only on a failed CON
-  Roll (6E2 p.113: "The Impairment effect for head and torso areas should
-  only occur if the character fails to make a CON Roll"), never outright
-  death. Duration: 1d6 on the Impairment Table (1 Turn, 1 Minute, 5
-  Minutes, 1 Hour, 5 Hours, 1 Day). A Disabling wound lasts the fight; its
-  long-term result (6E2 p.114's tables) is recorded on the row, not
-  applied here.
+  Roll (6E2 p.113: for the head and torso the Impairment applies only if he
+  fails a CON Roll), never outright death. Duration: 1d6 on the Impairment
+  Table (1 Turn, 1 Minute, 5 Minutes, 1 Hour, 5 Hours, 1 Day). A Disabling
+  wound lasts the fight; its long-term result (6E2 p.114's tables) is recorded
+  on the row, not applied here.
 
 **WHICH ARM (rulings, Peter 2026-11-27).** 6E has no facing rule for a
 person, and the Hit Location table names no side. A man stands BLADED
@@ -74,8 +71,8 @@ BODY_PER_POINT = 2
 ALWAYS_MAKES, ALWAYS_FAILS = 3, 18
 
 #: Neutral or defensive: what a flinching man may still do (6E2 p.110
-#: names moving to cover and Dodge; "any other neutral or defensive Combat
-#: Maneuver"). Movement, getting up, recovering, tending the dying and
+#: names moving to cover and Dodge; any other neutral or defensive maneuver).
+#: Movement, getting up, recovering, tending the dying and
 #: getting out of a hold are neither offence nor attack.
 NON_OFFENSIVE_KINDS = frozenset({
     "dodge", "block", "hide", "disengage", "move_to_cover", "reposition",
@@ -195,8 +192,8 @@ def after_the_wound(session: "CombatSession", attack: Any, result: Any, *,
                     out[FELL] = [target_id]
     elif template.use_knockdown and result.location and body_taken > 0:
         # KNOCKDOWN WITHOUT THE WOUND EFFECTS (RULING F5, the Heroic
-        # template; 6E2 p.114, p.116). Knockdown is "used with the Hit
-        # Location Table" and is decided by whether the hit is an Impairing
+        # template; 6E2 p.114, p.116). Knockdown is together with the Hit
+        # Location Table and is decided by whether the hit is an Impairing
         # or a Disabling wound; those are THRESHOLDS (6E2 p.113: over half,
         # over all of his starting BODY at the location). RULING
         # (implementer, batch C item 2): the thresholds decide Knockdown

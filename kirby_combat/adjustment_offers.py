@@ -18,8 +18,7 @@ WHAT CHANGED (2026-10-26):
   is not offered. Drain's range is "10m x Base Points" (p.197), Dispel's
   the same (p.195); both come from the cost engine.
 - Healing is offered only on someone who has lost something it restores:
-  "A character can only use Healing to restore Characteristics or Powers
-  that have been lost or reduced" (6E1 p.234).
+  Healing only restores Characteristics or Powers that were lost or lowered (6E1 p.234).
 """
 from __future__ import annotations
 
@@ -41,8 +40,9 @@ _EPS_M = 1e-6
 
 def _powers(actor, xmlid: str) -> list:
     """What he owns in the identity he is in (6E1 p.388; `identity.py`), each
-    framework slot at its split (6E1 p.404-406, "Drain STR 6d6 ... assigns
-    40 ... can only use 4d6", p.405): a slot holding nothing is not offered
+    framework slot at its split (6E1 p.404-406, a 6d6 STR Drain that has taken
+    40 points leaves him only 4d6, p.405): a slot holding nothing is not
+    offered
     (`HeroCombatant.powers_at_split`)."""
     return actor.powers_at_split({xmlid})
 
@@ -140,7 +140,7 @@ def _in_range(actor, other, power, scene, distances, *, sight: "Sight") -> bool:
 
 def _has_lost(target, chars) -> bool:
     """Has he lost something this Healing restores: damage, or a Drain
-    (6E1 p.234, "lost in any manner, such as ... Drains")? A live net Drain
+    (6E1 p.234, lost in any way, such as to a Drain)? A live net Drain
     is on his ``state.drains`` (`adjustments.project_onto`)."""
     from kirby_combat.adjustments import _stat_attr
 
@@ -270,9 +270,9 @@ def dispel_offers(
 ) -> list:
     """One Dispel offer per enemy power the Dispel is bought against.
 
-    The power is named on the offer (6E1 p.195: "the character must declare
-    what power or ability he's trying to Dispel"); the old offer said "one
-    of his defenses" and let the resolver pick the biggest.
+    The power is named on the offer (6E1 p.195: he names the power or ability
+    he means to Dispel); the old offer said "one of his defenses" and let the
+    resolver pick the biggest.
     """
     from kirby_combat.actions.dispel import dispellable_on, resistance
     from kirby_combat.enumeration import LegalAction, _friendly, _power_action_id, is_down

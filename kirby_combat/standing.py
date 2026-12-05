@@ -6,12 +6,10 @@ Throw and a fall) and no way out: `statuses._is_prone` clears only on a
 ever wrote one, so a man knocked down stayed down for the rest of the
 fight. This module writes it, two ways:
 
-- STAND UP, an action: "Getting back to one's feet takes a Half Phase
-  Action" and costs no END (6E2 p.51).
-- BREAKFALL, at the top of his Phase: "a character can use Breakfall to
-  stand up from falling, being prone, lying down, or otherwise being on the
-  ground without taking a Half Phase. If the roll succeeds, the character
-  gets to his feet as a Zero Phase Action" (6E1 p.68) -- and then has his
+- STAND UP, an action: standing up takes a Half Phase Action and costs no END (6E2 p.51).
+- BREAKFALL, at the top of his Phase: Breakfall lets him get up from a fall,
+  from prone or from lying on the ground without spending a Half Phase: on a
+  success he stands as a Zero Phase Action (6E1 p.68) -- and then has his
   whole Phase. RULING: anybody who owns the Skill makes the attempt when
   his Phase begins; a man would always rather be up.
 

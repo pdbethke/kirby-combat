@@ -20,7 +20,7 @@ Now he is coming back, and the engine works out how:
   the cheaper trip in END (6E1 p.158), then to `_ORDER`. A man in the air can only fly or
   teleport; swimming and tunneling do not cross open ground.
 - GETTING UP: a man on the ground spends a Half Phase getting up first
-  (6E2 p.116: "must spend a Half Phase to get up"), so his first Phase
+  (6E2 p.116: needs a Half Phase to get up), so his first Phase
   covers half his movement. Breakfall's Zero Phase stand-up (6E1 p.68) has
   already been tried at the top of the Phase.
 - WHILE HE IS OFF: nobody can target him and he has not left --- his side
@@ -347,7 +347,7 @@ def _free_spot_near(session: "CombatSession", combatant_id: str, point):
     """``point``, or the nearest spot inside the map within a few metres of
     it that no other combatant stands within `PERSONAL_SPACE_M` of. He can
     see the board from off it (Peter, 2026-10-31), so he picks his landing;
-    6E2 p.31's Teleport "closest space from the target point where he fits",
+    6E2 p.31's Teleport the nearest space to the target point he fits into,
     without the damage. None when there is no such spot nearby."""
     from kirby_world.scene import Position
 

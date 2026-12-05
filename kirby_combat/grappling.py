@@ -7,11 +7,10 @@ worth doing to anybody you could simply shoot instead.
 Western Hero p.104, the genre book for the western benchmarks, prices the
 hold exactly, and 6E2 p.64-66 agrees:
 
-    "Assuming the Grabber holds on, the Grabber and victim are now 1/2
-     DCV. The Grabber is full OCV against the victim and the victim is -3
-     OCV against the Grabber; both are 1/2 OCV against other targets.
-     These OCV and DCV modifiers for Grabbing and being Grabbed end
-     immediately when the victim breaks free or is released."
+    while the hold lasts both men are at 1/2 DCV; the grabber keeps full OCV
+    against his victim, the victim is at -3 OCV against the grabber, and each
+    is at 1/2 OCV against anyone else; all of this ends the moment the victim
+    is free or let go.
 
 FOUR EFFECTS, THREE SHAPES. Two factors, one delta, and one deliberate
 no-op:
@@ -41,7 +40,7 @@ from typing import Any, Protocol
 _HALF = 0.5
 _NONE = 1.0
 
-#: Western Hero p.104: "the victim is -3 OCV against the Grabber".
+#: Western Hero p.104: the victim is at -3 OCV against the grabber.
 _VICTIM_OCV_VS_GRABBER = -3
 
 
@@ -84,7 +83,7 @@ def grab_cv(holds: HoldReader, *, attacker: str, target: str) -> GrabCV:
     attacker_held_by_target = holds.grabbed_by(attacker) == target
 
     if attacker_grabber_of_target:
-        # "The Grabber is full OCV against the victim." Stated rather
+        # The grabber keeps full OCV against the victim (Western Hero p.104). Stated rather
         # than left to the default so a later halving cannot creep in.
         return GrabCV(ocv_factor=_NONE, dcv_factor=dcv, ocv_delta=0)
     if attacker_held_by_target:
@@ -93,7 +92,7 @@ def grab_cv(holds: HoldReader, *, attacker: str, target: str) -> GrabCV:
 
     attacker_in_a_hold = (
         holds.grabbed_by(attacker) is not None or holds.is_grabbing(attacker))
-    # "both are 1/2 OCV against other targets" -- the man in a hold is
+    # Each is at 1/2 OCV against anyone else (Western Hero p.104) -- the man in a hold is
     # the one penalised, whoever he is shooting at.
     return GrabCV(ocv_factor=_HALF if attacker_in_a_hold else _NONE,
                   dcv_factor=dcv)
@@ -126,12 +125,11 @@ class session_holds:                                  # noqa: N801
             for other in getattr(self._session, "combatants", {})
         )
 
-#: 6E2 p.45 leaves the figure to the GM --- "based on the number of
-#: combatants, how quickly they're moving around, their relative sizes".
-#: Its own Behind Cover example on the same page prices a rock that
-#: "protects roughly half of Ardwin" at -2 OCV, and one man held in
-#: front of another is the same shape of obstruction. A judgement, and a
-#: grounded one; a campaign that disagrees changes it.
+#: 6E2 p.45 leaves the figure to the GM --- By how many are fighting, how fast
+#: they move about and how big they are. Its own Behind Cover example on the same
+#: page prices a rock that "protects roughly half of Ardwin" at -2 OCV, and one
+#: man held in front of another is the same shape of obstruction. A judgement, and
+#: a grounded one; a campaign that disagrees changes it.
 DEFAULT_MELEE_COVER_OCV = -2
 
 
@@ -140,10 +138,10 @@ class MeleeCover:
     """The bodies between a shooter and his target (6E2 p.45).
 
     `other_body` is the man the GM nominates as the alternative target.
-    The page makes that a judgement ("The GM decides which combatant is
-    the potential target, either randomly, or based on his evaluation of
-    the fighters' positions"); with exactly two men in a hold there is
-    only one candidate, so the engine can name him without guessing.
+    The page makes that a judgement (the GM picks which fighter the shot might
+    strike, at random or from where the men stand); with exactly two men in a
+    hold there is only one candidate, so the engine can name him without
+    guessing.
     """
 
     other_body: str | None = None
@@ -156,8 +154,8 @@ class MeleeCover:
     def strays(self, *, missed_by: int) -> bool:
         """Whether this shot may have hit the other man instead.
 
-        "If the roll misses solely as a result of the Behind Cover OCV
-        penalty (i.e., it misses by less than or equal to the penalty)".
+        If the shot misses only because of the Behind Cover penalty (by no more
+        than the penalty) (6E2 p.45).
 
         A CLOSED BAND, and both ends matter. `missed_by <= 0` is a hit and
         strays nowhere. A miss by MORE than the penalty missed on its own
@@ -200,11 +198,10 @@ def _known(holds: HoldReader) -> tuple[str, ...]:
 def stray_ocv(*, base_ocv: int, effective_ocv: int) -> int:
     """The OCV for the second roll (6E2 p.45).
 
-    "using only his base OCV (no bonuses from Combat Skill Levels,
-    Combat Maneuvers, or the like apply)" --- so the whole modified
-    figure is discarded, whether it was better than base or worse. A
-    marksman gets no help hitting the man he was trying NOT to hit, and
-    a man shooting uphill in the dark gets no extra excuse either.
+    With his base OCV only, without Skill Levels, maneuvers or other bonuses
+    --- so the whole modified figure is discarded, whether it was better than
+    base or worse. A marksman gets no help hitting the man he was trying NOT to
+    hit, and a man shooting uphill in the dark gets no extra excuse either.
 
     `effective_ocv` is taken and ignored on purpose: a caller reading
     this signature is told, in one line, that the modified value has no

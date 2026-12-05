@@ -24,7 +24,7 @@ from typing import Any
 
 def _shots_available(power: Any, spent_charges: dict[str, int] | None) -> int:
     """The burst's shots: the power's maximum, cut to the Charges left
-    (6E1 p.329: "pay Endurance (or use up Charges) for each shot")."""
+    (6E1 p.329: pay END (or spend a Charge) for every shot)."""
     shots = int(power.autofire.shots)
     capacity = getattr(power, "charges", None)
     if capacity is not None:

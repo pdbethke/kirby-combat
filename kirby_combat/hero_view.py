@@ -278,7 +278,7 @@ class WeaponUse(str, Enum):
     """Whether a bought maneuver is used barehanded, with a weapon, or both.
 
     6E2 p.94: a style that teaches its maneuvers with a weapon (Fencing) is
-    used with one and "he can't use them barehanded"; any other style needs a
+    used with one and he cannot use them with bare hands; any other style needs a
     Weapon Element to be used with a weapon, and is still usable barehanded.
     HD records the first half per maneuver (``USEWEAPON``) and the second as a
     WEAPON_ELEMENT purchase in the same Martial Arts section. PeterB's ruling
@@ -312,8 +312,7 @@ class MartialManeuverView:
     ocv: int               # parsed flat OCV modifier (velocity → 0 at view time)
     dcv: int               # parsed flat DCV modifier
     #: The maneuver's own DCs PLUS every Extra Damage Class the character
-    #: bought (6E2 p.94: "An Extra Damage Class adds to all of a character's
-    #: Martial Maneuvers").
+    #: bought (6E2 p.94: an Extra Damage Class adds to every one of his Martial Maneuvers).
     dc_bonus: int
     add_str: bool          # whether STR damage is added
     #: The damage family (``actions.maneuver_effects.ManeuverDamage``, a str
@@ -836,8 +835,7 @@ def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
 
     Whole dice (6E1 p.140: an Adjustment moves whole increments, and a Blast's
     increment is 1d6). A power Drained to nothing is TURNED OFF and leaves
-    the list --- 6E1 p.197: "If a power is completely Drained (it has no
-    Active Points left), then the power has been 'turned off'".
+    the list --- 6E1 p.197: a power Drained to no Active Points at all is off.
     """
     if not adjusted:
         # THE SAME LIST, not a copy: a synthetic fighter's attacks are its
@@ -930,8 +928,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
     snapshot: "CombatantSnapshot | None" = None
     #: A MINOR NPC (6E2 p.121-122), and how many hits kill him under the
     #: hit-counting rule: 1 is a one-hit wonder. None is everybody else ---
-    #: player characters, major enemies and villains, who "should function
-    #: in combat just like PCs do". Which of the minor-NPC rules apply is the
+    #: player characters, major enemies and villains, who should fight just as
+    #: player characters do. Which of the minor-NPC rules apply is the
     #: campaign template's (`minor_*`). Set by whoever seats the fight.
     minor_hits: "int | None" = None
     #: The squad he fights in, by name, or None for a man in no squad ---
@@ -1528,9 +1526,9 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
         His in-play powers (``build_in_play(self).powers``, in build order)
         whose xmlid is in ``xmlids``, each a framework slot at the points its
-        split gave it (6E1 p.404-406: "Drain STR 6d6 ... assigns 40 ... can
-        only use 4d6", p.405): a slot holding none is LEFT OUT, so it is not
-        offered; a variable slot holding part of its cost is kirby-cost's
+        split gave it (6E1 p.404-406: a 6d6 STR Drain that has taken 40 points
+        leaves him only 4d6, p.405): a slot holding none is LEFT OUT, so it is
+        not offered; a variable slot holding part of its cost is kirby-cost's
         priced COPY (same id, fewer levels, Active Points and END on the
         points used); a fixed slot holding its cost, anything outside a
         framework, and a framework not yet opened read as bought. Reading
@@ -1645,13 +1643,13 @@ class HeroCombatant(Stunnable, CombatParticipant):
         one's work.
 
         THE ALLOCATION IS A JUDGEMENT, and is labelled one here rather than
-        smuggled in as RAW. p.72: "a character can only use a CSL for one
-        thing at a time... he can change the assignment of his CSLs as a
-        Zero-Phase Action". Which of OCV, DCV or damage each level is
-        assigned to is therefore a choice made afresh each Phase, and this
-        engine has no seat to ask it from. Build-derived levels are
-        reported as OCV --- the one assignment the attack path can act on
-        today, and the one a fighter with no reason to do otherwise makes
+        smuggled in as RAW. p.72: a Combat Skill Level serves one thing at a
+        time, and moving it to another is a Zero Phase Action. Which of OCV,
+        DCV or damage each level is assigned to is therefore a choice made
+        afresh each Phase, and this engine has no seat to ask it from.
+        Build-derived levels are reported as OCV --- the one assignment the
+        attack path can act on today, and the one a fighter with no reason to
+        do otherwise makes
         --- and a caller that HAS made the choice passes its own list,
         which still wins (`synthetic.py`'s `_explicit_csls`, and any driver
         that grows a CSL-allocation seat later).
@@ -2572,11 +2570,11 @@ class HeroCombatant(Stunnable, CombatParticipant):
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Reach constants (reach spec §1; corrected 2026-08-31)
-# BASE_REACH_M (now in models.py, so a stat block's Strike shares it): 1m, per THREE citations — 6E2 p56 (which sets a character's
-#   base Reach at one metre), 6E2 p40 (the Range Modifier table gives the reach
-#   band its own row at 1m, listed separately from the next band up), and
-#   6E1 p231 (a character with no Growth can hit only targets within his own
-#   Reach, one metre).
+# BASE_REACH_M (now in models.py, so a stat block's Strike shares it): 1m, per
+# THREE citations — 6E2 p56 (which sets a character's base Reach at one metre),
+# 6E2 p40 (the Range Modifier table gives the reach band its own row at 1m,
+# listed separately from the next band up), and 6E1 p231 (a character with no
+# Growth can hit only targets within his own Reach, one metre).
 #   This was 2.0, justified in a comment as 6E hex-adjacency (2m) with no
 #   page behind it. A codex search finds no rule supporting a 2m reach.
 #   Consequence (once the move_strike gate lands — nothing in this engine
@@ -2688,11 +2686,10 @@ _DOUBLING = (1, 2, 4, 8, 16, 32, 64, 125, 250, 500)
 def noncombat_multiple(improved_levels: int) -> int:
     """Noncombat movement as a multiple of combat movement.
 
-    6E1 p.157: "his Noncombat Movement rate is double his Combat Movement
-    rate"; p.159, Improved Noncombat: "For every +5 Character Points, a
-    character's rate of Noncombat Movement with a single mode of movement
-    doubles"; p.302: "Teleportation has a Noncombat Movement mode like other
-    Movement Powers". So x2, doubled once per level.
+    6E1 p.157: his Noncombat Movement is twice his Combat Movement; p.159,
+    Improved Noncombat: each +5 Character Points doubles his Noncombat rate in
+    one mode of movement; p.302: Teleportation has a Noncombat mode, as other
+    Movement Powers do. So x2, doubled once per level.
     """
     doublings = 1 + int(improved_levels)
     return 1000 ** (doublings // 10) * _DOUBLING[doublings % 10]
@@ -2709,9 +2706,8 @@ def _characteristic_move_end(hero, xmlid: str, combat_m: float) -> int:
     """A full move's END for Running or Leaping bought as a characteristic.
 
     Hero Designer prints no END for these, so there is no cost-engine
-    figure to take. 6E1 p.158 prices it all the same: "1 END per 10 Active
-    Points in the Movement Power ... (This includes movement the character
-    receives for 'free,' such as the standard Running 12m.)" The points'
+    figure to take. 6E1 p.158 prices it all the same: 1 END per 10 Active
+    Points of the Movement Power, the free Running 12m included The points'
     worth of his whole move is the metres at the TEMPLATE's rate (LVLCOST
     per LVLVAL: Running 1 per metre, Leaping 1 per 2m) --- read off the
     characteristic, never written here. The book's own sheets: Running 14m
@@ -2734,11 +2730,11 @@ def _characteristic_move_end(hero, xmlid: str, combat_m: float) -> int:
             raise ValueError(f"{xmlid} has a value and the template does not define it")
     return end_for_points(combat_m * float(char.level_cost) / float(char.level_value))
 
-# 6E1 p70: "Climbing speed varies according to the structure being climbed, but
-# the base speed is 2m per Phase (at most)." There is no CLIMBING characteristic
-# and no CLIMBING power — the Skill is not a movement stat — so unlike every
-# other mode this rate cannot be read from the cost engine. It is a rulebook
-# constant, cited, in the same spirit as this module's END/NCM table.
+# 6E1 p70: how fast he climbs depends on what he climbs, but the base rate is at
+# most 2m a Phase. There is no CLIMBING characteristic and no CLIMBING power —
+# the Skill is not a movement stat — so unlike every other mode this rate cannot
+# be read from the cost engine. It is a rulebook constant, cited, in the same
+# spirit as this module's END/NCM table.
 _CLIMB_BASE_M: float = 2.0
 
 # Per-mode vertical capability, as a fraction of combat_m.
@@ -2900,7 +2896,7 @@ def _movement_from(hero, powers, *, ctx: ActivationContext,
 #: Extra Time on a Reserve's REC (HD's EXTRATIME options) -> the Time
 #: Chart key in `actions.adjust.DELAYED_RETURN_TURNS`, which measures the
 #: chart in Turns. The steps of a Turn or less are absent on purpose: an
-#: Endurance Reserve "cannot Recover more frequently than once per Turn"
+#: Endurance Reserve recovers no more than once a Turn
 #: (6E1 p.207), so those Recover every Turn.
 _EXTRA_TIME_TO_CHART = {
     "1MINUTE": "MINUTE", "5MINUTES": "FIVEMINUTES", "20MINUTES": "20MINUTES",
@@ -2916,10 +2912,10 @@ def _reserve_recovers_every(reserve) -> int | None:
     a fight (6E1 p.207-208).
 
     - No REC, or REC 0: nothing to Recover.
-    - Limited Recovery (6E1 p.208: "can only Recover END in certain
-      circumstances, such as only when plugged into an electrical socket"):
-      RULING, never in a fight --- the circumstance is the build's prose,
-      which no engine reads, and a fight is not where one recharges.
+    - Limited Recovery (6E1 p.208: recovers END only in some circumstances,
+      such as while plugged in to a power socket): RULING, never in a fight ---
+      the circumstance is the build's prose, which no engine reads, and a fight
+      is not where one recharges.
     - Extra Time: its step on the Time Chart, in Turns.
     - Otherwise every Turn.
     Custom Limitations (HD's free-text LIMITEDPOWER, a bare MODIFIER) say
@@ -3862,8 +3858,8 @@ def _compute_damage_dice(power, xmlid: str) -> tuple[int, bool, bool]:
     read ``levels`` as half-die STEPS (3 levels -> 3 // 2 = 1d6+½). That is
     not what the engine stores. Measured across the whole corpus, all 1,037
     killing attacks (575 HKA + 462 RKA) carry ``level_cost=15.0,
-    level_value=1.0`` with ``base_cost=0`` — matching 6E1 p243, "15 character
-    points for every 1d6 killing attack". The old formula therefore rendered
+    level_value=1.0`` with ``base_cost=0`` — matching 6E1 p243, 15 Character
+    Points for each 1d6 of killing attack. The old formula therefore rendered
     EVERY killing attack at roughly half its real damage: Dravik's 3d6
     "Dragori Sniper Rifle" came through as 1d6+½, which cannot scratch a
     DEF 6 wall. The ``base_cost >= 15`` branch never fired either — base_cost
@@ -4116,7 +4112,7 @@ def _build_attack_power(
     # downstream can honour a modifier the view never carries, and every
     # ranged attack was paying full range penalties regardless.
     no_range_modifier = _has_modifier(power, "NORANGEMODIFIER")
-    # Equipment Guide p.69: "Beam: Bullets can't be Spread". Parsed here
+    # Equipment Guide p.69: a bullet cannot be Spread. Parsed here
     # beside the modifiers this function already reads, because a
     # limitation the build declares and the view drops is unenforceable
     # everywhere downstream.

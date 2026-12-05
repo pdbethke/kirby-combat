@@ -1,11 +1,9 @@
 """Adjustment Powers — what an Aid, a Drain or a Healing actually changes.
 
-6E1 p.137: "The effects of Adjustment Powers are applied to the Active Points
-of a Characteristic or Power. To determine the effect of an Adjustment Power
-on a Characteristic, divide the points Adjusted by the Characteristic's cost
-per point. Adjustment Powers that affect Characteristics affect abilities
-derived from them (such as the lifting capacity of and damage caused by STR,
-or the Skill Roll calculated from DEX)."
+6E1 p.137: an Adjustment Power works on Active Points: against a
+Characteristic, divide the points adjusted by that Characteristic's cost per
+point, and whatever derives from it (STR's lifting and damage, DEX-based Skill
+Rolls) changes with it.
 
 WHAT WAS WRONG (2026-10-26). `_resolve_aid` / `_resolve_drain` recorded every
 Adjustment as ``stat="STUN"`` whatever the power was bought against, divided
@@ -16,15 +14,15 @@ Drain CON was the one Adjustment in the engine that worked --- by accident,
 because nothing ever recorded one.
 
 THE UNIT IS THE BOOK'S. `AdjustmentApplied.delta` is CHARACTER POINTS, signed
-(6E1 p.169: "the Character Points rolled apply directly to the Active
-Points"), and the fade/return of 5 Character Points per Turn (6E1 p.141)
+(6E1 p.169: the points rolled go straight onto the Active Points), and the
+fade/return of 5 Character Points per Turn (6E1 p.141)
 comes off those points. The characteristic moves by whole increments of its
-cost per point (6E1 p.140: "removing or adding less than the number of
-Character Points required to buy 1 point of the Characteristic ... has no
-effect. However, the target regains/loses the remainder ... at the usual
-rate"), and the cost per point rides on the event, read off the target's own
-build when it was applied, so a replay needs no build to read it from and a
-campaign that reprices a characteristic in its `.hdt` changes the result.
+cost per point (6E1 p.140: a change smaller than the cost of one point of the
+Characteristic does nothing yet, but the remainder still returns or fades at
+the normal rate), and the cost per point rides on the event, read off the
+target's own build when it was applied, so a replay needs no build to read it
+from and a campaign that reprices a characteristic in its `.hdt` changes the
+result.
 
 EVERY CONSUMER, BY ONE DOOR. The folded value is projected onto the target's
 ``state.drains`` / ``state.aids`` by `apply_event` (see `project_onto`), and
@@ -68,9 +66,8 @@ _CHARACTERISTIC_NAMES = {
     "BODY": "BODY", "STUN": "STUN",
 }
 
-#: 6E1 p.143: "the effect of any Adjustment Power that increases or decreases
-#: any of the following is halved: any Defense Power; the Characteristics
-#: CON, DCV, DMCV, PD, ED, REC, END, BODY, and STUN".
+#: 6E1 p.143: any Adjustment Power that raises or lowers a Defense Power, or CON,
+#: DCV, DMCV, PD, ED, REC, END, BODY or STUN, has its effect halved.
 DEFENSIVE_CHARACTERISTICS = frozenset(
     {"CON", "DCV", "DMCV", "PD", "ED", "REC", "END", "BODY", "STUN"})
 
@@ -94,8 +91,8 @@ def _stat_attr(xmlid: str) -> str:
 
 #: Power targets this engine can adjust: an attack power's dice. Keyed by
 #: what HD writes in INPUT, valued by the attack xmlids it names (6E1 p.140:
-#: "a character cannot buy Drain Killing Attack and use it against either
-#: HKA or RKA; he has to buy Drain HKA or Drain RKA").
+#: a Drain bought against Killing Attack in general cannot be used on HKA or RKA;
+#: it must be bought as Drain HKA or Drain RKA).
 _ATTACK_POWER_NAMES = {
     "BLAST": frozenset({"ENERGYBLAST"}), "ENERGYBLAST": frozenset({"ENERGYBLAST"}),
     "ENERGY BLAST": frozenset({"ENERGYBLAST"}),
@@ -129,8 +126,7 @@ class AdjustedCharacteristic:
 
 @dataclass(frozen=True)
 class AdjustedPower:
-    """One specific power of the target's, by identity (6E1 p.137: "he has to
-    specify exactly which Blast he's targeting"). Its dice move."""
+    """One specific power of the target's, by identity (6E1 p.137: he names which Blast he means). Its dice move."""
 
     source_id: str
 
@@ -156,8 +152,8 @@ def characteristic_targets(power) -> tuple[AdjustedCharacteristic, ...] | None:
 
     TWO OR MORE AT ONCE (6E1 p.139) are built only with Expanded Effect,
     which applies the full roll to each. Without it the character divides
-    the roll "in the defined ratio", and "He must do this when he buys the
-    Power" --- the ratio lives in his notes, not in a field, so such a power
+    the roll "in the defined ratio", and he chooses this when he buys the Power
+    --- the ratio lives in his notes, not in a field, so such a power
     is NOT BUILT here rather than split by a ratio nobody chose.
     """
     from kirby_combat.hero_view import _has_modifier
@@ -188,8 +184,8 @@ CHOICE_JOIN = "+"
 class CharacteristicChoice:
     """What a Variable Effect Adjustment Power lets its user pick, per use.
 
-    6E1 p.144: Variable Effect (+1/2) lets a character "switch which
-    Characteristic(s) and/or Power(s) it can affect from use to use" within
+    6E1 p.144: Variable Effect (+1/2) lets a character change from one use to
+    the next which Characteristics or Powers it can affect within
     a defined category; p.145: with Expanded Effect he affects that many at
     once. ``count`` is how many, ``domain`` what he may pick from.
 
@@ -304,8 +300,7 @@ def effect_dice(power) -> tuple[int, bool, int]:
 
 
 def roll_effect(power, roller) -> int:
-    """Roll an Adjustment Power and total it (6E1 p.169: "rolls the dice and
-    counts the total, which represents the Character Points added").
+    """Roll an Adjustment Power and total it (6E1 p.169: rolls the dice and totals them, and that total is the points added).
 
     A ½d6 counts as 6E2 p.100 counts one: the face halved and rounded up.
     """
@@ -319,16 +314,13 @@ def roll_effect(power, roller) -> int:
 
 
 def maximum_effect(power) -> int:
-    """6E1 p.169: "The maximum effect of the Aid ... is the maximum that
-    could be rolled on the dice (for example, 30 Character Points for an Aid
-    5d6.)" The same bound applies to Healing (6E1 p.234)."""
+    """6E1 p.169: an Aid's most is the highest the dice can roll (30 points for a 5d6 Aid) The same bound applies to Healing (6E1 p.234)."""
     full, half, pips = effect_dice(power)
     return max(0, 6 * full + (3 if half else 0) + pips)
 
 
 def halved_for(target, points: int) -> int:
-    """6E1 p.143: half effect against a defensive characteristic --- "he
-    would roll 6d6 and then halve the result". Halved rounding DOWN: the
+    """6E1 p.143: half effect against a defensive characteristic --- Rolls 6d6 and halves the total. Halved rounding DOWN: the
     book gives no rounding for it, and 6E1 p.140 already throws away any
     part of an increment, so the smaller reading is the one consistent with
     "less than an increment has no effect". A RULING, recorded."""
@@ -368,9 +360,9 @@ def cost_per_point(combatant, xmlid: str) -> float:
 def cost_per_die(attack) -> float:
     """Character Points per 1d6 of an attack power, Advantages included.
 
-    6E1 p.139: "you must take the Advantages into account ... Since
-    (5 x 1¼ = 6.25), it takes 6 Character Points to increase the Blast by
-    1d6" --- which is the power's Active Points over its dice.
+    6E1 p.139: the Advantages count: at 5 points times 1.25 per d6, it takes 6
+    points to add 1d6 to the Blast --- which is the power's Active Points over
+    its dice.
     """
     dice = float(attack.damage_dice) + (0.5 if attack.half_die else 0.0)
     if dice <= 0 or int(getattr(attack, "active_points", 0) or 0) <= 0:
@@ -383,8 +375,7 @@ def cost_per_die(attack) -> float:
 
 def points_for(character_points: int, per_point: float) -> int:
     """Whole increments moved by ``character_points`` (6E1 p.140), signed,
-    truncated toward zero: "Aiding 3 Character Points' worth of DEX results
-    in a gain of only 1 point of DEX"."""
+    truncated toward zero: 3 points of Aid to DEX give him only 1 DEX."""
     if per_point <= 0:
         raise ValueError(f"cost per point must be positive, got {per_point}")
     magnitude = math.floor(abs(int(character_points)) / per_point + 1e-9)
@@ -414,8 +405,8 @@ def live_adjustments(session: "CombatSession", combatant_id: str) -> list[LiveAd
 
     The per-stat total of its instances (`session.effects.adjustment_instances`,
     each of which fades on its own, 6E1 p.139): the increments a stat moves
-    by are counted on that total, so "the remainder can be added to by
-    another use of the Power later on" (6E1 p.140). An `AdjustmentApplied`
+    by are counted on that total, so the leftover can be built on by a later
+    use of the Power (6E1 p.140). An `AdjustmentApplied`
     with no ``cost_per_point`` was written before kirby-combat recorded one,
     always with ``stat="STUN"`` and read by nothing; it is kept in the log
     and still changes nothing.
@@ -449,8 +440,8 @@ def effective_characteristic(
 ) -> int:
     """``base`` (an UNADJUSTED value) plus whatever Aid or Drain is live.
 
-    FLOORED AT ZERO (6E1 p.137: a Drained characteristic "functions as if
-    he had STR 0" however far into the negatives it was taken). Engine code
+    FLOORED AT ZERO (6E1 p.137: a Drained characteristic works as though he had
+    STR 0 however far into the negatives it was taken). Engine code
     reads `combat_stats()`, which already carries the Adjustment; this is
     for a caller holding a value from somewhere else.
     """

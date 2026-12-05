@@ -9,42 +9,33 @@ module is the zone.
 
 THE RULES, page by page:
 
-  * Constant, 6E1 p.129: "If a Constant Power affects an Area ... the Power
-    remains in effect in the Segments between the attacker's Phases. Any
-    target who enters the area takes damage or is affected in the Segment
-    he enters and every time the attacker's Phase occurs while the target
-    remains within the area. If a character enters a Constant
-    Area-affecting power's field of effect more than once per Phase, he
-    does not suffer the damage (or other effect) multiple times."
-    Maintenance is the Constant rule (p.129-130): END paid "when the
-    character's Phase begins, before he does anything else", Line Of Sight
-    "to the location of the Power", and p.347's "turns off at the end of
-    the Segment whenever the character is asleep, Stunned, or Knocked Out".
-  * Damage Over Time, 6E1 p.332: "If an Damage Over Time power is an Area
-    Of Effect, the effect remains in all Segments for its defined
-    duration, not just the attacker's Phases. Any character who enters the
-    area takes damage or suffer the power's effects (no Attack Roll is
-    required) that Segment and after each damage interval thereafter until
-    he leaves the area."
+  * Constant, 6E1 p.129: a Constant Power over an Area stays in effect between
+    the attacker's Phases; a man entering it is affected that Segment and at each
+    of the attacker's Phases while he stays, but entering more than once in a
+    Phase does not affect him more than once. Maintenance is the Constant rule
+    (p.129-130): END paid at the start of his Phase, before he does anything,
+    Line Of Sight to where the Power is, and p.347, switches off at the end of
+    the Segment whenever he is asleep, Stunned or Knocked Out.
+  * Damage Over Time, 6E1 p.332: an Area Of Effect Damage Over Time power stays
+    in effect every Segment of its duration, not only on the attacker's Phases,
+    and anyone entering is affected that Segment, with no Attack Roll, and after
+    each interval until he leaves.
   * Selective and Nonselective, 6E1 p.326: a Selective Constant area
-    "cannot alter whom the power affects every Phase", and a man who enters
+    cannot change each Phase whom the power affects, and a man who enters
     it later needs an Attack Roll "this takes no time"; a Nonselective one
-    makes "an Attack Roll against each person in the affected area every
-    Phase ... part of 'maintaining' the Constant Area Of Effect".
-  * Moving with him, 6E1 p.326: a Constant Area-affecting power "cannot
-    move once established, unless it has the No Range Limitation so that
-    it 'sticks to' the character generating it and moves as he moves (see
-    6E1 127)" --- and p.129 offers the same at the GM's option. "As it
-    sweeps over an area, the standard rules for Constant Area-affecting
-    powers apply."
-  * Damage Shield, 6E1 p.323-324: "A Constant Area Of Effect (personal
-    Surface; +1/4) power that a character applies to himself". It hurts
-    whoever he hits or Grabs and whoever hits or Grabs him, with no Attack
-    Roll, against the victim's defenses; it is switched on with a Zero
-    Phase Action and "costs END every Phase it remains active".
-  * Persistent, 6E1 p.130: "assumed to be on at all times, even when the
-    character is unconscious". A Persistent No Range aura or Damage Shield
-    is never switched on: it is part of him from the first Segment.
+    makes an Attack Roll each Phase against everyone in the area, as part of
+    keeping the Constant Area Of Effect up.
+  * Moving with him, 6E1 p.326: a Constant Area-affecting power stays where it
+    was put, unless it has No Range and so clings to and moves with its maker
+    (6E1 p.127) --- and p.129 offers the same at the GM's option. The usual
+    Constant area rules apply as it passes over ground.
+  * Damage Shield, 6E1 p.323-324: a Constant personal Surface Area Of Effect
+    (+1/4) power used on himself. It hurts whoever he hits or Grabs and whoever
+    hits or Grabs him, with no Attack Roll, against the victim's defenses; it is
+    switched on with a Zero Phase Action and costs END each Phase it stays on.
+  * Persistent, 6E1 p.130: taken to be always on, even while he is unconscious.
+    A Persistent No Range aura or Damage Shield is never switched on: it is part
+    of him from the first Segment.
 
 THE RECORD (`session/effects.py`'s house pattern): a
 `StandingAreaEstablished` when the zone is made, every dose an
@@ -113,9 +104,9 @@ class Dose(str, Enum):
     CONTACT = "contact"      # he touched a Damage Shield, or it him (p.323)
 
 
-#: The offer that switches a Damage Shield on: "he only has to use a Zero
-#: Phase Action to activate it" (6E1 p.323). A Zero Phase Action, so the
-#: Phase comes back to him (`loop/run.py`).
+#: The offer that switches a Damage Shield on: turning it on is only a Zero Phase
+#: Action (6E1 p.323). A Zero Phase Action, so the Phase comes back to him
+#: (`loop/run.py`).
 RAISE_DAMAGE_SHIELD = "raise_damage_shield"
 
 #: Sampling step along a move, metres. Fine enough that no 1m Radius is
@@ -163,8 +154,7 @@ def _views(combatant) -> list:
 def is_personal_surface(power) -> bool:
     """A Damage Shield: a Surface on his own skin (6E1 p.323). A Surface
     power with No Range, by Limitation or by nature, is applied to
-    himself: "If a Damage Shield involves a Ranged power, it must take the
-    No Range (-1/2) Limitation"."""
+    himself: a Damage Shield built on a Ranged power must take No Range (-1/2)."""
     area = getattr(power, "area", None)
     return (area is not None and area.shape is AreaShape.SURFACE
             and not power.is_ranged)
@@ -505,9 +495,9 @@ def dose(session, area: StandingArea, power, victim_id: str, *, dice,
     }
     if movement_event_id is not None:
         extras["movement_event_id"] = movement_event_id
-    # Never a HTH blow, so never Blocked: "Characters cannot avoid Area Of
-    # Effect attacks by Dodging or Deflecting them" (6E1 p.321), and a
-    # Block (6E2 p.59) answers a blow, not a place or a burning skin.
+    # Never a HTH blow, so never Blocked: an Area Of Effect attack cannot be
+    # Dodged or Deflected away (6E1 p.321), and a Block (6E2 p.59) answers a
+    # blow, not a place or a burning skin.
     session, _ = resolve_attack_in_session(
         session, attack, template, declaration_event_id=area.id,
         action_type="attack", roller=roller, paid_use_event_id=area.id,
@@ -534,8 +524,7 @@ def _when(event) -> int:
 # ---------------------------------------------------------------------------
 
 def _owner_out_since(session, owner_id: str, since_seq: int) -> bool:
-    """6E1 p.347: a Constant power "turns off at the end of the Segment
-    whenever the character is asleep, Stunned, or Knocked Out"."""
+    """6E1 p.347: a Constant power switches off at the end of the Segment whenever he is asleep, Stunned or Knocked Out."""
     from kirby_combat.enumeration import is_down
     from kirby_combat.statuses import stunned_or_recovering_for
 
@@ -555,8 +544,7 @@ def _owner_out_since(session, owner_id: str, since_seq: int) -> bool:
 
 
 def _sees_the_point(session, area: StandingArea) -> bool:
-    """6E1 p.129: "the character must maintain a Line Of Sight to the
-    location of the Power"."""
+    """6E1 p.129: he must keep Line Of Sight to where the Power is."""
     if area.follows_owner or area.point is None:
         return True
     scene = getattr(session, "scene", None)
@@ -573,9 +561,7 @@ def _sees_the_point(session, area: StandingArea) -> bool:
 
 def _keep_or_end(session, area: StandingArea, power):
     """The reason this zone stops now, or None. Damage Over Time is asked
-    nothing about its owner: "If the caster is Stunned or Knocked Out, or
-    loses Line Of Sight on the target, the power continues to function as
-    intended" (6E1 p.332)."""
+    nothing about its owner: it goes on working as meant even if the caster is Stunned, Knocked Out or loses Line Of Sight to the target (6E1 p.332)."""
     if power is None:
         return StandingEnd.POWER_NOT_ON_BUILD
     if not _slot_on(session, area.owner_id, power):
@@ -591,8 +577,7 @@ def _keep_or_end(session, area: StandingArea, power):
 
 
 def maintain_standing_areas(session, actor_id: str, *, template, roller):
-    """At the start of the owner's Phase (6E1 p.130: "paid when the
-    character's Phase begins, before he does anything else"), every Constant
+    """At the start of the owner's Phase (6E1 p.130: paid at the start of his Phase, before he does anything), every Constant
     zone and Damage Shield he keeps: pay its END, then dose everyone in it.
 
     Maintaining takes no Action (6E1 p.129), so the Phase is still his.
@@ -616,8 +601,8 @@ def maintain_standing_areas(session, actor_id: str, *, template, roller):
             continue
         if area.shape is AreaShape.SURFACE:
             # A Damage Shield does its work on contact --- and a man he
-            # holds is in contact with it: "A Grabbed character takes the
-            # damage from the Shield every time the attacker has a Phase"
+            # holds is in contact with it: a man Grabbed by him takes the
+            # Shield's damage at each of the attacker's Phases
             # (6E1 p.324).
             session = _held_doses(session, area, power, template=template,
                                   roller=roller)
@@ -647,8 +632,8 @@ def _phase_doses(session, area, power, *, template, roller):
     inside = [(c, d) for c, d in occupants(session, area, power)
               if not _dead(session, c)]
     if spec.targeting is AreaTargeting.SELECTIVE or spec.targeting is AreaTargeting.ACCURATE:
-        # 6E1 p.326: "the attacker cannot alter whom the power affects
-        # every Phase"; Accurate is "only a single person" (p.322).
+        # 6E1 p.326: the attacker cannot change each Phase whom the power
+        # affects; Accurate is "only a single person" (p.322).
         inside = [(c, d) for c, d in inside if c in area.affected]
     dice = _roll(power, roller)
     for cid, distance in inside:
@@ -658,7 +643,7 @@ def _phase_doses(session, area, power, *, template, roller):
                        roll_to_hit=spec.targeting is AreaTargeting.NONSELECTIVE)
     point = point_now(session, area)
     if point is not None and spec.targeting is AreaTargeting.STANDARD:
-        # "Area Of Effect attacks completely fill the affected area" (6E1
+        # An Area Of Effect attack fills the whole area (6E1
         # p.321): a wall in a burning zone burns every Phase too.
         geo = AreaGeometry(point=point, axis=area.axis)
         owner = session.combatants[area.owner_id]
@@ -799,7 +784,7 @@ def _entrants(session, area, power, move) -> list[tuple[str, float]]:
 
 def entries_since(session, since: int, *, template, roller):
     """Everyone a move since log index ``since`` carried into a zone takes
-    the zone's entering dose: "in the Segment he enters" (6E1 p.129) and
+    the zone's entering dose: in the Segment he comes in (6E1 p.129) and
     "that Segment" (p.332)."""
     from kirby_combat.roster import Roster
 
@@ -824,8 +809,8 @@ def entries_since(session, since: int, *, template, roller):
                     continue
                 if (area.mode is StandingMode.CONSTANT
                         and _entered_this_window(session, area, cid, now)):
-                    # 6E1 p.129: "more than once per Phase, he does not
-                    # suffer the damage ... multiple times".
+                    # 6E1 p.129: entering more than once in a Phase does not
+                    # affect him more than once.
                     continue
                 roll = False
                 if area.mode is StandingMode.CONSTANT:
@@ -838,7 +823,7 @@ def entries_since(session, since: int, *, template, roller):
                             # RULING: he wants to affect his enemies only ---
                             # "he can ignore 'friendlies'" (p.326).
                             continue
-                        roll = True     # "he must make an Attack Roll to do so"
+                        roll = True     # He needs an Attack Roll for that
                     elif spec.targeting is AreaTargeting.NONSELECTIVE:
                         roll = True
                 session = dose(session, area, power, cid,
@@ -852,10 +837,7 @@ def entries_since(session, since: int, *, template, roller):
 def after_the_phase(session, actor_id: str, *, since: int, recovered: bool,
                     template, roller):
     """What a Phase does to the zones: the moves it made bring people into
-    them, and a man who Recovered keeps none of his Constant ones --- "He
-    cannot even maintain a Constant Power (even if it only costs END to
-    activate)" (6E2 p.131). A Damage Over Time zone "doesn't affect and
-    isn't affected by taking a Recovery" (same page)."""
+    them, and a man who Recovered keeps none of his Constant ones --- He cannot keep even a Constant Power going, not even one whose END is paid only to turn it on (6E2 p.131). A Damage Over Time zone neither affects nor is affected by taking a Recovery (same page)."""
     if recovered:
         for area in active_standing_areas(session, owner_id=actor_id,
                                           mode=StandingMode.CONSTANT):
@@ -874,7 +856,7 @@ def after_the_phase(session, actor_id: str, *, since: int, recovered: bool,
 
 def _grabs_since(session, since: int, *, template, roller):
     """A Grab is contact both ways (6E1 p.323: "Grabbing him", and the
-    Grabber of a shielded man "takes the Shield's damage"). The Grab is
+    Grabber of a shielded man takes the Shield's damage). The Grab is
     resolved off the attack door (`actions/grab.py`), so it is read here
     from the rows the Phase wrote."""
     for event in list(session.event_log[since:]):
@@ -898,8 +880,8 @@ def covered_skins(session, combatant_id: str) -> list[tuple[StandingArea | None,
     His own Damage Shields, and a Constant Surface somebody else has laid
     on him and is maintaining (`lingering.py` keeps that one: it is a
     Constant attack on him, and its Surface is what makes his skin catch
-    whoever touches it, 6E1 p.323: "any character who comes into contact
-    with that Surface suffers the Power's effects immediately").
+    whoever touches it, 6E1 p.323: anyone who touches that Surface takes the
+    Power's effect at once).
     """
     from kirby_combat.lingering import LingeringMode, _power_of, active_lingering
 
@@ -921,7 +903,7 @@ def contact_doses(session, attacker_id: str, target_id: str, *, template,
                   roller, contact_event_id: str):
     """A blow landed hand to hand: each covered skin the two men touched
     hurts the other one (6E1 p.323, both ways), once for this Attack Roll
-    ("once for each Attack Roll", p.323)."""
+    (once per Attack Roll, p.323)."""
     for wearer, other in ((target_id, attacker_id), (attacker_id, target_id)):
         if other not in session.combatants or wearer not in session.combatants:
             continue
@@ -960,11 +942,11 @@ def standing_offers(session, actor_id: str, menu: list) -> list:
     """Take an always-on aura and a Damage Shield off the attack menu, and
     offer to raise a Damage Shield that is down.
 
-    A Damage Shield is "a Constant Area Of Effect (personal Surface)" that
-    "doesn't have to use an Attack Action to 'hit himself' ... he only has
-    to use a Zero Phase Action to activate it" (6E1 p.323): it is never an
-    attack on somebody else. A Persistent No Range aura is on all the time
-    (6E1 p.130): using it as an attack again would land it twice.
+    A Damage Shield is a Constant personal Surface Area Of Effect (6E1 p.323) that
+    needs no Attack Action to hit himself, only a Zero Phase Action to turn it
+    on (6E1 p.323): it is never an attack on somebody else. A Persistent No
+    Range aura is on all the time (6E1 p.130): using it as an attack again
+    would land it twice.
     """
     from kirby_combat.enumeration import LegalAction
 
@@ -1043,14 +1025,12 @@ def resolve_surface_use(session, attack, template, *, roller,
                         payload_extras):
     """A Surface laid on another man (6E1 p.323).
 
-    "To use an Area Of Effect (Surface) power, a character must make an
-    Attack Roll to hit the Surface ... another character has his standard
-    DCV ... If the Attack Roll succeeds, the Surface has been 'covered' by
-    the Power" --- and "any character who comes into contact with that
-    Surface suffers the Power's effects immediately". The man it covers is
-    in contact with it, so he suffers it now; Constant, "a character takes
-    damage from it every Phase he remains in contact with it", which is the
-    Constant attack `lingering.py` already maintains. Whoever touches him
+    A Surface power needs an Attack Roll to hit the Surface, against a man's
+    ordinary DCV, and on a hit the Surface is covered by the Power --- and
+    anyone who touches that Surface takes the Power's effect at once. The man
+    it covers is in contact with it, so he suffers it now; Constant, he takes
+    its damage every Phase he stays in contact with it (6E1 p.323), which is
+    the Constant attack `lingering.py` already maintains. Whoever touches him
     meanwhile is caught by `contact_doses`.
 
     So this is the ordinary attack at the door, at his DCV, with the Area

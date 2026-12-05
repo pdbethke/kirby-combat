@@ -3,11 +3,10 @@
 PeterB, after a thrown wagon flattened Fly's Studio and hurt nobody:
 "add the damage when the house collapses on ike".
 
-THE DICE ARE THE BOOK'S. 6E2 p.142: "A character who falls 20m or less
-takes 1d6 damage per full 2m fallen", physical Normal Damage. A building
-landing on a man is that same fall with the roles swapped --- the mass
-comes down the structure's height --- so Fly's Studio at 5m is 2d6 and the
-Harwood House at 6m is 3d6.
+THE DICE ARE THE BOOK'S. 6E2 p.142: a fall of 20m or less does 1d6 for each
+full 2m, physical Normal Damage. A building landing on a man is that same fall
+with the roles swapped --- the mass comes down the structure's height --- so
+Fly's Studio at 5m is 2d6 and the Harwood House at 6m is 3d6.
 
 WHO IT LANDS ON IS OURS. The book covers a character falling, not a
 building landing, and says nothing about the footprint of a collapse. A
@@ -35,8 +34,8 @@ COLLAPSE_RADIUS_M = 2.0
 #: What a wall with a hole in it still covers. 6E2 p.45's Behind Cover
 #: Modifiers price cover level 3 (75% covered) at -4 OCV --- "full cover
 #: except head/torso", which is what a man seen through a hole in a wall
-#: is. PeterB asked for "a substantial ocv penalty due to the size of the
-#: hole"; this takes it from the book's table rather than inventing one.
+#: is. PeterB asked for a large OCV penalty for how small the hole is; this takes
+#: it from the book's table rather than inventing one.
 BREACHED_COVER_LEVEL = 3
 
 
@@ -57,8 +56,8 @@ def _breach(session: Any, wall_id: str):
 
     6E2 p.172's own worked example is the authority for what a wall's
     BODY buys: Chiron chops a 5 PD, 6 BODY wall, takes 5 through, and it
-    is "damaged but still standing --- another good blow will cut THROUGH
-    it easily". Cutting through a wall is a HOLE. The book is describing a
+    is damaged and still up, and one more good hit will break through it.
+    Cutting through a wall is a HOLE. The book is describing a
     breach and never a demolition, and the Objects Table agrees about the
     scale --- a Wooden wall is BODY 3, a Brick wall BODY 3 (6E2 p.173).
 
