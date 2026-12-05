@@ -201,9 +201,10 @@ def _missing_from_sheet(man) -> dict:
     (no split, no Drain), with no PD or ED bought as Equipment:
 
     * points an `on_sheet` item claims that his stat block does not hold;
-    * natural PD/ED (his stat block less the Resistant Protection on it)
-      other than kirby-cost's own characteristic total, which already holds
-      every PD/ED Power it counts (RULING R25, controller, 2026-12-04).
+    * natural PD/ED (his stat block less the Resistant Protection and the
+      Equipment PD/ED the defense walk adds to it, its terms) other than
+      kirby-cost's own characteristic total, which already holds every PD/ED
+      Power it counts (RULING R25, controller, 2026-12-04).
     """
     from kirby_cost.model.activation import ActivationContext
 
@@ -215,8 +216,10 @@ def _missing_from_sheet(man) -> dict:
         if claimed > getattr(stats, stat_attr):
             out[stat_attr] = (claimed, getattr(stats, stat_attr))
     ctx = ActivationContext(in_hero_id=man.state.in_hero_id)
-    for xmlid, stat_attr, item_attr in (("PD", "pd", "pd"), ("ED", "ed", "ed")):
-        natural = getattr(stats, stat_attr) - sum(getattr(i, item_attr) for i in items)
+    terms = man._defence_terms_as_written()
+    for xmlid, stat_attr, added in (("PD", "pd", terms.rpd + terms.pd_bonus),
+                                    ("ED", "ed", terms.red + terms.ed_bonus)):
+        natural = getattr(stats, stat_attr) - added
         sheet = int(man.hero.temporal_characteristic(xmlid, ctx))
         if natural != sheet:
             out[f"natural {xmlid}"] = (natural, sheet)
@@ -303,3 +306,90 @@ def test_resistant_pd_and_ed_bought_as_one_compound():
         d = compute_defense(man, _attack(defense=defense))
         assert (d.total_defense, d.resistant_defense) == (8, 6)
     assert _missing_from_sheet(man) == {}
+
+
+def test_pd_bought_as_equipment_is_added_here():
+    """Equipment is outside kirby-cost's characteristic walk, so the
+    defense walk adds it (`PdEdPoints.ADDED_HERE`): Resistant PD 4 worn over
+    natural PD 2 is PD 6, 4 resistant."""
+    man = _built([], equipment=[_pd_power("990601", 4, resistant=True)])
+    d = compute_defense(man, _attack())
+    assert (d.total_defense, d.resistant_defense) == (6, 4)
+
+
+def test_a_pd_power_hd_leaves_off_the_total_counts_nowhere():
+    """HD's AFFECTS_TOTAL "No" (`PdEdPoints.NOT_COUNTED`): kirby-cost leaves
+    it off the sheet, and so does the defense walk: PD 2, none resistant."""
+    power = {**_pd_power("990602", 5, resistant=True), "affects_total": False,
+             "affects_primary": False}
+    man = _built([power])
+    d = compute_defense(man, _attack())
+    assert (d.total_defense, d.resistant_defense) == (2, 0)
+
+
+def test_a_hardened_pd_power_resists_armor_piercing():
+    """6E1 p.327: Armor Piercing acts against half the defense; 6E1 p.149:
+    not against a Hardened one. Resistant, Hardened PD 6 over natural PD 2,
+    hit with AP: natural 2 halves to 1, the 6 stays: 7, 6 resistant (it
+    read 4 and 3: Hardened was read only off items, and a PD Power made
+    none)."""
+    power = {**_pd_power("990603", 6, resistant=True)}
+    power["modifiers"] = [{"xmlid": "RESISTANT"}, {"xmlid": "HARDENED"}]
+    man = _built([power])
+    d = compute_defense(man, _attack(ap=1))
+    assert (d.total_defense, d.resistant_defense) == (7, 6)
+    assert _missing_from_sheet(man) == {}
+
+
+# ---- A Resistant PD Multipower slot, live and rebuilt ------------------
+
+def _shell_slot_man():
+    """A Multipower with a Resistant PD 10 slot HD marks AFFECTS_TOTAL "No"
+    (its usual marking for a characteristic slot) beside a Blast slot."""
+    from kirby_cost.io.build_json import build_from_json
+
+    from kirby_combat.hero_view import HeroCombatant
+    from tests.corpus import require_template
+
+    require_template()
+    hero = build_from_json({
+        "name": "t", "template": "builtIn.Heroic6E.hdt", "base_points": 175,
+        "disad_points": 50, "experience": 0,
+        "characteristics": [{"xmlid": x, "levels": 0} for x in _CHARS],
+        "powers": [
+            {"id": "990701", "xmlid": "MULTIPOWER", "name": "Tricks",
+             "base_cost": 20.0},
+            {"id": "990702", "xmlid": "PD", "name": "Shell", "levels": 10,
+             "parent": "990701", "affects_total": False,
+             "affects_primary": False, "modifiers": [{"xmlid": "RESISTANT"}]},
+            {"id": "990703", "xmlid": "ENERGYBLAST", "name": "Zap",
+             "levels": 4, "input": "ED", "parent": "990701"},
+        ],
+        "skills": [], "perks": [], "talents": [], "martial_arts": [],
+        "disadvantages": [], "equipment": []})
+    return HeroCombatant.from_build(hero, id="t")
+
+
+def _rebuilt(man):
+    import json
+
+    from kirby_combat.serialization import from_dict, to_dict
+    return from_dict(json.loads(json.dumps(to_dict(man))))
+
+
+@pytest.mark.parametrize("held", ["full", "none"])
+def test_a_resistant_pd_slot_reads_the_same_live_and_rebuilt(held):
+    """6E1 p.404-406: the slot gives what the split holds. Live and rebuilt
+    (once and twice) read the same PD and rPD: 12 and 10 at full, 2 and 0
+    at none (the rebuilt man read 12/0 and 2/-10)."""
+    man = _shell_slot_man()
+    (fw,) = man.framework_view()
+    shell = next(sl for sl in fw.slots if sl.name == "Shell")
+    split = {sl.slot_id: 0 for sl in fw.slots}
+    split[shell.slot_id] = shell.active_points if held == "full" else 0
+    live = replace(man, state=replace(
+        man.state, slot_points={fw.framework_id: split}))
+    want = (12, 10) if held == "full" else (2, 0)
+    for who in (live, _rebuilt(live), _rebuilt(_rebuilt(live))):
+        s = who.combat_stats()
+        assert (s.pd, s.rpd) == want

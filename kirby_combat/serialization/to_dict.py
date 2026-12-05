@@ -66,6 +66,7 @@ def _identity_record(record) -> dict[str, Any]:
         "skill_rolls": dict(v.skill_rolls),
         "defence_terms": to_dict(v.defence_terms),
         "slot_characteristics": {k: dict(c) for k, c in v.slot_characteristics.items()},
+        "slot_defence_terms": {k: to_dict(c) for k, c in v.slot_defence_terms.items()},
     }
 
 
@@ -174,6 +175,8 @@ def to_dict(obj: Any) -> Any:
             "defence_terms": to_dict(view.defence_terms),
             "slot_characteristics": {
                 k: dict(c) for k, c in view.slot_characteristics.items()},
+            "slot_defence_terms": {
+                k: to_dict(c) for k, c in view.slot_defence_terms.items()},
             # HIS OTHER IDENTITY (6E1 p.388), so a rebuilt man who changes
             # costume owns what the live one did. Always written: null for a
             # man with one identity.

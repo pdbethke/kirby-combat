@@ -441,6 +441,14 @@ class CombatantSnapshot:
     #: these; a rebuilt combatant swaps them for what his split's rung holds
     #: (`HeroCombatant._recorded_slot_shifts`, 6E1 p.404-406).
     slot_characteristics: dict
+    #: Each framework slot's terms in ``defence_terms`` AS WRITTEN (slot id ->
+    #: `DefenceTerms`), read off the same walk that totals ``defence_terms``
+    #: (`defence_purchases`), so a PD/ED slot HD marks AFFECTS_TOTAL "No" holds
+    #: no Resistant share here, as it holds none there. A rebuilt combatant
+    #: takes these out and puts in the terms of the rung his split picks.
+    #: Until 0.43.0's last fix he took out the full rung's terms, which the
+    #: written total need not hold, and a Resistant PD slot read rPD -10 off.
+    slot_defence_terms: dict
     #: The identity these views were recorded in (6E1 p.388). Read off the
     #: combatant's own state at record time, never assumed.
     in_hero_id: bool
@@ -521,6 +529,7 @@ class CombatantSnapshot:
             skill_rolls=combatant.skill_rolls(),
             defence_terms=combatant._defence_terms_as_written(),
             slot_characteristics=combatant._slot_characteristics_as_written(),
+            slot_defence_terms=combatant._slot_defence_terms_as_written(),
             in_hero_id=combatant.state.in_hero_id,
             other_identity=other_identity,
         )
@@ -908,6 +917,26 @@ class HeroCombatant(Stunnable, CombatParticipant):
         return sum((defence_terms(p.purchase, pd_ed=p.pd_ed) for p in
                     self._as_bought()._defence_purchases()),
                    DefenceTerms.none())
+
+    def _slot_defence_terms_as_written(self) -> dict:
+        """Each framework slot's share of `_defence_terms_as_written`: slot id
+        -> its terms, from the SAME walk and the same `pd_ed_points`
+        classification (``DefenceTerms.none()`` for a slot the walk does not
+        read, off or out of play). What a snapshot records
+        (`slot_defence_terms`). A rebuilt combatant re-records his own."""
+        if self.snapshot is not None:
+            return self._recorded().slot_defence_terms
+        from kirby_cost.io.framework_access import framework_kind, framework_slots
+
+        build = self._build()
+        out = {_slot_id_of(slot): DefenceTerms.none()
+               for fw in build.powers or [] if framework_kind(fw) is not None
+               for slot in framework_slots(build, fw)}
+        for read in self._as_bought()._defence_purchases():
+            key = _slot_id_of(read.purchase)
+            if key in out:
+                out[key] = out[key] + defence_terms(read.purchase, pd_ed=read.pd_ed)
+        return out
 
     def _slot_characteristics_as_written(self) -> dict:
         """What each framework slot adds to the characteristics with no
@@ -1677,12 +1706,17 @@ class HeroCombatant(Stunnable, CombatParticipant):
             # picked, in the TERMS of everything bought, and the stat block is
             # composed again from the characteristic PD/ED, so the natural-PD
             # cap on a Resistant advantage bites as it does live.
-            swaps = self._slot_swaps()
-            if swaps:
+            choices = self._slot_choices()
+            if choices:
                 held = recorded.defence_terms
                 terms = held
-                for full, chosen in swaps:
-                    terms = terms - full.defence + chosen.defence
+                # Out goes what the WRITTEN total holds for the slot
+                # (`slot_defence_terms`, the same walk), not its full rung's
+                # terms: a slot HD leaves off the total as written holds
+                # nothing there, while its rung, held, is on the sheet.
+                written = recorded.slot_defence_terms
+                for slot_id, _full, chosen in choices:
+                    terms = terms - written[slot_id] + chosen.defence
                 (stats.pd, stats.ed, stats.rpd, stats.red, stats.md,
                  stats.power_defense, stats.flash_defense) = compose_defences(
                     stats.pd - held.pd_bonus - held.rpd,
@@ -1906,6 +1940,10 @@ class HeroCombatant(Stunnable, CombatParticipant):
             xmlid = (getattr(read.purchase, "xmlid", None) or "").upper()
             if xmlid in _DEFENSE_XMLIDS:
                 items.extend(_power_to_defense_items(read.purchase, xmlid))
+            elif xmlid in ("PD", "ED"):
+                item = _hardened_pd_ed_item(read)
+                if item is not None:
+                    items.append(item)
         return items
 
     def movement_view(self) -> list[MovementCapability]:
@@ -3149,17 +3187,17 @@ def compose_defences(cv_pd: int, cv_ed: int, t: "DefenceTerms") -> tuple:
     Compose. TWO DIFFERENT THINGS, and conflating them cost Power Lad
     69 active points of armor.
 
-    `rpd` is defense BOUGHT as a Power -- Resistant Protection. 6E2 p.105:
-    natural PD and ED "can be supplemented by defenses bought as Powers
-    (for example, Limited forms of PD and ED, or Resistant Protection)".
-    The worked example adds leather armor PD 3 on top of natural PD 4 for
-    7 total; the armor is not capped at 4. So it ADDS, to the resistant
-    column and to the total -- resistant defense stops Normal Damage too.
+    `rpd` is defense BOUGHT as a Power -- Resistant Protection. 6E2 p.105
+    (paraphrased): defenses bought as Powers, such as Resistant Protection or
+    limited PD and ED, add to a character's natural PD and ED. Its worked
+    example puts armor PD 3 on top of natural PD 4 for 7 in all; the armor
+    is not capped at 4. So it ADDS, to the resistant column and to the
+    total -- resistant defense stops Normal Damage too.
 
     `naked_resistant` is natural PD PROMOTED to resistant by the Resistant
-    Advantage. That one IS capped, and by exactly this number: the 6E2 example on
-    the same page has "PD 40, but only 5 of it is Resistant". You cannot
-    promote more PD than you own.
+    Advantage. That one IS capped, and by exactly this number: an example
+    on the same page has a character whose PD is far larger than its
+    resistant part. You cannot promote more PD than you own.
 
     The cap used to be applied to both, so a brick whose armor was a Power
     and whose characteristic PD was 2 read rPD 2.
@@ -3402,6 +3440,31 @@ def _damage_reduction_class(power, option_id: str) -> str:
         f"names no damage class: INPUT is {getattr(power, 'input', None)!r} and "
         f"OPTIONID {option_id!r}; 6E1 p.185 buys it against Physical, Energy "
         "or Mental attacks")
+
+
+def _hardened_pd_ed_item(read: DefencePurchase) -> DefenseItem | None:
+    """A Hardened PD or ED Power as an item, for its Hardened share (6E1
+    p.149: a Hardened defense resists Armor Piercing, which otherwise acts
+    against half the defense, 6E1 p.327). Its points are on the stat block
+    (RULING R25: kirby-cost's total, or the walk for Equipment), so the item
+    is `on_sheet` and adds none. None for a PD/ED Power that is not
+    Hardened, or that nothing counts (`PdEdPoints.NOT_COUNTED`): the item
+    exists only to say what the stat block cannot."""
+    power = read.purchase
+    hardened = _modifier_levels(power, "HARDENED")
+    if not hardened or read.pd_ed is PdEdPoints.NOT_COUNTED:
+        return None
+    xmlid = (getattr(power, "xmlid", None) or "").upper()
+    levels = int(getattr(power, "levels", 0) or 0)
+    resistant = levels if _has_assigned_modifier(power, "RESISTANT") else 0
+    name = (getattr(power, "name", None) or "").strip() or xmlid
+    if xmlid == "PD":
+        return DefenseItem(name=name, pd=levels, rpd=resistant,
+                           hardened=hardened, is_resistant=bool(resistant),
+                           on_sheet=True)
+    return DefenseItem(name=name, ed=levels, red=resistant,
+                       hardened=hardened, is_resistant=bool(resistant),
+                       on_sheet=True)
 
 
 def _power_to_defense_items(power, xmlid: str) -> list[DefenseItem]:
