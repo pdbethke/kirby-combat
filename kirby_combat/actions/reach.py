@@ -144,11 +144,16 @@ def reaches_at_range(session, attacker, target, attack, *,
     would be fresh and unrecorded, which a replay cannot reproduce. Where
     perceiving him would take a roll (a Fringe PER roll within 2 m of an
     Invisible man, 6E1 p.242; a Hidden man's Stealth contest, 6E2 p.13),
-    nothing is decided yet, and an LOS power does NOT reach him: the menu's
-    own perception gate makes that roll, with the Phase's dice, when it
-    offers the shot. Cost if wrong: within 2 m of an Invisible man, or
-    against a Hidden one, a reader is told an LOS power does not reach him
-    that the menu, rolling, may yet offer.
+    this read says an LOS power does NOT reach him. The roll itself is made
+    once, at the top of the perceiver's own Phase, with the Phase's dice
+    (`sight.roll_perception`), and the menu's gate replays it through
+    `sight.Sight`; this door does not see that roll. So it is the right read
+    for an ENEMY's reach (his dice are not leaked into my picture), and a
+    reader asking about the actor's OWN perception reads `sight.Sight`
+    instead (the menu, the page's sightings, the Mental Paralysis offer).
+    Cost if wrong: within 2 m of an Invisible man, or against a Hidden one,
+    a reader of this door is told an LOS power does not reach him that the
+    menu, replaying a roll that found him, offers.
     """
     if not attack.is_ranged:
         raise ValueError(

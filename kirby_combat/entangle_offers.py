@@ -73,23 +73,30 @@ def _in_reach(session, actor, victim, power, reach_m: float, *,
     shot is at the Entangle, targeted on its own (6E1 p.218), and an
     Entangle is in plain view where he is: an Invisible man in one is given
     away by it (6E1 p.242), and a Hidden one likewise (RULING F9,
-    controller 2026-12-05) --- `concealment.perception_of_entangle_on`. A
-    Mental Paralysis is no thing in view: it is reached through his mind,
-    his concealment and the Mind Scan locks counted
-    (`concealment.perception_of`). Both are READS, without dice
-    (`actions.reach.reaches_at_range`'s RULING).
+    controller 2026-12-05) --- `concealment.perception_of_entangle_on`, a
+    READ without dice (`actions.reach.reaches_at_range`'s RULING).
+
+    A Mental Paralysis is no thing in view: it is reached through the held
+    man's mind, so it is HIS OWN perception of that man, read from his
+    `sight.Sight` as the menu's gate reads it (final review M2): the man's
+    concealment, his Flash, his Mind Scan locks and the perception dice he
+    rolled at the top of his Phase. A Fringe roll that found an Invisible
+    friend within 2 m finds him here too; no roll is drawn.
     """
-    from kirby_combat.concealment import perception_of, perception_of_entangle_on
+    if paralysis:
+        from kirby_combat.sight import Sight
+
+        seen = Sight.for_session(session, actor.id).of(actor, victim, session.scene)
+        return bool(seen.targetable_mental)     # a Mental Blast at his mind
+
+    from kirby_combat.concealment import perception_of_entangle_on
     from kirby_combat.loop.run import distances_from
     from kirby_combat.perception import NoDice, WouldRoll
 
-    read = perception_of if paralysis else perception_of_entangle_on
     try:
-        seen = read(session, actor, victim, roller=NoDice())
+        seen = perception_of_entangle_on(session, actor, victim, roller=NoDice())
     except WouldRoll:
         return False
-    if paralysis:
-        return bool(seen.targetable_mental)     # a Mental Blast at his mind
     if not seen.targetable_physical:
         return False
     distance = (distances_from(session.scene, actor, [victim]) or {}).get(victim.id)
