@@ -575,8 +575,8 @@ class Encounter:
     #: Carried Block "acts first" priority (6E2 p.60, "ACTING FIRST"):
     #: blocker_id -> attacker_id, as produced by
     #: `Block.acts_first_priority`. This is state, not a per-call
-    #: argument, because the rule is explicit the benefit holds "even if
-    #: [the attacker] does not attack again" -- it must survive from the
+    #: argument, because the rule is explicit the benefit holds whether or
+    #: not the attacker attacks him again -- it must survive from the
     #: successful Block until the blocker and that attacker next share a
     #: Segment, which can be more than one `run_segment` call away.
     #: `run_segment` reads this (when no explicit `acts_first=` is passed;
@@ -630,8 +630,8 @@ class Encounter:
         one; either is safe to pass here unconditionally.
 
         6E2 p.60, "ACTING FIRST": the priority is additive carried state,
-        not a per-call argument -- it must survive "even if [the
-        attacker] does not attack again", i.e. across Segments the
+        not a per-call argument -- it holds whether or not the attacker
+        attacks him again, so it must survive across Segments the
         blocker and that attacker do not share, until they do. So this
         MERGES `priority` on top of `self.acts_first` (new entries win on
         a repeated blocker_id) rather than replacing it outright -- unlike

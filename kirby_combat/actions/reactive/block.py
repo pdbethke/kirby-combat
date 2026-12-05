@@ -71,8 +71,8 @@ class Block:
         Per 6E2 p.60, "ACTING FIRST": a character who successfully Blocks
         an attack may acts first whatever the DEX if his next
         Phase and the attacker's next Phase fall in the same Segment --
-        and the same passage is explicit this holds "even if [the
-        attacker] does not attack again", so it cannot be resolved as a
+        and the same passage is explicit this holds whether or not the
+        attacker attacks him again, so it cannot be resolved as a
         reaction at attack time; it has to be carried forward as state
         until it is spent. This returns the `{blocker_id: attacker_id}`
         entry to merge into that carried state (the `acts_first` mapping

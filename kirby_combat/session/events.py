@@ -364,8 +364,8 @@ class BlockPriorityGained(BaseEvent):
     """A successful Block earning its blocker the right to act first.
 
     6E2 p.60, "ACTING FIRST": a man who Blocks an attack successfully goes
-    before that attacker in the next Phase both of them act in, even if the
-    attacker does not attack again.
+    before that attacker in the next Phase both of them act in, whether or
+    not the attacker attacks him again (paraphrased).
 
     NOT IN THE RECORD UNTIL NOW, and the only piece of fight state that
     was not. It was carried on `Encounter.acts_first` --- a field --- and
@@ -900,13 +900,17 @@ class FightRead(BaseEvent):
 
 @dataclass
 class PerceptionRolled(BaseEvent):
-    """A perception roll he made at the top of his Phase (`kirby_combat.sight`).
+    """A perception roll he made (`kirby_combat.sight`): at the top of his
+    own Phase (`sight.roll_perception`), or in someone else's Phase when an
+    attacker he had not yet rolled for attacks him and his Surprise turns on
+    it (`sight.surprise_roll`; ``detail`` then carries ``rolled:as_attacked``).
 
     A Fringe PER roll within 2 m of an Invisible man (6E1 p.242), or the PER
     vs Stealth contest against a Hidden one. ``dice`` is every roll drawn, in
     order, so `Sight.of` replays `perceive` to the same answer; the outcome
     is kept beside it for a reader of the log. It holds until his next Phase
-    begins (6E2 p.127). Audit-only: no fold changes state.
+    begins (6E2 p.127; `sight.rolled_perception` draws the window).
+    Audit-only: no fold changes state.
     """
     kind: Literal["PerceptionRolled"] = field(default="PerceptionRolled", init=False)
     combatant_id: str = ""

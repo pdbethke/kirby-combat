@@ -1714,8 +1714,8 @@ exit — one measurement, not a second account of the Phase that can disagree wi
 the record.
 
 **A Block's "acts first" is in the record.** 6E2 p.60's priority — a successful
-blocker acts before that attacker in the next Segment they share, "even if [the
-attacker] does not attack again" — was carried on `Encounter.acts_first`, a
+blocker acts before that attacker in the next Segment they share, whether or not
+the attacker attacks him again — was carried on `Encounter.acts_first`, a
 field, and by no event at all. It was the last piece of fight state a consumer
 could not rebuild: rehydrating the Encounter from a session's own timeline
 between steps left the mapping empty, so the blocker won his Block in the live

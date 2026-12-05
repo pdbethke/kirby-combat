@@ -93,8 +93,8 @@ class Timeline:
     #: Carried Block "acts first" priority (6E2 p.60): blocker_id ->
     #: attacker_id. It lives HERE, on the timeline `apply_event` writes,
     #: rather than only on `Encounter.acts_first`, because it is fight
-    #: state that has to survive a rehydration: the rule holds "even if
-    #: [the attacker] does not attack again", so it must last from the
+    #: state that has to survive a rehydration: the rule holds whether or
+    #: not the attacker attacks him again, so it must last from the
     #: successful Block until the blocker and that attacker next share a
     #: Segment -- which can be several steps away, and a consumer that
     #: rebuilds the Encounter from this timeline between steps held
@@ -318,8 +318,8 @@ def resolve_acting_order(
     `acts_first` maps blocker_id -> attacker_id: a successful Block (6E2
     p.60, "ACTING FIRST") lets the blocker acts first whatever the DEX in the
     next Segment where both his Phase and the attacker's Phase fall -- and the
-    book is explicit this holds "even if [the attacker] does not attack again",
-    so it is consulted purely off who has a Phase this Segment, never off
+    book is explicit that it holds whether or not the attacker attacks him
+    again, so it is consulted purely off who has a Phase this Segment, never off
     `intents`. A pair only takes priority when BOTH the blocker and the named
     attacker have a slot in `slots` this Segment (that is the "same Segment"
     condition the rule states); an entry naming a combatant absent this Segment
@@ -491,8 +491,8 @@ def consume_block_priority(
 
     6E2 p.60: a successful Block's "act first" priority is good for the
     next Segment in which both the blocker's and the attacker's Phases
-    fall -- one shared Segment, not a standing advantage. This holds
-    "even if [the attacker] does not attack again", so an entry is spent
+    fall -- one shared Segment, not a standing advantage. It holds whether
+    or not the attacker attacks him again, so an entry is spent
     purely by both ids having a Phase in `segment`, independent of what
     either combatant declares doing there.
 

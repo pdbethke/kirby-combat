@@ -542,8 +542,8 @@ def test_a_recorded_block_reaches_encounter_acts_first_and_blocker_acts_first():
 
 
 def test_block_priority_holds_even_if_the_attacker_declares_no_attack():
-    """6E2 p.60: the priority holds "even if [the attacker] does not
-    attack again" -- so it must survive into a Segment where the
+    """6E2 p.60 (paraphrased): the priority holds whether or not the
+    attacker attacks him again -- so it must survive into a Segment where the
     attacker's declared intent (if any) is not an attack on the blocker
     at all. `intents={}` here means NEITHER combatant has declared
     anything; the blocker still acts first purely off the recorded
