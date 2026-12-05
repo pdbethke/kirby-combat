@@ -19,7 +19,7 @@ dependencies = [
     # >=0.13.0: Compound Power purchases (`buy_compound`), how kirby-arsenal
     # 0.2.0 builds a weapon with Reach and how the suite tests one. The
     # package's own imports would resolve on 0.12.0.
-    "kirby-cost>=0.13.0",
+    "kirby-cost>=0.13.1",
     # The roller moved out at 0.10.0. It is a real dependency, not a shim:
     # `kirby_combat.dice` is GONE, and consumers import `kirby_dice`
     # directly. A re-export here would just be a second name for one thing.

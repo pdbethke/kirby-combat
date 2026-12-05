@@ -26,7 +26,8 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from kirby_combat.actions.adjust import (
-    CHOICE_SUFFIX, healing_targets, is_ranged, power_action_suffix, range_m,
+    CHOICE_SUFFIX, healing_targets, is_ranged, line_of_sight,
+    power_action_suffix, range_m,
 )
 from kirby_combat.adjustments import (
     characteristic_choice, characteristic_targets, effect_dice, power_targets_on,
@@ -114,10 +115,17 @@ def _in_range(actor, other, power, scene, distances) -> bool:
         d = _distance(scene, actor, other)
     if d is None:
         return True
+    if line_of_sight(power):
+        # RULING F4 (controller, 2026-12-05; 6E1 p.346): any distance at
+        # which he can see the man, by the engine's own perception (sight
+        # and line of sight), not by metres. An enemy offer is gated again
+        # by the menu's perception pass, with what is concealed.
+        from kirby_combat.perception import perceive
+
+        return perceive(actor, other, scene).targetable_physical
     if is_ranged(power):
         return d <= range_m(power) + _EPS_M
-    reach = float(getattr(actor.combat_stats(), "reach_m", 1.0) or 1.0)
-    return d <= reach + _EPS_M
+    return d <= float(actor.combat_stats().reach_m) + _EPS_M
 
 
 def _has_lost(target, chars) -> bool:

@@ -43,6 +43,7 @@ class _Dispel:
         self.levels, self.level_value = levels, 1.0
         self.input = input
         self.range, self.range_value = "Yes", 10 * 3 * levels
+        self.is_ranged = True                      # kirby-cost 0.13.1
         self.active_cost = 3 * levels
         self.assigned_adders: list = []
         self.assigned_modifiers: list = []

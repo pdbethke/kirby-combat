@@ -191,7 +191,7 @@ def test_a_ranged_offer_that_threatens_nobody_is_no_steady_shot(kind):
     from kirby_combat.actions.brace import _a_steady_shot
     from kirby_combat.enumeration import LegalAction
 
-    view = SimpleNamespace(range="Yes", range_value=30)
+    view = SimpleNamespace(range="Yes", range_value=30, is_ranged=True)
 
     def offer(k):
         return LegalAction(action_id=k, kind=k, target_id="bokor",

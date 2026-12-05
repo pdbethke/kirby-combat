@@ -99,6 +99,7 @@ def _area_drain(*adders, input="DEX"):
                        assigned_modifiers=[_area(7, *adders)])
     power.input = input
     power.range, power.range_value = "Yes", 300
+    power.is_ranged = True                         # kirby-cost 0.13.1
     return power
 
 

@@ -52,6 +52,7 @@ class _AcuteDisease:
         self.input = input
         self.range = "Yes"
         self.range_value = 100
+        self.is_ranged = True                      # kirby-cost 0.13.1
         self.active_cost = 40
         self.assigned_adders: list = []
         subs = []

@@ -37,6 +37,8 @@ class _Power:
         self.option_id = None
         self.assigned_adders: list = []
         self.source_id = f"src-{xmlid}"
+        # kirby-cost states every power's range (0.13.1); these are touch.
+        self.range_value, self.is_ranged = 0, False
 
 
 def _actor(*, mentalist: bool = False):

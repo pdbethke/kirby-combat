@@ -57,6 +57,7 @@ class _Power:
         self.input = input
         self.range = "Yes" if ranged else "No"
         self.range_value = 10 * levels * 10 if ranged else 0
+        self.is_ranged = self.range_value != 0     # kirby-cost 0.13.1
         self.active_cost = levels * 10
         self.assigned_adders: list = []
         self.assigned_modifiers = [SimpleNamespace(xmlid=m) for m in mods]

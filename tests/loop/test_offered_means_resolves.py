@@ -38,6 +38,7 @@ class _Power:
         self.level_value = 1.0
         self.range = "Yes"
         self.range_value = 10 * levels * 10
+        self.is_ranged = True                      # kirby-cost 0.13.1
         self.active_cost = levels * 10
         self.option_id = None
         self.assigned_adders: list = []

@@ -89,13 +89,27 @@ def targets_for(action, power, target) -> tuple:
 
 def is_ranged(power) -> bool:
     """6E1 p.169 (Aid) and p.234 (Healing) are No Range; p.197's Drain is
-    "10m x Base Points". The cost engine says which, Ranged Advantage
-    included, and gives the distance."""
-    return str(getattr(power, "range", "") or "").strip().lower() == "yes"
+    "10m x Base Points"; the Ranged Advantage (6E1 p.132, p.344) makes a No
+    Range power ranged. The cost engine says which: `is_ranged` (kirby-cost
+    0.13.1, HD's own ``range_value != 0`` test). HD's ``range`` field says
+    only whether a power is ranged BY DEFAULT and stays "No" on a Ranged
+    Aid; reading it made every Ranged Aid and Healing touch."""
+    return bool(power.is_ranged)
+
+
+def line_of_sight(power) -> bool:
+    """A Line Of Sight power (6E1 p.346): no Range limit and no Range
+    Modifier, but he must see the target. kirby-cost's ``range_value`` -1
+    (HD's getRangeValue)."""
+    return int(power.range_value) == -1
 
 
 def range_m(power) -> float:
-    return float(getattr(power, "range_value", 0) or 0) if is_ranged(power) else 0.0
+    """Its maximum Range in metres (6E1 p.131, kirby-cost's ``range_value``):
+    0 for a touch power and for a Line Of Sight one, which has no metres
+    (`line_of_sight`)."""
+    value = int(power.range_value)
+    return float(value) if value > 0 else 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -115,12 +129,15 @@ def _attack_view(power):
         damage_dice=0, half_die=False, plus_one=False, damage_type="normal",
         defense_type="power", range_m=reach, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        no_range_modifier=_has_modifier(power, "NORANGEMODIFIER"),
+        # 6E1 p.346: a Line Of Sight power is not subject to the Range
+        # Modifier.
+        no_range_modifier=(_has_modifier(power, "NORANGEMODIFIER")
+                           or line_of_sight(power)),
         active_points=int(float(getattr(power, "active_cost", 0) or 0)),
-        is_ranged=reach > 0, source_id=str(getattr(power, "id", "") or ""), reduced_penetration=False, reduced_by_range=False,
+        is_ranged=is_ranged(power), source_id=str(getattr(power, "id", "") or ""), reduced_penetration=False, reduced_by_range=False,
         # A touch Drain bought on a long weapon reaches with it (6E2 p.203,
         # 6E1 p.286); a ranged one has no Reach (RULING R22).
-        weapon_reach_m=0.0 if reach > 0 else weapon_reach_m(power),
+        weapon_reach_m=0.0 if is_ranged(power) else weapon_reach_m(power),
     )
 
 

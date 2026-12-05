@@ -76,6 +76,8 @@ class _Power:
         self.assigned_adders: list = []
         self.assigned_modifiers = [SimpleNamespace(xmlid=m) for m in mods]
         self.sub_powers: list = []
+        # kirby-cost states every power's range (0.13.1); these are touch.
+        self.range_value, self.is_ranged = 0, False
 
 
 def _mental_blast() -> AttackPower:
