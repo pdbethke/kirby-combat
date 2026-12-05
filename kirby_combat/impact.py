@@ -569,6 +569,50 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
     return session, payload, fell
 
 
+def knockdown_movement(session, target_id: str, attacker_id: str, meters: float, *,
+                       roller, template) -> tuple["CombatSession", dict, bool]:
+    """Move a man Knockdown sends back ``meters`` (6E2 p.114; RULING F12).
+
+    Returns ``(session, payload, fell_off)``. The same forced-movement door
+    Knockback uses (`resolve_forced_movement_past`, straight away from the
+    attacker, recorded as one ``MovementResolved``): a wall stops him, and
+    an edge drops him (`fall`, which lands him Prone or not by its own
+    Breakfall). RULING (fix round 1): Knockdown has no impact damage of its
+    own (6E2 p.114 gives none; p.118's impact is Knockback's), so a wall
+    that stops him does him no damage and takes none. With no map he goes
+    nowhere (as Knockback), and the payload says so.
+    """
+    from kirby_combat.actions.movement.knockback_movement import (
+        away_from,
+        resolve_forced_movement_past,
+    )
+
+    payload: dict[str, Any] = {"distance_m": 0.0}
+    start = _position_of(session, target_id)
+    source = _position_of(session, attacker_id)
+    if meters <= 0 or start is None or source is None:
+        return session, payload, False
+    moved = resolve_forced_movement_past(
+        combatant_id=target_id, start=start, direction_xy=away_from(source, start),
+        distance_m=float(meters), scene=session.scene,
+        gravity_scale=_gravity(session.scene),
+        airborne=is_airborne(session, target_id), passed_through=frozenset())
+    session = _record_move(session, target_id, start, moved.travel_end,
+                           move_type="knockdown", distance_m=moved.distance_traveled_m)
+    payload.update({
+        "distance_m": round(float(moved.distance_traveled_m), 6),
+        "from": [start.x, start.y, start.z],
+        "to": [moved.travel_end.x, moved.travel_end.y, moved.travel_end.z]})
+    if moved.wall_collision is not None:
+        payload["wall_id"] = moved.wall_collision.wall_id
+    if moved.fall is not None:
+        session, payload["fall"] = fall(
+            session, target_id, moved.travel_end, roller=roller, template=template,
+            landing=moved.fall, caused_by=attacker_id)
+        return session, payload, True
+    return session, payload, False
+
+
 def _structure_takes(here, body_rolled: int, *, shattered: bool) -> dict[str, Any]:
     """What a body Knocked Back into a structure does to it.
 

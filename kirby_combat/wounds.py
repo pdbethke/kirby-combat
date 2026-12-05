@@ -183,7 +183,11 @@ def after_the_wound(session: "CombatSession", attack: Any, result: Any, *,
         if wound is not None:
             out[WOUND] = wound
             if template.use_knockdown:
-                down = knockdown(session, wound, roller=roller)
+                session, down = knockdown(
+                    session, wound, attacker_id=attack.attacker.id,
+                    body_rolled=int(result.damage.body),
+                    starting_body=int(session.combatants[target_id].max_body),
+                    roller=roller, template=template)
                 wound["knockdown"] = down
                 if down["fell"]:
                     from kirby_combat.statuses import FELL
@@ -202,8 +206,11 @@ def after_the_wound(session: "CombatSession", attack: Any, result: Any, *,
         grade = (severity(body_taken, int(session.combatants[target_id].max_body))
                  if REGION.get(result.location) is not None else None)
         if grade is not None:
-            down = knockdown(session, {"target_id": target_id, "severity": grade},
-                             roller=roller)
+            session, down = knockdown(
+                session, {"target_id": target_id, "severity": grade},
+                attacker_id=attack.attacker.id, body_rolled=int(result.damage.body),
+                starting_body=int(session.combatants[target_id].max_body),
+                roller=roller, template=template)
             out[KNOCKDOWN] = {"target_id": target_id, "location": result.location,
                               "severity": grade, **down}
             if down["fell"]:
@@ -227,20 +234,39 @@ def knocked_down_on(row: dict) -> bool:
     return bool(down is not None and down["fell"])
 
 
-def knockdown(session, wound: dict, *, roller) -> dict:
-    """6E2 p.114: an Impairing wound is a DEX Roll or fall; Disabling, down.
+#: 6E2 p.114: an Impairing wound makes him retreat 2 m.
+IMPAIRING_RETREAT_M = 2.0
 
-    NOT BUILT: the 2m he must retreat (Impairing) and the 1m per BODY rolled
-    over his starting BODY he falls back (Disabling). He goes down where he
-    stands.
+
+def knockdown(session, wound: dict, *, attacker_id: str, body_rolled: int,
+              starting_body: int, roller, template) -> tuple["CombatSession", dict]:
+    """6E2 p.114: an Impairing wound is a 2 m retreat and a DEX Roll or fall;
+    a Disabling one puts him down and back 1 m per BODY rolled on the dice
+    over his starting BODY (RULING F12, controller 2026-12-05: build both
+    movements). The book's example: 14 BODY rolled against a 10 BODY man,
+    down and 4 m back.
+
+    Book order: he gives ground, then rolls. Off an edge on the way he has
+    fallen (`impact.knockdown_movement`) and rolls nothing.
     """
+    from kirby_combat.impact import knockdown_movement
+
+    target_id = wound["target_id"]
     if wound["severity"] == DISABLED:
-        return {"fell": True, "rolled": False}
-    man = session.combatants[wound["target_id"]]
+        meters = float(max(0, int(body_rolled) - int(starting_body)))
+        session, moved, _ = knockdown_movement(
+            session, target_id, attacker_id, meters, roller=roller, template=template)
+        return session, {"fell": True, "rolled": False, "moved": moved}
+    session, moved, fell_off = knockdown_movement(
+        session, target_id, attacker_id, IMPAIRING_RETREAT_M, roller=roller,
+        template=template)
+    if fell_off:
+        return session, {"fell": True, "rolled": False, "moved": moved}
+    man = session.combatants[target_id]
     needed = characteristic_roll_of(man, "DEX")
     roll = sum(roller.roll_dice(3, 6))
-    return {"fell": not _made(roll, needed), "rolled": True, "roll": roll,
-            "needed": needed}
+    return session, {"fell": not _made(roll, needed), "rolled": True, "roll": roll,
+                     "needed": needed, "moved": moved}
 
 
 def _wound(session, attack, result, *, roller):
