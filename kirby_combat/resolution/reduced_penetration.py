@@ -91,21 +91,19 @@ def dice_to_roll(power: Any, full_dice: int) -> int:
 
 
 def whole_dice_rolled(power: Any) -> int:
-    """The whole dice an attack is ROLLED with, at the doors that roll the
-    attack as written.
+    """The whole dice an attack is ROLLED with: the whole dice it has.
 
-    At least one for an attack that is not split: the floor those doors have
-    always applied (so a 1/2d6 or 0d6+1 attack draws a whole die; a
-    pre-existing reading, not this rule's, and kept so a fight that does not
-    involve Reduced Penetration rolls exactly as before).
+    No floor. Dice are whole dice, a half die and pips (6E2 p.99, the
+    Damage Class table; the half die, p.100): a 1/2d6 attack draws only its
+    half die and a 0d6+1 attack draws nothing and does its pip. The doors used to floor this at one whole die, which
+    rolled 1/2d6 as 1 1/2d6 and 0d6+1 as 1d6+1.
 
     A Reduced Penetration attack is rolled as its own Damage Classes split
     in two (6E1 p.390), and `compute_damage` reads that split off
-    `power.damage_dice`; a floored die would be a die neither packet has. A
-    1/2d6 Killing bite (2 DC) is +1 and +1, and rolls none.
+    `power.damage_dice`; a 1/2d6 Killing bite (2 DC) is +1 and +1, and
+    rolls none.
     """
-    whole = int(power.damage_dice or 0)
-    return whole if power.reduced_penetration else max(1, whole)
+    return int(power.damage_dice)
 
 
 def values_by_packet(power: Any, values: list[int]) -> tuple[tuple[Dice, list[int]], ...]:

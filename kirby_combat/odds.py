@@ -205,10 +205,11 @@ def average_through(power: Any, target: Any, template: Any, *,
     shot = trimmed_power(power, dc_loss_for(power, distance_m))
     whole = int(getattr(shot, "damage_dice", 0) or 0)
     half = bool(getattr(shot, "half_die", False))
-    # A Reduced Penetration attack with no dice may still have pips: a
-    # 0d6+1 Killing bite is +1 and nothing (6E1 p.390), and the door
-    # resolves its +1 BODY (`reduced_penetration.whole_dice_rolled`).
-    if whole <= 0 and not half and not power.reduced_penetration:
+    # An attack with no dice may still have pips: a 0d6+1 attack is +1 and
+    # nothing (6E2 p.99), and so is a Reduced Penetration packet (6E1
+    # p.390); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
+    if (whole <= 0 and not half and not bool(shot.plus_one)
+            and not power.reduced_penetration):
         return Through()
     killing = getattr(power, "damage_type", "") == "killing"
     half_faces = _FACES if half else (None,)
@@ -334,10 +335,11 @@ def stun_through_pmf(power: Any, target: Any, template: Any, *,
     shot = trimmed_power(power, dc_loss_for(power, distance_m))
     whole = int(getattr(shot, "damage_dice", 0) or 0)
     half = bool(getattr(shot, "half_die", False))
-    # A Reduced Penetration attack with no dice may still have pips: a
-    # 0d6+1 Killing bite is +1 and nothing (6E1 p.390), and the door
-    # resolves its +1 BODY (`reduced_penetration.whole_dice_rolled`).
-    if whole <= 0 and not half and not power.reduced_penetration:
+    # An attack with no dice may still have pips: a 0d6+1 attack is +1 and
+    # nothing (6E2 p.99), and so is a Reduced Penetration packet (6E1
+    # p.390); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
+    if (whole <= 0 and not half and not bool(shot.plus_one)
+            and not power.reduced_penetration):
         return ((0, 1.0),)
     killing = getattr(power, "damage_type", "") == "killing"
     half_faces = _FACES if half else (None,)

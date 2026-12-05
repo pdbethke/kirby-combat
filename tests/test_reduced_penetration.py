@@ -326,10 +326,9 @@ def test_odds_price_the_split_as_the_door_does():
 
 
 def test_a_half_die_bite_is_two_pips_and_rolls_nothing():
-    """1/2d6 Killing is 2 DC: +1 and +1 (6E1 p.390, ceil/floor RULING). The
-    plain attack door floors an attack to one whole die; a split attack is
-    rolled as its own packets instead (`whole_dice_rolled`), so it draws no
-    damage die and does 1 BODY per packet."""
+    """1/2d6 Killing is 2 DC: +1 and +1 (6E1 p.390, ceil/floor RULING). A
+    split attack is rolled as its own packets (`whole_dice_rolled`), so it
+    draws no damage die and does 1 BODY per packet."""
     from kirby_dice import RandomRoller
 
     import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
@@ -345,8 +344,8 @@ def test_a_half_die_bite_is_two_pips_and_rolls_nothing():
     assert packets_of(bite, 0) == (Dice(0, False, True, False),
                                    Dice(0, False, True, False))
     assert whole_dice_rolled(bite) == 0
-    assert whole_dice_rolled(_claws(0, half=True, split=False)) == 1, (
-        "the unsplit floor is unchanged")
+    assert whole_dice_rolled(_claws(0, half=True, split=False)) == 0, (
+        "no one-die floor: unsplit 1/2d6 draws only its half die")
     shooter = synthetic_combatant(
         id="ravel", name="ravel", ocv=9, dcv=5, spd=4, dex=30,
         pd=4, ed=4, rpd=2, red=2, max_stun=40, max_body=12, max_end=40,
