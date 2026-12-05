@@ -1085,6 +1085,16 @@ def resolve_attack_in_session(
     if rolled_with is not None:
         result_payload["rolled_with_punch"] = rolled_with
 
+    if not paid and getattr(attack.power, "constant", False):
+        # WHERE A CONSTANT ATTACK LANDED, kept for every later dose (RULING
+        # F2, controller 2026-12-05, with Peter's Damage Over Time ruling and
+        # R19; 6E2 p.110-111): the aim, else the 3d6 the hit drew. A dose
+        # reads these back (`lingering.landing_location`) and rolls no
+        # location of its own.
+        result_payload["aim"] = attack.aim
+        result_payload["hit_location_dice"] = [
+            int(v) for v in (attack.dice.hit_location or [])]
+
     if activated is not None:
         # The Activation Roll it MADE, in the same keys the failure writes.
         # Both answers on the log means a reader can tell "made it" from

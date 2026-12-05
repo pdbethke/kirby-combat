@@ -299,12 +299,10 @@ def _dose(session, effect: Lingering, power, *, template, roller,
 
     count = dice_to_roll(bare, whole_dice_rolled(bare))
     damage = roller.roll_dice(count, 6)
-    if effect.mode is LingeringMode.DAMAGE_OVER_TIME:
-        # Every dose hurts where the attack landed (RULING, Peter
-        # 2026-12-05, with R19): no fresh location roll.
-        aim, location_dice = landing_location(session, effect)
-    else:
-        aim, location_dice = None, roller.roll_dice(3, 6)
+    # Every dose hurts where the attack landed, no fresh location roll:
+    # Damage Over Time (RULING, Peter 2026-12-05, with R19) and Constant
+    # alike (RULING F2, controller 2026-12-05).
+    aim, location_dice = landing_location(session, effect)
     attack = AttackInput(
         attacker=attacker, target=target, power=bare, distance_m=None,
         aim=aim,
@@ -342,15 +340,18 @@ def landing_row(session, effect: Lingering) -> dict:
 
 
 def landing_location(session, effect: Lingering) -> tuple[str | None, list[int]]:
-    """``(aim, 3d6 location dice)`` the Damage Over Time attack landed with
-    (RULING, Peter 2026-12-05). A recording made before the landing kept
+    """``(aim, 3d6 location dice)`` the lingering attack landed with: a
+    Damage Over Time (RULING, Peter 2026-12-05) or a Constant attack (RULING
+    F2, controller 2026-12-05). A recording made before the landing kept
     them is refused by name rather than read as an unaimed, unrolled hit."""
     payload = landing_row(session, effect)
     if "hit_location_dice" not in payload:
+        since = ("0.43.0" if effect.mode is LingeringMode.DAMAGE_OVER_TIME
+                 else "0.44.0")
         raise KeyError(
-            f"the row that landed Damage Over Time attack {effect.id!r} "
+            f"the row that landed {effect.mode.value} attack {effect.id!r} "
             "carries no hit location; it was recorded before every dose "
-            "kept the landing's (kirby-combat 0.43.0)")
+            f"kept the landing's (kirby-combat {since})")
     return payload["aim"], list(payload["hit_location_dice"])
 
 
