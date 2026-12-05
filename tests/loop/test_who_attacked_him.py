@@ -131,8 +131,7 @@ def test_a_visible_attacker_is_named_for_the_man_who_sees_him():
                  fighter("h", side=HEROES, dex=5))
     result = run_phase(enc, ShootAt({"brute": "blue"}), roller=RandomRoller(seed=3),
                        on_unresolvable="raise")
-    assert last_attacker_perceived(result.session, "blue", observer_id="h",
-                                   roller=RandomRoller(seed=1)) == "brute"
+    assert last_attacker_perceived(result.session, "blue", observer_id="h") == "brute"
 
 
 def test_an_invisible_attacker_is_named_for_nobody_who_cannot_see_him():
@@ -143,8 +142,7 @@ def test_an_invisible_attacker_is_named_for_nobody_who_cannot_see_him():
     # The record knows who it was ...
     assert last_attacker_of(result.session, "blue") == "brute"
     # ... and h, who cannot perceive him, is told nobody.
-    assert last_attacker_perceived(result.session, "blue", observer_id="h",
-                                   roller=RandomRoller(seed=1)) is None
+    assert last_attacker_perceived(result.session, "blue", observer_id="h") is None
 
 
 def test_no_fallback_to_an_earlier_attacker_he_did_see():
@@ -160,5 +158,94 @@ def test_no_fallback_to_an_earlier_attacker_he_did_see():
                        on_unresolvable="raise")
     assert [first.actor_id, second.actor_id] == ["sniper", "brute"]
     assert last_attacker_of(second.session, "blue") == "brute"
-    assert last_attacker_perceived(second.session, "blue", observer_id="h",
-                                   roller=RandomRoller(seed=1)) is None
+    assert last_attacker_perceived(second.session, "blue", observer_id="h") is None
+
+
+# --- The read agrees with his menu, and rolls nothing (final review I1) ----
+#
+# `last_attacker_perceived` used to call `concealment.perceives` with a roller
+# of its own, so a standing order re-rolled the Fringe PER roll his Phase had
+# already made: one question, two answers in one Phase, and an unrecorded draw
+# on the fight's dice. It now reads `sight.Sight`, the menu's own answer:
+# the roll made at the top of his Phase (6E2 p.127), recorded as
+# `PerceptionRolled`, replayed, never re-rolled.
+
+class _Counting:
+    """The fight's dice, counted, so a test can see a read draws none."""
+
+    def __init__(self, seed):
+        self.inner = RandomRoller(seed=seed)
+        self.draws = 0
+
+    def roll_dice(self, count, sides):
+        self.draws += 1
+        return self.inner.roll_dice(count, sides)
+
+    def roll(self, *args, **kwargs):
+        self.draws += 1
+        return self.inner.roll(*args, **kwargs)
+
+
+class _AskAtHisPhase(ShootAt):
+    """The brute shoots blue; at h's own Phase it notes what his menu offers
+    against the brute and what the attacker_of read says, and whether the read
+    drew any dice."""
+
+    def __init__(self, dice):
+        super().__init__({"brute": "blue"})
+        self.dice = dice
+        self.seen: list[tuple[bool, str | None, str | None, int]] = []
+
+    def choose(self, situation):
+        from kirby_combat.enumeration import _MOVEMENT_ACTION_KINDS
+
+        if situation.actor.id == "h" and situation.out_of_turn is None:
+            offered = any(a.target_id == "brute" and not a.blind
+                          and a.kind not in _MOVEMENT_ACTION_KINDS
+                          for a in situation.menu)
+            before = self.dice.draws
+            read = last_attacker_perceived(situation.session, "blue", observer_id="h")
+            drawn = self.dice.draws - before
+            truth = last_attacker_of(situation.session, "blue")
+            self.seen.append((offered, truth, read, drawn))
+        return super().choose(situation)
+
+
+def _fringe_field(dice):
+    """The Invisible brute, with h 1 m from him: inside the Fringe, so h's
+    perception of him is a PER roll (6E1 p.242)."""
+    people = [_ogre(True), fighter("blue", side=HEROES, dex=10),
+              fighter("h", side=HEROES, dex=5)]
+    spots = {"blue": (0, 0, 0), "h": (19, 0, 0), "brute": (20, 0, 0)}
+    scene = Scene(
+        id="field", name="field", bounds=SceneBounds(-50, -50, 0, 80, 80, 20),
+        surfaces=[], walls=[], hazards=[], ambient=AmbientConditions(light_level=4),
+        combatant_positions={p.id: Position(*spots[p.id]) for p in people},
+    )
+    session = terms_stated(CombatSession.create(
+        id="s", combatants=people, scene=scene,
+        template=CombatTemplate.default_6e_superheroic(), dice_roller=dice,
+    ).start())
+    return Encounter(id="e", turn=1, segment=12, sessions=[session])
+
+
+def test_the_attacker_of_read_agrees_with_his_menu_and_draws_no_dice():
+    readings = []
+    for seed in range(1, 13):
+        dice = _Counting(seed)
+        seat = _AskAtHisPhase(dice)
+        enc = _fringe_field(dice)
+        for _ in range(4):
+            enc = run_phase(enc, seat, roller=dice, on_unresolvable="raise").encounter
+        readings.extend(seat.seen)
+    assert readings, "h never had a Phase"
+    for offered, truth, read, draws in readings:
+        assert draws == 0, "the read drew the fight's dice"
+        if truth == "brute":
+            # One question, one answer: the read names him exactly when the
+            # menu offers a shot at him.
+            assert (read == "brute") == offered, (offered, read)
+    asked = [(o, r) for o, t, r, _ in readings if t == "brute"]
+    # Both answers occur across the seeds, so the agreement is not vacuous.
+    assert any(r == "brute" for _, r in asked), readings
+    assert any(r is None for _, r in asked), readings

@@ -136,25 +136,27 @@ def last_attacker_of(session: Any, target_id: str) -> str | None:
 
 
 def last_attacker_perceived(
-    session: Any, target_id: str, *, observer_id: str, roller: Any,
+    session: Any, target_id: str, *, observer_id: str,
 ) -> str | None:
     """`last_attacker_of`, as ``observer_id`` may act on it; or None.
 
     PERCEPTION GOVERNS COMBAT (PeterB: an AI may not target what it cannot
     perceive, and neither may a player's standing order). So this is the
-    last attacker of ``target_id`` IF the observer perceives him now, from
-    where he stands, judged at the menu's own gate --- `concealment.perceives`
-    (concealment, Invisibility, the observer's Flash) with the menu's Mind
-    Scan locks (`mental.continuing.mind_scan_locks`). If he does not, the
-    answer is None: NOT an earlier attacker he did see, which would be acting
-    on knowledge of who really did it.
+    last attacker of ``target_id`` IF the observer perceives him this Phase,
+    by any sense, read from `sight.Sight` --- the menu's own answer:
+    concealment, his Flash, his Mind Scan locks, the stat-block grounding and
+    the perception dice rolled at the top of his Phase (6E2 p.127), recorded
+    as `PerceptionRolled`. If he does not, the answer is None: NOT an earlier
+    attacker he did see, which would be acting on knowledge of who really
+    did it.
 
-    ``roller`` is required, as at `perceives`: an Invisible man within 2 m
-    (Fringe) and a Hidden one (Stealth) are rolled for, and a replayed Phase
-    must roll them the same.
+    IT ROLLS NOTHING (final review I1). Until 0.44.0 it took a ``roller`` and
+    rolled the Fringe and Stealth contests afresh, so a standing order could
+    name a man the menu did not offer (or miss one it did), and its draw sat
+    on the fight's dice on no row. A contest nobody rolled this Phase is lost
+    by the sense that needed it (`sight.NotRolled`), as at the menu.
     """
-    from kirby_combat.concealment import perceives
-    from kirby_combat.mental.continuing import mind_scan_locks
+    from kirby_combat.sight import Sight
 
     attacker_id = last_attacker_of(session, target_id)
     if attacker_id is None:
@@ -163,9 +165,8 @@ def last_attacker_perceived(
     attacker = session.combatants.get(attacker_id)
     if observer is None or attacker is None:
         return None
-    locked = attacker_id in (mind_scan_locks(session, observer_id) or frozenset())
-    if not perceives(session, observer, attacker, roller=roller,
-                     mind_scan_locked=locked):
+    seen = Sight.for_session(session, observer_id).of(observer, attacker, session.scene)
+    if not (seen.targetable_physical or seen.targetable_mental):
         return None
     return attacker_id
 
