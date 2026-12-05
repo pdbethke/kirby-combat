@@ -14,7 +14,7 @@ The three lines that build it were its only references in the engine, so:
 
   * `enumerate_actions` takes a ``concealment`` map and `loop/run.py`
     passed none, leaving the perception gate blind to hiding;
-  * `perception.is_surprised` takes ``attacker_hidden`` and no caller
+  * `perception.is_surprised` took ``attacker_hidden`` and no caller
     supplied it, so the one manoeuvre in the game designed to produce
     6E2 p.52's Surprised could never produce it.
 

@@ -8,7 +8,7 @@ engine are the three lines that build it.
 
 So hiding was a Phase spent to produce a log entry. The enumeration
 perception gate takes a ``concealment`` map and `loop/run.py` never
-passed one; `is_surprised` takes ``attacker_hidden`` and no caller
+passed one; `is_surprised` took ``attacker_hidden`` and no caller
 supplied it. The information existed, was correct, and reached nobody ---
 which also meant 6E2 p.52's Surprised could never fire from the one
 manoeuvre in the game designed to cause it.
