@@ -123,3 +123,29 @@ def test_a_protection_of_no_levels_gives_nothing():
         pd_levels = ed_levels = md_levels = powd_levels = 0
 
     assert resistant_protection_split(Empty()) == (0, 0, 0, 0)
+
+
+def test_a_split_that_disagrees_with_its_levels_is_refused():
+    """Fix round 1, M6: HD resets LEVELS to the split's sum on load
+    (`ForceField.restoreFromSave`), so a doc in which they disagree has
+    lost one of them; refused by name, not read either way."""
+    from kirby_combat.hero_view import resistant_protection_split
+
+    class Lossy:
+        xmlid, name, id, levels = "FORCEFIELD", "Torn Hide", "p7", 10
+        pd_levels, ed_levels, md_levels, powd_levels = 4, 4, 0, 0
+
+    with pytest.raises(ValueError, match="Torn Hide.*sums to 8"):
+        resistant_protection_split(Lossy())
+
+
+def test_a_split_field_missing_from_the_object_is_not_read_as_zero():
+    """M6: a missing field raises (AttributeError), it is not a 0."""
+    from kirby_combat.hero_view import resistant_protection_split
+
+    class Partial:
+        xmlid, name, id, levels = "FORCEFIELD", "Half", "p6", 6
+        pd_levels, ed_levels = 3, 3
+
+    with pytest.raises(AttributeError, match="md_levels"):
+        resistant_protection_split(Partial())

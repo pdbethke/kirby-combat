@@ -3284,9 +3284,20 @@ def resistant_protection_split(p) -> tuple[int, int, int, int]:
     levels gives nothing, HD's own reading.
     """
     fields = ("pd_levels", "ed_levels", "md_levels", "powd_levels")
-    split = tuple(int(getattr(p, f, None) or 0) for f in fields)
-    if any(split) or not int(p.levels):
+    split = tuple(int(getattr(p, f)) for f in fields)
+    levels = int(p.levels)
+    if not any(split) and not levels:
         return split
+    if any(split) and sum(split) == levels:
+        return split
+    if any(split):
+        # HD resets LEVELS to the split's sum on load (`restoreFromSave`), so
+        # a doc whose two disagree has lost one of them: refused, not guessed.
+        raise ValueError(
+            f"Resistant Protection {getattr(p, 'name', None) or p.xmlid!r} "
+            f"(id {getattr(p, 'id', None)!r}) has {levels} levels but its "
+            f"split {dict(zip(fields, split))} sums to {sum(split)}: re-export "
+            "it from its .hdc (6E1 p.277; HD's levels are the split's sum)")
     raise ValueError(
         f"Resistant Protection {getattr(p, 'name', None) or p.xmlid!r} "
         f"(id {getattr(p, 'id', None)!r}) has {int(p.levels)} levels and no "
@@ -4146,7 +4157,11 @@ def _build_attack_power(
     if xmlid == "STR":
         range_value = 0
     else:
-        if not hasattr(power, "range_value"):
+        # Whether the object STATES the attribute, without evaluating it:
+        # `hasattr` would swallow an AttributeError raised inside kirby-cost's
+        # property and call it "states no range_value".
+        if not ("range_value" in getattr(power, "__dict__", {})
+                or any("range_value" in vars(k) for k in type(power).__mro__)):
             raise RangeNotStated(
                 f"{getattr(power, 'name', '?')!r} ({xmlid}, id "
                 f"{getattr(power, 'id', '?')}) states no range_value: pass "

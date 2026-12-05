@@ -90,3 +90,26 @@ def test_a_hand_to_hand_kind_bought_ranged_reaches_as_bought(mods, metres, range
     plain one stays at 0m. kirby-cost's `range_value` knows which."""
     a = _hka(*mods)
     assert (a.range_m, a.is_ranged, a.line_of_sight) == (metres, ranged, los)
+
+
+def test_a_fault_inside_range_value_is_not_called_a_missing_range():
+    """Fix round 1, M6: an AttributeError raised INSIDE the cost engine's
+    property propagates as itself; only an object with no range_value at
+    all is `RangeNotStated`."""
+    from kirby_combat.hero_view import RangeNotStated, _build_attack_power
+
+    zap = _blast()
+    power = type("Broken", (), {
+        "range_value": property(lambda self: self.no_such_field),
+        "xmlid": "ENERGYBLAST", "name": "Broken", "levels": 8,
+        "level_value": 1.0, "assigned_modifiers": [], "assigned_adders": [],
+        "sub_powers": [], "active_cost": 40})()
+    with pytest.raises(AttributeError, match="no_such_field"):
+        _build_attack_power(power, str_for_augmentation=0, hero=None)
+    bare = type("Bare", (), {
+        "xmlid": "ENERGYBLAST", "name": "Bare", "levels": 8,
+        "level_value": 1.0, "assigned_modifiers": [], "assigned_adders": [],
+        "sub_powers": [], "active_cost": 40})()
+    with pytest.raises(RangeNotStated, match="Bare"):
+        _build_attack_power(bare, str_for_augmentation=0, hero=None)
+    assert zap.range_m == 400.0
