@@ -92,8 +92,8 @@ def targets_for(action, power, target) -> tuple:
 
 
 def is_ranged(power) -> bool:
-    """6E1 p.169 (Aid) and p.233 (Healing) are No Range; p.197's Drain is
-    "10m x Base Points"; the Ranged Advantage (6E1 p.132, p.344) makes a No
+    """6E1 p.169 (Aid) and p.233 (Healing) are No Range; p.197's Drain
+    ranges 10 m per Base Point; the Ranged Advantage (6E1 p.132, p.344) makes a No
     Range power ranged. The cost engine says which: `is_ranged` (kirby-cost
     0.13.1, HD's own ``range_value != 0`` test). HD's ``range`` field says
     only whether a power is ranged BY DEFAULT and stays "No" on a Ranged

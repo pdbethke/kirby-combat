@@ -4,6 +4,8 @@ __pycache__/
 venv/
 dist/
 *.egg-info/
+# A root-owned setuptools backup (2026-09-18) sits in the checkout; never commit it.
+*.egg-info.bak/
 .idea/
 .vscode/
 .coverage
