@@ -38,10 +38,13 @@ def test_gritty_uses_knockdown_not_knockback():
 
 
 def test_gritty_is_heroic_otherwise():
-    """Only the lethality switches differ from RAW Heroic."""
+    """Only the lethality switches differ from RAW Heroic. Knockdown instead
+    of Knockback is no longer one of them: RAW Heroic has it too since 0.44.0
+    (RULING F5, 6E2 p.114, p.116; tests/test_heroic_knockdown.py)."""
     changed = {f.name for f in fields(CombatTemplate)
                if getattr(GRITTY_HEROIC, f.name) != getattr(RAW_HEROIC, f.name)}
-    assert changed == {"name", "use_knockback", "use_bleeding_rules", *LETHALITY}
+    assert changed == {"name", "use_bleeding_rules",
+                       *(f for f in LETHALITY if f != "use_knockdown")}
 
 
 def test_gritty_is_named_in_the_registry():
@@ -49,10 +52,17 @@ def test_gritty_is_named_in_the_registry():
 
 
 def test_every_other_named_template_leaves_them_off():
+    """Knockdown aside: every Heroic template has it (RULING F5, 6E2 p.116),
+    every Superheroic one Knockback (6E2 p.114)."""
     for key, template in TEMPLATES_BY_NAME.items():
         if template is GRITTY_HEROIC:
             continue
         for flag in LETHALITY:
+            if flag == "use_knockdown":
+                heroic = template.mode == "heroic"
+                assert template.use_knockdown is heroic, (key, flag)
+                assert template.use_knockback is not heroic, (key, "use_knockback")
+                continue
             assert getattr(template, flag) is False, (key, flag)
 
 

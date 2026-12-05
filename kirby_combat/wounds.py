@@ -88,6 +88,10 @@ NON_OFFENSIVE_KINDS = frozenset({
 WOUNDING = "wounding"
 #: The row key an Impairing or Disabling wound is recorded under.
 WOUND = "wound"
+#: The row key Knockdown is recorded under when the campaign uses Knockdown
+#: without the Impairing/Disabling effects (`RAW_HEROIC`, RULING F5). With
+#: the effects on it rides inside the wound (`wound["knockdown"]`).
+KNOCKDOWN = "knockdown"
 
 HEAD, ARM, TORSO, LEG = "head", "arm", "torso", "leg"
 #: 6E2 p.113's areas, by the Hit Location table's names (`tables`).
@@ -185,6 +189,27 @@ def after_the_wound(session: "CombatSession", attack: Any, result: Any, *,
                     from kirby_combat.statuses import FELL
 
                     out[FELL] = [target_id]
+    elif template.use_knockdown and result.location and body_taken > 0:
+        # KNOCKDOWN WITHOUT THE WOUND EFFECTS (RULING F5, the Heroic
+        # template; 6E2 p.114, p.116). Knockdown is "used with the Hit
+        # Location Table" and is decided by whether the hit is an Impairing
+        # or a Disabling wound; those are THRESHOLDS (6E2 p.113: over half,
+        # over all of his starting BODY at the location). RULING
+        # (implementer, batch C item 2): the thresholds decide Knockdown
+        # whether or not the campaign applies the Impairing/Disabling
+        # effects, which are a separate optional rule. Nothing of the wound
+        # is applied or recorded as one.
+        grade = (severity(body_taken, int(session.combatants[target_id].max_body))
+                 if REGION.get(result.location) is not None else None)
+        if grade is not None:
+            down = knockdown(session, {"target_id": target_id, "severity": grade},
+                             roller=roller)
+            out[KNOCKDOWN] = {"target_id": target_id, "location": result.location,
+                              "severity": grade, **down}
+            if down["fell"]:
+                from kirby_combat.statuses import FELL
+
+                out[FELL] = [target_id]
     return session, out
 
 

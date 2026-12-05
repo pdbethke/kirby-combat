@@ -248,6 +248,13 @@ RAW_SUPERHEROIC = CombatTemplate(
 )
 
 #: Standard RAW Heroic play (grittier; hit locations and END tracked).
+#:
+#: KNOCKDOWN, NOT KNOCKBACK (RULING F5, controller 2026-12-05): 6E2 p.116
+#: has Heroic campaigns generally use Knockdown instead of Knockback, and
+#: p.114 recommends Knockdown only for Heroic play. Knockdown here runs
+#: without the Impairing/Disabling effects (`wounds.after_the_wound`): the
+#: thresholds decide it, nothing else of the wound applies. Until 0.44.0
+#: this template threw men back.
 RAW_HEROIC = CombatTemplate(
     name="RAW Heroic",
     edition="6E",
@@ -255,7 +262,7 @@ RAW_HEROIC = CombatTemplate(
     use_hit_locations=True,
     auto_roll_hit_location_npc=True,
     allowed_hit_locations=(),
-    use_knockback=True,
+    use_knockback=False,
     knockback_multiplier=1.0,
     manage_endurance=True,
     manage_endurance_npc=True,
@@ -270,7 +277,7 @@ RAW_HEROIC = CombatTemplate(
     use_firing_into_melee=False,
     use_wounding=False,
     use_impairing_disabling=False,
-    use_knockdown=False,
+    use_knockdown=True,
     use_critical_hits=False,
     page_knowledge=PageKnowledge.JUDGED,
 )
