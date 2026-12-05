@@ -45,9 +45,21 @@ class CloseAndStrike(Tactic):
         # The most dangerous enemy, not the first listed --- same
         # correction `keep_range` took today.
         threat = situation.threat
-        target = (max(situation.enemies, key=lambda e: threat.get(e.id, 0.0))
-                  if situation.enemies else None)
-        target_id = target.id if target else None
+
+        def aim(kind: str) -> str | None:
+            # ...OF THOSE THE MENU OFFERS THIS STEP AGAINST. The basis is a
+            # strike THIS Phase, so a lesser man within a half move beats
+            # the worst one out of it (the arsenal fight's Swordsman,
+            # 2026-12-05: `move_strike` at the Pikeman was on his menu, the
+            # plan named the Shotgunner, and he fell through to a Presence
+            # Attack). No offer of the kind (or no menu at all): the most
+            # dangerous man, and the chooser reads on to the next step.
+            offered = [e for e in situation.enemies
+                       if (kind, e.id) in situation.menu_targets]
+            pool = offered or situation.enemies
+            if not pool:
+                return None
+            return max(pool, key=lambda e: threat.get(e.id, 0.0)).id
         return Plan(
             tactic_name=self.name,
             rationale=(
@@ -71,7 +83,7 @@ class CloseAndStrike(Tactic):
                 # same fight.
                 PlanStep(
                     kind="move_strike",
-                    target_id=target_id,
+                    target_id=aim("move_strike"),
                     power_xmlid=best.xmlid,
                     notes="Close and strike in one action.",
                 ),
@@ -79,7 +91,7 @@ class CloseAndStrike(Tactic):
                 # where closing is not on the menu at all.
                 PlanStep(
                     kind="attack",
-                    target_id=target_id,
+                    target_id=aim("attack"),
                     power_xmlid=best.xmlid,
                     notes="Already adjacent — strike.",
                 ),
@@ -96,7 +108,7 @@ class CloseAndStrike(Tactic):
                 # what you do when you cannot do anything better.
                 PlanStep(
                     kind="move",
-                    target_id=target_id,
+                    target_id=aim("move"),
                     notes="Too far to strike at all — close the distance.",
                 ),
             ],

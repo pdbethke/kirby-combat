@@ -321,6 +321,8 @@ class PhaseSituation:
             # Aid, a Dispel): both say `is_ranged`. No view, no shot.
             has_ranged_offer=any(a._attack_view is not None and a._attack_view.is_ranged
                                  for a in self.menu),
+            menu_targets=frozenset((a.kind, a.target_id) for a in self.menu
+                                   if a.target_id is not None),
             # Two tactics have read these since the day tactics existed and
             # the loop never filled them, so `bait_enraged` and
             # `exploit_susceptibility` have never once fired in a
@@ -531,33 +533,35 @@ class TacticChooser:
             #
             # Same shape as this chooser discarding `target_id`: something
             # the tactics wrote and nothing read.
+            #
+            # AND A STEP WHOSE MAN IS NOT OFFERED GIVES WAY TO THE NEXT STEP,
+            # not to the next tactic. `close_and_strike` aimed `move_strike`
+            # at a man out of a half move, found the kind but not the man,
+            # and dropped its own `move` at him (on the menu) with it: the
+            # arsenal fight's Swordsman fell through to a Presence Attack in
+            # all six seeds (2026-12-05).
             for step in plan.steps:
                 offers = by_kind.get(step.kind)
-                if offers:
-                    break
-            else:
-                continue
-            # DOCTRINE NAMES A VICTIM, AND IT IS NOT DECORATION. Sixteen of
-            # the catalogue's tactics set `target_id`; this read the kind
-            # and took offers[0], which is the first offer in MENU order,
-            # which is roster order. So for every fight this engine ran,
-            # "who" was decided by where a combatant sat in the list.
-            #
-            # Found with Power Lad in the O.K. Corral: he killed seven men
-            # and was shot at twice in twenty-five Phases, because he was
-            # appended last and so was offer #5 of 5 for everybody.
-            if step.target_id is not None:
-                aimed = [o for o in offers if o.target_id == step.target_id]
-                if not aimed:
-                    # Legality wins, as this class already says. Firing the
-                    # right KIND at the wrong MAN is worse than falling
-                    # through, because it looks like a decision.
+                if not offers:
                     continue
-                return self._record(aimed[0].action_id, tactic, plan,
+                # DOCTRINE NAMES A VICTIM, AND IT IS NOT DECORATION. Sixteen
+                # of the catalogue's tactics set `target_id`; this read the
+                # kind and took offers[0], which is the first offer in MENU
+                # order, which is roster order. So for every fight this
+                # engine ran, "who" was decided by where a combatant sat in
+                # the list. Found with Power Lad in the O.K. Corral: he
+                # killed seven men and was shot at twice in twenty-five
+                # Phases, because he was appended last and so was offer #5
+                # of 5 for everybody.
+                if step.target_id is not None:
+                    offers = [o for o in offers if o.target_id == step.target_id]
+                    if not offers:
+                        # Legality wins, as this class already says. Firing
+                        # the right KIND at the wrong MAN is worse than
+                        # falling through, because it looks like a decision.
+                        continue
+                return self._record(offers[0].action_id, tactic, plan,
                                     situation=situation)
-            return self._record(offers[0].action_id, tactic, plan,
-                                situation=situation)
-
         # Falling through to the fallback IS a decision, and this class
         # says so --- but it must be visible as one, or a fight driven
         # entirely by the fallback reads as doctrine working.
