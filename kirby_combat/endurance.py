@@ -133,14 +133,16 @@ def tracks_endurance(template, combatant) -> bool:
     return bool(getattr(template, "manage_endurance", False))
 
 
-def spend_end(session, combatant_id: str, cost: int):
+def spend_end(session, combatant_id: str, cost: int, *, roller):
     """Take END off a combatant --- the one door for a spend.
 
     WHAT HE HAS, THEN STUN (6E2 p.133). A man out of END who still wants to act
     may spend STUN as END: 1d6 STUN Only damage, with no defense, for every 2
     END or part of 2; he can Knock himself Out this way, and END never goes
     below 0. So the END he has is spent, and whatever is
-    left of ``cost`` is rolled off the session's own dice as STUN
+    left of ``cost`` is rolled as STUN with ``roller``, the fight's dice, a
+    required argument like every rolling path (batch D fix round 2; None
+    only where nothing is owed)
     (``reason="stun_for_end"``); he is Knocked Out the moment that takes him
     to 0, as any STUN loss does. Before this, the spend was clamped at zero
     and nothing more was charged, so a man out of END fired for free for
@@ -167,11 +169,10 @@ def spend_end(session, combatant_id: str, cost: int):
         )
     short = cost - spend
     if short > 0:
-        if session.dice_roller is None:
-            raise ValueError(
-                f"{combatant_id!r} owes {short} END in STUN (6E2 p.133) and the "
-                "session has no dice_roller to roll it with")
-        stun = sum(session.dice_roller.roll_dice(math.ceil(short / 2), 6))
+        from kirby_combat.fight_dice import owed
+
+        dice = owed(roller, f"{combatant_id!r}'s {short} END in STUN (6E2 p.133)")
+        stun = sum(dice.roll_dice(math.ceil(short / 2), 6))
         session, _ = record_vitals_change(
             session, combatant_id, stun=-stun, reason="stun_for_end",
             caused_by=combatant_id,
@@ -180,7 +181,7 @@ def spend_end(session, combatant_id: str, cost: int):
 
 
 def pay_for_movement(session, combatant_id: str, *, mode: str, used_m: float,
-                     template):
+                     template, roller):
     """Charge him for ``used_m`` metres of ``mode`` (6E1 p.158), where the
     campaign counts END, from the pool the mode draws on (`pay_end`). Reads
     his full move's END off `movement_view`."""
@@ -194,7 +195,7 @@ def pay_for_movement(session, combatant_id: str, *, mode: str, used_m: float,
     cap = max(caps, key=lambda c: c.combat_m)
     return pay_end(session, combatant_id, movement_end(
         cap.end_cost, used_m=used_m, combat_m=cap.combat_m),
-        power=cap, template=template)
+        power=cap, template=template, roller=roller)
 
 
 # ---------------------------------------------------------------------------
@@ -274,7 +275,7 @@ def _record_reserve_change(session, combatant_id: str, reserve_id: str,
     ))
 
 
-def pay_end(session, combatant_id: str, cost: int, *, power, template):
+def pay_end(session, combatant_id: str, cost: int, *, power, template, roller):
     """Pay ``cost`` END for ``power`` from the pool it draws on.
 
     THE ONE DOOR. A power bought to draw on an Endurance Reserve is paid
@@ -286,17 +287,17 @@ def pay_end(session, combatant_id: str, cost: int, *, power, template):
     combatant = session.combatants.get(combatant_id)
     if combatant is None or cost <= 0 or not tracks_endurance(template, combatant):
         return session
-    return spend_from(session, combatant_id, cost, power=power)
+    return spend_from(session, combatant_id, cost, power=power, roller=roller)
 
 
-def spend_from(session, combatant_id: str, cost: int, *, power):
+def spend_from(session, combatant_id: str, cost: int, *, power, roller):
     """Take ``cost`` from the pool ``power`` draws on, whatever the campaign
     says about routine END --- for what is always paid, a Push (6E2 p.135:
     a power fed by an Endurance Reserve can be Pushed, 6E1 p.207). `pay_end` is this behind the campaign's switch."""
     if cost <= 0 or combatant_id not in session.combatants:
         return session
     if not draws_on_reserve(power):
-        return spend_end(session, combatant_id, cost)
+        return spend_end(session, combatant_id, cost, roller=roller)
     reserve, have = drawing_reserve(session, combatant_id)
     spend = min(int(cost), max(0, have))
     if spend <= 0:

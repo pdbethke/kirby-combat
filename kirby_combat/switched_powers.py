@@ -188,7 +188,7 @@ def _row(session, combatant_id: str, payload: dict, *, by_engine: bool):
     ))
 
 
-def turn_on(session, actor, switch: Switched, *, template):
+def turn_on(session, actor, switch: Switched, *, template, roller):
     """He turns it on: a declaration, its END (p.130), and the row."""
     from kirby_combat.session.apply import apply_event
     from kirby_combat.session.events import ActionDeclared, make_author_combatant
@@ -206,7 +206,7 @@ def turn_on(session, actor, switch: Switched, *, template):
         parameters={"power_xmlid": switch.terms.xmlid},
     ))
     session, unpaid = pay_for_the_phase(session, actor.id, actor.at_split(power),
-                                        template=template)
+                                        template=template, roller=roller)
     if unpaid is not None:
         raise ValueError(f"{actor.id!r} could not pay for {switch.terms.noun}: "
                          f"{unpaid.value}")

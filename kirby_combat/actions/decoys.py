@@ -100,7 +100,7 @@ def attack_decoy(
     )
     s = apply_event(session, declared)
     s = _spend_attack_end(s, s.combatants[actor.id], int(end_cost(power)), template,
-                          power=power)
+                          power=power, roller=roller)
     payload: dict[str, Any] = {
         "kind": action_kind,
         "target_id": image_id,

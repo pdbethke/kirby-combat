@@ -144,17 +144,15 @@ def _tracks_endurance(template, attacker) -> bool:
 
 
 def _spend_attack_end(session: CombatSession, attacker, cost: int,
-                      template, *, power) -> CombatSession:
+                      template, *, power, roller) -> CombatSession:
     """Take an attack's END off the attacker, when the campaign counts it.
 
-    Clamped at zero. HERO's rule for acting without the END to pay (take
-    STUN instead) is NOT implemented and is not claimed to be; this only
-    refuses to record a negative pool. The clamp happens BEFORE the
+    What he lacks is paid in STUN with ``roller``, the fight's dice
+    (`endurance.spend_end`, 6E2 p.133); a roller of None raises only when
+    that is owed. The END taken is clamped at what he has BEFORE the
     event, deliberately: `apply_vitals_delta` clamps nothing, so the
     number in the log has to be the number that was really taken, or a
     replay and the fight that ran would differ by whatever the clamp ate.
-    (That is the END-clamp lesson from the earlier replay work, stated
-    the other way round.)
 
     An attacker the session does not know is not an error here the way a
     missing TARGET is: pure resolution is routinely handed a combatant
@@ -172,7 +170,8 @@ def _spend_attack_end(session: CombatSession, attacker, cost: int,
     # FROM THE POOL THE POWER DRAWS ON: his own END, or an Endurance
     # Reserve (6E1 p.207). ``power`` is required, so every spend says which;
     # None is a spend with no power behind it (STR, an EGO escape).
-    return pay_end(session, combatant.id, cost, power=power, template=template)
+    return pay_end(session, combatant.id, cost, power=power, template=template,
+                   roller=roller)
 
 
 def cover_ocv_for_level(level: int) -> int:
@@ -466,7 +465,7 @@ def _record_failed_activation(
 
 def _record_blocked_attack(
     session: CombatSession, attack: AttackInput, template: CombatTemplate,
-    block: BlockResult, *, declaration_event_id: str | None, action_type: str,
+    block: BlockResult, *, declaration_event_id: str | None, action_type: str, roller,
 ) -> tuple[CombatSession, AttackResult]:
     """Log an attack a Block stopped, and return a null result.
 
@@ -488,7 +487,7 @@ def _record_blocked_attack(
     # draws nothing.
     end_spent = int(resolve_attack(attack, template).end_spent or 0)
     s = _spend_attack_end(session, attack.attacker, end_spent, template,
-                          power=attack.power)
+                          power=attack.power, roller=roller)
     decl_id = declaration_event_id
     if decl_id is None:
         declared = ActionDeclared(
@@ -855,7 +854,7 @@ def resolve_attack_in_session(
         return _record_blocked_attack(
             s, attack, template, block,
             declaration_event_id=declaration_event_id,
-            action_type=action_type,
+            action_type=action_type, roller=roller
         )
     session = s
 
@@ -965,7 +964,7 @@ def resolve_attack_in_session(
     # spend is a `VitalsChanged` row and `apply_event` applies it.
     if not paid:
         s = _spend_attack_end(s, attack.attacker, int(result.end_spent or 0),
-                              template, power=attack.power)
+                              template, power=attack.power, roller=roller)
 
     # STUNNING AGAINST A DRAINED CON. `AttackAction.resolve` is a pure
     # resolver with no session, so it read the build's CON and could not

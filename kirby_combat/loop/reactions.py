@@ -615,7 +615,7 @@ def _held_at(session: "CombatSession", held: "HeldActionDeclared") -> tuple[int,
 
 
 def _lapsed(session: "CombatSession", held: "HeldActionDeclared") -> bool:
-    """6E2 p.22: his Held Action is lost when the next Segment in which he has a Phase starts, since he can hold only one Phase at a time."""
+    """6E2 p.22: his Held Action is lost when the next Segment that holds a Phase of his starts, since he can hold only one Phase at a time."""
     from kirby_combat.session.timeline import next_phase
     from kirby_combat.tables import segments_for_spd
 

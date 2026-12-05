@@ -664,7 +664,7 @@ def _placement_range_modifier(session: "CombatSession", actor, point, power) -> 
     return modifier + range_ocv_delta(session, actor.id, modifier)
 
 
-def _pay_for_the_use(session: "CombatSession", actor, power, template):
+def _pay_for_the_use(session: "CombatSession", actor, power, template, *, roller):
     """A use's price, hit or miss, as every power's use is paid: a Charge if
     it has them (6E1 p.334) and its END off the sheet (6E1 p.132;
     `upkeep.end_of`, which is 0 for a 0 END or Charged power)."""
@@ -674,7 +674,7 @@ def _pay_for_the_use(session: "CombatSession", actor, power, template):
     if charged(power):
         session = spend_a_charge(session, actor.id, power, why="use")
     return _spend_attack_end(session, session.combatants[actor.id],
-                             end_of(power), template, power=power)
+                             end_of(power), template, power=power, roller=roller)
 
 
 @resolves("image_decoy")
@@ -717,7 +717,7 @@ def _resolve_image_decoy(
     )
     # "Costs END: yes" (6E1 p.238), hit or miss; keeping it up costs it again
     # at each of his Phases (`kept_up.maintain_kept_up`).
-    new_session = _pay_for_the_use(new_session, actor, power, template)
+    new_session = _pay_for_the_use(new_session, actor, power, template, roller=roller)
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
         result=placement, events=_events_since(session, new_session),
@@ -1881,11 +1881,11 @@ def _resolve_drop_invisible(
     return _drop_kept(session, actor, action, KeptKind.INVISIBLE)
 
 
-def _turn_on(session, actor, action, switch, template) -> ResolvedAction:
+def _turn_on(session, actor, action, switch, template, *, roller) -> ResolvedAction:
     """He switches a personal power on (6E2 p.20; `switched_powers`)."""
     from kirby_combat.switched_powers import turn_on
 
-    new_session = turn_on(session, actor, switch, template=template)
+    new_session = turn_on(session, actor, switch, template=template, roller=roller)
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
         result=None, events=_events_since(session, new_session),
@@ -1900,7 +1900,7 @@ def _resolve_desolidify(
     """Desolidification on (6E1 p.192)."""
     from kirby_combat.switched_powers import Switched
 
-    return _turn_on(session, actor, action, Switched.DESOLID, template)
+    return _turn_on(session, actor, action, Switched.DESOLID, template, roller=roller)
 
 
 @resolves("turn_invisible")
@@ -1911,7 +1911,7 @@ def _resolve_turn_invisible(
     """Invisibility on (6E1 p.243)."""
     from kirby_combat.switched_powers import Switched
 
-    return _turn_on(session, actor, action, Switched.INVISIBLE, template)
+    return _turn_on(session, actor, action, Switched.INVISIBLE, template, roller=roller)
 
 
 @resolves("drop_image")
@@ -1964,7 +1964,7 @@ def _resolve_darkness_zone(
     # "Costs END: yes" (6E1 p.188): the use costs its END or a Charge, hit or
     # miss, as every power's use does; keeping the field up costs it again
     # at each of his Phases (`kept_up.maintain_kept_up`).
-    new_session = _pay_for_the_use(new_session, actor, power, template)
+    new_session = _pay_for_the_use(new_session, actor, power, template, roller=roller)
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
         result=result, events=_events_since(session, new_session),
@@ -2027,7 +2027,7 @@ def _resolve_grab_escape(
 
     new_session = _spend_attack_end(
         new_session, actor, str_escape_end_cost(own_str, casual=casual), template,
-        power=None)
+        power=None, roller=roller)
     if martial is not None and martial.grabber_falls and result.success:
         # A custom "[DAMAGE] vs Grabs, Target Falls": the break-out throws
         # the man who held him. RULING: on a successful escape, the only
@@ -2089,7 +2089,7 @@ def _resolve_escape_str(
 
     new_session = _spend_attack_end(
         new_session, actor, str_escape_end_cost(strength, casual=casual), template,
-        power=None)
+        power=None, roller=roller)
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
         result=result, events=_events_since(session, new_session),
@@ -2175,7 +2175,7 @@ def _resolve_escape_ego(
     from kirby_combat.actions.recording import _spend_attack_end
 
     new_session = _spend_attack_end(new_session, actor, ego_escape_end_cost(ego),
-                                    template, power=None)
+                                    template, power=None, roller=roller)
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
         result=result, events=_events_since(session, new_session),
@@ -2395,7 +2395,7 @@ def _resolve_push(
     # `_spend_end` like every other spend, which puts it in the log. It
     # used to be folded straight onto the combatant and recorded nowhere,
     # so a replayed Push was free.
-    new_session = _spend_end(new_session, actor.id, 5, power=power)
+    new_session = _spend_end(new_session, actor.id, 5, power=power, roller=roller)
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
         result=result, events=_events_since(session, new_session),
@@ -2538,7 +2538,7 @@ def _resolve_force_wall(
         "wall_id": wall_id if placement["hit"] else None,
         "body": levels, **placement,
     })
-    new_session = _pay_for_the_use(new_session, actor, power, template)
+    new_session = _pay_for_the_use(new_session, actor, power, template, roller=roller)
     if not placement["hit"]:
         return ResolvedAction(
             session=new_session, kind=action.kind, action_id=action.action_id,
@@ -2692,7 +2692,7 @@ def _resolve_move(
 
     new_session, outcome = move_toward(
         session, actor.id, destination,
-        mode=mode, distance_m=allowance, template=template,
+        mode=mode, distance_m=allowance, template=template, roller=roller
     )
     if outcome is None:
         raise UnresolvableAction(action.kind, action.action_id)
@@ -2736,7 +2736,7 @@ def _reposition(session, actor, action, *, template, roller, then_attack: bool):
                  else _move_capacity(actor, mode))
     new_session, outcome = move_toward(
         session, actor.id, Position(x, y, z),
-        mode=mode, distance_m=allowance, template=template,
+        mode=mode, distance_m=allowance, template=template, roller=roller
     )
     if outcome is None:
         raise UnresolvableAction(action.kind, action.action_id)
@@ -2807,18 +2807,18 @@ def _resolve_reposition(
         caps = [c for c in actor.movement_view() if c.mode == mode]
         out = replace(out, session=_spend_end(
             out.session, actor.id, cost,
-            power=max(caps, key=lambda c: c.combat_m) if caps else None))
+            power=max(caps, key=lambda c: c.combat_m) if caps else None, roller=roller))
     return out
 
 
-def _spend_end(session, combatant_id: str, cost: int, *, power):
+def _spend_end(session, combatant_id: str, cost: int, *, power, roller):
     """Take a Push's END: the Pushed reposition (6E2 p.135) and the Pushed
     attack (6E2 p.135), from the pool the pushed power draws on --- A power fed
     by an Endurance Reserve can be Pushed (6E1
     p.207). See `kirby_combat.endurance.spend_from`."""
     from kirby_combat.endurance import spend_from
 
-    return spend_from(session, combatant_id, cost, power=power)
+    return spend_from(session, combatant_id, cost, power=power, roller=roller)
 
 
 @resolves("reposition_strike", "move_strike")
@@ -3159,7 +3159,7 @@ def _resolve_pick_up_weapon(
             dest = Position(*action.reposition_dest)
             session, _ = move_toward(session, actor.id, _stop_at_reach(
                 position_of(session.scene, actor.id), dest, reach),
-                mode="running", distance_m=_half_move(actor), template=template)
+                mode="running", distance_m=_half_move(actor), template=template, roller=roller)
         here = position_of(session.scene, actor.id)
         if here is None or distance_3d(here, spot) > reach + 1e-6:
             raise UnresolvableAction(action.kind, action.action_id)
@@ -3663,7 +3663,7 @@ def _climb(session, actor, action: LegalAction, *, fast: bool, roller, template)
         distance = _math.dist((start.x, start.y, start.z), (x, y, z))
         new_session, outcome = move_toward(
             session, actor.id, dest, mode="climbing", distance_m=distance,
-            template=template,
+            template=template, roller=roller
         )
         if outcome is None:
             raise UnresolvableAction(action.kind, action.action_id)
@@ -3804,7 +3804,7 @@ def _resolve_move_to_cover(
     mode = action.mode or "running"
     new_session, outcome = move_toward(
         session, actor.id, Position(x, y, z),
-        mode=mode, distance_m=_half_move(actor, mode), template=template,
+        mode=mode, distance_m=_half_move(actor, mode), template=template, roller=roller
     )
     if outcome is None:
         raise UnresolvableAction(action.kind, action.action_id)
@@ -3850,7 +3850,7 @@ def _resolve_disengage(
     mode = action.mode or "running"
     new_session, outcome = move_toward(
         session, actor.id, Position(x, y, z),
-        mode=mode, distance_m=_full_move(actor, mode), template=template,
+        mode=mode, distance_m=_full_move(actor, mode), template=template, roller=roller
     )
     if outcome is None:
         raise UnresolvableAction(action.kind, action.action_id)

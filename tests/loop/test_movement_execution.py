@@ -235,7 +235,7 @@ def test_commit_move_records_a_decision_it_did_not_make():
     session = _session()
     moved, outcome = move_toward(
         session, "actor", Position(4.0, 0.0, 0.0),
-        mode="running", distance_m=12.0, template=TEMPLATE,
+        mode="running", distance_m=12.0, template=TEMPLATE, roller=session.dice_roller
     )
     assert position_of(moved.scene, "actor").x == pytest.approx(4.0)
 
@@ -250,7 +250,7 @@ def test_committing_with_no_scene_is_a_no_op_not_a_crash():
     ).start()
     out, outcome = move_toward(
         session, "actor", Position(1.0, 0.0, 0.0), mode="running", distance_m=12.0,
-        template=TEMPLATE,
+        template=TEMPLATE, roller=session.dice_roller
     )
     assert outcome is None
     assert out is session
@@ -267,6 +267,6 @@ def test_the_movement_event_carries_the_starting_position():
 
     session = _session()
     moved, _ = move_toward(session, "actor", Position(6.0, 0.0, 0.0),
-                           mode="running", distance_m=6.0, template=TEMPLATE)
+                           mode="running", distance_m=6.0, template=TEMPLATE, roller=session.dice_roller)
     (event,) = [e for e in moved.event_log if e.kind == "MovementResolved"]
     assert event.from_pos == {"x": 0.0, "y": 0.0, "z": 0.0, "facing": 0.0}

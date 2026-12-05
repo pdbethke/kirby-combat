@@ -573,7 +573,7 @@ def maintain_constant_attacks(session, actor_id: str, *, template, roller):
         # maintained power pays (`upkeep`; its RULING: he stops rather than
         # burn STUN for END).
         session, unpaid = pay_for_the_phase(session, actor_id, power,
-                                            template=template)
+                                            template=template, roller=roller)
         if unpaid is not None:
             session = _end(session, effect.id, LingeringEnd(unpaid.value))
             continue
@@ -741,7 +741,7 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         author=make_author_combatant(attacker_id),
         declaration_event_id=decl_id, result_payload=payload,
     ))
-    s = _spend_attack_end(s, attack.attacker, cost, template, power=attack.power)
+    s = _spend_attack_end(s, attack.attacker, cost, template, power=attack.power, roller=roller)
     s = apply_side_effects(s, attack, template, roller=roller, failed=False)
     if to_hit.hit and not on_cover:
         s = begin_lingering(s, attacker_id=attacker_id, target_id=target_id,

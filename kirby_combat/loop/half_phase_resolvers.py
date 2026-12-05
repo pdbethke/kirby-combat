@@ -41,7 +41,7 @@ def _resolve_half_move(
     destination, mode, allowance = closing
     moved, outcome = move_toward(
         session, actor.id, destination, mode=mode,
-        distance_m=allowance, template=template,
+        distance_m=allowance, template=template, roller=roller
     )
     if outcome is None:
         raise UnresolvableAction(action.kind, action.action_id)
@@ -155,7 +155,7 @@ def _resolve_attack_entangle(
                   "target_dcv": int(to_hit.effective_dcv),
                   "surprise_per_dice": surprise_per_dice(rolled, victim.id, actor.id)}
 
-    s = _spend_attack_end(rolled, actor, end_cost(power), template, power=power)
+    s = _spend_attack_end(rolled, actor, end_cost(power), template, power=power, roller=roller)
     if not to_hit.hit:
         s = _record_outcome(s, actor, action, {
             "kind": action.kind, "target_id": victim.id, "paralysis": paralysis,

@@ -297,7 +297,7 @@ def test_a_held_action_is_used_before_the_next_mans_phase():
 
 
 def test_a_held_action_lapses_when_his_next_phase_segment_begins():
-    """6E2 p.22: his Held Action is lost when the next Segment in which he has a Phase starts."""
+    """6E2 p.22: his Held Action is lost when the next Segment that holds a Phase of his starts."""
     enc = _holding_encounter()
     chooser = Script()
     lapsed = []

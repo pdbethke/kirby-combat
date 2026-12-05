@@ -159,7 +159,7 @@ def maintain_kept_up(session, actor_id: str, *, template, roller):
         # p.404-406): the slot is on, so `at_split` is the priced copy.
         held = session.combatants[actor_id].at_split(power)
         session, unpaid = pay_for_the_phase(session, actor_id, held,
-                                            template=template)
+                                            template=template, roller=roller)
         if unpaid is not None:
             session = end_kept(session, item, unpaid)
     return session

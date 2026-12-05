@@ -24,7 +24,7 @@ folded forward like every other condition:
   than 2m a Phase (6E1 p.374): `not_after_moving` takes a Concentration power
   off the second half of a Phase whose first half moved him (RULING: every
   Half Phase movement offer counts as more than 2m; none is offered shorter).
-* ENDS: at the start of the next Segment in which he has a Phase (the same
+* ENDS: at the start of the next Segment that holds a Phase of his (the same
   reading `martial_arts.maneuver_dcv_delta` gives "until his next Phase"),
   or when STUN or BODY damage reaches him.
 

@@ -180,13 +180,13 @@ def _power_fields(power) -> dict:
             "power_name": getattr(power, "name", None)}
 
 
-def _pay(session, actor, power, shots: int, template):
+def _pay(session, actor, power, shots: int, template, *, roller):
     """END for each shot taken (6E1 p.329)."""
     from kirby_combat.actions.recording import _spend_attack_end
     from kirby_combat.endurance import end_cost
 
     return _spend_attack_end(session, actor, end_cost(power) * shots, template,
-                             power=power)
+                             power=power, roller=roller)
 
 
 def _knockback_order(power, dice_per_hit: list, template) -> list[tuple[Any, bool]]:
@@ -257,7 +257,7 @@ def _resolve_autofire(
         "margin": to_hit.margin, **_power_fields(power),
         "surprise_per_dice": surprise_per_dice(s, target.id, actor.id),
     })
-    s = _pay(s, actor, power, shots, template)
+    s = _pay(s, actor, power, shots, template, roller=roller)
     s = apply_side_effects(s, base, template, roller=roller, failed=False)
 
     dice = [_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power)))
@@ -311,7 +311,7 @@ def _area_burst(session, actor, action: LegalAction, base, shots: int, *,
             "kind": AUTOFIRE, "autofire_misses": True, "target_id": action.target_id,
             "hit": False, "shots_fired": missed, **_power_fields(power),
         })
-        s = _pay(s, actor, power, missed, template)
+        s = _pay(s, actor, power, missed, template, roller=roller)
     return ResolvedAction(session=s, kind=action.kind, action_id=action.action_id,
                           result=results, events=_events_since(session, s))
 
@@ -370,7 +370,7 @@ def _resolve_autofire_spray(
         "target_id": ids[0], "shots_fired": shots, "line_m": round(line_m, 2),
         "line_penalty": penalty, **_power_fields(power),
     })
-    s = _pay(s, actor, power, shots, template)
+    s = _pay(s, actor, power, shots, template, roller=roller)
     s = apply_side_effects(s, probe, template, roller=roller, failed=False)
     results = []
     for shot, tid in enumerate(ids, start=1):

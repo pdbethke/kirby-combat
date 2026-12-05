@@ -237,7 +237,7 @@ def move_toward(
     *,
     mode: str,
     distance_m: float,
-    template,
+    template, roller,
 ) -> tuple["CombatSession", MovementOutcome | None]:
     """Decide a move, commit it, and charge for it, in that order.
 
@@ -264,6 +264,6 @@ def move_toward(
     session = commit_move(session, combatant_id, outcome)
     session = pay_for_movement(
         session, combatant_id, mode=mode,
-        used_m=distance_3d(start, outcome.landing), template=template,
+        used_m=distance_3d(start, outcome.landing), template=template, roller=roller
     )
     return session, outcome

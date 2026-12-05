@@ -372,7 +372,7 @@ def _free_spot_near(session: "CombatSession", combatant_id: str, point):
     return None
 
 
-def come_back(session: "CombatSession", combatant_id: str) -> tuple["CombatSession", bool, str]:
+def come_back(session: "CombatSession", combatant_id: str, *, roller) -> tuple["CombatSession", bool, str]:
     """Spend his Phase coming back. Returns ``(session, goes_on, note)``:
     ``goes_on`` is True when he is back with a Half Phase still his, and
     the caller must not spend the slot."""
@@ -411,7 +411,7 @@ def come_back(session: "CombatSession", combatant_id: str) -> tuple["CombatSessi
     # The trip back is a move, and moving costs END (6E1 p.158).
     session = pay_end(session, combatant_id, movement_end(
         int(back.capability.end_cost), used_m=moved, combat_m=back.combat_m),
-        power=back.capability, template=session.template)
+        power=back.capability, template=session.template, roller=roller)
     arrived = end is target
     if arrived:
         session = _say_he_is_back(session, combatant_id, end, back.mode)

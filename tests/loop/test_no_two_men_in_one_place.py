@@ -84,7 +84,7 @@ def test_a_half_move_toward_him_stops_within_reach_too():
 def test_a_man_already_within_reach_does_not_walk_onto_him():
     s = _session(r=(10, 10, 0), e=(10.8, 10, 0))
     moved, _ = move_toward(s, "r", Position(10.8, 10, 0), mode="running",
-                           distance_m=40, template=RAW_HEROIC)
+                           distance_m=40, template=RAW_HEROIC, roller=s.dice_roller)
     assert _where(moved, "r") == Position(10, 10, 0), "he stays where he is"
 
 
@@ -93,7 +93,7 @@ def test_a_move_to_where_somebody_stands_ends_short_of_him():
     somebody else is standing on it."""
     s = _session(r=(10, 10, 0), e=(80, 80, 0), o=(30, 10, 0))
     moved, _ = move_toward(s, "r", Position(30, 10, 0), mode="running",
-                           distance_m=40, template=RAW_HEROIC)
+                           distance_m=40, template=RAW_HEROIC, roller=s.dice_roller)
     here = _where(moved, "r")
     assert abs(distance_3d(here, _where(moved, "o")) - PERSONAL_SPACE_M) < 1e-6
     assert here.x < 30, "short of him, on the way in"

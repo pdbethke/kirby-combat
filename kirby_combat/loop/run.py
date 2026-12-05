@@ -1336,7 +1336,7 @@ def run_phase(
     if _roster.is_off_board(actor_id):
         from kirby_combat.off_board import come_back
 
-        session, goes_on, note = come_back(session, actor_id)
+        session, goes_on, note = come_back(session, actor_id, roller=roller)
         if not goes_on:
             session, spent = _mark_acted(session, actor_id)
         return _done(session, notes=[note])

@@ -595,7 +595,7 @@ def maintain_standing_areas(session, actor_id: str, *, template, roller):
         # A Charge or its END (6E1 p.129, p.369, p.403; `upkeep`, whose
         # RULING is the one this always made: he stops rather than burn STUN).
         session, unpaid = pay_for_the_phase(session, actor_id, power,
-                                            template=template)
+                                            template=template, roller=roller)
         if unpaid is not None:
             session = end_area(session, area.id, StandingEnd(unpaid.value))
             continue
@@ -1014,7 +1014,7 @@ def raise_damage_shield(session, actor, power, *, template, roller):
         },
     ))
     session = _spend_attack_end(session, session.combatants[actor.id],
-                                end_cost(power), template, power=power)
+                                end_cost(power), template, power=power, roller=roller)
     return establish(session, owner_id=actor.id, power=power, point=None,
                      axis=(1.0, 0.0), covered_id=actor.id, affected=(),
                      use_event_id=declared.id)

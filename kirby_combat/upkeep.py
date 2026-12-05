@@ -205,7 +205,7 @@ def _charge_source(session, owner_id: str, power: Any) -> Any:
 
 
 def pay_for_the_phase(session, owner_id: str, power: Any, *, template,
-                      end: int | None = None):
+                      end: int | None = None, roller):
     """Pay to keep ``power`` up this Phase: a Charge if it has them (6E1
     p.369, p.403), and its END (p.129-130). ``(session, None)`` when paid,
     ``(session, reason)`` when he cannot --- in which case nothing is spent.
@@ -227,7 +227,7 @@ def pay_for_the_phase(session, owner_id: str, power: Any, *, template,
     if is_charged:
         session = spend_a_charge(session, owner_id, source, why="upkeep")
     session = _spend_attack_end(session, session.combatants[owner_id], cost,
-                                template, power=power)
+                                template, power=power, roller=roller)
     return session, None
 
 
