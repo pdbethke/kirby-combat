@@ -4186,17 +4186,22 @@ def _build_attack_power(
     if xmlid == "STR":
         range_value = 0
     else:
-        # Whether the object STATES the attribute, without evaluating it:
-        # `hasattr` would swallow an AttributeError raised inside kirby-cost's
-        # property and call it "states no range_value".
-        if not ("range_value" in getattr(power, "__dict__", {})
-                or any("range_value" in vars(k) for k in type(power).__mro__)):
+        # Read it, and tell "states no range_value" from a fault INSIDE the
+        # cost engine's property by the AttributeError's own `name`:
+        # `hasattr` swallowed the second as the first. (A held weapon is a
+        # proxy forwarding through __getattr__, so the class cannot be asked
+        # instead.)
+        try:
+            raw = power.range_value
+        except AttributeError as missing:
+            if missing.name != "range_value":
+                raise
             raise RangeNotStated(
                 f"{getattr(power, 'name', '?')!r} ({xmlid}, id "
                 f"{getattr(power, 'id', '?')}) states no range_value: pass "
                 "the cost engine's (kirby-cost GenericObject.range_value, "
-                "metres, -1 for Line Of Sight)")
-        range_value = int(power.range_value)
+                "metres, -1 for Line Of Sight)") from missing
+        range_value = int(raw)
     # NO RANGE (-1/2, HD's NORANGE; NORANGEMODIFIER is the +1/2 Advantage,
     # a different thing). kirby-cost already gives it 0; kept explicit.
     if _has_modifier(power, "NORANGE"):
