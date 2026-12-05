@@ -30,7 +30,7 @@ def _ensure_registry() -> None:
     )
     # The rest of a combatant's derived views (see hero_view.CombatantSnapshot).
     from kirby_combat.hero_view import (
-        DefenceTerms, MartialManeuverView, SlotEffect, SlotStep,
+        DefenceTerms, MartialManeuverView, SlotDefenses, SlotEffect, SlotStep,
     )
     from kirby_combat.perception import SenseCapability
     from kirby_combat.side import Side
@@ -86,7 +86,7 @@ def _ensure_registry() -> None:
         CombatSession, CombatTemplate, EventAuthor,
         MovementCapability, FrameworkView, SlotView, EnduranceReserve,
         MartialManeuverView, SenseCapability, Side,
-        SlotStep, SlotEffect, DefenceTerms, PricedSlotView,
+        SlotStep, SlotEffect, SlotDefenses, DefenceTerms, PricedSlotView,
     ]:
         _register(cls)
     # The shaped-attack modifiers an AttackPower carries
@@ -506,8 +506,8 @@ def _views_from_dict(data: dict, CombatantSnapshot, *, in_hero_id: bool,
         slot_defence_terms={
             str(sid): from_dict(t) for sid, t in data["slot_defence_terms"].items()},
         slot_defenses={
-            str(sid): [from_dict(d) for d in items]
-            for sid, items in data["slot_defenses"].items()},
+            str(sid): from_dict(share)
+            for sid, share in data["slot_defenses"].items()},
         in_hero_id=in_hero_id,
         other_identity=other_identity,
     )

@@ -397,9 +397,12 @@ def test_a_resistant_pd_slot_reads_the_same_live_and_rebuilt(held):
 
 # ---- A Hardened PD Multipower slot, live and rebuilt -------------------
 
-def _hardened_shell_man(counted: bool):
+def _hardened_shell_man(counted: bool, neighbours: bool = False):
     """The Resistant PD 10 slot above, Hardened too (6E1 p.149), marked
-    AFFECTS_TOTAL "No" (HD's usual marking) or, ``counted``, "Yes"."""
+    AFFECTS_TOTAL "No" (HD's usual marking) or, ``counted``, "Yes".
+    ``neighbours``: with a Flash Defense bought before the Multipower and a
+    Resistant Protection after it, so the slot's item has a place between
+    two others in `defense_view`."""
     from kirby_cost.io.build_json import build_from_json
 
     from kirby_combat.hero_view import HeroCombatant
@@ -411,6 +414,8 @@ def _hardened_shell_man(counted: bool):
         "disad_points": 50, "experience": 0,
         "characteristics": [{"xmlid": x, "levels": 0} for x in _CHARS],
         "powers": [
+            *([{"id": "990804", "xmlid": "FLASHDEFENSE", "name": "Shades",
+                "levels": 5, "option_id": "SIGHTGROUP"}] if neighbours else []),
             {"id": "990801", "xmlid": "MULTIPOWER", "name": "Tricks",
              "base_cost": 30.0},
             {"id": "990802", "xmlid": "PD", "name": "Shell", "levels": 10,
@@ -419,15 +424,18 @@ def _hardened_shell_man(counted: bool):
              "modifiers": [{"xmlid": "RESISTANT"}, {"xmlid": "HARDENED"}]},
             {"id": "990803", "xmlid": "ENERGYBLAST", "name": "Zap",
              "levels": 4, "input": "ED", "parent": "990801"},
+            *([_rp("990805", "Field", pd=4, ed=4)] if neighbours else []),
         ],
         "skills": [], "perks": [], "talents": [], "martial_arts": [],
         "disadvantages": [], "equipment": []})
     return HeroCombatant.from_build(hero, id="t")
 
 
+@pytest.mark.parametrize("neighbours", [False, True])
 @pytest.mark.parametrize("counted", [False, True])
 @pytest.mark.parametrize("held", ["full", "none"])
-def test_a_hardened_pd_slot_reads_the_same_live_and_rebuilt(held, counted):
+def test_a_hardened_pd_slot_reads_the_same_live_and_rebuilt(
+        held, counted, neighbours):
     """6E1 p.404-406: the slot gives what the split holds; 6E1 p.149 and
     p.327: Armor Piercing acts against half a defense that is not Hardened.
     Held in full, Resistant Hardened PD 10 over natural PD 2, hit with AP:
@@ -437,17 +445,30 @@ def test_a_hardened_pd_slot_reads_the_same_live_and_rebuilt(held, counted):
     rebuilt man kept the written Hardened item whatever the split (a PD/ED
     slot's `SlotEffect` carried no items to swap); marked "No", the written
     list holds no item for the slot while its rung, held, has one, so the
-    swap takes out the written share (`slot_defenses`), not the rung's."""
-    man = _hardened_shell_man(counted)
+    swap takes out the written share (`slot_defenses`), not the rung's.
+
+    With ``neighbours`` (a Flash Defense before the Multipower, a Resistant
+    Protection after it) the items keep their LIVE ORDER rebuilt too: the
+    slot's item goes where the walk reads the slot, between the two, even
+    when the written list holds none for it (review M1 of batch A: it went
+    to the head of the list). Their points are on the sheet, so the
+    defense against Armor Piercing is the Hardened slot's 10 over natural
+    PD 2 and the Field's resistant PD 4, halved together: 2 + 4 = 6 halves
+    to 3 (resistant 4 to 2), and the 10 stays: 13, 12 resistant."""
+    man = _hardened_shell_man(counted, neighbours)
     (fw,) = man.framework_view()
     shell = next(sl for sl in fw.slots if sl.name == "Shell")
     split = {sl.slot_id: 0 for sl in fw.slots}
     split[shell.slot_id] = shell.active_points if held == "full" else 0
     live = replace(man, state=replace(
         man.state, slot_points={fw.framework_id: split}))
-    want = (11, 10) if held == "full" else (1, 0)
+    want = {(False, "full"): (11, 10), (False, "none"): (1, 0),
+            (True, "full"): (13, 12), (True, "none"): (3, 2)}[neighbours, held]
     items = live.defense_view()
-    assert bool(items) == (held == "full")
+    names = [i.name for i in items]
+    assert names == {(False, "full"): ["Shell"], (False, "none"): [],
+                     (True, "full"): ["Shades", "Shell", "Field"],
+                     (True, "none"): ["Shades", "Field"]}[neighbours, held]
     for who in (live, _rebuilt(live), _rebuilt(_rebuilt(live))):
         assert who.defense_view() == items
         d = compute_defense(who, _attack(ap=1))

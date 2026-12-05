@@ -450,7 +450,8 @@ class CombatantSnapshot:
     #: written total need not hold, and a Resistant PD slot read rPD -10 off.
     slot_defence_terms: dict
     #: Each framework slot's items in ``defenses`` AS WRITTEN (slot id ->
-    #: list of `DefenseItem`), off the same walk and classification, so a
+    #: `SlotDefenses`: its items and their place), off the same walk and
+    #: classification, so a
     #: Hardened PD/ED slot HD marks AFFECTS_TOTAL "No" holds no item here,
     #: as it holds none there. A rebuilt combatant takes these out of the
     #: recorded items and puts in the ones his split's rung gives
@@ -678,6 +679,21 @@ class SlotEffect:
     def nothing(cls) -> "SlotEffect":
         return cls(attack=None, defenses=[], movement=[],
                    defence=DefenceTerms.none(), characteristics={})
+
+
+@dataclass
+class SlotDefenses:
+    """One framework slot's share of the recorded defense items AS WRITTEN
+    (`CombatantSnapshot.slot_defenses`): its ``items``, and ``at``, the index
+    in the written `defenses` list where the walk (`defence_purchases`)
+    reads the slot, so its items begin there. A slot that wrote no items
+    still has a place: a rebuilt combatant puts the items his split's rung
+    gives at ``at``, where the live walk puts them, and not at the head of
+    the list (review M1 of batch A). A slot the walk never reached (its
+    framework off in this identity) takes its framework's place."""
+
+    at: int
+    items: list[DefenseItem]
 
 
 @dataclass
@@ -962,13 +978,38 @@ class HeroCombatant(Stunnable, CombatParticipant):
         from kirby_cost.io.framework_access import framework_kind, framework_slots
 
         build = self._build()
-        out: dict = {_slot_id_of(slot): []
-                     for fw in build.powers or [] if framework_kind(fw) is not None
-                     for slot in framework_slots(build, fw)}
-        for read in self._as_bought()._defence_purchases():
-            key = _slot_id_of(read.purchase)
-            if key in out:
-                out[key] = out[key] + _defense_items_of(read)
+        bought = self._as_bought()
+        # The walk itself, watched: each purchase it visits (whether or not
+        # it reads it) and the number of written items before it, so every
+        # slot has a place in the written list even when it wrote nothing.
+        visited: list = []
+
+        def fit(purchase):
+            read = bought._defence_fit(purchase)
+            visited.append((purchase, read))
+            return read
+
+        reads = iter(defence_purchases(build, fit=fit,
+                                       held_slots=bought._held_slots()))
+        place: dict = {}
+        items_of: dict = {}
+        written = 0
+        for purchase, read in visited:
+            key = _slot_id_of(purchase)
+            place.setdefault(key, written)
+            if read is not None:
+                got = _defense_items_of(next(reads))
+                items_of[key] = items_of.get(key, []) + got
+                written += len(got)
+        out: dict = {}
+        for fw in build.powers or []:
+            if framework_kind(fw) is None:
+                continue
+            for slot in framework_slots(build, fw):
+                key = _slot_id_of(slot)
+                out[key] = SlotDefenses(
+                    at=place[key] if key in place else place[_slot_id_of(fw)],
+                    items=items_of.get(key, []))
         return out
 
     def _slot_characteristics_as_written(self) -> dict:
@@ -1385,13 +1426,15 @@ class HeroCombatant(Stunnable, CombatParticipant):
     def _defence_purchases(self) -> list:
         """`defence_purchases` of his build in his identity, each slot at
         his split: the one walk the stat block and `defense_view` share."""
-        def fit(purchase):
-            if not self._in_play(purchase):
-                return None
-            return self._fitted(purchase, _DEFENCE_WALK_XMLIDS)
-
-        return defence_purchases(self._build(), fit=fit,
+        return defence_purchases(self._build(), fit=self._defence_fit,
                                  held_slots=self._held_slots())
+
+    def _defence_fit(self, purchase):
+        """`defence_purchases`' ``fit`` for him: the purchase at his split,
+        or None when it is not in play in his identity or holds nothing."""
+        if not self._in_play(purchase):
+            return None
+        return self._fitted(purchase, _DEFENCE_WALK_XMLIDS)
 
     def _powers_fitted(self, xmlids: frozenset) -> list:
         """``hero.powers`` with each framework slot of a kind in ``xmlids`` at
@@ -1970,17 +2013,31 @@ class HeroCombatant(Stunnable, CombatParticipant):
             # a Hardened PD/ED slot HD leaves off the total as written has
             # no item there, while its rung, held, is on the sheet and has
             # one (as `slot_defence_terms` does for the stat block).
+            # Each slot's written items are swapped at their recorded place
+            # (`SlotDefenses.at`), so a slot that wrote none still gets its
+            # rung's items where the live walk reads them. Last place first,
+            # so the places before it still hold; slots sharing a place are
+            # spliced in reverse walk order, so they end in walk order.
             written = self._recorded().slot_defenses
+            order = list(written)
+            out = list(self._recorded().defenses)
             swaps = []
-            for slot_id, full, chosen in self._slot_choices():
+            for slot_id, _full, chosen in self._slot_choices():
                 if slot_id not in written:
                     raise KeyError(
                         f"the recording holds no written defense items for "
                         f"slot {slot_id!r}; re-record the combatant")
-                swaps.append((replace(full, defenses=list(written[slot_id])),
-                              chosen))
-            return self._recorded_split(
-                self._recorded().defenses, lambda e: e.defenses, swaps=swaps)
+                swaps.append((written[slot_id], order.index(slot_id), chosen))
+            for share, _, chosen in sorted(
+                    swaps, key=lambda w: (w[0].at, w[1]), reverse=True):
+                end = share.at + len(share.items)
+                if out[share.at:end] != share.items:
+                    raise ValueError(
+                        "the recording does not hold a slot's written defense "
+                        f"items {share.items!r} at {share.at}; it cannot be "
+                        "re-split")
+                out[share.at:end] = list(chosen.defenses)
+            return out
 
         items: list[DefenseItem] = []
         for read in self._defence_purchases():

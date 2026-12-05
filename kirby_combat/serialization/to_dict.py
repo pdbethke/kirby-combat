@@ -67,8 +67,8 @@ def _identity_record(record) -> dict[str, Any]:
         "defence_terms": to_dict(v.defence_terms),
         "slot_characteristics": {k: dict(c) for k, c in v.slot_characteristics.items()},
         "slot_defence_terms": {k: to_dict(c) for k, c in v.slot_defence_terms.items()},
-        "slot_defenses": {k: [to_dict(d) for d in items]
-                          for k, items in v.slot_defenses.items()},
+        "slot_defenses": {k: to_dict(share)
+                          for k, share in v.slot_defenses.items()},
     }
 
 
@@ -180,8 +180,7 @@ def to_dict(obj: Any) -> Any:
             "slot_defence_terms": {
                 k: to_dict(c) for k, c in view.slot_defence_terms.items()},
             "slot_defenses": {
-                k: [to_dict(d) for d in items]
-                for k, items in view.slot_defenses.items()},
+                k: to_dict(share) for k, share in view.slot_defenses.items()},
             # HIS OTHER IDENTITY (6E1 p.388), so a rebuilt man who changes
             # costume owns what the live one did. Always written: null for a
             # man with one identity.
