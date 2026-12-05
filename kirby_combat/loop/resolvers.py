@@ -2361,7 +2361,7 @@ def _resolve_push(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Push a power (6E2 p.133): +1 DC for +5 END.
+    """Push a power (6E2 p.135): +1 DC for +5 END.
 
     The offer promises exactly one DC for exactly five END, so this resolves
     the attack it names with one extra Damage Class and spends the END. It
@@ -2375,22 +2375,25 @@ def _resolve_push(
         raise UnresolvableAction(action.kind, action.action_id)
 
     target = session.combatants[action.target_id]
-    dice = whole_dice_rolled(power) + 1      # the pushed Damage Class
-    # The attack AS PUSHED. RULING R13 (controller, 2026-12-03): its dice
+    from kirby_combat.resolution.damage_taken import pushed_power
+
+    # The pushed Damage Class (6E2 p.99: a Killing die is 3 DC, so 1d6
+    # Killing pushed is 1d6+1; a Normal die is 1 DC). The attack AS PUSHED. RULING R13 (controller, 2026-12-03): its dice
     # carry the pushed Damage Class, so every reader of `power.damage_dice`
     # (Damage Negation's trim, which trims the attack as rolled; Reduced
     # Penetration's split, which takes added DCs before halving, 6E1 p.390)
     # reads the attack that is rolled, not the one on the sheet.
-    power = replace(power, damage_dice=dice)
+    power = pushed_power(power, 1)
     attack = AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, dice)), shots_fired=1
+        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
+        shots_fired=1
     )
     new_session, result = resolve_attack_in_session(
         session, attack, template, action_type="attack", roller=roller,
     )
-    # 6E2 p.133's price. The engine applies no END for a Push anywhere else,
+    # 6E2 p.135's price. The engine applies no END for a Push anywhere else,
     # so it is spent here rather than left owed -- and it goes through
     # `_spend_end` like every other spend, which puts it in the log. It
     # used to be folded straight onto the combatant and recorded nowhere,
@@ -2817,7 +2820,7 @@ def _resolve_reposition(
 
 def _spend_end(session, combatant_id: str, cost: int, *, power):
     """Take a Push's END: the Pushed reposition (6E2 p.135) and the Pushed
-    attack (6E2 p.133), from the pool the pushed power draws on --- "Characters
+    attack (6E2 p.135), from the pool the pushed power draws on --- "Characters
     can Push powers that get their END from an Endurance Reserve" (6E1
     p.207). See `kirby_combat.endurance.spend_from`."""
     from kirby_combat.endurance import spend_from

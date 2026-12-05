@@ -428,9 +428,8 @@ def test_str_goes_in_before_the_split_on_a_real_build():
 def test_a_pushed_dc_goes_in_before_the_split():
     """A Push's added Damage Class goes in BEFORE the halving (6E1 p.390;
     RULING R13, controller 2026-12-03: the power carries the pushed count).
-    2d6 Killing pushed is 3d6 here (the engine's Push adds a whole die; that
-    is Peter's open question, not this rule's): 9 DC, split 5 and 4, that is
-    1 1/2d6 then 1d6+1, three dice drawn."""
+    2d6 Killing pushed is 2d6+1 (7 DC: a Killing die is 3 DC, 6E2 p.99),
+    split 4 and 3, that is 1d6+1 then 1d6, two dice drawn."""
     from kirby_dice import RandomRoller
 
     import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
@@ -466,6 +465,6 @@ def test_a_pushed_dc_goes_in_before_the_split():
             break
     else:
         raise AssertionError("no push hit in 59 seeds")
-    a, b, c = row.result_payload["dice_rolled"]["damage"]
-    assert row.result_payload["body_packets"] == [a + (b + 1) // 2, c + 1]
+    a, b = row.result_payload["dice_rolled"]["damage"]
+    assert row.result_payload["body_packets"] == [a + 1, b]
     assert divergence(step.session) == []

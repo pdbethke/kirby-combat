@@ -9,7 +9,7 @@
 cannot be found it returns True unconditionally, and an AUTHORED attack
 -- every combatant in the publishable shootout, and most of this suite --
 has no source power at all. So a Colt Peacemaker with six charges was
-offered as a Push, and Pushing it charged 5 END (6E2 p.133) out of a
+offered as a Push, and Pushing it charged 5 END (6E2 p.135) out of a
 gunfighter who should never have been able to spend it.
 
 The fallback is not wrong to be permissive: the bare STR strike has no

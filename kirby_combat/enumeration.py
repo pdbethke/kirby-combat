@@ -2475,7 +2475,7 @@ def enumerate_actions(
                 target_ids=tuple(e.id for e in reachable_enemies),
             ))
     # PR-47: Push — spend +5 END for +1 DC on a specific attack
-    # (6E2 p133). Per-power × per-enemy variant of attack with the
+    # (6E2 p.135). Per-power × per-enemy variant of attack with the
     # cost/damage tradeoff. We surface one "push" option per
     # (attack power × alive enemy) so the picker can choose which
     # attack to push without exploding the menu.
@@ -2501,7 +2501,11 @@ def enumerate_actions(
                 # 6E2 p.135: nothing to spend, nothing to Push.
                 if not _pushable(ap):
                     continue
-                base = ap.damage_dice or 0
+                from kirby_combat.resolution.damage_taken import pushed_power
+
+                # The dice as the resolver will roll them: a Killing die is
+                # 3 DC (6E2 p.99), so 1d6K pushed is 1d6+1K, not 2d6K.
+                pushed = pushed_power(ap, 1)
                 actions.append(LegalAction(
                     action_id=_power_action_id("push", enemy.id, ap),
                     kind="push",
@@ -2510,8 +2514,8 @@ def enumerate_actions(
                     power_name=ap.name or None,
                     summary=(
                         f"PUSH {pname} vs {_friendly(enemy)}: "
-                        f"+1 DC ({base + 1}d6 instead of {base}d6) "
-                        f"for +5 END (6E2 p133)"
+                        f"+1 DC ({dice_label(pushed)} instead of "
+                        f"{dice_label(ap)}) for +5 END (6E2 p.135)"
                     ),
                     _attack_view=ap,
                 ))

@@ -3,7 +3,7 @@
 RULING R13 (controller, 2026-12-03): the pushed or spread count rides on the
 power (`damage_dice`), so Damage Negation (6E1 p.185: it reduces the attack
 before the roll) trims the attack that is actually rolled. Before, a Push's
-extra Damage Class (6E2 p.133) was the first die Negation threw away, and a
+extra Damage Class (6E2 p.135) was the first die Negation threw away, and a
 Spread's (6E2 p.52) trim was taken of the unspread count, so Negation
 missed it entirely. POINTS behaviour change for those two maneuvers against
 Damage Negation.

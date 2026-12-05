@@ -111,6 +111,22 @@ def trimmed_power(power, dcs_remove: int):
     gave. A Normal die is one DC and its half die and pips are not DCs
     (6E2 p.101), so the trim takes whole dice and leaves them.
     """
+    return _shifted_by_dcs(power, -dcs_remove)
+
+
+def pushed_power(power, dcs_add: int):
+    """``power`` with ``dcs_add`` Damage Classes added: a Push (6E2 p.135
+    adds Active Points; 6E2 p.99: a DC is 5 of them). A Normal attack gains
+    a die per DC; a Killing attack climbs its own ladder, 3 DC to the die,
+    so 1d6 pushed one DC is 1d6+1, not 2d6."""
+    if dcs_add < 0:
+        raise ValueError(f"a Push adds Damage Classes; {dcs_add} is a trim")
+    return _shifted_by_dcs(power, dcs_add)
+
+
+def _shifted_by_dcs(power, delta: int):
+    """``power`` moved ``delta`` Damage Classes, never below none: the one
+    reading `trimmed_power` and `pushed_power` share (RULING R16)."""
     from dataclasses import replace
 
     from kirby_cost.engine.damage import KILLING, damage_classes, dice_for
@@ -118,12 +134,12 @@ def trimmed_power(power, dcs_remove: int):
     from kirby_combat.resolution.reduced_penetration import attack_dice
 
     if power.damage_type == KILLING:
-        left = dice_for(max(0, damage_classes(
-            attack_dice(power, power.damage_dice), KILLING) - dcs_remove),
+        moved = dice_for(max(0, damage_classes(
+            attack_dice(power, power.damage_dice), KILLING) + delta),
             KILLING)
-        return replace(power, damage_dice=left.full, half_die=left.half,
-                       plus_one=left.plus_one, minus_one=left.minus_one)
-    return replace(power, damage_dice=max(0, power.damage_dice - dcs_remove))
+        return replace(power, damage_dice=moved.full, half_die=moved.half,
+                       plus_one=moved.plus_one, minus_one=moved.minus_one)
+    return replace(power, damage_dice=max(0, power.damage_dice + delta))
 
 
 def damage_taken(power, target, dice, template, *, distance_m,

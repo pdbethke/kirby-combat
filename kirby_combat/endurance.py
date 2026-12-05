@@ -300,7 +300,7 @@ def pay_end(session, combatant_id: str, cost: int, *, power, template):
 
 def spend_from(session, combatant_id: str, cost: int, *, power):
     """Take ``cost`` from the pool ``power`` draws on, whatever the campaign
-    says about routine END --- for what is always paid, a Push (6E2 p.133:
+    says about routine END --- for what is always paid, a Push (6E2 p.135:
     "Characters can Push powers that get their END from an Endurance
     Reserve", 6E1 p.207). `pay_end` is this behind the campaign's switch."""
     if cost <= 0 or combatant_id not in session.combatants:

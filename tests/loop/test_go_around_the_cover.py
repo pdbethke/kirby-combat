@@ -168,7 +168,7 @@ def test_a_man_with_no_damaging_attack_behind_a_wall_still_gets_a_menu():
 def test_a_flier_with_no_damaging_attack_behind_a_wall_still_gets_a_menu():
     """The same man with a PUSHABLE mode (Flight, a power with an Active
     Point cost): the pushed-vantage offer carries the attack it keeps, so a
-    man with no damaging attack is offered no push (6E2 p.133) --- and the
+    man with no damaging attack is offered no push (6E2 p.135) --- and the
     menu does not crash building one."""
     import dataclasses
 

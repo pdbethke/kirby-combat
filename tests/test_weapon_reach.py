@@ -283,7 +283,7 @@ def _offered(session, who, kind):
 
 @pytest.mark.parametrize("kind", ["push", "spread"])
 def test_push_and_spread_offered_at_the_weapons_reach(kind):
-    """A Push (6E2 p.133) and a Spread (6E2 p.52) of a melee attack are
+    """A Push (6E2 p.135) and a Spread (6E2 p.52) of a melee attack are
     offered where THAT attack reaches (6E2 p.56 plus its weapon's, p.203):
     the pole's at 3m, not at 4m. A 3d6 pole, so a Spread has dice to give."""
     def session_at(gap):

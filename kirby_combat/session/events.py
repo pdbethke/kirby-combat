@@ -187,7 +187,7 @@ class VitalsChanged(BaseEvent):
     So the change itself is an event, and `apply_event` is the only thing
     that writes a vital. The deltas are SIGNED and they are DELTAS, not
     resulting values: `stun=-14` is fourteen STUN taken off him,
-    `end=-5` is a Push paid for (6E2 p.133). That is the opposite
+    `end=-5` is a Push paid for (6E2 p.135). That is the opposite
     discipline from `AdjustmentFaded.remaining_delta` and
     `PresenceFaded.segments_remaining`, which carry absolutes, and
     deliberately so --- those fold a running effect forward and this
