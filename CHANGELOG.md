@@ -24,6 +24,9 @@ Every change here is a defect fixed or a ruling on a rule the book leaves open, 
 ### The O.K. Corral benchmark
 Run by the controller on batch A (items 1-3 above): 34 phases, {'Earps': 3} standing, unchanged from 0.43.0. The batch B result is below.
 
+### Performance: no cache for the Brace and weapons folds (batch B item 4)
+`actions.brace.braced` and `weapons.weapons_in_play` fold the event log each time they are asked. Measured under cProfile over the whole O.K. Corral benchmark (34 phases, 16 men and horses, 7.2 s wall): `braced` 108 calls, under 0.01 s (0.0%); `weapons_in_play` 34 calls, 0.02 s (0.3%); every menu build (`enumerate_actions`) together 0.49 s (7.4%). A cache keyed on the log would save under 0.3% and add a staleness risk to replay parity, so none was added.
+
 ### Known limits / not built
 - **Brace against an object (RULING F1, controller 2026-12-05) is NOT built.** F1 has Brace offered when a ranged attack's only targets are objects, with its +2 OCV against the Range Modifier on the `attack_construct` roll. There is no such roll: `attack_construct` and Rapid Fire at a construct auto-hit (`loop/resolvers._resolve_attack_construct`, `_rapid_fire_at_construct`), the known divergence from 6E2 p.172 (an object of human size is DCV 3, Target Size per 6E2 p.53) documented in `resolution/object_damage.py`. Offered now, a Brace would only halve his DCV. Waiting on a decision: build the object Attack Roll at both object doors first, then F1.
 
