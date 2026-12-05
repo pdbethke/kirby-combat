@@ -20,6 +20,7 @@ route a STR contest through `str_escape_dice`. So this is its own pair,
 and `escape:grab:*` ids keep the resolver's routing unambiguous.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from tests.test_enumeration import _StubPower, _combatant
 from kirby_combat.enumeration import enumerate_actions
@@ -30,7 +31,7 @@ def _escapes(grabbed_by):
     actor = _combatant(id="frank", powers=[gun])
     enemy = _combatant(id="doc", powers=[gun])
     return [a for a in enumerate_actions(actor, [enemy], grabbed_by=grabbed_by,
-                                         distances={"doc": 1.0})
+                                         distances={"doc": 1.0}, sight=Sight.unobstructed())
             if a.kind == "escape_str"]
 
 

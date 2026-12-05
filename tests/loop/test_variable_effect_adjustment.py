@@ -17,6 +17,7 @@ choice (`LegalAction.choice`), and the seat answers with the offer id plus
 distinct, each one the power may reach. The bare offer id is not an answer.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from types import SimpleNamespace
 
@@ -81,7 +82,7 @@ def _menu(session, actor_id="blight"):
     actor = session.combatants[actor_id]
     others = [c for c in session.combatants.values() if c.id != actor_id]
     return enumerate_actions(actor, [c for c in others if c.side != actor.side],
-                             allies=[c for c in others if c.side == actor.side])
+                             allies=[c for c in others if c.side == actor.side], sight=Sight.unobstructed())
 
 
 def _drains(menu):

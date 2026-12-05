@@ -23,6 +23,7 @@ landing is "written onto the Scene", and it is the single choke point that
 further out would mean four call sites agreeing about what a move is.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter                        # tests/loop/conftest.py
 from kirby_combat.scene.scene import (
@@ -106,7 +107,7 @@ def test_a_whole_fight_records_its_movement():
     session = _session()
     menu = enumerate_actions(
         session.combatants["tom"], [session.combatants["virgil"]],
-        has_scene=True, scene=session.scene,
+        has_scene=True, scene=session.scene, sight=Sight.unobstructed(),
     )
     move = next((m for m in menu if m.kind == "move"), None)
     assert move is not None, f"no move offered; kinds were {sorted({m.kind for m in menu})}"

@@ -19,6 +19,7 @@ wired into the loop either: `run_phase` passed no `physical_entangle`, so
 an Entangled man got his whole menu, and nothing put him at DCV 0.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from test_mental_combat_bites import (
     TEMPLATE, _Dice, _Power, _Records, _mindwright, _fight, _offer, _person,
@@ -133,7 +134,7 @@ def _menu_of_mark_offers(session):
     physical, paralysis = _entangle_holds(session, "mark")
     mark = session.combatants["mark"]
     return enumerate_actions(mark, [session.combatants["psi"]],
-                             physical_entangle=physical, mental_paralysis=paralysis)
+                             physical_entangle=physical, mental_paralysis=paralysis, sight=Sight.unobstructed())
 
 
 def test_ego_escape_rolls_ego_over_five_dice_against_its_mental_defense():

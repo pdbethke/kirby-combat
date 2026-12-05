@@ -10,6 +10,7 @@ point is that every reader of his powers --- here the defences
 `combat_stats()` totals --- loses the dispelled one.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from fixtures.terms import terms_stated
 
@@ -62,7 +63,7 @@ def _fight(*, levels: int = 16, input: str = "Force Field") -> CombatSession:
 
 
 def _dispel_offer(session):
-    menu = enumerate_actions(session.combatants["null"], [session.combatants["lad"]])
+    menu = enumerate_actions(session.combatants["null"], [session.combatants["lad"]], sight=Sight.unobstructed())
     return [a for a in menu if a.kind == "dispel"]
 
 

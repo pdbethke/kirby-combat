@@ -443,6 +443,8 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         # A truce called and answered: folded by `kirby_combat/truce.py`.
         "TruceOffered", "TruceAccepted", "TruceBroken",
         "FightRead",
+        # A perception roll, replayed by `kirby_combat/sight.py`.
+        "PerceptionRolled",
         # A Dive for Cover's roll and its outcome: folded by
         # `kirby_combat/statuses.py` (prone, in the air); the move rides on
         # its own `MovementResolved`.

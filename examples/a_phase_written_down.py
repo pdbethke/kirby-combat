@@ -29,6 +29,7 @@ Exercises:
   - the whole loop driven by that chooser, to a decision
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from kirby_cost.builder import GearEconomy
 
@@ -189,7 +190,7 @@ def main() -> None:
     from kirby_combat.enumeration import enumerate_actions
 
     situation = PhaseSituation(
-        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor)),
+        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor), sight=Sight.unobstructed()),
         enemies=roster.enemies_of(actor), allies=roster.allies_of(actor),
         session=live, segment=live.timeline.segment, turn=live.timeline.turn,
     )

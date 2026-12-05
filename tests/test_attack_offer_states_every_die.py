@@ -8,6 +8,7 @@ The resolver has always rolled the half die and added the pip
 (``resolution/damage.py``); only the page the chooser reads was wrong.
 The Haymaker offer already wrote them, so the two shared nothing.
 """
+from kirby_combat.sight import Sight
 from kirby_combat import enumerate_actions
 from kirby_combat.enumeration import dice_label
 from kirby_combat.hero_view import HeroCombatant
@@ -40,7 +41,7 @@ def test_a_pip() -> None:
 def test_bokors_digitalis_dust_is_offered_as_what_it_rolls() -> None:
     bokor = HeroCombatant.from_build(require_authored("Bokor"))
     ravel = HeroCombatant.from_build(require_authored("Ravel"), id="ravel")
-    offers = [a.summary for a in enumerate_actions(bokor, [ravel])
+    offers = [a.summary for a in enumerate_actions(bokor, [ravel], sight=Sight.unobstructed())
               if a.kind == "attack" and "Digitalis" in a.summary]
     assert offers, "Digitalis dust should be on Bokor's menu"
     assert all("0d6+1K" in s for s in offers), offers

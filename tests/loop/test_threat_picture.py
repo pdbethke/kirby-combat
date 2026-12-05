@@ -2,6 +2,7 @@
 it reaches the fighter now, which defences answer it, and how many of his own
 squad an area would catch (squad tactics spec, section 2)."""
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import sys
 import uuid
@@ -264,7 +265,7 @@ def test_cover_that_blinds_him_to_the_only_enemy_is_neither_listed_nor_offered(m
     me = s.combatants["me"]
     enemies = Roster(s).enemies_of(me)
     menu = enumerate_actions(me, enemies, has_scene=True, scene=s.scene,
-                             distances=distances_from(s.scene, me, enemies))
+                             distances=distances_from(s.scene, me, enemies), sight=Sight.unobstructed())
     assert not [a for a in menu if a.kind == "move_to_cover"]
 
 
@@ -291,7 +292,7 @@ def _cover_fight(away_m, monkeypatch):
     from kirby_combat.loop.run import distances_from
     enemies = Roster(s).enemies_of(me)
     menu = enumerate_actions(me, enemies, has_scene=True, scene=s.scene,
-                             distances=distances_from(s.scene, me, enemies))
+                             distances=distances_from(s.scene, me, enemies), sight=Sight.unobstructed())
     return threat_picture(_situation(s)), [a for a in menu if a.kind == "move_to_cover"]
 
 

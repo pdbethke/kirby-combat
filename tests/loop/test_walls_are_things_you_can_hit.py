@@ -17,6 +17,7 @@ This is the first of the four things that needs --- and three of the four
 already exist.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import blast, fighter               # tests/loop/conftest.py
 from kirby_combat.enumeration import enumerate_actions
@@ -57,7 +58,7 @@ def _menu(scene):
     return enumerate_actions(
         actor, [fighter("ike", side=Side.named("y"))],
         has_scene=True, scene=scene, movement=list(actor.movement_view()),
-        constructs=constructs_in(scene) or None,
+        constructs=constructs_in(scene) or None, sight=Sight.unobstructed(),
     )
 
 

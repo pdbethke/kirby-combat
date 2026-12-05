@@ -19,6 +19,7 @@ Found by Codex's review of 2026-09-23 (`docs/review-2026-09-23.md`),
 not by this suite.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import re
 from dataclasses import replace
@@ -94,7 +95,7 @@ def _menu(session, actor_id: str):
     return enumerate_actions(
         actor, enemies, has_scene=True, scene=session.scene,
         distances=distances_from(session.scene, actor, enemies),
-        movement=list(actor.movement_view()),
+        movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
 
 

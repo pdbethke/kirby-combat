@@ -15,6 +15,7 @@ Protection 15 PD/15 ED, fixed (45). Built on the corpus's Ravel (his own
 Multipower emptied and refilled) so every effect is priced by kirby-cost.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 
@@ -77,7 +78,7 @@ def _foe():
 
 
 def _splits(actor):
-    return [a for a in enumerate_actions(actor, [_foe()]) if a.kind == "reallocate"]
+    return [a for a in enumerate_actions(actor, [_foe()], sight=Sight.unobstructed()) if a.kind == "reallocate"]
 
 
 # ── the offer ──────────────────────────────────────────────────────────────
@@ -149,7 +150,7 @@ def test_an_armed_man_with_enemies_up_may_still_put_it_all_into_flight():
     """The "don't disarm him" guard is not the split offer's (spec §5.3):
     everything into Flight to escape is a legal, smart split."""
     hero = _merrick()
-    menu = enumerate_actions(hero, [_foe()])
+    menu = enumerate_actions(hero, [_foe()], sight=Sight.unobstructed())
     assert any(a.kind == "attack" for a in menu), "he is armed"
     [offer] = [a for a in menu if a.kind == "reallocate"]
     assert "All in Wind Riding" in [p.name for p in offer.choice.presets]

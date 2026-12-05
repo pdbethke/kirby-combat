@@ -29,6 +29,7 @@ gate already asks. So `Construct` gains `portable`, and `pickup` asks
 that instead of guessing from `kind`.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter                      # tests/loop/conftest.py
 from kirby_combat.enumeration import enumerate_actions
@@ -97,7 +98,7 @@ def _menu(scene, actor=None):
         actor, [fighter("ike", side=Side.named("cow"))],
         has_scene=True, scene=scene,
         constructs=list(scene.constructs),
-        movement=list(actor.movement_view()),
+        movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
 
 

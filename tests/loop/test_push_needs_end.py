@@ -20,6 +20,7 @@ modifiers as well as the power's own. So enumeration ASKS it rather than
 re-deriving a second, disagreeing copy of the same rule.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import blast, fighter          # tests/loop/conftest.py
 from kirby_combat.enumeration import enumerate_actions
@@ -44,7 +45,7 @@ def _gunman(uses_end: bool):
 
 def _pushes(actor):
     enemy = fighter("mark", side=Side.named("outlaw"))
-    return [a for a in enumerate_actions(actor, [enemy]) if a.kind == "push"]
+    return [a for a in enumerate_actions(actor, [enemy], sight=Sight.unobstructed()) if a.kind == "push"]
 
 
 def test_a_weapon_on_charges_is_not_offered_a_push():

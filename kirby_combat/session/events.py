@@ -904,6 +904,27 @@ class FightRead(BaseEvent):
 
 
 @dataclass
+class PerceptionRolled(BaseEvent):
+    """A perception roll he made at the top of his Phase (`kirby_combat.sight`).
+
+    A Fringe PER roll within 2 m of an Invisible man (6E1 p.340), or the PER
+    vs Stealth contest against a Hidden one. ``dice`` is every roll drawn, in
+    order, so `Sight.of` replays `perceive` to the same answer; the outcome
+    is kept beside it for a reader of the log. It holds until his next Phase
+    begins (6E2 p.127). Audit-only: no fold changes state.
+    """
+    kind: Literal["PerceptionRolled"] = field(default="PerceptionRolled", init=False)
+    combatant_id: str = ""
+    target_id: str = ""
+    dice: tuple[tuple[int, ...], ...] = ()
+    perceived_physical: bool = False
+    perceived_mental: bool = False
+    detail: tuple[str, ...] = ()
+    turn: int = 0
+    segment: int = 0
+
+
+@dataclass
 class SelfDestructRolled(BaseEvent):
     """The INT Roll a man makes at the top of his Phase to judge that his
     squad is lost (`kirby_combat/self_destruct.py`).
@@ -1495,6 +1516,7 @@ CombatEvent = (
     | TruceBroken
     | SelfDestructRolled
     | FightRead
+    | PerceptionRolled
     | RageTargeted
     | LingeringAttackApplied
     | LingeringAttackEnded

@@ -22,6 +22,7 @@ whole point of `cover_breakdown` is that hiding from one man while four
 others walk around it is a real trade a fighter can choose.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import blast, fighter               # tests/loop/conftest.py
 from kirby_combat.enumeration import enumerate_actions
@@ -56,7 +57,7 @@ def _cover_offers(scene, actor_id="virgil"):
     enemy = fighter("billy", side=Side.named("cow"))
     menu = enumerate_actions(
         actor, [enemy], has_scene=True, scene=scene,
-        movement=list(actor.movement_view()),
+        movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
     return [a for a in menu if a.kind == "move_to_cover"]
 
@@ -106,6 +107,6 @@ def test_cover_that_blocks_only_one_of_them_is_still_offered():
         actor,
         [fighter("billy", side=Side.named("cow")),
          fighter("frank", side=Side.named("cow"))],
-        has_scene=True, scene=scene, movement=list(actor.movement_view()),
+        has_scene=True, scene=scene, movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
     assert [a for a in menu if a.kind == "move_to_cover"]

@@ -49,7 +49,6 @@ from kirby_combat.action_time import (
 from kirby_combat.concentration import begin_if_concentrating, not_after_moving
 from kirby_combat.entangle_offers import attack_entangle_offers, ladder_for
 from kirby_combat.half_phase_offers import half_move_offers, snap_out_offers
-from kirby_combat.actions.flash import Flash
 from kirby_combat.identity import IDENTITY_KINDS, identity_changed_this_phase
 from kirby_combat.rage import RageMenu, rage_menu, rage_phase_start, rage_post_segment_12
 from kirby_combat.actions.reactive.abort import is_aborting
@@ -57,9 +56,10 @@ from kirby_combat.charges import spent_charges
 from kirby_combat.statuses import STUN_RECOVERY, stunned_or_recovering_for
 from kirby_combat.standing import breakfall_to_feet, is_prone
 from kirby_combat.mental.continuing import (
-    ENTRANCED, WITHDRAW_KINDS, mind_scan_locks, obey, roll_breakouts,
+    ENTRANCED, WITHDRAW_KINDS, obey, roll_breakouts,
 )
-from kirby_combat.concealment import break_hide, concealment_for
+from kirby_combat.concealment import break_hide
+from kirby_combat.sight import Sight
 from kirby_combat.actions.decoys import decoy_targets_for
 from kirby_combat.kept_up import kept_up
 from kirby_combat.loop.reactions import (
@@ -711,15 +711,15 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # is: it lives in the fight, not in the caller.
         actor_holding=_held is not None,
         held_construct_id=_held,
-        # WHO HE CANNOT SEE. `enumerate_actions` has always taken this map
-        # and this caller never passed one, so the perception gate ran
-        # blind to hiding: a man who had just vanished stayed on
-        # everybody's list of things to shoot, and the Phase he spent
-        # Hiding bought a log entry and nothing else. `concealment` folds
-        # it from the fight the same way `slot_allocation`,
-        # `spent_charges` and `actor_holding` are folded just above, and
-        # for the same reason -- it lives in the fight, not in the caller.
-        concealment=concealment_for(session, observer_id=actor_id),
+        # WHOM HE PERCEIVES, in one `Sight` read off the fight: who is
+        # Hidden or Invisible (a man who had just vanished stayed on
+        # everybody's list while this caller passed no concealment), his
+        # Flashed Sense Groups (6E2 p.9, p.127: a Sight-Flashed man drops to
+        # the blind tier), his Mind Scan locks (6E1 p.265's two-way
+        # circuit), and this Phase's RECORDED perception dice
+        # (`sight.roll_perception`, rolled at the top of his Phase; RULING
+        # F10). The gate, the adjustment offers and the page all read it.
+        sight=Sight.for_session(session, actor_id),
         # WHO IS ON HIS SIDE. Enumeration had only ever been handed
         # ENEMIES, so an ally-targeted offer had nothing to name --- Aid
         # and Healing surface with `target_id=None` for exactly that
@@ -734,10 +734,6 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # WHO IS ALREADY STABLE: a fallen ally someone has stopped bleeding
         # is offered no second roll (6E2 p.109), read off the log here.
         stabilized=frozenset(a.id for a in allies if is_stabilized(session, a.id)),
-        # WHOSE MINDS HE CAN REACH WITHOUT SEEING THEM: the Mind Scan locks
-        # this fight has established, his and the ones on him (6E1 p.265's
-        # two-way circuit). Owning Mind Scan reaches nobody by itself.
-        mind_scan_locks=mind_scan_locks(session, actor_id),
         # LOCKOUT (6E1 p.388): a framework slot bought with it shuts its
         # siblings out while it is in use. The parameter has existed since
         # the driver's PR-96 and this caller never passed it, so the
@@ -764,13 +760,6 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         block_follow_ups=block_follow_ups(session, actor_id),
         # A HAYMAKER IN THE AIR (6E2 p.70): no second one until it lands.
         haymaker_pending=_haymaker.pending(session, actor_id) is not None,
-        # WHAT HE CANNOT SENSE. `enumerate_actions` has taken his Flashed
-        # Sense Groups since Flash was built and this caller never passed
-        # them, so a man blinded by a Sight Flash was offered every shot
-        # that needs sight. A Flashed sense is skipped by `perceive`, so he
-        # drops to the blind tier: adjacent HtH only (6E2 p.9, p.127).
-        observer_flashed_groups=frozenset(
-            Flash.is_flashed(session, actor_id)[1]),
     )
     if partners:
         partner_ids = {c.id for c in partners}
@@ -1372,6 +1361,12 @@ def run_phase(
         from kirby_combat.fight_reading import read_the_fight
 
         session = read_the_fight(session, actor_id, roller)
+        # And whom he can find (RULING F10): a Fringe PER roll within 2 m
+        # of an Invisible man, a Hidden man's Stealth contest, rolled with
+        # the Phase's dice and recorded, so his menu replays it (`sight`).
+        from kirby_combat.sight import roll_perception
+
+        session = roll_perception(session, actor_id, roller)
 
     situation = _situation_for(session, actor_id)
     menu = situation.menu

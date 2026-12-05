@@ -19,6 +19,7 @@ the part-share cases a slot is made variable the way the loader marks one
 priced at a share.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 
@@ -85,7 +86,7 @@ def _offers(hero: HeroCombatant):
     s, _ = _session(hero)
     actor = s.combatants[hero.id]
     return enumerate_actions(actor, [s.combatants["ravel"]],
-                             slot_allocation=allocation_for(s, actor))
+                             slot_allocation=allocation_for(s, actor), sight=Sight.unobstructed())
 
 
 def _source_ids(offers, kind: str) -> set[str]:
@@ -169,7 +170,7 @@ def test_seam_the_resolver_rolls_the_dice_the_share_buys(kind, slot, points, ful
     s, template = _session(hero)
     actor = s.combatants[hero.id]
     offer = next(o for o in enumerate_actions(
-        actor, [s.combatants["ravel"]], slot_allocation=allocation_for(s, actor))
+        actor, [s.combatants["ravel"]], slot_allocation=allocation_for(s, actor), sight=Sight.unobstructed())
         if o.kind == kind)
     hit = 0
     for seed in range(1, 40):        # until one lands, so the effect is rolled
@@ -187,7 +188,7 @@ def test_seam_a_drain_resolves_at_the_dice_its_share_buys():
     s, template = _session(hero)
     actor = s.combatants[hero.id]
     offer = next(o for o in enumerate_actions(
-        actor, [s.combatants["ravel"]], slot_allocation=allocation_for(s, actor))
+        actor, [s.combatants["ravel"]], slot_allocation=allocation_for(s, actor), sight=Sight.unobstructed())
         if o.kind == "drain")
     assert int(offer._attack_view.levels) == int(priced.levels) < 3
     from kirby_combat.adjustments import effect_dice

@@ -8,6 +8,7 @@ boundaries (where a copy drifts first) and pin the two tactics to the
 shared function rather than to their own arithmetic.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import dataclass
 
@@ -111,7 +112,7 @@ def _recover_offered(actor) -> bool:
     from kirby_combat.enumeration import enumerate_actions
 
     return any(a.kind == "recover"
-               for a in enumerate_actions(actor, [], has_scene=False))
+               for a in enumerate_actions(actor, [], has_scene=False, sight=Sight.unobstructed()))
 
 
 def _fighter(*, stun: int, max_stun: int, end: int = 40):
@@ -186,7 +187,7 @@ def test_a_man_at_full_stun_and_no_body_is_not_offered_a_recovery():
     # reverted because a rule with no citation should not be in the code,
     # not because a fight was observed going wrong.
     assert is_down(dying) is True
-    assert enumerate_actions(dying, [], has_scene=False) == []
+    assert enumerate_actions(dying, [], has_scene=False, sight=Sight.unobstructed()) == []
 
 
 def test_the_gate_is_the_stun_rung_where_the_menu_can_still_be_seen():

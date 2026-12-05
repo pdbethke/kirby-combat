@@ -1,5 +1,6 @@
 """enumerate_actions offers attack:construct for tactically-relevant destructible cover (spec §3)."""
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import itertools
 from dataclasses import dataclass, field
@@ -135,7 +136,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         action_ids = [a.action_id for a in actions]
         assert any(aid.startswith("attack:construct:w1:") for aid in action_ids), (
@@ -151,7 +152,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         construct_actions = [a for a in actions if a.kind == "attack_construct"]
         assert construct_actions, "Expected at least one attack_construct action"
@@ -170,7 +171,7 @@ class TestConstructEnumeration:
         zone = _indestructible_zone()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[zone],
+            actor, [enemy], has_scene=True, constructs=[zone], sight=Sight.unobstructed(),
         )
         action_ids = [a.action_id for a in actions]
         assert not any(":construct:z:" in aid for aid in action_ids), (
@@ -185,7 +186,7 @@ class TestConstructEnumeration:
         )
         enemy = _combatant(id="e", name="Enemy")
 
-        actions = enumerate_actions(actor, [enemy], has_scene=True)
+        actions = enumerate_actions(actor, [enemy], has_scene=True, sight=Sight.unobstructed())
         construct_actions = [a for a in actions if a.kind == "attack_construct"]
         assert not construct_actions, "No construct actions when constructs not passed"
 
@@ -199,7 +200,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=False, constructs=[wall],
+            actor, [enemy], has_scene=False, constructs=[wall], sight=Sight.unobstructed(),
         )
         construct_actions = [a for a in actions if a.kind == "attack_construct"]
         assert not construct_actions
@@ -217,7 +218,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
         enemy = _combatant(id="e", name="Enemy")
 
-        actions = enumerate_actions(actor, [enemy], has_scene=True, constructs=[wall])
+        actions = enumerate_actions(actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed())
         construct_actions = [a for a in actions if a.kind == "attack_construct"]
         assert len(construct_actions) == 1, (
             f"Expected exactly 1 offer per construct, got {len(construct_actions)}"
@@ -239,7 +240,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         construct_actions = [a for a in actions if a.kind == "attack_construct"]
         assert not construct_actions, (
@@ -261,7 +262,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         construct_actions = [a for a in actions if a.kind == "attack_construct"]
         assert len(construct_actions) == 1, (
@@ -286,7 +287,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         rf = [
             a for a in actions
@@ -314,7 +315,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         rf = [
             a for a in actions
@@ -334,7 +335,7 @@ class TestConstructEnumeration:
         zone = _indestructible_zone()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[zone],
+            actor, [enemy], has_scene=True, constructs=[zone], sight=Sight.unobstructed(),
         )
         rf = [
             a for a in actions
@@ -353,7 +354,7 @@ class TestConstructEnumeration:
         wall = _destructible_wall()
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         construct_actions = [a for a in actions if a.kind == "attack_construct"]
         assert construct_actions, (
@@ -422,7 +423,7 @@ class TestForceWallStackingGuard:
 
         offers = [
             a for a in enumerate_actions(
-                actor, [enemy], has_scene=True, scene=_map(), constructs=[live_wall],
+                actor, [enemy], has_scene=True, scene=_map(), constructs=[live_wall], sight=Sight.unobstructed(),
             )
             if a.kind == "force_wall"
         ]
@@ -439,7 +440,7 @@ class TestForceWallStackingGuard:
 
         offers = [
             a for a in enumerate_actions(
-                actor, [enemy], has_scene=True, scene=_map(), constructs=[destroyed_wall],
+                actor, [enemy], has_scene=True, scene=_map(), constructs=[destroyed_wall], sight=Sight.unobstructed(),
             )
             if a.kind == "force_wall"
         ]
@@ -461,7 +462,7 @@ class TestForceWallStackingGuard:
 
         offers = [
             a for a in enumerate_actions(
-                actor, [enemy], has_scene=True, scene=_map(), constructs=[ally_wall],
+                actor, [enemy], has_scene=True, scene=_map(), constructs=[ally_wall], sight=Sight.unobstructed(),
             )
             if a.kind == "force_wall"
         ]
@@ -488,7 +489,7 @@ class TestOwnWallNotATarget:
         own_wall = _live_force_wall(owner_id="caster")
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[own_wall],
+            actor, [enemy], has_scene=True, constructs=[own_wall], sight=Sight.unobstructed(),
         )
         offending = [
             a for a in actions
@@ -509,7 +510,7 @@ class TestOwnWallNotATarget:
         enemy_wall = _live_force_wall(owner_id="enemy")
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[enemy_wall],
+            actor, [enemy], has_scene=True, constructs=[enemy_wall], sight=Sight.unobstructed(),
         )
         kinds = {
             a.kind for a in actions
@@ -531,7 +532,7 @@ class TestOwnWallNotATarget:
         wall = _destructible_wall()  # source_combatant_id defaults to None
 
         actions = enumerate_actions(
-            actor, [enemy], has_scene=True, constructs=[wall],
+            actor, [enemy], has_scene=True, constructs=[wall], sight=Sight.unobstructed(),
         )
         kinds = {
             a.kind for a in actions
@@ -562,5 +563,5 @@ def test_a_map_with_nothing_to_hide_behind_prices_no_half_move(monkeypatch):
         id="caster", powers=[_StubPower(xmlid="FORCEWALL", name="Arcane Shield")],
     )
     offers = enumerate_actions(actor, [_combatant(id="enemy")],
-                               has_scene=True, scene=_map(), constructs=[])
+                               has_scene=True, scene=_map(), constructs=[], sight=Sight.unobstructed())
     assert any(a.kind == "force_wall" for a in offers)

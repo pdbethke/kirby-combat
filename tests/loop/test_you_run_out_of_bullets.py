@@ -23,6 +23,7 @@ by firing the other. That is the same "identity is an id" lesson
 `_power_action_id` already refuses to compromise on.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import uuid
 from datetime import datetime, timezone
@@ -130,7 +131,7 @@ def _menu(actor, spent):
 
     return enumerate_actions(
         actor, [fighter("frank", side=Side.named("cow"))],
-        spent_charges=spent,
+        spent_charges=spent, sight=Sight.unobstructed(),
     )
 
 

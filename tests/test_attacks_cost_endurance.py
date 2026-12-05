@@ -33,6 +33,7 @@ reads Active Points off the dice count and gets roughly double: an 8d6
 Blast is 40 Active Points and costs 4 END, not 8.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -159,7 +160,7 @@ def test_a_fight_actually_drains_the_pool():
         combatants=[_guy("a", Side.named("x"), [_power(40)]),
                     _guy("b", Side.named("y"))],
     ).start()
-    menu = enumerate_actions(session.combatants["a"], [session.combatants["b"]])
+    menu = enumerate_actions(session.combatants["a"], [session.combatants["b"]], sight=Sight.unobstructed())
     attack = next(m for m in menu if m.kind == "attack")
 
     before = session.combatants["a"].state.current_end
@@ -195,7 +196,7 @@ def _tracked_fight(template):
         combatants=[_guy("a", Side.named("x"), [_power(40)]),
                     _guy("b", Side.named("y"))],
     ).start()
-    menu = enumerate_actions(session.combatants["a"], [session.combatants["b"]])
+    menu = enumerate_actions(session.combatants["a"], [session.combatants["b"]], sight=Sight.unobstructed())
     attack = next(m for m in menu if m.kind == "attack")
     before = session.combatants["a"].state.current_end
     out = resolve_chosen(session, session.combatants["a"], attack,

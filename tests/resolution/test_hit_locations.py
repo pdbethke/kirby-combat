@@ -33,6 +33,7 @@ the goblin takes 5 BODY."
 Eighteen and five, and this module must produce both.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -281,7 +282,7 @@ def test_the_loop_rolls_one():
         dice_roller=RandomRoller(seed=5), combatants=[a, t],
     ).start()
     attack = next(m for m in enumerate_actions(session.combatants["a"],
-                                               [session.combatants["t"]])
+                                               [session.combatants["t"]], sight=Sight.unobstructed())
                   if m.kind == "attack")
     out = resolve_chosen(session, session.combatants["a"], attack,
                          template=RAW_HEROIC, roller=RandomRoller(seed=5))

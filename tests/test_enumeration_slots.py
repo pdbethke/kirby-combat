@@ -7,6 +7,7 @@ slot_ids must produce TWO distinct action_ids — one must carry an NND
 No DB, no model — pure function, self-contained stub actors.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import itertools
 from dataclasses import dataclass, field
@@ -163,7 +164,7 @@ def test_two_same_xmlid_slots_yield_two_distinct_actions() -> None:
     """Two MP slots with the same xmlid (ENERGYBLAST) but distinct slot_ids
     must produce two distinct action_ids — no collision."""
     actor, enemy = _make_scene()
-    actions = enumerate_actions(actor, [enemy])
+    actions = enumerate_actions(actor, [enemy], sight=Sight.unobstructed())
     atk_ids = [a.action_id for a in actions if a.kind == "attack"]
 
     assert len(set(atk_ids)) == len(atk_ids), (
@@ -181,7 +182,7 @@ def test_avad_slot_summary_flags_bypass() -> None:
     """The AVAD slot's summary must carry 'NND' and 'bypass' so the picker
     knows it ignores normal PD/ED."""
     actor, enemy = _make_scene()
-    actions = enumerate_actions(actor, [enemy])
+    actions = enumerate_actions(actor, [enemy], sight=Sight.unobstructed())
     avad_actions = [
         a for a in actions
         if a.kind == "attack" and "NND" in (a.summary or "")
@@ -215,4 +216,4 @@ def test_a_plain_power_without_an_identity_is_refused() -> None:
     actor = _actor_with_mp_slots([plain_ap])
     enemy = _bare_combatant(id="bob", name="Bob")
     with pytest.raises(ValueError, match="carries no id"):
-        enumerate_actions(actor, [enemy])
+        enumerate_actions(actor, [enemy], sight=Sight.unobstructed())

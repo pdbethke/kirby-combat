@@ -14,6 +14,7 @@ Ravel is the subject because nearly his whole sheet is OIAID: "String
 Storm" (ENERGYBLAST), both Damage Reductions, two Force Fields, Flight.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 
@@ -130,7 +131,7 @@ def test_out_of_costume_he_owns_nothing_bought_for_it():
 def test_a_character_with_one_identity_is_not_offered_a_change():
     from kirby_combat.enumeration import enumerate_actions
 
-    menu = enumerate_actions(fighter("a"), [fighter("b")])
+    menu = enumerate_actions(fighter("a"), [fighter("b")], sight=Sight.unobstructed())
     assert not [a for a in menu if a.kind in (CHANGE_IDENTITY, CHANGE_IDENTITY_INSTANT)]
 
 

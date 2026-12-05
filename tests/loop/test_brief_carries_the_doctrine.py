@@ -27,6 +27,7 @@ advises. The chooser stays free to ignore it, exactly as
 on the menu.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -45,7 +46,7 @@ def _situation(*, hurt: bool = False):
     if hurt:
         actor = actor.with_state(current_stun=4)
     enemies = [fighter("mark", side=Side.named("b"), dex=10)]
-    menu = enumerate_actions(actor, enemies)
+    menu = enumerate_actions(actor, enemies, sight=Sight.unobstructed())
     # A SESSION, because the page reads its template (`page_knowledge`) to
     # know how to describe an enemy; these tests are about the doctrine.
     session = CombatSession.create(

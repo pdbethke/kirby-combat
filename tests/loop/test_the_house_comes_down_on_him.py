@@ -20,6 +20,7 @@ the rubble of a shack he just knocked over should shrug it off, and he
 does.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter                      # tests/loop/conftest.py
 from kirby_combat.collapse import collapse_damage_dice
@@ -95,7 +96,7 @@ def _throw_at_the_shack(session):
         actor, [session.combatants["ike"]], has_scene=True, scene=session.scene,
         constructs=constructs_in(session.scene) or None,
         movement=list(actor.movement_view()),
-        actor_holding=True, held_construct_id="wagon",
+        actor_holding=True, held_construct_id="wagon", sight=Sight.unobstructed(),
     )
     offer = next(a for a in menu
                  if a.kind == "throw_object" and a.target_id == "shack")

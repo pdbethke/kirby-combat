@@ -22,6 +22,7 @@ never offered an escape. `Grab.escape` exists; the escape ladder in
 a second resolver route, not a wiring fix.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from tests.test_enumeration import _StubPower, _combatant
 from kirby_combat.enumeration import enumerate_actions
@@ -33,7 +34,7 @@ def _throws(held) -> list[str]:
     enemy = _combatant(id="tom", powers=[gun])
     return [a.action_id for a in
             enumerate_actions(actor, [enemy], held_target_ids=held,
-                              distances={"tom": 1.0})
+                              distances={"tom": 1.0}, sight=Sight.unobstructed())
             if a.kind == "throw"]
 
 

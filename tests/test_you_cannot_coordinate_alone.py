@@ -27,6 +27,7 @@ join + execution semantics" per the offer's own comment. Recorded here
 so the remaining half is a known hole rather than an assumption.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from tests.test_enumeration import _StubPower, _combatant
 from kirby_combat.enumeration import enumerate_actions
@@ -39,7 +40,7 @@ def _coordinates(allies) -> list[str]:
     enemy = _combatant(id="wyatt", powers=[gun])
     return [a.action_id for a in
             enumerate_actions(actor, [enemy], allies=allies,
-                              distances={"wyatt": 30.0})
+                              distances={"wyatt": 30.0}, sight=Sight.unobstructed())
             if a.kind == "coordinate"]
 
 

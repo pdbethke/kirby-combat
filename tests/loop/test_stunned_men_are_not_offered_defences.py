@@ -22,6 +22,7 @@ benchmark exists to flex the engine, and this is what that looks like.
 Example paraphrased; this project ships no rules text.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -52,7 +53,7 @@ def _menu(*, can_abort: bool):
     ).start()
     actor = session.combatants["hurt"]
     enemies = [session.combatants["foe"]]
-    return enumerate_actions(actor, enemies, can_abort=can_abort)
+    return enumerate_actions(actor, enemies, can_abort=can_abort, sight=Sight.unobstructed())
 
 
 def test_a_stunned_man_is_offered_no_defensive_abort():

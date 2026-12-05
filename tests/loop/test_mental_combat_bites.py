@@ -15,6 +15,7 @@ directly is exactly the standard under which all of this sat unreached
 behind a green suite.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from fixtures.terms import terms_stated
 
@@ -301,7 +302,7 @@ def test_spare_is_not_offered_when_the_controller_is_his_only_enemy():
     which 6E1 p.256 puts beyond EGO+10 --- so `spare` is not on the menu,
     and `turn` is not either: he has no friends here to turn on."""
     psi, mark = _mindwright(), _person("mark", "gang", dex=30)
-    menu = enumerate_actions(psi, [mark])
+    menu = enumerate_actions(psi, [mark], sight=Sight.unobstructed())
     orders = {a.order for a in menu if a.kind == "mind_control"}
     assert orders == {"withdraw"}
 
@@ -344,7 +345,7 @@ def test_a_mentalist_who_sees_nobody_is_offered_a_scan_not_an_attack():
     """The prod defect itself: no line of sight, and Mental Blast / Mind
     Control offered anyway."""
     psi, mark, session, scene = _behind_the_wall()
-    menu = enumerate_actions(psi, [mark], has_scene=True, scene=scene)
+    menu = enumerate_actions(psi, [mark], has_scene=True, scene=scene, sight=Sight.unobstructed())
     kinds = {a.kind for a in menu if a.target_id == "mark"}
     assert "mind_scan" in kinds
     assert not kinds & {"mental_blast", "mind_control", "telepathy"}
@@ -353,7 +354,7 @@ def test_a_mentalist_who_sees_nobody_is_offered_a_scan_not_an_attack():
 def test_nobody_scans_a_mind_he_can_already_see():
     psi, mark = _mindwright(), _person("mark", "gang", dex=30)
     scene = _scene(wall=False, psi=(0.0, 5.0), mark=(20.0, 5.0))
-    menu = enumerate_actions(psi, [mark], has_scene=True, scene=scene)
+    menu = enumerate_actions(psi, [mark], has_scene=True, scene=scene, sight=Sight.unobstructed())
     assert "mind_scan" not in {a.kind for a in menu}
     assert "mental_blast" in {a.kind for a in menu}
 
@@ -372,7 +373,7 @@ def test_a_lock_lets_mental_powers_through_the_wall_and_runs_both_ways():
     assert mind_scan_locks(session, "psi") == {"mark"}
     assert mind_scan_locks(session, "mark") == {"psi"}     # 6E1 p.265's two-way circuit
     menu = enumerate_actions(psi, [mark], has_scene=True, scene=scene,
-                             mind_scan_locks=mind_scan_locks(session, "psi"))
+                             sight=Sight.for_session(session, "psi"))
     kinds = {a.kind for a in menu if a.target_id == "mark"}
     assert "mental_blast" in kinds and "mind_scan" not in kinds
     # An order he cannot hear is not given (6E1 p.266): no TELEPATHIC, no
@@ -384,7 +385,7 @@ def test_telepathic_mind_control_goes_through_a_lock():
     psi, mark, session, scene = _behind_the_wall(telepathic=True)
     session = _lock(session, psi)
     menu = enumerate_actions(psi, [mark], has_scene=True, scene=scene,
-                             mind_scan_locks=mind_scan_locks(session, "psi"))
+                             sight=Sight.for_session(session, "psi"))
     assert "mind_control" in {a.kind for a in menu}
 
 

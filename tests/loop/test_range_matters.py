@@ -21,6 +21,7 @@ The same shape as `MovementResolved`, `end_spent` and the hit-location
 multipliers: computed, correct, delivered nowhere.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter                        # tests/loop/conftest.py
 from kirby_combat.scene.scene import (
@@ -64,7 +65,7 @@ def _shoot(apart_m: float):
     target = session.combatants["virgil"]
     menu = enumerate_actions(
         actor, [target], has_scene=True, scene=session.scene,
-        distances=distances_from(session.scene, actor, [target]),
+        distances=distances_from(session.scene, actor, [target]), sight=Sight.unobstructed(),
     )
     attack = next((m for m in menu if m.kind == "attack"), None)
     assert attack is not None, f"no attack offered at {apart_m}m"
@@ -121,7 +122,7 @@ def test_a_fight_with_no_map_is_unchanged():
                     fighter("virgil", side=Side.named("law"))],
     ).start()
     actor = session.combatants["tom"]
-    menu = enumerate_actions(actor, [session.combatants["virgil"]])
+    menu = enumerate_actions(actor, [session.combatants["virgil"]], sight=Sight.unobstructed())
     attack = next(m for m in menu if m.kind == "attack")
     out = resolve_chosen(session, actor, attack, template=TEMPLATE,
                          roller=RandomRoller(seed=3))

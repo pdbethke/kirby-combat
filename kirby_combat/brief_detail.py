@@ -79,15 +79,6 @@ class Sighting:
         return self.physical or self.mental
 
 
-def _gate_kinds() -> tuple[frozenset[str], frozenset[str]]:
-    """The kinds the perception gate treats as mental, and the movement
-    kinds it lets through ungated. Read from enumeration, not restated, so
-    the page and the gate cannot disagree about a kind."""
-    from kirby_combat.enumeration import _MENTAL_ACTION_KINDS, _MOVEMENT_ACTION_KINDS
-
-    return _MENTAL_ACTION_KINDS, _MOVEMENT_ACTION_KINDS
-
-
 def page_is_judged(situation: "PhaseSituation") -> bool:
     """Whether this page describes enemies as the actor JUDGES them
     (`CombatTemplate.page_knowledge` is JUDGED) and not from their sheets.
@@ -117,8 +108,10 @@ def sightings(situation: "PhaseSituation") -> dict[str, Sighting]:
     The same inputs `run_phase` hands the menu's gate --- the scene, the
     concealment map folded from the fight, the Mind Scan locks AND his
     Flash --- read through the engine's one door,
-    `concealment.perception_of`, so the two answer the same question the
-    same way. It asked `perceive` itself and left out his Flash, so a man
+    `sight.Sight.of`, with this Phase's recorded perception dice, so the
+    two answer the same question the same way (fix round 1, RULING F10:
+    a contest the menu would have rolled is now read off the log, and the
+    page no longer guesses it from the offers the gate left). It asked `perceive` itself and left out his Flash, so a man
     Flashed in the Sight Group saw on his page and in his threat picture
     every enemy his menu offered him no shot at (batch B fix round 2,
     flagged; fixed in batch C item 5).
@@ -126,36 +119,17 @@ def sightings(situation: "PhaseSituation") -> dict[str, Sighting]:
     With no fight (a hand-built situation) there is no concealment, Flash or
     lock to read, and he is asked as the scene-less fight he is.
     """
-    from kirby_combat.perception import NoDice, WouldRoll, perceive
-    from kirby_combat.sense_penalties import as_sensing_observer
+    from kirby_combat.sight import Sight
 
     session = situation.session
     actor = situation.actor
-    if session is not None:
-        from kirby_combat.concealment import perception_of
-        from kirby_combat.mental.continuing import mind_scan_locks
-
-        locks = mind_scan_locks(session, actor.id)
-
-        def _perceive(other):
-            return perception_of(session, actor, other, roller=NoDice())
-    else:
-        locks = frozenset()
-
-        def _perceive(other):
-            return perceive(as_sensing_observer(actor), other, None,
-                            target_invisible=False, target_hidden=False,
-                            mind_scan_locked=False, roller=NoDice())
-
+    sight = (Sight.for_session(session, actor.id) if session is not None
+             else Sight.unobstructed())
+    scene = session.scene if session is not None else None
     out: dict[str, Sighting] = {}
     # Allies too: an Invisible friend is as unseen as an Invisible foe.
     for enemy in [*situation.enemies, *situation.allies]:
-        locked = enemy.id in locks
-        try:
-            p = _perceive(enemy)
-        except WouldRoll:
-            out[enemy.id] = _sighting_from_menu(situation, enemy.id, locked)
-            continue
+        p = sight.of(actor, enemy, scene)
         out[enemy.id] = Sighting(
             enemy_id=enemy.id,
             physical=bool(p.targetable_physical),
@@ -163,24 +137,6 @@ def sightings(situation: "PhaseSituation") -> dict[str, Sighting]:
             through_lock=bool(p.targetable_mental) and not p.targetable_physical,
         )
     return out
-
-
-def _sighting_from_menu(situation, enemy_id: str, locked: bool) -> Sighting:
-    """The contest's answer, read off the offers it left standing.
-
-    A movement offer names a man without perceiving him (the gate passes
-    those untouched), and a ``blind`` offer is the gate saying he is NOT
-    perceived and is being struck at anyway, so neither counts as seeing.
-    """
-    mental_kinds, movement_kinds = _gate_kinds()
-    named = [a for a in situation.menu
-             if a.target_id == enemy_id and not getattr(a, "targets_construct", False)
-             and a.kind not in movement_kinds]
-    physical = any(a.kind not in mental_kinds and not getattr(a, "blind", False)
-                   for a in named)
-    mental = physical or any(a.kind in mental_kinds for a in named)
-    return Sighting(enemy_id=enemy_id, physical=physical, mental=mental,
-                    through_lock=mental and not physical and locked)
 
 
 def perception_lines(situation: "PhaseSituation",

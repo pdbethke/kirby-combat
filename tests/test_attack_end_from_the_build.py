@@ -15,6 +15,7 @@ stated by hand (a synthetic fighter, a martial maneuver) still prices from
 its stated Active Points.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -171,7 +172,7 @@ def test_when_the_supply_is_spent_neither_slot_is_offered():
     slots = [str(a.source_id) for a in larkin.attacks if a.xmlid == "ENERGYBLAST"]
 
     def blasts(spent):
-        return [a for a in enumerate_actions(larkin, [other], spent_charges=spent)
+        return [a for a in enumerate_actions(larkin, [other], spent_charges=spent, sight=Sight.unobstructed())
                 if a.kind == "attack" and any(s in a.action_id for s in slots)]
 
     three = replace_log(session, [*_fired("l", slots[0])] * 1 + _fired("l", slots[1])

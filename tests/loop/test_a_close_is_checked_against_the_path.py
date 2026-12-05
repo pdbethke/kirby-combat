@@ -19,6 +19,7 @@ did work struck nobody; and the close's own `MovementResolved` was missing
 from the step's events.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from fixtures.terms import terms_stated
 
@@ -62,7 +63,7 @@ def _menu(session):
     a, b = session.combatants["a"], session.combatants["b"]
     return enumerate_actions(a, [b], has_scene=True, scene=session.scene,
                              distances=distances_from(session.scene, a, [b]),
-                             movement=list(a.movement_view()))
+                             movement=list(a.movement_view()), sight=Sight.unobstructed())
 
 
 def test_no_close_is_offered_through_a_wall():

@@ -96,7 +96,8 @@ def test_nobody_is_concealed_in_a_fight_with_no_hiding(plain_session):
 
 
 def test_the_driver_tells_enumeration_who_cannot_be_seen(hidden_session):
-    """`enumerate_actions` has always taken a `concealment` map and
+    """`enumerate_actions` has always taken a `concealment` map (now its
+    `sight.Sight`, fix round 1) and
     `loop/run.py` never passed one, so the perception gate ran blind to
     hiding: a man who had just vanished stayed on everybody's list of
     things to shoot, which is exactly the metagaming the perception line
@@ -115,7 +116,7 @@ def test_the_driver_tells_enumeration_who_cannot_be_seen(hidden_session):
     def spy(actor, enemies, **kwargs):
         if getattr(actor, "id", None) == blind_id:
             asked.append(True)
-            passed.update(kwargs.get("concealment") or {})
+            passed.update(kwargs["sight"].concealment)
         return original(actor, enemies, **kwargs)
 
     # Give the Segment an acting order. The fixture resolved its Hide

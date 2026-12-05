@@ -23,6 +23,7 @@ This is a demo script, not a test. Run with:
     .venv/bin/python examples/what_can_i_do.py
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import itertools
 from dataclasses import dataclass, field
@@ -101,16 +102,16 @@ def main() -> None:
 
     # No scene: the actor and one enemy, nothing else. This is the smallest
     # question the engine can be asked.
-    _show("Toe to toe, no terrain", enumerate_actions(brick, [thug]))
+    _show("Toe to toe, no terrain", enumerate_actions(brick, [thug], sight=Sight.unobstructed()))
 
     # Two enemies. Every attack offer is per (power x perceivable enemy), so
     # the menu grows with the target list rather than with the rules.
     goon = _combatant("goon", str_=10)
-    _show("Two enemies", enumerate_actions(brick, [thug, goon]))
+    _show("Two enemies", enumerate_actions(brick, [thug, goon], sight=Sight.unobstructed()))
 
     # No enemies at all: the defensive and preparatory offers remain, which
     # is what makes "nothing to attack" a legal position rather than a stall.
-    _show("Alone", enumerate_actions(brick, []))
+    _show("Alone", enumerate_actions(brick, [], sight=Sight.unobstructed()))
 
 
 if __name__ == "__main__":

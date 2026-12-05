@@ -5,6 +5,7 @@ there was already a pure function of engine state, measured to touch the
 database zero times; only its location was wrong.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -29,7 +30,7 @@ def _situation(*, actor_side="heroes", enemy_side="villains") -> PhaseSituation:
     roster = Roster(session)
     enemies = roster.enemies_of(actor)
     return PhaseSituation(
-        actor=actor, menu=enumerate_actions(actor, enemies),
+        actor=actor, menu=enumerate_actions(actor, enemies, sight=Sight.unobstructed()),
         enemies=enemies, allies=roster.allies_of(actor),
         session=session, segment=12, turn=1,
     )
@@ -85,7 +86,7 @@ def test_a_solo_actor_gets_no_allies_section():
     actor = session.combatants["a"]
     roster = Roster(session)
     brief = Brief(PhaseSituation(
-        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor)),
+        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor), sight=Sight.unobstructed()),
         enemies=roster.enemies_of(actor), allies=roster.allies_of(actor),
         session=session, segment=12, turn=1,
     ))
@@ -102,7 +103,7 @@ def test_no_standing_enemies_is_said_rather_than_left_blank():
     actor = session.combatants["a"]
     roster = Roster(session)
     brief = Brief(PhaseSituation(
-        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor)),
+        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor), sight=Sight.unobstructed()),
         enemies=roster.enemies_of(actor), allies=roster.allies_of(actor),
         session=session, segment=12, turn=1,
     ))
@@ -191,7 +192,7 @@ def _lot_situation():
     actor = session.combatants["aurora"]
     roster = Roster(session)
     return PhaseSituation(
-        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor)),
+        actor=actor, menu=enumerate_actions(actor, roster.enemies_of(actor), sight=Sight.unobstructed()),
         enemies=roster.enemies_of(actor), allies=roster.allies_of(actor),
         session=session, segment=12, turn=1,
     )

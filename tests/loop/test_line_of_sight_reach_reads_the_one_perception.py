@@ -187,8 +187,9 @@ class _Seen:
 
 def test_his_own_line_of_sight_reach_reads_the_menus_answer(monkeypatch):
     """Re-review 2, M-a. Finding a Hidden man is a Stealth contest (6E2
-    p.13) the menu's gate rolls with the Phase's dice; the page reads that
-    answer back (`brief_detail.sightings`). His own Line Of Sight reach in
+    p.13) the loop rolls with the Phase's dice and records (`sight.
+    roll_perception`); the menu and the page replay it (`brief_detail.
+    sightings`). His own Line Of Sight reach in
     the picture read the no-dice perception instead, which cannot decide a
     contest, and dropped a man the menu offers him a shot at."""
     from shaped import armed, encounter_on, scene_with
@@ -211,6 +212,13 @@ def test_his_own_line_of_sight_reach_reads_the_menus_answer(monkeypatch):
     real = cls.skill_roll_value
     monkeypatch.setattr(cls, "skill_roll_value", lambda self, x: (
         13 if (self.id, x) == ("her", "STEALTH") else real(self, x)))
+    # The contest is rolled by the loop at the top of his Phase and recorded
+    # (RULING F10, fix round 1): PER 9 against Stealth 18, he finds her.
+    from kirby_dice import FakeRoller
+
+    from kirby_combat.sight import roll_perception
+
+    s = roll_perception(s, "me", FakeRoller([[3, 3, 3], [6, 6, 6]]))
     shot = LegalAction(action_id="attack:her:zap", kind="attack", target_id="her",
                        power_xmlid=los.xmlid, power_name=los.name, summary="",
                        _attack_view=los)

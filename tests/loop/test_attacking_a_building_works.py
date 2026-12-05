@@ -19,6 +19,7 @@ dead code reachable rather than leaving it to rot: it looked finished.
 all.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import blast, fighter               # tests/loop/conftest.py
 from kirby_combat.enumeration import enumerate_actions
@@ -70,7 +71,7 @@ def _offer(session):
     menu = enumerate_actions(
         actor, [session.combatants["b"]], has_scene=True, scene=session.scene,
         constructs=constructs_in(session.scene) or None,
-        movement=list(actor.movement_view()),
+        movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
     return next(a for a in menu if a.kind == "attack_construct")
 

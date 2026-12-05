@@ -14,6 +14,7 @@ FOUND 2026-11-10: every Damage Over Time Drain was refused as unbuilt
 menu even after its Variable Effect was built.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 from types import SimpleNamespace
@@ -89,7 +90,7 @@ def _menu(session):
     actor = session.combatants["blight"]
     enemies = [c for c in session.combatants.values() if c.side != actor.side]
     return offers_the_engine_can_keep(session, "blight",
-                                      enumerate_actions(actor, enemies, allies=[]))
+                                      enumerate_actions(actor, enemies, allies=[], sight=Sight.unobstructed()))
 
 
 def _drain(session):

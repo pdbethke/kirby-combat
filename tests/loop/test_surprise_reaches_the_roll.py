@@ -10,6 +10,7 @@ is the test that the DRIVER asks.
 Before it, `is_surprised` had zero production callers in the engine.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from conftest import fighter                        # tests/loop/conftest.py
@@ -65,7 +66,7 @@ def _shoot(session):
     actor = session.combatants["sneak"]
     target = session.combatants["mark"]
     menu = enumerate_actions(actor, [target], has_scene=True, scene=session.scene,
-                             distances=distances_from(session.scene, actor, [target]))
+                             distances=distances_from(session.scene, actor, [target]), sight=Sight.unobstructed())
     attack = next(m for m in menu if m.kind == "attack")
     return resolve_chosen(session, actor, attack, template=TEMPLATE,
                           roller=RandomRoller(seed=7))

@@ -23,6 +23,7 @@ promised: the cover behind a barrel two men are already using is not
 cover this man can take.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter                      # tests/loop/conftest.py
 from kirby_combat.enumeration import enumerate_actions
@@ -53,7 +54,7 @@ def _cover_offers(scene, actor_id="wyatt"):
     enemy = fighter("frank", side=Side.named("cow"))
     menu = enumerate_actions(
         actor, [enemy], has_scene=True, scene=scene,
-        movement=list(actor.movement_view()),
+        movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
     return [a for a in menu if a.kind == "move_to_cover"]
 

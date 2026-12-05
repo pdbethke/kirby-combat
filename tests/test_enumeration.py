@@ -4,6 +4,7 @@ No DB, no model — just synthetic combatants exercising the rules
 that decide which actions get into the legal-action menu.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import itertools
 import pytest
@@ -132,7 +133,7 @@ def test_is_down_handles_stun_and_body() -> None:
 def test_enumerate_actions_returns_empty_for_downed_actor() -> None:
     actor = _combatant(id="alice", state_overrides={"current_stun": 0})
     enemy = _combatant(id="bob")
-    assert enumerate_actions(actor, [enemy]) == []
+    assert enumerate_actions(actor, [enemy], sight=Sight.unobstructed()) == []
 
 
 def test_enumerate_actions_filters_dead_enemies() -> None:
@@ -142,7 +143,7 @@ def test_enumerate_actions_filters_dead_enemies() -> None:
     alive = _combatant(id="bob")
     dead = _combatant(id="cathy", state_overrides={"current_body": -1})
 
-    actions = enumerate_actions(actor, [alive, dead])
+    actions = enumerate_actions(actor, [alive, dead], sight=Sight.unobstructed())
     target_ids = {a.target_id for a in actions if a.target_id}
     assert "bob" in target_ids
     assert "cathy" not in target_ids, "dead enemy should be excluded"
@@ -153,7 +154,7 @@ def test_enumerate_actions_strikes_attack_each_enemy() -> None:
     actor = _combatant(id="alice", str_=20, powers=[])
     enemy_a = _combatant(id="bob")
     enemy_b = _combatant(id="cathy")
-    actions = enumerate_actions(actor, [enemy_a, enemy_b])
+    actions = enumerate_actions(actor, [enemy_a, enemy_b], sight=Sight.unobstructed())
     strike_targets = sorted(a.target_id for a in actions if a.kind == "strike")
     assert strike_targets == ["bob", "cathy"]
 
@@ -170,7 +171,7 @@ def test_enumerate_actions_includes_dodge_with_no_enemies() -> None:
     correctly offered none.
     """
     actor = _combatant(id="alice")
-    actions = enumerate_actions(actor, [])
+    actions = enumerate_actions(actor, [], sight=Sight.unobstructed())
     kinds = {a.kind for a in actions}
     assert "dodge" in kinds
     assert "set" not in kinds, "a Set with nobody to aim at is not legal"
@@ -181,13 +182,13 @@ def test_enumerate_actions_includes_recover_when_wounded() -> None:
         id="alice", stun=40,
         state_overrides={"current_stun": 10},  # < ½ max
     )
-    actions = enumerate_actions(actor, [])
+    actions = enumerate_actions(actor, [], sight=Sight.unobstructed())
     assert any(a.kind == "recover" for a in actions)
 
 
 def test_enumerate_actions_skips_recover_when_healthy() -> None:
     actor = _combatant(id="alice")  # default full HP
-    actions = enumerate_actions(actor, [])
+    actions = enumerate_actions(actor, [], sight=Sight.unobstructed())
     assert all(a.kind != "recover" for a in actions)
 
 
@@ -205,7 +206,7 @@ def test_two_powers_sharing_xmlid_and_name_get_distinct_action_ids() -> None:
     enemy = _combatant(id="bob")
 
     attack_ids = [
-        act.action_id for act in enumerate_actions(actor, [enemy])
+        act.action_id for act in enumerate_actions(actor, [enemy], sight=Sight.unobstructed())
         if act.kind == "attack"
     ]
 
@@ -221,7 +222,7 @@ def test_two_mental_attacks_sharing_xmlid_and_name_get_distinct_action_ids() -> 
     enemy = _combatant(id="bob")
 
     ids = [
-        act.action_id for act in enumerate_actions(actor, [enemy])
+        act.action_id for act in enumerate_actions(actor, [enemy], sight=Sight.unobstructed())
         if act.kind == "mental_blast"
     ]
 
@@ -242,7 +243,7 @@ def test_two_decoy_attacks_sharing_xmlid_and_name_get_distinct_action_ids() -> N
     enemy = _combatant(id="bob")
 
     actions = enumerate_actions(
-        actor, [enemy], has_scene=True, decoy_targets=[("decoy-1", "Harlow")],
+        actor, [enemy], has_scene=True, decoy_targets=[("decoy-1", "Harlow")], sight=Sight.unobstructed(),
     )
     ids = [act.action_id for act in actions if act.target_id == "decoy-1"]
 
@@ -262,7 +263,7 @@ def test_attack_action_id_is_unchanged_by_a_rename() -> None:
     def _attack_id(power: _StubPower) -> str:
         actor = _combatant(id="alice", powers=[power])
         return next(
-            a.action_id for a in enumerate_actions(actor, [enemy])
+            a.action_id for a in enumerate_actions(actor, [enemy], sight=Sight.unobstructed())
             if a.kind == "attack"
         )
 
@@ -294,6 +295,6 @@ def test_attack_action_ids_carry_the_power_id_when_present() -> None:
     rka = _StubPower(id=202, xmlid="RKA", name="Soul Lance", levels=2)
     actor = _combatant(id="alice", powers=[eb, rka])
     enemy = _combatant(id="bob")
-    actions = enumerate_actions(actor, [enemy])
+    actions = enumerate_actions(actor, [enemy], sight=Sight.unobstructed())
     attack_ids = sorted(a.action_id for a in actions if a.kind == "attack")
     assert attack_ids == ["attack:bob:101", "attack:bob:202"]

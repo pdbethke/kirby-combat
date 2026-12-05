@@ -12,6 +12,7 @@ after it: a refactor that changes what a fighter is offered has changed the
 game, not tidied it.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter  # tests/loop/conftest.py
 from kirby_combat.brief import Terrain
@@ -50,7 +51,7 @@ def _offers(session, actor_id):
     enemies = Roster(session).enemies_of(actor)
     menu = enumerate_actions(
         actor, enemies, has_scene=True, scene=session.scene,
-        distances=distances_from(session.scene, actor, enemies),
+        distances=distances_from(session.scene, actor, enemies), sight=Sight.unobstructed(),
     )
     return sorted(
         (a.action_id, tuple(round(c, 2) for c in a.reposition_dest), a.summary)

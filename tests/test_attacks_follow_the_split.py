@@ -10,6 +10,7 @@ read off the priced copy kirby-cost returns (`levels_within`), never worked
 out here: this module does no cost arithmetic of its own.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 
@@ -98,14 +99,14 @@ def test_a_slot_holding_no_points_is_not_an_attack():
 def test_the_menu_offers_no_attack_from_a_slot_holding_nothing():
     foe = HeroCombatant.from_build(require_authored("Bokor"))
     hero = _split(_ravel(), s1648351359965=0)
-    offers = enumerate_actions(hero, [foe], slot_allocation=allocation_for(None, hero))
+    offers = enumerate_actions(hero, [foe], slot_allocation=allocation_for(None, hero), sight=Sight.unobstructed())
     assert not [o for o in offers if o.kind == "attack" and ARMAMENTS in o.action_id]
 
 
 def test_an_offer_carries_the_attack_at_its_split():
     foe = HeroCombatant.from_build(require_authored("Bokor"))
     hero = _split(_ravel(), s1648351359965=40)
-    offers = enumerate_actions(hero, [foe], slot_allocation=allocation_for(None, hero))
+    offers = enumerate_actions(hero, [foe], slot_allocation=allocation_for(None, hero), sight=Sight.unobstructed())
     mine = [o for o in offers if o.kind == "attack" and ARMAMENTS in o.action_id]
     assert mine
     assert {o._attack_view.damage_dice for o in mine} == {_expected(hero, 40).damage_dice}
@@ -189,7 +190,7 @@ def test_seam_the_damage_roll_uses_the_allocated_dice():
         combatants=[hero, foe]).start()
     actor = s.combatants[hero.id]
     enemy = s.combatants[foe.id]
-    offers = enumerate_actions(actor, [enemy], slot_allocation=allocation_for(s, actor))
+    offers = enumerate_actions(actor, [enemy], slot_allocation=allocation_for(s, actor), sight=Sight.unobstructed())
     offer = next(o for o in offers if o.kind == "attack" and ARMAMENTS in o.action_id)
     want = _expected(hero, 40).damage_dice
     assert want != _expected(hero, 45).damage_dice

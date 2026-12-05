@@ -24,6 +24,7 @@ tests and fixes the one the benchmarks exercise, and does not pretend to
 the rest.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from kirby_combat.models import AttackPower
 
@@ -84,7 +85,7 @@ def _spread_kinds(*, beam: bool) -> list[str]:
                      assigned_modifiers=mods)
     actor = _combatant(id="frank", powers=[gun])
     enemy = _combatant(id="wyatt")
-    return [a.action_id for a in enumerate_actions(actor, [enemy])
+    return [a.action_id for a in enumerate_actions(actor, [enemy], sight=Sight.unobstructed())
             if a.kind == "spread"]
 
 

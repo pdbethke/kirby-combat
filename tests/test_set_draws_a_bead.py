@@ -32,6 +32,7 @@ correct, delivered nowhere. A man could spend his Phase aiming and be no
 more accurate for it.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from tests.test_enumeration import _StubPower, _combatant
 from kirby_combat.enumeration import enumerate_actions
@@ -44,7 +45,7 @@ def _sets(*, ranged: bool) -> list:
     actor = _combatant(id="frank", powers=[gun if ranged else fists])
     enemy = _combatant(id="wyatt", powers=[gun])
     return [a for a in enumerate_actions(actor, [enemy],
-                                         distances={"wyatt": 20.0})
+                                         distances={"wyatt": 20.0}, sight=Sight.unobstructed())
             if a.kind == "set"]
 
 

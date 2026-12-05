@@ -27,6 +27,7 @@ engine must not hold separate opinions about what the reserve can pay
 for --- the recurring lesson of this whole engine.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 
@@ -77,7 +78,7 @@ def _actor(framework, active=()):
 
 
 def _offers(framework):
-    menu = enumerate_actions(_actor(framework), [fighter("foe", side=Side.named("y"))])
+    menu = enumerate_actions(_actor(framework), [fighter("foe", side=Side.named("y"))], sight=Sight.unobstructed())
     return [a for a in menu if a.kind == "reallocate"]
 
 
@@ -129,7 +130,7 @@ def test_every_offer_the_menu_makes_would_be_accepted():
 def _offers_with_active(framework, active):
     """What is already on is the split folded onto him."""
     actor = _actor(framework, active)
-    menu = enumerate_actions(actor, [fighter("foe", side=Side.named("y"))])
+    menu = enumerate_actions(actor, [fighter("foe", side=Side.named("y"))], sight=Sight.unobstructed())
     return [a for a in menu if a.kind == "reallocate"]
 
 
@@ -199,7 +200,7 @@ def test_a_fighter_with_no_attack_is_offered_his_weapon_first():
     actor.framework_view = lambda: [framework]              # type: ignore[method-assign]
     assert not actor.attacks, "this fighter has nothing to hit with"
     offers = [a for a in enumerate_actions(
-        actor, [fighter("foe", side=Side.named("y"))]) if a.kind == "reallocate"]
+        actor, [fighter("foe", side=Side.named("y"))], sight=Sight.unobstructed()) if a.kind == "reallocate"]
     assert "claws" in _on(offers[0]), (
         "a man with no attack should be shown the slot that gives him one"
     )
@@ -292,7 +293,7 @@ def test_he_may_trade_his_weapon_for_the_legs_to_reach_anybody():
     )
     actor = _opened(actor, framework, {"claws"})
     actor.framework_view = lambda: [framework]          # type: ignore[method-assign]
-    menu = enumerate_actions(actor, [fighter("foe", side=Side.named("y"))])
+    menu = enumerate_actions(actor, [fighter("foe", side=Side.named("y"))], sight=Sight.unobstructed())
     offers = [a for a in menu if a.kind == "reallocate"]
     assert any("legs" in _on(o) for o in offers), (
         "he cannot reach anybody and must be allowed to pick up his legs"
@@ -317,7 +318,7 @@ def test_the_offer_names_its_slots_and_what_it_switches_off():
     # His Wall is up and he switches to the Bolt (a switch AWAY from his
     # only attack slot is withheld from an armed man: the O.K. Corral guard).
     actor = _actor(fw, {"s2"})
-    menu = enumerate_actions(actor, [fighter("foe", side=Side.named("y"))])
+    menu = enumerate_actions(actor, [fighter("foe", side=Side.named("y"))], sight=Sight.unobstructed())
     words = [a.summary for a in menu if a.kind == "reallocate"]
     assert any("Lightning Bolt (fixed, 60 pts)" in w
                and "switches off Wall Of Wind" in w for w in words), words

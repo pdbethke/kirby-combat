@@ -13,6 +13,7 @@ Every test drives the engine's own doors: `enumerate_actions`,
 `resolve_chosen`, `roll_breakouts` and `run_phase`.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 
@@ -66,7 +67,7 @@ def test_each_illusion_is_its_own_offer_naming_the_total_it_needs():
     psi, _ = _illusionist()
     mark = _person("mark", "gang", dex=30, md=3)
     pal = _person("pal", "gang", dex=20)
-    menu = [a for a in enumerate_actions(psi, [mark, pal])
+    menu = [a for a in enumerate_actions(psi, [mark, pal], sight=Sight.unobstructed())
             if a.kind == "mental_illusion" and a.target_id == "mark"]
     assert {a.order for a in menu} == {i.name for i in ILLUSIONS}
     vanish = next(a for a in menu if a.order == "vanish")
@@ -75,7 +76,7 @@ def test_each_illusion_is_its_own_offer_naming_the_total_it_needs():
 
 def test_friends_as_foes_needs_friends():
     psi, _ = _illusionist()
-    menu = enumerate_actions(psi, [_person("mark", "gang", dex=30)])
+    menu = enumerate_actions(psi, [_person("mark", "gang", dex=30)], sight=Sight.unobstructed())
     assert "friends_as_foes" not in {a.order for a in menu if a.kind == "mental_illusion"}
 
 
@@ -83,7 +84,7 @@ def test_an_illusion_that_can_hurt_is_not_offered_from_a_power_with_no_active_po
     """6E1 p.253 caps an illusory attack at the power's Active Points; a
     power that states none cannot be priced, so it is not offered to hurt."""
     psi, _ = _illusionist(active_cost=0)
-    orders = {a.order for a in enumerate_actions(psi, [_person("mark", "gang", dex=30)])
+    orders = {a.order for a in enumerate_actions(psi, [_person("mark", "gang", dex=30)], sight=Sight.unobstructed())
               if a.kind == "mental_illusion"}
     assert not orders & {"phantom_attack", "phantom_wound"}
     assert "vanish" in orders

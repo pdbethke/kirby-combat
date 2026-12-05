@@ -3823,6 +3823,98 @@
       "title": "NerveRolled",
       "type": "object"
     },
+    "PerceptionRolled": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "PerceptionRolled",
+          "enum": [
+            "PerceptionRolled"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "detail": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dice": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "PerceptionRolled",
+          "enum": [
+            "PerceptionRolled"
+          ],
+          "type": "string"
+        },
+        "perceived_mental": {
+          "type": "boolean"
+        },
+        "perceived_physical": {
+          "type": "boolean"
+        },
+        "segment": {
+          "type": "integer"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "turn": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "target_id",
+        "dice",
+        "perceived_physical",
+        "perceived_mental",
+        "detail",
+        "turn",
+        "segment"
+      ],
+      "title": "PerceptionRolled",
+      "type": "object"
+    },
     "PhaseSpent": {
       "additionalProperties": false,
       "properties": {
@@ -6562,6 +6654,9 @@
     },
     {
       "$ref": "#/$defs/NerveRolled"
+    },
+    {
+      "$ref": "#/$defs/PerceptionRolled"
     },
     {
       "$ref": "#/$defs/PhaseSpent"

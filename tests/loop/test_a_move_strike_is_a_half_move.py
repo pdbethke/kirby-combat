@@ -27,6 +27,7 @@ shape as the range penalty: the rule was computed, correct, and delivered
 nowhere.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import math
 
@@ -66,7 +67,7 @@ def _closing_on(apart_m: float):
     menu = enumerate_actions(
         actor, [enemy], has_scene=True, scene=session.scene,
         distances=distances_from(session.scene, actor, [enemy]),
-        movement=list(actor.movement_view()),
+        movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
     return session, actor, [m for m in menu if m.kind == "move_strike"]
 

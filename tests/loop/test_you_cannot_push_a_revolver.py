@@ -18,6 +18,7 @@ VIEW carries -- `charges` and `reduced_end`, both read off the build --
 rather than to a blanket yes.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from kirby_combat.endurance import costs_end
 from kirby_combat.enumeration import enumerate_actions
@@ -58,7 +59,7 @@ def test_a_charged_weapon_is_never_offered_as_a_push():
                    if c.side != actor.side]
         menu = enumerate_actions(
             actor, enemies, has_scene=True, scene=session.scene,
-            distances=distances_from(session.scene, actor, enemies),
+            distances=distances_from(session.scene, actor, enemies), sight=Sight.unobstructed(),
         )
         offered += [(actor.name, m.summary) for m in menu if m.kind == "push"]
 

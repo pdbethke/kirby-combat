@@ -25,6 +25,7 @@ A consumer that wants a different order can sort the list; what it cannot
 do is recover an option it never saw.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -37,7 +38,7 @@ def _menu(enemy_count=4):
     actor = fighter("actor", side=Side.named("a"), dex=20)
     enemies = [fighter(f"e{i}", side=Side.named("b"), dex=10)
                for i in range(enemy_count)]
-    return enumerate_actions(actor, enemies)
+    return enumerate_actions(actor, enemies, sight=Sight.unobstructed())
 
 
 def test_every_kind_appears_before_any_kind_repeats():
@@ -55,7 +56,7 @@ def test_no_offer_is_lost_or_duplicated():
     """Interleaving is a reordering and nothing else."""
     actor = fighter("actor", side=Side.named("a"), dex=20)
     enemies = [fighter(f"e{i}", side=Side.named("b"), dex=10) for i in range(4)]
-    menu = enumerate_actions(actor, enemies)
+    menu = enumerate_actions(actor, enemies, sight=Sight.unobstructed())
     ids = [a.action_id for a in menu]
     assert len(ids) == len(set(ids)), "duplicate offers"
 
@@ -67,7 +68,7 @@ def test_order_within_a_kind_is_preserved():
     attacks = [a.action_id for a in menu if a.kind == "attack"]
     actor = fighter("actor", side=Side.named("a"), dex=20)
     enemies = [fighter(f"e{i}", side=Side.named("b"), dex=10) for i in range(4)]
-    raw = [a.action_id for a in enumerate_actions(actor, enemies)
+    raw = [a.action_id for a in enumerate_actions(actor, enemies, sight=Sight.unobstructed())
            if a.kind == "attack"]
     assert attacks == raw
 

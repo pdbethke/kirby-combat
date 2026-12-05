@@ -30,6 +30,7 @@ that has to learn about it, and that is recorded here rather than left
 for someone to rediscover.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from tests.test_enumeration import _StubPower, _combatant
 from kirby_combat.enumeration import enumerate_actions
@@ -51,7 +52,7 @@ def _blocks(*, apart_m: float) -> list[str]:
     enemy = _combatant(id="wyatt", powers=[gun])
 
     return [a.action_id for a in
-            enumerate_actions(actor, [enemy], distances={"wyatt": apart_m})
+            enumerate_actions(actor, [enemy], distances={"wyatt": apart_m}, sight=Sight.unobstructed())
             if a.kind == "block"]
 
 

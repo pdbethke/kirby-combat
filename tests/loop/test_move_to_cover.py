@@ -15,6 +15,7 @@ resolver beside it). It was left behind in the carve-out -- a regression
 against what already existed, not new ground.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -68,7 +69,7 @@ def _menu(session):
     enemies = Roster(session).enemies_of(actor)
     return enumerate_actions(
         actor, enemies, has_scene=True, scene=session.scene,
-        distances=distances_from(session.scene, actor, enemies),
+        distances=distances_from(session.scene, actor, enemies), sight=Sight.unobstructed(),
     )
 
 
@@ -114,7 +115,7 @@ def test_a_sceneless_fight_offers_no_cover():
     ).start()
     actor = session.combatants["actor"]
     assert not [
-        a for a in enumerate_actions(actor, Roster(session).enemies_of(actor))
+        a for a in enumerate_actions(actor, Roster(session).enemies_of(actor), sight=Sight.unobstructed())
         if a.kind == "move_to_cover"
     ]
 

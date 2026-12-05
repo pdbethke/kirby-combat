@@ -25,6 +25,7 @@ surrender, run away or faint" at PRE+30. The engine consumes that tier's
 0 DCV and its cannot-act, and had no way to express the running.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import math
 from dataclasses import replace
@@ -76,7 +77,7 @@ def _menu(session):
     enemies = [session.combatants["chaser"]]
     return enumerate_actions(actor, enemies, scene=session.scene,
                              has_scene=True,
-                             movement=list(actor.movement_view()))
+                             movement=list(actor.movement_view()), sight=Sight.unobstructed())
 
 
 # ---- The kind exists ----
@@ -115,7 +116,7 @@ def test_no_scene_means_no_offer():
                     fighter("chaser", side=Side.named("b"))],
     ).start()
     actor = session.combatants["runner"]
-    menu = enumerate_actions(actor, [session.combatants["chaser"]])
+    menu = enumerate_actions(actor, [session.combatants["chaser"]], sight=Sight.unobstructed())
     assert not [a for a in menu if a.kind == "disengage"]
 
 

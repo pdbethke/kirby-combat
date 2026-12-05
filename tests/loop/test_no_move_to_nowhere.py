@@ -10,6 +10,7 @@ whole point of the offer (the comment above the gate already says
 "PROGRESS, NOT ARRIVAL"), so progress is now the gate.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter                        # tests/loop/conftest.py
 from kirby_combat.scene.scene import (
@@ -47,7 +48,7 @@ def _moves_toward_virgil(apart_m: float):
     # As the fight loop calls it (`loop/run.py`): WITH his movement, so the
     # positioned block is the one under test, not the map-less fallback.
     menu = enumerate_actions(tom, [virgil], has_scene=True, scene=session.scene,
-                             distances=distances, movement=list(tom.movement_view()))
+                             distances=distances, movement=list(tom.movement_view()), sight=Sight.unobstructed())
     return [m for m in menu if m.kind == "move" and m.target_id == "virgil"]
 
 

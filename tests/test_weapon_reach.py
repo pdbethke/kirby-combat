@@ -14,6 +14,7 @@ the man's: his own Reach (`combat_stats().reach_m`, 6E2 p.56) is unchanged.
 Every weapon and man here is hand-built; no book item.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from dataclasses import replace
 
@@ -311,7 +312,7 @@ def test_a_wall_is_struck_at_the_weapons_reach():
                      Position(10.0 + gap, 20.0, 0.0)))
         scene = _scene(10.0)
         menu = enumerate_actions(man, [foe], has_scene=True, constructs=[wall],
-                                 scene=scene, distances={"foe": 10.0})
+                                 scene=scene, distances={"foe": 10.0}, sight=Sight.unobstructed())
         return [a._attack_view.name for a in menu if a.kind == "attack_construct"]
 
     assert wall_struck(3.0) == ["Pole"]
@@ -337,7 +338,7 @@ def test_the_wall_gate_asks_the_attack_whether_it_is_ranged():
         segment=(Position(30.0, 0.0, 0.0), Position(30.0, 20.0, 0.0)))
     menu = enumerate_actions(man, [foe], has_scene=True, constructs=[wall],
                              scene=_scene(10.0), distances={"foe": 10.0},
-                             extra_attacks=[gun])
+                             extra_attacks=[gun], sight=Sight.unobstructed())
     assert "w1" in {a.target_id for a in menu if a.kind == "attack_construct"}
 
 

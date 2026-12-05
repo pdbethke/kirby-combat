@@ -19,6 +19,7 @@ Enumeration already applies exactly this reasoning to melee at range, to
 Pushing a Power with no END, and to cover a man is already behind.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter, session_of          # tests/loop/conftest.py
 from kirby_combat.actions.reactive.abort import mark_aborting
@@ -42,7 +43,7 @@ def _menu(session, actor_id="a"):
     return enumerate_actions(actor, enemies, can_abort=not (
         is_aborting(session, actor_id)
         or stunned_or_recovering_for(session, actor_id)
-    ))
+    ), sight=Sight.unobstructed())
 
 
 def _kinds(menu):
@@ -78,5 +79,5 @@ def test_without_a_session_the_offer_stands():
     """Enumeration is called without this fact all over this suite, and
     must not invent an abort it was never told about."""
     actor = fighter("a", side=Side.named("x"))
-    menu = enumerate_actions(actor, [fighter("b", side=Side.named("y"))])
+    menu = enumerate_actions(actor, [fighter("b", side=Side.named("y"))], sight=Sight.unobstructed())
     assert "dodge" in {a.kind for a in menu}

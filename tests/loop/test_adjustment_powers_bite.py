@@ -18,6 +18,7 @@ defences; p.169: an Aid's maximum effect is the most its dice can roll;
 p.234: "Healing BODY 2d6 spell (maximum effect 12 points, or 6 BODY)".
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from fixtures.terms import terms_stated
 
@@ -81,7 +82,7 @@ def _offer(session, actor_id: str, kind: str, target_id: str):
     others = [c for c in session.combatants.values() if c.id != actor_id]
     enemies = [c for c in others if c.side != actor.side]
     allies = [c for c in others if c.side == actor.side]
-    menu = enumerate_actions(actor, enemies, allies=allies)
+    menu = enumerate_actions(actor, enemies, allies=allies, sight=Sight.unobstructed())
     offers = [a for a in menu if a.kind == kind and a.target_id == target_id]
     assert offers, f"no {kind} offer on {target_id}: {[a.action_id for a in menu]}"
     return offers[0]
@@ -199,7 +200,7 @@ def test_a_drain_naming_a_special_effect_group_is_not_offered():
     """"Fire Powers" names no power this engine can identify."""
     session = _session(_drainer("FIRE POWERS"), fighter("chiron", side=HEROES))
     actor = session.combatants["drainer"]
-    menu = enumerate_actions(actor, [session.combatants["chiron"]])
+    menu = enumerate_actions(actor, [session.combatants["chiron"]], sight=Sight.unobstructed())
     assert not [a for a in menu if a.kind == "drain"]
 
 
@@ -228,7 +229,7 @@ def test_an_aid_is_offered_on_an_ally_by_name_and_on_yourself():
                        fighter("foe", side=VILLAINS))
     medic = session.combatants["medic"]
     menu = enumerate_actions(medic, [session.combatants["foe"]],
-                             allies=[session.combatants["brick"]])
+                             allies=[session.combatants["brick"]], sight=Sight.unobstructed())
     assert {a.target_id for a in menu if a.kind == "aid"} == {"medic", "brick"}
 
 
@@ -302,7 +303,7 @@ def test_healing_is_not_offered_on_a_man_who_has_lost_nothing():
                        fighter("foe", side=VILLAINS))
     doc = session.combatants["doc"]
     menu = enumerate_actions(doc, [session.combatants["foe"]],
-                             allies=[session.combatants["patient"]])
+                             allies=[session.combatants["patient"]], sight=Sight.unobstructed())
     assert not [a for a in menu if a.kind == "heal"]
 
 

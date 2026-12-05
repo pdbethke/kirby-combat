@@ -21,6 +21,7 @@ wagon never hurt Wyatt Earp. Fixed here for constructs only, deliberately
 different piece of work, and pretending otherwise would bury it.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from conftest import fighter                      # tests/loop/conftest.py
 from kirby_combat.enumeration import enumerate_actions
@@ -84,7 +85,7 @@ def _menu(session, holding="wagon"):
         has_scene=True, scene=session.scene,
         constructs=constructs_in(session.scene) or None,
         movement=list(actor.movement_view()),
-        actor_holding=holding is not None, held_construct_id=holding,
+        actor_holding=holding is not None, held_construct_id=holding, sight=Sight.unobstructed(),
     )
 
 

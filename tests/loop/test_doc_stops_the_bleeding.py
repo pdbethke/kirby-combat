@@ -18,6 +18,7 @@ Doc Holliday was a dentist.
 Example paraphrased; this project ships no rules text.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -68,7 +69,7 @@ def _offers(session):
     actor = session.combatants["doc"]
     enemies = [session.combatants["foe"]]
     allies = [session.combatants["hurt"]]
-    return [m for m in enumerate_actions(actor, enemies, allies=allies)
+    return [m for m in enumerate_actions(actor, enemies, allies=allies, sight=Sight.unobstructed())
             if m.kind == "stabilize"]
 
 
@@ -197,7 +198,7 @@ def test_a_missed_roll_after_a_made_one_leaves_him_stable():
     session = _fight(wounded_body=-2)
     made = _stabilize(session, [1, 1, 1]).session
     offer = [m for m in enumerate_actions(made.combatants["doc"], [made.combatants["foe"]],
-                                          allies=[made.combatants["hurt"]])
+                                          allies=[made.combatants["hurt"]], sight=Sight.unobstructed())
              if m.kind == "stabilize"][0]
     missed = resolve_chosen(made, made.combatants["doc"], offer,
                             template=RAW_HEROIC, roller=FakeRoller([[6, 6, 6]])).session
@@ -211,7 +212,7 @@ def test_nobody_offers_to_stabilize_a_man_already_stable():
     session = _fight(wounded_body=-2)
     actor, foe, hurt = (session.combatants[i] for i in ("doc", "foe", "hurt"))
     offers = [m for m in enumerate_actions(actor, [foe], allies=[hurt],
-                                           stabilized=frozenset({"hurt"}))
+                                           stabilized=frozenset({"hurt"}), sight=Sight.unobstructed())
               if m.kind == "stabilize"]
     assert offers == []
 

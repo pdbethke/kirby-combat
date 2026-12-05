@@ -37,10 +37,12 @@ from kirby_combat.health import STUN_WOUNDED_PCT, stun_percent
 from kirby_combat.endurance import costs_end
 from kirby_combat.actions.throw import resolve_object_throw
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.perception import flash_groups, perceive
+from kirby_combat.perception import flash_groups
 
 if TYPE_CHECKING:
     from kirby_world import Construct
+
+    from kirby_combat.sight import Sight
 
 # Movement spec §3: tolerance for "lands meaningfully closer" + within-reach.
 _EPS_M = 1e-6
@@ -1041,8 +1043,7 @@ def enumerate_actions(
     allow_coordinate: bool = True,
     actor_holding: bool = False,
     held_construct_id: str | None = None,
-    concealment: dict[str, tuple[bool, bool]] | None = None,
-    observer_flashed_groups: frozenset[str] | None = None,
+    sight: "Sight",
     kept_up_items: list | None = None,
     decoy_targets: list[tuple[str, str]] | None = None,
     slot_allocation: dict[str, tuple] | None = None,
@@ -1053,7 +1054,6 @@ def enumerate_actions(
     spent_charges: dict[str, int] | None = None,
     reserve_end_left: int | None = None,
     allies: list[HeroCombatant] | None = None,
-    mind_scan_locks: frozenset[str] | None = None,
     prone: bool = False,
     weapons: Any = None,
     block_follow_ups: frozenset[str] | None = None,
@@ -2092,7 +2092,7 @@ def enumerate_actions(
     # flag; the perception gate then drops targeted offers against the actor
     # from enemies who can't perceive them. Hide breaks on the actor's next
     # overt attack (break-on-attack, driver-side).
-    _actor_already_hidden = bool((concealment or {}).get(actor.id, (False, False))[1])
+    _actor_already_hidden = bool(sight.concealment.get(actor.id, (False, False))[1])
     # RULING: not while Grabbed. A Grab holds him against the grabber (6E2
     # p.67-68), and nobody breaks line of sight from the man whose hands are
     # on him. tests/test_a_held_man_cannot_hide.py.
@@ -2116,12 +2116,11 @@ def enumerate_actions(
     # ADJUSTMENT AND HEALING POWERS (6E1 p.169, p.197, p.234). Offered on
     # the actor and each ally by name, and on enemies in range --- see
     # `adjustment_offers` for what changed and why.
-    from kirby_combat.adjustment_offers import Sight, adjustment_offers
+    from kirby_combat.adjustment_offers import adjustment_offers
 
-    # WHOM HE CAN SEE, for a Line Of Sight one (RULING F4): the same
-    # concealment and Flash the perception gate below reads (batch C item 6).
-    _sight = Sight(concealment=dict(concealment or {}),
-                   flashed_groups=frozenset(observer_flashed_groups or ()))
+    # WHOM HE CAN SEE, for a ranged one (RULINGS F4, F11): the one `Sight`
+    # the perception gate below reads (fix round 1, review M5).
+    _sight = sight
     actions.extend(adjustment_offers(
         actor, enemies=alive_enemies, allies=list(allies or []), scene=scene,
         distances=distances, limitation_label=_limitation_label, sight=_sight,
@@ -2693,7 +2692,7 @@ def enumerate_actions(
     for ms_power in mind_scan_powers:
         ms_dice = getattr(ms_power, "levels", 0) or 0
         for enemy in alive_enemies:
-            if enemy.id in (mind_scan_locks or frozenset()):
+            if enemy.id in sight.mind_scan_locks:
                 continue
             ego, md = _avg_md_ego(enemy)
             actions.append(LegalAction(
@@ -3285,21 +3284,20 @@ def enumerate_actions(
     #   * MENTAL offer (kind in ``_MENTAL_ACTION_KINDS``): kept iff
     #     ``perceive.targetable_mental``; else dropped.
     #
-    # FAIL-OPEN: a scene-less call (no positions for either combatant) → perceive
-    # returns targetable, so nothing is gated. Any error computing perceive (or
-    # ``actor.senses()`` raising) → we do NOT gate that enemy (preserve current
-    # behavior — the gate must never break an ordinary fight). Offers that are
-    # NOT targeted at an alive enemy (dodge / set / recover / move / force_wall /
-    # construct attacks / ally aid+heal / group/multi-target) pass through
-    # untouched. ``concealment`` empty / None ⇒ every enemy is (False, False).
-    conceal = concealment or {}
-    # Sense-affecting §1 (Flash): the OBSERVER's (actor's) currently-flashed
-    # Sense Groups. A sense whose group is flashed is skipped in ``perceive``,
-    # so a sight-Flashed actor can't perceive the enemy it could otherwise see
-    # → it drops into the blind-combat tier (no sight-targeted offer). Keys on
-    # the actor, NOT the target — a single frozenset threaded into every perceive
-    # call below. Empty / None ⇒ no senses flashed (current behavior).
-    _flashed = observer_flashed_groups or frozenset()
+    # A scene-less call (no positions for either combatant) → perceive
+    # returns targetable, so nothing is gated. Offers that are NOT targeted at
+    # an alive enemy (dodge / set / recover / move / force_wall / construct
+    # attacks / ally aid+heal / group/multi-target) pass through untouched.
+    #
+    # THE ONE DOOR, AND NO FAIL-OPEN (fix round 1, review I4, RULING F10).
+    # Each enemy is read through `sight.Sight.of`: the stat-block grounding
+    # (6E2 p.9's normal human), the concealment, his Flash, his Mind Scan
+    # locks and this Phase's RECORDED perception dice (`sight.roll_perception`,
+    # rolled by the loop with the Phase's roller). It draws no dice, so the
+    # menu is the same however many times it is built. It used to call
+    # `perceive` bare, which drew fresh unseeded dice for a Fringe roll or a
+    # Stealth contest, inside an ``except Exception`` that read any fault as
+    # "he sees him".
     _enemy_ids = {e.id for e in alive_enemies}
 
     def _gate_targeted(action: LegalAction, perc: Any, gate_band: str) -> LegalAction | None:  # noqa: E501
@@ -3332,19 +3330,8 @@ def enumerate_actions(
         return None
 
     if _enemy_ids:
-        # Per-enemy perceive result; None ⇒ fail-open (don't gate this enemy).
-        perc_by_enemy: dict[str, Any] = {}
-        for enemy in alive_enemies:
-            inv, hid = conceal.get(enemy.id, (False, False))
-            try:
-                perc_by_enemy[enemy.id] = perceive(
-                    actor, enemy, scene,
-                    target_invisible=bool(inv), target_hidden=bool(hid),
-                    observer_flashed_groups=_flashed,
-                    mind_scan_locked=enemy.id in (mind_scan_locks or frozenset()),
-                )
-            except Exception:
-                perc_by_enemy[enemy.id] = None  # fail open
+        perc_by_enemy = {enemy.id: sight.of(actor, enemy, scene)
+                         for enemy in alive_enemies}
 
         gated: list[LegalAction] = []
         for a in actions:
@@ -3363,11 +3350,7 @@ def enumerate_actions(
                 # offered no way out in any fight (6E2 p.64-66 give him one).
                 gated.append(a)
                 continue
-            perc = perc_by_enemy.get(tid)
-            if perc is None:
-                gated.append(a)          # fail open for this enemy
-                continue
-            kept = _gate_targeted(a, perc, _melee_gate(tid))
+            kept = _gate_targeted(a, perc_by_enemy[tid], _melee_gate(tid))
             if kept is not None:
                 gated.append(kept)
         actions = gated
@@ -3443,10 +3426,8 @@ def enumerate_actions(
                 best_name = ((best_attack.name or (best_attack.xmlid or "").lower())
                              if best_attack is not None else None)
                 for enemy in alive_enemies:
-                    perc = perc_by_enemy.get(enemy.id)
-                    if perc is None:
-                        continue  # fail-open enemy → no reposition
-                    if getattr(perc, "kind", None) not in _REPOSITION_TRIGGER_PERCEPTIONS:
+                    perc = perc_by_enemy[enemy.id]
+                    if perc.kind not in _REPOSITION_TRIGGER_PERCEPTIONS:
                         continue
                     enemy_pos = positions.get(enemy.id)
                     if enemy_pos is None:

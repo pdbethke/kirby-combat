@@ -5,6 +5,7 @@ combatant (`CombatantState.slot_points`), not the log.
 split is points per slot; a slot holding none is off).
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import uuid
 from datetime import UTC, datetime
@@ -141,7 +142,7 @@ def test_a_zero_point_slot_is_not_usable_in_enumeration():
     object.__setattr__(alice, "framework_view", lambda: [_view()])
     object.__setattr__(alice, "priced_framework", lambda fid: _priced_view())
     offers = enumerate_actions(alice, [bob],
-                               slot_allocation=allocation_for(s, alice))
+                               slot_allocation=allocation_for(s, alice), sight=Sight.unobstructed())
     used = {a.action_id for a in offers if a.kind == "attack"}
     assert any("bolt" in i for i in used) and any("wind" in i for i in used)
     assert not any("wall" in i for i in used)

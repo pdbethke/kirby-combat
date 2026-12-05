@@ -12,6 +12,7 @@ him, so while Grabbed he is not offered Hide. The page does not name Hide;
 the ruling is labelled where it is made.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -33,7 +34,7 @@ def _kinds(grabbed_by):
     bokor = _combatant(id="bokor", powers=[hand])
     ravel = _combatant(id="ravel", powers=[hand])
     return {a.kind for a in enumerate_actions(
-        bokor, [ravel], grabbed_by=grabbed_by, distances={"ravel": 0.5})}
+        bokor, [ravel], grabbed_by=grabbed_by, distances={"ravel": 0.5}, sight=Sight.unobstructed())}
 
 
 def test_a_free_man_beside_cover_may_hide():

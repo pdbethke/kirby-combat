@@ -12,6 +12,7 @@ Dice are scripted (`FakeRoller`), one list per roll in the order the engine
 draws them, so each test states the numbers it is about.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 from fixtures.terms import terms_stated
 
@@ -328,13 +329,13 @@ def test_prone_halves_his_dcv_and_costs_him_two_ocv():
 def test_stand_up_is_offered_and_clears_prone():
     s = _knocked_down()
     t = s.combatants["t"]
-    menu = enumerate_actions(t, [s.combatants["a"]], prone=True)
+    menu = enumerate_actions(t, [s.combatants["a"]], prone=True, sight=Sight.unobstructed())
     offer = next(a for a in menu if a.kind == "stand_up")
     out = _resolve(s, offer, [], actor="t")
     assert PRONE not in statuses_for(out.session, "t")
     assert any(e.kind == "StatusEffectsChanged" and PRONE in e.removed
                for e in out.events)
-    standing = enumerate_actions(t, [s.combatants["a"]], prone=False)
+    standing = enumerate_actions(t, [s.combatants["a"]], prone=False, sight=Sight.unobstructed())
     assert "stand_up" not in {a.kind for a in standing}
 
 
@@ -486,7 +487,7 @@ def test_throw_offer_names_an_attack_roll_not_an_auto_hit():
     s = _held(_close())
     a = s.combatants["a"]
     menu = enumerate_actions(a, [s.combatants["t"]], has_scene=True, scene=s.scene,
-                             distances={"t": 1.0}, held_target_ids=frozenset({"t"}))
+                             distances={"t": 1.0}, held_target_ids=frozenset({"t"}), sight=Sight.unobstructed())
     offer = next(x for x in menu if x.kind == "throw")
     assert "Attack Roll" in offer.summary and "auto-hits" not in offer.summary
 
@@ -503,7 +504,7 @@ def _cliff(difficulty: int) -> Wall:
 def _climb_offer(s, kind="climb"):
     a = s.combatants["a"]
     menu = enumerate_actions(a, [s.combatants["t"]], has_scene=True, scene=s.scene,
-                             distances={"t": 50.0})
+                             distances={"t": 50.0}, sight=Sight.unobstructed())
     return next(x for x in menu if x.kind == kind)
 
 
@@ -555,5 +556,5 @@ def test_hurrying_needs_the_skill():
     s = _climber(difficulty=0, skill=None)
     a = s.combatants["a"]
     kinds = {x.kind for x in enumerate_actions(a, [s.combatants["t"]], has_scene=True,
-                                               scene=s.scene, distances={"t": 50.0})}
+                                               scene=s.scene, distances={"t": 50.0}, sight=Sight.unobstructed())}
     assert "climb" in kinds and "climb_fast" not in kinds

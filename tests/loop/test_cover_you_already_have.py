@@ -21,6 +21,7 @@ falls through to `sustained_fire`, and the man shoots --- which is what
 "take cover and fire from safety" meant all along.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 
@@ -65,7 +66,7 @@ def _menu(actor_at):
     actor = session.combatants["actor"]
     return enumerate_actions(
         actor, [session.combatants["mark"]], scene=session.scene,
-        has_scene=True, movement=list(actor.movement_view()),
+        has_scene=True, movement=list(actor.movement_view()), sight=Sight.unobstructed(),
     )
 
 

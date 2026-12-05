@@ -19,6 +19,7 @@ Hand-built Aid STR 2d6 (12 Active Points): plain, Ranged (range 120m, 10m x
 the 12 base points, 6E1 p.131), or Ranged + Line Of Sight.
 """
 from __future__ import annotations
+from kirby_combat.sight import Sight
 
 import pytest
 from conftest import fighter                             # tests/loop/conftest.py
@@ -89,7 +90,7 @@ def _aids_on_brick(session):
     menu = enumerate_actions(
         medic, [session.combatants["foe"]],
         allies=[session.combatants["brick"]], scene=session.scene,
-        has_scene=True)
+        has_scene=True, sight=Sight.unobstructed())
     return [a for a in menu if a.kind == "aid" and a.target_id == "brick"]
 
 
