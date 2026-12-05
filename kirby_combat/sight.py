@@ -140,15 +140,25 @@ class Sight:
 
 def rolled_perception(session: "CombatSession", observer_id: str
                       ) -> dict[str, tuple[tuple[int, ...], ...]]:
-    """This Phase's recorded perception dice, per target: the last
-    `PerceptionRolled` since his last Phase ended (6E2 p.127: the benefit
-    lasts until his next Phase begins)."""
-    from kirby_combat.pre_attacks.in_the_phase import _since_his_last_phase
+    """The perception dice he rolled at the top of his CURRENT Phase, per
+    target, held until his next Phase begins (6E2 p.127).
 
+    The window starts at the top of the Phase the roll was made in, marked by
+    his `FightRead` (`fight_reading.read_the_fight`, rolled there every Phase
+    he is up for, just before `roll_perception`), and runs until his next
+    `FightRead`. NOT his `PhaseSpent` (re-review NEW-1, fix round 2): a Hold
+    and a Haymaker spend the Phase, and their later menus (the Held Action
+    used out of turn, the Haymaker landing) must still see the man he found.
+    A log with no `FightRead` of his (a hand-built session) counts every roll.
+    """
     out: dict[str, tuple[tuple[int, ...], ...]] = {}
-    for event in _since_his_last_phase(session, observer_id):
-        if getattr(event, "kind", None) == "PerceptionRolled" and \
-                event.combatant_id == observer_id:
+    for event in session.event_log:
+        kind = getattr(event, "kind", None)
+        if getattr(event, "combatant_id", None) != observer_id:
+            continue
+        if kind == "FightRead":
+            out = {}
+        elif kind == "PerceptionRolled":
             out[event.target_id] = tuple(tuple(r) for r in event.dice)
     return out
 
