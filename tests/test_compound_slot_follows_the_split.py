@@ -1,0 +1,107 @@
+"""A Compound Power bought as a Multipower slot follows the split.
+
+6E1 p.404-406: a Multipower slot holds the points its split gives it, and a
+slot holding none is off. 6E1 p.121: a Compound Power is two or more powers
+bought as one. kirby-cost prices a Compound slot only as bought: it has no
+ladder (`kirby_cost.engine.allocation.shares`: "A slot with no steps (Skill
+Levels, a Compound Power) is on as bought"), so like any slot kirby-cost
+cannot ladder (controller ruling R9) it takes 0 or its full Active Points,
+and `framework._check_split` refuses a share in between.
+
+What was wrong: the slot is not itself an attack or a defense, so the
+readers that price a slot by its kind (`HeroCombatant._fitted`, the attack
+walk) read its PARTS as bought whatever the split. Switched off, its Blast
+was still on the menu; and a rebuilt combatant's slot effect held nothing
+of its parts, so rebuilt he kept its Blast and its Resistant Protection at
+any split.
+
+Hand-built, the Multipower ("Tricks", reserve 60) holds two variable
+slots: "Shellblast", a Compound Power of a Blast 6d6 ("Zap", 30 Active
+Points) and Resistant Protection 5 PD / 5 ED ("Shell", 15), 45 in all; and
+a Blast 4d6 ("Bolt", 20). kirby-cost's builder cannot write a Compound slot
+(`MultipowerPurchase` slots are single `Purchase`s), so the build doc is
+written as HD writes one: the COMPOUNDPOWER names the Multipower as its
+``parent`` and carries its parts as ``sub_powers``.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+
+import pytest
+
+from tests.corpus import require_template
+
+_CHARS = ("STR", "DEX", "CON", "BODY", "STUN", "END", "SPD", "PD", "ED",
+          "REC", "OCV", "DCV")
+
+
+def _man():
+    from kirby_cost.io.build_json import build_from_json
+
+    from kirby_combat.hero_view import HeroCombatant
+
+    require_template()
+    hero = build_from_json({
+        "name": "t", "template": "builtIn.Heroic6E.hdt", "base_points": 175,
+        "disad_points": 50, "experience": 0,
+        "characteristics": [{"xmlid": x, "levels": 0} for x in _CHARS],
+        "powers": [
+            {"id": "990901", "xmlid": "MULTIPOWER", "name": "Tricks",
+             "base_cost": 60.0},
+            {"id": "990902", "xmlid": "COMPOUNDPOWER", "name": "Shellblast",
+             "base_cost": 0.0, "parent": "990901", "ultra_slot": False,
+             "sub_powers": [
+                 {"id": "990903", "xmlid": "ENERGYBLAST", "name": "Zap",
+                  "levels": 6, "input": "ED"},
+                 {"id": "990904", "xmlid": "FORCEFIELD", "name": "Shell",
+                  "levels": 10, "pd_levels": 5, "ed_levels": 5},
+             ]},
+            {"id": "990905", "xmlid": "ENERGYBLAST", "name": "Bolt",
+             "levels": 4, "input": "ED", "parent": "990901",
+             "ultra_slot": False},
+        ],
+        "skills": [], "perks": [], "talents": [], "martial_arts": [],
+        "disadvantages": [], "equipment": []})
+    return HeroCombatant.from_build(hero, id="t")
+
+
+def _rebuilt(man):
+    from kirby_combat.serialization import from_dict, to_dict
+
+    return from_dict(json.loads(json.dumps(to_dict(man))))
+
+
+def _split(man, *, shellblast: int, bolt: int):
+    (fw,) = man.framework_view()
+    ids = {sl.name: sl.slot_id for sl in fw.slots}
+    return replace(man, state=replace(man.state, slot_points={
+        fw.framework_id: {ids["Shellblast"]: shellblast, ids["Bolt"]: bolt}}))
+
+
+@pytest.mark.parametrize("shellblast,bolt,attacks,resistant", [
+    (45, 0, [("Zap", 6)], (5, 5)),          # the Compound on in full
+    (0, 20, [("Bolt", 4)], (0, 0)),         # the Compound off: no Zap, no Shell
+    (45, 15, [("Zap", 6), ("Bolt", 3)], (5, 5)),
+])
+def test_the_compound_slot_is_on_or_off_with_its_parts(
+        shellblast, bolt, attacks, resistant):
+    live = _split(_man(), shellblast=shellblast, bolt=bolt)
+    for who in (live, _rebuilt(live), _rebuilt(_rebuilt(live))):
+        assert [(a.name, a.damage_dice) for a in who.attacks] == attacks
+        s = who.combat_stats()
+        assert (s.rpd, s.red) == resistant
+        assert [d.name for d in who.defense_view()] == (
+            ["Shell"] if resistant != (0, 0) else [])
+
+
+def test_a_compound_slot_takes_no_share_between_off_and_full():
+    """No ladder, so no part-share (6E1 p.404-406, ruling R9): the split
+    is refused by name rather than read as on or off."""
+    from kirby_combat.framework import validate_split
+
+    man = _man()
+    (fw,) = man.priced_framework_view()
+    ids = {sl.name: sl.slot_id for sl in fw.slots}
+    with pytest.raises(ValueError, match="Shellblast.*cannot be split"):
+        validate_split(fw, {ids["Shellblast"]: 25, ids["Bolt"]: 0})

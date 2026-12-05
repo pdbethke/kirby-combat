@@ -660,9 +660,14 @@ def _try_attack(power, *, str_for_augmentation: int, hero):
 class SlotEffect:
     """What one framework slot gives a fighter at some number of points
     (6E1 p.404-406): the attack it is, the defences it adds, the movement
-    modes it grants and what it adds to the stat block. Any may be empty."""
+    modes it grants and what it adds to the stat block. Any may be empty.
 
-    attack: AttackPower | None
+    ``attacks`` is every attack the slot holds: the slot's own, or, for a
+    Compound Power slot (6E1 p.121), each part's that is one, in build
+    order. Until 0.44.0 it was one ``attack``, and a Compound slot's parts
+    were in none of these fields."""
+
+    attacks: list[AttackPower]
     defenses: list[DefenseItem]
     movement: list[MovementCapability]
     #: What it adds to the stat block's defence half (rPD/rED, MD, Power and
@@ -677,7 +682,7 @@ class SlotEffect:
 
     @classmethod
     def nothing(cls) -> "SlotEffect":
-        return cls(attack=None, defenses=[], movement=[],
+        return cls(attacks=[], defenses=[], movement=[],
                    defence=DefenceTerms.none(), characteristics={})
 
 
@@ -722,37 +727,68 @@ def _held_characteristics(held) -> dict:
 
 
 def _slot_contribution(power, points: int, *, str_for_augmentation: int,
-                       hero) -> SlotEffect:
+                       hero, in_play) -> SlotEffect:
     """What ``power`` gives when its slot holds ``points`` Active Points.
 
     A pure function of the power and the points, plus the one piece of the
     fighter an attack is built against (his STR, which augments a Hand-To-Hand
     attack): nothing read from a session or a log, so a step of a ladder can
     be recorded as one. Nothing at 0 points. ``hero`` as for `_priced_at`.
+
+    A slot with PARTS (a Compound Power, 6E1 p.121) gives what each part in
+    play gives (``in_play(part)``, his identity's test, as the live walks
+    ask it), read as the live walks read them: a part is no slot, so it is
+    as bought and its PD/ED counted where HD's own flag says
+    (`pd_ed_points` with no held slot). kirby-cost prices a Compound slot
+    only as bought (it has no ladder), so it is on in full or off.
     """
     priced = _priced_at(power, points, hero=hero)
     if priced is None:
         return SlotEffect.nothing()
-    xmlid = (getattr(priced, "xmlid", None) or "").upper()
-    movement = _power_movement(priced)
-    attack = (_try_attack(priced, str_for_augmentation=str_for_augmentation,
-                          hero=hero)
-              if xmlid in _ATTACK_XMLIDS else None)
-    if attack is not None and attack.slot_id and attack.slot_id != _slot_id_of(power):
-        # an id-less slot derives its id from id(power); the copy's differs.
-        attack = replace(attack, slot_id=_slot_id_of(power))
-    # A slot holding points is on the sheet (`pd_ed_points`), so a PD/ED
-    # slot's Hardened share (6E1 p.149) is an item here as it is live.
-    # Without it a rebuilt man kept the written item whatever the split.
-    defenses = _defense_items_of(DefencePurchase(priced, PdEdPoints.ON_SHEET))
-    return SlotEffect(
-        attack=attack,
-        defenses=defenses,
-        movement=[] if movement is None else [movement],
+    reads = [(priced, PdEdPoints.ON_SHEET)]
+    seen = {id(priced)}
+
+    def descend(obj) -> None:
+        for part in parts_of(obj):
+            if id(part) in seen or not in_play(part):
+                continue
+            seen.add(id(part))
+            reads.append((part, pd_ed_points(part, in_equipment=False,
+                                              held_slots={})))
+            descend(part)
+
+    descend(priced)
+    attacks: list[AttackPower] = []
+    movement: list[MovementCapability] = []
+    defenses: list[DefenseItem] = []
+    terms = DefenceTerms.none()
+    for obj, pd_ed in reads:
+        xmlid = (getattr(obj, "xmlid", None) or "").upper()
+        moved = _power_movement(obj)
+        if moved is not None:
+            movement.append(moved)
+        attack = (_try_attack(obj, str_for_augmentation=str_for_augmentation,
+                              hero=hero)
+                  if xmlid in _ATTACK_XMLIDS else None)
+        if (attack is not None and obj is priced and attack.slot_id
+                and attack.slot_id != _slot_id_of(power)):
+            # an id-less slot derives its id from id(power); the copy's differs.
+            attack = replace(attack, slot_id=_slot_id_of(power))
+        if attack is not None:
+            attacks.append(attack)
+        # A slot holding points is on the sheet (`pd_ed_points`), so a PD/ED
+        # slot's Hardened share (6E1 p.149) is an item here as it is live.
+        # Without it a rebuilt man kept the written item whatever the split.
+        defenses.extend(_defense_items_of(DefencePurchase(obj, pd_ed)))
         # A slot holding points is on the sheet whatever HD's flag says
         # (`contribution_from_held_slot`); a rebuilt combatant shifts his
         # recorded PD/ED by ``characteristics`` below, so the terms add none.
-        defence=defence_terms(priced, pd_ed=PdEdPoints.ON_SHEET),
+        terms = terms + defence_terms(obj, pd_ed=pd_ed)
+    return SlotEffect(
+        attacks=attacks,
+        defenses=defenses,
+        movement=movement,
+        defence=terms,
         characteristics=_held_characteristics(priced),
     )
 
@@ -960,10 +996,36 @@ class HeroCombatant(Stunnable, CombatParticipant):
         out = {_slot_id_of(slot): DefenceTerms.none()
                for fw in build.powers or [] if framework_kind(fw) is not None
                for slot in framework_slots(build, fw)}
+        owner = self._slot_of_each_purchase()
         for read in self._as_bought()._defence_purchases():
-            key = _slot_id_of(read.purchase)
+            key = owner.get(id(read.purchase))
             if key in out:
                 out[key] = out[key] + defence_terms(read.purchase, pd_ed=read.pd_ed)
+        return out
+
+    def _slot_of_each_purchase(self) -> dict:
+        """``id(purchase) -> slot id`` for every framework slot of his build
+        and every purchase inside one (a Compound Power slot's parts, 6E1
+        p.121): what a slot's written share is gathered by, since a part is
+        read by the walk on its own."""
+        from kirby_cost.io.framework_access import framework_kind, framework_slots
+
+        build = self._build()
+        out: dict = {}
+
+        def own(obj, key) -> None:
+            for part in parts_of(obj):
+                if id(part) not in out:
+                    out[id(part)] = key
+                    own(part, key)
+
+        for fw in build.powers or []:
+            if framework_kind(fw) is None:
+                continue
+            for slot in framework_slots(build, fw):
+                key = _slot_id_of(slot)
+                out[id(slot)] = key
+                own(slot, key)
         return out
 
     def _slot_defenses_as_written(self) -> dict:
@@ -991,11 +1053,12 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
         reads = iter(defence_purchases(build, fit=fit,
                                        held_slots=bought._held_slots()))
+        owner = self._slot_of_each_purchase()
         place: dict = {}
         items_of: dict = {}
         written = 0
         for purchase, read in visited:
-            key = _slot_id_of(purchase)
+            key = owner.get(id(purchase), _slot_id_of(purchase))
             place.setdefault(key, written)
             if read is not None:
                 got = _defense_items_of(next(reads))
@@ -1303,7 +1366,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             return _with_adjusted_dice(
                 self._recorded_split(
                     self._recorded().attacks,
-                    lambda e: [] if e.attack is None else [e.attack]),
+                    lambda e: e.attacks),
                 self.state.adjusted_dice)
         return _with_adjusted_dice(
             self._attacks_from_build(at_split=True), self.state.adjusted_dice)
@@ -1327,6 +1390,14 @@ class HeroCombatant(Stunnable, CombatParticipant):
                 seen_ids.add(pid)
                 if not self._in_play(p):
                     continue        # one part of a Compound Power, OIAID
+                if at_split:
+                    standing = self._slot_standing(p)
+                    if standing is not None and standing[2] <= 0:
+                        # A slot holding nothing is off WHATEVER its kind
+                        # (6E1 p.404-405), its parts with it: a Compound
+                        # Power slot (6E1 p.121) is no attack itself, and
+                        # its Blast stayed on the menu switched off.
+                        continue
                 x = (getattr(p, "xmlid", None) or "").upper()
                 if x in _ATTACK_XMLIDS:
                     # Priced OUTSIDE the try below: a power with no steps
@@ -2421,7 +2492,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
         def rung(points: int, display: str) -> SlotStep:
             return SlotStep(points, display, _slot_contribution(
-                power, points, str_for_augmentation=str_, hero=self.hero)
+                power, points, str_for_augmentation=str_, hero=self.hero,
+                in_play=self._in_play)
                 if in_play else SlotEffect.nothing())
 
         rungs = [SlotStep(0, "", SlotEffect.nothing())]

@@ -163,26 +163,36 @@ def test_running_leaping_and_climbing_are_untouched_by_a_split():
 
 
 # ── _slot_contribution: a pure function of (power, points) ──────────────────
+def _EVERY_PART(_part) -> bool:
+    """`in_play` for a man in no second identity: every part is in play."""
+    return True
+
+
 def test_slot_contribution_is_the_priced_copys_effect():
     hero = _merrick()
-    eff = _slot_contribution(_power(hero, RP), 9, str_for_augmentation=0, hero=None)
+    eff = _slot_contribution(_power(hero, RP), 9, str_for_augmentation=0, hero=None,
+                             in_play=_EVERY_PART)
     assert isinstance(eff, SlotEffect)
-    assert eff.attack is None and eff.movement == []
+    assert eff.attacks == [] and eff.movement == []
     [d] = eff.defenses
     assert (d.rpd, d.red) == (3, 3)
-    [m] = _slot_contribution(_power(hero, FLIGHT), 20, str_for_augmentation=0, hero=None).movement
+    [m] = _slot_contribution(_power(hero, FLIGHT), 20, str_for_augmentation=0, hero=None,
+                             in_play=_EVERY_PART).movement
     assert m.combat_m == 20.0
 
 
 def test_slot_contribution_at_nothing_is_empty():
-    eff = _slot_contribution(_power(_merrick(), RP), 0, str_for_augmentation=0, hero=None)
-    assert (eff.attack, eff.defenses, eff.movement) == (None, [], [])
+    eff = _slot_contribution(_power(_merrick(), RP), 0, str_for_augmentation=0, hero=None,
+                             in_play=_EVERY_PART)
+    assert (eff.attacks, eff.defenses, eff.movement) == ([], [], [])
 
 
 def test_slot_contribution_agrees_with_the_views():
     hero = _split(_merrick(), **{f"s{FLIGHT}": 20, f"s{RP}": 9})
-    want_d = _slot_contribution(_power(hero, RP), 9, str_for_augmentation=0, hero=None).defenses
-    want_m = _slot_contribution(_power(hero, FLIGHT), 20, str_for_augmentation=0, hero=None).movement
+    want_d = _slot_contribution(_power(hero, RP), 9, str_for_augmentation=0, hero=None,
+                             in_play=_EVERY_PART).defenses
+    want_m = _slot_contribution(_power(hero, FLIGHT), 20, str_for_augmentation=0, hero=None,
+                             in_play=_EVERY_PART).movement
     assert _defence(hero, "Merrick RP") == want_d
     assert [m for m in hero.movement_view() if m.combat_m == 20.0 and m.mode == "flight"] == want_m
 
@@ -229,6 +239,7 @@ def test_slot_contribution_attack_keeps_an_idless_slots_own_id():
     power, _a, _r = build_power_from_spec({"xmlid": "ENERGYBLAST", "levels": 10})
     power._id = ""                         # no id: the slot id derives from id()
     power.parent = next(p for p in hero._build().powers if str(p.id) == FRAMEWORK)
-    eff = _slot_contribution(power, 25, str_for_augmentation=0, hero=None)
-    assert eff.attack is not None
-    assert eff.attack.slot_id == _slot_id_of(power)
+    eff = _slot_contribution(power, 25, str_for_augmentation=0, hero=None,
+                             in_play=_EVERY_PART)
+    [attack] = eff.attacks
+    assert attack.slot_id == _slot_id_of(power)
