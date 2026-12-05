@@ -26,15 +26,6 @@ from kirby_combat.template import RAW_SUPERHEROIC
 from kirby_dice import RandomRoller
 
 
-def a_roller(seed: int = 7) -> RandomRoller:
-    """`state_view` takes its roller from the caller and has no default.
-
-    A test that wants the same answer twice passes the same seed; the api
-    derives one from the sequence it is replaying.
-    """
-    return RandomRoller(seed=seed)
-
-
 def a_fighter(id_: str) -> StatBlockCombatant:
     return StatBlockCombatant(
         id=id_, name=id_.title(), ocv=8, dcv=8, omcv=5, dmcv=5,

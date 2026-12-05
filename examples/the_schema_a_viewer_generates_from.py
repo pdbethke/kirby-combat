@@ -20,7 +20,6 @@ from kirby_combat.schema import SCHEMA_PATH
 from kirby_combat.serialization import json_schema
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.template import RAW_SUPERHEROIC
-from kirby_dice import RandomRoller
 
 
 def a_fighter(id_: str) -> StatBlockCombatant:
@@ -57,13 +56,11 @@ def main() -> None:
         id="demo", combatants=[a_fighter("alice"), a_fighter("bob")],
         scene=None, template=RAW_SUPERHEROIC, dice_roller=None,
     )
-    # THE ROLLER IS REQUIRED, and this is why: the perception fold rolls
-    # for an Invisible target inside the 2 m Fringe and for a Hidden
-    # target's Stealth contest. A view that seeded itself would answer
-    # differently every time it was asked about the same sequence, so a
-    # replay would not replay. A caller reading sequence N passes a
-    # roller derived from N and gets the same board back every time.
-    view = state_view(session, roller=RandomRoller(seed=1))
+    # A PURE READ: the perception rolls (an Invisible target inside the
+    # 2 m Fringe, a Hidden target's Stealth contest) are made by the loop
+    # and recorded, and the view reads them, so sequence N gives the same
+    # board every time and the board agrees with the menu.
+    view = state_view(session)
     print(f"turn {view.turn} segment {view.segment} status {view.status}, "
           f"next {view.next_actor_id}")
     for c in view.combatants:

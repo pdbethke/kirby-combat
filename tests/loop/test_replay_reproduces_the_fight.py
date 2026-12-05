@@ -174,15 +174,11 @@ def _conditions(session: CombatSession) -> dict[str, frozenset[str]]:
 
 
 def _view(session: CombatSession) -> tuple:
-    """The whole published projection, minus the one field that is a roll.
-
-    `state_view` requires a roller because the perception fold rolls for
-    two pair kinds; those two are not a projection of the log. Every
-    other field is a read, and that is what is compared --- both sides
-    are handed a roller seeded the same way, so even the rolled field
-    agrees when the fight does.
+    """The whole published projection. Every field is a read of the log,
+    perception included: the rolls are recorded (`PerceptionRolled`) and
+    `state_view` reads them (fix round 2), so a replay agrees on all of it.
     """
-    view = state_view(session, roller=RandomRoller(seed=99))
+    view = state_view(session)
     return (
         view.status, view.turn, view.segment, view.last_sequence,
         view.next_actor_id,

@@ -43,6 +43,7 @@ Every change here is a defect fixed or a ruling on a rule the book leaves open, 
 - `actions.reach.reaches_at_range(session, attacker, target, attack, *, distance_m)` takes the session (it reads the fight's concealment, Flash and Mind Scan locks) and no `scene`. `perception.NoDice` / `perception.WouldRoll` replace `brief_detail`'s private `_NoDice` / `_WouldRoll`. New: `concealment.perception_of`.
 - `enumerate_actions` takes a REQUIRED `sight: sight.Sight` (fix round 1) in place of its `concealment`, `observer_flashed_groups` and `mind_scan_locks` parameters (all three defaulted to nothing). `loop.run` passes `Sight.for_session`; a caller with nothing concealed passes `Sight.unobstructed()`. `adjustment_offers.adjustment_offers` and `dispel_offers` take the same `sight` (batch C item 6's `adjustment_offers.Sight` is gone).
 - New event `PerceptionRolled` (audit-only; in the shipped schema).
+- `state_view(session)` takes NO roller (fix round 2): `perceives` reads the recorded rolls through `sight.Sight`, the menu's door, instead of rolling its own, so a player's fog board agrees with his menu and a contest he has not rolled this Phase is not a find. A caller passing `roller=` gets a TypeError.
 - `models.DamageResult.half_dice_at` is REQUIRED (keyword-only); its one constructor is `resolution.damage.compute_damage`.
 - `tactics.base.Situation` gains `menu_targets`, REQUIRED and keyword-only (no default): a caller with no menu passes `frozenset()` (batch C item 1).
 - `hero_view._build_attack_power(power, *, str_for_augmentation, hero)`: `str_for_augmentation` is required (no default of 0).
@@ -66,7 +67,7 @@ Run by the controller on batch A (items 1-3 above): 34 phases, {'Earps': 3} stan
 - **kirby-ai** `split.py` reads `SlotEffect.attack` (lines ~158-166): it must read `attacks` (a list) when it takes 0.44.0.
 - **kirby-app** `scripts/record-corral-via-engine.py` builds `replace(RAW_HEROIC, use_bleeding_rules=True)` (lines ~143-145), so its recordings change with RULING F5 (Knockdown, not Knockback, item 17) and with Knockdown's movement (item 23): re-record after taking 0.44.0 (review M7).
 - **kirby-api** (parked) `tests/combat/test_harness_replay.py` calls `enumerate_actions`; it needs `sight=` when the harness takes 0.44.0.
-- `session.state_view(session, roller=...)` still rolls perception with the roller it is handed (unchanged); it does not yet read `PerceptionRolled`.
+- **kirby-api** (parked) `kirby/combat/routes.py` (~247) and `tests/combat/test_playback.py` (~231) call `state_view(..., roller=...)`: drop the roller when the harness takes 0.44.0 (BREAKING above). **Krackle** (`krackle-core/src/fog.ts`) draws fog from `perceives`, which is now the menu's answer.
 - **kirby-api** is parked; a recorded fight it holds from before 0.44.0 is refused, not upgraded (Peter, 2026-12-03: old fights are disposable).
 - **Release order:** kirby-cost 0.13.1 first (branch `fix/ranged-adjustment-range`), then kirby-combat 0.44.0; no kirby-arsenal release is needed.
 

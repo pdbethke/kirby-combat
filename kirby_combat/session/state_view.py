@@ -9,7 +9,7 @@ second time here.
 NOTHING HERE IS A RULE. Every field is a read: `classify_health` for the
 rung, `is_down` for whether he is still in it, `Side.of` for whose part he
 is on, `position_of` for where he stands, the session's own folded
-`statuses` for his conditions, `concealment.perceives` for what he can see, `next_actor_id`
+`statuses` for his conditions, `sight.Sight` for what he can see, `next_actor_id`
 for whose Phase is next. A second reading of any of them here would be exactly
 the drift this view exists to catch.
 
@@ -21,15 +21,15 @@ he is in, and who he can see.
 `rewind_to_sequence` is what makes this a playback surface: a session
 rewound to sequence N, projected here, is the fight as it stood at N.
 
-AND PLAYBACK IS WHY `roller` IS REQUIRED AND HAS NO DEFAULT. Almost every
-field here is a read, but perception is not quite: `perceive` rolls a PER
-for an Invisible target's Fringe within 2 m and an opposed Stealth
-contest for a Hidden one. A view that made its own roller would answer
-differently every time it was asked about the same sequence, so two reads
-of one moment would disagree and a replay would not be a replay. The
-caller supplies the roller --- derived from the sequence, if it wants the
-same answer twice --- and a caller that has not thought about it gets a
-TypeError rather than a silent reseed.
+AND PERCEPTION IS READ OFF THE LOG, NOT ROLLED. `perceive` rolls for an
+Invisible target's Fringe within 2 m (6E1 p.242) and a Hidden one's Stealth
+contest. Those rolls are made by the loop at the top of his Phase with the
+fight's dice and recorded (`sight.roll_perception`, `PerceptionRolled`), and
+this view reads them through the same `sight.Sight` his menu reads. So the
+fog a board draws is the menu's answer, two reads of one sequence agree, and
+the view takes no roller. It used to take one and roll for itself, apart
+from the menu's roll (fix round 2): a player's board could show a man his
+character had not found.
 """
 from __future__ import annotations
 
@@ -37,7 +37,6 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from kirby_combat.concealment import is_invisible
-from kirby_combat.concealment import perceives as _perceives
 from kirby_combat.enumeration import is_down
 from kirby_combat.health import classify_health
 from kirby_combat.loop.run import next_actor_id as _next_actor_id
@@ -114,22 +113,16 @@ class CombatantStateView:
     #: to draw it.
     invisible: bool
     #: The ids of the other combatants this one can perceive, through
-    #: `concealment.perceives` — the one door that hands the log's
-    #: concealment and the build's Invisibility to `perception.perceive`
-    #: together, with his own Flash. Folds a Flash on his Sense Group, a
-    #: Darkness field on the ray, Invisibility, a Hidden target's Stealth
-    #: contest and the walls, all at once. Never contains his own id.
+    #: `sight.Sight.of` --- the one door his menu's perception gate reads:
+    #: the log's concealment, the build's Invisibility, his Flash, his Mind
+    #: Scan locks, the walls, and this Phase's RECORDED perception rolls
+    #: (`PerceptionRolled`). Perceived = targetable physically or mentally.
+    #: Never contains his own id.
     #:
     #: THIS IS WHERE UNSEEN-NESS LIVES, and it is per observer, which is
     #: the granularity the engine's own Hide contest resolves at: one
-    #: enemy may lose a man while another keeps him in view.
-    #:
-    #: NOT ALWAYS A READ. `perceive` rolls in exactly two places — the
-    #: PER roll for an Invisible target's Fringe within 2 m, and a Hidden
-    #: target's opposed Stealth contest — so those two pair kinds are a
-    #: roll and not a projection. Every other pair is deterministic. That
-    #: is what `state_view`'s required `roller` is for: one roller, one
-    #: answer, and the same answer again for the same sequence.
+    #: enemy may lose a man while another keeps him in view. A contest
+    #: nobody has rolled this Phase is not a find (`sight.unrolled`).
     perceives: list[str]
 
 
@@ -157,9 +150,10 @@ class SessionStateView:
     combatants: list[CombatantStateView]
 
 
-def _combatant_view(
-    session: "CombatSession", combatant, roller,
-) -> CombatantStateView:
+def _combatant_view(session: "CombatSession", combatant) -> CombatantStateView:
+    from kirby_combat.sight import Sight
+
+    sight = Sight.for_session(session, str(combatant.id))
     side = Side.of(combatant)
     held = session.statuses[str(combatant.id)]
     at = position_of(session.scene, str(combatant.id))
@@ -188,18 +182,20 @@ def _combatant_view(
         perceives=sorted(
             str(other.id) for other in session.combatants.values()
             if str(other.id) != str(combatant.id)
-            and _perceives(session, combatant, other, roller=roller)
+            and _perceived(sight.of(combatant, other, session.scene))
         ),
     )
 
 
-def state_view(session: "CombatSession", *, roller) -> SessionStateView:
+def _perceived(perception) -> bool:
+    return bool(perception.targetable_physical or perception.targetable_mental)
+
+
+def state_view(session: "CombatSession") -> SessionStateView:
     """The fight as it stands, in the shape a viewer is checked against.
 
-    `roller` is REQUIRED and keyword-only. See the module docstring: the
-    perception fold rolls for two pair kinds, so a self-seeded roller
-    would make two reads of one sequence disagree. A caller replaying a
-    fight passes a roller derived from the sequence it is asking about.
+    A pure read: perception comes off the log (`sight.Sight`), so it takes
+    no roller (it took one until fix round 2; see the module docstring).
     """
     return SessionStateView(
         status=session.status,
@@ -211,7 +207,7 @@ def state_view(session: "CombatSession", *, roller) -> SessionStateView:
         ),
         next_actor_id=_next_actor_id(session),
         combatants=[
-            _combatant_view(session, c, roller)
+            _combatant_view(session, c)
             for c in session.combatants.values()
         ],
     )
