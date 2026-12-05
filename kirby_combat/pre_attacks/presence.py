@@ -10,7 +10,7 @@ PRE DEFENSE RAISES THE PRE THE ROLL IS JUDGED AGAINST; IT REMOVES NO DICE.
 This module used to say PRE Defense "reduces incoming PRE-attack dice as if
 it were Resistant Defense", and subtracted it from the dice 1-for-1. That is
 not a 6E rule. 6E2 p.137: set the Presence Attack's total against the
-defender's PRE; and 6E has no Presence Defense Power --- 6E1 p.178's example
+defender's PRE; and 6E has no Presence Defense Power --- 6E1 p.180's example
 "Presence Defense" is "+20 PRE; Only To Protect Against Presence Attacks
 (-1)". So a target's PRE Defense is PRE he adds when resisting, and nothing
 else (`pre_attacks/landing.py::pre_defense_of` reads it off the build).
@@ -30,7 +30,7 @@ class PresenceAttackResult:
     base_dice: int
     bonus_dice: int
     total_dice: int
-    #: PRE bought only to resist Presence Attacks (6E1 p.178); added to the
+    #: PRE bought only to resist Presence Attacks (6E1 p.180); added to the
     #: target's PRE for the comparison, never taken off the dice.
     target_pre_defense: int
     effective_dice: int              # the dice actually rolled: max(0, total_dice)
@@ -85,7 +85,7 @@ def resolve_presence_attack(
     """
     base_dice = base_pre_dice(attacker)
     total_dice = base_dice + bonus_dice_from_situation
-    # PRE Defense is PRE the target resists with (6E1 p.178, 6E2 p.137);
+    # PRE Defense is PRE the target resists with (6E1 p.180, 6E2 p.137);
     # it is NOT taken off the dice. See the module docstring.
     effective_dice = max(0, total_dice)
     resisting_pre = target.pre + target_pre_defense
@@ -128,7 +128,7 @@ def resolve_presence_attack(
         f"{bonus_dice_from_situation:+d} situational -> {effective_dice} dice",
         f"Roll total={roll_total} vs target PRE={target.pre}"
         + (f" +{target_pre_defense} PRE only to resist Presence Attacks "
-           f"(6E1 p.178) = {resisting_pre}" if target_pre_defense else "")
+           f"(6E1 p.180) = {resisting_pre}" if target_pre_defense else "")
         + f" -> effect={effect}",
     ]
 

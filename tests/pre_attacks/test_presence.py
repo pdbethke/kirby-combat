@@ -41,7 +41,7 @@ def test_pre_defense_raises_the_pre_the_roll_is_judged_against():
 
     This test used to assert the 1-for-1 dice subtraction, which is not a
     6E rule: 6E2 p.137 compares the total against the defender's PRE, and 6E1
-    p.178's example Presence Defense is "+20 PRE; Only To Protect Against
+    p.180's example Presence Defense is "+20 PRE; Only To Protect Against
     Presence Attacks". So every die is rolled, and the bar goes up.
     """
     a = _attacker(pre=25)   # 5 dice

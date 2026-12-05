@@ -319,18 +319,19 @@ def test_no_template_is_no_answer():
         effect_for("Head")  # type: ignore[call-arg]
 
 def test_the_rock_takes_the_low_shots():
-    """6E2 p.45, quoted: only head, arms, shoulders and chest show above the rock, so a Hit Location roll of 12 or more strikes the rock and does no harm.
+    """6E2 p.45: only head, arms, shoulders and chest show above the rock, so
+    a Hit Location roll of 12 or more strikes the rock and does no harm.
 
     The roll table runs head-first: 3-5 Head, 6 Hand, 7-8 Arm, 9 Shoulder,
     10-11 Chest, 12 Stomach, 13 Vitals, 14 Thigh, 15-16 Leg, 17-18 Foot
     (6E2 p.111).
     So a man crouched behind something is exposed on the LOW rolls and
-    covered on the high ones, and a roll of 12 or more strikes the rock is a
-    threshold on that ordering.
+    covered on the high ones, and the book's 12-or-more is a threshold on
+    that ordering.
     """
     from kirby_combat.resolution.hit_location import exposed_through_cover
 
-    # Ardwin's rock is cover 2 by this engine's scale -- see the module.
+    # The hero's rock is cover 2 by this engine's scale -- see the module.
     assert exposed_through_cover(11, cover_level=2) is True
     assert exposed_through_cover(12, cover_level=2) is False
     assert exposed_through_cover(18, cover_level=2) is False

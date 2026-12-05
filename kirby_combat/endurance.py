@@ -7,7 +7,7 @@ Blast and finished the Phase at the END he started with, while the engine
 implemented Recovery, Post-Segment 12 Recovery and a REC characteristic
 with nothing to recover from.
 
-THE RULE, quoted. 6E1 p.132: each Phase such a Power is on it costs 1 END per
+THE RULE. 6E1 p.132: each Phase such a Power is on it costs 1 END per
 10 Active Points used, and never less than 1 END a Phase however few points he
 uses. And the rounding, with the book's own two examples: END costs round in
 the usual way: 15 Active Points cost 1 END, 46 cost 5 (6E1 p.132).

@@ -92,13 +92,13 @@ KIND_TIMES: dict[str, tuple[ActionTime, str]] = {
     "brace": (_T.ZERO, "Brace: 0 Phase (6E2 p.25, p.62)"),
     "reallocate": (_T.ZERO, "Shift a Multipower: 0 Phase (6E2 p.25; 6E1 p.410)"),
     "opening_split": (_T.ZERO, "State the split a fight begins with: no action (6E1 p.404-406)"),
-    "raise_damage_shield": (_T.ZERO, "\"only ... a Zero Phase Action to activate it\" (6E1 p.323)"),
-    "drop_darkness": (_T.ZERO, "\"turning off a Power\" is a Zero Phase Action (6E2 p.20)"),
-    "drop_image": (_T.ZERO, "\"turning off a Power\" is a Zero Phase Action (6E2 p.20)"),
-    "desolidify": (_T.ZERO, "\"activating a Power\" is a Zero Phase Action (6E2 p.20)"),
-    "drop_desolid": (_T.ZERO, "\"turning off a Power\" is a Zero Phase Action (6E2 p.20)"),
-    "turn_invisible": (_T.ZERO, "\"activating a Power\" is a Zero Phase Action (6E2 p.20)"),
-    "drop_invisible": (_T.ZERO, "\"turning off a Power\" is a Zero Phase Action (6E2 p.20)"),
+    "raise_damage_shield": (_T.ZERO, "turning it on takes only a Zero Phase Action (6E1 p.323)"),
+    "drop_darkness": (_T.ZERO, "switching a Power off is a Zero Phase Action (6E2 p.20)"),
+    "drop_image": (_T.ZERO, "switching a Power off is a Zero Phase Action (6E2 p.20)"),
+    "desolidify": (_T.ZERO, "switching a Power on is a Zero Phase Action (6E2 p.20)"),
+    "drop_desolid": (_T.ZERO, "switching a Power off is a Zero Phase Action (6E2 p.20)"),
+    "turn_invisible": (_T.ZERO, "switching a Power on is a Zero Phase Action (6E2 p.20)"),
+    "drop_invisible": (_T.ZERO, "switching a Power off is a Zero Phase Action (6E2 p.20)"),
     # escape_str's Casual offers are ZERO and its full ones BREAKOUT; see
     # `time_of`. The entry here is the full attempt.
     "escape_str": (_T.BREAKOUT, "6E2 p.126; Casual STR is 0 Phase (6E2 p.25)"),
@@ -126,7 +126,7 @@ KIND_TIMES: dict[str, tuple[ActionTime, str]] = {
     # Attack Action, which ended the Phase, so the man who joined never made
     # the attack he joined with and the pool was always empty.
     "coordinate": (_T.HALF, "RULING: the Teamwork roll is a Skill Roll, 1/2 Phase (6E2 p.20, p.46)"),
-    "hide": (_T.HALF, "a Stealth Skill Roll: \"most ... Skill Rolls\" are 1/2 Phase (6E2 p.20)"),
+    "hide": (_T.HALF, "a Stealth Skill Roll: most Skill Rolls take a Half Phase (6E2 p.20)"),
     "charm": (_T.HALF, "an interaction Skill Roll: 1/2 Phase (6E2 p.20)"),
     "persuasion": (_T.HALF, "an interaction Skill Roll: 1/2 Phase (6E2 p.20)"),
     "conversation": (_T.HALF, "an interaction Skill Roll: 1/2 Phase (6E2 p.20)"),
@@ -178,9 +178,9 @@ KIND_TIMES: dict[str, tuple[ActionTime, str]] = {
     "reposition_strike": (_T.FULL, "a Half Move AND an Attack Action, the whole Phase (6E2 p.20)"),
     "climb": (_T.FULL, "RULING: climbing is rated per Phase (6E1 p.70)"),
     "climb_fast": (_T.FULL, "RULING: climbing is rated per Phase (6E1 p.70)"),
-    "change_identity": (_T.FULL, "\"at least a Full Phase\" (6E1 p.389)"),
-    "stabilize": (_T.FULL, "\"Stopping a character from bleeding requires just one Full Phase\" (6E1 p.86)"),
-    "reconfigure_vpp": (_T.FULL, "\"Changing powers with the VPP Skill takes a Full Phase\" (6E1 p.413)"),
+    "change_identity": (_T.FULL, "a Full Phase at the least (6E1 p.389)"),
+    "stabilize": (_T.FULL, "one Full Phase stops a man bleeding (6E1 p.86)"),
+    "reconfigure_vpp": (_T.FULL, "a Full Phase to change a Variable Power Pool's powers by Skill (6E1 p.413)"),
     # Releasing a Hold on his own Phase is the Phase he had held for.
     "release_held": (_T.FULL, "the Held Action is the Phase it was held from (6E2 p.22)"),
     "hold": (_T.HOLD, "Holding an Action (6E2 p.22)"),

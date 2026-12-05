@@ -129,7 +129,7 @@ _DARKNESS = frozenset({Defence.MOVE_OUT})
 #: Dodge or Block). RULING: LOS-only powers have no range to open.
 _MENTAL_RANGED = frozenset({Defence.DISTANCE})
 #: Presence Attack: nothing answers it. RULING: no table row gives one, and
-#: the only defence the book names is PRE itself (6E1 p.178), which is not
+#: the only defence the book names is PRE itself (6E1 p.180), which is not
 #: an Abort.
 _PRESENCE = frozenset({Defence.NONE})
 

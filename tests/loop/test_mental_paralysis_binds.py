@@ -64,8 +64,8 @@ def _menu_of_mark(session):
 # ── applying it ─────────────────────────────────────────────────────────────
 
 def test_mental_paralysis_is_a_real_entangle_with_mental_defense_not_pd_ed():
-    """6E1 p.217: he rolls the Entangle dice and counts their Normal Damage BODY --- four 4s are 4 BODY, not 16. p.219: Mental Defense "offers no
-    other protection against" it, so mark's MD 5 takes nothing off."""
+    """6E1 p.217: he rolls the Entangle dice and counts their Normal Damage BODY --- four 4s are 4 BODY, not 16. p.219: Mental Defense gives no
+    other protection against it, so mark's MD 5 takes nothing off."""
     session = _paralysed()
     applied = [e for e in session.event_log if e.kind == "EntangleApplied"]
     assert len(applied) == 1

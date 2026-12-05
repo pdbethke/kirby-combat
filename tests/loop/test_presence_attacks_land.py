@@ -9,7 +9,7 @@ On origin/main every behaviour pinned here was missing:
 * `yields_to_id` (impressed, the attacker may act before him) and
   `PresenceTier.half_phase` (very impressed, "only a Half Phase Action")
   were folded and never read;
-* PRE Defense was taken off the dice, which 6E does not do (6E1 p.178).
+* PRE Defense was taken off the dice, which 6E does not do (6E1 p.180).
 
 Every seam test drives `run_phase(on_unresolvable="raise")` or
 `resolve_chosen`, the doors a consumer uses.
@@ -251,7 +251,7 @@ def _limited_pre(levels: int, *, counted: bool):
 
 
 def test_pre_defense_raises_the_bar_and_takes_no_dice():
-    """6E1 p.178's Presence Defense is "+20 PRE; Only To Protect Against
+    """6E1 p.180's Presence Defense is "+20 PRE; Only To Protect Against
     Presence Attacks". Bought outside the total, it adds when resisting."""
     from kirby_combat.enumeration import LegalAction
 

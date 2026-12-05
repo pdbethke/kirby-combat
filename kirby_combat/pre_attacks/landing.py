@@ -29,7 +29,7 @@ group, so the two cannot drift apart again:
   (``violence.py``) is the blow's, not a shout he repeated. The count is
   never reset --- the page gives no recovery, and a fight is short.
 * **Stunned targets are immune** (6E2 p.106), read from the fight.
-* **PRE Defense** raises the PRE the roll is judged against (6E1 p.178); see
+* **PRE Defense** raises the PRE the roll is judged against (6E1 p.180); see
   ``pre_defense_of``.
 * **The tier is applied** through `PresenceEffects.apply`, so `can_act`, the
   half/zero DCV, the hesitation and the Half-Phase limit all read it.
@@ -42,7 +42,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: HD's LIMITEDPOWER text for 6E1 p.178's example Presence Defense ("+20 PRE;
+#: HD's LIMITEDPOWER text for 6E1 p.180's example Presence Defense ("+20 PRE;
 #: Only To Protect Against Presence Attacks (-1)"). Matching HD's rendering
 #: of a Limitation, not inventing a category --- the same move as
 #: `complications._INTENSITY`.
@@ -52,7 +52,7 @@ _ONLY_TO_RESIST = re.compile(r"protect\s+against\s+presence\s+attacks", re.I)
 def pre_defense_of(combatant: Any) -> int:
     """PRE this combatant adds ONLY when resisting a Presence Attack.
 
-    6E has no Presence Defense Power. 6E1 p.178 builds one as "+20 PRE; Only
+    6E has no Presence Defense Power. 6E1 p.180 builds one as "+20 PRE; Only
     To Protect Against Presence Attacks (-1)", so the defence is PRE, and
     what this returns is the part of it that is NOT already in his combat
     PRE.

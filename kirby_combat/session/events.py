@@ -363,9 +363,9 @@ class DivedForCover(BaseEvent):
 class BlockPriorityGained(BaseEvent):
     """A successful Block earning its blocker the right to act first.
 
-    6E2 p.60, "ACTING FIRST": a character who Blocks an attack
-    successfully "acts before that attacker in the next Phase in which
-    they both act, even if [the attacker] does not attack again."
+    6E2 p.60, "ACTING FIRST": a man who Blocks an attack successfully goes
+    before that attacker in the next Phase both of them act in, even if the
+    attacker does not attack again.
 
     NOT IN THE RECORD UNTIL NOW, and the only piece of fight state that
     was not. It was carried on `Encounter.acts_first` --- a field --- and
