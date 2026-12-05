@@ -171,6 +171,12 @@ from kirby_combat.resolution.line_of_sight import (  # noqa: E402
 from kirby_combat.resolution.object_damage import (  # noqa: E402
     apply_attack_to_construct, apply_autofire_to_construct,
 )
+# Whether a Reduced By Range offer can be resolved at a distance (6E1
+# p.390): the predicate `enumerate_actions` and `dc_loss_for` share. Here so
+# a seat, which may not import `resolution`, asks the engine's own test.
+from kirby_combat.resolution.reduced_by_range import (  # noqa: E402
+    range_is_known_for,
+)
 from kirby_combat.tables import range_penalty  # noqa: E402
 from kirby_combat.template import CombatTemplate, RAW_SUPERHEROIC  # noqa: E402
 from kirby_combat.serialization import from_dict, json_schema, to_dict  # noqa: E402
@@ -319,7 +325,7 @@ __all__ = [
     "ImpactTarget", "apply_attack_to_construct", "apply_autofire_to_construct",
     "blocking_wall_for_shot", "compute_damage", "compute_defense",
     "compute_impact_damage_dice", "gate_ranged_attack", "has_line_of_sight",
-    "range_penalty",
+    "range_is_known_for", "range_penalty",
     # Rules configuration
     "CombatTemplate", "RAW_SUPERHEROIC",
     # Terrain durability, 6E2 p173

@@ -32,6 +32,7 @@ Run by the controller on batch A (items 1-3 above): 34 phases, {'Earps': 3} stan
 
 ### Downstream
 - **kirby-ai** (pinned `kirby-combat>=0.43.0,<0.44.0`): must widen its pin to take 0.44.0. It reads none of the new or changed keys: the snapshot's `slot_defenses`, the one-defense Damage Over Time row's `location`, the Constant landing row's `aim` and `hit_location_dice`, or the Damage Over Time landing row's `found_cover` (checked by grep). A seat pricing a Constant or one-defense Damage Over Time attack by `odds` is unaffected (`odds` never modelled later doses).
+- **kirby-ai** `reactions.py` (`AbortReactor._phase_worth`) mirrors the Reduced By Range test as `power.reduced_by_range and distance_m is None`, because it may not import `kirby_combat.resolution`; it should switch to `kirby_combat.range_is_known_for`, now on the import surface (batch B item 6).
 - **kirby-ai** `split.py` reads `SlotEffect.attack` (lines ~158-166): it must read `attacks` (a list) when it takes 0.44.0.
 - **kirby-api** is parked; a recorded fight it holds from before 0.44.0 is refused, not upgraded (Peter, 2026-12-03: old fights are disposable).
 - **Release order:** kirby-combat 0.44.0 alone; no kirby-cost or kirby-arsenal release is needed.

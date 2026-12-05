@@ -220,6 +220,11 @@ UNDEMONSTRATED = {
     # maintainer's corpus; the stat blocks they use have no build. OWED:
     # an example on a build doc the package can ship.
     "closed_routes", "rulings_for", "state_rulings",
+    # Added 0.44.0 (batch B item 6): a rule predicate re-exported so a seat,
+    # which may not import `resolution`, asks the engine's own Reduced By
+    # Range test (6E1 p.390) instead of mirroring it. The engine's examples
+    # never need to ask it: `enumerate_actions` does, inside the menu.
+    "range_is_known_for",
 }
 
 
@@ -283,3 +288,15 @@ def test_the_event_registry_is_on_the_front_door():
         "the private name is gone, not aliased: a second name for one thing "
         "is how a consumer goes on depending on the wrong one"
     )
+
+
+def test_range_is_known_for_is_on_the_surface():
+    """A seat may not import `kirby_combat.resolution` (kirby-ai's
+    `test_no_rules_here`), so the rule predicate it needs to tell whether
+    a Reduced By Range offer can be resolved (6E1 p.390) is re-exported,
+    the same function the engine itself asks."""
+    import kirby_combat
+    from kirby_combat.resolution.reduced_by_range import range_is_known_for
+
+    assert "range_is_known_for" in kirby_combat.__all__
+    assert kirby_combat.range_is_known_for is range_is_known_for
