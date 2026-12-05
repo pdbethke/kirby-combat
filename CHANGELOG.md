@@ -111,8 +111,6 @@ A weapon longer than Small reaches further than his arm (Medium +1m, Long +2m, E
 - A Compound Power bought as a Multipower slot is not priced at its split: its parts are read as bought, whatever the split holds (pre-existing; `HeroCombatant._fitted` prices only a slot of a defense or stat kind, and a Compound is neither).
 - `odds` prices an Area burst with one shot's STR Minimum (`shots_fired=1`), so a burst's odds can disagree with its resolution in a MONEY fight.
 
-### Found, not fixed here (pre-existing; each its own task for Peter)
-
 ### Resolved from 0.42.0's known limits
 - 0.42.0's "two-handed reduction not built" is resolved (STR Minimum follows the hands, above).
 - 0.42.0's "A held weapon has no grip, so an arm wound does not spoil it" is resolved: a held weapon, picked up or taken, has a grip. Still open: nothing holsters or drops a held weapon, and it does not appear on enemies' "carries" line.
