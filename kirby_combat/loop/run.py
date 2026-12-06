@@ -766,11 +766,6 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     from kirby_combat.loop.resolvers import menu_to_hit
 
     menu = menu_to_hit(session, actor, menu)
-    # A GRABBED MAN uses no maneuver but Strike (6E2 codex p.68's default).
-    if Grab.is_grabbed(session, actor_id)[0]:
-        from kirby_combat.enumeration import held_man_menu
-
-        menu = held_man_menu(menu)
     if partners:
         partner_ids = {c.id for c in partners}
         aimed = [a for a in menu if a.target_id in partner_ids]
@@ -905,6 +900,13 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     from kirby_combat.actions.area_attack import mark_area_catches
 
     menu = mark_area_catches(session, actor, menu)
+    # A GRABBED MAN (RULINGS F16, F17; 6E2 codex p.65, p.68): no maneuver but
+    # Strike and no movement. LAST, over the whole menu, so no offer added
+    # above (Brace, a Half Move, a hand or reload offer) gets past it.
+    if Grab.is_grabbed(session, actor_id)[0]:
+        from kirby_combat.enumeration import held_man_menu
+
+        menu = held_man_menu(menu)
     situation = PhaseSituation(
         actor=actor, menu=menu, enemies=enemies,
         allies=[a for a in allies if not is_down(a)],

@@ -398,6 +398,12 @@ def reaction_menu(
         return []
     if not may_abort(session, defender_id, attacker):
         return []
+    # A GRABBED MAN has nothing to Abort to: Dodge, Block, Roll With A Punch
+    # and Dive for Cover are maneuvers or movement (RULINGS F16, F17).
+    from kirby_combat.actions.grab import Grab
+
+    if Grab.is_grabbed(session, defender_id)[0]:
+        return []
     defender = session.combatants[defender_id]
     dodge = dodge_maneuver(defender)
     area = rolled_against_the_point(incoming._attack_view)

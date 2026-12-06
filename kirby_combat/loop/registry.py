@@ -58,6 +58,19 @@ class UnresolvableAction(Exception):
         )
 
 
+class RefusedWhileHeld(UnresolvableAction):
+    """A Grabbed man chose what the book refuses him by default: a maneuver
+    other than Strike, or movement (RULINGS F16, F17; 6E2 codex p.65, p.68).
+    An `UnresolvableAction`, so `on_unresolvable` treats it as one."""
+
+    def __init__(self, kind: str, action_id: str, holder_id: str) -> None:
+        Exception.__init__(
+            self, f"{kind!r} ({action_id!r}) refused: he is held by "
+            f"{holder_id!r}, and a Grabbed man uses no maneuver but Strike and "
+            "no movement (6E2 codex p.65, p.68)")
+        self.kind, self.action_id, self.holder_id = kind, action_id, holder_id
+
+
 @dataclass
 class ResolvedAction:
     """What one resolved Phase produced.
@@ -110,9 +123,21 @@ def resolve_chosen(
 ) -> ResolvedAction:
     """Execute one chosen action, returning the new session and its events.
 
-    Raises ``UnresolvableAction`` for a kind the engine cannot yet perform.
+    Raises ``UnresolvableAction`` for a kind the engine cannot yet perform,
+    and for what a Grabbed man may not do (`enumeration.refused_while_held`).
     """
     resolver = _RESOLVERS.get(action.kind)
     if resolver is None:
         raise UnresolvableAction(action.kind, action.action_id)
+    # A GRABBED MAN may not take what his menu refuses him (RULINGS F16,
+    # F17): offered means resolvable, and refused means unresolvable, so a
+    # hand-built or stale offer cannot walk him out of a hold.
+    from kirby_combat.actions.grab import Grab
+    from kirby_combat.enumeration import refused_while_held
+
+    actor_id = getattr(actor, "id", None)
+    if actor_id in session.combatants and refused_while_held(action):
+        held, holder = Grab.is_grabbed(session, actor_id)
+        if held:
+            raise RefusedWhileHeld(action.kind, action.action_id, holder)
     return resolver(session, actor, action, template=template, roller=roller)

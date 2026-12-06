@@ -26,6 +26,8 @@ from test_one_fold_every_reader import (  # tests/loop/
 )
 from test_reactions_and_concealment import Script  # tests/loop/
 
+import pytest
+
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat.actions.grab import Grab
 from kirby_combat.actions.reactive.block import Block
@@ -172,3 +174,60 @@ def test_he_may_abort_to_block_a_grab():
               if e.kind == "AbortDeclared"]
     assert aborts == [("d", "block")]
     assert _grab_row(result.encounter.sessions[0])["blocked"] is True
+    assert divergence(result.encounter.sessions[0]) == []
+
+
+# -- F16: a held man uses NO Combat Maneuver but Strike (codex p.68, p.58) ---
+# -- F17: and cannot move (codex p.65) --------------------------------------
+
+def _free_and_held(*, mark_at):
+    """a free, and the same a held by g; both menus, whole."""
+    a = _fist(fighter("a", side=VILLAINS, dex=30)) if mark_at <= 1.0 else None
+    free = _fight(mark_at=mark_at, attacker=a)
+    held = _hold(free, grabber="g", held="a")
+    return ({o.kind for o in _situation_for(free, "a").menu},
+            {o.kind for o in _situation_for(held, "a").menu})
+
+
+@pytest.mark.parametrize("kind,mark_at", [
+    ("dodge", 4.0), ("block", 1.0), ("set", 4.0), ("brace", 4.0),
+    ("move", 4.0), ("half_move", 4.0), ("disengage", 4.0),
+])
+def test_a_held_man_is_not_offered(kind, mark_at):
+    """F16: Dodge, Block, Set and Brace are Combat Maneuvers (codex p.58's
+    table), and by default he uses none but Strike (codex p.68). F17: he
+    cannot use any form of movement (codex p.65). Each is offered to the
+    same man free, so its absence is the hold's doing."""
+    free, held = _free_and_held(mark_at=mark_at)
+    assert kind in free
+    assert kind not in held
+    assert "escape_str" in held and "attack" in held
+
+
+def test_a_held_man_cannot_walk_away():
+    """F17 seam: the 12m Disengage he was offered free is refused once he is
+    held (it put him 12m off while still in the hold)."""
+    from kirby_combat.loop.registry import UnresolvableAction
+
+    free = _fight(mark_at=4.0)
+    walk = next(o for o in _situation_for(free, "a").menu
+                if o.kind == "disengage")
+    held = _hold(free, grabber="g", held="a")
+    with pytest.raises(UnresolvableAction):
+        resolve_chosen(held, held.combatants["a"], walk, template=TEMPLATE,
+                       roller=Dice(face=3))
+    assert Grab.is_grabbed(held, "a") == (True, "g")
+    assert divergence(held) == []
+
+
+def test_a_held_man_aborts_to_nothing():
+    """F16 out of turn: Dodge, Block and Roll With A Punch are maneuvers too,
+    so a held man has nothing to Abort to; free, he had all three."""
+    from kirby_combat.loop.reactions import reaction_menu
+
+    free = _fight(mark=_fist(fighter("d", side=HEROES)))
+    punch = _offer(free, "d", "attack", "a")
+    assert {o.kind for o in reaction_menu(free, free.combatants["d"], punch, "a")
+            } >= {"dodge", "block", "roll_with_punch"}
+    held = _hold(free, grabber="g", held="a")
+    assert reaction_menu(held, held.combatants["d"], punch, "a") == []

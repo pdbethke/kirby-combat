@@ -155,8 +155,7 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
     # A RANGED attack's rule (6E2 codex p.45), as its penalty is
     # (`person_attack_input`): a fist that misses does not strike the man
     # in the hold beside his target.
-    power = getattr(action, "_attack_view", None)
-    if power is None or not power.is_ranged:
+    if not action._attack_view.is_ranged:
         return session, result
     cover = _melee_cover(session, actor, session.combatants.get(
         action.target_id), template)

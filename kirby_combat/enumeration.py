@@ -960,41 +960,67 @@ ALL_ACTION_KINDS = frozenset({
     "half_move", "snap_out_of_rage", "attack_entangle",
 })
 
-#: What a Grabbed man may NOT do (6E2 codex p.68's default): he uses no
-#: Combat or Martial Maneuver other than Strike unless the GM permits, since
-#: they need a freedom of movement the hold takes away. His own attacks
-#: (`attack`) and Strike stay; so do breaking out (`escape_*`) and the
-#: defensive Dodge and Block, which are not attacks on anybody. A bought
-#: martial maneuver is refused too unless it is a plain Strike
-#: (`_a_plain_strike`). RULING (fix round 5): the page's other default --
-#: against third parties only attacks the hold leaves free -- is not gated,
-#: since the engine does not know which limbs a power uses; his 1/2 OCV
-#: against them stands (`grappling.grab_cv`).
+#: What a Grabbed man may NOT do.
+#:
+#: RULING F16 (controller, from the book): by default he uses NO Combat or
+#: Martial Maneuver other than Strike unless the GM permits (6E2 codex p.68),
+#: since they need a freedom of movement the hold takes away; codex p.58's
+#: table lists Dodge, Block, Set and Brace among the Combat Maneuvers, so
+#: they go with the rest, and so does Rolling With A Punch (codex p.90, an
+#: optional maneuver). His own attacks (`attack`) and Strike stay; so does
+#: breaking out (`escape_*`).
+#:
+#: RULING F17 (controller, from the book): he cannot use any form of
+#: movement while Grabbed (6E2 codex p.65), so every movement kind is
+#: refused, and so is any offer that moves him first (`reposition_dest`).
+#: The page adds that Teleportation lets a man escape most Grabs; the engine
+#: has no Teleport-out-of-a-Grab escape (`escape_teleport` is the Entangle's,
+#: 6E1 p.218), and a Teleport MOVE would leave him away and still held, so
+#: it is refused too until that escape is built (a Known limit).
+#:
+#: RULING (fix round 5): the page's other default -- against third parties
+#: only attacks the hold leaves free -- is not gated, since the engine does
+#: not know which limbs a power uses; his 1/2 OCV against them stands
+#: (`grappling.grab_cv`).
 HELD_MAN_REFUSED_KINDS = frozenset({
+    # maneuvers that attack
     "grab", "trip", "disarm", "haymaker", "move_by", "move_through",
     "move_strike", "reposition_strike", "multiple_attack", "rapid_fire",
     "sweep", "throw", "push",
+    # the other Combat Maneuvers (F16), on his Phase and as Aborts
+    "dodge", "block", "set", "brace", "roll_with_punch",
+    # movement (F17)
+    "move", "half_move", "disengage", "reposition", "reposition_vantage",
+    "reposition_push", "move_to_cover", "climb", "climb_fast",
+    "dive_for_cover",
 })
 
 
 def _a_plain_strike(offer: "LegalAction") -> bool:
-    """A martial maneuver whose only effect is damage: a Strike (codex p.68)."""
-    from kirby_combat.actions.maneuver_effects import decode_maneuver
+    """A martial maneuver whose only effect is damage: a Strike (codex p.68).
+    It must deal damage, and do nothing else besides."""
+    from kirby_combat.actions.maneuver_effects import ManeuverDamage, decode_maneuver
 
     mv = offer._maneuver_view
     if mv is None:
         return False
     e = decode_maneuver(mv)
-    return not (e.grab or e.disarm or e.grab_weapon or e.shove or e.crush
-                or e.fmove or e.target_falls or e.actor_falls
-                or e.flash_sense or e.must_follow)
+    return e.damage is not ManeuverDamage.NONE and not (
+        e.grab or e.disarm or e.grab_weapon or e.shove or e.crush
+        or e.fmove or e.target_falls or e.actor_falls
+        or e.flash_sense or e.must_follow)
+
+
+def refused_while_held(offer: "LegalAction") -> bool:
+    """Whether a Grabbed man may not take ``offer`` (F16, F17)."""
+    return (offer.kind in HELD_MAN_REFUSED_KINDS
+            or offer.reposition_dest is not None
+            or (offer.kind == "maneuver" and not _a_plain_strike(offer)))
 
 
 def held_man_menu(menu: list["LegalAction"]) -> list["LegalAction"]:
-    """``menu`` as a Grabbed man may use it (`HELD_MAN_REFUSED_KINDS`)."""
-    return [o for o in menu
-            if o.kind not in HELD_MAN_REFUSED_KINDS
-            and (o.kind != "maneuver" or _a_plain_strike(o))]
+    """``menu`` as a Grabbed man may use it (`refused_while_held`)."""
+    return [o for o in menu if not refused_while_held(o)]
 
 
 #: Kinds that mean "this offer hits somebody". Used to tell a fighter who

@@ -228,23 +228,33 @@ def test_a_grab_at_a_stunned_man_reads_his_half_dcv():
 
 
 def test_a_held_man_grabbing_a_third_folds_the_minus_1_before_the_halving():
-    """a is held by g and grabs d: (9 - 1) / 2 = 4 OCV (6E2 p.66), against
-    d's full 5. It was 9 - 1 = 8. By default a Grabbed man may not Grab at
-    all (codex p.68) and is not offered it (tests/loop/
-    test_grappling_by_the_book.py); this is the GM-permitted case, resolved
-    from a hand-built offer."""
+    """a is held by g; his Grab at d would be (9 - 1) / 2 = 4 OCV (6E2 p.66)
+    against d's full 5 -- the fold the Grab's door makes (it was 9 - 1 = 8).
+    By default a Grabbed man may not Grab at all (RULING F16, codex p.68):
+    it is neither offered nor resolvable, so the fold is asked directly."""
+    from kirby_combat.actions.grab import GRAB_OCV_MODIFIER
+    from kirby_combat.actions.recording import _fold_session_cvs
     from kirby_combat.enumeration import LegalAction
+    from kirby_combat.loop.registry import RefusedWhileHeld
+    from kirby_combat.loop.resolvers import person_attack_input
+    from kirby_combat.sense_penalties import HTH
 
     session = _hold(_fight(), grabber="g", held="a")
+    a, d = session.combatants["a"], session.combatants["d"]
+    attack = person_attack_input(session, a, d, a.str_strike_view(),
+                                 template=TEMPLATE, dice=DiceValues(to_hit=[3, 3, 3]),
+                                 ocv_modifier=GRAB_OCV_MODIFIER)
+    roll = resolve_to_hit(_fold_session_cvs(session, attack, HTH), TEMPLATE)
+    assert (roll.effective_ocv, roll.effective_dcv) == (4, 5)
     assert not [o for o in _situation_for(session, "a").menu if o.kind == "grab"]
-    grab = LegalAction(action_id="grab:d", kind="grab", target_id="d",
-                       power_xmlid="GRAB", power_name="Grab",
-                       summary="GM-permitted Grab")
-    out = resolve_chosen(session, session.combatants["a"], grab,
-                         template=TEMPLATE, roller=Dice(face=3))
-    row = _grab_row(out.session)
-    assert (row["effective_ocv"], row["effective_dcv"]) == (4, 5)
-    assert divergence(out.session) == []
+    import pytest
+
+    with pytest.raises(RefusedWhileHeld):
+        resolve_chosen(session, a, LegalAction(
+            action_id="grab:d", kind="grab", target_id="d", power_xmlid="GRAB",
+            power_name="Grab", summary="a Grab"), template=TEMPLATE,
+            roller=Dice(face=3))
+    assert divergence(session) == []
 
 
 # -- B7: the menu's to-hit text ---------------------------------------------
