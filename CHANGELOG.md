@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Book cites now name the PRINTED page of the book, in comments, docs, menu and refusal text, event payloads and test names; no rule or number changed. Earlier released notes below used the codex's PDF page numbers (printed + 2 for 6E1/6E2/APG, +1 for the Equipment Guide, +7 for Western Hero), so a page in an older entry may be higher than the printed one.
+- Book cites now name the PRINTED page of the book, in comments, docs, menu and refusal text, event payloads and test names; no rule or number changed. Earlier released notes below used the codex's PDF page numbers (printed + 2 for 6E1/6E2/APG, +1 for the Equipment Guide, +7 for Western Hero, +4 for the Hero Designer manual), so a page in an older entry may be higher than the printed one.
 
 ## 0.45.0 — 2026-12-06
 
