@@ -27,7 +27,7 @@ and calling it fidelity.
 
 ---
 
-## Recovering from being Stunned — 6E2 p.107
+## Recovering from being Stunned — 6E2 p.105
 
 **Script:** `examples/raw_recover_from_stunned.py` · **Verdict:** rule and example agree; conformance asserted
 
@@ -64,13 +64,13 @@ engine does not have.
 
 **Why this example is on the page at all.** An earlier version of this engine
 got it wrong — refusing the Aborts the book grants in Segments 9–11 and halving
-the DCV it restores — because the design cited 6E2 p.39 and p.106 for a claim
+the DCV it restores — because the design cited 6E2 p.39 and p.104 for a claim
 that lives on p.107. The whole test suite was green throughout. Running the
 example, rather than citing the page, is what caught it.
 
 ---
 
-## Fighting an opponent you cannot perceive — 6E2 p.9
+## Fighting an opponent you cannot perceive — 6E2 p.7
 
 **Script:** `examples/raw_blinded_per_opponent.py` · **Verdict:** rule and example agree; conformance asserted
 
@@ -117,7 +117,7 @@ every example and much of the suite uses, and asking one for a PER roll raised
 
 ---
 
-## Move By — 6E2 p.72
+## Move By — 6E2 p.70
 
 **Script:** `examples/raw_move_by.py` · **Verdict:** the page's example contradicts the page's own rule; the engine follows the RULE
 
@@ -152,8 +152,8 @@ Honest gaps, listed so the absence is visible rather than implied:
 
 | Example | Page | Needs |
 |---|---|---|
-| Aborting to Dodge | 6E2 p.24 | a driver that spends the aborted Phase |
-| Adding damage to a weapon | 6E2 p.101 | turns on a GM ruling rather than a rule; not mechanically reproducible |
+| Aborting to Dodge | 6E2 p.22 | a driver that spends the aborted Phase |
+| Adding damage to a weapon | 6E2 p.99 | turns on a GM ruling rather than a rule; not mechanically reproducible |
 
 The blind man fighting blind used to head this table. It was the acceptance criterion
 for the sense-affecting-powers spec, and it now has an entry of its own above.

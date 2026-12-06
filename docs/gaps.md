@@ -65,13 +65,13 @@ and has never once been taken. So is `attack_construct` at 3,960: every
 building and barrel in the lot is a legal target on every Phase.
 
 **`stabilize` is offered 78 times and taken never.** That is the action
-built for 6E2 p.109 --- a Paramedics roll that stops a dying man losing a
+built for 6E2 p.107 --- a Paramedics roll that stops a dying man losing a
 BODY a Turn --- and Doc Holliday carries Paramedics 11- for it. Men bleed
 to death in these fights (`status:Dead` is among the rule paths reached)
 while somebody who could have saved them shoots instead.
 
 **`hide` is offered 235 times and taken never**, and it is the only route
-to 6E2 p.52's Surprised. A rule wired into the engine cannot fire in this
+to 6E2 p.50's Surprised. A rule wired into the engine cannot fire in this
 benchmark because nothing ever chooses the manoeuvre that causes it.
 
 ## Rules that fire, and rules that do not
@@ -80,7 +80,7 @@ Twenty-one distinct rule paths are reached: `bleed:bleed_out`, `bleed:wound`, `c
 
 Never reached in twenty fights:
 
-- **Surprised** (6E2 p.52) --- needs `hide`, never chosen.
+- **Surprised** (6E2 p.50) --- needs `hide`, never chosen.
 - **The Range Modifier** --- every shot in the lot is inside 8 m, so the
   penalty is always zero. The table is exercised only by unit tests.
 - **Penetrating / Armor Piercing** --- no weapon here has either.
@@ -110,7 +110,7 @@ owns no network hop and this file must not name one (see
 for a frontier model moved the count by one kind out of sixty-two. Both
 spend about nine actions in ten on `attack`. `move_strike` is offered 310
 times and taken by neither; `hide` 89 times and taken by neither, which
-keeps 6E2 p.52's Surprised unreachable no matter who is deciding.
+keeps 6E2 p.50's Surprised unreachable no matter who is deciding.
 
 The two differences worth naming, neither of them large:
 
@@ -159,7 +159,7 @@ gets re-attempted.
 The measurement above pointed at the page, so two offers were rewritten
 to state what taking them is worth --- `attack` gained the number it
 needs on 3d6, and `hide` gained the sentence that hiding is the only way
-to cause 6E2 p.52's Surprised, at half DCV. Then the same six seeds, run
+to cause 6E2 p.50's Surprised, at half DCV. Then the same six seeds, run
 again against the same model.
 
 | | before | after |
@@ -256,7 +256,7 @@ name at import time, so patching the defining module intercepts nothing.
 ### Still not reached, by either scene
 
 `hide` and `climb` are now OFFERED on the street and still taken zero
-times by doctrine, so 6E2 p.52's Surprised remains unreached. That is now
+times by doctrine, so 6E2 p.50's Surprised remains unreached. That is now
 a chooser question rather than a scene one, and for the first time the
 two can be told apart.
 
@@ -283,7 +283,7 @@ decision --- but neither is evidence about tactics, and neither should be
 sold as one.
 
 **What the model HAS done that doctrine cannot** is find an engine
-defect. It chose `dodge` for a Stunned combatant, which 6E2 p.106
+defect. It chose `dodge` for a Stunned combatant, which 6E2 p.104
 forbids, which enumeration was not gating, and which `mark_aborting`
 answers with a `ValueError` that escapes `on_unresolvable="skip"` and
 kills the fight. `TacticChooser` picks `dodge` zero times in 362 Phases,
@@ -321,7 +321,7 @@ menu.** Remove it and the model stops agreeing with doctrine.
 was taken ZERO times all week by either chooser; without the hint it is
 picked three times in twenty. `push` likewise --- and legitimately: the
 one that took it was an unarmed man Pushing his bare STR strike, which
-6E2 p.135 allows because STR costs END.
+6E2 p.133 allows because STR costs END.
 
 ### What this invalidates
 
@@ -413,7 +413,7 @@ back.
 | `disengage` | 6 | 0 |
 
 **`surprised` is in the rule paths reached.** This file has said five
-separate times that 6E2 p.52's Surprised cannot fire in any benchmark ---
+separate times that 6E2 p.50's Surprised cannot fire in any benchmark ---
 "a rule wired into the engine cannot fire", "unreachable no matter who is
 deciding". It fires now, and the whole chain is what fired: `hide` chosen
 17 times, `_resolve_hide` recording who lost track of whom, `concealment`
@@ -599,7 +599,7 @@ taken, and should it have been offered at all?"
 
 `spread` was offered 95 times across both benchmarks and taken zero
 times. It should never have been offered to most of them. The HERO
-System Equipment Guide p.69 lists the limitations every firearm is built
+System Equipment Guide p.68 lists the limitations every firearm is built
 with:
 
     a bullet cannot be Spread; it only makes a small hole.
@@ -647,7 +647,7 @@ Second defect from the same question. `block` was offered **1,388 times**
 across the two western benchmarks and taken zero times, because for most
 of those offers it was not a legal thing to do.
 
-6E2 p.59, twice over:
+6E2 p.57, twice over:
 
     a Block works against Ranged attacks only if the GM allows it, under special rules.
 
@@ -682,7 +682,7 @@ recorded in the test rather than left to be rediscovered.
 ## 2026-09-12 — Haymaker with a revolver: the engine was RIGHT
 
 Listed as suspicious in the western to-do: `haymaker` offered 502 times
-to men holding guns. The book settles it against me, 6E2 p.71:
+to men holding guns. The book settles it against me, 6E2 p.69:
 
     a gunshot may be Haymakered unless the GM says no, as careful aim at a weak spot.
 
@@ -698,7 +698,7 @@ defects beside it.
 Third from the same question. `coordinate` was offered **1,355 times**
 across the western benchmarks and taken zero times.
 
-6E2 p.46:
+6E2 p.44:
 
     a man cannot Coordinate with himself.
 
@@ -724,7 +724,7 @@ count that matters is the zero.)
 
 ### The other half is a KNOWN HOLE, not an assumption
 
-6E2 p.46 also requires the partners to strike on the same DEX in the same Phase. `enumerate_actions` takes no `segment` argument and holds no
+6E2 p.44 also requires the partners to strike on the same DEX in the same Phase. `enumerate_actions` takes no `segment` argument and holds no
 phase table, so it cannot ask. That gate belongs to the driver --- which
 the offer's own comment already says "resolves roll + join + execution
 semantics". Written down here so the next reader finds a hole rather
@@ -734,10 +734,10 @@ than a claim.
 
 | kind | offers | verdict |
 |---|---|---|
-| `spread` | 95 | **defect** — Beam ignored (Equipment Guide p.69) |
-| `block` | 1,388 | **defect** — reach gate never applied (6E2 p.59) |
-| `coordinate` | 1,355 | **defect** — no ally required (6E2 p.46) |
-| `haymaker` | 502 | **correct** — 6E2 p.71 permits it with a gun |
+| `spread` | 95 | **defect** — Beam ignored (Equipment Guide p.68) |
+| `block` | 1,388 | **defect** — reach gate never applied (6E2 p.57) |
+| `coordinate` | 1,355 | **defect** — no ally required (6E2 p.44) |
+| `haymaker` | 502 | **correct** — 6E2 p.69 permits it with a gun |
 
 Three of four suspicions were real, and the fourth was worth checking.
 
@@ -749,17 +749,17 @@ Fourth from the same question, and the worst of them. `set` was offered
 520 times across the western benchmarks and taken zero times. **Five
 things were wrong with it at once.**
 
-6E2 p.81:
+6E2 p.79:
 
     Set is extra time spent aiming a Ranged attack (not HTH): a Full Phase spent aiming at one named target, man or object, earns +1 OCV against it for as long as the Set holds; he cannot Set on a target that has not appeared yet.
 
 | # | defect |
 |---|---|
-| 1 | offered with `target_id=None` --- He cannot Set on a target that has not appeared yet (6E2 p.81) |
+| 1 | offered with `target_id=None` --- He cannot Set on a target that has not appeared yet (6E2 p.79) |
 | 2 | offered unconditionally, including to an actor with only HTH attacks |
 | 3 | **`Set.ocv_bonus` was read by NOTHING but its own unit test** |
 | 4 | the bonus ignored the target, where the rule grants it only against the man aimed at |
-| 5 | the summary said "telegraphed strike" (melee flavour) and "+1 OCV next phase" (the rule says for as long as his Set holds (6E2 p.81)) |
+| 5 | the summary said "telegraphed strike" (melee flavour) and "+1 OCV next phase" (the rule says for as long as his Set holds (6E2 p.79)) |
 
 **(3) is this repo's dominant defect class in its purest form.** The
 resolver declared the Set; no attack resolution ever asked for the
@@ -788,11 +788,11 @@ available. Worth a tactic; not a rules bug.
 
 | kind | offers | verdict |
 |---|---|---|
-| `spread` | 95 | **defect** — Beam ignored (Equip. Guide p.69) |
-| `block` | 1,388 | **defect** — reach gate never applied (6E2 p.59) |
-| `coordinate` | 1,355 | **defect** — no ally required (6E2 p.46) |
-| `set` | 520 | **defect x5** — no target, no ranged gate, bonus delivered nowhere (6E2 p.81) |
-| `haymaker` | 502 | **correct** — permitted with a gun (6E2 p.71) |
+| `spread` | 95 | **defect** — Beam ignored (Equip. Guide p.68) |
+| `block` | 1,388 | **defect** — reach gate never applied (6E2 p.57) |
+| `coordinate` | 1,355 | **defect** — no ally required (6E2 p.44) |
+| `set` | 520 | **defect x5** — no target, no ranged gate, bonus delivered nowhere (6E2 p.79) |
+| `haymaker` | 502 | **correct** — permitted with a gun (6E2 p.69) |
 
 ---
 
@@ -841,7 +841,7 @@ tactic picks anything up.
 ### An open modelling question, not touched
 
 `_DEBRIS_KG_PER_BODY = 50` treats a wooden packing crate exactly like
-masonry. 6E2 p.173 gives DEF and BODY and says nothing about mass, so the
+masonry. 6E2 p.171 gives DEF and BODY and says nothing about mass, so the
 50 is this engine's own invention; it makes a wooden crate 200 kg. Worth
 a look, but inventing a per-material mass model is a bigger job than this
 and is not something the book hands over.
@@ -855,7 +855,7 @@ zero times. Measured on the corral, six fights: **31 offers, 29 bleeding
 ticks, not one attempt to help.** Doc Holliday stood there with
 PARAMEDICS 11 while men bled out.
 
-Everything had been built: the bleeding rules (6E2 p.109 and the p.115
+Everything had been built: the bleeding rules (6E2 p.107 and the p.113
 table), the Dying status, the Paramedics roll with its -1 per -2 BODY,
 and a `stabilize` offer keyed to the ALLY's condition rather than the
 actor's skill. Two things were missing, and the second is the
@@ -931,7 +931,7 @@ Two specifics checked rather than assumed:
 
 * `move_by` does read velocity --- `_velocity_mps` takes RUNNING off the
   build --- so the `v/10` term is live, and the offer is only ever made
-  via running. 6E2 p.72 forbids a Move By with Extra-Dimensional Movement, FTL Travel, Teleportation or MegaScaled movement, and
+  via running. 6E2 p.70 forbids a Move By with Extra-Dimensional Movement, FTL Travel, Teleportation or MegaScaled movement, and
   the engine never offers one.
 * `climb` in a flat lot looked wrong at 73 picks. It is C.S. Fly's
   boarding house west wall, a real building, offered 14 times in three
@@ -1074,7 +1074,7 @@ different claims.
 ### Still open: a grabbed man cannot escape
 
 The escape ladder in `enumerate_actions` is keyed to `physical_entangle`
-only, so it answers 6E1 p.217's Entangle and not 6E2 p.67's Grab.
+only, so it answers 6E1 p.215's Entangle and not 6E2 p.62's Grab.
 `Grab.escape` exists and nothing offers it. `escape_str`,
 `escape_attack` and `release_held` therefore remain unreachable --- a
 second offer and a second resolver route, not a wiring fix.
@@ -1083,7 +1083,7 @@ second offer and a second resolver route, not a wiring fix.
 
 ## 2026-09-12 — a grabbed man can struggle, and the grapple chain closes
 
-The escape ladder was keyed to `physical_entangle`, answering 6E1 p.217's
+The escape ladder was keyed to `physical_entangle`, answering 6E1 p.215's
 Entangle and nothing else. A man held by a GRAB was offered no escape at
 all --- while `Grab.escape` sat in the package unused, tie rule and all.
 
@@ -1137,12 +1137,12 @@ than a guess.
 
 ### `escape_attack` is CORRECTLY ABSENT for a Grab
 
-Asked as a defect, answered by the page. 6E2 p.66:
+Asked as a defect, answered by the page. 6E2 p.64:
 
     to escape a Grab both men roll 1d6 per 5 STR and compare the Normal Damage BODY; the struggle hurts neither of them.
 
 There is no attack-to-escape for a Grab. The attack-to-escape rules on
-6E2 p.126 are about an ENTANGLE, and the engine offers `escape_attack`
+6E2 p.124 are about an ENTANGLE, and the engine offers `escape_attack`
 only under `physical_entangle`, which is right. **No change made** ---
 recorded so the absence stops looking like an oversight.
 
@@ -1150,7 +1150,7 @@ recorded so the absence stops looking like an oversight.
 
 Found while checking the above. It read `escaper_str > grabber_str`, so a
 STR 20 man ALWAYS escaped a STR 10 man and a STR 10 man NEVER escaped a
-STR 11 one. Two books disagree, and Western Hero p.104 --- the genre book
+STR 11 one. Two books disagree, and Western Hero p.97 --- the genre book
 for this benchmark --- adds a third outcome:
 
     a victim who rolls more BODY than the grabber is free but does nothing else that Phase; one who rolls double is free at no time cost and keeps his whole Phase.
@@ -1187,8 +1187,8 @@ Chain forced end to end after the restore: `pickup` 8, `throw_object` 6,
 ### Genuinely still missing: letting go of a PERSON
 
 There is no action kind for it. A grabber can Squeeze, Slam or Throw
-(6E2 p.64) and Throw letting go of the man, plainly --- so hurling
-a man is the only way to put him down, while Western Hero p.104 prices
+(6E2 p.62) and Throw letting go of the man, plainly --- so hurling
+a man is the only way to put him down, while Western Hero p.97 prices
 holding at half DCV against everyone else in the lot. Neither book prices
 the release itself, so the time cost would be a judgement; that is a new
 kind, and it is written down here rather than bolted onto `release_held`,
@@ -1202,8 +1202,8 @@ The engine could Grab, and a Grab changed **nothing** about anyone's
 combat ability afterwards. That makes grappling strictly free, and so
 never worth doing to a man you could simply shoot.
 
-Western Hero p.104 --- the genre book for these benchmarks --- prices it,
-and 6E2 p.64-66 agrees:
+Western Hero p.97 --- the genre book for these benchmarks --- prices it,
+and 6E2 p.62-64 agrees:
 
     while the hold lasts both men are at 1/2 DCV; the grabber keeps full OCV against his victim, the victim is at -3 OCV against the grabber, and each is at 1/2 OCV against anyone else; all of this ends the moment the victim is free or let go.
 
@@ -1220,7 +1220,7 @@ deliberate no-op:
 | full OCV grabber → victim | stated, so no halving creeps in |
 | −3 OCV victim → grabber | delta |
 
-The factors go through `cv_modifiers.apply_cv_factor` --- 6E2 p.39's
+The factors go through `cv_modifiers.apply_cv_factor` --- 6E2 p.37's
 halving, which accepts 1.0/0.5/0.0 and nothing else --- the same seam the
 Surprise DCV halving already uses. A test asserts every factor this
 module can produce is one `apply_cv_factor` will take, which is what
@@ -1235,7 +1235,7 @@ shoots his grabber at exactly −3.
 answer to "is this man held" that `held_target_ids` and the escape offers
 already use.
 
-### Next: firing into melee (6E2 p.45)
+### Next: firing into melee (6E2 p.43)
 
 Asked directly, and the book has it:
 
@@ -1251,20 +1251,20 @@ path; what it has no notion of is bodies as cover. NOT BUILT YET.
 
 Asked directly --- "if you attack someone who is holding someone, is
 there a rule on whether the held person has a chance of being hit" ---
-and 6E2 p.45 has it:
+and 6E2 p.43 has it:
 
     the GM may treat a Ranged attack at a man in a HTH fight with others (firing into melee) under the Behind Cover rules: a shot that misses only because of that penalty (by no more than the penalty) may have struck one of the others in the melee, and the attacker rolls again against him with his base OCV only (no Skill Levels, maneuvers or other bonuses).
 
 Three things the page insists on, and each is a test:
 
-* **The near-miss band is CLOSED.** missing by no more than the penalty (6E2 p.45). A shot that misses by MORE missed on its own merits and
+* **The near-miss band is CLOSED.** missing by no more than the penalty (6E2 p.43). A shot that misses by MORE missed on its own merits and
   endangers nobody.
 * **The second roll is BASE OCV ONLY.** No Combat Skill Levels, no
   maneuver, no Set, no Grab factor, no cover, no Surprise. A marksman
   gets no help hitting the man he was trying not to hit --- and a man
   shooting uphill in the dark gets no extra excuse either.
 * **It is OPTIONAL.** at the GM's option, so it is
-  template-gated like 6E2 p.115's Bleeding and OFF by default. A rule
+  template-gated like 6E2 p.113's Bleeding and OFF by default. A rule
   that can hurt a combatant nobody aimed at is not one a campaign should
   acquire without asking.
 
@@ -1281,7 +1281,7 @@ would have been a second damage path.
 Live, seed 5:
 
     Firing into melee: missed doc by 1, within the 2 cover penalty --
-    the shot strayed to frank (6E2 p45) and missed
+    the shot strayed to frank (6E2 p43) and missed
 
 ### What this completes
 

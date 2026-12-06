@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Book cites now name the PRINTED page of the book, in comments, docs, menu and refusal text, event payloads and test names; no rule or number changed. Earlier released notes below used the codex's PDF page numbers (printed + 2 for 6E1/6E2/APG, +1 for the Equipment Guide, +7 for Western Hero), so a page in an older entry may be higher than the printed one.
+
 ## 0.45.0 — 2026-12-06
 
 **An object has a size, and a shot at it is an Attack Roll.** 6E2 p.172: how easy an object is to hit depends on its size; a human-sized inanimate object typically has DCV 3, and a larger or smaller one applies the Target Size modifiers (6E2 p.51) to the attacker's OCV. Both object doors hit automatically until now. Closes 0.44.0's Known limit (batch B item 9) and builds RULING F1 (Brace against an object). **And a Multiple Attack at one target follows 6E rules** (6E2 p.75-76: one flat penalty, a miss ends it) at both doors. Workspace `kirby/.superpowers/sdd/2026-12-05-followups/` (size-brief, size-review, size-report). Requires **kirby-terrain >= 0.5.0** (`TargetSize`, `largest_extent_m`, `target_size_from_extent`) and **kirby-world >= 0.2.3** (`Construct.target_size`, `Construct.has_geometry`).

@@ -59,7 +59,7 @@ rewind, and `to_dict` / `from_dict` round-trip for a whole encounter.
 anyone is fighting in it — a base, a house, five occupants doing their chores.
 **Time is a mechanic here, not a loop counter.** An `Encounter` drives the
 clock across every session in a Scene: `advance_segment` walks Segments 1-12,
-wraps the Turn, fires the Post-Segment 12 Recovery for everyone (6E2 p.131,
+wraps the Turn, fires the Post-Segment 12 Recovery for everyone (6E2 p.129,
 "even Stunned ones"), and writes a `SegmentAdvanced` event to each session's
 log. Because elapsed time is recorded rather than merely tracked, the log can
 answer "has a Phase passed for this character?" — which is what makes a
@@ -152,7 +152,7 @@ checkable: the rulebooks' own **named worked examples**, run against the
 engine. Each is a script in `examples/` that **asserts** the book's numbers,
 and `tests/test_examples.py` requires every one to exit 0 — so the page cannot
 drift from what the engine actually does. It also records where the engine is
-approximate, and one case (Move By, 6E2 p.72) where the book's worked example
+approximate, and one case (Move By, 6E2 p.70) where the book's worked example
 contradicts the rule it illustrates and Kirby follows the rule.
 
 ## Tests
