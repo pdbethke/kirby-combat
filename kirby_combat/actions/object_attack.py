@@ -23,7 +23,8 @@ WHAT IS FOLDED, and from where:
   unmitigated row, 1/2 OCV hand-to-hand and 0 OCV at Range, as he would at
   a man (review I3);
 * a Grab he is in (Western Hero p.104): 1/2 OCV against anything but the
-  man in the hold, as at the person door (review M3);
+  man in the hold, as at the person door (review M3), applied to the OCV
+  the rest left him (so Flashed and held is 0, not below it; review N5);
 * the Range Modifier (6E2 p.40), measured to the object's nearest point;
 * the object's size (6E2 p.51 via p.172), to the attacker's OCV;
 * the cover something ELSE gives the object against this shooter (6E2
@@ -219,7 +220,8 @@ def _shooter_position(session: CombatSession, attacker_id: str):
 
 
 def _sense_ocv_delta(session: CombatSession, attacker_id: str,
-                     construct: Construct, combat_type: str) -> tuple[int, bool]:
+                     construct: Construct, combat_type: str,
+                     grab_ocv_factor: float) -> tuple[int, bool]:
     """6E2 p.9 at an object (review I3): when none of his Targeting Senses
     reaches it, the unmitigated row's OCV factor (1/2 hand-to-hand, 0 at
     Range), applied as the person door applies it, last, to his modified
@@ -234,9 +236,14 @@ def _sense_ocv_delta(session: CombatSession, attacker_id: str,
     if not _targeting_senses_blocked(session, attacker_id, construct.obj_id):
         return 0, False
     factor = _SENSE_PENALTY_TABLE[(combat_type, False)]["ocv_factor"]
+    from kirby_combat.actions.recording import halved_by_a_grab_delta
+
     ocv = effective_ocv_for(session, attacker_id, against=None,
                             combat_type=combat_type)
-    return apply_cv_factor(ocv, factor) - ocv, True
+    # Measured after a Grab's 1/2, as `attacker_deltas` measures his own
+    # (review N5): Flashed and held is 1/2 of 0, not 1/2 OCV minus OCV.
+    return halved_by_a_grab_delta(apply_cv_factor(ocv, factor), ocv,
+                                  grab_ocv_factor), True
 
 
 def object_attack_roll(
@@ -279,7 +286,7 @@ def object_attack_roll(
     ocv_delta, _dc = attacker_deltas(
         session, attacker_id, attack, against=None, combat_type=combat_type)
     sense_delta, cannot_target = _sense_ocv_delta(
-        session, attacker_id, construct, combat_type)
+        session, attacker_id, construct, combat_type, attack.grab_ocv_factor)
     attack = replace(attack, ocv_modifier=(ocv_modifier + ocv_delta + sense_delta
                                            + size.ocv_modifier + cover_ocv))
     return ObjectRoll(

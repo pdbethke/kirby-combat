@@ -354,7 +354,7 @@ def test_a_man_in_a_grab_is_half_ocv_at_an_object():
     assert Grab.is_grabbed(held, "shooter")[0]
     after, row = _resolve(held, action, Dice(face=6, queue=[HIT]))
     assert plain["effective_ocv"] == OCV
-    assert row["effective_ocv"] < plain["effective_ocv"]
+    assert row["effective_ocv"] == 5             # 1/2 of 9, rounded as 6E2 p.39
     assert divergence(after) == []
 
 
@@ -420,3 +420,72 @@ def test_a_fist_reaches_the_end_of_a_wall_he_stands_at():
     after, row = _resolve(session, smash, Dice(face=6, queue=[HIT]))
     assert row["distance_m"] == 1.0
     assert divergence(after) == []
+
+
+# ---------------------------------------------------------------------------
+# Fix round 2 (size-rereview.md N3, N5)
+# ---------------------------------------------------------------------------
+
+def test_a_target_with_no_extent_never_reaches_the_menu():
+    """N3: a destructible object with geometry but no extent has no size, so
+    reading it in `enumerate_actions` took the whole menu down. kirby-world
+    refuses it by name where it is built, so no scene can hold it."""
+    import pytest
+
+    with pytest.raises(ValueError, match="'speck'"):
+        _fight(constructs=[Construct(
+            obj_id="speck", kind="wall",
+            segment=(Position(4, 0, 0), Position(4, 0, 0)), height_m=0.0,
+            def_value=1, body=3)])
+
+
+
+
+def _fight3(*, constructs=()):
+    scene = scene_with({"shooter": (0.0, 0.0, 0.0), "mark": (0.0, 2.0, 0.0),
+                        "grabber": (-1.0, 0.0, 0.0)}, constructs=list(constructs))
+    return terms_stated(CombatSession.create(
+        id="s", combatants=[fighter("shooter", side=VILLAINS, dex=30),
+                            fighter("mark", side=HEROES),
+                            fighter("grabber", side=HEROES)],
+        scene=scene, template=TEMPLATE, dice_roller=Dice(face=3),
+    ).start())
+
+
+def test_flashed_and_held_is_ocv_0_at_an_object_not_minus_4():
+    """N5, object door: 6E2 p.9 takes his OCV to 0 at Range, and the Grab's
+    1/2 (Western Hero p.104) halves that number: 0, not 1/2 of 9 less 9."""
+    from kirby_combat.actions.grab import Grab
+
+    session = _flashed(_fight3(constructs=[_door(x=4.0)]), "shooter")
+    action = _offer(session, "attack_construct", "door")
+    held, _ = Grab.declare_and_resolve(
+        session, attacker_id="grabber", target_id="shooter", attacker_str=20,
+        target_str=10, attacker_ocv=8, target_dcv=0, attack_roll=3)
+    assert Grab.is_grabbed(held, "shooter")[1] == "grabber"
+    after, row = _resolve(held, action, Dice(face=6, queue=[MISS]))
+    assert row["range_penalty"] == 0 and row["size_ocv"] == 0
+    assert row["effective_ocv"] == 0
+    assert divergence(after) == []
+
+
+def test_flashed_and_held_is_ocv_0_at_a_man_not_minus_4():
+    """N5, person door: the same man shooting a man is at OCV 0 too."""
+    from kirby_combat.actions.grab import Grab
+    from kirby_combat.actions.recording import _fold_session_cvs
+    from kirby_combat.models import AttackInput, DiceValues
+    from kirby_combat.resolution.to_hit import resolve_to_hit
+    from kirby_combat.sense_penalties import RANGED
+
+    session = _flashed(_fight3(), "shooter")
+    held, _ = Grab.declare_and_resolve(
+        session, attacker_id="grabber", target_id="shooter", attacker_str=20,
+        target_str=10, attacker_ocv=8, target_dcv=0, attack_roll=3)
+    shooter = held.combatants["shooter"]
+    attack = AttackInput(
+        attacker=shooter, target=held.combatants["mark"],
+        power=shooter.attacks[0], distance_m=2.0, aim=None,
+        dice=DiceValues(to_hit=MISS), shots_fired=1, grab_ocv_factor=0.5,
+        surprise=False)
+    folded = _fold_session_cvs(held, attack, RANGED)
+    assert resolve_to_hit(folded, TEMPLATE).effective_ocv == 0

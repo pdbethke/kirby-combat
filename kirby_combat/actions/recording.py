@@ -540,6 +540,28 @@ def _record_blocked_attack(
     )
 
 
+def halved_by_a_grab_delta(modified_ocv: int, base_ocv: int,
+                           grab_ocv_factor: float) -> int:
+    """The delta that takes ``base_ocv`` to ``modified_ocv``, measured
+    AFTER a Grab's 1/2 (Western Hero p.104) has been applied to both.
+
+    `resolve_to_hit` halves the BASE OCV for a Grab and then adds the
+    delta. A delta measured off the unhalved base double-counts: a man
+    Flashed (6E2 p.9: OCV 0 at Range, so a delta of minus his whole OCV)
+    and held came out at 1/2 OCV minus OCV, -4 from OCV 8, where halving
+    0 leaves 0 (review N5, fix round 2). Measured off the halved numbers,
+    halved base + delta is the halved modified OCV, so 0 stays the floor
+    the p.9 row puts him at. 6E2 p.39: a CV factor applies to the CV the
+    other modifiers left.
+    """
+    if grab_ocv_factor == 1.0:
+        return modified_ocv - base_ocv
+    from kirby_combat.cv_modifiers import apply_cv_factor
+
+    return (apply_cv_factor(modified_ocv, grab_ocv_factor)
+            - apply_cv_factor(base_ocv, grab_ocv_factor))
+
+
 def attacker_deltas(
     session: CombatSession, attacker_id: str, attack: AttackInput, *,
     against: str | None, combat_type: str,
@@ -559,9 +581,10 @@ def attacker_deltas(
     from kirby_combat.cv_modifiers import effective_ocv_for
 
     base_ocv = int(session.combatants[attacker_id].combat_stats().ocv)
-    ocv_delta = effective_ocv_for(
-        session, attacker_id, against=against, combat_type=combat_type,
-    ) - base_ocv
+    ocv_delta = halved_by_a_grab_delta(
+        effective_ocv_for(session, attacker_id, against=against,
+                          combat_type=combat_type),
+        base_ocv, attack.grab_ocv_factor)
     # AN IMPAIRED ARM (6E2 p.113): -3 OCV with any attack made with that
     # arm, which is this weapon's grip (`grips`, `wounds.arm_ocv_delta`).
     from kirby_combat.wounds import arm_ocv_delta
