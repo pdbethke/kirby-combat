@@ -1,4 +1,4 @@
-"""An Image of a man, drawing the fire meant for him (6E1 p.238-239).
+"""An Image of a man, drawing the fire meant for him (6E1 p.236-237).
 
 `actions/images.py` has known for a long time who perceives an Image
 (`perceived_by`), who still believes it (`believers`) and how a PER Roll sees
@@ -14,22 +14,22 @@ WHO SEES A DECOY AS A TARGET. Everyone who perceives the Image and has not
 seen through it (`Images.believers`), except its caster, and only an Image
 cast by one of his enemies: it is an Image of an enemy standing there.
 
-WHAT AN IMAGE LOOKS LIKE --- a JUDGEMENT carried from the driver. 6E1 p.238
+WHAT AN IMAGE LOOKS LIKE --- a JUDGEMENT carried from the driver. 6E1 p.236
 has the caster decide "what Image to produce"; a ``image_decoy`` offer does
 not ask, and the offer's own promise is a decoy that draws fire, so the Image
 is of the caster himself. The offer against it reads exactly as an offer
 against him would ("the full fool", in the driver's words), apart from its id.
 
-ATTACKING ONE. 6E1 p.239: an Image has no physical effect at all and cannot be
+ATTACKING ONE. 6E1 p.237: an Image has no physical effect at all and cannot be
 touched, and an Image may be made to respond sensibly to what goes on around
 it, but doing so can make it easier to see through. So the attack is made and
 spent --- declared, its END paid, its Charge counted --- and lands on nothing;
-and the attacker, who has just interacted with it, makes the PER Roll 6E1 p.239
+and the attacker, who has just interacted with it, makes the PER Roll 6E1 p.237
 gives anyone who perceives an Image, at the Image's own modifier. A success is
 the observer's alone (`Images.disbelieved_by` is keyed per observer), and the
 Image does not vanish: it drops off HIS menu and keeps fooling everyone else.
 
-NOT MODELLED: a Touch-Group Image (6E1 p.239, seems to the touch to be what it
+NOT MODELLED: a Touch-Group Image (6E1 p.237, seems to the touch to be what it
 looks like) and the complexity bonus for an Image reacting to being hit.
 The offer carries no description of what the Image does, so the roll is at the
 modifier the Image was projected with.

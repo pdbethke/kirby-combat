@@ -13,7 +13,7 @@ What it settles, in order:
    move (an unmodelled mode, a mode that cannot operate here, a Stunned
    combatant who may not move at all) as `reachable=False` with the landing
    back at the start.
-2. **Reach (6E2 p36, 6E2 p56).** Measured at the landing position, never at
+2. **Reach (6E2 p34, 6E2 p54).** Measured at the landing position, never at
    the position the action was chosen from. This is the check whose absence
    let a martial throw resolve between combatants separated by six metres of
    elevation.
@@ -24,7 +24,7 @@ What it settles, in order:
    `movement_reach` reports the same way.
 4. **Perception.** An attacker who closed but still cannot perceive the target
    does not land a clean full-CV blow; adjacent-but-unperceived strikes blind
-   (6E2 p9, restated on p127: ½ OCV and ½ DCV in HTH when no Targeting
+   (6E2 p7, restated on p125: ½ OCV and ½ DCV in HTH when no Targeting
    Sense reaches the opponent). This is
    the anti-metagaming gate, preserved from the kirby-api implementation this
    module replaces.
@@ -72,7 +72,7 @@ class StrikePlan:
     """The attack the caller should now resolve.
 
     `blind` ⇒ the target was closed to but is still unperceived: resolve at
-    ½ OCV / ½ DCV (6E2 p9, p127) rather than full CV.
+    ½ OCV / ½ DCV (6E2 p7, p125) rather than full CV.
     """
 
     blind: bool
@@ -236,7 +236,7 @@ def resolve_move_strike(
 
         if roller is None:
             # No fresh dice (batch D item 1): the gate may owe a Fringe PER
-            # roll (6E1 p.242) or a Stealth contest, and only the caller's
+            # roll (6E1 p.240) or a Stealth contest, and only the caller's
             # dice can make it replayable.
             raise ValueError(
                 "resolve_move_strike consults perception (scene, observer and "

@@ -1,6 +1,6 @@
 """Move-Through — velocity-based full-phase slam attack.
 
-Per 6E2 p72 §MOVE THROUGH:
+Per 6E2 p70 §MOVE THROUGH:
 - Damage DC = STR_DC + floor(velocity_m / 6), STR_DC = floor(STR / 5)
 - Attacker takes 1/2 of the STUN/BODY done to target (FULL if no Knockback —
   e.g., target is immovable or KB-resistance ≥ KB distance, OR attacker
@@ -24,7 +24,7 @@ class MoveThroughOutcome:
     dcv_modifier: int                         # always -3
     phase_cost: Literal["half", "full"]       # "full" for Move-Through
     knockback_basis: Literal["damage", "velocity"]   # "velocity" for Move-Through
-    # Per 6E2 p72: attacker takes 1/2 of STUN/BODY done normally; FULL if
+    # Per 6E2 p70: attacker takes 1/2 of STUN/BODY done normally; FULL if
     # target resisted Knockback (immovable wall, KB-resistance ≥ KB) OR
     # the attacker voluntarily chose to take full damage. Combat-session
     # layer applies this fraction to the resolved damage.
@@ -50,7 +50,7 @@ class MoveThrough:
         Optional:
             target_resisted_kb     — True if the target took no Knockback
                 (immovable wall, KB-resistance ≥ KB distance, or attacker
-                opts to take full damage). Per 6E2 p72, this changes the
+                opts to take full damage). Per 6E2 p70, this changes the
                 attacker's self-damage fraction from 1/2 to 1.0.
         """
         v = max(0.0, velocity_mps)

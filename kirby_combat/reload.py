@@ -1,19 +1,19 @@
-"""Change Clips: the reload a power bought with Clips allows (6E1 p.371).
+"""Change Clips: the reload a power bought with Clips allows (6E1 p.369).
 
-THE RULES. 6E1 p.371: the Charges come in several smaller clips, and changing
+THE RULES. 6E1 p.369: the Charges come in several smaller clips, and changing
 clips takes a Full Phase unless a Fast Draw roll succeeds (6E1 p.76). 6E1 p.76:
 with a weapon whose Charges have Clips, most firearms among them, a successful
 Fast Draw roll also changes clips as a Half Phase Action.
 
 A POWER WITH PLAIN CHARGES HAS ONE CLIP and no reload in the fight: the
-Equipment Guide (p.58) says each gun has one clip of ammunition unless stated
+Equipment Guide (p.57) says each gun has one clip of ammunition unless stated
 otherwise, and Charges come back with the day, or with a box of
-shells from the gun store (EG p.69), not between Phases.
+shells from the gun store (EG p.68), not between Phases.
 
 The common case is a hero with Charges and Clips --- "2 clips of 12 Charges"
 --- who until this ran his first clip dry and then had no attack at all.
 
-NOT BUILT: Increased Reloading Time (6E1 p.371's table: 2 Full Phases, a
+NOT BUILT: Increased Reloading Time (6E1 p.369's table: 2 Full Phases, a
 Turn, a Minute ...). That reload spans Phases during which he does nothing
 else, which this loop cannot yet hold a man to, so such a power is
 offered no reload rather than a wrong one.
@@ -77,7 +77,7 @@ def reload_offers(session, actor: Any) -> list:
             summary=(f"Change Clips on your {name} ({left} of {pool[1]} left, "
                      f"{clips - 1 - clips_changed(session, actor.id, pool[0])} spare): "
                      + ("a Fast Draw roll makes it a Half Phase, a miss the Full Phase (6E1 p.76)"
-                        if fast else "a Full Phase (6E1 p.371)"))))
+                        if fast else "a Full Phase (6E1 p.369)"))))
     return out
 
 

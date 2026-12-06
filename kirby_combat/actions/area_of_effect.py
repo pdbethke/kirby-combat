@@ -176,7 +176,7 @@ def _scene_filter_los(
 ) -> list[str]:
     """Drop combatants whose LoS from the AoE origin is blocked.
 
-    Per 6E1 p339, Indirect bypasses obstacles, so when indirect=True every
+    Per 6E1 p337, Indirect bypasses obstacles, so when indirect=True every
     affected target stays in the list.
     """
     from kirby_world.scene import Position

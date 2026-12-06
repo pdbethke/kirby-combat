@@ -102,7 +102,7 @@ def record_mental_miss(
 ) -> "CombatSession":
     """A Mental Power whose MCV Attack Roll missed: declared, rolled, nothing.
 
-    No Effect Roll is made (6E1 p.151: the Effect Roll follows a hit with an
+    No Effect Roll is made (6E1 p.149: the Effect Roll follows a hit with an
     MCV Attack Roll), so no effect dice are drawn either.
     """
     now = datetime.now(timezone.utc)
@@ -190,7 +190,7 @@ def resolve_mental_illusion_in_session(
     Like Mind Control, an established payload is the effect itself:
     `continuing.py` folds its ``illusion`` and ``breakout_modifier`` forward
     until the target sees through it, and a harmful one's ``illusion_dice``
-    are rolled when he first fails to (6E1 p.253).
+    are rolled when he first fails to (6E1 p.251).
     """
     now = datetime.now(timezone.utc)
     result = resolve_mental_illusion(
@@ -252,7 +252,7 @@ def resolve_telepathy_in_session(
 def illusion_strikes(session: "CombatSession", effect, roller) -> "CombatSession":
     """A harmful Mental Illusion's one attack, as the victim first believes it.
 
-    6E1 p.253: Normal Damage of ``illusion_dice`` (sized when it was cast, the
+    6E1 p.251: Normal Damage of ``illusion_dice`` (sized when it was cast, the
     lesser of the Effect Roll and the power's Active Points, /5), against
     the defense the illusory attack calls for (`ILLUSORY_ATTACK_DEFENSE`).
     STUN only unless it was cast at the BODY-and-STUN level. Illusory attacks

@@ -1,4 +1,4 @@
-"""What a power costs to use (6E1 p.132).
+"""What a power costs to use (6E1 p.130).
 
 NOBODY IN THIS ENGINE HAD EVER SPENT END ON AN ATTACK. `actions/base.py`
 computed `end_spent = max(1, power.damage_dice)`, put it on the
@@ -7,10 +7,10 @@ Blast and finished the Phase at the END he started with, while the engine
 implemented Recovery, Post-Segment 12 Recovery and a REC characteristic
 with nothing to recover from.
 
-THE RULE. 6E1 p.132: each Phase such a Power is on it costs 1 END per
+THE RULE. 6E1 p.130: each Phase such a Power is on it costs 1 END per
 10 Active Points used, and never less than 1 END a Phase however few points he
 uses. And the rounding, with the book's own two examples: END costs round in
-the usual way: 15 Active Points cost 1 END, 46 cost 5 (6E1 p.132).
+the usual way: 15 Active Points cost 1 END, 46 cost 5 (6E1 p.130).
 
 15 -> 1 is the half rounding DOWN, because HERO rounds in the character's
 favour and this is a cost. 46 -> 5 is 4.6 rounding up. Both are tests.
@@ -36,7 +36,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-#: 6E1 p.132. One END per ten Active Points.
+#: 6E1 p.130. One END per ten Active Points.
 ACTIVE_POINTS_PER_END = 10
 
 #: a power that costs END costs at least 1 END a Phase.
@@ -62,11 +62,11 @@ def costs_end(power: Any) -> bool:
 
 
 def end_cost(power: Any) -> int:
-    """END this power costs for one Phase's use (6E1 p.132).
+    """END this power costs for one Phase's use (6E1 p.130).
 
     A built attack's is its sheet's (`AttackPower.end_per_use`, the cost
     engine's END column: ½ END is 1 per 20 Active Points less the
-    Advantage, 6E1 p.347). One stated by hand is priced here from its
+    Advantage, 6E1 p.345). One stated by hand is priced here from its
     stated Active Points, x its Increased Endurance Cost.
     """
     per_use = getattr(power, "end_per_use", None)
@@ -88,7 +88,7 @@ def _round_cost(value: float) -> int:
 
 
 def end_for_points(points: float) -> int:
-    """END for using ``points`` Active Points' worth of a power (6E1 p.132):
+    """END for using ``points`` Active Points' worth of a power (6E1 p.130):
     one per ten, rounded as above, never under the minimum."""
     return max(MINIMUM_END, _round_cost(points / ACTIVE_POINTS_PER_END))
 
@@ -96,10 +96,10 @@ def end_for_points(points: float) -> int:
 def movement_end(full_end: int, *, used_m: float, combat_m: float) -> int:
     """END for moving ``used_m`` with a mode whose full move costs ``full_end``.
 
-    6E1 p.158: moving less than his full meters usually costs END in
+    6E1 p.156: moving less than his full meters usually costs END in
     proportion, so a Half Move costs half. At least the
-    minimum when anything is owed (6E1 p.132). Metres past ``combat_m`` are
-    a Push, paid for by the Push's own END (6E2 p.135), so the share stops
+    minimum when anything is owed (6E1 p.130). Metres past ``combat_m`` are
+    a Push, paid for by the Push's own END (6E2 p.133), so the share stops
     at the full move.
     """
     if full_end <= 0 or used_m <= 0 or combat_m <= 0:
@@ -136,7 +136,7 @@ def tracks_endurance(template, combatant) -> bool:
 def spend_end(session, combatant_id: str, cost: int, *, roller):
     """Take END off a combatant --- the one door for a spend.
 
-    WHAT HE HAS, THEN STUN (6E2 p.133). A man out of END who still wants to act
+    WHAT HE HAS, THEN STUN (6E2 p.131). A man out of END who still wants to act
     may spend STUN as END: 1d6 STUN Only damage, with no defense, for every 2
     END or part of 2; he can Knock himself Out this way, and END never goes
     below 0. So the END he has is spent, and whatever is
@@ -150,7 +150,7 @@ def spend_end(session, combatant_id: str, cost: int, *, roller):
 
     It is his choice ("may"), and a seat that does not want to pay it does
     not choose the power: this is the price of the choice, not a gate on it.
-    An Endurance Reserve never pays in STUN (6E1 p.208; `spend_from`).
+    An Endurance Reserve never pays in STUN (6E1 p.206; `spend_from`).
 
     THE SPEND IS IN THE LOG, both halves, so a fight rebuilt from its rows
     has everybody's wind back.
@@ -171,7 +171,7 @@ def spend_end(session, combatant_id: str, cost: int, *, roller):
     if short > 0:
         from kirby_combat.fight_dice import owed
 
-        dice = owed(roller, f"{combatant_id!r}'s {short} END in STUN (6E2 p.133)")
+        dice = owed(roller, f"{combatant_id!r}'s {short} END in STUN (6E2 p.131)")
         stun = sum(dice.roll_dice(math.ceil(short / 2), 6))
         session, _ = record_vitals_change(
             session, combatant_id, stun=-stun, reason="stun_for_end",
@@ -182,7 +182,7 @@ def spend_end(session, combatant_id: str, cost: int, *, roller):
 
 def pay_for_movement(session, combatant_id: str, *, mode: str, used_m: float,
                      template, roller):
-    """Charge him for ``used_m`` metres of ``mode`` (6E1 p.158), where the
+    """Charge him for ``used_m`` metres of ``mode`` (6E1 p.156), where the
     campaign counts END, from the pool the mode draws on (`pay_end`). Reads
     his full move's END off `movement_view`."""
     combatant = session.combatants.get(combatant_id)
@@ -199,14 +199,14 @@ def pay_for_movement(session, combatant_id: str, *, mode: str, used_m: float,
 
 
 # ---------------------------------------------------------------------------
-# Endurance Reserves (6E1 p.207-208)
+# Endurance Reserves (6E1 p.205-206)
 # ---------------------------------------------------------------------------
 
 def draws_on_reserve(power) -> bool:
     """Is this power (an `AttackPower` or a `MovementCapability`) bought to
     take END from the Reserve rather than from his own END? ``None``
     is a spend with no power behind it --- STR, an EGO escape --- and those
-    are always his own (6E1 p.43, p.219)."""
+    are always his own (6E1 p.41, p.217)."""
     return power is not None and bool(getattr(power, "uses_end_reserve", False))
 
 
@@ -225,7 +225,7 @@ def reserve_end(session, combatant_id: str, reserve) -> int:
 def drawing_reserve(session, combatant_id: str):
     """The Reserve a reserve-powered power draws on, and its END left.
 
-    RULING on 6E1 p.207: with two or more Endurance Reserves that could feed a
+    RULING on 6E1 p.205: with two or more Endurance Reserves that could feed a
     power, he picks which. The build does not say which supplies which,
     so every one of his Reserves can, and he draws on the fullest --- the
     choice that keeps the most powers running. Ties go to the build's
@@ -233,7 +233,7 @@ def drawing_reserve(session, combatant_id: str):
 
     Raises for a man with a reserve-powered power and no Reserve at all:
     HD will not write that, and drawing his own END instead would be the
-    silent substitution 6E1 p.207 forbids.
+    silent substitution 6E1 p.205 forbids.
     """
     reserves = list(session.combatants[combatant_id].reserves())
     if not reserves:
@@ -279,7 +279,7 @@ def pay_end(session, combatant_id: str, cost: int, *, power, template, roller):
     """Pay ``cost`` END for ``power`` from the pool it draws on.
 
     THE ONE DOOR. A power bought to draw on an Endurance Reserve is paid
-    from the Reserve and never from him: 6E1 p.207, a power usually draws from
+    from the Reserve and never from him: 6E1 p.205, a power usually draws from
     only one of them; and STUN cannot stand in for Endurance Reserve END --- so
     a Reserve's spend is clamped at what it holds, exactly as his own is
     (`spend_end`). Nothing is paid where the campaign does not count END.
@@ -292,8 +292,8 @@ def pay_end(session, combatant_id: str, cost: int, *, power, template, roller):
 
 def spend_from(session, combatant_id: str, cost: int, *, power, roller):
     """Take ``cost`` from the pool ``power`` draws on, whatever the campaign
-    says about routine END --- for what is always paid, a Push (6E2 p.135:
-    a power fed by an Endurance Reserve can be Pushed, 6E1 p.207). `pay_end` is this behind the campaign's switch."""
+    says about routine END --- for what is always paid, a Push (6E2 p.133:
+    a power fed by an Endurance Reserve can be Pushed, 6E1 p.205). `pay_end` is this behind the campaign's switch."""
     if cost <= 0 or combatant_id not in session.combatants:
         return session
     if not draws_on_reserve(power):
@@ -309,12 +309,12 @@ def spend_from(session, combatant_id: str, cost: int, *, power, roller):
 def recover_reserves(session):
     """Each Reserve Recovers its REC, at the Post-Segment 12 Recovery.
 
-    6E1 p.207: an Endurance Reserve recovers its REC in END each Turn, and
+    6E1 p.205: an Endurance Reserve recovers its REC in END each Turn, and
     never more than once a Turn, and a Reserve slowed by a Limitation on its
     REC does so every ``recovers_every_turns`` Turns
     (`hero_view._reserve_recovers_every`). Never past its storage. Whether he
     is conscious does not matter: an Endurance Reserve goes on recovering with
-    its REC while he is Knocked Out (6E1 p.207).
+    its REC while he is Knocked Out (6E1 p.205).
     """
     turn = int(session.timeline.turn)
     for combatant_id in list(session.combatants):
@@ -331,11 +331,11 @@ def recover_reserves(session):
 
 
 def end_multiplier(power: Any) -> int:
-    """Increased Endurance Cost's multiple, or 1 (6E1 p.376).
+    """Increased Endurance Cost's multiple, or 1 (6E1 p.374).
 
     The power is so tiring that it costs more than the usual 1 END per 10 Active Points. The book
     multiplies the ROUNDED cost: Pellam's 4d6 bought at x2 END costs 4 END
-    (6E1 p.368: "4+4+6+10 = 24 END" for 8d6 normal, 4d6 x2, 4d6 x3, 4d6
+    (6E1 p.366: "4+4+6+10 = 24 END" for 8d6 normal, 4d6 x2, 4d6 x3, 4d6
     x5). The deleted api driver charged x2 whatever the build said.
     """
     spec = getattr(power, "increased_end", None)

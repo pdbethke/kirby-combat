@@ -149,7 +149,7 @@ class EnemyBearing:
         cover's price and leaves range as a bare distance asks its reader
         to know the table by heart to tell a free shot from a -6, and
         every fight this engine has run has had a reader who did not.
-        A power bought with No Range Modifier (6E1 p.346) pays none of
+        A power bought with No Range Modifier (6E1 p.344) pays none of
         this; that is a property of the POWER, and the offer to use it
         says so.
         """
@@ -167,7 +167,7 @@ class EnemyBearing:
             if self.cover_ocv:
                 bits.append(f"cover {self.cover_level}/4 ({self.cover_ocv:+d} OCV to hit)")
             else:
-                # Hit Locations (6E2 p.45): the cover blocks the high
+                # Hit Locations (6E2 p.43): the cover blocks the high
                 # location rolls instead of costing OCV.
                 from kirby_combat.resolution.hit_location import (
                     MAX_LOCATION_ROLL, ROLLS_HIDDEN_PER_COVER_LEVEL)
@@ -296,7 +296,7 @@ class Terrain:
             )
             # HOW HARD, AND HOW MUCH. BODY alone says how much there is to
             # chew through and nothing about whether you can bite: under
-            # 6E2 p.172 an object takes BODY damage reduced by its DEF, so
+            # 6E2 p.170 an object takes BODY damage reduced by its DEF, so
             # an attack that does not beat DEF never touches it. A DEF 4
             # boarding house falls to a pistol in three Phases; a DEF 8
             # bank never does, and on the old page the two read
@@ -370,7 +370,7 @@ class Terrain:
                 # The cover LEVEL is 0-4; the OCV table is keyed on percent
                 # covered, so the level is converted the way the rules do
                 # rather than by a second table invented here.
-                # With Hit Locations cover costs no OCV (6E2 p.45): it takes
+                # With Hit Locations cover costs no OCV (6E2 p.43): it takes
                 # the location rolls it hides instead (`recording.cover_ocv`).
                 cover_ocv=cover_ocv(cover, template=self._session.template, target=enemy),
                 in_line_of_sight=has_line_of_sight(self.scene, here, there),
@@ -539,7 +539,7 @@ class Brief:
         HERO ALREADY HAS THIS AND IT IS NOT A NEW SUBSYSTEM. Psychological
         Complications are exactly a character's standing goals and
         refusals --- "Code Against Killing", "Overconfidence", "Protective
-        Of Innocents" --- bought on the sheet and, per 6E2 p.138, severe
+        Of Innocents" --- bought on the sheet and, per 6E2 p.136, severe
         enough that an attack playing to one is worth Presence dice.
         `complications_of` has read them since the loop learned to fill
         `Situation.actor_complications`; two tactics look at them and the

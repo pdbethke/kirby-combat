@@ -61,7 +61,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         # combatant who had only acted in the previous one.
         #
         # An Abort whose bonus Phase is now behind the clock is over (6E2
-        # p.24). The usual close is his spending that Phase (`PhaseSpent`
+        # p.22). The usual close is his spending that Phase (`PhaseSpent`
         # below); this one is for a consumer that moves the clock without
         # spending slots, so the Dodge cannot outlive the Segment the book
         # ends it in.
@@ -100,7 +100,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
                 session.combatants, event.order, event.segment,
                 event.intents),
             current_slot_index=0,
-            # AND THE BLOCK PRIORITY IS SPENT HERE. 6E2 p.60 gives the
+            # AND THE BLOCK PRIORITY IS SPENT HERE. 6E2 p.58 gives the
             # successful blocker priority in the next Phase both of them act in,
             # so an order containing both men IS the spend ---
             # applied AFTER the order was built from it, which is the
@@ -118,7 +118,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         return replace(session, event_log=new_log, timeline=new_timeline, updated_at=now)
 
     if kind == "PresenceYielded":
-        # 6E2 p.139: the impressed man pauses long enough that the attacker may
+        # 6E2 p.137: the impressed man pauses long enough that the attacker may
         # act before him that Phase. His first unspent slot
         # goes to just behind the attacker's first unspent slot; nobody
         # else's place changes. A yield that no longer fits (the attacker
@@ -141,7 +141,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         assert isinstance(event, PhaseSpent)
         # The FIRST unspent slot for this combatant, which is exactly what
         # the loop's own marking does -- a combatant with two Phases in
-        # one Segment (SPD changes mid-Turn, 6E2 p.20) spends them in
+        # one Segment (SPD changes mid-Turn, 6E2 p.17) spends them in
         # order, and a spend event is not addressed to a particular one.
         #
         # A new slot rather than a flag flipped in place: this dispatcher
@@ -161,7 +161,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
                 f"{session.timeline.segment} to spend (order: "
                 f"{[(s.combatant_id, s.has_acted) for s in new_order]})"
             )
-        # Spending the Phase an Abort's bonus runs to ends it (6E2 p.24,
+        # Spending the Phase an Abort's bonus runs to ends it (6E2 p.22,
         # Until the Phase after his next one): the Dodge guards him up to
         # his DEX in that Segment and no further.
         new_aborts = dict(session.timeline.aborts)
@@ -183,7 +183,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         return _fold_identity(session, new_log, now, event)
 
     if kind == "MinorFoeKilled":
-        # 6E2 p.121-122: a minor NPC dead by rule. On his state, because
+        # 6E2 p.119-120: a minor NPC dead by rule. On his state, because
         # `is_down` reads a combatant and not the log.
         dead = session.combatants[event.combatant_id]
         killed = replace(dead, state=replace(dead.state, dead_by_minor_rule=True))
@@ -192,7 +192,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     if kind == "RecoveryTaken":
         assert isinstance(event, RecoveryTaken)
-        # 6E2 p.130's Recovery and p.131's free Post-Segment 12 Recovery,
+        # 6E2 p.129's Recovery and p.129's free Post-Segment 12 Recovery,
         # both of them. The event has carried the two numbers in typed
         # fields since it was written and the STUN and END were put back
         # on the combatant BESIDE it, by `Encounter.advance_segment` and
@@ -205,7 +205,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     if kind == "BleedingSuffered":
         assert isinstance(event, BleedingSuffered)
-        # 6E2 p.109 (bleeding to death) and p.115 (the optional wound
+        # 6E2 p.107 (bleeding to death) and p.113 (the optional wound
         # Bleeding), which is why the event says which rule fired. Both
         # fields are stated as LOSSES, so the fold negates them; the
         # event stays readable as "he lost 1 BODY" rather than "-1".
@@ -216,7 +216,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     if kind == "BlockPriorityGained":
         assert isinstance(event, BlockPriorityGained)
-        # 6E2 p.60. Onto the timeline, so a fight rebuilt from its rows
+        # 6E2 p.58. Onto the timeline, so a fight rebuilt from its rows
         # carries the advantage the fight that ran earned --- see the
         # event's own docstring for the divergence this closes.
         new_timeline = replace(
@@ -243,7 +243,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
             replace(session, event_log=new_log, updated_at=now), event.target_id)
 
     if kind == "SlotsAllocated":
-        # A Multipower split (6E1 p.404-406) folded onto the combatant: the
+        # A Multipower split (6E1 p.402-404) folded onto the combatant: the
         # framework's entry is replaced whole, other frameworks untouched.
         combatant = session.combatants.get(event.combatant_id)
         if combatant is None:
@@ -269,9 +269,9 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
     if kind == "WeaponMoved":
         # Out of his hand is off for him, for every reader: the same fold a
         # Dispel takes (`kirby_combat.weapons`). In a MONEY fight a money
-        # weapon in another man's hand is his (6E2 p.200, `held_gear`), so
+        # weapon in another man's hand is his (6E2 p.198, `held_gear`), so
         # the man it went to and the man it left are refolded too; in a
-        # POINTS fight their folds add nothing (6E1 p.382 ruling).
+        # POINTS fight their folds add nothing (6E1 p.380 ruling).
         from kirby_combat.actions.dispel import fold_dispel
         from kirby_combat.weapons import InHand, locations
 
@@ -326,7 +326,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
     if kind == "ArmorCoverageStated":
         # Read from the log (`armor_coverage.covered`): in a MONEY fight, the
         # rolled money defenses of his that need it, each with locations the
-        # table names (6E2 p.111).
+        # table names (6E2 p.109).
         from kirby_combat.armor_coverage import ArmorCoverageWrong, check_statement
 
         _check_start_statement(session, event, what="armor coverage",
@@ -349,7 +349,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         return replace(session, event_log=new_log, updated_at=now)
 
     if kind in ("Braced", "BraceLost"):
-        # Folded off the log by `actions.brace.braced` (6E2 p.62). A fighter
+        # Folded off the log by `actions.brace.braced` (6E2 p.60). A fighter
         # in the fight; a loss names a cause the brace module knows.
         from kirby_combat.actions.brace import LOST_CAUSES
 
@@ -409,7 +409,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         from kirby_combat.session.events import AbortDeclared as _AD
         assert isinstance(event, _AD)
         # One window per man: a second Abort replaces the first, which is
-        # 6E2 p.24, or until he Aborts to something else.
+        # 6E2 p.22, or until he Aborts to something else.
         new_aborts = dict(session.timeline.aborts)
         new_aborts[event.combatant_id] = AbortWindow(
             to_action=event.to_action,
@@ -511,7 +511,7 @@ def _fold_vitals(
 
 
 def _fold_barrier(session: CombatSession, new_log, now, event) -> CombatSession:
-    """THE ONE WRITER of a Barrier raised in the fight (6E1 p.167).
+    """THE ONE WRITER of a Barrier raised in the fight (6E1 p.169).
 
     A NEW wall list on a new Scene, never an append to the old one: the
     resolver this replaced appended in place, so the wall leaked into every
@@ -546,7 +546,7 @@ def _fold_barrier(session: CombatSession, new_log, now, event) -> CombatSession:
 
 
 def _fold_darkness(session: CombatSession, new_log, now, event) -> CombatSession:
-    """THE ONE WRITER of a Darkness field placed in the fight (6E1 p.188).
+    """THE ONE WRITER of a Darkness field placed in the fight (6E1 p.186).
 
     A NEW construct list on a new Scene, never an append to the old one,
     for the reason `_fold_barrier` gives: an in-place write leaks into the
@@ -603,7 +603,7 @@ def _fold_darkness_ended(session: CombatSession, new_log, now, event) -> CombatS
 
 
 def _fold_identity(session: CombatSession, new_log, now, event) -> CombatSession:
-    """THE ONE WRITER of which identity a combatant is in (6E1 p.388).
+    """THE ONE WRITER of which identity a combatant is in (6E1 p.386).
 
     `HeroCombatState.in_hero_id` is what every view reads (see
     `kirby_combat/identity.py`); it changes here and nowhere else, so a
@@ -718,7 +718,7 @@ def _fold_statuses(
 def _enforce_lightning_reflexes_phase_restriction(
     session: CombatSession, event: ActionDeclared,
 ) -> None:
-    """6E1 p.116(c): Lightning Reflexes covers only the Action or maneuver it was bought for, and nothing else: no movement, no acrobatics, no other Action in a Phase where he elects the bonus.
+    """6E1 p.114(c): Lightning Reflexes covers only the Action or maneuver it was bought for, and nothing else: no movement, no acrobatics, no other Action in a Phase where he elects the bonus.
 
     THE SEAM THIS ADDED: before this, ``apply_event`` performed no
     action-legality validation at all -- ``ActionDeclared`` was a pure
@@ -773,7 +773,7 @@ def _enforce_lightning_reflexes_phase_restriction(
         if restriction is not None and restriction != event.action_type:
             raise ValueError(
                 f"{event.combatant_id} elected Lightning Reflexes for "
-                f"{restriction!r} this Phase (6E1 p.116): may not also "
+                f"{restriction!r} this Phase (6E1 p.114): may not also "
                 f"declare {event.action_type!r}"
             )
         return

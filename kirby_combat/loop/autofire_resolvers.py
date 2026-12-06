@@ -5,30 +5,30 @@ THE ENGINE NEVER READ AUTOFIRE. 62 attack views in the corpus carry it (42
 characters: submachine guns, laser cannons, Flame Barrage, Thornshooting);
 every one fired like a single shot, and `power_modifiers` refused the ten
 Autofire Areas outright. A one-target Multiple Attack (offer kind `rapid_fire`) was offered with them instead, which 6E2
-p.77 forbids: an Autofire attack can be part of a Multiple Attack only with the
+p.75 forbids: an Autofire attack can be part of a Multiple Attack only with the
 Rapid Autofire Skill.
 
 THE BOOK, quoted where it is used:
 
-* 6E2 p.44 (single target): one Attack Roll; a hit lands once, plus once more
+* 6E2 p.42 (single target): one Attack Roll; a hit lands once, plus once more
   for each full 2 points of margin on the Attack Roll, never more than the
   shots fired. `actions/autofire.burst_hits`.
-* 6E2 p.44 (multiple targets): the whole line's -1 OCV per 2m on every roll,
+* 6E2 p.42 (multiple targets): the whole line's -1 OCV per 2m on every roll,
   one Attack Roll for each target, each target takes at most one hit, a shot
   into every 2m of the line, and a miss does not stop the
   rest. `actions/autofire.line_penalty`, `shots_for_line`.
-* 6E1 p.329: END (or a Charge) is paid for every shot; each Autofire hit counts
+* 6E1 p.327: END (or a Charge) is paid for every shot; each Autofire hit counts
   against his defenses by itself; Knockback is the BODY of the biggest hit, +1
-  BODY for each further hit (6E2 p.116 says the same as 2m more for each further
+  BODY for each further hit (6E2 p.114 says the same as 2m more for each further
   hit).
-* 6E2 p.44: each Autofire shot counts as its own attack when deciding whether
+* 6E2 p.42: each Autofire shot counts as its own attack when deciding whether
   he is Stunned. So each hit is its own pass through the attack door.
-* 6E2 p.45 (Autofire Area, one target point): the Attack Roll decides how many
+* 6E2 p.43 (Autofire Area, one target point): the Attack Roll decides how many
   shots hit; the others miss and do nothing; and on a clean miss, work out once
   where the shots scatter, and apply that one attack's damage there.
 
 THE SHAPE, and why. A burst is ONE use of the power --- one Activation Roll
-(6E1 p.375), one declaration, one row carrying the power's id and the shots
+(6E1 p.392), one declaration, one row carrying the power's id and the shots
 fired (`charges.spent_charges` counts them) --- and each hit is an
 application of that use through `recording.resolve_attack_in_session` with
 the roll already made (`AttackInput.fixed_to_hit`) and the use already paid
@@ -39,17 +39,17 @@ Area's landings are Area uses, each through `area_use` with the burst's roll.
 
 RULINGS, labelled where made:
   * the menu offers the full burst (the most shots the power and its Charges
-    allow) and the single shot (the plain `attack` offer, 6E1 p.329: he may
+    allow) and the single shot (the plain `attack` offer, 6E1 p.327: he may
     always fire fewer shots, down to one), not every count
     between;
   * the Knockback hit is resolved LAST, so the man is hit by every shot
-    before he flies (6E2 p.116: being knocked back does not save him from the other Autofire hits);
-  * a spray's line runs nearest-first from the shooter (6E2 p.44 lets the
+    before he flies (6E2 p.114: being knocked back does not save him from the other Autofire hits);
+  * a spray's line runs nearest-first from the shooter (6E2 p.42 lets the
     attacker choose; nothing on the menu says how).
 
 NOT BUILT, so not offered (`autofire_offers.py`): an Autofire spray of an
-Area over several target points (6E1 p.321), hand-to-hand Autofire (a
-Block of it is one roll that stops some of the hits, 6E2 p.59, and the door
+Area over several target points (6E1 p.319), hand-to-hand Autofire (a
+Block of it is one roll that stops some of the hits, 6E2 p.57, and the door
 rolls a Block per hit), Autofire at objects (the construct door makes no
 Attack Roll, so it has no margin to count hits by), Autofire Skills.
 """
@@ -112,7 +112,7 @@ def _attack_input(session, actor, target, power, roller, template, *, ocv_modifi
 
 
 def _burst_roll(session, attack, template, roller):
-    """The ONE Attack Roll, with every condition the door folds (6E2 p.44:
+    """The ONE Attack Roll, with every condition the door folds (6E2 p.42:
     "a normal Attack Roll"): `_fold_session_cvs`, then cover, in the door's
     own order."""
     from kirby_combat.actions.recording import _cover_against, fold_with_surprise
@@ -128,7 +128,7 @@ def _burst_roll(session, attack, template, roller):
 
 
 def _hits(to_hit, shots: int) -> int:
-    """6E2 p.44's count; the rule lives in `actions.autofire.burst_hits_on`."""
+    """6E2 p.42's count; the rule lives in `actions.autofire.burst_hits_on`."""
     from kirby_combat.actions.autofire import burst_hits_on
 
     return burst_hits_on(to_hit, shots)
@@ -160,7 +160,7 @@ def _declare(session, actor, kind: str, targets: list[str], power, shots: int):
 
 def _use_row(session, actor, decl_id: str, payload: dict):
     """The use: the row that carries the power's id and the shots fired, so
-    `charges.spent_charges` counts every shot (6E1 p.329)."""
+    `charges.spent_charges` counts every shot (6E1 p.327)."""
     from kirby_combat.session.apply import apply_event
     from kirby_combat.session.events import ActionResolved, make_author_combatant
 
@@ -181,7 +181,7 @@ def _power_fields(power) -> dict:
 
 
 def _pay(session, actor, power, shots: int, template, *, roller):
-    """END for each shot taken (6E1 p.329)."""
+    """END for each shot taken (6E1 p.327)."""
     from kirby_combat.actions.recording import _spend_attack_end
     from kirby_combat.endurance import end_cost
 
@@ -192,8 +192,8 @@ def _pay(session, actor, power, shots: int, template, *, roller):
 def _knockback_order(power, dice_per_hit: list, template) -> list[tuple[Any, bool]]:
     """Each hit's dice, with the one that carries the burst's Knockback last.
 
-    6E1 p.329: take the BODY of the biggest hit --- BODY ROLLED, as for
-    any Knockback (6E2 p.116), so it is read off the dice before anyone's
+    6E1 p.327: take the BODY of the biggest hit --- BODY ROLLED, as for
+    any Knockback (6E2 p.114), so it is read off the dice before anyone's
     defenses, by the same `compute_damage` the door uses.
     """
     from kirby_combat.resolution.damage import compute_damage, knockback_body_rolled
@@ -201,7 +201,7 @@ def _knockback_order(power, dice_per_hit: list, template) -> list[tuple[Any, boo
     if not dice_per_hit:
         return []
     # A Reduced Penetration hit's BODY for Knockback is its higher packet
-    # (6E1 p.390), the same reading the door makes.
+    # (6E1 p.388), the same reading the door makes.
     bodies = [knockback_body_rolled(compute_damage(power, d, template))
               for d in dice_per_hit]
     largest = max(range(len(bodies)), key=lambda i: (bodies[i], -i))
@@ -221,7 +221,7 @@ def _resolve_autofire(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """A burst at one man (6E2 p.44), or at one target point (p.45)."""
+    """A burst at one man (6E2 p.42), or at one target point (p.43)."""
     from kirby_combat.actions.recording import (
         _activation_check, apply_side_effects, resolve_attack_in_session,
     )
@@ -280,7 +280,7 @@ def _resolve_autofire(
 
 def _area_burst(session, actor, action: LegalAction, base, shots: int, *,
                 template, roller) -> ResolvedAction:
-    """6E2 p.45: an Autofire Area at one target point. The roll says how
+    """6E2 p.43: an Autofire Area at one target point. The roll says how
     many land; each landing is an Area use with its own damage roll; the
     rest are misses with no effect, and a total miss scatters once."""
     from kirby_combat.actions.area_attack import area_attack_roll
@@ -306,7 +306,7 @@ def _area_burst(session, actor, action: LegalAction, base, shots: int, *,
         results.append(result)
     missed = shots - landings
     if missed:
-        # The shots that went nowhere still cost END and Charges (6E1 p.329).
+        # The shots that went nowhere still cost END and Charges (6E1 p.327).
         s, _ = _use_row(s, actor, decl_id, {
             "kind": AUTOFIRE, "autofire_misses": True, "target_id": action.target_id,
             "hit": False, "shots_fired": missed, **_power_fields(power),
@@ -317,7 +317,7 @@ def _area_burst(session, actor, action: LegalAction, base, shots: int, *,
 
 
 def spray_line_m(session, target_ids) -> float | None:
-    """The metres of line 'connecting' the targets in order (6E2 p.44), or
+    """The metres of line 'connecting' the targets in order (6E2 p.42), or
     None when the map cannot say."""
     import math
 
@@ -335,7 +335,7 @@ def _resolve_autofire_spray(
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
     """One shot at each man along a line, each its own roll at the whole
-    line's penalty (6E2 p.44)."""
+    line's penalty (6E2 p.42)."""
     from kirby_combat.actions.autofire import line_penalty, shots_for_line
     from kirby_combat.actions.recording import (
         _activation_check, apply_side_effects, resolve_attack_in_session,

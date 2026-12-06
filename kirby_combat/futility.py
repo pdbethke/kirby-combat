@@ -6,7 +6,7 @@ rPD, and none of them ever tried anything else, because nothing in
 twenty-two tactics says "that is not working".
 
 It looks like a morale gap and it is not one. HERO gives an individual no
-morale stat --- PRE is the stat, and 6E2 p.140's worked example says so
+morale stat --- PRE is the stat, and 6E2 p.138's worked example says so
 outright: Hollis's beaten henchmen are on the point of running and she fixes
 it with a Presence Attack. But terror scales with the terrifier's PRE,
 and a quiet monster will never break anybody. What breaks them is

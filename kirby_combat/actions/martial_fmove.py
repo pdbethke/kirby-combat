@@ -4,7 +4,7 @@ Flying Tackle, Passing Strike / Throw / Disarm, Charge, Flying Grab, Sacrifice
 Lunge: HD's builder marks each with the HERO System Martial Arts element
 ``FMove`` --- the maneuver is performed at the end of, or during, a Full Move.
 6E2 has the mechanic in its own words: a Move By is a Full Move that carries
-him past the target and a Move Through runs into him (6E2 p.72), both resolved
+him past the target and a Move Through runs into him (6E2 p.70), both resolved
 at the end of the charge with the damage the velocity buys. So an FMove
 maneuver is the charge of `actions/velocity_maneuvers.py` around the maneuver's
 own blow (`martial_resolution.blow`).
@@ -13,25 +13,25 @@ THE RULE, element by element:
 
 * THE CHARGE: to within reach of him on the real map, on his full combat
   Running --- the ruling `velocity_maneuvers` already makes ("velocity is his
-  full combat Running, the speed he can reach", 6E2 p.72: he need not use his
+  full combat Running, the speed he can reach", 6E2 p.70: he need not use his
   whole Full Move to do damage for his full velocity). A charge that cannot end
   in contact is refused, exactly as the menu refuses to offer it.
 * THE BLOW is the maneuver's: its OCV on the roll, its DCV until his next
   Phase, its damage (STR + DCs, plus +1d6 per full 10m of velocity for
-  ``+v/10``, 6E2 p.101), its Grab or Disarm. RULING: the maneuver's own CV
+  ``+v/10``, 6E2 p.99), its Grab or Disarm. RULING: the maneuver's own CV
   modifiers REPLACE Move By's -2/-2 and Move Through's -v/10/-3, as a Martial
   Maneuver's modifiers replace the Combat Maneuver it improves on (they work
-  the same way, with other modifiers, 6E2 p.93).
-* NO RECOIL. Move By and Move Through hurt the attacker (6E2 p.72) because
+  the same way, with other modifiers, 6E2 p.91).
+* NO RECOIL. Move By and Move Through hurt the attacker (6E2 p.70) because
   they ARE the collision; HD's elements for these maneuvers name no damage to
   the attacker, and none is invented. Flying Tackle's cost is its own "You
   Fall".
 * THE FOLLOW-THROUGH, from the elements: a maneuver that takes hold (a Grab)
   or puts him down too (You Fall) ends where it hit, as a Move Through that
-  hits may halt where he struck the target (6E2 p.73); every other one is a
+  hits may halt where he struck the target (6E2 p.71); every other one is a
   Move By, and whether he hits or not, he ends at the end of his path (6E2
-  p.72). One that misses runs on, as a Move Through that misses
-  carries on in a straight line through the spot where the target stood (6E2 p.72).
+  p.70). One that misses runs on, as a Move Through that misses
+  carries on in a straight line through the spot where the target stood (6E2 p.70).
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def resolve_fmove(session, actor, action: "LegalAction", mv, effect: MartialEffe
     moved_m = 0.0
     if here is not None and there is not None:
         # The charge ends where the blow reaches: barehanded his Reach (6E2
-        # p.56), with a weapon the weapon's (6E2 p.101, p.203). The offer
+        # p.54), with a weapon the weapon's (6E2 p.99, p.201). The offer
         # was gated at the same `maneuver_reach_m`.
         from kirby_combat.actions.reach import maneuver_reach_m
 

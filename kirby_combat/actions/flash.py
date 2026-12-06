@@ -1,6 +1,6 @@
 """Flash attack — sense-group blinding, counted in Segments.
 
-per HERO 6E1 p.228:
+per HERO 6E1 p.226:
 - Flash targets a specific sense group (sight, hearing, smell/taste, mental, radio)
 - Segments flashed = max(0, body_dealt - flash_defense): how many Segments the
   target's Sense or Senses stay out
@@ -10,7 +10,7 @@ per HERO 6E1 p.228:
   per phase", and nothing called ``recover`` at all, so a Flash never ended.
 - A man already Flashed in a Sense Group takes no more effect from another
   Flash of the same Sense Group until the first wears off
-- The CV penalties are 6E2 p.9's, folded by ``kirby_combat.sense_penalties``
+- The CV penalties are 6E2 p.7's, folded by ``kirby_combat.sense_penalties``
 
 Multi-sense tracking: a combatant can be flashed in multiple groups
 simultaneously; each tracked independently via the event log.
@@ -59,7 +59,7 @@ class Flash:
         from kirby_combat.session.apply import apply_event
 
         segments = max(0, body_dealt - flash_defense)
-        # 6E1 p.228: a man under a Flash takes no more effect from another Flash
+        # 6E1 p.226: a man under a Flash takes no more effect from another Flash
         # of the same Sense Group until the first one ends. The roll is
         # still recorded; the blinding it would have caused is not, so the
         # first Flash's count is not reset by the second.
@@ -173,7 +173,7 @@ class Flash:
     # ------------------------------------------------------------------ tick_all
     @staticmethod
     def tick_all(session: CombatSession) -> CombatSession:
-        """One Segment off every live Flash in this session (6E1 p.228).
+        """One Segment off every live Flash in this session (6E1 p.226).
 
         What ``Encounter.advance_segment`` calls on both of its branches,
         beside ``PresenceEffects.tick_all``: a Flash is counted in
@@ -203,7 +203,7 @@ class Flash:
             if getattr(evt, "target_id", None) != combatant_id:
                 continue
             if evt.kind == "FlashApplied":
-                # 6E1 p.228: no further effect while the first one lasts.
+                # 6E1 p.226: no further effect while the first one lasts.
                 if groups.get(evt.sense_group, 0) <= 0:
                     groups[evt.sense_group] = evt.segments
             elif evt.kind == "FlashRecovered":
@@ -232,7 +232,7 @@ class Flash:
         cannot express three things the same rule requires, so do not
         build on it:
 
-        * the penalties are **per-opponent** (6E2 p.9's blinded man is
+        * the penalties are **per-opponent** (6E2 p.7's blinded man is
           1/2 DCV against one attacker and -1 DCV against another in the
           same Segment); this returns one global answer;
         * mitigation by a Nontargeting PER Roll is a **flat -1 DCV**, not
@@ -240,9 +240,9 @@ class Flash:
         * the penalty is owed to being unable to perceive with a
           **Targeting** Sense, and this triggers on a Flash to ANY Sense
           Group -- so it reports a blinded normal human after a Flash to
-          the Hearing Group, which 6E2 p.9 does not.
+          the Hearing Group, which 6E2 p.7 does not.
 
-        Per 6E2 p127 §Inability To Sense An Opponent:
+        Per 6E2 p125 §Inability To Sense An Opponent:
           - HTH attacks:    ½ OCV / ½ DCV
           - Ranged attacks: 0 OCV / ½ DCV  (cannot meaningfully aim)
 

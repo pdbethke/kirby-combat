@@ -15,7 +15,7 @@ guessed wrong before the object was listed:
     the SEVERITY the adders, or `adder_string` --- HD writes
                  "Intensity Is Total, Situation Is (Common)"
 
-The severity matters beyond flavour: 6E2 p.138's Presence Attack
+The severity matters beyond flavour: 6E2 p.136's Presence Attack
 Modifiers Table prices a psychological complication at Moderate +1d6,
 Strong +2d6, Total +3d6 when an attack plays to it.
 """
@@ -27,7 +27,7 @@ from typing import Any
 from kirby_combat.tactics.base import Complication
 
 #: HD writes severity into a free-text adder string. The three words are
-#: the book's own rungs (6E2 p.138), so matching them is reading HD's
+#: the book's own rungs (6E2 p.136), so matching them is reading HD's
 #: rendering rather than inventing a scale.
 _INTENSITY = re.compile(r"Intensity\s+Is\s+(Moderate|Strong|Total)", re.I)
 

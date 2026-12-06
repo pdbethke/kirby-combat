@@ -142,8 +142,8 @@ def status_deltas(
     `Grab`/`HeldAction` (unchanged since this was first written), plus
     `ActionResolved.result_payload["status_changes"]` (Stunned/Dead/a
     payload-derived Knocked Out), `SegmentAdvanced` (Stunned's clear edge,
-    6E2 p.107), and `RecoveryTaken` (the payload-derived Knocked Out's
-    clear edge, 6E2 p.131) -- plus the `is_ko` property and
+    6E2 p.105), and `RecoveryTaken` (the payload-derived Knocked Out's
+    clear edge, 6E2 p.129) -- plus the `is_ko` property and
     `timeline.aborted_this_phase`, neither log-scanning. It does not read
     `StatusEffectsChanged` at all (that event kind appears nowhere in
     `statuses_for`'s body; see `kirby_combat/statuses.py`). So computing

@@ -1,4 +1,4 @@
-"""Dispel turns a power off, and its owner turns it back on (6E1 p.195).
+"""Dispel turns a power off, and its owner turns it back on (6E1 p.193).
 
 Dispel names the power it goes after and needs an Attack Roll; on a hit its
 dice total, less any Power Defense, must beat the target power's Active Points,
@@ -15,9 +15,9 @@ Invisibility in `perception` --- reads the build without it, without being
 told about Dispel at all.
 
 BACK ON. "Activating a Power" is a Zero Phase Action at the start of a Phase
-(6E2 p.20), so `restart_dispelled` turns it back on at the top of its
+(6E2 p.18), so `restart_dispelled` turns it back on at the top of its
 owner's next Phase in which he can act at all (a Stunned man takes no
-Actions, 6E2 p.106). RULING: he always does --- nothing in a fight is served
+Actions, 6E2 p.104). RULING: he always does --- nothing in a fight is served
 by leaving your Force Field off --- and "any preparations" are not modelled:
 a power bought with Extra Time to start comes back as quickly as any other.
 
@@ -34,7 +34,7 @@ NOT BUILT, so not offered:
   Powers" and "Energy Powers");
 - a Dispel on a combatant rebuilt from a snapshot, whose views were
   recorded rather than derived and cannot leave a power out;
-- Dispelling an incoming attack with a Held Action (6E1 p.195). If the Dispel
+- Dispelling an incoming attack with a Held Action (6E1 p.193). If the Dispel
   works against the attack --- and no corpus Dispel names an attack
   power: the 13 INPUTs are Magic, Magic Powers, Technological Object,
   Summon, Invisibility, Fire, Fire Powers, Holy Powers, Electronic Devices,
@@ -55,7 +55,7 @@ if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
 #: Dispel cannot touch Characteristics; a Drain does that
-#: (6E1 p.195). A characteristic bought as a power is still one.
+#: (6E1 p.193). A characteristic bought as a power is still one.
 _CHARACTERISTICS = frozenset({
     "STR", "DEX", "CON", "INT", "EGO", "PRE", "OCV", "DCV", "OMCV", "DMCV",
     "SPD", "PD", "ED", "REC", "END", "BODY", "STUN", "RUNNING", "SWIMMING",
@@ -70,7 +70,7 @@ class HeroWithPowersOff:
     Everything is the build's own except ``powers`` and ``equipment``, which
     leave the off ones out; ``equipment`` then adds ``held``, the money
     weapons of other men's in his hand (`kirby_combat.held_gear`, 6E2
-    p.200; empty in a POINTS fight). ``original`` is the build itself, which
+    p.198; empty in a POINTS fight). ``original`` is the build itself, which
     is what a restart, a snapshot and the question "what does he OWN"
     (`weapons.accessible_foci`) go back to, so a held weapon is never owned
     twice.
@@ -218,7 +218,7 @@ def _key(text: str) -> str:
 def dispellable_on(dispel, target) -> list:
     """The target's powers this Dispel is bought against, by power type.
 
-    INPUT names the power (6E1 p.195: names the power or ability it goes
+    INPUT names the power (6E1 p.193: names the power or ability it goes
     after); it matches a power whose xmlid it spells ("Invisibility", "Force
     Field"). Empty for a special-effect group and for a snapshot-rebuilt target
     --- see the module docstring.
@@ -231,7 +231,7 @@ def dispellable_on(dispel, target) -> list:
     from kirby_combat.identity import in_play
 
     # A power he bought Only In Alternate Identity is not running while he
-    # is out of it (6E1 p.388), so there is nothing there to Dispel.
+    # is out of it (6E1 p.386), so there is nothing there to Dispel.
     return [
         p for p in (original_hero(target.hero).powers or [])
         if _key(getattr(p, "xmlid", "")) == wanted and getattr(p, "id", None)
@@ -241,7 +241,7 @@ def dispellable_on(dispel, target) -> list:
 
 def resistance(power) -> int:
     """The Active Points a Dispel must exceed: the power's own, doubled for
-    each level of Difficult To Dispel (6E1 p.335: counts the power's Active Points twice (leaving out this Advantage's own cost) against a Dispel)."""
+    each level of Difficult To Dispel (6E1 p.333: counts the power's Active Points twice (leaving out this Advantage's own cost) against a Dispel)."""
     from kirby_combat.hero_view import _modifier_levels
 
     active = int(float(getattr(power, "active_cost", 0) or 0))
@@ -289,7 +289,7 @@ def resolve_dispel(session, actor, action, *, roller, template):
     power_defense = int(target.combat_stats().power_defense)
     total = max(0, rolled - power_defense)
     needed = resistance(power)
-    # If what is left is MORE than the Active Points (6E1 p.195) --- the
+    # If what is left is MORE than the Active Points (6E1 p.193) --- the
     # driver this replaces dispelled on a tie (>=), which the page does not.
     success = total > needed
     payload.update(active_points_rolled=rolled, power_defense=power_defense,
@@ -310,7 +310,7 @@ def resolve_dispel(session, actor, action, *, roller, template):
 def restart_dispelled(session: "CombatSession", combatant_id: str) -> "CombatSession":
     """Turn his dispelled powers back on, at the start of his Phase.
 
-    6E2 p.20: turning a Power on is also a Zero Phase Action. Called
+    6E2 p.18: turning a Power on is also a Zero Phase Action. Called
     by `run_phase` once it knows he can act this Phase.
     """
     from kirby_combat.session.apply import apply_event

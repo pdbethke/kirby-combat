@@ -4,10 +4,10 @@ PeterB, 2026-09-06: *"the -api should not own the turn loop. it just should
 extrude it for a networked session"* and *"just all the rules, with a
 grounded local-based heart."*
 
-The loop is rules. Which combatants have a Phase in a Segment (6E2 p.18),
-who among them acts first (6E2 p.19-21), when the Turn wraps and the free
-Post-Segment 12 Recovery fires (6E2 p.131), and when a combatant is out of
-the fight (6E1 p.421) are all book rules, and until now every one of them
+The loop is rules. Which combatants have a Phase in a Segment (6E2 p.16),
+who among them acts first (6E2 p.19), when the Turn wraps and the free
+Post-Segment 12 Recovery fires (6E2 p.129), and when a combatant is out of
+the fight (6E2 p.106-107) are all book rules, and until now every one of them
 lived in a web service's driver --- 258 lines of DB-bound "whose Phase is
 it" and 38 more of SQL-backed "is it over".
 
@@ -90,7 +90,7 @@ if TYPE_CHECKING:
 class NoOpeningSplit(RuntimeError):
     """A Segment was about to begin with a Multipower nobody had opened.
 
-    6E1 p.404-406 divides a Multipower's reserve among its slots, and the
+    6E1 p.402-404 divides a Multipower's reserve among its slots, and the
     fight starts with that division stated (spec §5.2, decision 7): an
     unopened framework would otherwise read as the build written, every
     slot on at once. `run_phase` poses every opening before it advances the
@@ -102,7 +102,7 @@ class NoOpeningSplit(RuntimeError):
         self.pending = pending
         super().__init__(
             f"a Segment cannot begin while these Multipowers have no opening "
-            f"split (combatant, framework): {pending} (6E1 p.404-406)")
+            f"split (combatant, framework): {pending} (6E1 p.402-404)")
 
 
 #: The menu kind of the split a fight begins with (`resolvers`).
@@ -260,7 +260,7 @@ def _skip_reason(session: "CombatSession", combatant_id: str) -> str | None:
     and if each asked the question its own way they would eventually
     answer differently about the same man.
 
-    Downed combatants are skipped rather than asked (6E1 p.421): they had
+    Downed combatants are skipped rather than asked (6E2 p.106): they had
     a Phase, and they are in no condition to use it.
 
     AND SO IS SOMEONE WHO HAS GONE. `Roster` already owns the definition
@@ -271,7 +271,7 @@ def _skip_reason(session: "CombatSession", combatant_id: str) -> str | None:
     off the field at y=-11 and was still asked to decide two Segments
     later, running to y=-23. The scoreboard knew; the loop did not.
 
-    AND SO IS THE PHASE HE ABORTED. 6E2 p.24: The dodger aborts to Dodge in
+    AND SO IS THE PHASE HE ABORTED. 6E2 p.22: The dodger aborts to Dodge in
     Segment 6, "when Segment 8 rolls around, the dodger can do nothing". The
     Abort WAS that Phase, taken early; handing it to him again gave every
     Dodge away for free.
@@ -403,7 +403,7 @@ def _require_one_fight(encounter: "Encounter") -> None:
 
     `Encounter` can hold several sessions sharing one clock, and
     `run_segment` interleaves them into one scene-wide DEX order (6E2
-    p.18). This loop was written for one: it reads `sessions[0]` for who
+    p.16). This loop was written for one: it reads `sessions[0]` for who
     acts, who has won and what to hand back, and `_with` puts the result
     back as `sessions=[session]`. Handed two fights it deleted the second
     without a word.
@@ -438,16 +438,16 @@ def _advance_to_an_actor(
     so `run_phase` could not finish a fight and any consumer stepping by
     Phase had to copy it. Both now come through here.
 
-    An order is resolved (`Encounter.run_segment`, 6E2 p.18-21) only when
+    An order is resolved (`Encounter.run_segment`, 6E2 p.16-19) only when
     the session is carrying none: a rehydrated fight mid-Segment already
     has the order its log recorded, and resolving a second one would
     re-roll the tie-break and draw dice the fight that ran never drew.
 
     Advancing is `Encounter.advance_segment`, which is what fires 6E2
-    p.131's free Post-Segment 12 Recovery, p.109's bleeding to death, the
+    p.129's free Post-Segment 12 Recovery, p.107's bleeding to death, the
     Adjustment fade and `SegmentAdvanced` --- one door for those too.
 
-    BOUNDED BY A TURN, not by a number somebody picked: 6E2 p.18's Turn
+    BOUNDED BY A TURN, not by a number somebody picked: 6E2 p.16's Turn
     is twelve Segments and every combatant with a SPD of at least 1 has a
     Phase in one of them, so a whole Turn with nobody able to act means
     nobody can act at all. Returns `actor_id=None` in that case and lets
@@ -463,7 +463,7 @@ def _advance_to_an_actor(
     for _ in range(SEGMENTS_PER_TURN + 1):
         session = encounter.sessions[0]
         if not session.timeline.acting_order:
-            # NO SEGMENT WITHOUT EVERY OPENING STATED (6E1 p.404-406, spec
+            # NO SEGMENT WITHOUT EVERY OPENING STATED (6E1 p.402-404, spec
             # §5.2). `run_phase` poses them first; this is the guard.
             pending = pending_openings(session)
             if pending:
@@ -473,7 +473,7 @@ def _advance_to_an_actor(
             )
             # WHAT THE SEGMENT DOES BY ITSELF, before anybody acts in it:
             # Damage Over Time doses fall due on their own clock (6E1
-            # p.331) and hazard zones burn and drown whoever is in them.
+            # p.329) and hazard zones burn and drown whoever is in them.
             # Here, once per Segment, because this is where a Segment's
             # order is resolved --- exactly once, and never for a fight
             # rehydrated mid-Segment.
@@ -486,11 +486,11 @@ def _advance_to_an_actor(
         if actor_id is not None:
             return encounter, actor_id
         # THE VERY END OF THE SEGMENT, after everyone in it has acted: a
-        # Haymaker begun last Segment goes off now, or is ruined (6E2 p.70).
+        # Haymaker begun last Segment goes off now, or is ruined (6E2 p.68).
         encounter = _with(encounter, _haymaker.land_due(
             encounter.sessions[0], template=template, roller=roller))
         if encounter.segment >= SEGMENTS_PER_TURN:
-            # 6E1 p.424: a raging man tries once more to recover, free, in
+            # 6E1 p.422: a raging man tries once more to recover, free, in
             # Post-Segment 12, if he has not tried that Turn. Rolled here, before
             # the wrap, because it belongs to the Turn that is ending.
             encounter = _with(encounter, rage_post_segment_12(
@@ -506,13 +506,13 @@ def _start_of_segment(session, *, template, roller):
     from kirby_combat.zone_effects import zone_effects_for_segment
 
     # THE SEGMENT THAT JUST ENDED: a Darkness field or Image whose keeper is
-    # still Stunned or Knocked Out goes down (6E1 p.347, 6E2 p.107) before
+    # still Stunned or Knocked Out goes down (6E1 p.345, 6E2 p.105) before
     # anyone acts in this one.
     from kirby_combat.kept_up import kept_up_at_segment_end
 
     session = kept_up_at_segment_end(session)
     session = fire_due_doses(session, template=template, roller=roller)
-    # A Damage Over Time ZONE keeps its own clock too (6E1 p.332).
+    # A Damage Over Time ZONE keeps its own clock too (6E1 p.330).
     session = tick_standing_areas(session, template=template, roller=roller)
     return zone_effects_for_segment(session, template=template, roller=roller)
 
@@ -539,7 +539,7 @@ def _phase_result(
     from kirby_combat.status_emission import record_status_changes
 
     session, _ = record_status_changes(session)
-    # A Brace a move or a Stun ended this Phase (6E2 p.62): its `BraceLost`.
+    # A Brace a move or a Stun ended this Phase (6E2 p.60): its `BraceLost`.
     session = record_brace_lost(session)
     return PhaseResult(
         encounter=_with(encounter, session),
@@ -553,10 +553,10 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
 
     The whole of `run_phase`'s menu-building, in one place, because a man
     may now act when it is NOT his Phase: a Held Action is used before
-    somebody else's (6E2 p.22, `loop/reactions.py`), and it is "any action
+    somebody else's (6E2 p.20, `loop/reactions.py`), and it is "any action
     he could have taken" --- the same menu, built the same way, or the two
     would drift. So every narrowing lives here and binds a holder too:
-    Mind Control's withdraw, Rage (6E1 p.424-425), the one free Presence
+    Mind Control's withdraw, Rage (6E1 p.422-423), the one free Presence
     Attack, and what is left of a Phase already begun --- the second Half
     Phase, or the very impressed man's only one (`action_time`). The situation
     carries the menu; an empty menu is returned as one, and the caller
@@ -580,7 +580,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
 
     if _Side.of(actor).neutral and _nerve_state(session, actor_id) == _FLED:
         enemies = roster.the_fight_around(actor)
-    # LOST IN A MENTAL ILLUSION (6E1 p.251, EGO+30): nothing he could choose
+    # LOST IN A MENTAL ILLUSION (6E1 p.249, EGO+30): nothing he could choose
     # would happen. Asked again by `run_phase`, which spends his Phase
     # saying why; here it empties the menu, so a man lost in an Illusion
     # who is Holding an Action is offered nothing but to keep holding it.
@@ -590,7 +590,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
             segment=session.timeline.segment, turn=session.timeline.turn,
         )
     allies = obeyed.allies
-    # ENRAGED / BERSERK (6E1 p.424-425): he fights only his target ---
+    # ENRAGED / BERSERK (6E1 p.422-423): he fights only his target ---
     # Berserk, even a friend --- helps nobody and makes no defensive move.
     rage = rage_menu(session, actor, enemies, allies)
     if rage is not None:
@@ -660,7 +660,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # (prod fight 33bf8bee, 2026-10-26), and closing offers walked into
         # walls. Same shape as `scene` and `concealment` above.
         # A movement power that draws on an empty Reserve goes nowhere
-        # (6E1 p.207). RULING: offered only while the Reserve can pay for a
+        # (6E1 p.205). RULING: offered only while the Reserve can pay for a
         # full move, so no offer promises metres it cannot buy.
         movement=[c for c in actor.movement_view()
                   if not getattr(c, "uses_end_reserve", False)
@@ -684,7 +684,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # same way `slot_allocation` above is assembled by this caller.
         # MAY HE ABORT AT ALL --- one question, and `mark_aborting`
         # refuses for two reasons. This asked only whether he had already
-        # aborted; 6E2 p.106, a man Stunned or recovering from it cannot Abort to
+        # aborted; 6E2 p.104, a man Stunned or recovering from it cannot Abort to
         # a defensive Action was left to escape as a ValueError past
         # `on_unresolvable="skip"`, which is what it did to a model-driven street
         # fight.
@@ -698,7 +698,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # and read by nothing, so nobody ever had to reload. Folded from
         # the log here for the same reason everything else is.
         spent_charges=spent_charges(session, actor_id),
-        # AND WHAT IS LEFT IN HIS BATTERY (6E1 p.207): a power that draws on
+        # AND WHAT IS LEFT IN HIS BATTERY (6E1 p.205): a power that draws on
         # an Endurance Reserve is not offered when the Reserve cannot pay
         # for it. Folded from the log like the ammunition above.
         reserve_end_left=_reserve_end_left(session, actor),
@@ -713,8 +713,8 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # WHOM HE PERCEIVES, in one `Sight` read off the fight: who is
         # Hidden or Invisible (a man who had just vanished stayed on
         # everybody's list while this caller passed no concealment), his
-        # Flashed Sense Groups (6E2 p.9, p.127: a Sight-Flashed man drops to
-        # the blind tier), his Mind Scan locks (6E1 p.265's two-way
+        # Flashed Sense Groups (6E2 p.7, p.125: a Sight-Flashed man drops to
+        # the blind tier), his Mind Scan locks (6E1 p.263's two-way
         # circuit), and this Phase's RECORDED perception dice
         # (`sight.roll_perception`, rolled at the top of his Phase; RULING
         # F10). The gate, the adjustment offers and the page all read it.
@@ -722,7 +722,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # WHO IS ON HIS SIDE. Enumeration had only ever been handed
         # ENEMIES, so an ally-targeted offer had nothing to name --- Aid
         # and Healing surface with `target_id=None` for exactly that
-        # reason. Stabilizing a dying man (6E2 p.109) cannot: the roll's
+        # reason. Stabilizing a dying man (6E2 p.107) cannot: the roll's
         # difficulty depends on WHICH man is bleeding. Already computed
         # just below for the PhaseSituation.
         # STANDING AND FALLEN BOTH. `allies_of` excludes the down,
@@ -731,24 +731,24 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # him.
         allies=allies,
         # WHO IS ALREADY STABLE: a fallen ally someone has stopped bleeding
-        # is offered no second roll (6E2 p.109), read off the log here.
+        # is offered no second roll (6E2 p.107), read off the log here.
         stabilized=frozenset(a.id for a in allies if is_stabilized(session, a.id)),
-        # LOCKOUT (6E1 p.388): a framework slot bought with it shuts its
+        # LOCKOUT (6E1 p.386): a framework slot bought with it shuts its
         # siblings out while it is in use. The parameter has existed since
         # the driver's PR-96 and this caller never passed it, so the
         # limitation cost nothing. Folded from the log; see `lockout.py`.
         blocked_lockout_ids=blocked_lockout_ids(session, actor) or None,
-        # IMAGES HE TAKES FOR MEN (6E1 p.238-239). See `actions/decoys.py`.
+        # IMAGES HE TAKES FOR MEN (6E1 p.236-237). See `actions/decoys.py`.
         decoy_targets=decoy_targets_for(
             session, actor_id, {e.id for e in enemies}) or None,
-        # WHAT HE KEEPS UP: a turn-off offer for each (6E2 p.20, `kept_up`).
+        # WHAT HE KEEPS UP: a turn-off offer for each (6E2 p.18, `kept_up`).
         kept_up_items=kept_up(session, owner_id=actor_id),
         # ENTANGLED, PHYSICALLY OR MENTALLY: the menu is the escape ladder
-        # (6E1 p.217, p.219). See `_entangle_holds`.
+        # (6E1 p.215, p.217). See `_entangle_holds`.
         physical_entangle=physical_hold,
         mental_paralysis=paralysis_hold,
         # ON THE GROUND. Prone had sources and no way out; the menu now
-        # offers getting up (6E2 p.51).
+        # offers getting up (6E2 p.49).
         prone=is_prone(session, actor_id),
         # WHAT IS IN WHOSE HAND, AND WHAT IS ON THE GROUND (`kirby_combat.
         # weapons`): a Disarm or Takeaway names a weapon he is holding, and a
@@ -757,7 +757,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # WHOSE BLOW HE BLOCKED since he last acted: what a Must Follow Block
         # maneuver may answer (`reactive.blocking.block_follow_ups`).
         block_follow_ups=block_follow_ups(session, actor_id),
-        # A HAYMAKER IN THE AIR (6E2 p.70): no second one until it lands.
+        # A HAYMAKER IN THE AIR (6E2 p.68): no second one until it lands.
         haymaker_pending=_haymaker.pending(session, actor_id) is not None,
     )
     # THE NUMBER SHOWN IS THE NUMBER ROLLED (RULING F14; size-rereview3.md
@@ -772,10 +772,10 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         menu = ([a for a in menu if a.target_id not in partner_ids]
                 + betrayal_offers(session, actor, aimed))
     if physical_hold is None and paralysis_hold is None:
-        # WHAT A PHASE IN HALVES ADDS: a Half Move (6E2 p.26), calling a
-        # raging friend back (6E1 p.424), and breaking a friend's Entangle
-        # off him (6E1 p.218-219). Not to a man in an Entangle, whose menu IS
-        # his escape ladder (6E1 p.217).
+        # WHAT A PHASE IN HALVES ADDS: a Half Move (6E2 p.24), calling a
+        # raging friend back (6E1 p.422), and breaking a friend's Entangle
+        # off him (6E1 p.216-217). Not to a man in an Entangle, whose menu IS
+        # his escape ladder (6E1 p.215).
         menu = (menu + half_move_offers(session, actor, menu)
                 + snap_out_offers(session, actor, allies)
                 + attack_entangle_offers(session, actor, allies, menu, reach_m))
@@ -797,7 +797,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     #     the Attack Action it is.
     menu = menu + self_destruct_offers(session, actor)
     # HIS HANDS AND HIS AMMUNITION (`holster`, `reload`): draw, put away or
-    # drop a weapon; change Clips on a power bought with them (6E1 p.371).
+    # drop a weapon; change Clips on a power bought with them (6E1 p.369).
     from kirby_combat.holster import hand_offers
     from kirby_combat.reload import reload_offers
 
@@ -806,7 +806,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         menu = [a for a in menu if a.kind in WITHDRAW_KINDS]
     if rage is not None:
         menu = RageMenu.narrowed(menu)
-    # FLINCHING FROM A WOUND (6E2 p.110, `wounds`): a failed Wounding roll
+    # FLINCHING FROM A WOUND (6E2 p.108, `wounds`): a failed Wounding roll
     # takes the offence out of his next Phase. Dodge and cover stay.
     from kirby_combat.statuses import FLINCHING, statuses_for
     from kirby_combat.wounds import without_offence
@@ -823,7 +823,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     if presence_attack_made_this_phase(session, actor_id):
         menu = [a for a in menu if a.kind not in PRESENCE_KINDS]
     # AND NONE WITH NO DICE LEFT. Each repeat at the same man is -1d6 (6E2
-    # p.140); a shout down to 0d6 can affect nobody and is not offered.
+    # p.138); a shout down to 0d6 can affect nobody and is not offered.
     menu = without_spent_shouts(session, actor, menu, enemies)
     menu = stating_the_dice(session, actor, menu, enemies)
     # ONE CHANGE OF IDENTITY A PHASE. After a Zero Phase change the same
@@ -831,67 +831,67 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     # change again would let him flicker in and out of costume for ever.
     if identity_changed_this_phase(session, actor_id):
         menu = [a for a in menu if a.kind not in IDENTITY_KINDS]
-    # ONE MULTIPOWER REALLOCATION A PHASE (6E1 p.410), for the same reason:
+    # ONE MULTIPOWER REALLOCATION A PHASE (6E1 p.408), for the same reason:
     # it is a Zero Phase Action and the Phase comes back to him after it.
     if reallocated_this_phase(session, actor_id):
         menu = [a for a in menu if a.kind != REALLOCATE_KIND]
     # ONE JOIN A STRIKE, AND ONLY WITH AN ATTACK TO FOLLOW. Joining a
     # Coordinated attack is a Half Phase (`action_time`) made for the attack
-    # after it (6E2 p.46): not offered twice in a Segment, and not as the
+    # after it (6E2 p.44): not offered twice in a Segment, and not as the
     # second half of a Phase, which would leave him nothing to attack with.
     from kirby_combat.coordination import joined_this_segment
 
     if (joined_this_segment(session, actor_id)
             or phase_so_far(session, actor_id).half_kinds):
         menu = [a for a in menu if a.kind != "coordinate"]
-    # WHAT IS LEFT OF THE PHASE (6E2 p.20). After a first Half Phase Action
+    # WHAT IS LEFT OF THE PHASE (6E2 p.18). After a first Half Phase Action
     # only what fits in the second; and a very impressed man acts for only a Half
-    # Phase in his next Phase (6E2 p.139) from the start.
+    # Phase in his next Phase (6E2 p.137) from the start.
     # See `kirby_combat/action_time.py`.
     menu = rest_of_phase(session, actor_id, menu)
     # NO CONCENTRATION AFTER MOVING: he may move no more than 2m a Phase (6E1
-    # p.374), so not in a Phase whose first half moved him.
+    # p.372), so not in a Phase whose first half moved him.
     menu = not_after_moving(phase_so_far(session, actor_id).half_kinds, menu)
-    # A HELD HALF PHASE is used as one (6E2 p.22: he may take a Half Phase Action
+    # A HELD HALF PHASE is used as one (6E2 p.20: he may take a Half Phase Action
     # and Hold the other Half Phase).
     if holds_only_a_half(session, actor_id):
         menu = [a for a in menu if fits_in_a_half(a)]
     # WHAT THE ENGINE CANNOT CARRY OUT IS NOT OFFERED: a shaped power
     # (Area, Constant, Damage Over Time, Side Effects) on a kind that never
     # reaches the attack door, any modifier part `power_modifiers` cannot
-    # resolve, and a Locked Out Damage Over Time (6E1 p.332).
+    # resolve, and a Locked Out Damage Over Time (6E1 p.330).
     from kirby_combat.attack_shapes import offers_the_engine_can_keep
     from kirby_combat.standing_areas import standing_offers
 
     menu = offers_the_engine_can_keep(session, actor_id, menu)
     # A Damage Shield is raised, never fired; an always-on aura is never
-    # fired at all (6E1 p.130, p.323). See `standing_areas.standing_offers`.
+    # fired at all (6E1 p.128, p.321). See `standing_areas.standing_offers`.
     menu = standing_offers(session, actor_id, menu)
-    # DESOLID OR SOLID (6E1 p.192-193): nothing crosses that line but what
+    # DESOLID OR SOLID (6E1 p.190-191): nothing crosses that line but what
     # the page lets through (`desolidification.across_the_line`). And the
     # personal powers he can switch on, Desolidification and Invisibility
-    # (6E2 p.20, `switched_powers`).
+    # (6E2 p.18, `switched_powers`).
     from kirby_combat.desolidification import across_the_line
     from kirby_combat.switched_powers import turn_on_offers
 
     menu = across_the_line(session, actor_id, menu)
     # WHAT THE GM HAS RULED CANNOT REACH HIM: an offer whose every delivery
     # route is closed on its target (a body fact, or Self-Contained
-    # Breathing, 6E1 p.247) is not offered, and the page is told why
+    # Breathing, 6E1 p.245) is not offered, and the page is told why
     # (`rulings.rulings_gate`).
     from kirby_combat.rulings import rulings_gate
 
     menu, withheld = rulings_gate(session, actor_id, menu)
     menu = menu + turn_on_offers(session, actor, template=session.template)
-    # NO RECOVERY HOLDING HIS BREATH (6E2 p.132): not offered for nothing.
+    # NO RECOVERY HOLDING HIS BREATH (6E2 p.130): not offered for nothing.
     from kirby_combat.recovery_limits import without_futile_recovery
 
     menu = without_futile_recovery(session, actor_id, menu)
-    # A BRACE (6E2 p.62), a Zero Phase Action (6E2 p.25): read off the menu
+    # A BRACE (6E2 p.60), a Zero Phase Action (6E2 p.23): read off the menu
     # as it now stands, so it is offered only beside a Ranged attack he may
     # still make; not once he has moved this Phase or while braced. Not to a
     # man in an Entangle or Mental Paralysis, whose menu IS his escape
-    # ladder (6E1 p.217, p.219), as with the Half Phase offers above.
+    # ladder (6E1 p.215, p.217), as with the Half Phase offers above.
     if physical_hold is None and paralysis_hold is None:
         from kirby_combat.actions.brace import brace_offers
 
@@ -900,7 +900,7 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     from kirby_combat.actions.area_attack import mark_area_catches
 
     menu = mark_area_catches(session, actor, menu)
-    # A GRABBED MAN (RULINGS F16, F17; 6E2 codex p.65, p.68): no maneuver but
+    # A GRABBED MAN (RULINGS F16, F17; 6E2 p.63, p.66): no maneuver but
     # Strike and no movement. LAST, over the whole menu, so no offer added
     # above (Brace, a Half Move, a hand or reload offer) gets past it.
     if Grab.is_grabbed(session, actor_id)[0]:
@@ -947,12 +947,12 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
       * a rolled money defense whose roll cannot be read, or, where the
         fight uses Hit Locations for him, whose coverage was never stated
         (`armor_coverage.check_armor_coverage`, `ArmorRollUnreadable`,
-        `ArmorCoverageMissing`; 6E1 p.394, 6E2 p.110), under ``template``,
+        `ArmorCoverageMissing`; 6E1 p.392, 6E2 p.110), under ``template``,
         the one the loop resolves (`Encounter._resolve_template`) and hands
         the attack door, so the start check and the hit cannot disagree;
       * a Reduced By Range attack that is Constant or Damage Over Time
         (`resolution.reduced_by_range.check_reduced_by_range`,
-        `ReducedByRangeLingers`; 6E1 p.390, p.129, p.331): its later doses
+        `ReducedByRangeLingers`; 6E1 p.388, p.127, p.329): its later doses
         have no range to thin by. Any fight.
     The money checks (the second to the fifth) are no-ops in a POINTS fight.
     """
@@ -1023,8 +1023,8 @@ def run_phase(
     a loop over this function plus its guards. When the current Segment's
     order is spent (or none has been resolved yet) this resolves the next
     one, advancing the Segment and the Turn through
-    ``Encounter.advance_segment`` --- which is what fires 6E2 p.131's
-    free Post-Segment 12 Recovery, p.109's bleeding, the Adjustment fade
+    ``Encounter.advance_segment`` --- which is what fires 6E2 p.129's
+    free Post-Segment 12 Recovery, p.107's bleeding, the Adjustment fade
     and ``SegmentAdvanced`` --- until it finds a Segment somebody can act
     in.
 
@@ -1039,7 +1039,7 @@ def run_phase(
     THE OPENING SPLITS COME FIRST. While any Multipower in the fight has no
     split stated (`pending_openings`), a call poses the first of them and
     returns, before any Segment begins: ``actor_id`` is that combatant and
-    ``kind`` is ``"opening_split"`` (`_pose_opening`, 6E1 p.404-406).
+    ``kind`` is ``"opening_split"`` (`_pose_opening`, 6E1 p.402-404).
 
     ``actor_id`` is ``None`` only at the END OF THE FIGHT
     (`kirby_combat.ending`): ``kind="ended"`` once ``SessionEnded`` is in
@@ -1049,7 +1049,7 @@ def run_phase(
     Every other return has an actor.
 
     ``roller`` serves both contracts. Resolvers want a dice object; 6E2
-    p.21's tie-break wants a zero-argument callable, because it is a
+    p.19's tie-break wants a zero-argument callable, because it is a
     contested DEX Roll. The adaptation is here rather than in every
     caller --- and here rather than in ``run_encounter``, so a fight
     stepped one Phase at a time draws the same dice in the same order as
@@ -1101,7 +1101,7 @@ def run_phase(
     if ending is not None:
         return ending
 
-    # THE OPENING SPLITS, BEFORE THE CLOCK MOVES (6E1 p.404-406; spec §5.2,
+    # THE OPENING SPLITS, BEFORE THE CLOCK MOVES (6E1 p.402-404; spec §5.2,
     # decision 7). One per call, so a seat that cannot answer now (a player:
     # kirby-ai's NoChoice, which kirby-api turns into a paused question)
     # stops the fight exactly where a Phase question would, with nothing
@@ -1139,7 +1139,7 @@ def run_phase(
             f"{session.timeline.turn}) and the fight is not decided"
         )
 
-    # HELD ACTIONS, before anything about his Phase (6E2 p.22): a hold whose
+    # HELD ACTIONS, before anything about his Phase (6E2 p.20): a hold whose
     # holder's next Phase Segment has begun is lost, and everyone still
     # Holding is asked whether he acts before this man does. See
     # `loop/reactions.py`.
@@ -1156,14 +1156,14 @@ def run_phase(
         notes.append(note_out)
 
     def _done(session, **fields) -> PhaseResult:
-        """Every exit from here on: the Held Actions that lost 6E2 p.22's
+        """Every exit from here on: the Held Actions that lost 6E2 p.20's
         DEX contest go straight after his, whatever his Phase came to."""
         session = _resolve_held_after(
             session, held_after, notes, template=template, roller=roller,
             on_unresolvable=on_unresolvable,
         )
         # WHO WALKED INTO A ZONE THIS PHASE, and whether he Recovered and so
-        # kept no Constant power up (6E1 p.129, p.332; 6E2 p.131). Here,
+        # kept no Constant power up (6E1 p.127, p.330; 6E2 p.129). Here,
         # because every exit of his Phase comes through here.
         from kirby_combat.standing_areas import after_the_phase
 
@@ -1173,7 +1173,7 @@ def run_phase(
             template=template, roller=roller,
         )
         if fields.get("kind") == "recover":
-            # Nor his Darkness fields or Images (6E2 p.131).
+            # Nor his Darkness fields or Images (6E2 p.129).
             from kirby_combat.kept_up import after_a_recovery
 
             session = after_a_recovery(session, actor_id)
@@ -1182,7 +1182,7 @@ def run_phase(
         from kirby_combat.off_board import announce
 
         session = announce(session)
-        # WHICH MINOR NPCs ARE DEAD BY RULE (6E2 p.121-122), before the
+        # WHICH MINOR NPCs ARE DEAD BY RULE (6E2 p.119-120), before the
         # statuses are written, so the DEAD reaches the log this Phase.
         from kirby_combat.mooks import check_mooks
 
@@ -1205,19 +1205,19 @@ def run_phase(
 
     actor = session.combatants[actor_id]
 
-    # BREAKOUT ROLLS FIRST. 6E1 p.151: from his next Phase after a
+    # BREAKOUT ROLLS FIRST. 6E1 p.149: from his next Phase after a
     # continuing-effect Mental Power lands, he may try to break free; the attempt
     # is subconscious and costs no time, so pass or fail he still acts that
     # Phase. Before anything else about his Phase, because he always gets exactly
-    # one Breakout Roll before the effect takes hold (6E1 p.151).
+    # one Breakout Roll before the effect takes hold (6E1 p.149).
     #
     # NOT TWICE IN ONE PHASE. A Phase can come back to the same man: after a
-    # free Presence Attack (No Time, 6E2 p.25) or after he hesitated behind
-    # the man who impressed him (6E2 p.139). What is owed "at the top of his
+    # free Presence Attack (No Time, 6E2 p.23) or after he hesitated behind
+    # the man who impressed him (6E2 p.137). What is owed "at the top of his
     # Phase" was settled the first time.
     continuing = phase_already_begun(session, actor_id)
     if not continuing:
-        # NERVE FIRST (Western Hero p.128, `nerve`): with his side breaking
+        # NERVE FIRST (Western Hero p.121, `nerve`): with his side breaking
         # he rolls PRE before he does anything, and a man who surrenders
         # spends the Phase on nothing.
         from kirby_combat.nerve import SURRENDERED as _SURR, nerve_check, nerve_state
@@ -1227,14 +1227,14 @@ def run_phase(
             session, spent = _mark_acted(session, actor_id, reason="surrendered")
             return _done(session, notes=[f"{actor_id} surrendered"])
         session = roll_breakouts(session, actor_id, roller)
-        # BREAKFALL TO HIS FEET, also taking no time (6E1 p.68: stands up as a
+        # BREAKFALL TO HIS FEET, also taking no time (6E1 p.66: stands up as a
         # Zero Phase Action), so it comes before anything
         # else he does with the Phase. See `standing.breakfall_to_feet`.
         session = breakfall_to_feet(session, actor_id, roller)
         # HIS CONSTANT ATTACKS, paid for and landing before he does
-        # anything else (6E1 p.130: paid at the start of his Phase, before he
+        # anything else (6E1 p.128: paid at the start of his Phase, before he
         # does anything). Before the Stunned gate deliberately: a Stunned man's
-        # Constant power turns off (6E1 p.347), and that is decided here.
+        # Constant power turns off (6E1 p.345), and that is decided here.
         from kirby_combat.lingering import maintain_constant_attacks
 
         session = maintain_constant_attacks(
@@ -1246,7 +1246,7 @@ def run_phase(
         session = maintain_standing_areas(
             session, actor_id, template=template, roller=roller,
         )
-        # AND HIS DARKNESS FIELDS AND IMAGES (6E1 p.188, p.238: up as long as
+        # AND HIS DARKNESS FIELDS AND IMAGES (6E1 p.186, p.236: up as long as
         # he pays). Their Stunned/Knocked Out check is the end of the
         # Segment's, not this.
         from kirby_combat.kept_up import maintain_kept_up
@@ -1256,8 +1256,8 @@ def run_phase(
         )
     actor = session.combatants[actor_id]
 
-    # STUNNED. 6E2 p.106: a man Stunned or recovering from it takes no Actions;
-    # p.107: in his next full Phase after being Stunned he recovers, and
+    # STUNNED. 6E2 p.104: a man Stunned or recovering from it takes no Actions;
+    # p.105: in his next full Phase after being Stunned he recovers, and
     # recovering is all he does that Phase. `stunned_or_recovering_for`
     # has folded that window for a long time and gated the CV penalty, the
     # Abort and the move --- and NOTHING gated the Phase, so a Stunned man
@@ -1271,7 +1271,7 @@ def run_phase(
             notes=[f"{actor_id} is Stunned and spends the Phase recovering"],
         )
 
-    # HELD BY TERROR. 6E2 p.139 stops the target outright from `awed`
+    # HELD BY TERROR. 6E2 p.137 stops the target outright from `awed`
     # upward, and `presence_effects.can_act` has said so all along --- it
     # was called NOWHERE outside its own module, so a man the rules had
     # frozen took his Phase and shot somebody. Only the half-DCV half of
@@ -1296,15 +1296,15 @@ def run_phase(
         )
 
     # A DISPELLED POWER COMES BACK ON. "Activating a Power" is a Zero Phase
-    # Action at the start of a Phase (6E2 p.20), and he can take Actions this
+    # Action at the start of a Phase (6E2 p.18), and he can take Actions this
     # Phase (the Stunned and Presence gates above have let him through), so
     # whatever was Dispelled off him is turned on before he chooses
-    # (6E1 p.195: the victim of a Dispel may start the power again).
+    # (6E1 p.193: the victim of a Dispel may start the power again).
     if not continuing:
         session = restart_dispelled(session, actor_id)
         actor = session.combatants[actor_id]
 
-    # RAGE. 6E1 p.424: each Phase he is in a situation that could Enrage him, he
+    # RAGE. 6E1 p.422: each Phase he is in a situation that could Enrage him, he
     # rolls for it; and a raging man rolls to recover when he has finished with
     # his target or run out of END. Only a man who will actually act this Phase
     # rolls.
@@ -1312,7 +1312,7 @@ def run_phase(
         session = rage_phase_start(session, actor_id, roller)
         actor = session.combatants[actor_id]
 
-    # IMPRESSED. 6E2 p.139: he pauses long enough that the attacker may act
+    # IMPRESSED. 6E2 p.137: he pauses long enough that the attacker may act
     # before him that Phase. `presence_state` folded who he yields to
     # and nothing read it. If that man still has a Phase to come in this
     # Segment, this one steps back behind it and the Phase is not spent.
@@ -1324,10 +1324,10 @@ def run_phase(
         session = yield_phase(session, actor_id, owed)
         return _done(
             session,
-            notes=[f"{actor_id} hesitates; {owed} acts first (6E2 p.139)"],
+            notes=[f"{actor_id} hesitates; {owed} acts first (6E2 p.137)"],
         )
 
-    # LOST IN A MENTAL ILLUSION (6E1 p.251, EGO+30): the victim no longer deals
+    # LOST IN A MENTAL ILLUSION (6E1 p.249, EGO+30): the victim no longer deals
     # with his surroundings and does not really carry out those actions. See
     # `_situation_for`, which builds an empty menu for him.
     _roster = Roster(session)
@@ -1355,16 +1355,16 @@ def run_phase(
         return _done(session, notes=[note])
 
     # SQUAD ORDERS, before his first pick of the Phase. Zero Phase (a RULING
-    # on 6E2 p.25, `squads.py`): he still takes his action below. Asked once
+    # on 6E2 p.23, `squads.py`): he still takes his action below. Asked once
     # a Phase: not again when it comes back after a Zero Phase or first Half
     # Phase Action, but NOT `continuing` either --- a leader who hesitated
-    # (6E2 p.139) has his Phase back having chosen nothing, and is asked now.
+    # (6E2 p.137) has his Phase back having chosen nothing, and is asked now.
     if not acted_this_phase(session, actor_id):
         session = _ask_for_orders(session, actor_id, chooser)
         # And his INT Roll for the squad being lost, owed once a Phase
         # (`self_destruct.judge_the_squad`).
         session = judge_the_squad(session, actor_id, roller)
-        # And his read of the fight (6E1 p.93): Tactics, else INT, once a
+        # And his read of the fight (6E1 p.91): Tactics, else INT, once a
         # Phase, for every seat to read (`fight_reading`).
         from kirby_combat.fight_reading import read_the_fight
 
@@ -1394,7 +1394,7 @@ def run_phase(
     session = break_if_betrayal(session, actor, action)
 
     # THE TARGET MAY ABORT, NOW: when an attacker says he is attacking the man,
-    # before any dice are rolled (6E2 p.24). His own chooser decides; the Dodge
+    # before any dice are rolled (6E2 p.22). His own chooser decides; the Dodge
     # or Block he takes is read at the attack door. See
     # `loop/reactions.react_to_attack`.
     session, reactions = react_to_attack(session, actor, action, chooser,
@@ -1423,14 +1423,14 @@ def run_phase(
     # attack itself is still Surprised. See `concealment.REVEALING_KINDS`.
     session = break_hide(resolved.session, actor_id, by_kind=action.kind)
     # A POWER BOUGHT WITH CONCENTRATION holds him at 1/2 or 0 DCV until his
-    # next Phase (6E1 p.374-375). See `kirby_combat/concentration.py`.
+    # next Phase (6E1 p.372-373). See `kirby_combat/concentration.py`.
     session = begin_if_concentrating(session, actor_id, action)
 
-    # HOW MUCH OF THE PHASE IT TOOK (6E2 p.20, p.25). The one decision every
+    # HOW MUCH OF THE PHASE IT TOOK (6E2 p.18, p.23). The one decision every
     # exit used to make its own way: four Zero Phase kinds each had a branch
     # here and everything else spent the slot, so standing up took the Phase
     # and nobody ever moved and then chose his blow. `action_time` prices
-    # every kind; a break-out is priced by how well it went (6E2 p.126).
+    # every kind; a break-out is priced by how well it went (6E2 p.124).
     time = time_of(action)
     if time is ActionTime.BREAKOUT:
         time = breakout_time(resolved)
@@ -1463,7 +1463,7 @@ def _pose_opening(
     """Ask ``actor_id``'s seat for the split ``framework_id`` opens with,
     hold the answer to the rule, and record it.
 
-    6E1 p.404-406: the reserve is divided among the slots, fixed ones whole
+    6E1 p.402-404: the reserve is divided among the slots, fixed ones whole
     or not at all, variable ones in any share, within the reserve. The menu
     is ONE `opening_split` offer, a completion offer (`SplitChoice`, nothing
     in force) carrying the presets, the player's standing splits first and
@@ -1471,7 +1471,7 @@ def _pose_opening(
     not an answer, so a seat must state a split: none is chosen for him.
 
     Recorded through the `opening_split` resolver, as `SlotsAllocated(
-    opening=True)`. Not a re-split, so 6E1 p.410's once a Phase is not spent
+    opening=True)`. Not a re-split, so 6E1 p.408's once a Phase is not spent
     (`reallocated_this_phase` counts only ``reallocate``). Not a Phase
     either: no Segment has begun, so nothing a Phase owes (Constant powers,
     Held Actions, END) happens here.
@@ -1487,7 +1487,7 @@ def _pose_opening(
         # be held to the rule (R10), so nothing is asked rather than half.
         raise ValueError(
             f"{actor_id!r} lists Multipower {framework_id!r} and cannot price "
-            f"it, so its opening split cannot be checked (6E1 p.404-406)")
+            f"it, so its opening split cannot be checked (6E1 p.402-404)")
     choice, summary = opening_offer(
         view, actor.state.standing_splits.get(framework_id, ()))
     offer = LegalAction(
@@ -1514,7 +1514,7 @@ def _pose_opening(
     return _phase_result(
         encounter, resolved.session, log_before, actor_id=actor_id,
         action_id=action.action_id, kind=action.kind, result=resolved.result,
-        notes=[f"{actor_id} opens {view.name} (6E1 p.404-406)"],
+        notes=[f"{actor_id} opens {view.name} (6E1 p.402-404)"],
     )
 
 
@@ -1556,10 +1556,10 @@ def _ask_for_orders(session: "CombatSession", actor_id: str, chooser) -> "Combat
 def _goes_on_note(actor_id: str, action, time: ActionTime) -> str:
     """Say what the Action took, and that the Phase is still his."""
     if is_casual(action):
-        why = "Use STR Casually: 0 Phase (6E2 p.25), once a Segment (6E1 p.134)"
+        why = "Use STR Casually: 0 Phase (6E2 p.23), once a Segment (6E1 p.132)"
     elif KIND_TIMES[action.kind][0] is ActionTime.BREAKOUT:
         why = ("free by twice the BODY needed, so it took no time"
-               if time is ActionTime.ZERO else "free with a Half Phase to act") + " (6E2 p.126)"
+               if time is ActionTime.ZERO else "free with a Half Phase to act") + " (6E2 p.124)"
     else:
         why = KIND_TIMES[action.kind][1]
     taken = {ActionTime.NO_TIME: "takes no time", ActionTime.ZERO: "is a Zero Phase Action",
@@ -1575,7 +1575,7 @@ def _resolve_out_of_turn(
 
     His Phase was spent when he declared the Hold, so nothing is spent
     here. A defence taken from a Hold is an Abort that costs no further
-    Phase (6E2 p.24), so it opens its window through
+    Phase (6E2 p.22), so it opens its window through
     `mark_aborting_with_held` rather than the `dodge`/`block` resolvers,
     which would give up his next Phase as well.
     """
@@ -1609,7 +1609,7 @@ def _resolve_held_after(
     session: "CombatSession", held_after, notes: list[str], *,
     template, roller, on_unresolvable: str,
 ) -> "CombatSession":
-    """The Held Actions that lost 6E2 p.22's DEX contest go straight after."""
+    """The Held Actions that lost 6E2 p.20's DEX contest go straight after."""
     for holder_id, held_action, note in held_after:
         session, note_out = _resolve_out_of_turn(
             session, holder_id, held_action, template=template, roller=roller,
@@ -1755,7 +1755,7 @@ _PROGRESS_EVENTS = frozenset({
 
 #: Events that mean something happened only when their numbers are not
 #: zero: kind -> the fields that have to move. A man at full STUN takes a
-#: free Post-Segment 12 Recovery of nothing every Turn (6E2 p.131), and
+#: free Post-Segment 12 Recovery of nothing every Turn (6E2 p.129), and
 #: counting that as progress is what let a fight of two men aiming at each
 #: other for forty Turns look busy -- the wrap reset the stalemate counter
 #: every twelve Segments. It only became visible when `run_phase` took
@@ -1769,7 +1769,7 @@ _PROGRESS_IF_NONZERO = {
 
 def _entangle_holds(session: "CombatSession", actor_id: str):
     """The Entangles holding ``actor_id``, as enumeration's ladder wants them:
-    (physical, Mental Paralysis), each None when absent (6E1 p.219 keeps them
+    (physical, Mental Paralysis), each None when absent (6E1 p.217 keeps them
     separate).
 
     THE LADDER WAS NEVER FED. `enumerate_actions` has taken
@@ -1777,10 +1777,10 @@ def _entangle_holds(session: "CombatSession", actor_id: str):
     driver that did was deleted --- so an Entangled man got his whole menu
     and shot people from inside the glue.
 
-    `takes_no_damage` is the +1 Takes No Damage From Attacks (6E1 p.221),
+    `takes_no_damage` is the +1 Takes No Damage From Attacks (6E1 p.219),
     which `EntangleApplied` now records: he may use only his STR, so no
     `escape_attack`. The +1/4 and +1/2 levels make it transparent to OUTSIDE
-    attacks only; the victim may still attack it from inside (6E1 p.218).
+    attacks only; the victim may still attack it from inside (6E1 p.216).
     """
     from kirby_combat.actions.entangle import Entangle, Transparency
     from kirby_combat.enumeration import MentalParalysisState, PhysicalEntangleState

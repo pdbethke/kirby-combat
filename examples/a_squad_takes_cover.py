@@ -21,7 +21,7 @@ WHAT HAPPENS, in the order it is printed:
      then seating) and records `SquadLeaderNamed`, so a viewer sees who comes
      out on top. RULING, no book page: HERO has no squad leader.
   2. At the top of the leader's own Phase his seat is asked `give_orders`
-     (`OrdersChooser`). Giving orders is a Zero Phase action (6E2 p.25's Time
+     (`OrdersChooser`). Giving orders is a Zero Phase action (6E2 p.23's Time
      Chart: speaking is "variable", an order is a few words), so he still
      acts in the same Phase. The seat answers with a `SquadOrders` (every
      standing man in exactly one `FireTeam`, each with one `TeamTask`) or

@@ -26,7 +26,7 @@ unreached rule reachable:
   * **ALLEY MOUTHS that block sight.** Cover at the Corral is
     chest-high --- you shoot over it. These are taller than a standing
     man, so breaking line of sight is possible, which is what makes
-    hiding, and therefore 6E2 p.52's Surprised, worth a Phase.
+    hiding, and therefore 6E2 p.50's Surprised, worth a Phase.
 
 AUTHORED, LIKE THE SHOOTOUT. Every character and weapon here is written
 for this file. Nothing is loaded from the power library or any published
@@ -55,7 +55,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-#: Gear is bought with MONEY (6E2 p.200), as in `the_ok_corral`. The guns
+#: Gear is bought with MONEY (6E2 p.198), as in `the_ok_corral`. The guns
 #: here are authored `AttackPower`s on synthetic men, not Equipment
 #: purchases, so no man owns a money weapon: there is no Weapon Familiarity
 #: group to state (`weapon_groups`) and no STR Minimum to read, and the

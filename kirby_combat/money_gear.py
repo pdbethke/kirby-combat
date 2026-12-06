@@ -1,4 +1,4 @@
-"""STR Minimum: what a money weapon asks of the man holding it (6E2 p.201).
+"""STR Minimum: what a money weapon asks of the man holding it (6E2 p.199).
 
 A weapon bought with money states the STR it was made for. Below that
 minimum, the wielder is -1 OCV and -1 DC for every 5 STR (or fraction) he
@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from kirby_combat.models import AttackPower
     from kirby_combat.session.combat_session import CombatSession
 
-#: Every 5 STR (or fraction) short is one step of -1 OCV / -1 DC (6E2 p.201).
+#: Every 5 STR (or fraction) short is one step of -1 OCV / -1 DC (6E2 p.199).
 _STEP = 5
 
 
@@ -177,7 +177,7 @@ def _one_hand_or_both(grip: str | None, purchase: Any) -> str | None:
 
 def _str_adds_damage(power: AttackPower, purchase: Any) -> bool:
     """Where STR adds no damage (a gun, or CANNOTADD) the hands cost OCV, not
-    STR Minimum (6E2 p.201); the one definition both terms use."""
+    STR Minimum (6E2 p.199); the one definition both terms use."""
     return bool(power.uses_str) and not cannot_add_of(purchase)
 
 
@@ -185,17 +185,17 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
                           power: AttackPower, purchase: Any, shots: int,
                           braced: bool) -> int:
     """The STR Minimum this man must meet, the listed one adjusted by the
-    hands on the weapon (6E2 p.201-202):
+    hands on the weapon (6E2 p.199-200):
 
-    * both hands on a One-Handed weapon: -3 (6E2 p.201);
-    * one shot from an Autofire weapon: -5 (6E2 p.201, ruling below);
+    * both hands on a One-Handed weapon: -3 (6E2 p.199);
+    * one shot from an Autofire weapon: -5 (6E2 p.199, ruling below);
     * one hand on a One-and-a-Half-Handed weapon that adds STR to damage:
-      +2 (6E2 p.201; where STR adds nothing the cost is OCV instead,
+      +2 (6E2 p.199; where STR adds nothing the cost is OCV instead,
       `hands_ocv_delta`);
-    * braced, a Ranged weapon: -5 (6E2 p.62, p.201; scope ruling below).
+    * braced, a Ranged weapon: -5 (6E2 p.60, p.199; scope ruling below).
 
     RULING (controller, 2026-12-03): the -3 for two hands on a One-Handed
-    weapon applies to any such weapon, a dagger included. 6E2 p.202 lets the
+    weapon applies to any such weapon, a dagger included. 6E2 p.200 lets the
     GM forbid it for a very small weapon; we do not model that.
 
     RULING (Peter, 2026-12-03): the listed minimum INCLUDES Autofire's +5
@@ -204,14 +204,14 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
     Autofire offer (a burst of one counts as a single shot). A burst keeps
     the listed number. Required, never defaulted (R1).
 
-    6E2 p.62 (with p.201): a Brace lowers a Ranged weapon's STR Minimum by
+    6E2 p.60 (with p.199): a Brace lowers a Ranged weapon's STR Minimum by
     5. MONEY-only scope RULING (Peter, 2026-12-03): it is read only here,
     behind `str_minimum_deltas`' MONEY gate. ``braced`` is whether he is braced
     (`actions.brace.braced`); required, never defaulted (R1).
     `str_minimum_deltas` reads it off the fight's log, so a replay gets
     the same answer.
 
-    RULING (controller, 2026-12-04), on 6E2 p.62 and p.201-202: the
+    RULING (controller, 2026-12-04), on 6E2 p.60 and p.199-200: the
     adjusted minimum is never below 0. The pages lower a minimum and say
     nothing of a floor; a minimum is STR he needs, so below 0 it would
     count as STR he has (`str_minimum_deltas` adds ``s - m`` of his STR to
@@ -248,7 +248,7 @@ def effective_str_minimum(session: CombatSession, *, attacker_id: str,
 def hands_ocv_delta(session: CombatSession, attacker_id: str,
                     power: AttackPower) -> int:
     """-1 OCV for a One-and-a-Half-Handed weapon used one-handed where STR
-    adds no damage (a gun, or CANNOTADD), else 0 (6E2 p.201). MONEY fights'
+    adds no damage (a gun, or CANNOTADD), else 0 (6E2 p.199). MONEY fights'
     money weapons only; the weapon's STR Minimum is unchanged then."""
     from kirby_combat.ending import is_money_fight
     from kirby_combat.grips import ONEANDAHALF, required_hands
@@ -268,7 +268,7 @@ def hands_ocv_delta(session: CombatSession, attacker_id: str,
 
 def str_minimum_deltas(session: CombatSession, attacker_id: str,
                        power: AttackPower, *, shots: int) -> tuple[int, int]:
-    """``(ocv_delta, dc_delta)`` for this attack's STR Minimum (6E2 p.201).
+    """``(ocv_delta, dc_delta)`` for this attack's STR Minimum (6E2 p.199).
 
     ``(0, 0)`` unless the fight is MONEY and the attack comes from money gear
     with a STR Minimum. With STR ``s`` and minimum ``m``:
@@ -281,7 +281,7 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     * a gun never adds STR, so only ``short`` applies.
 
     ``shots`` is how many this use fires (`effective_str_minimum`). Whether
-    he is braced (6E2 p.62) is read off the log (`actions.brace.braced`),
+    he is braced (6E2 p.60) is read off the log (`actions.brace.braced`),
     so the -5 for a braced Ranged weapon reaches every caller the same way.
     """
     from kirby_combat.ending import is_money_fight
@@ -322,34 +322,34 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     return -short, dc
 
 
-#: 6E2 p.201: Autofire adds 5 to a STR Minimum; a single shot does not owe
+#: 6E2 p.199: Autofire adds 5 to a STR Minimum; a single shot does not owe
 #: it, and a listed Autofire minimum under it is refused (`check_str_minimums`).
 _SINGLE_SHOT_AUTOFIRE_STR_MIN_REDUCTION = 5
-#: 6E2 p.62 (with p.201): braced, a Ranged weapon's STR Minimum is 5 less.
+#: 6E2 p.60 (with p.199): braced, a Ranged weapon's STR Minimum is 5 less.
 #: MONEY-only scope RULING (Peter, 2026-12-03).
 _BRACED_RANGED_STR_MIN_REDUCTION = 5
-#: 6E2 p.201: two hands on a One-Handed weapon lower its STR Minimum by 3.
+#: 6E2 p.199: two hands on a One-Handed weapon lower its STR Minimum by 3.
 _TWO_HANDS_STR_MIN_REDUCTION = 3
-#: 6E2 p.201: one hand on a One-and-a-Half-Handed weapon raises it by 2.
+#: 6E2 p.199: one hand on a One-and-a-Half-Handed weapon raises it by 2.
 _ONE_HAND_ON_HALF_STR_MIN_INCREASE = 2
-#: 6E2 p.201: a One-and-a-Half-Handed gun used one-handed is -1 OCV.
+#: 6E2 p.199: a One-and-a-Half-Handed gun used one-handed is -1 OCV.
 _HALF_HANDED_ONE_HAND_OCV = -1
 
-#: 6E2 p.200: a weapon he has no Weapon Familiarity with is -3 OCV.
+#: 6E2 p.198: a weapon he has no Weapon Familiarity with is -3 OCV.
 UNFAMILIAR_OCV = -3
 
 
 def familiarity_ocv_delta(session: CombatSession, attacker_id: str,
                           power: AttackPower) -> int:
     """-3 when a MONEY fight's money weapon is fired by a man with no Weapon
-    Familiarity covering its stated group (6E2 p.200), else 0.
+    Familiarity covering its stated group (6E2 p.198), else 0.
 
     The weapon is one of its owner's `weapons.money_attack_sources`, whatever
     its Focus. Its group is its OWNER's statement (`weapon_groups.group_of`,
     `WeaponGroupMissing` if there is none); the familiarity is the FIRER's,
     read off his build as bought (`dispel.original_hero`) through kirby-cost's
     `weapon_familiarities`, which counts a group's kinds and the four free
-    kinds (6E1 p.96). Ruling 2 (Peter, 2026-12-02): the owner is checked too.
+    kinds (6E1 p.94). Ruling 2 (Peter, 2026-12-02): the owner is checked too.
     """
     from kirby_combat.ending import is_money_fight
 
@@ -399,7 +399,7 @@ def check_str_minimums(session: CombatSession) -> None:
                 listed = str_minimum_of(purchase)
             except StrMinimumUnreadable as err:
                 raise StrMinimumUnreadable(f"fighter {cid!r}: {err}") from None
-            # RULING (Peter, 2026-12-03), 6E2 p.201: an Autofire weapon's
+            # RULING (Peter, 2026-12-03), 6E2 p.199: an Autofire weapon's
             # listed minimum includes the +5, so one under 5 is inconsistent
             # data (a single shot would ask a negative STR). Refused here,
             # not computed mid-fight.
@@ -411,7 +411,7 @@ def check_str_minimums(session: CombatSession) -> None:
                     f"fighter {cid!r}: {_name(purchase)!r} (id "
                     f"{getattr(purchase, 'id', None)}) has Autofire and a STR "
                     f"Minimum of {listed}, under the 5 Autofire adds; the "
-                    "listed minimum must include it (6E2 p.201)")
+                    "listed minimum must include it (6E2 p.199)")
 
 
 class MoneyRulesNeedTheBuild(RuntimeError):

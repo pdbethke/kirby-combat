@@ -1,6 +1,6 @@
 """Surprised — what it costs to be hit by something you never saw.
 
-6E2 p.52 splits the rule in two by whether the target was IN combat:
+6E2 p.50 splits the rule in two by whether the target was IN combat:
 
   * Out of combat: 1/2 DCV, **2x STUN**, and Placed Shot penalties halved.
     STUN is doubled before defenses, and with Hit Locations before the
@@ -23,7 +23,7 @@ The driver never applied it. Before this module, nothing outside
 `perception.py` mentioned surprise at all, so no resolver had ever
 halved a DCV or doubled a STUN for it.
 
-WHY THIS IS NOT FLANKING. p.52 goes out of its way to refuse the
+WHY THIS IS NOT FLANKING. p.50 goes out of its way to refuse the
 positional reading: a foe the character knows of or can see earns no Surprised
 bonus just by a Half Move round behind him before attacking; getting behind him
 does not of itself give Surprise. Surprise is a question about PERCEPTION and
@@ -36,7 +36,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-#: 6E2 p.52. Both halvings, and the doubling.
+#: 6E2 p.50. Both halvings, and the doubling.
 SURPRISED_DCV_FACTOR = 0.5
 OUT_OF_COMBAT_STUN_MULTIPLIER = 2
 OUT_OF_COMBAT_PLACED_SHOT_FACTOR = 0.5
@@ -68,7 +68,7 @@ class Surprise:
 
     @property
     def dcv_factor(self) -> float:
-        """1/2 DCV, in or out of combat alike (6E2 p.52)."""
+        """1/2 DCV, in or out of combat alike (6E2 p.50)."""
         return SURPRISED_DCV_FACTOR if self.applies else 1.0
 
     @property
@@ -76,7 +76,7 @@ class Surprise:
         """2x STUN, and ONLY out of combat.
 
         In combat the target takes normal STUN from attacks --
-        p.52 is explicit, because anyone already in a fight expects to be
+        p.50 is explicit, because anyone already in a fight expects to be
         attacked and has merely been caught from an unexpected quarter.
         """
         return (OUT_OF_COMBAT_STUN_MULTIPLIER
@@ -92,11 +92,11 @@ class Surprise:
         if not self.applies:
             return "not surprised"
         where = "out of combat" if self.out_of_combat else "in combat"
-        return f"Surprised ({where}, 6E2 p52)"
+        return f"Surprised ({where}, 6E2 p50)"
 
 
 def has_defense_maneuver(target) -> bool:
-    """6E2 p.52: he is ready for them as a matter of course.
+    """6E2 p.50: he is ready for them as a matter of course.
 
     Scans skills, talents and powers rather than one of the three. It is
     a Skill on a real build; the breadth is there because synthetic
@@ -113,7 +113,7 @@ def has_defense_maneuver(target) -> bool:
 
 
 def _is_unconscious(target) -> bool:
-    """Knocked Out or dying. p.52 names the unconscious explicitly."""
+    """Knocked Out or dying. p.50 names the unconscious explicitly."""
     state = getattr(target, "state", None)
     if state is None:
         return False
@@ -131,11 +131,11 @@ def surprise_for(
     ``perceives_attacker`` is the perception question, which
     `perception.is_surprised` already answers against senses, Invisibility,
     Stealth and Danger Sense. It is passed IN rather than computed here so
-    this module stays a pure reading of p.52 and there is exactly one
+    this module stays a pure reading of p.50 and there is exactly one
     perception model in the engine.
 
     ``out_of_combat`` defaults to the honest answer for a fight: everyone
-    in a CombatSession expects to be attacked, which p.52 says in as many
+    in a CombatSession expects to be attacked, which p.50 says in as many
     words, so the doubled STUN is the exception rather than the state a
     driver falls into by accident. The unconscious are the exception the
     book itself names. A GM -- or an adjudicating model -- can say
@@ -151,7 +151,7 @@ def surprise_for(
 
 
 def doubled_stun(stun: int, surprise: Surprise) -> int:
-    """Apply p.52's doubling, BEFORE defenses and before any location.
+    """Apply p.50's doubling, BEFORE defenses and before any location.
 
     A function rather than a caller multiplying by `stun_multiplier`
     itself, so that the one place the ordering matters is named and can be

@@ -66,7 +66,7 @@ def _armed_enemies(situation: Situation) -> list:
 class DisarmTheArmed(Tactic):
     name = "disarm_the_armed"
     basis = Basis(
-        mechanism="6E2 p66",
+        mechanism="6E2 p60",
         judgement="a man without his gun is out of the fight without being killed",
     )
     priority = 41

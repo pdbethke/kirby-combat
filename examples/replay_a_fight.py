@@ -23,7 +23,7 @@ Three things changed (see this repo's 2026-08-27 record-outcomes plan):
   - ``kirby_combat.statuses.statuses_for`` folds ``stunned`` out of that
     payload: SET when a recorded hit's ``status_changes`` names
     "Stunned", CLEAR on the first ``SegmentAdvanced`` afterward that lands
-    on this combatant's own Phase — 6E2 p.107, "RECOVERING FROM BEING
+    on this combatant's own Phase — 6E2 p.105, "RECOVERING FROM BEING
     STUNNED": it takes a Full Phase to recover from being Stunned, and he is
     recovered when his DEX comes up in the Segment of his
     next Phase (Task 4).
@@ -59,7 +59,7 @@ Blast, deliberately, so it exercises the path that actually exists.
 
 Exercises:
   - Encounter.advance_segment (SegmentAdvanced, and RecoveryTaken on the
-    Segment-12 wrap, 6E2 p.131)
+    Segment-12 wrap, 6E2 p.129)
   - actions.recording.resolve_attack_in_session (ActionResolved with
     status_changes)
   - kirby_combat.statuses.statuses_for (stunned appearing and clearing)
@@ -145,7 +145,7 @@ def _hitting_attack(attacker, target) -> AttackInput:
         dice=DiceValues(
             to_hit=[3, 3, 3],
             damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
-            # The 2d6 Knockback roll (6E2 p.116): 12 against 11 BODY, so he
+            # The 2d6 Knockback roll (6E2 p.114): 12 against 11 BODY, so he
             # stays where he stands.
             knockback=[6, 6],
         ), shots_fired=1,
@@ -190,7 +190,7 @@ def main() -> None:
         template=template, dice_roller=FakeRoller([]),
     ).start(), TERMS)
 
-    # Combat begins on Segment 12 (6E2 p.20) — one of the villain's own
+    # Combat begins on Segment 12 (6E2 p.18) — one of the villain's own
     # Phases (SPD 4 -> 3/6/9/12), so the hit below lands on his Phase.
     encounter = Encounter(id="e1", turn=1, segment=12, sessions=[session])
 
@@ -223,8 +223,8 @@ def main() -> None:
 
     # ── 3. Time passes — SegmentAdvanced, then the clear edge ────────────────
     rule("3. Time passes — Encounter.advance_segment")
-    print("  12 -> 1 wraps the Turn (6E2 p.18): everyone gets a free")
-    print("  Post-Segment 12 Recovery first (6E2 p.131), THEN SegmentAdvanced")
+    print("  12 -> 1 wraps the Turn (6E2 p.16): everyone gets a free")
+    print("  Post-Segment 12 Recovery first (6E2 p.129), THEN SegmentAdvanced")
     print("  is logged for the Segment that just ended.")
     encounter = encounter.advance_segment(roller=None)          # 12 -> 1 (wrap + Recovery)
     show_statuses(encounter.sessions[0], VILLAIN.id, "after 12 -> 1 (not his Phase) ->")
@@ -240,7 +240,7 @@ def main() -> None:
     show_statuses(encounter.sessions[0], VILLAIN.id, "after 2 -> 3  (HIS Phase) ->")
     assert STUNNED not in statuses_for(encounter.sessions[0], VILLAIN.id)
     print("  stunned clears exactly on the Segment that is a Phase for HIM")
-    print("  (6E2 p.107) — not on the first Segment to pass, and not by")
+    print("  (6E2 p.105) — not on the first Segment to pass, and not by")
     print("  magic: apply_event never mutates a combatant to make this true,")
     print("  statuses_for derives it fresh from the log every time.")
 

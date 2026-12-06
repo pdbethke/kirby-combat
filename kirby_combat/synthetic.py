@@ -59,7 +59,7 @@ from kirby_combat.models import AttackPower, DefenseItem
 class _SyntheticCharacteristic:
     """Just enough of a characteristic object for the engine to name it,
     and to price it: an Adjustment divides by the characteristic's cost per
-    point (6E1 p.137), which a real build reads off its template."""
+    point (6E1 p.135), which a real build reads off its template."""
 
     xmlid: str
     id: str
@@ -224,14 +224,14 @@ class _SyntheticCombatant(HeroCombatant):
 
         Unlike `attacks` and `defenses`, this does NOT shadow the base
         property unconditionally. `HeroCombatant.csls` reads COMBAT_LEVELS
-        off `hero.skills` (6E1 p.72), which a synthetic hero can now carry,
+        off `hero.skills` (6E1 p.70), which a synthetic hero can now carry,
         and returning `[]` over the top of it would have made this stub the
         one combatant shape in the engine for which the build's levels
         never reach a roll -- reproducing, inside the fixture, the exact
         defect the build wiring was written to close.
 
         An explicit list still wins, because a caller passing one has made
-        p.72's per-Phase assignment itself and the build cannot know it.
+        p.70's per-Phase assignment itself and the build cannot know it.
         """
         return self._explicit_csls or super().csls
 
@@ -267,7 +267,7 @@ class _SyntheticSkill:
     #: COMBAT_LEVELS carries a count and an OPTIONID rather than a roll --
     #: `hero_view.csls` reads these two, `skill_roll_value` reads the one
     #: above, and a stub that can only express a roll cannot make a
-    #: character with Combat Skill Levels at all (6E1 p.72).
+    #: character with Combat Skill Levels at all (6E1 p.70).
     levels: int = 0
     option_id: str = ""
     input: str = ""
@@ -305,7 +305,7 @@ def synthetic_combatant(
     current_stun: int | None = None,
     current_body: int | None = None,
     current_end: int | None = None,
-    #: 6E1 p.36: base Running is 12m. Absent until 2026-09-06, which
+    #: 6E1 p.41: base Running is 12m. Absent until 2026-09-06, which
     #: gave every synthetic combatant RUNNING 0 -- a person who cannot
     #: walk -- so no movement was ever enumerable for one, with or
     #: without a Scene.
@@ -349,7 +349,7 @@ def synthetic_combatant(
     # SKILLS, as ``{xmlid: roll target}``. `hero_view.skill_roll_value`
     # reads `hero.skills` for an `.xmlid` and a numeric `.roll_value` --
     # it is how STEALTH reaches a perception contest and how PARAMEDICS
-    # reaches 6E2 p.109's stabilize roll -- and a synthetic hero had an
+    # reaches 6E2 p.107's stabilize roll -- and a synthetic hero had an
     # empty list with no way to fill it. So an authored cast could not
     # own a skill at all, which is a real limit on what this file was
     # built to make shippable, not a test convenience.
@@ -357,7 +357,7 @@ def synthetic_combatant(
         hero.skills.append(_SyntheticSkill(xmlid=xmlid, roll_value=int(roll)))
 
     # COMBAT SKILL LEVELS, as ``(levels, option, named attacks)`` triples --
-    # 6E1 p.72's count, its breadth (SINGLE / TIGHT / BROAD / HTH / RANGED /
+    # 6E1 p.70's count, its breadth (SINGLE / TIGHT / BROAD / HTH / RANGED /
     # ALL) and, for the three narrow breadths, the attacks it names. Written
     # onto `hero.skills` rather than handed to `csls=` on purpose: this
     # exercises the BUILD path `hero_view.csls` reads, where the levels of

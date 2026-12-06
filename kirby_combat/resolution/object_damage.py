@@ -1,13 +1,13 @@
 """Object-damage resolver — break a destructible Construct via DEF + BODY
-(HERO 6E2 p172-173). A focused pure unit, NOT a branch inside resolve_attack:
+(HERO 6E2 p170-171). A focused pure unit, NOT a branch inside resolve_attack:
 a construct has no OCV/defenses-against-STUN/knockback/status. Reuses
 compute_damage for BODY (never re-rolls dice by hand). Spec 2026-06-09 §1.2.
 
 The citation here read p176-177 until 2026-09-04; that page is improvised
-weapons. p172 is the rule, p173 is the Objects Table.
+weapons. p170 is the rule, p171 is the Objects Table.
 
 This applies a hit. WHETHER it hits is the Attack Roll the object doors make
-first (0.45.0, `actions/object_attack.object_attack_roll`): 6E2 p172 gives a
+first (0.45.0, `actions/object_attack.object_attack_roll`): 6E2 p170 gives a
 human-sized inanimate object DCV 3, with the Target Size modifiers (6E2 p51)
 applied to the attacker's OCV. Until then both doors hit automatically.
 """
@@ -51,12 +51,12 @@ def apply_attack_to_construct(
     # PD -- not an oversight, just the only two defenses a construct has.
     used_ed = power.defense_type == "ed"
     defense = construct.ed if used_ed else construct.pd
-    # 6E2 p173: a defense the table prints in parentheses is Normal Defense
+    # 6E2 p171: a defense the table prints in parentheses is Normal Defense
     # and does not apply against Killing damage. Glass is (1)/(1)/1.
     if power.damage_type == "killing" and not construct.resistant:
         defense = 0
     # Each Reduced Penetration packet against the DEF on its own (6E1
-    # p.390); an unsplit attack is one packet.
+    # p.388); an unsplit attack is one packet.
     body_through = _body_through(dmg, defense)
     body_before = construct.body
     body_after = body_before - body_through

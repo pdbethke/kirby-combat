@@ -1,7 +1,7 @@
 """Close and strike — the half-move-then-attack composite, and the reach gate.
 
 This is the worked example the import-surface ratchet owed for the reach rule
-(6E2 p36, 6E2 p56): hand-to-hand combat needs the target inside the
+(6E2 p34, 6E2 p54): hand-to-hand combat needs the target inside the
 attacker's Reach, measured where the attacker actually ENDS UP.
 
 The fight that motivated it: an attacker on a rooftop declared a martial throw
@@ -87,10 +87,10 @@ def _report(label: str, out) -> None:
 
 def main() -> None:
     scene = _urban_block()
-    reach = 1.0   # an unaugmented human's Reach, 6E2 p56
+    reach = 1.0   # an unaugmented human's Reach, 6E2 p54
 
     print("=" * 68)
-    print("Close and strike (6E2 p36, 6E2 p56)")
+    print("Close and strike (6E2 p34, 6E2 p54)")
     print("=" * 68)
 
     # The rule on its own: a bare distance, judged against a bare Reach.
@@ -149,7 +149,7 @@ def main() -> None:
     )
 
     # 5. Closing on an enemy you cannot perceive: the blow may be thrown,
-    #    but blind -- half OCV and half DCV (6E2 p9, p127). Closing the distance
+    #    but blind -- half OCV and half DCV (6E2 p7, p125). Closing the distance
     #    does not confer perception.
     attacker, enemy = _combatant("attacker"), _combatant("enemy")
     blind_scene = _urban_block()

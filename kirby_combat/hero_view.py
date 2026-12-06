@@ -77,7 +77,7 @@ from kirby_combat.side import Side
 from kirby_combat.participant import CombatParticipant, Stunnable
 
 
-#: The Mental Powers, per 6E1 p150. Owning any one of these is what makes a
+#: The Mental Powers, per 6E1 p148. Owning any one of these is what makes a
 #: character a mentalist for the purposes of the mental resolvers.
 #: Deliberately excludes MENTALDEFENSE (a Defence Power) and MENTALAWARENESS
 #: / CLAIRSENTIENCE (Senses) — those let you resist or perceive, not attack.
@@ -183,8 +183,8 @@ class HeroCombatState:
     """Stat name → +delta currently applied."""
     adjusted_dice: dict[str, int] = field(default_factory=dict)
     """Attack power source id → whole dice added (+) or Drained (-), the
-    projection of an Aid or Drain bought against that power (6E1 p.137,
-    p.139). Written by `adjustments.project_onto` from the log, read by
+    projection of an Aid or Drain bought against that power (6E1 p.135,
+    p.137). Written by `adjustments.project_onto` from the log, read by
     `HeroCombatant.attacks`."""
 
     # Charges
@@ -261,7 +261,7 @@ class HeroCombatStats:
     # Movement / reach
     reach_m: float = 0.0         # effective melee reach in metres (1m base + Stretching)
 
-    #: 6E2 p.21 names INT as the GM's tie-break alternative to a DEX Roll.
+    #: 6E2 p.19 names INT as the GM's tie-break alternative to a DEX Roll.
     #: Carried here because timeline sorts on it; it was absent until
     #: 2026-08-26, which made timeline's INT branch dead code.
     #: Defaults to 10 — the HERO baseline for a normal human characteristic,
@@ -277,7 +277,7 @@ class HeroCombatStats:
 class WeaponUse(str, Enum):
     """Whether a bought maneuver is used barehanded, with a weapon, or both.
 
-    6E2 p.94: a style that teaches its maneuvers with a weapon (Fencing) is
+    6E2 p.92: a style that teaches its maneuvers with a weapon (Fencing) is
     used with one and he cannot use them with bare hands; any other style needs a
     Weapon Element to be used with a weapon, and is still usable barehanded.
     HD records the first half per maneuver (``USEWEAPON``) and the second as a
@@ -312,7 +312,7 @@ class MartialManeuverView:
     ocv: int               # parsed flat OCV modifier (velocity → 0 at view time)
     dcv: int               # parsed flat DCV modifier
     #: The maneuver's own DCs PLUS every Extra Damage Class the character
-    #: bought (6E2 p.94: an Extra Damage Class adds to every one of his Martial Maneuvers).
+    #: bought (6E2 p.92: an Extra Damage Class adds to every one of his Martial Maneuvers).
     dc_bonus: int
     add_str: bool          # whether STR damage is added
     #: The damage family (``actions.maneuver_effects.ManeuverDamage``, a str
@@ -330,12 +330,12 @@ class MartialManeuverView:
     target_falls: bool     # target knocked prone on a hit
     effect: str            # raw EFFECT string (display + future special handling)
     #: HD's DEFENSE attribute (Main6E.hdt): "SPECIAL" on Choke Hold, whose
-    #: NND Life Support also stops (6E2 p.86); "NORMAL" / "NONE" elsewhere.
+    #: NND Life Support also stops (6E2 p.84); "NORMAL" / "NONE" elsewhere.
     hd_defense: str
     #: HD's INPUT --- the Sense Group a Martial Flash is bought against
     #: ("Sight", "Hearing"); "" when the maneuver takes none.
     sense_input: str
-    #: Barehanded, with a weapon, or either (6E2 p.94; see ``WeaponUse``).
+    #: Barehanded, with a weapon, or either (6E2 p.92; see ``WeaponUse``).
     weapon_use: WeaponUse
 
     def __post_init__(self) -> None:
@@ -415,7 +415,7 @@ class CombatantSnapshot:
     csls: list
     senses: list
     movement: list[MovementCapability]
-    #: His Endurance Reserves (6E1 p.207); their END left is folded from
+    #: His Endurance Reserves (6E1 p.205); their END left is folded from
     #: the log, not stored here.
     reserves: list
     maneuvers: list
@@ -438,7 +438,7 @@ class CombatantSnapshot:
     #: (slot id -> {xmlid: amount}; a slot HD marks AFFECTS_TOTAL="No" adds
     #: nothing as written, and is absent). The recorded characteristics hold
     #: these; a rebuilt combatant swaps them for what his split's rung holds
-    #: (`HeroCombatant._recorded_slot_shifts`, 6E1 p.404-406).
+    #: (`HeroCombatant._recorded_slot_shifts`, 6E1 p.402-404).
     slot_characteristics: dict
     #: Each framework slot's terms in ``defence_terms`` AS WRITTEN (slot id ->
     #: `DefenceTerms`), read off the same walk that totals ``defence_terms``
@@ -457,7 +457,7 @@ class CombatantSnapshot:
     #: (`HeroCombatant.defense_view`). Until 0.44.0 he took out the full
     #: rung's items, which the written list need not hold.
     slot_defenses: dict
-    #: The identity these views were recorded in (6E1 p.388). Read off the
+    #: The identity these views were recorded in (6E1 p.386). Read off the
     #: combatant's own state at record time, never assumed.
     in_hero_id: bool
     #: The same views in his OTHER identity, for a character who has two ---
@@ -510,7 +510,7 @@ class CombatantSnapshot:
         # THE BUILD AS WRITTEN, NOT THE SPLIT. Every view below is recorded
         # with no framework opened, and each slot's priced ladder is recorded
         # beside them (`framework_view`), so a rebuilt combatant swaps each
-        # slot's full rung for the one its split picks (6E1 p.404-406).
+        # slot's full rung for the one its split picks (6E1 p.402-404).
         # Recording the split in force would freeze it into the views.
         combatant = combatant._as_bought()
         stats = combatant.combat_stats()
@@ -623,7 +623,7 @@ def slot_id_is_stable(slot_id: str) -> bool:
 
 def _priced_at(power, points: int, *, hero):
     """The power as it stands holding ``points`` Active Points of its slot
-    (6E1 p.404-406), or None when it holds none or not even its first step
+    (6E1 p.402-404), or None when it holds none or not even its first step
     fits. The priced COPY is kirby-cost's (`levels_within`); this does no
     cost arithmetic. A slot holding its full cost is the power itself.
     `NotLadderable` (a power with no steps) is raised, not swallowed.
@@ -647,7 +647,7 @@ def _priced_at(power, points: int, *, hero):
 def _try_attack(power, *, str_for_augmentation: int, hero):
     """The attack a power builds, or None when it is not one that builds.
     ``hero`` is the build he fights from: a melee attack's Reach is his own
-    (6E2 p.56) plus its weapon's (`weapon_reach_m`, 6E2 p.203)."""
+    (6E2 p.54) plus its weapon's (`weapon_reach_m`, 6E2 p.201)."""
     try:
         return _build_attack_power(power, str_for_augmentation=str_for_augmentation,
                                    hero=hero)
@@ -658,11 +658,11 @@ def _try_attack(power, *, str_for_augmentation: int, hero):
 @dataclass
 class SlotEffect:
     """What one framework slot gives a fighter at some number of points
-    (6E1 p.404-406): the attack it is, the defences it adds, the movement
+    (6E1 p.402-404): the attack it is, the defences it adds, the movement
     modes it grants and what it adds to the stat block. Any may be empty.
 
     ``attacks`` is every attack the slot holds: the slot's own, or, for a
-    Compound Power slot (6E1 p.121), each part's that is one, in build
+    Compound Power slot (6E1 p.119), each part's that is one, in build
     order. Until 0.44.0 it was one ``attack``, and a Compound slot's parts
     were in none of these fields."""
 
@@ -734,7 +734,7 @@ def _slot_contribution(power, points: int, *, str_for_augmentation: int,
     attack): nothing read from a session or a log, so a step of a ladder can
     be recorded as one. Nothing at 0 points. ``hero`` as for `_priced_at`.
 
-    A slot with PARTS (a Compound Power, 6E1 p.121) gives what each part in
+    A slot with PARTS (a Compound Power, 6E1 p.119) gives what each part in
     play gives (``in_play(part)``, his identity's test, as the live walks
     ask it), read as the live walks read them: a part is no slot, so it is
     as bought and its PD/ED counted where HD's own flag says
@@ -778,7 +778,7 @@ def _slot_contribution(power, points: int, *, str_for_augmentation: int,
             attacks.append(attack if obj is priced
                            else _with_enclosing_slot(attack, slot))
         # A slot holding points is on the sheet (`pd_ed_points`), so a PD/ED
-        # slot's Hardened share (6E1 p.149) is an item here as it is live.
+        # slot's Hardened share (6E1 p.147) is an item here as it is live.
         # Without it a rebuilt man kept the written item whatever the split.
         defenses.extend(_defense_items_of(DefencePurchase(obj, pd_ed)))
         # A slot holding points is on the sheet whatever HD's flag says
@@ -831,11 +831,11 @@ def _slot_label(slot, *, hero) -> str:
 
 
 def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
-    """Each attack with any Aid or Drain on its dice applied (6E1 p.137).
+    """Each attack with any Aid or Drain on its dice applied (6E1 p.135).
 
-    Whole dice (6E1 p.140: an Adjustment moves whole increments, and a Blast's
+    Whole dice (6E1 p.138: an Adjustment moves whole increments, and a Blast's
     increment is 1d6). A power Drained to nothing is TURNED OFF and leaves
-    the list --- 6E1 p.197: a power Drained to no Active Points at all is off.
+    the list --- 6E1 p.195: a power Drained to no Active Points at all is off.
     """
     if not adjusted:
         # THE SAME LIST, not a copy: a synthetic fighter's attacks are its
@@ -926,7 +926,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
     #: combatant on every vitals change. The instance-attribute version of
     #: this lost a rebuilt combatant's defenses the first time it spent END.
     snapshot: "CombatantSnapshot | None" = None
-    #: A MINOR NPC (6E2 p.121-122), and how many hits kill him under the
+    #: A MINOR NPC (6E2 p.119-120), and how many hits kill him under the
     #: hit-counting rule: 1 is a one-hit wonder. None is everybody else ---
     #: player characters, major enemies and villains, who should fight just as
     #: player characters do. Which of the minor-NPC rules apply is the
@@ -950,7 +950,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
                 f"(1 = a one-hit wonder), not {self.minor_hits!r}")
 
     # ─────────────────────────────────────────────────────────────────────
-    # Identity (6E1 p.388): what he owns in the identity he is in
+    # Identity (6E1 p.386): what he owns in the identity he is in
     # ─────────────────────────────────────────────────────────────────────
 
     def _build(self):
@@ -1006,7 +1006,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
     def _slot_of_each_purchase(self) -> dict:
         """``id(purchase) -> slot id`` for every framework slot of his build
         and every purchase inside one (a Compound Power slot's parts, 6E1
-        p.121): what a slot's written share is gathered by, since a part is
+        p.119): what a slot's written share is gathered by, since a part is
         read by the walk on its own."""
         from kirby_cost.io.framework_access import framework_kind, framework_slots
 
@@ -1107,7 +1107,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
     def _as_bought(self) -> "HeroCombatant":
         """Himself with no framework opened: every view reads the build as
-        written (6E1 p.404-406 before any split). What a snapshot records,
+        written (6E1 p.402-404 before any split). What a snapshot records,
         so the split in force is not frozen into the recorded views."""
         return replace(self, state=replace(self.state, slot_points={}))
 
@@ -1118,7 +1118,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
     def _slot_choices(self) -> "list[tuple[str, SlotEffect, SlotEffect]]":
         """For each recorded slot of an OPENED framework: what the recording
         holds for it (its full rung, the build as written) and what the
-        split he holds now gives it instead (6E1 p.404-406): the highest
+        split he holds now gives it instead (6E1 p.402-404): the highest
         recorded step with ``points <= allocated``, which is the answer
         `levels_within` gives live. A fixed slot holding anything is as
         bought; one holding nothing is off. Frameworks not opened swap
@@ -1155,7 +1155,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
                         f"slot {slot.name!r} of {fw.framework_id!r} has no step "
                         f"between 0 and {slot.steps[-1].points} Active Points "
                         f"and was given {given}; such a share is not a split "
-                        "(6E1 p.404-406)")
+                        "(6E1 p.402-404)")
                 else:
                     chosen = [st for st in slot.steps if st.points <= given][-1]
                 out.append((slot.slot_id, slot.steps[-1].effect, chosen.effect))
@@ -1165,7 +1165,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         """A rebuilt combatant's characteristic slots at his split, as
         contributions to the recorded (as-written) characteristics: each
         opened slot's rung gives way to the one his split picks (6E1
-        p.404-406), so the shift is what the picked rung holds less what
+        p.402-404), so the shift is what the picked rung holds less what
         the build as written counted for it (`slot_characteristics`;
         nothing for a slot HD marks AFFECTS_TOTAL="No"). The live
         combatant reads the same through kirby-cost
@@ -1234,7 +1234,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         )
 
     def has_alternate_identity(self) -> bool:
-        """Does anything he owns depend on which identity he is in (6E1 p.388)?"""
+        """Does anything he owns depend on which identity he is in (6E1 p.386)?"""
         from kirby_combat.identity import build_has_alternate_identity
 
         if self.snapshot is not None:
@@ -1394,8 +1394,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
                     standing = self._slot_standing(p)
                     if standing is not None and standing[2] <= 0:
                         # A slot holding nothing is off WHATEVER its kind
-                        # (6E1 p.404-405), its parts with it: a Compound
-                        # Power slot (6E1 p.121) is no attack itself, and
+                        # (6E1 p.402-403), its parts with it: a Compound
+                        # Power slot (6E1 p.119) is no attack itself, and
                         # its Blast stayed on the menu switched off.
                         continue
                 x = (getattr(p, "xmlid", None) or "").upper()
@@ -1429,13 +1429,13 @@ class HeroCombatant(Stunnable, CombatParticipant):
         """``(power to build the attack from, slot id)``, or None when the
         slot is off.
 
-        6E1 p.404-406: a Multipower slot holds the points its split gave it.
+        6E1 p.402-404: a Multipower slot holds the points its split gave it.
         None for a slot holding none (it is off, so it is no attack), the
         power itself for anything outside a framework, a framework not yet
         opened (the build as written), a fixed slot (it fights as bought,
-        p.404-405) or a slot holding its full cost; otherwise the priced
+        p.402-403) or a slot holding its full cost; otherwise the priced
         COPY kirby-cost returns for those points, so dice, Active Points and
-        Endurance (6E1 p.129-130, on the points used) all come from it.
+        Endurance (6E1 p.127-128, on the points used) all come from it.
         This does no cost arithmetic of its own.
         """
         from kirby_cost.io.framework_access import slot_is_variable
@@ -1456,7 +1456,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         framework; None for anything else (outside a framework, or a
         framework not yet opened --- the build as written).
 
-        The off-check (``points given <= 0``, 6E1 p.404-405) is the caller's
+        The off-check (``points given <= 0``, 6E1 p.402-403) is the caller's
         to make on this, and applies to a slot of ANY kind. A slot of an
         opened framework that its split does not name raises `KeyError`
         (`framework.share_of`): a split names every slot.
@@ -1488,7 +1488,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         """
         standing = self._slot_standing(power)
         if standing is not None and standing[2] <= 0:
-            return None             # off, whatever its kind (6E1 p.404-405)
+            return None             # off, whatever its kind (6E1 p.402-403)
         if (getattr(power, "xmlid", None) or "").upper() not in xmlids:
             return power
         fitted = self._power_at_split(power)
@@ -1509,7 +1509,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
     def _powers_fitted(self, xmlids: frozenset) -> list:
         """``hero.powers`` with each framework slot of a kind in ``xmlids`` at
-        the points its split gave it (6E1 p.404-406); slots holding none are
+        the points its split gave it (6E1 p.402-404); slots holding none are
         left out."""
         out = []
         for p in self._build().powers or []:
@@ -1526,8 +1526,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
         His in-play powers (``build_in_play(self).powers``, in build order)
         whose xmlid is in ``xmlids``, each a framework slot at the points its
-        split gave it (6E1 p.404-406: a 6d6 STR Drain that has taken 40 points
-        leaves him only 4d6, p.405): a slot holding none is LEFT OUT, so it is
+        split gave it (6E1 p.402-404: a 6d6 STR Drain that has taken 40 points
+        leaves him only 4d6, p.403): a slot holding none is LEFT OUT, so it is
         not offered; a variable slot holding part of its cost is kirby-cost's
         priced COPY (same id, fewer levels, Active Points and END on the
         points used); a fixed slot holding its cost, anything outside a
@@ -1553,7 +1553,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         """The characteristic slots of his OPENED frameworks as their split
         holds them, for kirby-cost's `characteristic_states(slots=...)`:
         slot id -> the purchase at its share (itself, or the priced copy),
-        or None for a slot holding nothing (6E1 p.404-406). Empty for a
+        or None for a slot holding nothing (6E1 p.402-404). Empty for a
         framework not yet opened (the build as written) and for a rebuilt
         combatant (his stub has no powers; `_recorded_slot_shifts`)."""
         out: dict = {}
@@ -1592,7 +1592,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
     @property
     def is_mentalist(self) -> bool:
-        """Does this character own a Mental Power (6E1 p150)?
+        """Does this character own a Mental Power (6E1 p148)?
 
         Every mental resolver gates on this — mental_blast, mental_illusion,
         mental_entangle and telepathy all open with
@@ -1601,7 +1601,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         Power at all; a corpus villain holding TELEPATHY with OMCV 6 could
         not use it.
 
-        6E1 p150 MENTAL POWERS lists exactly six. Note what is NOT on that
+        6E1 p148 MENTAL POWERS lists exactly six. Note what is NOT on that
         list: MENTALDEFENSE is a Defence Power and MENTALAWARENESS a Sense.
         Resisting a mental attack is not making one, and MENTALDEFENSE is the
         single most common 'mental' xmlid in the corpus (230 instances), so
@@ -1628,7 +1628,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
     def csls(self) -> list:
         """This character's Combat Skill Levels, read off the build.
 
-        6E1 p.72. THIS PROPERTY WAS A STUB: its body was `return []` under
+        6E1 p.70. THIS PROPERTY WAS A STUB: its body was `return []` under
         the comment "empty until the relational rows are wired through
         hero_view (future step)", and `resolution/to_hit.py` has summed
         `attack.attacker.csls` since to-hit resolution was written. So for
@@ -1637,13 +1637,13 @@ class HeroCombatant(Stunnable, CombatParticipant):
         Combat shot exactly as well as one with none, and the only levels
         that ever reached a roll were the ones a test handed in by hand.
 
-        The breadth travels with the level (see `CombatSkillLevel`): p.72
+        The breadth travels with the level (see `CombatSkillLevel`): p.70
         charges 2 points for one attack and 10 for all of them, and a model
         that carried only the count would let the cheap one do the dear
         one's work.
 
         THE ALLOCATION IS A JUDGEMENT, and is labelled one here rather than
-        smuggled in as RAW. p.72: a Combat Skill Level serves one thing at a
+        smuggled in as RAW. p.70: a Combat Skill Level serves one thing at a
         time, and moving it to another is a Zero Phase Action. Which of OCV,
         DCV or damage each level is assigned to is therefore a choice made
         afresh each Phase, and this engine has no seat to ask it from.
@@ -1798,7 +1798,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         # only _compute_stats_from_hero knows how to total. So when there
         # are drains, price the stat block once without them to read the
         # floor off, then once more with every adjustment in place.
-        # The characteristic slots at his split (6E1 p.404-406): live, the
+        # The characteristic slots at his split (6E1 p.402-404): live, the
         # slots as held go to kirby-cost's walk; rebuilt, his recorded
         # characteristics are shifted by them.
         slots = self._held_slots()
@@ -1847,7 +1847,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             stats.power_defense = recorded.power_defense
             stats.flash_defense = recorded.flash_defense
             stats.reach_m = recorded.reach_m
-            # The slots, at the split he holds (6E1 p.404-406): PD/ED bought
+            # The slots, at the split he holds (6E1 p.402-404): PD/ED bought
             # as Powers and the defence Powers follow it. Each slot's full
             # rung --- what the recording holds --- gives way to the rung
             # picked, in the TERMS of everything bought, and the stat block is
@@ -1982,7 +1982,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         )
 
     def _at_split_or_refuse(self, power):
-        """``power`` at his split (`at_split`; 6E1 p.404-406), None when he
+        """``power`` at his split (`at_split`; 6E1 p.402-404), None when he
         has no such power; a slot holding nothing is refused by name, since
         an attack view of a power that is off is not one he can use."""
         if power is None:
@@ -1992,7 +1992,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             raise ValueError(
                 f"{getattr(power, 'name', None) or power.xmlid!r} on {self.id!r} "
                 "is a Multipower slot holding no points: it is off "
-                "(6E1 p.404-405)")
+                "(6E1 p.402-403)")
         return held
 
     def str_strike_view(self) -> AttackPower:
@@ -2038,7 +2038,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             increased_stun_mult=0,
             is_ranged=False,
             reach_m=stats.reach_m, reduced_penetration=False, reduced_by_range=False,
-            # His bare hand: no weapon, no weapon Reach (6E2 p.203).
+            # His bare hand: no weapon, no weapon Reach (6E2 p.201).
             weapon_reach_m=0.0, line_of_sight=False,
         )
 
@@ -2137,7 +2137,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
     def movement_outside(self, framework_id: str) -> list[MovementCapability]:
         """`movement_view` with every slot of ``framework_id`` left out,
         whatever its split, opened or not: the movement he has WITHOUT that
-        framework's help (6E1 p.404-406). Every other framework's slots are
+        framework's help (6E1 p.402-404). Every other framework's slots are
         read at their split, as `movement_view` reads them.
 
         A seat weighing a Multipower split asks this ("can he close on him
@@ -2276,7 +2276,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         out: list[MartialManeuverView] = []
         reach = _base_reach_m(self._build())
         section = list(getattr(self._build(), "martial_arts", None) or [])
-        # EXTRA DAMAGE CLASSES. 6E2 p.94: each adds one DC to every Martial
+        # EXTRA DAMAGE CLASSES. 6E2 p.92: each adds one DC to every Martial
         # Maneuver. kirby-cost sums them in `Maneuver.total_dc_no_str`, which
         # reads the engine's global active hero and so cannot be asked about
         # this one; the sum is the same walk over the same section. Ranged
@@ -2285,7 +2285,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
             int(getattr(m, "levels", 0) or 0) for m in section
             if (getattr(m, "xmlid", "") or "").upper() == "EXTRADC"
         )
-        # 6E2 p.94: a Weapon Element lets a barehanded style be used with a
+        # 6E2 p.92: a Weapon Element lets a barehanded style be used with a
         # weapon; without one, a maneuver HD marks "used with a weapon" is a
         # weapon style's, and is not used barehanded.
         has_weapon_element = any(
@@ -2347,7 +2347,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         return out
 
     def reserves(self) -> "list[EnduranceReserve]":
-        """His Endurance Reserves (6E1 p.207), read off the build."""
+        """His Endurance Reserves (6E1 p.205), read off the build."""
         if self.snapshot is not None:
             return self._recorded().reserves
         return _endurance_reserves(self._build())
@@ -2407,7 +2407,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
         # Every attack of each slot, in the order written: a Compound Power
         # slot's attack parts all carry its slot id (`_with_enclosing_slot`),
-        # and the slot is all of them at once (6E1 p.121; re-review N2).
+        # and the slot is all of them at once (6E1 p.119; re-review N2).
         attacks_by_slot: dict[str, list["AttackPower"]] = {}
         for a in _with_adjusted_dice(
                 self._attacks_from_build(at_split=False), self.state.adjusted_dice):
@@ -2476,7 +2476,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
         return steps_of
 
     def _slot_steps(self, power, *, variable: bool, str_: int) -> "tuple[SlotStep, ...]":
-        """The slot's ladder (6E1 p.404-406), for a snapshot to carry.
+        """The slot's ladder (6E1 p.402-404), for a snapshot to carry.
 
         A variable slot's rungs are kirby-cost's own (`ladder`); a fixed slot
         is nothing or as bought; a variable slot kirby-cost cannot ladder
@@ -2509,14 +2509,14 @@ class HeroCombatant(Stunnable, CombatParticipant):
                       for f in fits if 0 < f.active_points < full]
         # The top rung is the slot as bought. A purchase costing nothing (a
         # Naked Advantage) still has to hold a point to be on: a slot holding
-        # none is off (6E1 p.404-405), so its rung is 1. Each rung's words
+        # none is off (6E1 p.402-403), so its rung is 1. Each rung's words
         # are kirby-cost's (`step_display`: "Blast 6d6", "Flight 30m").
         rungs.append(rung(max(full, 1), step_display(power, hero=self.hero)))
         return tuple(rungs)
 
     def has_self_contained_breathing(self) -> bool:
         """True if a Life Support power in the build he is in carries the
-        Self-Contained Breathing Adder (6E1 p.247): he does not breathe, so
+        Self-Contained Breathing Adder (6E1 p.245): he does not breathe, so
         nothing reaches him through his breath and he cannot suffocate.
 
         Read off the Adder's xmlid on ``assigned_adders``, where kirby-cost
@@ -2571,9 +2571,9 @@ class HeroCombatant(Stunnable, CombatParticipant):
 
 # Reach constants (reach spec §1; corrected 2026-08-31)
 # BASE_REACH_M (now in models.py, so a stat block's Strike shares it): 1m, per
-# THREE citations — 6E2 p56 (which sets a character's base Reach at one metre),
-# 6E2 p40 (the Range Modifier table gives the reach band its own row at 1m,
-# listed separately from the next band up), and 6E1 p231 (a character with no
+# THREE citations — 6E2 p54 (which sets a character's base Reach at one metre),
+# 6E2 p38 (the Range Modifier table gives the reach band its own row at 1m,
+# listed separately from the next band up), and 6E1 p229 (a character with no
 # Growth can hit only targets within his own Reach, one metre).
 #   This was 2.0, justified in a comment as 6E hex-adjacency (2m) with no
 #   page behind it. A codex search finds no rule supporting a 2m reach.
@@ -2591,12 +2591,12 @@ _STRETCH_M_PER_LEVEL: float = 1.0
 def _base_reach_m(hero) -> float:
     """His own melee reach in metres: 1m base + Stretching levels (in metres).
 
-    6E2 p56 sets a character's base Reach at one metre; 6E2 p40 and 6E1 p231
+    6E2 p54 sets a character's base Reach at one metre; 6E2 p38 and 6E1 p229
     agree.
 
     TOP-LEVEL POWERS ONLY, deliberately. Stretching bought inside a Compound
-    Power beside an attack is that weapon's Reach (6E1 p.286; weapon lengths
-    6E2 p.203), not the man's: RULING (controller, 2026-12-03) -- it reaches
+    Power beside an attack is that weapon's Reach (6E1 p.284; weapon lengths
+    6E2 p.201), not the man's: RULING (controller, 2026-12-03) -- it reaches
     only with that weapon (`weapon_reach_m`), never with his fist. Equipment
     is not walked for the same reason.
 
@@ -2612,10 +2612,10 @@ def _base_reach_m(hero) -> float:
 def weapon_reach_m(purchase) -> float:
     """The metres of Reach an attack's own weapon gives it, beyond his own.
 
-    A weapon longer than Small reaches further than his arm (6E2 p.203:
+    A weapon longer than Small reaches further than his arm (6E2 p.201:
     Medium +1m, Long +2m, Extra Long +3m), and that Reach is bought as
-    Stretching limited to the weapon (6E1 p.286). The weapon is built as one
-    Compound Power holding the attack and the Stretching (6E1 p.121), so the
+    Stretching limited to the weapon (6E1 p.284). The weapon is built as one
+    Compound Power holding the attack and the Stretching (6E1 p.119), so the
     Reach is the STRETCHING levels inside the Compound that encloses
     ``purchase``; each level is a metre (`_STRETCH_M_PER_LEVEL`).
 
@@ -2624,7 +2624,7 @@ def weapon_reach_m(purchase) -> float:
     inside another is its own weapon. A part is found through kirby-cost's
     own up-links (`enclosing_purchases`: ``main_power``, then ``parent``),
     which a held weapon's view (`held_gear.HeldPurchase`) also answers, so
-    the Reach travels with the weapon to whoever holds it (6E2 p.200).
+    the Reach travels with the weapon to whoever holds it (6E2 p.198).
 
     RULING (controller, 2026-12-03): applies in ANY fight, money or points:
     it is the weapon's construction, read off the build.
@@ -2675,7 +2675,7 @@ _MOVE_POWER_XMLIDS: frozenset[str] = frozenset(
     {"FLIGHT", "TELEPORTATION", "SWIMMING", "TUNNELING"}
 )
 
-#: HERO's doubling progression, 6E1 p.450's table: x64, then x125, x250,
+#: HERO's doubling progression, 6E1 p.448's table: x64, then x125, x250,
 #: x500, x1,000 ... x64,000, x125,000. It repeats every ten doublings at
 #: x1,000. 165 of 167 Improved Noncombat adders in the local library agree;
 #: the other two, from an older Hero Designer, say x128 where the book says
@@ -2686,9 +2686,9 @@ _DOUBLING = (1, 2, 4, 8, 16, 32, 64, 125, 250, 500)
 def noncombat_multiple(improved_levels: int) -> int:
     """Noncombat movement as a multiple of combat movement.
 
-    6E1 p.157: his Noncombat Movement is twice his Combat Movement; p.159,
+    6E1 p.155: his Noncombat Movement is twice his Combat Movement; p.157,
     Improved Noncombat: each +5 Character Points doubles his Noncombat rate in
-    one mode of movement; p.302: Teleportation has a Noncombat mode, as other
+    one mode of movement; p.300: Teleportation has a Noncombat mode, as other
     Movement Powers do. So x2, doubled once per level.
     """
     doublings = 1 + int(improved_levels)
@@ -2706,12 +2706,12 @@ def _characteristic_move_end(hero, xmlid: str, combat_m: float) -> int:
     """A full move's END for Running or Leaping bought as a characteristic.
 
     Hero Designer prints no END for these, so there is no cost-engine
-    figure to take. 6E1 p.158 prices it all the same: 1 END per 10 Active
+    figure to take. 6E1 p.156 prices it all the same: 1 END per 10 Active
     Points of the Movement Power, the free Running 12m included The points'
     worth of his whole move is the metres at the TEMPLATE's rate (LVLCOST
     per LVLVAL: Running 1 per metre, Leaping 1 per 2m) --- read off the
     characteristic, never written here. The book's own sheets: Running 14m
-    1 END, Leaping 8m 1 END (6E2 p.180).
+    1 END, Leaping 8m 1 END (6E2 p.178).
     """
     from kirby_combat.endurance import end_for_points
 
@@ -2730,7 +2730,7 @@ def _characteristic_move_end(hero, xmlid: str, combat_m: float) -> int:
             raise ValueError(f"{xmlid} has a value and the template does not define it")
     return end_for_points(combat_m * float(char.level_cost) / float(char.level_value))
 
-# 6E1 p70: how fast he climbs depends on what he climbs, but the base rate is at
+# 6E1 p68: how fast he climbs depends on what he climbs, but the base rate is at
 # most 2m a Phase. There is no CLIMBING characteristic and no CLIMBING power —
 # the Skill is not a movement stat — so unlike every other mode this rate cannot
 # be read from the cost engine. It is a rulebook constant, cited, in the same
@@ -2814,7 +2814,7 @@ def _power_movement(p) -> MovementCapability | None:
         mode=mode,
         combat_m=combat_m,
         noncombat_m=combat_m * ncm,
-        # The cost engine's END column, modifiers and all (6E1 p.158).
+        # The cost engine's END column, modifiers and all (6E1 p.156).
         end_cost=int(getattr(p, "end_usage", 0) or 0),
         vertical_m=combat_m * _MOVE_VERTICAL_FRACTION[mode],
         active_cost=active_cost,
@@ -2828,14 +2828,14 @@ def _movement_from(hero, powers, *, ctx: ActivationContext,
 
     ``powers`` are the purchases to read the power-derived modes from: the
     build's own for `_movement_capabilities`, or the same list with each
-    framework slot at the points its split gave it (6E1 p.404-406).
+    framework slot at the points its split gave it (6E1 p.402-404).
 
     Emits one ``MovementCapability`` per mode that has combat_m > 0:
     - RUNNING and LEAPING are the characteristic's TOTAL, read through the
       cost engine's activation wheel as the stat block reads STR: the
       characteristic plus every purchase HD counts toward it (a speedster's
-      Running power, 6E1 p.160), with ``slots`` saying how his frameworks
-      hold their slots (6E1 p.404-406) and ``ctx`` his identity. A hero
+      Running power, 6E1 p.277), with ``slots`` saying how his frameworks
+      hold their slots (6E1 p.402-404) and ``ctx`` his identity. A hero
       with no purchase walk (the test stubs) gives ``characteristic_value``.
     - FLIGHT/TELEPORTATION/SWIMMING/TUNNELING are powers — walk hero.powers
       for each xmlid and convert levels → metres via ``_MOVE_M_PER_LEVEL``.
@@ -2872,18 +2872,18 @@ def _movement_from(hero, powers, *, ctx: ActivationContext,
         if capability is not None:
             out.append(capability)
 
-    # ── Climbing (6E1 p70) ──────────────────────────────────────────────────
+    # ── Climbing (6E1 p68) ──────────────────────────────────────────────────
     # Neither a characteristic nor a power, so it gets its own unconditional
     # block: EVERY hero can climb ordinary things without the Skill. Having the
     # Climbing Skill gates DIFFICULT faces (enforced by the consumer against a
     # face's climb_difficulty), not whether the mode exists.
-    # RULING: no END. Climbing is a Skill (6E1 p.70), not a Movement Power,
-    # and the book prints no END for it; Skills cost none (6E2 p.133).
+    # RULING: no END. Climbing is a Skill (6E1 p.68), not a Movement Power,
+    # and the book prints no END for it; Skills cost none (6E2 p.131).
     out.append(MovementCapability(
         mode="climbing",
         combat_m=_CLIMB_BASE_M,
         # RULING: climbing has no noncombat rate. It is a Skill, not a
-        # Movement Power, and 6E1 p.157's doubling is a Movement rule.
+        # Movement Power, and 6E1 p.155's doubling is a Movement rule.
         noncombat_m=_CLIMB_BASE_M,
         end_cost=0,
         vertical_m=_CLIMB_BASE_M * _MOVE_VERTICAL_FRACTION["climbing"],
@@ -2897,7 +2897,7 @@ def _movement_from(hero, powers, *, ctx: ActivationContext,
 #: Chart key in `actions.adjust.DELAYED_RETURN_TURNS`, which measures the
 #: chart in Turns. The steps of a Turn or less are absent on purpose: an
 #: Endurance Reserve recovers no more than once a Turn
-#: (6E1 p.207), so those Recover every Turn.
+#: (6E1 p.205), so those Recover every Turn.
 _EXTRA_TIME_TO_CHART = {
     "1MINUTE": "MINUTE", "5MINUTES": "FIVEMINUTES", "20MINUTES": "20MINUTES",
     "1HOUR": "HOUR", "6HOURS": "6HOURS", "1DAY": "DAY", "1WEEK": "WEEK",
@@ -2909,10 +2909,10 @@ _A_TURN_OR_LESS = frozenset({"PHASE", "SEGMENT", "FULL", "EXTRA", "TURN"})
 
 def _reserve_recovers_every(reserve) -> int | None:
     """Turns between a Reserve's Recoveries, or None if it never Recovers in
-    a fight (6E1 p.207-208).
+    a fight (6E1 p.205-206).
 
     - No REC, or REC 0: nothing to Recover.
-    - Limited Recovery (6E1 p.208: recovers END only in some circumstances,
+    - Limited Recovery (6E1 p.206: recovers END only in some circumstances,
       such as while plugged in to a power socket): RULING, never in a fight ---
       the circumstance is the build's prose, which no engine reads, and a fight
       is not where one recharges.
@@ -3025,7 +3025,7 @@ def _csl_skills(hero) -> list:
 
 
 def _csl_breadth(skill) -> str:
-    """Which of 6E1 p.72's six breadths this level was bought at, as
+    """Which of 6E1 p.70's six breadths this level was bought at, as
     kirby-cost reads it (`kirby_cost.engine.csl.breadth_of`), lower-cased
     for `CombatSkillLevel.breadth`.
 
@@ -3064,7 +3064,7 @@ def _modifier_levels(power, mod_xmlid: str) -> int:
 
 
 def _activation_roll(power) -> int | None:
-    """6E1 p.375's Activation Roll for this power, or None if it has none.
+    """6E1 p.392's Activation Roll for this power, or None if it has none.
 
     HD's ACTIVATIONROLL options ARE the numbers -- OPTION XMLIDs "8"
     through "15", the 8- at -2 and the 15- at -1/4 -- so the target is read
@@ -3159,7 +3159,7 @@ _STAT_XMLIDS = (
 #: levels (`PdEdPoints.ON_SHEET`). Until 0.43.0 PD/ED slots were left out
 #: here and added as defence terms instead, on top of whatever kirby-cost
 #: had already totalled.
-#: The movement characteristics a purchase can add to (6E1 p.160).
+#: The movement characteristics a purchase can add to (6E1 p.277).
 _MOVE_CHARACTERISTICS = ("RUNNING", "LEAPING")
 _CHARACTERISTIC_SLOT_XMLIDS = frozenset(_STAT_XMLIDS) | set(_MOVE_CHARACTERISTICS)
 
@@ -3264,7 +3264,7 @@ _RESISTANT_PROTECTION_XMLIDS = frozenset({"FORCEFIELD", "RESISTANTPROTECTION",
 
 def resistant_protection_split(p) -> tuple[int, int, int, int]:
     """``(pd, ed, md, power_defense)`` one Resistant Protection gives, as
-    the build declares it (6E1 p.277: the buyer says which defenses it
+    the build declares it (6E1 p.275: the buyer says which defenses it
     provides when he buys it). The one reading of the split: the stat block
     (`defence_terms`) and the item (`_power_to_defense_item`) both take it
     from here.
@@ -3298,11 +3298,11 @@ def resistant_protection_split(p) -> tuple[int, int, int, int]:
             f"Resistant Protection {getattr(p, 'name', None) or p.xmlid!r} "
             f"(id {getattr(p, 'id', None)!r}) has {levels} levels but its "
             f"split {dict(zip(fields, split))} sums to {sum(split)}: re-export "
-            "it from its .hdc (6E1 p.277; HD's levels are the split's sum)")
+            "it from its .hdc (6E1 p.275; HD's levels are the split's sum)")
     raise ValueError(
         f"Resistant Protection {getattr(p, 'name', None) or p.xmlid!r} "
         f"(id {getattr(p, 'id', None)!r}) has {int(p.levels)} levels and no "
-        f"split: state {', '.join(fields)} (6E1 p.277: the buyer says which "
+        f"split: state {', '.join(fields)} (6E1 p.275: the buyer says which "
         "defenses it gives; HD's levels are the split's sum)")
 
 
@@ -3379,7 +3379,7 @@ def compose_defences(cv_pd: int, cv_ed: int, t: "DefenceTerms") -> tuple:
     Compose. TWO DIFFERENT THINGS, and conflating them cost Power Lad
     69 active points of armor.
 
-    `rpd` is defense BOUGHT as a Power -- Resistant Protection. 6E2 p.105
+    `rpd` is defense BOUGHT as a Power -- Resistant Protection. 6E2 p.103
     (paraphrased): defenses bought as Powers, such as Resistant Protection or
     limited PD and ED, add to a character's natural PD and ED. Its worked
     example puts armor PD 3 on top of natural PD 4 for 7 in all; the armor
@@ -3414,7 +3414,7 @@ class PdEdPoints(Enum):
     #: kirby-cost's characteristic total already holds them: a purchase in
     #: his powers HD adds to the total (its AFFECTS_TOTAL flag, read through
     #: `contribution_from_purchase`), or a framework slot his split holds
-    #: (`contribution_from_held_slot`, which ignores the flag). 6E2 p.105:
+    #: (`contribution_from_held_slot`, which ignores the flag). 6E2 p.103:
     #: defenses bought as Powers add to his natural PD/ED, once.
     ON_SHEET = "on_sheet"
     #: Equipment, which kirby-cost's characteristic walk never reaches
@@ -3458,7 +3458,7 @@ def defence_purchases(build, *, fit, held_slots: dict) -> list[DefencePurchase]:
     items (`HeroCombatant.defense_view`, marked `DefenseItem.on_sheet`) both
     read what this returns, so the purchases the sheet totals and the items
     `compute_defense` reads only for their Hardened share cannot disagree
-    (6E1 p.277: each point of defense counted once). The stat block used to
+    (6E1 p.275: each point of defense counted once). The stat block used to
     walk only the top level of ``powers`` (and the parts of equipment) while
     the items descended everywhere; after 0.43.0 marked the items on-sheet,
     Resistant Protection and Mental Defense bought inside a Compound Power
@@ -3557,7 +3557,7 @@ def _compute_stats_from_hero(
     # do not offer it and fall through to the per-xmlid path below.
     # ``slots`` is how his Multipowers are split, characteristic slot by
     # slot (`HeroCombatant._held_slots`; ``{}`` is the build as written), so
-    # a +30 STR slot adds what it holds (6E1 p.404-406).
+    # a +30 STR slot adds what it holds (6E1 p.402-404).
     read_states = getattr(hero, "characteristic_states", None)
     states = (read_states(_STAT_XMLIDS, slots=slots)
               if read_states is not None else None)
@@ -3568,9 +3568,9 @@ def _compute_stats_from_hero(
 
     terms = DefenceTerms.none()
     # A combatant whose Multipower has been split passes its slots at the
-    # points the split gave (6E1 p.404-406). Worn gear is in the walk too:
+    # points the split gave (6E1 p.402-404). Worn gear is in the walk too:
     # until 2026-12-01 a bodysuit bought as Equipment gave its wearer rPD 0
-    # (6E2 p.105: bought defenses add).
+    # (6E2 p.103: bought defenses add).
     for p in purchases:
         terms = terms + defence_terms(p.purchase, pd_ed=p.pd_ed)
     pd, ed, rpd, red, md, powd, flashd = compose_defences(
@@ -3603,7 +3603,7 @@ def _compute_stats_from_hero(
 
 
 #: The damage classes Damage Reduction and Damage Negation are bought
-#: against (6E1 p.185-186; Main6E.hdt's DAMAGEREDUCTION examples and
+#: against (6E1 p.183-184; Main6E.hdt's DAMAGEREDUCTION examples and
 #: DAMAGENEGATION adders): Physical, Energy, Mental.
 _DAMAGE_CLASSES = ("physical", "energy", "mental")
 
@@ -3630,7 +3630,7 @@ def _damage_reduction_class(power, option_id: str) -> str:
     raise ValueError(
         f"Damage Reduction {getattr(power, 'name', None) or getattr(power, 'id', '')!r} "
         f"names no damage class: INPUT is {getattr(power, 'input', None)!r} and "
-        f"OPTIONID {option_id!r}; 6E1 p.185 buys it against Physical, Energy "
+        f"OPTIONID {option_id!r}; 6E1 p.183 buys it against Physical, Energy "
         "or Mental attacks")
 
 
@@ -3650,8 +3650,8 @@ def _defense_items_of(read: DefencePurchase) -> list[DefenseItem]:
 
 def _hardened_pd_ed_item(read: DefencePurchase) -> DefenseItem | None:
     """A Hardened PD or ED Power as an item, for its Hardened share (6E1
-    p.149: a Hardened defense resists Armor Piercing, which otherwise acts
-    against half the defense, 6E1 p.327). Its points are on the stat block
+    p.147: a Hardened defense resists Armor Piercing, which otherwise acts
+    against half the defense, 6E1 p.325). Its points are on the stat block
     (RULING R25: kirby-cost's total, or the walk for Equipment), so the item
     is `on_sheet` and adds none. None for a PD/ED Power that is not
     Hardened, or that nothing counts (`PdEdPoints.NOT_COUNTED`): the item
@@ -3678,11 +3678,11 @@ def _power_to_defense_items(power, xmlid: str) -> list[DefenseItem]:
     per damage class for Damage Negation.
 
     Damage Negation's DCs are bought per class on the PHYSICAL / ENERGY /
-    MENTAL Adders (Main6E.hdt; 5 CP per DC, 6E1 p.185), so "-2 DC Physical,
+    MENTAL Adders (Main6E.hdt; 5 CP per DC, 6E1 p.183), so "-2 DC Physical,
     -1 DC Energy" is one power and two defenses. This also read
     ``input_value`` (always empty, so every DN applied to every class) and
     took its DCs from the OPTIONID digits, which DN does not have.
-    Nonresistant (6E1 p.185: "only functions against Normal Damage attacks
+    Nonresistant (6E1 p.183: "only functions against Normal Damage attacks
     and AVADs") is its Limitation, not the default.
     """
     if xmlid != "DAMAGENEGATION":
@@ -3724,7 +3724,7 @@ def _power_to_defense_item(power, xmlid: str) -> DefenseItem | None:
     # The defense Powers below are on his stat block already
     # (`defence_terms` -> `compose_defences`), so each item says so
     # (`on_sheet`): `compute_defense` reads it for its Hardened share and
-    # never adds its points a second time (6E1 p.277).
+    # never adds its points a second time (6E1 p.275).
     if xmlid in _RESISTANT_PROTECTION_XMLIDS:
         rpd, red, md, powd = resistant_protection_split(power)
         return DefenseItem(
@@ -3736,7 +3736,7 @@ def _power_to_defense_item(power, xmlid: str) -> DefenseItem | None:
     if xmlid == "DAMAGEREDUCTION":
         # HD encodes the % tier in OPTIONID ("LVL25"/"LVL50"/"LVL75"
         # optionally suffixed "RESISTANT") and the damage class in
-        # INPUT ("Physical"/"Energy"/"Mental"). 6E1 p185.
+        # INPUT ("Physical"/"Energy"/"Mental"). 6E1 p183.
         opt = (getattr(power, "option_id", "") or "").upper()
         pct = 0
         if "LVL75" in opt: pct = 75
@@ -3858,7 +3858,7 @@ def _compute_damage_dice(power, xmlid: str) -> tuple[int, bool, bool]:
     read ``levels`` as half-die STEPS (3 levels -> 3 // 2 = 1d6+½). That is
     not what the engine stores. Measured across the whole corpus, all 1,037
     killing attacks (575 HKA + 462 RKA) carry ``level_cost=15.0,
-    level_value=1.0`` with ``base_cost=0`` — matching 6E1 p243, 15 Character
+    level_value=1.0`` with ``base_cost=0`` — matching 6E1 p241, 15 Character
     Points for each 1d6 of killing attack. The old formula therefore rendered
     EVERY killing attack at roughly half its real damage: Dravik's 3d6
     "sniper rifle" came through as 1d6+½, which cannot scratch a
@@ -3937,7 +3937,7 @@ def _find_power(hero: "LoadedHero", power_xmlid: str, *,
 
     Returns the purchase AS BOUGHT: it knows nothing of a split. A caller
     that fights with it prices it at the split itself
-    (`HeroCombatant.at_split`, `_power_at_split`; 6E1 p.404-406).
+    (`HeroCombatant.at_split`, `_power_at_split`; 6E1 p.402-404).
     """
     target = power_xmlid.upper()
 
@@ -3978,7 +3978,7 @@ def _str_augment_dice(dice, damage_type: str, str_: int):
     ``kirby_cost.engine.damage.augment_with_str`` owns it: deriving dice is
     the build engine's province, and a second copy here is a divergence
     waiting to be found. It takes and returns a ``Dice``, so the +1 and
-    -1 pips travel with the dice (a Killing DC is a pip, 6E2 p.99).
+    -1 pips travel with the dice (a Killing DC is a pip, 6E2 p.97).
 
     Kept as a thin wrapper so the module's own tests keep a name to reach for.
     """
@@ -3988,7 +3988,7 @@ def _str_augment_dice(dice, damage_type: str, str_: int):
 
 class MeleeViewNeedsTheBuild(Exception):
     """A melee attack view was asked for without his build: its Reach is his
-    own (6E2 p.56) plus its weapon's (6E2 p.203), and neither can be read
+    own (6E2 p.54) plus its weapon's (6E2 p.201), and neither can be read
     without it. RULING R22 (controller, 2026-12-04). Not a ValueError, so
     `_try_attack`'s "not an attack that builds" net cannot swallow it."""
 
@@ -4020,7 +4020,7 @@ def _slot_identity(power) -> dict[str, str]:
 def _with_enclosing_slot(attack: AttackPower, slot: dict[str, str] | None
                          ) -> AttackPower:
     """A Compound Power part's attack, placed in the slot the compound
-    fills (6E1 p.121, p.404-406): its own parent is the compound, so it
+    fills (6E1 p.119, p.402-404): its own parent is the compound, so it
     read as no slot and no slot rule (the split, Lockout, the slot's END)
     saw it. Fix round 1, M8. An attack already in a slot, or outside any,
     is returned as it is."""
@@ -4031,7 +4031,7 @@ def _with_enclosing_slot(attack: AttackPower, slot: dict[str, str] | None
 
 class RangeNotStated(LookupError):
     """An attack power with no ``range_value``: its maximum Range (6E1
-    p.131, p.346) is the cost engine's to state. Not a ValueError, so
+    p.129, p.344) is the cost engine's to state. Not a ValueError, so
     `_try_attack`'s "not an attack" test cannot swallow it."""
 
 
@@ -4051,9 +4051,9 @@ def _build_attack_power(
     0 only to inspect the bare power on purpose.
 
     ``hero`` (REQUIRED, keyword): the build he fights from. A melee
-    attack's ``reach_m`` is his Reach (1m base + Stretching, 6E2 p.56) plus
+    attack's ``reach_m`` is his Reach (1m base + Stretching, 6E2 p.54) plus
     the weapon's own, and ``weapon_reach_m`` the weapon's own alone
-    (`weapon_reach_m`, 6E2 p.203, 6E1 p.286); a ranged attack carries 0.0
+    (`weapon_reach_m`, 6E2 p.201, 6E1 p.284); a ranged attack carries 0.0
     for both. RULING R22 (controller, 2026-12-04): ``hero=None`` is accepted
     only for a ranged attack, which needs no Reach; a melee one raises
     `MeleeViewNeedsTheBuild` rather than carrying a silent 0.0 Reach.
@@ -4079,7 +4079,7 @@ def _build_attack_power(
             avad_def = ""
     else:
         avad_def = ""
-    # AVAD/NND does STUN only (6E1 p328) unless it bought the Does BODY (+1) Advantage.
+    # AVAD/NND does STUN only (6E1 p326) unless it bought the Does BODY (+1) Advantage.
     avad_does_body = _has_modifier(power, "DOESBODY")
 
     full_dice, half_die, plus_one, minus_one = _compute_damage_dice(power, xmlid)
@@ -4088,7 +4088,7 @@ def _build_attack_power(
 
     uses_str = xmlid in _STR_USING_XMLIDS
     # The pre-STR dice, kept whenever STR is added: a money weapon's STR
-    # Minimum (6E2 p.201) adds only the STR above it, which
+    # Minimum (6E2 p.199) adds only the STR above it, which
     # `money_gear.str_minimum_deltas` works out from these. None when no STR
     # is added (`AttackPower.unaugmented`).
     unaugmented = None
@@ -4108,34 +4108,34 @@ def _build_attack_power(
     # nothing in the engine ever charged END for an attack. See
     # `kirby_combat.endurance`.
     reduced_end = _has_modifier(power, "REDUCEDEND")
-    # 6E1 p.346. HD writes the +1/2 Advantage as NORANGEMODIFIER. Nothing
+    # 6E1 p.344. HD writes the +1/2 Advantage as NORANGEMODIFIER. Nothing
     # downstream can honour a modifier the view never carries, and every
     # ranged attack was paying full range penalties regardless.
     no_range_modifier = _has_modifier(power, "NORANGEMODIFIER")
-    # Equipment Guide p.69: a bullet cannot be Spread. Parsed here
+    # Equipment Guide p.68: a bullet cannot be Spread. Parsed here
     # beside the modifiers this function already reads, because a
     # limitation the build declares and the view drops is unenforceable
     # everywhere downstream.
     beam = _has_modifier(power, "BEAM")
-    # 6E1 p.147, No Knockback (-1/4). HD writes it NOKB; until this line a
+    # 6E1 p.145, No Knockback (-1/4). HD writes it NOKB; until this line a
     # power bought with it knocked people about like any other.
     no_knockback = _has_modifier(power, "NOKB")
-    # 6E1 p.336 and p.335. Read here beside NOKB for the same reason.
+    # 6E1 p.334 and p.333. Read here beside NOKB for the same reason.
     double_knockback = _has_modifier(power, "DOUBLEKB")
     does_knockback_adv = _has_modifier(power, "DOESKB")
-    # 6E1 p.388. Parsed beside BEAM for the same reason: the limitation
+    # 6E1 p.386. Parsed beside BEAM for the same reason: the limitation
     # reaches the menu only if the view carries it (`kirby_combat.lockout`).
     lockout = _has_modifier(power, "LOCKOUT")
-    # 6E1 p.390, Reduced Penetration (-1/4): the BODY is applied in two
+    # 6E1 p.388, Reduced Penetration (-1/4): the BODY is applied in two
     # packets (`resolution/reduced_penetration.py`). Read here beside the
     # other limitations, because a limitation the view drops is a discount
     # the character keeps for nothing.
     reduced_penetration = _has_modifier(power, "REDUCEDPENETRATION")
-    # 6E1 p.390, Reduced By Range (-1/4): the attack loses DCs past 8m
+    # 6E1 p.388, Reduced By Range (-1/4): the attack loses DCs past 8m
     # (`resolution/reduced_by_range.py`). Read beside its sibling for the
     # same reason: a limitation the view drops is a discount for nothing.
     reduced_by_range = _has_modifier(power, "REDUCEDBYRANGE")
-    # 6E1 p.375. The commonest Limitation in any bestiary, and this view
+    # 6E1 p.392. The commonest Limitation in any bestiary, and this view
     # carried no field for it -- so every character who had taken points
     # off a power for an Activation Roll fired it at will and kept the
     # discount.
@@ -4161,7 +4161,7 @@ def _build_attack_power(
     self_only = CustomLimitation.SELF_ONLY in custom_limitations_of(power)
     from kirby_combat.charges import charge_pool
 
-    # Its own Charges, or its framework reserve's (6E1 p.409): one supply.
+    # Its own Charges, or its framework reserve's (6E1 p.407): one supply.
     pool = charge_pool(power)
     charges = pool[1] if pool is not None else None
     charge_pool_id = pool[0] if pool is not None else None
@@ -4170,15 +4170,15 @@ def _build_attack_power(
     except (TypeError, ValueError):
         active_points = 0
 
-    # Range. 6E1 p.131: Standard Range is 10m x the Character Points of the
+    # Range. 6E1 p.129: Standard Range is 10m x the Character Points of the
     # BASE power (Adders and Advantages not counted); No Range is HTH
-    # range. 6E1 p.346: a Line Of Sight power has no Range in metres and no
+    # range. 6E1 p.344: a Line Of Sight power has no Range in metres and no
     # Range Modifier but needs line of sight. The cost engine derives it
     # (kirby-cost `range_value`, HD's getRangeValue: -1 is Line Of Sight,
     # 0 no range). This read Active Points as metres (a tenth of the book,
     # and growing with Advantages), falling back to ``levels`` and 0.0.
     # A Hand-To-Hand kind (HKA, HA, ...) is No Range unless it is bought
-    # Ranged or Line Of Sight (6E1 p.132, p.344, p.346): kirby-cost's
+    # Ranged or Line Of Sight (6E1 p.130, p.344): kirby-cost's
     # `range_value` already says which (0 for the plain power). RULING F7
     # (controller, 2026-12-05). "STR" is his bare Strike, no power at all.
     if xmlid == "STR":
@@ -4209,13 +4209,13 @@ def _build_attack_power(
     is_ranged = range_m > 0 or line_of_sight
     if line_of_sight:
         no_range_modifier = True
-    # A melee attack reaches as far as he does (6E2 p.56) plus its own
-    # weapon's Reach (6E2 p.203, bought as Stretching on the weapon, 6E1
-    # p.286; `weapon_reach_m`).
+    # A melee attack reaches as far as he does (6E2 p.54) plus its own
+    # weapon's Reach (6E2 p.201, bought as Stretching on the weapon, 6E1
+    # p.284; `weapon_reach_m`).
     if not is_ranged and hero is None:
         raise MeleeViewNeedsTheBuild(
-            f"{name!r} is a melee attack: its Reach is his own (6E2 p.56) plus "
-            "its weapon's (6E2 p.203), so _build_attack_power needs hero=<the "
+            f"{name!r} is a melee attack: its Reach is his own (6E2 p.54) plus "
+            "its weapon's (6E2 p.201), so _build_attack_power needs hero=<the "
             "build he fights from>.")
     weapon_reach_val = 0.0 if is_ranged else weapon_reach_m(power)
     reach_m_val = 0.0 if is_ranged else _base_reach_m(hero) + weapon_reach_val
@@ -4248,7 +4248,7 @@ def _build_attack_power(
         charges=charges,
         charge_pool=charge_pool_id,
         reduced_end=reduced_end,
-        # The sheet's own END column (6E1 p.132, p.347, p.376). The engine
+        # The sheet's own END column (6E1 p.130, p.345, p.374). The engine
         # recomputed it from Active Points and knew Reduced Endurance only
         # as "on": every ½ END power cost nothing.
         end_per_use=int(getattr(power, "end_usage", 0) or 0),

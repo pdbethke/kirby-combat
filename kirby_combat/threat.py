@@ -14,8 +14,8 @@ TWO HALVES, because a fighter knows two different things.
 horror with claws is visibly dangerous before it does anything, and a
 model that only learns from experience makes every fight start stupid.
 Read in DAMAGE CLASSES, which is the game's own unit for "how hard does
-that hit" (6E1 p.97: a Killing die is three DCs where a Normal die is
-one), plus PRE in the units the book itself uses for it --- 6E2 p.137
+that hit" (6E2 p.97: a Killing die is three DCs where a Normal die is
+one), plus PRE in the units the book itself uses for it --- 6E2 p.135
 throws one Presence die per 5 PRE. PRE is the characteristic for being
 imposing and nothing else, so it belongs here.
 
@@ -23,7 +23,7 @@ imposing and nothing else, so it belongs here.
 session's own event log, which is the half that honours the rule
 perception already enforces: act on what happened in front of you, not on
 what the character sheet says. A Presence Attack that landed counts here
-too --- 6E2 p.137 makes it an attack on everyone who can hear it, and it
+too --- 6E2 p.135 makes it an attack on everyone who can hear it, and it
 is the loudest thing anybody in that lot could witness.
 
 WHAT THIS IS NOT. Not a to-hit calculation and not a "who will I beat"
@@ -35,20 +35,20 @@ from __future__ import annotations
 
 from typing import Any
 
-#: 6E1 p.97. A Killing die is worth three damage classes against a Normal
+#: 6E2 p.97. A Killing die is worth three damage classes against a Normal
 #: die's one, which is why counting dice alone calls 6d6 of claws and a
 #: 6d6 blast the same threat. They are not the same threat.
 DC_PER_KILLING_DIE = 3
 DC_PER_NORMAL_DIE = 1
 
-#: 6E2 p.137: he rolls 1d6 for each 5 PRE.
+#: 6E2 p.135: he rolls 1d6 for each 5 PRE.
 #: Presence enters the sum in its own native unit rather than a weight
 #: invented here.
 PRE_PER_DIE = 5.0
 
 #: What a landed Presence Attack adds. A JUDGEMENT, and a deliberately
 #: blunt one: the tiers already differ in what they DO to the target
-#: (6E2 p.138 --- impressed, very impressed, awed, cowed), and this only
+#: (6E2 p.136 --- impressed, very impressed, awed, cowed), and this only
 #: needs to say "that one made an impression on people".
 PRESENCE_WITNESSED = 3.0
 
@@ -145,7 +145,7 @@ def last_attacker_perceived(
     last attacker of ``target_id`` IF the observer perceives him this Phase,
     by any sense, read from `sight.Sight` --- the menu's own answer:
     concealment, his Flash, his Mind Scan locks, the stat-block grounding and
-    the perception dice rolled at the top of his Phase (6E2 p.127), recorded
+    the perception dice rolled at the top of his Phase (6E2 p.125), recorded
     as `PerceptionRolled`. If he does not, the answer is None: NOT an earlier
     attacker he did see, which would be acting on knowledge of who really
     did it.

@@ -131,7 +131,7 @@ class Roster:
                 and not is_off_board(self._session, combatant_id))
 
     def has_surrendered(self, combatant_id: str) -> bool:
-        """He threw up his hands (`nerve`, Western Hero p.128, 6E2 p.139):
+        """He threw up his hands (`nerve`, Western Hero p.121, 6E2 p.137):
         out of the fight, like a man who is down or gone."""
         from kirby_combat.nerve import SURRENDERED, nerve_state
 
@@ -154,7 +154,7 @@ class Roster:
     def standing(self) -> dict[Side, list[str]]:
         """Each side with at least one combatant still up, to their ids.
 
-        "Up" is ``not is_down``: 6E1 p.421 --- knocked out at STUN <= 0,
+        "Up" is ``not is_down``: 6E2 p.106-107 --- knocked out at STUN <= 0,
         dying at BODY <= 0. A side present but wholly down does not appear.
         Keyed by ``Side``, which hashes on its id, so it groups correctly
         whether or not every combatant was handed the same instance.
@@ -172,7 +172,7 @@ class Roster:
         """
         out: dict[Side, list[str]] = {}
         for combatant in self.combatants:
-            # A MAN WHO SURRENDERED stands for nobody (`nerve`, 6E2 p.139).
+            # A MAN WHO SURRENDERED stands for nobody (`nerve`, 6E2 p.137).
             if (is_down(combatant) or self.has_left(combatant.id)
                     or self.has_surrendered(combatant.id)):
                 continue
@@ -230,7 +230,7 @@ class Roster:
         for it, and Disengage --- away from the centroid of the men it is
         running from --- was never offered. Both horses at the Corral bolted
         and then "hid" for the rest of the fight in the middle of the lot
-        (a model-seat run, seed 0, 2026-11-28). Western Hero p.113: a frightened
+        (a model-seat run, seed 0, 2026-11-28). Western Hero p.106: a frightened
         horse panics; it gets away from the shooting, which is all of it.
         """
         return [
@@ -259,7 +259,7 @@ class Roster:
         which is right for every question it was written for and exactly
         wrong for the one that matters to a man bleeding out: somebody
         has to be able to see him in order to kneel down and stop it
-        (6E2 p.109).
+        (6E2 p.107).
 
         Still HERE, though. A man who walked off the field took his
         wounds with him and is nobody's patient.

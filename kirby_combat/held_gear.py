@@ -1,9 +1,9 @@
-"""Another man's money weapon, in this man's hand (6E2 p.200).
+"""Another man's money weapon, in this man's hand (6E2 p.198).
 
 In a Heroic campaign gear is bought with money, not Character Points: a gun
 is an object, not anyone's Power, so it works for whoever holds it. A Focus
 bought with points stays its owner's Power and is no use to anyone else
-(6E1 p.382; the ruling in `kirby_combat.weapons`). Which a fight is, the
+(6E1 p.380; the ruling in `kirby_combat.weapons`). Which a fight is, the
 fight's own terms say (`ending.gear_economy`); a build's Equipment section is
 its money gear (`weapons.Weapon.money`).
 

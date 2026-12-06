@@ -18,23 +18,23 @@ The deleted driver rolled the dice, subtracted PD or ED and took STUN only.
 
 DROWNING (``suffocation``) is NOT a per-Segment loss, whatever the zone's
 trigger says, and this does not port `SUFFOCATION_BODY_PER_SEGMENT`. 6E2
-p.132: a man holding his breath spends at least 1 END a Phase; out of END he
-spends STUN as END (6E2 p.131), and out of STUN he loses 1 BODY a Phase,
-drowning; everyone drowns at SPD 2 at least. And 6E2 p.133 prices STUN as END:
+p.130: a man holding his breath spends at least 1 END a Phase; out of END he
+spends STUN as END (6E2 p.129), and out of STUN he loses 1 BODY a Phase,
+drowning; everyone drowns at SPD 2 at least. And 6E2 p.131 prices STUN as END:
 1d6 STUN Only damage, no defense, for every 2 END or part of 2. So it fires in
 the Segments he has a Phase in, at SPD 2 or better.
 
 A STATUS ZONE (``status``) puts the condition it names on whoever is in it,
 every Segment, when that condition is one this engine keeps: a place can put
-a man on the ground (``prone`` --- 6E2 p.51's Prone, folded from
+a man on the ground (``prone`` --- 6E2 p.49's Prone, folded from
 `statuses.FELL`). Any other name is the zone's special effect and nothing
-more (6E1 p.126: how a Power looks is down to its special effect),
+more (6E1 p.124: how a Power looks is down to its special effect),
 and the trigger is written down saying it changed nothing --- the deleted
 driver skipped status zones because it "never applies the status, so
 emitting a note would claim an effect that didn't happen"; this note says
 it did not.
 
-6E2 p.132, does not Recover while holding his breath is kept by
+6E2 p.130, does not Recover while holding his breath is kept by
 `recovery_limits.py`, at the two Recovery doors.
 """
 from __future__ import annotations
@@ -46,13 +46,13 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: 6E2 p.132: everyone drowns at SPD 2 at least.
+#: 6E2 p.130: everyone drowns at SPD 2 at least.
 DROWNING_MINIMUM_SPD = 2
-#: 6E2 p.132: spends at least 1 END a Phase.
+#: 6E2 p.130: spends at least 1 END a Phase.
 HOLDING_BREATH_END_PER_PHASE = 1
-#: 6E2 p.133: STUN as END, 1d6 for every 2 END or part of 2.
+#: 6E2 p.131: STUN as END, 1d6 for every 2 END or part of 2.
 STUN_AS_END_PER_DIE = 2
-#: 6E2 p.132: "drowning at -1 BODY/Phase".
+#: 6E2 p.130: "drowning at -1 BODY/Phase".
 DROWNING_BODY_PER_PHASE = 1
 
 
@@ -150,7 +150,7 @@ def _burn(session, construct, combatant_id: str, *, template, roller):
 
 
 def _drown(session, construct, combatant_id: str, *, roller):
-    """One Phase of not breathing (6E2 p.132-133)."""
+    """One Phase of not breathing (6E2 p.130-131)."""
     from kirby_combat.adjustments import adjusted_con
     from kirby_combat.resolution.status import determine_status_changes
     from kirby_combat.tables import segments_for_spd
@@ -171,7 +171,7 @@ def _drown(session, construct, combatant_id: str, *, roller):
             stun = sum(roller.roll_dice(dice, 6))
         else:
             # A man already at 0 STUN or below when his END runs out starts
-            # losing BODY at once (6E2 p.132).
+            # losing BODY at once (6E2 p.130).
             body = DROWNING_BODY_PER_PHASE
     session, cause = _triggered(session, construct.obj_id, combatant_id, {
         "kind": "suffocation", "end": end, "stun": stun, "body": body,

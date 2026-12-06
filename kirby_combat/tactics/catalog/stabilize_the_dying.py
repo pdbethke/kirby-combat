@@ -11,9 +11,9 @@ ticks, zero attempts to help.** Doc Holliday stood there with PARAMEDICS
 delivered nowhere" --- it was computed, delivered, offered, and never
 chosen, which no unit test can catch.
 
-THE STAKES ARE IN THE RULE. 6E2 p.105/109: a character at 0 or negative
+THE STAKES ARE IN THE RULE. 6E2 p.103/107: a character at 0 or negative
 BODY is DYING, loses 1 BODY per Turn, and dies at negative his starting
-BODY. Death is inevitable without intervention. 6E2 p.115 gives the
+BODY. Death is inevitable without intervention. 6E2 p.113 gives the
 attempt to anybody, even the everyman 8- roll, so this tactic does
 NOT gate on having Paramedics --- a bad roll beats no attempt.
 
@@ -26,12 +26,12 @@ from __future__ import annotations
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
 
-#: 6E2 p.105 --- 0 BODY is already Dying, not merely hurt.
+#: 6E2 p.103 --- 0 BODY is already Dying, not merely hurt.
 _DYING_AT_OR_BELOW = 0
 
 
 def _dead(man) -> bool:
-    """At negative his starting BODY he is dead (6E2 p.109), past saving."""
+    """At negative his starting BODY he is dead (6E2 p.107), past saving."""
     max_body = getattr(man, "max_body", None)
     return max_body is not None and man.current_body <= -int(max_body)
 
@@ -61,7 +61,7 @@ def _dying_allies(situation: Situation) -> list:
 def _dies_this_turn(man) -> bool:
     """Whether the next bleed (the end of Segment 12) kills him: he loses
     what `bleed_out_body` says and dies at negative his starting BODY
-    (6E2 p.109)."""
+    (6E2 p.107)."""
     from kirby_combat.resolution.bleeding import bleed_out_body
 
     max_body = getattr(man, "max_body", None)
@@ -74,7 +74,7 @@ def _dies_this_turn(man) -> bool:
 def _covered_from_every_enemy(situation: Situation) -> bool:
     """Whether he stands behind cover from every enemy still standing.
 
-    Cover is a fact about the target against one shooter (6E2 p.45), so
+    Cover is a fact about the target against one shooter (6E2 p.43), so
     covered from one man and in the open to another is in the open. No
     map, or a man the map cannot place, and nobody can say he is covered.
     """
@@ -100,7 +100,7 @@ def _covered_from_every_enemy(situation: Situation) -> bool:
 def _to_kneel_for(situation: Situation) -> list:
     """The dying allies worth stopping the fight for, worst first.
 
-    JUDGEMENT (Peter, 2026-11-27), not a rule: 6E2 p.109 says a dying man
+    JUDGEMENT (Peter, 2026-11-27), not a rule: 6E2 p.107 says a dying man
     can be stabilized, not when. A man stops fighting to do it only when no
     enemy is standing, or he is in cover from every one, or the man dies
     at the end of this Turn without help. At the corral three Earps
@@ -119,7 +119,7 @@ def _to_kneel_for(situation: Situation) -> list:
 class StabilizeTheDying(Tactic):
     name = "stabilize_the_dying"
     basis = Basis(
-        mechanism="6E2 p109",
+        mechanism="6E2 p107",
         judgement=("stop fighting to save him only when it is safe to kneel (no "
                    "enemy standing, or cover from every one) or he dies this Turn "
                    "without help (Peter, 2026-11-27)"),
@@ -131,7 +131,7 @@ class StabilizeTheDying(Tactic):
     priority = 57
     narrative_summary = (
         "An ally is DYING — at or below 0 BODY, losing 1 BODY every Turn, "
-        "and he will die without help (6E2 p109). Spend the Phase on "
+        "and he will die without help (6E2 p107). Spend the Phase on "
         "Paramedics to stabilize him. Anyone may try, even on the "
         "Everyman 8- roll, and the attempt is harder the further below 0 "
         "he has bled (-1 per -2 BODY) — so the longer you leave him, the "
@@ -150,7 +150,7 @@ class StabilizeTheDying(Tactic):
             tactic_name=self.name,
             rationale=(
                 f"{name} is at {body} BODY and bleeding 1 BODY per Turn "
-                f"(6E2 p109). Without a Paramedics roll he dies; the roll "
+                f"(6E2 p107). Without a Paramedics roll he dies; the roll "
                 f"gets harder as he sinks, so it is worth a Phase now."
             ),
             steps=[PlanStep(kind="stabilize", target_id=getattr(worst, "id", None))],

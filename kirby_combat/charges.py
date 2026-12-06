@@ -11,18 +11,18 @@ The counts were in the builds the whole time. HSEG's Colt Peacemaker is
 sixteen, and Doc Holliday's coach gun has ONE --- which he has been firing
 four times a fight.
 
-6E1 p.334: each slot of a Charges power is that many uses a day. Charges are uses.
+6E1 p.332: each slot of a Charges power is that many uses a day. Charges are uses.
 
 WHOSE SUPPLY A USE COMES OUT OF is decided by what the Charges are bought
 on (`charge_pool`; Peter's ruling 2026-12-02):
 
 - A Power Framework's (Multipower reserve, VPP pool, Elemental Control):
-  ONE supply for every slot (6E1 p.403, p.409; p.373 on a Multipower's
-  overall Charges; Hero Designer's manual p.29 makes Charges the exception
+  ONE supply for every slot (6E1 p.401, p.407; p.371 on a Multipower's
+  overall Charges; Hero Designer's manual p.25 makes Charges the exception
   to its "the item's own modifier wins" rule).
 - A List's: EACH item's own. A List is HD's grouping of powers that share
-  common modifiers (HD manual p.29), and a common modifier applies to each
-  item. Powers meant to share fuel buy an Endurance Reserve (6E1 p.373).
+  common modifiers (HD manual p.25), and a common modifier applies to each
+  item. Powers meant to share fuel buy an Endurance Reserve (6E1 p.371).
   Before 0.42.0 a List's Charges were one shared supply here.
 - A Compound Power's: the whole power's. It is one power, so its parts draw
   on the Compound's supply. Before 0.42.0 a part never ran dry.
@@ -92,7 +92,7 @@ def _supply(power: Any) -> tuple[str, int, Any] | None:
         if count is not None:
             if _shares_its_charges(enclosing):
                 return str(getattr(enclosing, "id", "")), count, enclosing
-            # A List's Charges are each item's own (HD manual p.29); the
+            # A List's Charges are each item's own (HD manual p.25); the
             # item is the purchase directly inside the List on this walk.
             return str(getattr(item, "id", "")), count, enclosing
         item = enclosing
@@ -130,7 +130,7 @@ def charge_pool(power: Any) -> tuple[str, int] | None:
 def charge_carrier(power: Any) -> Any:
     """The purchase whose Charges modifier limits ``power`` (itself, or the
     framework, List or Compound around it), or None. Its clips and reload
-    time are read off that modifier (6E1 p.371)."""
+    time are read off that modifier (6E1 p.369)."""
     supply = _supply(power)
     return None if supply is None else supply[2]
 
@@ -197,7 +197,7 @@ class _Supplies:
     """Who a use is counted against: ``(owner id, pool id)``.
 
     A MONEY WEAPON'S CHARGES ARE THE WEAPON'S. In a money fight a gun is an
-    object (6E2 p.200, `held_gear`), so a shot from it comes out of the
+    object (6E2 p.198, `held_gear`), so a shot from it comes out of the
     gun, whoever fires it: its owner's shots and every holder's draw on one
     supply, keyed by the owner and the pool's own id (`charge_pool`, read
     through the same `_pools_of` a POINTS fight uses). A holder fires it
@@ -246,13 +246,13 @@ def _uses(session: Any) -> dict[tuple[str, str], int]:
     for event in list(getattr(session, "event_log", None) or []):
         kind = getattr(event, "kind", "")
         if kind == "ChargeSpent":
-            # Keeping a Charged Constant power up (`upkeep`, 6E1 p.403).
+            # Keeping a Charged Constant power up (`upkeep`, 6E1 p.401).
             supply = supplies.of(str(getattr(event, "combatant_id", "")),
                                  str(getattr(event, "power_source_id", "") or ""))
             out[supply] = out.get(supply, 0) + 1
             continue
         if kind == "ClipChanged":
-            # A FRESH CLIP (6E1 p.371, `reload`): uses restart from here.
+            # A FRESH CLIP (6E1 p.369, `reload`): uses restart from here.
             out[supplies.of(str(getattr(event, "combatant_id", "")),
                             str(getattr(event, "pool_id", "")))] = 0
             continue
@@ -265,7 +265,7 @@ def _uses(session: Any) -> dict[tuple[str, str], int]:
             payload = getattr(event, "result_payload", None) or {}
             source = payload.get("power_source_id")
             if source:
-                # 6E1 p.329: an Autofire burst must spend a Charge for every
+                # 6E1 p.327: an Autofire burst must spend a Charge for every
                 # shot, and its use row says how many it fired
                 # (`actions/autofire_attack.py`). Every other use is one.
                 shots = payload.get("shots_fired")
@@ -314,14 +314,14 @@ def _spent_charges_points(session: Any, combatant_id: str) -> dict[str, int]:
     for event in list(getattr(session, "event_log", None) or []):
         kind = getattr(event, "kind", "")
         if kind == "ChargeSpent":
-            # Keeping a Charged Constant power up (`upkeep`, 6E1 p.403).
+            # Keeping a Charged Constant power up (`upkeep`, 6E1 p.401).
             if getattr(event, "combatant_id", "") == combatant_id:
                 source = str(getattr(event, "power_source_id", "") or "")
                 key = pools.get(source, source)
                 out[key] = out.get(key, 0) + 1
             continue
         if kind == "ClipChanged":
-            # A FRESH CLIP (6E1 p.371, `reload`): uses restart from here.
+            # A FRESH CLIP (6E1 p.369, `reload`): uses restart from here.
             if getattr(event, "combatant_id", "") == combatant_id:
                 out[str(getattr(event, "pool_id", ""))] = 0
             continue
@@ -334,7 +334,7 @@ def _spent_charges_points(session: Any, combatant_id: str) -> dict[str, int]:
             payload = getattr(event, "result_payload", None) or {}
             source = payload.get("power_source_id")
             if source:
-                # 6E1 p.329: an Autofire burst must spend a Charge for every
+                # 6E1 p.327: an Autofire burst must spend a Charge for every
                 # shot, and its use row says how many it fired
                 # (`actions/autofire_attack.py`). Every other use is one.
                 shots = payload.get("shots_fired")
@@ -366,7 +366,7 @@ def _held_pools(combatant: Any) -> frozenset[str]:
 
 
 # ---------------------------------------------------------------------------
-# Clips (6E1 p.371)
+# Clips (6E1 p.369)
 # ---------------------------------------------------------------------------
 
 def _charges_modifier(power: Any):
@@ -384,7 +384,7 @@ def _adder(mod: Any, xmlid: str):
 
 
 def clips_on(power: Any) -> int:
-    """How many clips its Charges come in. 6E1 p.371: Charges usually come in one clip; HD's ``CLIPS`` adder at level L is
+    """How many clips its Charges come in. 6E1 p.369: Charges usually come in one clip; HD's ``CLIPS`` adder at level L is
     "x[LVL] Clips" with LVLPOWER 2, i.e. 2^L clips. The Charges option is
     the count in ONE clip. A power with no Charges has no clips (0)."""
     mod = _charges_modifier(power)
@@ -397,7 +397,7 @@ def clips_on(power: Any) -> int:
 
 
 def increased_reload(power: Any) -> str | None:
-    """HD's ``INCREASEDRELOAD`` option (6E1 p.371's Increased Reloading Time
+    """HD's ``INCREASEDRELOAD`` option (6E1 p.369's Increased Reloading Time
     table: EXTRAPHASE = 2 Full Phases, TURN, MINUTE ...), or None for the
     ordinary Full Phase."""
     mod = _charges_modifier(power)

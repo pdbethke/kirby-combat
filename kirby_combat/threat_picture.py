@@ -24,15 +24,15 @@ RULINGS
   range and the area. A side-effect row records nothing he chose to do to a
   man and is skipped.
 * REACH, NOW. A hand-to-hand power reaches a man inside THAT power's
-  reach (`actions.reach.within_reach`, 6E2 p.56; a long weapon's further,
-  6E2 p.203, `actions.reach.attack_reach_m`), his bare hands inside his
+  reach (`actions.reach.within_reach`, 6E2 p.54; a long weapon's further,
+  6E2 p.201, `actions.reach.attack_reach_m`), his bare hands inside his
   own; a No Range area reaches
   as far as its size (as enumeration's `_no_range_area_covers`); a ranged
   power must be inside its range and have line of sight
-  (`resolution.line_of_sight.has_line_of_sight`, 6E1 p.339 for Indirect).
-  A ranged power's range is a MAXIMUM: 10m a base point (6E1 p.131), the
+  (`resolution.line_of_sight.has_line_of_sight`, 6E1 p.337 for Indirect).
+  A ranged power's range is a MAXIMUM: 10m a base point (6E1 p.129), the
   cost engine's `range_value` (`AttackPower.range_m`); a Line Of Sight
-  power (6E1 p.346; every Mental Power) has no metres and reaches whom he
+  power (6E1 p.344; every Mental Power) has no metres and reaches whom he
   perceives (RULING F4, controller 2026-12-05). Both through the one
   reading, `actions.reach.reaches_at_range`, whose perception is the
   engine's one door (`concealment.perception_of`: his Invisibility and
@@ -44,7 +44,7 @@ RULINGS
   SEEN ruling exists to stop. So for an enemy's power (and for his
   squadmates' lines) an LOS reach also needs the map's line of sight, as a
   Standard Range power's does; the exception is a Mind Scan lock carrying a
-  mental power, which he knows of because the lock is two-way (6E1 p.265).
+  mental power, which he knows of because the lock is two-way (6E1 p.263).
   His concealment is his own to know, and an enemy's Flash is in the log.
   RULING: what -- an LOS reach in his picture of an enemy needs the map's
   line of sight unless a lock carries it; why -- his picture uses only what
@@ -71,7 +71,7 @@ RULINGS
   reaches now (its maximum range and line of sight, Indirect included).
   His own powers are his to know, so no SEEN filter applies to them; only
   the enemies he perceives count. RULING: his bare hands are one of his
-  attacks, reaching as far as his melee reach (6E2 p.56), because any man
+  attacks, reaching as far as his melee reach (6E2 p.54), because any man
   may Strike; so a man beside an enemy reaches him whatever his sheet holds.
 * THE SQUAD AN AREA WOULD CATCH is counted from HIM: the standing men of his
   own side and squad, other than himself, within the area's size of where he
@@ -82,7 +82,7 @@ RULINGS
   positions, best three. ``reach_m`` is how far a `move_to_cover` offer can take him: a Half
   Move in Running (`enumeration.cover_half_move`, the one the menu uses),
   so "reachable this Phase" and a `move_to_cover` offer agree. It is NOT
-  the situation's ``reach_m``, which is his melee reach (6E2 p.56).
+  the situation's ``reach_m``, which is his melee reach (6E2 p.54).
 """
 from __future__ import annotations
 
@@ -206,8 +206,8 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
         area = getattr(view, "area", None) if view is not None else None
         if area is not None:
             return d <= float(area.size_m)
-        # His bare hands (no view) reach as far as he does (6E2 p.56); an
-        # attack as far as IT does, a long weapon further (6E2 p.203).
+        # His bare hands (no view) reach as far as he does (6E2 p.54); an
+        # attack as far as IT does, a long weapon further (6E2 p.201).
         reach = (float(enemy.combat_stats().reach_m) if view is None
                  else attack_reach_m(enemy, view))
         return within_reach(d, reach).in_reach
@@ -216,9 +216,9 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
 
     if view.line_of_sight and his_sighting is not None:
         # His own: the menu already decided whom he perceives, with the
-        # Phase's dice where it took a contest (6E2 p.13); the no-dice
+        # Phase's dice where it took a contest (6E2 p.11); the no-dice
         # read cannot decide one, so it would drop a man the menu offers.
-        # Perceiving him is the power's line (6E1 p.346).
+        # Perceiving him is the power's line (6E1 p.344).
         return (his_sighting.mental if is_mental(view)
                 else his_sighting.physical)
     target = session.combatants[target_id]
@@ -228,7 +228,7 @@ def _can_reach(session: Any, enemy: Any, view: Any, target_id: str,
         from kirby_combat.mental.continuing import mind_scan_locks
 
         if is_mental(view) and target_id in mind_scan_locks(session, enemy.id):
-            return True             # the lock is two-way, so known (6E1 p.265)
+            return True             # the lock is two-way, so known (6E1 p.263)
     else:
         from kirby_combat.enumeration import _has_modifier
 
@@ -315,7 +315,7 @@ def threat_picture(situation: PhaseSituation) -> ThreatPicture:
             if kind is None or not threatens_a_man(kind):
                 continue
             view = view_named(enemy, name)
-            # A Surface covers one man (6E1 p.323): no radius, nobody
+            # A Surface covers one man (6E1 p.321): no radius, nobody
             # else caught.
             area = view is not None and rolled_against_the_point(view)
             can_reach_me = _can_reach(session, enemy, view, me.id, sight,

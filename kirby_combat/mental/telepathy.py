@@ -2,7 +2,7 @@
 
 6E1 pg 116: Telepathy reads thoughts. Effect roll vs target's EGO determines
 how deep the reader can go. Target is unaware unless they have Mental
-Awareness (or are themselves a mentalist) per 6E1 p116.
+Awareness (or are themselves a mentalist) per 6E1 p114.
 
 Telepathy does not damage STUN/BODY.
 """
@@ -18,7 +18,7 @@ from kirby_combat.tables import telepathy_degree
 class TelepathyResult:
     target_id: str
     target_ego: int
-    effect_total: int            # dice - Mental Defense, floored at 0 (6E1 p.151)
+    effect_total: int            # dice - Mental Defense, floored at 0 (6E1 p.149)
     margin: int
     degree: str                  # surface_thoughts | specific_memories | deep_thoughts | subconscious | none
     target_is_aware: bool
@@ -36,7 +36,7 @@ def resolve_telepathy(
         raise ValueError(
             f"Combatant {attacker.id} is not marked as mentalist; cannot use Telepathy"
         )
-    # 6E1 p.151: roll and total these dice, less any Mental Defense. This
+    # 6E1 p.149: roll and total these dice, less any Mental Defense. This
     # compared the bare dice with EGO.
     rolled = sum(effect_dice_values)
     total = max(0, rolled - int(target.md))
@@ -44,7 +44,7 @@ def resolve_telepathy(
     degree = telepathy_degree(total, target.ego)
 
     # Target only knows the telepath is poking around if they themselves are
-    # a mentalist or have explicit Mental Awareness (6E1 p116).
+    # a mentalist or have explicit Mental Awareness (6E1 p114).
     target_is_aware = bool(target.is_mentalist or target_has_mental_awareness)
 
     audit = [

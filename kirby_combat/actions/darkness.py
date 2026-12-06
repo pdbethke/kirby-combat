@@ -1,4 +1,4 @@
-"""Darkness — placing a field that senses cannot penetrate (6E1 p.188).
+"""Darkness — placing a field that senses cannot penetrate (6E1 p.186).
 
 **The rule, in our own words** (this project ships no rules text; open
 your own copy). Darkness fills an Area and makes it IMPENETRABLE to the
@@ -23,17 +23,17 @@ the reader to 6E2 for.
    characters stand inside the same field and see each other perfectly.
    ``perception._darkness_blocks`` tests the crossing OR either endpoint
    being inside, which covers all four arrangements.
-3. **The CV consequence is shared with Flash, not duplicated.** 6E1 p.188
-   and 6E2 p.9/p.127 are one rule about being unable to perceive with a
+3. **The CV consequence is shared with Flash, not duplicated.** 6E1 p.186
+   and 6E2 p.7/p.125 are one rule about being unable to perceive with a
    Targeting Sense, whatever took the Sense away. So Darkness reaches the
    CV seam through ``sense_penalties._targeting_senses_blocked`` — the
    same predicate Flash reaches it through. A second implementation would
    drift, and this engine has watched that happen before.
 
-**Placement.** 6E1 p.188 requires an Attack Roll against a target Area to
+**Placement.** 6E1 p.186 requires an Attack Roll against a target Area to
 put the field where the character wants it. It does not restate the
-target number there; 6E2 p.45 does, naming Darkness explicitly while
-setting an area-effecting attack against DCV 3, and 6E2 p.63 gives the
+target number there; 6E2 p.43 does, naming Darkness explicitly while
+setting an area-effecting attack against DCV 3, and 6E2 p.61 gives the
 same number for the target point of an Area Of Effect attack. So DCV 3 is
 grounded on a page that names this Power, not inferred from Barrier or
 Images (which happen to agree).
@@ -58,8 +58,8 @@ from datetime import datetime, timezone
 from kirby_combat.session.combat_session import CombatSession
 
 
-#: 6E2 p.45 — an area-effecting attack (Darkness is named) rolls against
-#: DCV 3. 6E2 p.63 gives the same number for an Area Of Effect target
+#: 6E2 p.43 — an area-effecting attack (Darkness is named) rolls against
+#: DCV 3. 6E2 p.61 gives the same number for an Area Of Effect target
 #: point, which is why a target's own DCV and any Dodge are irrelevant.
 AREA_DCV = 3
 

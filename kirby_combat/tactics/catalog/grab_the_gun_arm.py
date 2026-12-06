@@ -54,7 +54,7 @@ def _grabbable(situation: Situation) -> list:
 class GrabTheGunArm(Tactic):
     name = "grab_the_gun_arm"
     basis = Basis(
-        mechanism="6E2 p64",
+        mechanism="6E2 p65",
         judgement="a hand on the gun beats a shot at the man holding it",
     )
     #: Just under `disarm_the_armed` (41). Taking the weapon outright
@@ -87,7 +87,7 @@ class GrabTheGunArm(Tactic):
             tactic_name=self.name,
             rationale=(
                 f"{name} is within arm's length with his gun out. A Grab "
-                f"stops him firing without killing him (6E2 p64); it costs "
+                f"stops him firing without killing him (6E2 p62); it costs "
                 f"DCV while it holds, and he may break free."
             ),
             steps=[PlanStep(kind="grab", target_id=getattr(target, "id", None))],

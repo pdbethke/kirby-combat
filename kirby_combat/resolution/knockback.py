@@ -1,6 +1,6 @@
 """HERO System 6E knockback calculation.
 
-Per 6E2 p116 §DETERMINING KNOCKBACK:
+Per 6E2 p114 §DETERMINING KNOCKBACK:
     - Attacker rolls a fixed 2d6 (modified by attack/target type by adding or
       removing dice — Killing Attack +1d6 (more KB), fully-Resistant target
       +1d6, Hardened/Resistant +1d6, etc.) and subtracts the SUM from BODY rolled.
@@ -8,7 +8,7 @@ Per 6E2 p116 §DETERMINING KNOCKBACK:
     - Knockback Resistance is meters subtracted from the FINAL distance,
       NOT from BODY before the calculation.
 
-Per 6E2 p118 §Knockback Damage, the impact damage dice depend on what the
+Per 6E2 p116 §Knockback Damage, the impact damage dice depend on what the
 target slams into (the page's own three-line table):
     - Open ground: ¼ × meters in d6.
     - A structure, KB ≤ 2 × (PD + BODY): ½ × meters in d6, capped at PD + BODY,
@@ -34,7 +34,7 @@ from kirby_combat.template import CombatTemplate
 class ImpactTarget:
     """A structure the target may slam into. None means open ground.
 
-    6E2 p118: however much Knockback is rolled, a man hitting a structure takes
+    6E2 p116: however much Knockback is rolled, a man hitting a structure takes
     at most its PD plus BODY in dice; Knocked Back more than twice that in
     meters, he takes those dice, breaks through and keeps going, and otherwise
     he stops.
@@ -53,15 +53,15 @@ class ImpactTarget:
 
 
 def does_knockback(power) -> bool:
-    """Can this power knock anybody back at all (6E2 p.116)?
+    """Can this power knock anybody back at all (6E2 p.114)?
 
     Knockback is for attacks that do their damage by striking the target
     directly, such as punches, Blasts and Killing Attacks
     -- so physical and energy damage against PD or ED. Attacks that do no BODY,
     such as Mental Blasts and AVAD attacks, usually cause no Knockback. And No
-    Knockback (6E1 p.147) "never does Knockback".
+    Knockback (6E1 p.145) "never does Knockback".
 
-    Does Knockback (+1/4, HD's DOESKB; 6E1 p.335) lets an Attack Power that
+    Does Knockback (+1/4, HD's DOESKB; 6E1 p.333) lets an Attack Power that
     does no Knockback do some, counting the Normal Damage BODY of the effect
     dice even when the attack does no BODY -- which is the BODY
     `compute_damage` counts for every normal attack, AVAD included.
@@ -78,11 +78,11 @@ def does_knockback(power) -> bool:
 
 
 def knockback_body(power, body_rolled: int, bonus: int) -> int:
-    """The BODY the Knockback roll is subtracted from (6E2 p.116).
+    """The BODY the Knockback roll is subtracted from (6E2 p.114).
 
     The BODY rolled plus any BODY added for Knockback purposes (an Autofire
-    burst's +1 per further hit, 6E1 p.329), doubled for Double Knockback:
-    6E1 p.336, the BODY counts double for Knockback before the Knockback Roll,
+    burst's +1 per further hit, 6E1 p.327), doubled for Double Knockback:
+    6E1 p.334, the BODY counts double for Knockback before the Knockback Roll,
     and any BODY a power adds for Knockback is added before the doubling.
     """
     total = int(body_rolled) + int(bonus)
@@ -90,9 +90,9 @@ def knockback_body(power, body_rolled: int, bonus: int) -> int:
 
 
 def compute_impact_damage_dice(distance_m: float, impact_target: ImpactTarget | None) -> tuple[int, bool]:
-    """Compute (impact damage dice, target_passed_through) per 6E2 p118.
+    """Compute (impact damage dice, target_passed_through) per 6E2 p116.
 
-    Distance travelled before the impact does not matter (6E2 p.118: "there's
+    Distance travelled before the impact does not matter (6E2 p.116: "there's
     no 'deceleration'"): ``distance_m`` is the whole knockback rolled.
     """
     if distance_m <= 0:
@@ -105,7 +105,7 @@ def compute_impact_damage_dice(distance_m: float, impact_target: ImpactTarget | 
     cap = impact_target.pd + impact_target.body
     if impact_target.breakable and distance_m > impact_target.threshold_m:
         return (cap, True)
-    # 1d6 Normal Damage for each full 2m of Knockback (6E2 p.118), capped.
+    # 1d6 Normal Damage for each full 2m of Knockback (6E2 p.116), capped.
     return (min(int(distance_m) // 2, cap), False)
 
 
@@ -117,7 +117,7 @@ def compute_knockback(
     template: CombatTemplate,
     impact_target: ImpactTarget | None = None,
 ) -> KnockbackResult:
-    """Calculate knockback per 6E2 p116.
+    """Calculate knockback per 6E2 p114.
 
     Args:
         body: BODY rolled by the attack.
@@ -125,7 +125,7 @@ def compute_knockback(
             plus any bonus/penalty dice from attack type or environment.
             E.g., a vanilla Energy Blast against a non-resistant target rolls
             2d6 (2 values); a Killing Attack adds a die (3 values); see
-            6E2 p117 modifiers table.
+            6E2 p115 modifiers table.
         kb_resistance_m: Meters of Knockback Resistance the target has.
             Subtracted from the final distance, not from BODY.
         template: Active combat template. If template.use_knockback is False,
@@ -134,13 +134,13 @@ def compute_knockback(
             separate argument beside the template, and the two could
             disagree.
         impact_target: What the target slams into at the end of the knockback
-            path. None means open ground (default). Per 6E2 p118 the impact
+            path. None means open ground (default). Per 6E2 p116 the impact
             damage dice depend on the surface (ground=¼m, breakable=½m,
             immovable=PD+BODY).
 
     Returns:
         A :class:`~kirby_combat.models.KnockbackResult` describing the outcome.
-        ``damage_dice`` is the appropriate impact damage per 6E2 p118 based on
+        ``damage_dice`` is the appropriate impact damage per 6E2 p116 based on
         the supplied ``impact_target``.
     """
     audit: list[str] = []
@@ -152,7 +152,7 @@ def compute_knockback(
 
     kb_roll = sum(knockback_dice)
     audit.append(
-        f"KB dice rolled: {knockback_dice} → sum={kb_roll} (per 6E2 p116, 2d6 + modifiers)"
+        f"KB dice rolled: {knockback_dice} → sum={kb_roll} (per 6E2 p114, 2d6 + modifiers)"
     )
 
     # BODY − KB-roll, floored at 0
@@ -171,14 +171,14 @@ def compute_knockback(
     )
 
     if distance <= 0:
-        # 6E2 p.116: a result of 0 knocks the defender down.
+        # 6E2 p.114: a result of 0 knocks the defender down.
         # RULING: only a BODY-minus-roll of exactly 0 knocks him down. A
         # positive result that Knockback Resistance cancels leaves him
         # standing -- the Power exists to keep a man on his feet, and the
         # page's Knockdown sentence is about the roll, not the remainder.
         knocked_down = body - kb_roll == 0
         audit.append(
-            "Knocked Down (BODY - KB roll = 0, 6E2 p116)." if knocked_down
+            "Knocked Down (BODY - KB roll = 0, 6E2 p114)." if knocked_down
             else "Knockback fully resisted (distance ≤ 0).")
         return KnockbackResult(
             dice=len(knockback_dice),
@@ -190,11 +190,11 @@ def compute_knockback(
             audit=audit,
         )
 
-    # Impact damage per 6E2 p118: depends on what the target slams into.
+    # Impact damage per 6E2 p116: depends on what the target slams into.
     damage_dice, passed_through = compute_impact_damage_dice(distance, impact_target)
     if impact_target is None:
         audit.append(
-            f"Impact damage (open ground, ¼ × m per 6E2 p118): {int(distance)}//4 = {damage_dice}d6"
+            f"Impact damage (open ground, ¼ × m per 6E2 p116): {int(distance)}//4 = {damage_dice}d6"
         )
     elif passed_through:
         audit.append(

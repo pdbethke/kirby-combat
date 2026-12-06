@@ -39,7 +39,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-#: Gear is bought with MONEY (6E2 p.200), as in `the_ok_corral`. The guns
+#: Gear is bought with MONEY (6E2 p.198), as in `the_ok_corral`. The guns
 #: here are authored `AttackPower`s on synthetic men, not Equipment
 #: purchases, so no man owns a money weapon: there is no Weapon Familiarity
 #: group to state (`weapon_groups`) and no STR Minimum to read, and the
@@ -134,7 +134,7 @@ def the_cast() -> list:
         _man("morgan_earp", "Morgan Earp", law, dex=13, spd=3, ocv=6, dcv=4,
              stun=24, body=10, attacks=[revolver("Colt revolver")]),
         # Doc Holliday was a dentist, which in HERO terms is Paramedics
-        # -- and 6E2 p.109 makes that the roll that stops a man at 0 or
+        # -- and 6E2 p.107 makes that the roll that stops a man at 0 or
         # negative BODY bleeding to death. In a fight where three men go
         # down it is the most consequential thing on his sheet after the
         # coach gun.
@@ -166,10 +166,10 @@ def the_cast() -> list:
 #: rule paths, measured over the first sixty.
 #:
 #: 59 reaches twenty of them: eight different Hit Locations including a
-#: Head and a Vitals, both bleeding rules (6E2 p.109's bleed-out and
-#: p.115's wound), Stunned, Knocked Out and Dying, a cover penalty, and a
+#: Head and a Vitals, both bleeding rules (6E2 p.107's bleed-out and
+#: p.113's wound), Stunned, Knocked Out and Dying, a cover penalty, and a
 #: shot whose Hit Location roll finds the cover instead of the man
-#: (6E2 p.45). An Earp goes down, which history is clear did not happen
+#: (6E2 p.43). An Earp goes down, which history is clear did not happen
 #: and which this file no longer optimises against.
 #:
 #: WHAT SIXTY SEEDS NEVER REACHED is the more useful half of the
@@ -389,10 +389,10 @@ def the_fight(seed: int = DEMO_SEED, *, chooser=None):
     cast = the_cast()
     scene = the_scene()
 
-    # 6E2 p.115's optional Bleeding rules, ON. The page frames them as a
+    # 6E2 p.113's optional Bleeding rules, ON. The page frames them as a
     # choice -- Where a wounded man gets medical care straight away the Bleeding
     # rules need not be used -- and a gunfight behind a saloon in 1881 is the
-    # case they were written for. 6E2 p.109's bleeding to DEATH is core and
+    # case they were written for. 6E2 p.107's bleeding to DEATH is core and
     # applies either way.
     template = replace(RAW_HEROIC, use_bleeding_rules=True)
 

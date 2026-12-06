@@ -1,9 +1,9 @@
 """Line-of-sight gating for ranged attacks.
 
 Composes scene.geometry.line_of_sight_clear (raycast against walls) with the
-Indirect advantage carve-out per 6E1 p339 §USING INDIRECT POWERS IN COMBAT.
+Indirect advantage carve-out per 6E1 p337 §USING INDIRECT POWERS IN COMBAT.
 
-Per 6E1 p339:
+Per 6E1 p337:
     Indirect does not get past the target's own defenses; it only moves where
     the attack starts to the far side of an obstacle, or gives it a path around
     the obstacle to the target point.
@@ -39,7 +39,7 @@ def has_line_of_sight(
     the two positions occludes (per scene.geometry.first_blocking_surface).
 
     If `indirect_advantage` is True, LoS is unconditionally True per
-    6E1 p339 §Indirect — the attacker may aim around obstacles via an
+    6E1 p337 §Indirect — the attacker may aim around obstacles via an
     altered Source Point.
     """
     if indirect_advantage:
@@ -48,7 +48,7 @@ def has_line_of_sight(
         return False
     # A solid floor blocks sight as surely as a wall. Surfaces were never
     # consulted here, so a combatant under a rooftop could be seen and shot
-    # through it (6E1 p150 -- LOS is perceiving him directly with a Targeting
+    # through it (6E1 p148 -- LOS is perceiving him directly with a Targeting
     # Sense). Checked after walls so the cheaper, far more common wall gate
     # short-circuits first.
     return first_blocking_surface(

@@ -1,9 +1,9 @@
 """Which identity a character is in, and what he owns in it.
 
-THE RULE. 6E1 p.388: a power bought Only In Alternate Identity works only while
-he is in that identity. HD's xmlid for that Limitation is ``OIHID``. And p.389:
+THE RULE. 6E1 p.386: a power bought Only In Alternate Identity works only while
+he is in that identity. HD's xmlid for that Limitation is ``OIHID``. And p.387:
 the change takes a Full Phase or more, and he does nothing else meanwhile.
-6E1 p.133 says the same from the other side: activating a Power is a Zero
+6E1 p.131 says the same from the other side: activating a Power is a Zero
 Phase Action, some Powers, such as those with Extra Time or Only In Alternate
 Identity, take longer to turn on, usually a Full Phase.
 
@@ -28,12 +28,12 @@ THE CHANGE. ``identity_change_offer`` builds the menu's offer and
 ``apply_event`` folds onto the combatant --- so a fight rebuilt from its log
 is in the same identity as the fight that ran.
 
-RULING (6E1 p.389 leaves it to the GM). The Limitation requires that the change
+RULING (6E1 p.387 leaves it to the GM). The Limitation requires that the change
 takes at least a Full Phase, and/or has other difficulties. This engine rules
 the change a Full Phase Action, and a Zero Phase Action for a character who has
 bought the means to change instantly: the Instant Change Adder on Shape Shift
-or Multiform (6E1 p.272, p.281: may change shape as a Zero Phase Action), or
-the Cosmetic Transform the book names Instant Change (6E1 p.133 points to it at
+or Multiform (6E1 p.270, p.279: may change shape as a Zero Phase Action), or
+the Cosmetic Transform the book names Instant Change (6E1 p.131 points to it at
 6E1 p.307 for characters who change their clothes). Such a character's OIAID is
 justified by the "other difficulties" branch, which is the GM's to enforce
 outside the fight.
@@ -51,13 +51,13 @@ if TYPE_CHECKING:
     from kirby_combat.enumeration import LegalAction
     from kirby_combat.session.combat_session import CombatSession
 
-#: HD's xmlid for the Only In Alternate Identity Limitation (6E1 p.388).
+#: HD's xmlid for the Only In Alternate Identity Limitation (6E1 p.386).
 OIHID = "OIHID"
 
 #: The menu kinds. Two, because the loop reads the TIME a change takes off
 #: the kind, exactly as it reads a Presence Attack's: a Full Phase change
-#: spends the Phase and is excluded from a Half Phase (6E2 p.139's very
-#: impressed man); a Zero Phase one leaves the Phase his (6E1 p.272).
+#: spends the Phase and is excluded from a Half Phase (6E2 p.137's very
+#: impressed man); a Zero Phase one leaves the Phase his (6E1 p.270).
 CHANGE_IDENTITY = "change_identity"
 CHANGE_IDENTITY_INSTANT = "change_identity_instant"
 IDENTITY_KINDS = frozenset({CHANGE_IDENTITY, CHANGE_IDENTITY_INSTANT})
@@ -69,12 +69,12 @@ _PURCHASE_SECTIONS = frozenset({
     "powers", "equipment", "martial_arts", "skills", "talents", "perks",
 })
 
-#: The Adder that makes a change of form a Zero Phase Action (6E1 p.272
-#: Multiform, p.281 Shape Shift).
+#: The Adder that makes a change of form a Zero Phase Action (6E1 p.270
+#: Multiform, p.279 Shape Shift).
 _INSTANT_CHANGE_ADDER = "INSTANTCHANGE"
 
 #: The book's own name for the clothing-changing Cosmetic Transform (6E1
-#: p.133, p.307). Matched on the Transform's name or alias because the build
+#: p.131, p.307). Matched on the Transform's name or alias because the build
 #: carries nothing else that says what a Cosmetic Transform changes; a
 #: TRANSFORM of another option never matches.
 _INSTANT_CHANGE_NAME = "instant change"
@@ -158,7 +158,7 @@ def _purchases(build: Any) -> Iterable[Any]:
 def build_has_alternate_identity(build: Any) -> bool:
     """Does anything on this build depend on which identity he is in?
 
-    6E1 p.388: only a character who keeps two separate identities may take this
+    6E1 p.386: only a character who keeps two separate identities may take this
     Limitation --- so a build carrying it has two, and one
     without it has nothing a change would alter.
     """
@@ -198,9 +198,9 @@ def identity_change_offer(actor: Any) -> "LegalAction | None":
     kind = CHANGE_IDENTITY_INSTANT if instant else CHANGE_IDENTITY
     going_to_hero = not actor.state.in_hero_id
     where = "into his Hero identity" if going_to_hero else "out of his Hero identity"
-    cost = ("a Zero Phase Action with Instant Change (6E1 p.272); his Phase "
+    cost = ("a Zero Phase Action with Instant Change (6E1 p.270); his Phase "
             "goes on" if instant else
-            "a Full Phase Action, and he can do nothing else (6E1 p.389)")
+            "a Full Phase Action, and he can do nothing else (6E1 p.387)")
     return LegalAction(
         action_id=f"{kind}:{'hero' if going_to_hero else 'civilian'}",
         kind=kind,
@@ -208,7 +208,7 @@ def identity_change_offer(actor: Any) -> "LegalAction | None":
         power_xmlid=None,
         power_name=None,
         summary=(f"Change {where}: {cost}. What he bought Only In "
-                 f"Alternate Identity works only in it (6E1 p.388)."),
+                 f"Alternate Identity works only in it (6E1 p.386)."),
     )
 
 

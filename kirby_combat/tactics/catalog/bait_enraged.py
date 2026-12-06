@@ -1,6 +1,6 @@
 """Bait an Enraged enemy into hitting their teammate.
 
-HERO 6E ENRAGED disadvantage (6E1 p426): when the trigger condition
+HERO 6E ENRAGED disadvantage (6E1 p422): when the trigger condition
 fires, the character must roll their EGO to retain control. On
 failure they enter a Berserk-like state — attacking the nearest
 target (which may be an ally if positioned well).
@@ -29,7 +29,7 @@ from kirby_combat.tactics.library import register
 @register
 class BaitEnraged(Tactic):
     name = "bait_enraged"
-    basis = Basis(mechanism="6E1 p426", judgement="an enraged enemy loses its CV bonuses and its judgement")
+    basis = Basis(mechanism="6E1 p422", judgement="an enraged enemy loses its CV bonuses and its judgement")
     priority = 50
     narrative_summary = (
         "Taunt an enemy with the ENRAGED disadvantage into attacking "

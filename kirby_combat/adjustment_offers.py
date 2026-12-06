@@ -14,11 +14,11 @@ WHAT CHANGED (2026-10-26):
   special-effect group such as "Fire Powers", or a ratio split it cannot
   read) is NOT OFFERED: an offer the resolver would have to guess at is
   the shape this engine has removed everywhere else.
-- Aid and Healing are No Range (6E1 p.169; Healing p.233): an ally across the map
-  is not offered. Drain's range is "10m x Base Points" (p.197), Dispel's
-  the same (p.195); both come from the cost engine.
+- Aid and Healing are No Range (6E1 p.167; Healing p.232): an ally across the map
+  is not offered. Drain's range is "10m x Base Points" (p.195), Dispel's
+  the same (p.193); both come from the cost engine.
 - Healing is offered only on someone who has lost something it restores:
-  Healing only restores Characteristics or Powers that were lost or lowered (6E1 p.234).
+  Healing only restores Characteristics or Powers that were lost or lowered (6E1 p.232).
 """
 from __future__ import annotations
 
@@ -39,15 +39,15 @@ _EPS_M = 1e-6
 
 
 def _powers(actor, xmlid: str) -> list:
-    """What he owns in the identity he is in (6E1 p.388; `identity.py`), each
-    framework slot at its split (6E1 p.404-406, a 6d6 STR Drain that has taken
-    40 points leaves him only 4d6, p.405): a slot holding nothing is not
+    """What he owns in the identity he is in (6E1 p.386; `identity.py`), each
+    framework slot at its split (6E1 p.402-404, a 6d6 STR Drain that has taken
+    40 points leaves him only 4d6, p.403): a slot holding nothing is not
     offered
     (`HeroCombatant.powers_at_split`)."""
     return actor.powers_at_split({xmlid})
 
 
-#: The Time Chart's steps, in Segments (6E2 p.18: a Segment is a second),
+#: The Time Chart's steps, in Segments (6E2 p.16: a Segment is a second),
 #: largest first, for saying how far apart a Damage Over Time's increments are.
 _TIME_WORDS = ((604800, "Week"), (86400, "Day"), (3600, "Hour"),
                (60, "Minute"), (12, "Turn"), (1, "Segment"))
@@ -62,7 +62,7 @@ def _interval_text(segments: int) -> str:
 
 
 def over_time_text(power) -> str:
-    """What a Damage Over Time does, for the offer's line (6E1 p.331-332).
+    """What a Damage Over Time does, for the offer's line (6E1 p.329-330).
 
     Without it a page offered Blight's Acute Disease as "1d6 Character
     Points" --- one roll --- beside a 4d6 Killing Attack, and he rightly
@@ -78,11 +78,11 @@ def over_time_text(power) -> str:
     every = _interval_text(int(dot.interval_segments))
     text = (f". DAMAGE OVER TIME: nothing on the hit; then {dot.increments} "
             f"increments of {_dice_text(power)}, one every {every}, the first "
-            f"{every} after it lands (6E1 p331)")
+            f"{every} after it lands (6E1 p329)")
     text += ("; his Power Defense counts once across them all" if dot.one_defense
              else "; his Power Defense against each")
     if dot.lockout:
-        text += "; Lock Out: no second use on him until it has run (6E1 p332)"
+        text += "; Lock Out: no second use on him until it has run (6E1 p330)"
     return text
 
 
@@ -113,14 +113,14 @@ def _in_range(actor, other, power, scene, distances, *, sight: "Sight") -> bool:
     A RANGED power reaches only a man he perceives, friend or foe, read
     through the one door the menu's gate reads (`sight.Sight.of`, with this
     Phase's recorded perception dice; fix round 1, review M5):
-    - Line Of Sight (RULING F4, 6E1 p.346): any distance at which he
+    - Line Of Sight (RULING F4, 6E1 p.344): any distance at which he
       perceives him, not metres.
-    - Standard Range (RULING F11, controller 2026-12-05; 6E2 p.9: a
+    - Standard Range (RULING F11, controller 2026-12-05; 6E2 p.7: a
       character uses a Targeting Sense to aim at his target): within range
       AND perceived. Before, an Aid at a friend was gated by metres alone,
       so a man was offered an Aid at an Invisible friend 20 m off.
     An enemy's offer is gated again by the menu's gate, which reads the same
-    door and so cannot disagree. Touch (no range) is not gated: 6E2 p.9 lets
+    door and so cannot disagree. Touch (no range) is not gated: 6E2 p.7 lets
     him act in HTH against a man he cannot perceive, at a penalty.
     """
     if other.id == actor.id:
@@ -140,7 +140,7 @@ def _in_range(actor, other, power, scene, distances, *, sight: "Sight") -> bool:
 
 def _has_lost(target, chars) -> bool:
     """Has he lost something this Healing restores: damage, or a Drain
-    (6E1 p.234, lost in any way, such as to a Drain)? A live net Drain
+    (6E1 p.232, lost in any way, such as to a Drain)? A live net Drain
     is on his ``state.drains`` (`adjustments.project_onto`)."""
     from kirby_combat.adjustments import _stat_attr
 
@@ -182,7 +182,7 @@ def adjustment_offers(
         ))
 
     def _choosing(kind, target, power, verb, who, tail) -> bool:
-        """A Variable Effect power (6E1 p.144-145): ONE offer that carries
+        """A Variable Effect power (6E1 p.142-143): ONE offer that carries
         the choice, the seat names the characteristics. True when offered."""
         choice = characteristic_choice(power)
         if choice is None:
@@ -192,7 +192,7 @@ def adjustment_offers(
                f"{verb} {who}'s {choice.count} Characteristic"
                f"{'s' if choice.count > 1 else ''} OF YOUR CHOICE, each at full "
                f"effect ({_dice_text(power)} Character Points{tail}; Variable "
-               f"Effect, 6E1 p144). Answer with this id plus the "
+               f"Effect, 6E1 p142). Answer with this id plus the "
                f"characteristics, e.g. <id>{example}; choose from "
                f"{', '.join(choice.domain)}",
                suffix=CHOICE_SUFFIX, choice=choice)
@@ -213,12 +213,12 @@ def adjustment_offers(
                 _offer("aid", friend, ap,
                        f"AID {who}'s {named} ({_dice_text(ap)} Character Points; "
                        f"half effect on a defence; fades 5 points a Turn, "
-                       f"6E1 p169)")
+                       f"6E1 p167)")
                 continue
             for target in power_targets_on(ap, friend):
                 _offer("aid", friend, ap,
                        f"AID {who}'s {ap.input} ({_dice_text(ap)} Character "
-                       f"Points of extra dice; fades 5 a Turn, 6E1 p169)",
+                       f"Points of extra dice; fades 5 a Turn, 6E1 p167)",
                        suffix=power_action_suffix(target))
 
     for ap in _powers(actor, "HEALING"):
@@ -234,7 +234,7 @@ def adjustment_offers(
             named = " and ".join(c.xmlid for c in chars)
             _offer("heal", friend, ap,
                    f"HEAL {who}'s {named} ({_dice_text(ap)}; up to his full "
-                   f"value, does not fade; stops Bleeding, 6E1 p234)")
+                   f"value, does not fade; stops Bleeding, 6E1 p232)")
 
     for ap in _powers(actor, "DRAIN"):
         chars = characteristic_targets(ap)
@@ -252,13 +252,13 @@ def adjustment_offers(
                        f"DRAIN {_friendly(enemy)}'s {named} ({_dice_text(ap)} "
                        f"Character Points less his Power Defense, on an Attack "
                        f"Roll; half effect on a defence; returns 5 a Turn, "
-                       f"6E1 p197)")
+                       f"6E1 p195)")
                 continue
             for target in power_targets_on(ap, enemy):
                 _offer("drain", enemy, ap,
                        f"DRAIN {_friendly(enemy)}'s {ap.input} "
                        f"({_dice_text(ap)} Character Points of its dice, on an "
-                       f"Attack Roll; returns 5 a Turn, 6E1 p197)",
+                       f"Attack Roll; returns 5 a Turn, 6E1 p195)",
                        suffix=power_action_suffix(target))
     return out
 
@@ -270,7 +270,7 @@ def dispel_offers(
 ) -> list:
     """One Dispel offer per enemy power the Dispel is bought against.
 
-    The power is named on the offer (6E1 p.195: he names the power or ability
+    The power is named on the offer (6E1 p.193: he names the power or ability
     he means to Dispel); the old offer said "one of his defenses" and let the
     resolver pick the biggest.
     """
@@ -292,7 +292,7 @@ def dispel_offers(
                         f"DISPEL {_friendly(enemy)}'s {name} ({_dice_text(ap)} "
                         f"less his Power Defense must beat its {resistance(power)} "
                         f"Active Points, on an Attack Roll; off until he turns "
-                        f"it back on at his next Phase, 6E1 p195)"
+                        f"it back on at his next Phase, 6E1 p193)"
                     ) + limitation_label(actor, ap),
                     _attack_view=ap,
                 ))

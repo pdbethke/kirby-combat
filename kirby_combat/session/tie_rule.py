@@ -1,6 +1,6 @@
 """How a campaign settles two combatants acting on the same DEX.
 
-6E2 p.21 gives a default and an explicit alternative:
+6E2 p.19 gives a default and an explicit alternative:
 
     the GM has both men roll DEX, and whoever makes it by more goes first
 
@@ -20,11 +20,11 @@ from kirby_cost.engine.rolls import characteristic_roll
 class TieRule(Enum):
     """A campaign's chosen method for breaking a DEX tie in acting order."""
 
-    #: 6E2 p.21 default: both combatants roll a DEX Roll; whoever succeeds
+    #: 6E2 p.19 default: both combatants roll a DEX Roll; whoever succeeds
     #: by the most acts first.
     DEX_ROLL = "dex_roll"
 
-    #: 6E2 p.21's stated alternative: highest INT acts first, PRE as the
+    #: 6E2 p.19's stated alternative: highest INT acts first, PRE as the
     #: fallback when INT also ties.
     INT_THEN_PRE = "int_then_pre"
 
@@ -34,10 +34,10 @@ class TieRule(Enum):
 
 
 def dex_roll_target(dex: int) -> int:
-    """The 3d6 target for a contested DEX Roll (6E2 p.21), given PRINTED DEX.
+    """The 3d6 target for a contested DEX Roll (6E2 p.19), given PRINTED DEX.
 
     Callers MUST pass printed DEX (`stats.dex`), never any effective/boosted
-    DEX. 6E1 p.116 is explicit that a power like Lightning Reflexes which
+    DEX. 6E1 p.114 is explicit that a power like Lightning Reflexes which
     lets a character act sooner does not touch his Skill Rolls: his Agility
     Skill Rolls stay at 12-. Lightning Reflexes' effective-DEX boost
     applies to acting order only -- this function must never be handed

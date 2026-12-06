@@ -88,7 +88,7 @@ def hand_offers(session: "CombatSession", actor: Any) -> list:
                 action_id=f"{DROP}:{weapon_id}", kind=DROP, target_id=None,
                 power_xmlid=None, power_name=name,
                 summary=(f"Let your {name} fall at your feet: a Zero Phase Action; "
-                         f"picking it up again is a Half Phase (6E2 p.25)")))
+                         f"picking it up again is a Half Phase (6E2 p.23)")))
     return out
 
 

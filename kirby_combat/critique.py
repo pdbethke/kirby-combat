@@ -41,7 +41,7 @@ _ATTACK_KINDS = frozenset({"attack", "strike", "move_strike", "move_through",
 #: module indicts only what cannot work at all.
 _BEST_DIE = 6
 
-#: The best a killing attack's ½d6 STUN multiplier can return (6E2 p.100).
+#: The best a killing attack's ½d6 STUN multiplier can return (6E2 p.98).
 _BEST_STUN_MULT = 3
 
 
@@ -176,7 +176,7 @@ def _scenery(situation, action) -> Finding | None:
 def _wasted(situation, action) -> Finding | None:
     """A Phase spent buying something the actor already has.
 
-    A Recover costs the whole Phase (6E2 p.58). At full STUN, BODY and END
+    A Recover costs the whole Phase (6E2 p.56). At full STUN, BODY and END
     it buys nothing at all, and the actor stood still to buy it.
     """
     if action.kind != "recover":
@@ -221,7 +221,7 @@ def _best_case(power, target, template) -> tuple[int, int] | None:
     # lethal to the head. The neutral body (no location) is the honest
     # comparison.
     # Every die the attack draws, both Reduced Penetration packets included
-    # (6E1 p.390): the count is `dice_to_roll`'s, as at the attack door.
+    # (6E1 p.388): the count is `dice_to_roll`'s, as at the attack door.
     from kirby_combat.resolution.reduced_penetration import dice_to_roll
 
     rolled = [_BEST_DIE] * dice_to_roll(power, dice_count)
@@ -237,7 +237,7 @@ def _best_case(power, target, template) -> tuple[int, int] | None:
     damage = compute_damage(power, dice, template)
     defense = compute_defense(target, power)
 
-    # The attack door's own reading (BODY packet by packet, 6E1 p.390;
+    # The attack door's own reading (BODY packet by packet, 6E1 p.388;
     # STUN on the whole roll), on the neutral body: no Hit Location.
     from kirby_combat.resolution.damage_taken import through_defenses
 
@@ -250,7 +250,7 @@ def _best_case_against_terrain(situation, power, action) -> tuple[int, int] | No
     """(0, BODY) through a construct's DEF on the luckiest roll.
 
     Asks `apply_attack_to_construct`, which owns the rules a wall answers
-    to -- including 6E2 p.173's parenthesised Normal Defense, which does
+    to -- including 6E2 p.171's parenthesised Normal Defense, which does
     not apply against Killing damage at all. STUN is always 0 because a
     wall has none to lose.
 
@@ -274,7 +274,7 @@ def _best_case_against_terrain(situation, power, action) -> tuple[int, int] | No
     if dice_count <= 0:
         return None
     # Every die the attack draws, both Reduced Penetration packets included
-    # (6E1 p.390): the count is `dice_to_roll`'s, as at the attack door.
+    # (6E1 p.388): the count is `dice_to_roll`'s, as at the attack door.
     from kirby_combat.resolution.reduced_penetration import dice_to_roll
 
     rolled = [_BEST_DIE] * dice_to_roll(power, dice_count)

@@ -77,7 +77,7 @@ class _MinimalHero:
         self.complications: list = []
         self.equipment: list = []
         # The template's rates for the movement characteristics (LVLCOST per
-        # LVLVAL), which price a move's END (6E1 p.158).
+        # LVLVAL), which price a move's END (6E1 p.156).
         self.characteristics = [
             _Rate("RUNNING", 1.0, 1.0), _Rate("LEAPING", 1.0, 2.0),
         ]

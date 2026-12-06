@@ -1,9 +1,9 @@
 """Nerve: the PRE Roll a man makes when his side is breaking, and what failing does.
 
-THE RULE. Western Hero p.128, on PRE Rolls: PRE rolls can help settle how a man
+THE RULE. Western Hero p.121, on PRE Rolls: PRE rolls can help settle how a man
 reacts where no Presence Attack is involved, such as rolling PRE for someone
-hopelessly outnumbered to see whether he stands. 6E1 p.47: PRE is "bravery,
-confidence". And the outcome the book already names, 6E2 p.139 (a cowed
+hopelessly outnumbered to see whether he stands. 6E1 p.45: PRE is "bravery,
+confidence". And the outcome the book already names, 6E2 p.137 (a cowed
 man): he may give up, flee or faint.
 
 RULINGS (Peter, 2026-11-27), because the book leaves when, by how much and
@@ -43,7 +43,7 @@ HELD, FLED, SURRENDERED = "held", "fled", "surrendered"
 COWARD_MODERATE, COWARD_STRONG = -3, -5
 PER_WOUND = -1
 UNARMED = -2
-#: Western Hero and 6E2 p.105's ladder of how hurt: a quarter of his STUN.
+#: Western Hero and 6E2 p.103's ladder of how hurt: a quarter of his STUN.
 STUN_QUARTER = 4
 
 #: What a fleeing man may do: break off (`disengage`) and nothing else. He

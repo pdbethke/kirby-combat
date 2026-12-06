@@ -59,7 +59,7 @@ def _best_ranged_attack(situation: "Situation") -> Any | None:
     for a in getattr(situation.actor, "attacks", []):
         if (
             (a.damage_dice or 0) > 0
-            and a.is_ranged          # Line Of Sight too (6E1 p.346)
+            and a.is_ranged          # Line Of Sight too (6E1 p.344)
             and (a.xmlid or "").upper() not in _MENTAL_XMLIDS
         ):
             if best is None or a.damage_dice > best.damage_dice:
@@ -73,7 +73,7 @@ def _is_melee(attack: Any) -> bool:
     Used by close_and_strike, grab_and_throw, abort_to_block,
     mobility_defense and any defensive tactic that verifies HTH capacity.
     """
-    return not attack.is_ranged     # a Line Of Sight attack is ranged (6E1 p.346)
+    return not attack.is_ranged     # a Line Of Sight attack is ranged (6E1 p.344)
 
 
 def _has_ranged_enemy(situation: "Situation") -> bool:
@@ -82,7 +82,7 @@ def _has_ranged_enemy(situation: "Situation") -> bool:
         for a in getattr(e, "attacks", []):
             if (
                 (a.damage_dice or 0) > 0
-                and a.is_ranged      # Line Of Sight too (6E1 p.346)
+                and a.is_ranged      # Line Of Sight too (6E1 p.344)
                 and (a.xmlid or "").upper() not in _MENTAL_XMLIDS
             ):
                 return True

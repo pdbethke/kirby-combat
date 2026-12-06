@@ -1,10 +1,10 @@
 """Use a Presence Attack to demoralize an opponent.
 
-HERO 6E Presence Attack (6E2 p.138-139): roll PRE/5 d6 against the
+HERO 6E Presence Attack (6E2 p.136-137): roll PRE/5 d6 against the
 target's PRE. At least his PRE: impressed (he hesitates). PRE +10: very
 impressed (only a Half Phase next Phase). PRE +20: awed (he does not act for
 a Full Phase, ½ DCV). PRE +30: cowed (0 DCV; he may surrender or run).
-Each repeat at the same man is 1d6 less (6E2 p.140).
+Each repeat at the same man is 1d6 less (6E2 p.138).
 
 0.32 told the reader "OCV/DCV drops by 1-3", which is no tier of the book's,
 and stayed on the page after his Presence Attacks had done nothing. Blight
@@ -27,10 +27,10 @@ from kirby_combat.tactics.library import register
 @register
 class PresenceAttackDemoralize(Tactic):
     name = "presence_attack_demoralize"
-    basis = Basis(mechanism="6E2 p129", judgement="a PRE attack costs no END and can end a fight without a hit")
+    basis = Basis(mechanism="6E2 p135", judgement="a PRE attack costs no END and can end a fight without a hit")
     priority = 25
     narrative_summary = (
-        "A Presence Attack rolls PRE/5 d6 against his PRE (6E2 p138): at "
+        "A Presence Attack rolls PRE/5 d6 against his PRE (6E2 p136): at "
         "least his PRE he hesitates; +10 he gets only a Half Phase next "
         "Phase; +20 he loses a Full Phase and is at half DCV; +30 he is at "
         "0 DCV and may run or surrender. Each repeat at the same man is 1d6 "
@@ -93,7 +93,7 @@ class PresenceAttackDemoralize(Tactic):
                 notes=(
                     f"Roll {pre_dice}d6 PRE attack vs {best_target.id} "
                     f"(target PRE {best_target.combat_stats().pre}). "
-                    f"PRE diff = +{best_diff}; tiers (6E2 p138): his PRE "
+                    f"PRE diff = +{best_diff}; tiers (6E2 p136): his PRE "
                     f"impressed, +10 very impressed, +20 awed, +30 cowed."
                 ),
                 params={"pre_dice": pre_dice,

@@ -71,7 +71,7 @@ def damage_rolls(dice: int) -> tuple[tuple[tuple[int, ...], float], ...]:
 
     A damage roll is read by its total (Normal STUN, Killing BODY) and by
     its Normal BODY (0 for a 1, 1 for a 2-5, 2 for a 6: a Normal attack's
-    BODY, and Penetrating's minimum, 6E1 p.344). Any two rolls agreeing on
+    BODY, and Penetrating's minimum, 6E1 p.342). Any two rolls agreeing on
     both read the same, so one stands for all of them.
     """
     from kirby_combat.resolution.damage import _body_for_normal_die
@@ -92,7 +92,7 @@ def split_rolls(power: Any, whole: int) -> tuple[tuple[list[int], float], ...]:
     """Every roll a Reduced Penetration attack's dice can show, as faces in
     the order the attack door reads them (first packet, then second; a
     packet's 1/2d6 last within it, `reduced_penetration`), with its
-    probability (6E1 p.390).
+    probability (6E1 p.388).
 
     Each packet is enumerated by `damage_rolls` (one roll per distinct total
     and Normal BODY), so the packets stay apart: their BODY meets the
@@ -128,7 +128,7 @@ def to_hit_by_roll(attacker: Any, target: Any, power: Any, *,
     """``(probability, the engine's to-hit answer)`` for every 3d6 total.
 
     Mental attacks go through `resolve_mental_to_hit`, which charges no
-    Range Modifier (6E1 p.105) and on which a Dodge's DCV does nothing.
+    Range Modifier (6E1 p.148) and on which a Dodge's DCV does nothing.
     """
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.resolution.to_hit import resolve_to_hit
@@ -165,7 +165,7 @@ def expected_burst_hits(attacker: Any, target: Any, power: Any, shots: int, *,
                         distance_m: float | None = None, template: Any,
                         dcv_modifier: int = 0, ocv_modifier: int = 0) -> float:
     """The hits an Autofire burst of ``shots`` lands on him, on average (6E2
-    p.44, by `burst_hits_on`)."""
+    p.42, by `burst_hits_on`)."""
     from kirby_combat.actions.autofire import burst_hits_on
 
     return sum(w * burst_hits_on(r, shots) for w, r in to_hit_by_roll(
@@ -199,15 +199,15 @@ def average_through(power: Any, target: Any, template: Any, *,
     from kirby_combat.resolution.damage_taken import damage_taken, trimmed_power
     from kirby_combat.resolution.reduced_by_range import dc_loss_for
 
-    # THE DICE THE DOOR ROLLS: Reduced By Range's lost DCs (6E1 p.390) come
+    # THE DICE THE DOOR ROLLS: Reduced By Range's lost DCs (6E1 p.388) come
     # off before the roll, so the rolls enumerated are the thinned attack's.
     # `damage_taken` thins the real power itself, from the leading dice.
     shot = trimmed_power(power, dc_loss_for(power, distance_m))
     whole = int(shot.damage_dice)
     half = bool(shot.half_die)
     # An attack with no dice may still have pips: a 0d6+1 attack is +1 and
-    # nothing (6E2 p.99), and so is a Reduced Penetration packet (6E1
-    # p.390); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
+    # nothing (6E2 p.97), and so is a Reduced Penetration packet (6E1
+    # p.388); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
     if (whole <= 0 and not half and not bool(shot.plus_one)
             and not power.reduced_penetration):
         return Through()
@@ -252,9 +252,9 @@ class Expected:
 def expected(attacker: Any, target: Any, power: Any, *, shots: int = 1,
              distance_m: float | None = None, template: Any,
              dcv_modifier: int = 0, ocv_modifier: int = 0) -> Expected:
-    """P(hit), the hits (a burst of ``shots``, 6E2 p.44; 1 for one shot)
+    """P(hit), the hits (a burst of ``shots``, 6E2 p.42; 1 for one shot)
     and the STUN and BODY through his defences. Each Autofire hit is its own
-    damage roll against them (6E2 p.44: every Autofire shot is an attack of
+    damage roll against them (6E2 p.42: every Autofire shot is an attack of
     its own)."""
     kw = dict(distance_m=distance_m, template=template,
               dcv_modifier=dcv_modifier, ocv_modifier=ocv_modifier)
@@ -270,7 +270,7 @@ def expected(attacker: Any, target: Any, power: Any, *, shots: int = 1,
 def area_chance(session: Any, attacker: Any, named: Any, power: Any, *,
                 template: Any) -> float:
     """P(an Area Of Effect use hits its point), by the engine's own roll
-    against the point (6E1 p.321: DCV 3; DCV 0 within 2m or No Range)."""
+    against the point (6E1 p.319: DCV 3; DCV 0 within 2m or No Range)."""
     from kirby_combat.actions.area_attack import area_attack_roll
     from kirby_combat.models import AttackInput, DiceValues
 
@@ -286,14 +286,14 @@ def expected_area(session: Any, attacker: Any, named: Any, target: Any,
     RULING: a hit on the point lands on him at full dice, a miss misses him.
     The engine moves a missed point (`area_attack._deviate`) and an
     Explosion loses dice with distance; neither is priced, so a man near the
-    edge is priced as if at the centre. Reduced By Range (6E1 p.390) is
+    edge is priced as if at the centre. Reduced By Range (6E1 p.388) is
     priced, by his distance from the shooter.
     """
     chance = area_chance(session, attacker, named, power, template=template)
     if chance <= 0.0:
         return Expected(0.0, 0.0, 0.0, 0.0)
     # A Reduced By Range area thins by HIS distance from the shooter, as the
-    # Area door does (6E1 p.390; RULING (controller, 2026-12-03)). Read only
+    # Area door does (6E1 p.388; RULING (controller, 2026-12-03)). Read only
     # for that power: any other needs no distance. No position raises there.
     distance = None
     if power.reduced_by_range:
@@ -305,7 +305,7 @@ def expected_area(session: Any, attacker: Any, named: Any, target: Any,
 
 
 def block_chance(defender: Any, attacker: Any, *, session: Any) -> float:
-    """P(his Block succeeds) against ``attacker`` (6E2 p.59), as the roll
+    """P(his Block succeeds) against ``attacker`` (6E2 p.57), as the roll
     makes it: his Block OCV (`blocking.block_ocv`: his own Block maneuver's
     OCV and the fight's conditions and Grab, folded once, RULING F14)
     against the attacker's OCV with HIS conditions and Grab folded
@@ -333,7 +333,7 @@ def block_chance(defender: Any, attacker: Any, *, session: Any) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Stunning (6E2 p.106) and Coordinated Attacks (6E2 p.46)
+# Stunning (6E2 p.104) and Coordinated Attacks (6E2 p.44)
 # ---------------------------------------------------------------------------
 
 def stun_through_pmf(power: Any, target: Any, template: Any, *,
@@ -344,15 +344,15 @@ def stun_through_pmf(power: Any, target: Any, template: Any, *,
     from kirby_combat.resolution.damage_taken import damage_taken, trimmed_power
     from kirby_combat.resolution.reduced_by_range import dc_loss_for
 
-    # THE DICE THE DOOR ROLLS: Reduced By Range's lost DCs (6E1 p.390) come
+    # THE DICE THE DOOR ROLLS: Reduced By Range's lost DCs (6E1 p.388) come
     # off before the roll, so the rolls enumerated are the thinned attack's.
     # `damage_taken` thins the real power itself, from the leading dice.
     shot = trimmed_power(power, dc_loss_for(power, distance_m))
     whole = int(shot.damage_dice)
     half = bool(shot.half_die)
     # An attack with no dice may still have pips: a 0d6+1 attack is +1 and
-    # nothing (6E2 p.99), and so is a Reduced Penetration packet (6E1
-    # p.390); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
+    # nothing (6E2 p.97), and so is a Reduced Penetration packet (6E1
+    # p.388); the door resolves the pip (`reduced_penetration.whole_dice_rolled`).
     if (whole <= 0 and not half and not bool(shot.plus_one)
             and not power.reduced_penetration):
         return ((0, 1.0),)
@@ -397,10 +397,10 @@ def chance_to_stun(attacker: Any, target: Any, power: Any, *, con: int,
                    ocv_modifier: int = 0) -> float:
     """P(this attack leaves him Stunned), before it is rolled.
 
-    6E2 p.106: Stunned when the STUN one attack does after defences
+    6E2 p.104: Stunned when the STUN one attack does after defences
     "exceeds his CON" (strictly greater, as `determine_status_changes`
-    reads it). An Autofire hit is its own attack (6E2 p.44), so on its own a
-    burst Stuns if any one hit does. COORDINATED (6E2 p.46) the strike is
+    reads it). An Autofire hit is its own attack (6E2 p.42), so on its own a
+    burst Stuns if any one hit does. COORDINATED (6E2 p.44) the strike is
     one attack: the STUN of every hit is added to what the window has
     already dealt him this Segment (``already_pooled``, the engine's
     `coordination.pooled_stun`) and the total is checked against CON ---

@@ -48,7 +48,7 @@ def _expected_body(attack: Any) -> float:
 def _can_hurt(attack: Any, wall: Any) -> bool:
     """Whether this attack gets any BODY at all through that wall.
 
-    ARITHMETIC RATHER THAN JUDGEMENT. 6E2 p.172: an object takes BODY
+    ARITHMETIC RATHER THAN JUDGEMENT. 6E2 p.170: an object takes BODY
     damage reduced by its DEF, so an attack whose average BODY does not
     beat DEF never marks the wall however long it fires. A tactic whose
     basis is "cover the enemy is using is worth more destroyed than
@@ -67,7 +67,7 @@ def _can_hurt(attack: Any, wall: Any) -> bool:
     Harwood House. That is a SCALE defect in the scene, not something a
     tactic gate can fix.
 
-    6E2 p.173: a defense the Objects Table prints in parentheses is Normal
+    6E2 p.171: a defense the Objects Table prints in parentheses is Normal
     Defense and does not apply against Killing damage --- glass is
     (1)/(1)/1 --- so the Colt that cannot scratch the boarding house goes
     straight through a window. `apply_attack_to_construct` already reads

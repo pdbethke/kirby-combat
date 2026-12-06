@@ -1,6 +1,6 @@
 """Which hand holds each of a man's weapons.
 
-6E2 p.113: an Impairing wound to the hands, arms or shoulders is -3 OCV with
+6E2 p.111: an Impairing wound to the hands, arms or shoulders is -3 OCV with
 any attack made with that arm. `weapons` already knows WHO holds a weapon;
 this knows WHICH HAND, because a wound to the left arm does not spoil a gun
 in the right.
@@ -13,12 +13,12 @@ RULINGS (Peter, 2026-11-27):
   * A weapon its owner picks back up goes to a free hand, the right if both
     are free.
   * A weapon bought Two-Handed --- HD's ``REQUIREDHANDS`` option ``TWO``, the
-    Required Hands Limitation (6E2 p.202; 6E1 Limitations) --- needs both.
+    Required Hands Limitation (6E2 p.200; 6E1 Limitations) --- needs both.
     Read off the build: the Corral's Winchesters carry it, its Colts and
     coach gun do not.
 
 RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): a weapon
-picked up off the ground (6E2 p.25, a Half Phase) goes into the hands it
+picked up off the ground (6E2 p.23, a Half Phase) goes into the hands it
 needs, whoever picks it up --- both for a Two-Handed one, else the right if
 it is free, else the left (`hand_to_take`). With no free hand there is no
 pickup: none is offered (`actions.martial_offers.pick_up_offers`) and one
@@ -33,7 +33,7 @@ his grip on it ends.
 
 IN ANY FIGHT. A held weapon fills the hand it is in whatever the fight's
 gear economy: in a POINTS fight a picked-up Focus is no use to him (6E1
-p.382, `weapons`' ruling), but his hand is still full of it, so `free_hands`
+p.380, `weapons`' ruling), but his hand is still full of it, so `free_hands`
 counts it and a draw into that hand, or a further pickup, waits.
 
 A weapon out of its holder's hands (`weapons.holder_of` someone else, or on
@@ -41,7 +41,7 @@ the ground) has no grip: nothing he does with his arms touches it.
 
 RULING R6 (controller, 2026-12-03, on Peter's 2026-11-27 ruling extended to
 any holder 2026-12-03): a weapon TAKEN --- wrenched away by a Takeaway or a
-Disarming Throw (6E2 p.69; 6E1 p.379) --- goes into the taker's hands by the
+Disarming Throw (6E2 p.67; 6E1 p.377) --- goes into the taker's hands by the
 same rule (`hand_to_take`), its owner taking it back as anyone else. With
 the hands it needs full there is no Take: none is offered
 (`actions.martial_offers.maneuver_offers`) and one played anyway is
@@ -97,7 +97,7 @@ def hands_needed(purchase: Any) -> int:
     return 2 if required is not None and _option(required) == "TWO" else 1
 
 
-#: Required Hands options (6E2 p.202): One-Handed is the book's -0 case, so a
+#: Required Hands options (6E2 p.200): One-Handed is the book's -0 case, so a
 #: weapon with no REQUIREDHANDS modifier is ONE; this is the book's reading,
 #: not a default of ours.
 ONE, ONEANDAHALF, TWO = "ONE", "ONEANDAHALF", "TWO"
@@ -105,8 +105,8 @@ ONE, ONEANDAHALF, TWO = "ONE", "ONEANDAHALF", "TWO"
 
 def required_hands(purchase: Any) -> str:
     """``"ONE"``, ``"ONEANDAHALF"`` or ``"TWO"``: the purchase's Required
-    Hands (6E2 p.201-202). A purchase with no REQUIREDHANDS is One-Handed,
-    the -0 case of the table on 6E2 p.202. Any other option is refused."""
+    Hands (6E2 p.199-200). A purchase with no REQUIREDHANDS is One-Handed,
+    the -0 case of the table on 6E2 p.200. Any other option is refused."""
     from kirby_cost.model.modifiers import find_modifier
 
     from kirby_combat.power_modifiers import _option
@@ -189,7 +189,7 @@ def stated_grips(session: "CombatSession", combatant_id: str) -> dict[str, str]:
 
 def hand_to_take(free: frozenset[str], need: int) -> str | None:
     """Where a weapon needing ``need`` hands goes, given his ``free`` hands:
-    both for a Two-Handed weapon (6E2 p.202) when both are free; else the
+    both for a Two-Handed weapon (6E2 p.200) when both are free; else the
     right if it is free, else the left (the pickup ruling above). None when
     the hands it needs are full."""
     if need == 2:

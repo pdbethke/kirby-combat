@@ -6,7 +6,7 @@ in range, perceived, with ammunition --- and no gate is written twice. The
 resolvers are `loop/autofire_resolvers.py`; the rules, cited, are there.
 
 * `autofire:<target>:<power>:<shots>` --- the whole burst at one man (6E2
-  p.44), or at his spot for an Autofire Area (6E2 p.45). Offered for shots
+  p.42), or at his spot for an Autofire Area (6E2 p.43). Offered for shots
   of 2 or more: one shot is the plain `attack` offer already on the menu.
 * `autofire_spray:line:<power>:<shots>` with `target_ids` --- one shot at
   each man along a line, nearest first, as many as the shots reach (one
@@ -24,7 +24,7 @@ from typing import Any
 
 def _shots_available(power: Any, spent_charges: dict[str, int] | None) -> int:
     """The burst's shots: the power's maximum, cut to the Charges left
-    (6E1 p.329: pay END (or spend a Charge) for every shot)."""
+    (6E1 p.327: pay END (or spend a Charge) for every shot)."""
     shots = int(power.autofire.shots)
     capacity = getattr(power, "charges", None)
     if capacity is not None:
@@ -101,7 +101,7 @@ def autofire_offers(actor: Any, menu: list, *, enemies: list, scene: Any,
                     f"AUTOFIRE {pname} at {named[tid]}: {shots} shots, ONE Attack "
                     f"Roll{' against the target point (DCV 3)' if area else ''}; "
                     f"hits once, +1 hit per 2 points it makes the roll by "
-                    f"(6E2 p.44{'-45' if area else ''}); END for every shot"
+                    f"(6E2 p.42{'-45' if area else ''}); END for every shot"
                 ),
                 _attack_view=power,
             ))
@@ -128,7 +128,7 @@ def autofire_offers(actor: Any, menu: list, *, enemies: list, scene: Any,
                 f"AUTOFIRE SPRAY {pname} along {', '.join(named[t] for t in line)}: "
                 f"{need} shots "
                 f"over {metres:.0f}m, -{int(metres) // 2} OCV on each man's own "
-                f"roll, one hit each (6E2 p.44)"
+                f"roll, one hit each (6E2 p.42)"
             ),
             _attack_view=power,
             target_ids=tuple(line),

@@ -1,11 +1,11 @@
-"""Critical Hits (6E2 p.120), an optional rule (`CombatTemplate.use_critical_hits`).
+"""Critical Hits (6E2 p.118), an optional rule (`CombatTemplate.use_critical_hits`).
 
 A critical hit does the most damage possible, and happens when the to-hit roll
 is under half of what was needed. Needing 12, he must roll under 6; needing 13,
 under 6.5. So the test is ``2 * roll < needed``, which keeps the half exact.
 
 Only living targets take critical hits; ignore them against things like doors
-and walls, since a DCV 0 door would be too easy to crit (6E2 p.120). An object
+and walls, since a DCV 0 door would be too easy to crit (6E2 p.118). An object
 is a `Breakable`.
 
 Maximum damage is every damage die and the STUN Multiplier die at its top

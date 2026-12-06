@@ -39,7 +39,7 @@ def damage_by_object(session) -> dict[str, int]:
         if getattr(event, "kind", "") != "ActionResolved":
             continue
         payload = getattr(event, "result_payload", None) or {}
-        # A MAN KNOCKED INTO IT (6E2 p.118: both the man and the structure are
+        # A MAN KNOCKED INTO IT (6E2 p.116: both the man and the structure are
         # damaged), on the row of the blow that sent him
         # (`impact.apply_knockback`).
         knockback = payload.get("knockback")
@@ -73,7 +73,7 @@ def already_destroyed(scene, session, obj_id: str) -> bool:
     wall that fell earlier in the same Segment finds nothing --- the same
     nothing it finds for an id that was never there. The two are different
     answers: one is an offer that never made sense, the other a Held Action
-    (6E2 p.22) whose wall somebody else brought down first. See
+    (6E2 p.20) whose wall somebody else brought down first. See
     `loop/resolvers._fired_into_rubble`.
 
     The ledger is the proof it was there: a construct this fight has hit

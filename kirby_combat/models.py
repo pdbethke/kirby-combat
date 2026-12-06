@@ -25,7 +25,7 @@ class DiceValues:
     stun_multiplier: list[int] = field(default_factory=list)
     knockback: list[int] = field(default_factory=list)
     #: One 3d6 TOTAL per rolled money defense he had on, in source-id order
-    #: (6E1 p.394: Requires A Roll is made against every attack; MONEY
+    #: (6E1 p.392: Requires A Roll is made against every attack; MONEY
     #: fights with Hit Locations off, `armor_coverage.armor_on_hit`). Empty
     #: when none was rolled, as `knockback` is when none was owed.
     armor: list[int] = field(default_factory=list)
@@ -60,11 +60,11 @@ class AttackPower:
     #: Uses remaining on the build's CHARGES modifier, or None when the
     #: power is not limited that way. NONE IS NOT ZERO --- "unlimited" and
     #: "has a clip" must never be the same answer. A charged power costs
-    #: no END (6E1 p.132); see `kirby_combat.endurance`.
+    #: no END (6E1 p.130); see `kirby_combat.endurance`.
     charges: int | None = None
     #: Whose Charges those are: this power's id, or its framework reserve's
     #: when the reserve carries them and every slot shares one supply (6E1
-    #: p.409). `charges.spent_charges` counts uses by this key. None for an
+    #: p.407). `charges.spent_charges` counts uses by this key. None for an
     #: attack stated by hand, which counts by its own `source_id`.
     charge_pool: str | None = None
     #: Reduced Endurance (0 END). `hero_view` has parsed this modifier for
@@ -81,11 +81,11 @@ class AttackPower:
     #: `active_points` instead. See `kirby_combat.endurance.end_cost`.
     end_per_use: int | None = None
     #: Draws its END from an Endurance Reserve, not from the character (6E1
-    #: p.207: a man with an Endurance Reserve decides which powers are fed from
+    #: p.205: a man with an Endurance Reserve decides which powers are fed from
     #: it). HD's USE_END_RESERVE, read off the build. See
     #: `kirby_combat.endurance.pay_end`.
     uses_end_reserve: bool = False
-    #: 6E1 p.375's Activation Roll: the 3d6 number this power must make to
+    #: 6E1 p.392's Activation Roll: the 3d6 number this power must make to
     #: go off at all, or None when it was not bought with one. HD's options
     #: ARE the numbers -- 8-, 9-, ... 15- -- so the field carries the target
     #: itself rather than a level.
@@ -96,14 +96,14 @@ class AttackPower:
     #: impossible to activate. It is the same reading `charges` already
     #: takes of "unlimited" versus "has a clip".
     activation_roll: int | None = None
-    #: No Range Modifier (+1/2). 6E1 p.346: a power bought with it
+    #: No Range Modifier (+1/2). 6E1 p.344: a power bought with it
     #: takes no Range Modifier on its Attack Rolls, so it hits
     #: as well at maximum range as at point blank. NOT a reduction -- the
     #: penalty does not apply at all.
     no_range_modifier: bool = False
-    #: Beam. The HERO System Equipment Guide p.69 lists the limitations
+    #: Beam. The HERO System Equipment Guide p.68 lists the limitations
     #: every firearm is built with and says it plainly: a bullet cannot be Spread.
-    #: Spreading widens an attack (6E2 p.51) and a bullet does not widen.
+    #: Spreading widens an attack (6E2 p.49) and a bullet does not widen.
     #:
     #: The corral arsenal has carried `BEAM` on every pistol since it was
     #: imported, and nothing read it -- so `spread` was offered 95 times
@@ -111,25 +111,25 @@ class AttackPower:
     #: Defaults False so a power that does not declare the limitation
     #: does not acquire one.
     beam: bool = False
-    #: No Knockback (-1/4), HD's NOKB. 6E1 p.147: an Attack Power with this
+    #: No Knockback (-1/4), HD's NOKB. 6E1 p.145: an Attack Power with this
     #: Limitation does no Knockback, however much BODY is rolled. Also set on the
     #: engine's own synthetic powers for things that are not blows -- a fall, a
     #: Throw's landing -- so the impact itself never knocks anybody further.
     #: Defaults False, the same reading as `beam`: a power that does not declare
     #: it does Knockback.
     no_knockback: bool = False
-    #: Double Knockback (+1/2), HD's DOUBLEKB. 6E1 p.336: the BODY counts double
+    #: Double Knockback (+1/2), HD's DOUBLEKB. 6E1 p.334: the BODY counts double
     #: for Knockback, before the Knockback Roll. Bought once: Double Knockback may
     #: be bought only once on a power (the multiple purchases after it
     #: are a GM's Stop Sign option, and no corpus power has two).
     double_knockback: bool = False
-    #: Does Knockback (+1/4), HD's DOESKB. 6E1 p.335: a power that would do
+    #: Does Knockback (+1/4), HD's DOESKB. 6E1 p.333: a power that would do
     #: none counts the Normal Damage BODY of the effect dice and rolls
     #: Knockback as usual. Read by the physical attack door only (an AVAD,
     #: a no-BODY attack). NOT BUILT for Mental Blast: `mental_blast` moves
     #: nobody, so the flag is carried there and has no effect yet.
     does_knockback: bool = False
-    #: Lockout (6E1 p.388): this Limitation stops him using some or all of his
+    #: Lockout (6E1 p.386): this Limitation stops him using some or all of his
     #: other powers while it is in use, most often a Framework slot that bars the
     #: other slots. Carried on the view, like `beam`, so a rebuilt combatant
     #: (whose snapshot keeps its attacks but has no build to read modifiers off)
@@ -137,24 +137,24 @@ class AttackPower:
     #: Defaults False so a power that does not declare the limitation does
     #: not acquire one.
     lockout: bool = False
-    #: The cost engine's Active Points for this power. 6E1 p.132 prices END
+    #: The cost engine's Active Points for this power. 6E1 p.130 prices END
     #: at 1 per 10 Active Points, and this is the only place that figure
     #: was available -- `SlotView` carried one and a bare AttackPower did
     #: not, so the END calculation had been reading the DICE count instead,
     #: which is roughly double.
     active_points: int = 0
-    #: Whether this is a Ranged attack (6E2 p.36) rather than Hand-To-Hand
-    #: (6E2 p.56): True when it has a range (range_m > 0). REQUIRED, with no
+    #: Whether this is a Ranged attack (6E2 p.34) rather than Hand-To-Hand
+    #: (6E2 p.54): True when it has a range (range_m > 0). REQUIRED, with no
     #: default: every attack states it, as it states `reduced_penetration`.
     is_ranged: bool = field(kw_only=True)
-    #: His Reach when the view was built plus the weapon's (6E2 p.56, p.203),
+    #: His Reach when the view was built plus the weapon's (6E2 p.54, p.201),
     #: 0.0 for a ranged attack. A record for display and the tactics' rough
     #: "how far can he hurt anybody"; the reach a blow is gated and resolved
     #: at is `actions.reach.attack_reach_m` (his Reach now + `weapon_reach_m`).
     reach_m: float = 0.0
     avad: bool = False              # Attack Versus Alternate Defense / NND
     avad_defense: str = ""          # the named alternate defense (free text); "" when avad is False
-    avad_does_body: bool = False    # AVAD does STUN only (6E1 p328) unless it bought Does BODY (+1)
+    avad_does_body: bool = False    # AVAD does STUN only (6E1 p326) unless it bought Does BODY (+1)
     framework_xmlid: str = ""       # owning framework's TYPE (display / rules only)
     #: The owning framework's NAME ("Power Over Light And Heat"), or "".
     #: A Combat Skill Level bought BROAD names its group in words -- HD
@@ -179,43 +179,43 @@ class AttackPower:
     source_id: int | None = None
     #: The dice before the wielder's STR was added, or None when `hero_view`
     #: added no STR (a gun, a Blast, an attack stated by hand). A money
-    #: weapon's STR Minimum (6E2 p.201) lets only the STR above the minimum
+    #: weapon's STR Minimum (6E2 p.199) lets only the STR above the minimum
     #: add damage, so `money_gear.str_minimum_deltas` re-adds from here.
     #: NONE IS NOT "NO DICE": it means these ARE the dice.
     unaugmented: Dice | None = None
-    #: Area Of Effect (6E1 p.321-326), or None when the power was not bought
+    #: Area Of Effect (6E1 p.319-324), or None when the power was not bought
     #: with it. A `power_modifiers.AreaSpec` says what shape and size, and
     #: whether the engine can resolve it at all (`AreaSpec.unbuilt`).
     #: `hero_view` reads it off the build; a power that carries one goes
     #: through `actions/area_attack.py` at the attack door instead of
     #: hitting one man.
     area: Any = None
-    #: Constant (+1/2), HD's CONTINUOUS. 6E1 p.129: once it hits, the
+    #: Constant (+1/2), HD's CONTINUOUS. 6E1 p.127: once it hits, the
     #: target takes the damage again in every Segment the attacker has a
     #: Phase, for as long as he pays the END and keeps Line Of Sight. See
     #: `kirby_combat/lingering.py`.
     constant: bool = False
-    #: Damage Over Time (6E1 p.330-333), or None. A
+    #: Damage Over Time (6E1 p.328-331), or None. A
     #: `power_modifiers.DamageOverTimeSpec`: how many increments, how many
     #: Segments apart. The hit does no damage itself; the increments do.
     damage_over_time: Any = None
-    #: Side Effects (6E1 p.395-397), or None. A
+    #: Side Effects (6E1 p.393-395), or None. A
     #: `power_modifiers.SideEffectsSpec`.
     side_effects: Any = None
-    #: Increased Endurance Cost (6E1 p.376), or None. A
+    #: Increased Endurance Cost (6E1 p.374), or None. A
     #: `power_modifiers.IncreasedEnd`: END is this many times the usual.
     increased_end: Any = None
-    #: Autofire (6E1 p.329), or None. A `power_modifiers.AutofireSpec`: the
+    #: Autofire (6E1 p.327), or None. A `power_modifiers.AutofireSpec`: the
     #: most shots one Phase may fire. Fired one shot at a time it is any
     #: attack; a burst is the `autofire` / `autofire_spray` kinds
     #: (`actions/autofire_attack.py`).
     autofire: Any = None
-    #: Persistent (6E1 p.130, p.334): it is taken to be always on, even while he
+    #: Persistent (6E1 p.128, p.332): it is taken to be always on, even while he
     #: is unconscious. A Persistent Damage Shield or No Range aura is up from the
     #: first Segment and never needs switching on
     #: (`kirby_combat/standing_areas.py`).
     persistent: bool = False
-    #: Uncontrolled (6E1 p.354): the power runs on an END pool its user
+    #: Uncontrolled (6E1 p.352): the power runs on an END pool its user
     #: feeds it, until a stated condition turns it off. Read so that the
     #: menu can refuse it (`power_modifiers.unbuilt_reasons`): neither the
     #: size of the pool nor the free-text condition is anything the engine
@@ -225,11 +225,11 @@ class AttackPower:
     #: (`power_modifiers.CustomLimitation`): it affects only its user. Read
     #: so that the menu can refuse it as an attack on anyone else.
     self_only: bool = False
-    #: Concentration (6E1 p.374-375), or None. A
+    #: Concentration (6E1 p.372-373), or None. A
     #: `power_modifiers.ConcentrationSpec`: using it puts him at 1/2 or 0 DCV
     #: until his next Phase (`kirby_combat/concentration.py`).
     concentration: Any = None
-    #: Reduced Penetration (-1/4), HD's REDUCEDPENETRATION. 6E1 p.390: the
+    #: Reduced Penetration (-1/4), HD's REDUCEDPENETRATION. 6E1 p.388: the
     #: attack's damage is split into two equal halves whose BODY is applied
     #: against defenses separately; STUN comes from the whole roll and
     #: Knockback from the larger half. See
@@ -238,15 +238,15 @@ class AttackPower:
     #: standard `AttackInput.shots_fired` is held to. Keyword-only so it can
     #: follow the defaulted fields.
     reduced_penetration: bool = field(kw_only=True)
-    #: Reduced By Range (-1/4), HD's REDUCEDBYRANGE. 6E1 p.390: the attack
+    #: Reduced By Range (-1/4), HD's REDUCEDBYRANGE. 6E1 p.388: the attack
     #: loses Damage Classes with distance (`resolution/reduced_by_range.py`),
     #: before the dice are rolled and before Reduced Penetration splits what
     #: is left. REQUIRED, with no default, for the reason
     #: `reduced_penetration` is; keyword-only so it can follow defaulted fields.
     reduced_by_range: bool = field(kw_only=True)
-    #: The weapon's OWN Reach in metres (6E2 p.203: Medium +1m, Long +2m,
+    #: The weapon's OWN Reach in metres (6E2 p.201: Medium +1m, Long +2m,
     #: Extra Long +3m), bought as Stretching limited to the weapon (6E1
-    #: p.286; `hero_view.weapon_reach_m`). 0.0 for an attack with no weapon
+    #: p.284; `hero_view.weapon_reach_m`). 0.0 for an attack with no weapon
     #: Reach, and for every ranged attack. REQUIRED, with no default (RULING
     #: R22, controller, 2026-12-04): `actions.reach.attack_reach_m` adds it to
     #: his own Reach as it stands NOW, so a weapon keeps its metres when his
@@ -254,7 +254,7 @@ class AttackPower:
     #: for the weapon's by carrying a sentinel. Keyword-only, as
     #: `reduced_penetration` is.
     weapon_reach_m: float = field(kw_only=True)
-    #: A Line Of Sight attack (6E1 p.346; a Mental Power's range, or the +1/2
+    #: A Line Of Sight attack (6E1 p.344; a Mental Power's range, or the +1/2
     #: Advantage): no maximum Range in metres (``range_m`` is 0.0) and no
     #: Range Modifier, but he must have line of sight. kirby-cost's
     #: ``range_value`` -1. REQUIRED, with no default, keyword-only, as
@@ -273,7 +273,7 @@ class SlotView:
     variable: bool
     kind: str                       # "attack" | "defense" | "movement" | "other"
     #: Every attack the slot makes, in the order written: one for a Blast
-    #: slot, one per attack part of a Compound Power slot (6E1 p.121, all
+    #: slot, one per attack part of a Compound Power slot (6E1 p.119, all
     #: its powers at once), none for a slot that attacks nobody. Required:
     #: a slot says what it attacks with, or that it attacks with nothing.
     attacks: tuple[AttackPower, ...] = field(kw_only=True)
@@ -283,7 +283,7 @@ class SlotView:
 class PricedSlotView(SlotView):
     """A `SlotView` that also carries the slot's priced ladder.
 
-    The ladder (6E1 p.404-406) is the rungs a split can put the slot on,
+    The ladder (6E1 p.402-404) is the rungs a split can put the slot on,
     ascending by points, each with what it then gives. It starts at 0 (off)
     and ends at the full cost; a fixed slot, and a variable one kirby-cost
     cannot ladder (Damage Reduction, Damage Negation, flat-cost powers:
@@ -339,14 +339,14 @@ class DefenseItem:
     # records or test fixtures where class isn't specified).
     damage_class: str = ""        # "" | "physical" | "energy" | "mental"
     # Resistant DR works on Killing too; non-resistant DR only on
-    # Normal damage + AVADs. (6E1 p185.) Same flag distinguishes
+    # Normal damage + AVADs. (6E1 p183.) Same flag distinguishes
     # "Resistant Damage Negation" (default) from non-resistant
     # negation taken via the Nonresistant -¼ Limitation.
     dr_resistant: bool = True
     #: Whether the points above are ALREADY on the combatant's stat block.
     #: True for a built character's defense Powers (`hero_view.defense_view`:
     #: Resistant Protection, Mental / Power / Flash Defense), which
-    #: `combat_stats` composes into his PD/ED/rPD/rED/MD/... (6E1 p.277:
+    #: `combat_stats` composes into his PD/ED/rPD/rED/MD/... (6E1 p.275:
     #: Resistant Protection is resistant defense on top of his PD and ED);
     #: `compute_defense` then reads the item only for what the sheet cannot
     #: say (its Hardened share, its Impenetrable levels) and never adds its
@@ -362,7 +362,7 @@ class DefenseItem:
 class CombatSkillLevel:
     """A set of Combat Skill Levels, their allocation and their breadth.
 
-    6E1 p.72 prices a level by how much of a character's fighting it
+    6E1 p.70 prices a level by how much of a character's fighting it
     covers: 2 points with any single attack, 3 with a small group, 5 with a
     large group, 8 with HTH Combat, 8 with Ranged Combat, 10 with All
     Attacks. Carrying only ``levels`` would let a level bought for one
@@ -373,7 +373,7 @@ class CombatSkillLevel:
 
     levels: int
     applies_to: str               # "ocv" | "dcv" | "dc" | "any"
-    #: 6E1 p.72's option, lower-cased: "single" | "tight" | "broad" |
+    #: 6E1 p.70's option, lower-cased: "single" | "tight" | "broad" |
     #: "hth" | "ranged" | "all". Defaults to "all" so every
     #: `CombatSkillLevel` built before breadth existed --- and every one a
     #: caller hands in by hand, having already decided what it covers ---
@@ -387,7 +387,7 @@ class CombatSkillLevel:
     named_attacks: str = ""
 
 
-#: A character's base Reach: one metre (6E2 p.56; 6E2 p.40; 6E1 p.231). The
+#: A character's base Reach: one metre (6E2 p.54; 6E2 p.38; 6E1 p.229). The
 #: citations and the history of the old 2 m value are in hero_view.py's reach
 #: constants, which add Stretching on top of this.
 BASE_REACH_M: float = 1.0
@@ -437,7 +437,7 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
     is_mentalist: bool = False
     is_npc: bool = False
     knockback_resistance: int = 0
-    #: 6E2 p.21 names INT as the GM's tie-break alternative to a DEX Roll.
+    #: 6E2 p.19 names INT as the GM's tie-break alternative to a DEX Roll.
     #: Carried here because timeline sorts on it; it was absent until
     #: 2026-08-26, which made timeline's INT branch dead code.
     #: Defaults to 10 — the HERO baseline for a normal human characteristic,
@@ -467,7 +467,7 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
 
     def reserves(self) -> list["EnduranceReserve"]:
         """None. An Endurance Reserve is a power bought on a build (6E1
-        p.207), and a stat block is not a build. Mirrors
+        p.205), and a stat block is not a build. Mirrors
         :meth:`HeroCombatant.reserves` so the Post-Segment 12 Recovery can
         ask every participant the same question."""
         return []
@@ -506,7 +506,7 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
 
     @property
     def reach_m(self) -> float:
-        """His Reach (6E2 p.56): the 1m base. A stat block has no build, so
+        """His Reach (6E2 p.54): the 1m base. A stat block has no build, so
         no Stretching to add; the figure his own Strike carries
         (`str_strike_view`), stated so the menu reads it rather than
         supplying one."""
@@ -563,23 +563,23 @@ class AttackInput:
     dc_modifier: int = 0
     #: How much cover the TARGET has from this attacker, 0-4. Used to
     #: decide whether a rolled Hit Location finds the man or the thing he
-    #: is behind (6E2 p.45). `_cover_against` has computed it per
+    #: is behind (6E2 p.43). `_cover_against` has computed it per
     #: shooter-target pair since cover was wired; the pure resolver had no
     #: way to be told.
     target_cover_level: int = 0
-    #: 6E2 p.52's Surprised, decided by `resolution/surprise.py` from the
+    #: 6E2 p.50's Surprised, decided by `resolution/surprise.py` from the
     #: perception answer `perception.is_surprised` has always given. None
     #: means "nobody asked", which is what every caller in the engine did
     #: until this field existed, and is treated as not surprised.
     surprise: "Surprise | None" = None
-    #: CV factors from a Grab in progress (6E2 p.66, codex p.68).
-    #: Factors rather than deltas because 6E2 p.39 halves a CV, and they
+    #: CV factors from a Grab in progress (6E2 p.66).
+    #: Factors rather than deltas because 6E2 p.37 halves a CV, and they
     #: go through `cv_modifiers.apply_cv_factor`, which accepts 1.0, 0.5
     #: and 0.0 only. 1.0 means "no Grab is affecting this roll".
     grab_ocv_factor: float = 1.0
     grab_dcv_factor: float = 1.0
     #: Every OTHER factor on the two CVs the session's conditions put on
-    #: this roll (`cv_modifiers.cv_parts`: Stunned's 1/2 DCV, 6E2 p.9's 1/2
+    #: this roll (`cv_modifiers.cv_parts`: Stunned's 1/2 DCV, 6E2 p.7's 1/2
     #: or 0 against an unperceived opponent, ...), kept as factors so
     #: `resolve_to_hit` folds them in the book's order with everything
     #: else (RULING F14, `cv_modifiers.fold_cv`): every addition, then one
@@ -587,28 +587,28 @@ class AttackInput:
     #: when no condition halves or zeroes the CV.
     ocv_factors: tuple[float, ...] = ()
     dcv_factors: tuple[float, ...] = ()
-    #: 6E2 p.45: the OCV penalty for the other bodies in the target's
+    #: 6E2 p.43: the OCV penalty for the other bodies in the target's
     #: melee. 0 when the rule is off or nobody is in the way.
     melee_cover_ocv: int = 0
-    #: A save that HALVES the damage taken (6E2 p.85: a Thrown character's
+    #: A save that HALVES the damage taken (6E2 p.83: a Thrown character's
     #: Breakfall halves the damage of a Throw). Applied
     #: after defenses and Damage Reduction, which is what "damage taken"
     #: is. 1.0 or 0.5 only; anything else raises in the resolver.
     damage_taken_factor: float = 1.0
     #: The Attack Roll this application does NOT make, because it was made
     #: elsewhere or is not made at all: an Area Of Effect's one roll against
-    #: its target point (6E1 p.321: damage is rolled once and each victim takes
+    #: its target point (6E1 p.319: damage is rolled once and each victim takes
     #: it), or a Constant / Damage Over Time power's later damage, which takes "no
-    #: further Attack Rolls" (6E1 p.129). None --- the ordinary case --- means
+    #: further Attack Rolls" (6E1 p.127). None --- the ordinary case --- means
     #: roll it here.
     fixed_to_hit: "ToHitResult | None" = None
-    #: BODY added to this hit's Knockback roll and to nothing else. 6E1 p.329:
+    #: BODY added to this hit's Knockback roll and to nothing else. 6E1 p.327:
     #: Knockback from Autofire takes the BODY of the biggest hit, +1 BODY for each
-    #: further hit (6E2 p.116's 2m more for each further hit, one roll instead of
+    #: further hit (6E2 p.114's 2m more for each further hit, one roll instead of
     #: many). Set on that one hit by `actions/autofire_attack.py`; 0 everywhere
     #: else.
     knockback_body_bonus: int = 0
-    #: How many shots this use fires (6E2 p.201 reads it: a single shot from
+    #: How many shots this use fires (6E2 p.199 reads it: a single shot from
     #: an Autofire weapon asks 5 less STR). 1 is not a project's value but the
     #: fact of every attack that is not an Autofire burst, but it is STATED,
     #: never defaulted (ruling R9, controller 2026-12-03): the Autofire
@@ -648,7 +648,7 @@ class DamageResult:
     audit: list[str] = field(default_factory=list)
     #: The BODY of each packet, in the order rolled: ``(body,)`` for an
     #: attack that is not split, two values for Reduced Penetration (6E1
-    #: p.390), each applied against defenses on its own. They sum to
+    #: p.388), each applied against defenses on its own. They sum to
     #: ``body``. Required (keyword-only): one construction site,
     #: `resolution/damage.compute_damage`.
     packets: tuple[int, ...] = field(kw_only=True)
@@ -682,7 +682,7 @@ class KnockbackResult:
     damage_dice: int
     resisted: bool
     target_passed_through: bool = False    # True if KB broke through a breakable object
-    #: 6E2 p.116: a result of 0 knocks the defender down --
+    #: 6E2 p.114: a result of 0 knocks the defender down --
     #: no distance, but he is on the ground and must spend a Half Phase
     #: getting up. Distinct from `resisted`, which is also true here.
     knocked_down: bool = False
@@ -703,17 +703,17 @@ class AttackResult:
     knockback: KnockbackResult | None
     status_changes: list[str]
     power_xmlid: str
-    #: 6E2 p.120's Critical Hit: the Attack Roll was under half of what he
+    #: 6E2 p.118's Critical Hit: the Attack Roll was under half of what he
     #: needed, so the damage was rolled at maximum. False when the rule is
     #: off (`CombatTemplate.use_critical_hits`), on a miss, against an
     #: object, or where this application made no roll of its own.
     critical: bool
-    #: Where it landed on the Hit Location table (6E2 p.111), or None: no
-    #: Hit Locations, a miss, or the shot found the cover (p.45). What the
-    #: Impairing and Disabling rules read (6E2 p.113, `wounds`).
+    #: Where it landed on the Hit Location table (6E2 p.109), or None: no
+    #: Hit Locations, a miss, or the shot found the cover (p.43). What the
+    #: Impairing and Disabling rules read (6E2 p.111, `wounds`).
     location: str | None
     audit_trail: list[str] = field(default_factory=list)
-    #: The blow can knock him back (6E2 p.116) and was resolved with no
+    #: The blow can knock him back (6E2 p.114) and was resolved with no
     #: Knockback pool to roll it with -- the session door rolls it
     #: (`recording.resolve_attack_in_session`). False when Knockback is off,
     #: impossible for this power, or already computed into `knockback`.
@@ -733,7 +733,7 @@ class MovementCapability:
                        teleportation | swimming | tunneling
         combat_m     — full-phase combat movement distance in metres
         noncombat_m  — noncombat distance (combat_m × NCM per mode)
-        end_cost     — END for a FULL combat move (6E1 p.158: 1 END per 10
+        end_cost     — END for a FULL combat move (6E1 p.156: 1 END per 10
                        Active Points of the movement, the free Running
                        12m included). A movement power's is the cost
                        engine's own END figure (Reduced Endurance,
@@ -768,7 +768,7 @@ class MovementCapability:
     end_cost: int
     vertical_m: float = 0.0
     active_cost: float | None = None
-    #: A movement power bought to run off an Endurance Reserve (6E1 p.207),
+    #: A movement power bought to run off an Endurance Reserve (6E1 p.205),
     #: as `AttackPower.uses_end_reserve`. Always False for Running and
     #: Leaping as characteristics: they are not powers and HD has no flag
     #: for them.
@@ -777,14 +777,14 @@ class MovementCapability:
 
 @dataclass(frozen=True)
 class EnduranceReserve:
-    """One Endurance Reserve a character owns (6E1 p.207).
+    """One Endurance Reserve a character owns (6E1 p.205).
 
     A separate store of END that runs powers:
     ``max_end`` is its storage, ``rec`` what it Recovers. It recovers its REC
     in END each Turn at the Post-Segment 12 Recovery, and
     keeps doing so while its owner is Knocked Out. ``recovers_every_turns``
     is how many Turns apart it Recovers --- 1, or longer when the REC was
-    bought with Extra Time (a Limitation can slow that recovery (6E1 p.207))
+    bought with Extra Time (a Limitation can slow that recovery (6E1 p.205))
     --- and None when it does not Recover in a fight at all
     (no REC, or a Limited Recovery whose circumstance is never a fight).
 

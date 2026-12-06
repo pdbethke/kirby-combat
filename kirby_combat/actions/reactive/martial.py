@@ -1,9 +1,9 @@
 """Martial Dodge and Martial Block: what a bought maneuver adds to the plain one.
 
-6E2 p.93: Martial Dodge and Martial Block work like the standard maneuvers of
+6E2 p.91: Martial Dodge and Martial Block work like the standard maneuvers of
 the same name, with their own OCV, DCV and damage modifiers. The table on the
 same page prices them: Martial Dodge DCV +5 ("Dodge, Affects All Attacks,
-Abort") against Dodge's +3 (6E2 p.58), Martial Block OCV +2 / DCV +2 ("Block,
+Abort") against Dodge's +3 (6E2 p.56), Martial Block OCV +2 / DCV +2 ("Block,
 Abort") against Block's +0 / +0.
 
 So a fighter who bought one does not get a second action. He gets the plain
@@ -14,15 +14,15 @@ read off his own sheet (`maneuver_view()`, HD's OCV/DCV columns, parsed by
 disagree about how good his Dodge is.
 
 RULING, labelled: when a man owns more than one, the best one is used. Every
-Martial Dodge and Martial Block on the 6E2 p.93 table is strictly better than
+Martial Dodge and Martial Block on the 6E2 p.91 table is strictly better than
 the plain maneuver, and nothing in the book makes a fighter choose a worse
 defence than one he knows, so offering him the choice would only add an
 option nobody should take.
 
 WHERE THE KIRBY-API DRIVER WAS WRONG (corrected here). It folded a Martial
-Block's DCV value into the BLOCK ROLL. The roll is an Attack Roll (6E2 p.59),
+Block's DCV value into the BLOCK ROLL. The roll is an Attack Roll (6E2 p.57),
 so it is the maneuver's OCV column that improves it; the DCV column is a DCV
-bonus, and 6E2 p.59 says Block's CV bonuses are general, and count against
+bonus, and 6E2 p.57 says Block's CV bonuses are general, and count against
 everyone. Both are applied, each to its own CV.
 
 SEPARATE FROM `actions/maneuver_effects.py`, deliberately. That decoder turns
@@ -35,7 +35,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-#: 6E2 p.58, the Combat Maneuvers Table: Dodge is +3 DCV, Block +0 / +0.
+#: 6E2 p.56, the Combat Maneuvers Table: Dodge is +3 DCV, Block +0 / +0.
 PLAIN_DODGE_DCV = 3
 PLAIN_BLOCK_OCV = 0
 PLAIN_BLOCK_DCV = 0
@@ -80,8 +80,8 @@ def _block_riders(mv: Any) -> tuple[bool, bool]:
 
     HD's builder (HERO System Martial Arts elements) adds them to the Block:
     Grappling Block "Grab One Limb, Block", Defensive Throw "Block, Target
-    Falls". The mechanics are 6E core: a Grab (6E2 p.67) and a fall (6E2
-    p.94's Target Falls). RULING: the successful Block roll is the roll that
+    Falls". The mechanics are 6E core: a Grab (6E2 p.62) and a fall (6E2
+    p.92's Target Falls). RULING: the successful Block roll is the roll that
     takes hold or throws --- the maneuver makes no other.
 
     Anything else beside the Block --- Root's "[STRDC] to resist Shove" ---
@@ -118,7 +118,7 @@ def block_maneuver(combatant: Any) -> DefensiveManeuver:
 
 
 # ---------------------------------------------------------------------------
-# Martial Escape (6E2 p.94)
+# Martial Escape (6E2 p.92)
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -136,9 +136,9 @@ class EscapeManeuver:
 def _decode_escape(mv: Any) -> EscapeManeuver | None:
     """A Martial Escape's bonus, or None for anything else.
 
-    6E2 p.94: this maneuver's STR adds to his own only for the BODY roll to
+    6E2 p.92: this maneuver's STR adds to his own only for the BODY roll to
     break out of a Grab, and does nothing else. HD writes it "[STRDC] vs.
-    Grabs" (Main6E.hdt), at +5 STR a DC (6E2 p.94: +5 STR to a maneuver whose
+    Grabs" (Main6E.hdt), at +5 STR a DC (6E2 p.92: +5 STR to a maneuver whose
     extra STR is for a limited use); a custom one writes "[DAMAGE]" with damage
     type STR.
 

@@ -3,11 +3,11 @@
 Two rules the book writes and the engine did not keep; Batch C listed both
 as missing.
 
-  * HOLDING HIS BREATH. 6E2 p.132: a man holding his breath does not Recover,
+  * HOLDING HIS BREATH. 6E2 p.130: a man holding his breath does not Recover,
     not even Post-Segment 12. The engine has drowned men since Batch C
     (`zone_effects._drown`), and every one of them took his free Post-Segment 12
     Recovery under water.
-  * DAMAGE OVER TIME. 6E1 p.333: usually the victim of a Damage Over Time
+  * DAMAGE OVER TIME. 6E1 p.331: usually the victim of a Damage Over Time
     attack recovers none of its damage until it has finished, though he still
     Recovers STUN or BODY lost in other ways. So the STUN a running Damage Over
     Time has taken from him is held back from every Recovery until it ends; the
@@ -54,7 +54,7 @@ def holding_breath(session: "CombatSession", combatant_id: str) -> bool:
 
 def stun_held_by_damage_over_time(session: "CombatSession",
                                   combatant_id: str) -> int:
-    """STUN that running Damage Over Time has taken from him (6E1 p.333).
+    """STUN that running Damage Over Time has taken from him (6E1 p.331).
 
     Every dose of a one-target Damage Over Time still running
     (`lingering.py`), and of a Damage Over Time zone still standing
@@ -97,7 +97,7 @@ def allowed_recovery(session: "CombatSession", combatant,
 
 def without_futile_recovery(session: "CombatSession", actor_id: str,
                             menu: list) -> list:
-    """A man holding his breath does not Recover (6E2 p.132), so a
+    """A man holding his breath does not Recover (6E2 p.130), so a
     Recovery is not offered to him: it would spend his Phase on nothing."""
     if not any(a.kind == "recover" for a in menu):
         return menu

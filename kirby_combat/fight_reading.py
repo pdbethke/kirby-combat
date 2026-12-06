@@ -1,6 +1,6 @@
 """Reading the fight: the Tactics (else INT) roll at the top of his Phase.
 
-6E1 p.93, Tactics (paraphrased): a character with it knows how to fight
+6E1 p.91, Tactics (paraphrased): a character with it knows how to fight
 effectively in small-unit combat; a made roll gives him hints about what his
 opponent intends and how to counter it, and a failed one means he can't
 think of a way to beat the enemy, or settles on the wrong tactic.

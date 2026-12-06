@@ -1,4 +1,4 @@
-"""Images — a perceivable thing that is not a combatant (6E1 p.238-239).
+"""Images — a perceivable thing that is not a combatant (6E1 p.236-237).
 
 **The rule, in our own words** (this project ships no rules text; open your
 own copy). A character with Images creates something other characters
@@ -37,7 +37,7 @@ Image is perceivable and is not a combatant. Rather than widen `perceive()`
 plus the Sense Groups it affects, and `perceived_by` composes the existing
 primitives against that point: line of sight, the observer's Flash state,
 and the Darkness gate. Composing rather than widening is what makes 6E1
-p.188's rule that a Sight Image cannot be perceived inside a Sight Darkness
+p.186's rule that a Sight Image cannot be perceived inside a Sight Darkness
 field fall out for free instead of needing its own branch.
 
 **Per-observer, everywhere.** Disbelief is one observer's knowledge. The
@@ -53,14 +53,14 @@ check that they do. It cannot: ``perception._sense_capabilities`` returns
 only TARGETING senses by documented design, so the engine has no record of
 a character's Hearing or Smell at all and asking it would answer "no ears"
 for everyone. The assumption is right for the overwhelmingly common case
-(6E2 p.9 describes Sight, Hearing and Smell as what a normal human has) and
+(6E2 p.7 describes Sight, Hearing and Smell as what a normal human has) and
 wrong for a character who bought a Physical Limitation like Deafness, which
 this engine does not model either. What IS checked is the thing that
 actually varies in play: whether that Group has been taken away by a Flash
 or a Darkness field. Revisit if and when non-Targeting senses become real.
 
 **Not modelled, deliberately.** The INT Roll to copy a specific person
-(6E1 p.239) and the "special knowledge" case where an observer knows the
+(6E1 p.237) and the "special knowledge" case where an observer knows the
 real Defender is elsewhere are GM adjudication, not mechanics the engine
 can decide; both feed the same net PER modifier this module already takes.
 Scatter on a missed placement is likewise absent, matching
@@ -76,8 +76,8 @@ from datetime import datetime, timezone
 
 from kirby_combat.session.combat_session import CombatSession
 
-#: 6E1 p.238 places an Image with an Attack Roll against DCV 3 — the same
-#: target point DCV ``actions/darkness.py`` documents from 6E2 p.45/p.63.
+#: 6E1 p.236 places an Image with an Attack Roll against DCV 3 — the same
+#: target point DCV ``actions/darkness.py`` documents from 6E2 p.43/p.61.
 #: Imported from there rather than restated so the two cannot drift.
 from kirby_combat.actions.darkness import AREA_DCV
 
@@ -90,11 +90,11 @@ class ProjectedImage:
     position: tuple[float, float, float]
     sense_groups: tuple[str, ...]
     #: Net modifier to an observer's PER Roll to spot it as fake. NEGATIVE
-    #: for realism the creator bought (6E1 p.238's +3 CP per -1), POSITIVE
-    #: for a complexity bonus that helps the observer (6E1 p.239). One
+    #: for realism the creator bought (6E1 p.236's +3 CP per -1), POSITIVE
+    #: for a complexity bonus that helps the observer (6E1 p.237). One
     #: signed number because the page applies both to the same roll.
     per_modifier: int = 0
-    #: 6E1 p.238 — whatever DCV the creator chose, or None for an Image of
+    #: 6E1 p.236 — whatever DCV the creator chose, or None for an Image of
     #: something that would not have one. The engine records it and never
     #: invents one.
     apparent_dcv: int | None = None
@@ -118,7 +118,7 @@ class DisbeliefResult:
     roll: int
     target_number: int
     #: ``""`` on a real attempt; ``"not_perceived"`` when the observer could
-    #: not perceive the Image at all, which 6E1 p.239 makes a precondition
+    #: not perceive the Image at all, which 6E1 p.237 makes a precondition
     #: of the roll (it gives it to characters WHO PERCEIVE the Image).
     reason: str = ""
 
@@ -213,7 +213,7 @@ class Images:
     # ------------------------------------------------------------------ dismiss
     @staticmethod
     def dismiss(session: CombatSession, *, image_id: str, reason: str) -> CombatSession:
-        """End an Image. Images is a Constant power (6E1 p.238), kept up by
+        """End an Image. Images is a Constant power (6E1 p.236), kept up by
         `kept_up`; ``reason`` is the `upkeep.UpkeepEnd` value that ended it.
         """
         from kirby_combat.session.apply import apply_event
@@ -277,13 +277,13 @@ class Images:
     ) -> bool:
         """Can ``observer_id`` perceive this Image?
 
-        6E1 p.238 makes the test Line Of Sight and nothing else — no Reach
+        6E1 p.236 makes the test Line Of Sight and nothing else — no Reach
         requirement, no need to stand inside the affected Area, and so no
         distance check here. What CAN stop it is anything that takes away
         the Sense the Image speaks to: the observer being Flashed in that
         Sense Group, or a Darkness field covering that Group lying on the
         line. Both are the existing primitives, composed rather than
-        reimplemented, which is why 6E1 p.188's rule that a Sight Image is
+        reimplemented, which is why 6E1 p.186's rule that a Sight Image is
         not perceived inside a Sight Darkness needs no branch of its own.
 
         ``sense_group`` narrows the question to one Group ("does he HEAR
@@ -349,7 +349,7 @@ class Images:
     def believers(session: CombatSession, image_id: str) -> tuple[str, ...]:
         """Everyone who perceives this Image and has not seen through it.
 
-        Excludes the caster: 6E1 p.238 has him decide what the Image is and
+        Excludes the caster: 6E1 p.236 has him decide what the Image is and
         where, so he is never fooled by it. That is not a rule the page
         states, because it does not need to.
         """
@@ -403,11 +403,11 @@ class Images:
         The roll is 3d6 against the observer's own PER target, shifted by
         the Image's net ``per_modifier`` (negative for bought realism,
         positive for a complexity bonus) plus ``extra_modifier`` — which is
-        where a caller puts the things 6E1 p.239 leaves to the GM: the
+        where a caller puts the things 6E1 p.237 leaves to the GM: the
         imperfect-copy bonus from a failed INT Roll, the watching from outside
         the illusion adjustment, or an observer's special knowledge.
 
-        **A success does not remove the Image** (6E1 p.239 says so in as
+        **A success does not remove the Image** (6E1 p.237 says so in as
         many words): the observer keeps perceiving it and now knows it is
         false. Only ``believed_by`` changes.
 

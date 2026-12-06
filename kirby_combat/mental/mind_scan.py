@@ -1,13 +1,13 @@
 """Mind Scan --- finding a mind, and the lock-on that lets other powers reach it.
 
-6E1 p.263-266. A character with Mind Scan an MCV Attack Roll against the target
+6E1 p.261-264. A character with Mind Scan an MCV Attack Roll against the target
 mind's DMCV at an OMCV penalty for the number of minds searched
 (`attack_roll.mind_scan_omcv_modifier`). If it hits, he names the Mind Scan
 level he wants and makes an Effect Roll on the Mind Scan Effects Table; short
 of that level the Mind Scan does nothing, and reaching it locks him on to the
 target.
 
-The Effects Table (p.266) is read against the Mind Scan dice total less Mental Defense. Its levels:
+The Effects Table (p.264) is read against the Mind Scan dice total less Mental Defense. Its levels:
 
 * Greater than EGO --- Mind Link or first-level Telepathy, the direction.
 * EGO +10 --- The mentalist may use any of his Mental Powers on the target.
@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 
 from kirby_combat.mental.mind_control import breakout_modifier
 
-#: Level over EGO each Mind Scan effect needs (6E1 p.266).
+#: Level over EGO each Mind Scan effect needs (6E1 p.264).
 MIND_SCAN_LEVELS: dict[str, int] = {"contact": 0, "mental_powers": 10, "all_attacks": 20}
 
 #: What a scan in a fight asks for: a lock other Mental Powers can use.

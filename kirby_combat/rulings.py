@@ -17,8 +17,8 @@ fight. Free text is never parsed: a misread would silently change a fight.
 THE GATE (`rulings_gate`). An offer whose power travels by routes reaches a
 target only if at least one of them is open on him. A route is closed by a
 body fact (``CLOSES``) or by his build: Life Support's Self-Contained
-Breathing closes breath (6E1 p.247), read off the build in play, so a
-power bought Only In Hero ID protects only the Hero (6E1 p.388,
+Breathing closes breath (6E1 p.245), read off the build in play, so a
+power bought Only In Hero ID protects only the Hero (6E1 p.386,
 `identity.build_in_play`). An offer whose every route is closed is not
 offered: the menu is how this engine enforces every "cannot affect"
 (`desolidification.across_the_line`, perception), and `loop.validate_choice`
@@ -162,7 +162,7 @@ def rulings_for(session: CombatSession, combatant_id: str) -> tuple[Ruling, ...]
 
 
 def _self_contained_breathing(combatant: Any) -> bool:
-    """Does his build in play close breath (6E1 p.247)? A fighter with no
+    """Does his build in play close breath (6E1 p.245)? A fighter with no
     build (a stat block, an object) has none to read."""
     ask = getattr(combatant, "has_self_contained_breathing", None)
     return callable(ask) and ask()

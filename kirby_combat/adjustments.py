@@ -1,6 +1,6 @@
 """Adjustment Powers — what an Aid, a Drain or a Healing actually changes.
 
-6E1 p.137: an Adjustment Power works on Active Points: against a
+6E1 p.135: an Adjustment Power works on Active Points: against a
 Characteristic, divide the points adjusted by that Characteristic's cost per
 point, and whatever derives from it (STR's lifting and damage, DEX-based Skill
 Rolls) changes with it.
@@ -14,10 +14,10 @@ Drain CON was the one Adjustment in the engine that worked --- by accident,
 because nothing ever recorded one.
 
 THE UNIT IS THE BOOK'S. `AdjustmentApplied.delta` is CHARACTER POINTS, signed
-(6E1 p.169: the points rolled go straight onto the Active Points), and the
-fade/return of 5 Character Points per Turn (6E1 p.141)
+(6E1 p.167: the points rolled go straight onto the Active Points), and the
+fade/return of 5 Character Points per Turn (6E1 p.139)
 comes off those points. The characteristic moves by whole increments of its
-cost per point (6E1 p.140: a change smaller than the cost of one point of the
+cost per point (6E1 p.138: a change smaller than the cost of one point of the
 Characteristic does nothing yet, but the remainder still returns or fades at
 the normal rate), and the cost per point rides on the event, read off the
 target's own build when it was applied, so a replay needs no build to read it
@@ -66,12 +66,12 @@ _CHARACTERISTIC_NAMES = {
     "BODY": "BODY", "STUN": "STUN",
 }
 
-#: 6E1 p.143: any Adjustment Power that raises or lowers a Defense Power, or CON,
+#: 6E1 p.141: any Adjustment Power that raises or lowers a Defense Power, or CON,
 #: DCV, DMCV, PD, ED, REC, END, BODY or STUN, has its effect halved.
 DEFENSIVE_CHARACTERISTICS = frozenset(
     {"CON", "DCV", "DMCV", "PD", "ED", "REC", "END", "BODY", "STUN"})
 
-#: The expendable characteristics (6E1 p.137-138), and the vital each one's
+#: The expendable characteristics (6E1 p.135-136), and the vital each one's
 #: CURRENT value lives in. Adjusting one moves the maximum AND the current
 #: value; see `expendable_vital`.
 _EXPENDABLE = {"STUN": "stun", "BODY": "body", "END": "end"}
@@ -90,7 +90,7 @@ def _stat_attr(xmlid: str) -> str:
 
 
 #: Power targets this engine can adjust: an attack power's dice. Keyed by
-#: what HD writes in INPUT, valued by the attack xmlids it names (6E1 p.140:
+#: what HD writes in INPUT, valued by the attack xmlids it names (6E1 p.138:
 #: a Drain bought against Killing Attack in general cannot be used on HKA or RKA;
 #: it must be bought as Drain HKA or Drain RKA).
 _ATTACK_POWER_NAMES = {
@@ -126,7 +126,7 @@ class AdjustedCharacteristic:
 
 @dataclass(frozen=True)
 class AdjustedPower:
-    """One specific power of the target's, by identity (6E1 p.137: he names which Blast he means). Its dice move."""
+    """One specific power of the target's, by identity (6E1 p.135: he names which Blast he means). Its dice move."""
 
     source_id: str
 
@@ -137,7 +137,7 @@ class AdjustedPower:
     @property
     def defensive(self) -> bool:
         # Only attack powers are adjusted this way, and none is a Defense
-        # Power (6E1 p.143's list).
+        # Power (6E1 p.141's list).
         return False
 
 
@@ -150,7 +150,7 @@ def characteristic_targets(power) -> tuple[AdjustedCharacteristic, ...] | None:
     """The characteristics this Adjustment Power is bought against, or None
     when what it names is not something this engine can adjust.
 
-    TWO OR MORE AT ONCE (6E1 p.139) are built only with Expanded Effect,
+    TWO OR MORE AT ONCE (6E1 p.137) are built only with Expanded Effect,
     which applies the full roll to each. Without it the character divides
     the roll "in the defined ratio", and he chooses this when he buys the Power
     --- the ratio lives in his notes, not in a field, so such a power
@@ -184,9 +184,9 @@ CHOICE_JOIN = "+"
 class CharacteristicChoice:
     """What a Variable Effect Adjustment Power lets its user pick, per use.
 
-    6E1 p.144: Variable Effect (+1/2) lets a character change from one use to
+    6E1 p.142: Variable Effect (+1/2) lets a character change from one use to
     the next which Characteristics or Powers it can affect within
-    a defined category; p.145: with Expanded Effect he affects that many at
+    a defined category; p.143: with Expanded Effect he affects that many at
     once. ``count`` is how many, ``domain`` what he may pick from.
 
     It rides on the OFFER (`LegalAction.choice`) rather than becoming one
@@ -214,7 +214,7 @@ class CharacteristicChoice:
         picked = [_CHARACTERISTIC_NAMES.get(p, p) for p in picked]
         if len(picked) != self.count:
             raise ValueError(f"names {len(picked)} characteristics; the power affects "
-                             f"exactly {self.count} at once (6E1 p.144)")
+                             f"exactly {self.count} at once (6E1 p.142)")
         if len(set(picked)) != len(picked):
             raise ValueError(f"names a characteristic twice: {picked}")
         outside = [p for p in picked if p not in self.domain]
@@ -240,7 +240,7 @@ def characteristic_choice(power) -> CharacteristicChoice | None:
     Only the category "Characteristics" is built. A special-effect category
     ("Fire Powers", "Magic") needs each target power's special effect, which
     no build carries, so such a power stays unbuilt rather than guessed at.
-    Expanded Effect's LEVELS is the number affected at once (p.144: two is
+    Expanded Effect's LEVELS is the number affected at once (p.142: two is
     +1/2, each more another +1/2; HD writes "x2" as LEVELS 2).
     """
     from kirby_cost.model.modifiers import has_modifier, modifier_levels
@@ -300,9 +300,9 @@ def effect_dice(power) -> tuple[int, bool, int]:
 
 
 def roll_effect(power, roller) -> int:
-    """Roll an Adjustment Power and total it (6E1 p.169: rolls the dice and totals them, and that total is the points added).
+    """Roll an Adjustment Power and total it (6E1 p.167: rolls the dice and totals them, and that total is the points added).
 
-    A ½d6 counts as 6E2 p.100 counts one: the face halved and rounded up.
+    A ½d6 counts as 6E2 p.98 counts one: the face halved and rounded up.
     """
     from kirby_combat.resolution.damage import half_die_face
 
@@ -314,14 +314,14 @@ def roll_effect(power, roller) -> int:
 
 
 def maximum_effect(power) -> int:
-    """6E1 p.169: an Aid's most is the highest the dice can roll (30 points for a 5d6 Aid) The same bound applies to Healing (6E1 p.234)."""
+    """6E1 p.167: an Aid's most is the highest the dice can roll (30 points for a 5d6 Aid) The same bound applies to Healing (6E1 p.232)."""
     full, half, pips = effect_dice(power)
     return max(0, 6 * full + (3 if half else 0) + pips)
 
 
 def halved_for(target, points: int) -> int:
-    """6E1 p.143: half effect against a defensive characteristic --- Rolls 6d6 and halves the total. Halved rounding DOWN: the
-    book gives no rounding for it, and 6E1 p.140 already throws away any
+    """6E1 p.141: half effect against a defensive characteristic --- Rolls 6d6 and halves the total. Halved rounding DOWN: the
+    book gives no rounding for it, and 6E1 p.138 already throws away any
     part of an increment, so the smaller reading is the one consistent with
     "less than an increment has no effect". A RULING, recorded."""
     return int(points) // 2 if target.defensive else int(points)
@@ -353,14 +353,14 @@ def cost_per_point(combatant, xmlid: str) -> float:
     raise ValueError(
         f"{getattr(combatant, 'id', combatant)!r} carries no cost per point for "
         f"{xmlid}: its build's {xmlid} characteristic has no LVLCOST/LVLVAL. "
-        f"An Adjustment is priced off the target's own build (6E1 p.137)."
+        f"An Adjustment is priced off the target's own build (6E1 p.135)."
     )
 
 
 def cost_per_die(attack) -> float:
     """Character Points per 1d6 of an attack power, Advantages included.
 
-    6E1 p.139: the Advantages count: at 5 points times 1.25 per d6, it takes 6
+    6E1 p.137: the Advantages count: at 5 points times 1.25 per d6, it takes 6
     points to add 1d6 to the Blast --- which is the power's Active Points over
     its dice.
     """
@@ -374,7 +374,7 @@ def cost_per_die(attack) -> float:
 
 
 def points_for(character_points: int, per_point: float) -> int:
-    """Whole increments moved by ``character_points`` (6E1 p.140), signed,
+    """Whole increments moved by ``character_points`` (6E1 p.138), signed,
     truncated toward zero: 3 points of Aid to DEX give him only 1 DEX."""
     if per_point <= 0:
         raise ValueError(f"cost per point must be positive, got {per_point}")
@@ -404,9 +404,9 @@ def live_adjustments(session: "CombatSession", combatant_id: str) -> list[LiveAd
     """Every Adjustment in force on this combatant, one per stat.
 
     The per-stat total of its instances (`session.effects.adjustment_instances`,
-    each of which fades on its own, 6E1 p.139): the increments a stat moves
+    each of which fades on its own, 6E1 p.137): the increments a stat moves
     by are counted on that total, so the leftover can be built on by a later
-    use of the Power (6E1 p.140). An `AdjustmentApplied`
+    use of the Power (6E1 p.138). An `AdjustmentApplied`
     with no ``cost_per_point`` was written before kirby-combat recorded one,
     always with ``stat="STUN"`` and read by nothing; it is kept in the log
     and still changes nothing.
@@ -440,7 +440,7 @@ def effective_characteristic(
 ) -> int:
     """``base`` (an UNADJUSTED value) plus whatever Aid or Drain is live.
 
-    FLOORED AT ZERO (6E1 p.137: a Drained characteristic works as though he had
+    FLOORED AT ZERO (6E1 p.135: a Drained characteristic works as though he had
     STR 0 however far into the negatives it was taken). Engine code
     reads `combat_stats()`, which already carries the Adjustment; this is
     for a caller holding a value from somewhere else.
@@ -449,7 +449,7 @@ def effective_characteristic(
 
 
 def adjusted_con(session: "CombatSession", combatant) -> int:
-    """The CON a Stunning check should read (6E2 p.106).
+    """The CON a Stunning check should read (6E2 p.104).
 
     `combat_stats()` carries a Drained or Aided CON now (see `project_onto`),
     so this is the combatant's CON as the session holds him. Kept as the

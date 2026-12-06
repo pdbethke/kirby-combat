@@ -39,7 +39,7 @@ condition is: his STUN, his Entangle and his held action are things you
 learn by looking.
 
 THE PAGE NEVER ROLLS. Perceiving a hidden or Invisible man can be a contest
-(a Fringe PER roll, Stealth against PER --- 6E1 p.242, 6E2 p.13). The menu
+(a Fringe PER roll, Stealth against PER --- 6E1 p.240, 6E2 p.11). The menu
 already made that roll when it was enumerated; rolling it again here could
 give a different answer, and the page would then contradict the menu it
 lists. So where `perceive` would roll, this reads the menu instead: he is
@@ -71,7 +71,7 @@ class Sighting:
     physical: bool
     #: His mind is in reach: sight gives that, and so does a Mind Scan lock.
     mental: bool
-    #: Mental reach comes ONLY through a Mind Scan lock (6E1 p.263-265).
+    #: Mental reach comes ONLY through a Mind Scan lock (6E1 p.261-263).
     through_lock: bool
 
     @property
@@ -148,7 +148,7 @@ def perception_lines(situation: "PhaseSituation",
     old page left those out too. What it carried, and what this carries,
     is the two cases a reader would otherwise get wrong: a mind you can
     reach through a Mind Scan lock though you cannot see the man (6E1
-    p.265), and a man you cannot perceive at all, who is not a legal target
+    p.263), and a man you cannot perceive at all, who is not a legal target
     for anything that needs to perceive him.
     """
     out: list[str] = []
@@ -160,7 +160,7 @@ def perception_lines(situation: "PhaseSituation",
         if s.mental:
             out.append(
                 f"{name}: out of sight, so no physical attack reaches him; "
-                f"his mind is in reach through your Mind Scan lock (6E1 p.265)"
+                f"his mind is in reach through your Mind Scan lock (6E1 p.263)"
                 if s.through_lock else
                 f"{name}: out of sight, so no physical attack reaches him; "
                 f"his mind is in reach"
@@ -201,7 +201,7 @@ def stat_line(combatant) -> str:
 
     SPD says how often he acts; PD/ED with their resistant halves say what
     gets through; PRE is the number a Presence Attack is measured against
-    (6E2 p.138); EGO, OMCV, DMCV and MD say whether a mind is worth
+    (6E2 p.136); EGO, OMCV, DMCV and MD say whether a mind is worth
     attacking and whether he can attack one; INT makes his INT Roll.
     """
     s = combatant.combat_stats()
@@ -263,7 +263,7 @@ def _walk_powers(combatant):
 
 
 def trigger_conditions(combatant) -> list[str]:
-    """What sets off each Triggered power (6E1 p.364), as the sheet words it."""
+    """What sets off each Triggered power (6E1 p.349), as the sheet words it."""
     out: list[str] = []
     for p in _walk_powers(combatant):
         for m in _modifiers(p):
@@ -301,11 +301,11 @@ def limited_powers(combatant) -> list[str]:
 
 def reductions(combatant) -> list[str]:
     """Damage Reduction and Damage Negation, from the defenses the damage
-    roll reads (6E1 p.185, p.186)."""
+    roll reads (6E1 p.183, p.184)."""
     out: list[str] = []
     for d in combatant.defense_view() if hasattr(combatant, "defense_view") else []:
         # THE CLASS THE BUILD NAMES (Physical / Energy / Mental, 6E1
-        # p.185). Every one read "any class" until `hero_view` read the
+        # p.183). Every one read "any class" until `hero_view` read the
         # power's `input` rather than the api column `input_value`. Only a
         # hand-built DefenseItem (a synthetic stat block) still carries no
         # class, and `resolution/defense.py` applies that one to every
@@ -355,14 +355,14 @@ def _status_words(session, combatant_id: str) -> list[str]:
     words = [
         (st.DEAD, "dead"),
         (st.KNOCKED_OUT, "knocked out"),
-        (st.STUNNED, "Stunned (6E2 p.106)"),
-        (st.RECOVERING_FROM_STUNNED, "recovering from being Stunned (6E2 p.107)"),
+        (st.STUNNED, "Stunned (6E2 p.104)"),
+        (st.RECOVERING_FROM_STUNNED, "recovering from being Stunned (6E2 p.105)"),
         (st.PRONE, "prone"),
         (st.GRAB, "grabbed"),
         (st.ABORTED, "aborted to a defensive action"),
-        (st.FLINCHING, "flinching from a wound: no offensive action this Phase (6E2 p.110)"),
-        (st.FLEEING, "his nerve broke: he is getting out (Western Hero p.128)"),
-        (st.SURRENDERED, "has surrendered (6E2 p.139)"),
+        (st.FLINCHING, "flinching from a wound: no offensive action this Phase (6E2 p.108)"),
+        (st.FLEEING, "his nerve broke: he is getting out (Western Hero p.121)"),
+        (st.SURRENDERED, "has surrendered (6E2 p.137)"),
     ]
     return [w for key, w in words if key in have]
 
@@ -371,7 +371,7 @@ def _attacks_this_turn(session, combatant_id: str) -> int:
     """Attacks resolved against him since this Turn began.
 
     The Turn begins at the last ``SegmentAdvanced`` out of Segment 12 (6E2
-    p.18). An attack is a resolution whose payload names him as its target
+    p.16). An attack is a resolution whose payload names him as its target
     and says whether it hit --- counted hit or miss, because being shot at
     is what it witnesses.
     """
@@ -397,10 +397,10 @@ def condition_lines(session, combatant, *, viewer_id: str) -> list[str]:
     say a man is Entangled when the escape ladder thinks otherwise.
 
     WHAT ONLY THE CASTER KNOWS. Mental Powers "are by default invisible"
-    (6E1 p.151): a man under Mind Control, or believing a Mental Illusion,
+    (6E1 p.149): a man under Mind Control, or believing a Mental Illusion,
     looks like a man making his own choices. So those two are shown on
     another man's line only to the one who cast them. Mental Paralysis is
-    an Entangle bought as a Mental Power (6E1 p.219) and is shown to its
+    an Entangle bought as a Mental Power (6E1 p.217) and is shown to its
     victim, who knows he cannot move, and to nobody else.
     """
     if session is None:
@@ -418,14 +418,14 @@ def condition_lines(session, combatant, *, viewer_id: str) -> list[str]:
     if physical is not None:
         out.append(
             f"Entangled: BODY {physical.body}, DEF {physical.pd}/{physical.ed}; "
-            f"DCV 0 while held (6E1 p.217)"
+            f"DCV 0 while held (6E1 p.215)"
         )
     if is_self:
         paralysis = Entangle.held(session, cid, mental_paralysis=True)
         if paralysis is not None:
             out.append(
                 f"Mentally Paralysed: BODY {paralysis.body}, MD {paralysis.md}; "
-                f"no mental powers until free (6E1 p.219)"
+                f"no mental powers until free (6E1 p.217)"
             )
 
     for adj in adjustments_for(session, cid):
@@ -434,7 +434,7 @@ def condition_lines(session, combatant, *, viewer_id: str) -> list[str]:
 
     pa = presence_state(session, cid)
     if pa.is_active:
-        out.append(f"Presence Attack: {pa.tier} (6E2 p.138)")
+        out.append(f"Presence Attack: {pa.tier} (6E2 p.136)")
 
     for held in HeldAction.get_pending(session, cid):
         what = getattr(held, "for_action", None)
@@ -457,7 +457,7 @@ def condition_lines(session, combatant, *, viewer_id: str) -> list[str]:
             if effect.kind == "mind_control":
                 obeying = "obeying" if effect.attempts else "not yet obeying"
                 out.append(f"under your Mind Control, order {effect.order!r} "
-                           f"({obeying}; 6E1 p.258)")
+                           f"({obeying}; 6E1 p.256)")
             elif effect.kind == "mental_illusion":
                 from kirby_combat.mental.mental_illusion import illusion_named
 
@@ -471,7 +471,7 @@ def identity_line(combatant) -> str | None:
     """Which identity he is in, for a character the question matters to.
 
     Only a character who bought something Only In Alternate Identity (HD's
-    ``OIHID``, 6E1 p.388) has an identity worth naming: those purchases
+    ``OIHID``, 6E1 p.386) has an identity worth naming: those purchases
     work in one of them only, and `combat_stats` reads them through
     ``state.in_hero_id``. A costume is a thing you see.
     """
@@ -482,7 +482,7 @@ def identity_line(combatant) -> str | None:
         return None
     where = "in his Hero identity" if combatant.state.in_hero_id else "out of his Hero identity"
     return (f"{where}; {len(bound)} of his purchases work only in it "
-            f"(Only In Alternate Identity, 6E1 p.388)")
+            f"(Only In Alternate Identity, 6E1 p.386)")
 
 
 def sheet_lines(combatant) -> list[str]:
@@ -555,14 +555,14 @@ def order_lines(situation: "PhaseSituation") -> list[str]:
     WHY THE PAGE SAYS SO. The engine bends his Phase to the order
     (`mental/continuing.obey`): under ``spare`` the controller's side drops
     off his list of enemies, under ``turn`` his own side becomes it, under
-    ``withdraw`` the menu is cut to what fleeing allows (6E1 p.256). A
+    ``withdraw`` the menu is cut to what fleeing allows (6E1 p.254). A
     reader shown that menu with no reason for it sees a fight that has
     stopped making sense.
 
-    RULING: the page is the player's, not the character's. 6E1 p.255 says
+    RULING: the page is the player's, not the character's. 6E1 p.253 says
     the target does not know he is under Mind Control until he makes a Breakout
     Roll --- the CHARACTER does not know. The player at a
-    table is told the command his character must carry out, and 6E1 p.258
+    table is told the command his character must carry out, and 6E1 p.256
     has him choose how: must fight as well as he would on his own behalf. This
     is that telling, and no more: it names the order and its effect, and it
     does not hand the choice to the controller.
@@ -571,7 +571,7 @@ def order_lines(situation: "PhaseSituation") -> list[str]:
     YOUR PUPPET ... as controller you may target either side" and graded
     the instruction by degree (ego_push / simple / contrary / violent).
     The engine since 0.21 gives Mind Control an ORDER chosen when it lands,
-    obeyed after a failed Breakout Roll (6E1 p.258), and the victim keeps
+    obeyed after a failed Breakout Roll (6E1 p.256), and the victim keeps
     his own chooser. A page telling him to act as the controller would
     describe a rule the engine does not run.
     """
@@ -586,17 +586,17 @@ def order_lines(situation: "PhaseSituation") -> list[str]:
         who = _name(controller) if controller is not None else effect.attacker_id
         if effect.order == "spare":
             out.append(
-                f"You are under orders (Mind Control, 6E1 p.256): leave {who} "
+                f"You are under orders (Mind Control, 6E1 p.254): leave {who} "
                 f"and his side alone. Nobody on that side is listed as your enemy."
             )
         elif effect.order == "turn":
             out.append(
-                "You are under orders (Mind Control, 6E1 p.256): attack your own "
+                "You are under orders (Mind Control, 6E1 p.254): attack your own "
                 "side. Your side-mates are listed as your enemies, and you have no allies."
             )
         elif effect.order == "withdraw":
             out.append(
-                "You are under orders (Mind Control, 6E1 p.256): flee the combat. "
+                "You are under orders (Mind Control, 6E1 p.254): flee the combat. "
                 "Nothing that attacks anybody is on your menu."
             )
         else:
@@ -632,9 +632,9 @@ def warning_lines(situation: "PhaseSituation") -> list[str]:
     for group, segments in sorted(flashed.items()):
         out.append(
             f"You are Flashed in the {group.title()} Group for {segments} more "
-            f"Segment{'s' if segments != 1 else ''} (6E1 p.228): you perceive "
+            f"Segment{'s' if segments != 1 else ''} (6E1 p.226): you perceive "
             f"nothing through it, and an opponent you cannot perceive another way "
-            f"carries 6E2 p.9's penalties."
+            f"carries 6E2 p.7's penalties."
         )
     out.extend(_drowning(session, actor))
     return out
@@ -693,7 +693,7 @@ def reach_lines(situation: "PhaseSituation", seen: dict[str, Sighting]) -> list[
     and when neither, how far up or down he is and which of your movement
     modes reaches him this Phase.
 
-    Reach is the engine's (`combat_stats().reach_m`, 6E2 p.56 plus
+    Reach is the engine's (`combat_stats().reach_m`, 6E2 p.54 plus
     Stretching) and the band is `within_reach`, the question the melee
     gate itself asks. A movement mode is named when `reach.closes_on` says
     a full combat move by it ENDS within his reach (the landing held to the
@@ -837,9 +837,9 @@ _FRAMEWORK_KINDS = {
 def framework_lines(situation: "PhaseSituation") -> list[str]:
     """The actor's frameworks: reserve or pool, each slot with its cost and
     whether it is fixed or variable, and the attack a slot fires --- its
-    dice and, for an NND, the defense that stops it (6E1 p.328).
+    dice and, for an NND, the defense that stops it (6E1 p.326).
 
-    For an opened Multipower (6E1 p.404-406): one line on what fixed and
+    For an opened Multipower (6E1 p.402-404): one line on what fixed and
     variable mean, the reserve in use and free, what each slot does at the
     points it holds now, the presets the re-split (or opening) offer carries
     with what each buys --- each named by the WHOLE id that takes it
@@ -877,13 +877,13 @@ def framework_lines(situation: "PhaseSituation") -> list[str]:
             out.append(f"  {used} of {fw.reserve_or_pool} points in use, {free} free")
             out.append("  A fixed slot draws its full Active Points or nothing; a "
                        "variable slot takes any share from 0 to its Active "
-                       "Points and does as much as that buys (6E1 p.404-405).")
+                       "Points and does as much as that buys (6E1 p.402-403).")
         if not fw.slots:
             out.append("  nothing in it yet")
         for slot in fw.slots:
             bits = [f"{slot.active_points} AP", "variable" if slot.variable else "fixed"]
             # Every attack the slot makes (a Compound slot makes all its
-            # parts' at once, 6E1 p.121), each named when there are several.
+            # parts' at once, 6E1 p.119), each named when there are several.
             for atk in slot.attacks:
                 dice = f"{atk.damage_dice}{'½' if atk.half_die else ''}d6"
                 if atk.plus_one:
@@ -919,11 +919,11 @@ def framework_lines(situation: "PhaseSituation") -> list[str]:
                 out.append(f"  standing split '{sp.name}' no longer fits: {reason}")
     if any(fw.kind == "multipower" for fw in views):
         out.append("A Constant power (Darkness, Images) stops when its slot is "
-                   "switched off (6E1 p.402).")
+                   "switched off (6E1 p.400).")
     kinds = {a.kind for a in situation.menu}
     if "reallocate" in kinds:
         out.append("Re-splitting a Multipower is on the menu (reallocate): a "
-                   "Zero Phase Action, once a Phase (6E1 p.410).")
+                   "Zero Phase Action, once a Phase (6E1 p.408).")
     if "reconfigure_vpp" in kinds:
         out.append("Rebuilding a pool is on the menu (reconfigure_vpp).")
     return out
@@ -931,7 +931,7 @@ def framework_lines(situation: "PhaseSituation") -> list[str]:
 
 
 def phase_time_lines(situation: "PhaseSituation") -> list[str]:
-    """On his own Phase: whether this is its second half (6E2 p.20).
+    """On his own Phase: whether this is its second half (6E2 p.18).
 
     Since the Half Phase economy the same Phase comes back to him after a
     Half Phase Action, with the menu cut to what fits in the rest. Said, so
@@ -948,8 +948,8 @@ def phase_time_lines(situation: "PhaseSituation") -> list[str]:
         first = done[0].replace("_", " ")
         return [f"This is the second half of your Phase: you have taken a Half "
                 f"Phase Action ({first}), and only what fits in a Half Phase is "
-                f"offered (6E2 p.20)."]
-    return ["You have only a Half Phase this Phase (6E2 p.139): only what fits "
+                f"offered (6E2 p.18)."]
+    return ["You have only a Half Phase this Phase (6E2 p.137): only what fits "
             "in a Half Phase is offered."]
 
 
@@ -957,8 +957,8 @@ def out_of_turn_lines(situation: "PhaseSituation") -> list[str]:
     """Why he is being asked when it is NOT his Phase, and what it costs.
 
     `loop/reactions.py` asks a chooser two questions outside his own Phase
-    --- Abort to a defence against an attack coming at him (6E2 p.23-24), or
-    use his Held Action before somebody else's Phase (6E2 p.22) --- and hands
+    --- Abort to a defence against an attack coming at him (6E2 p.21-22), or
+    use his Held Action before somebody else's Phase (6E2 p.20) --- and hands
     over a `PhaseSituation` whose `out_of_turn` says which. The page said
     neither, so a reader saw "Turn 1, Segment 3" and a menu of Dodge and
     Block with nothing to say an attack was coming, from whom, or that the
@@ -988,7 +988,7 @@ def _abort_lines(situation, why, attacker, attacker_name: str) -> list[str]:
     incoming = why.incoming
     out = [
         "OUT OF TURN: this is not your Phase. An attack is coming at you and "
-        "you may Abort to a defensive Action before it is rolled (6E2 p.23-24).",
+        "you may Abort to a defensive Action before it is rolled (6E2 p.21-22).",
     ]
     if incoming is not None:
         power = incoming._attack_view
@@ -1012,9 +1012,9 @@ def _abort_lines(situation, why, attacker, attacker_name: str) -> list[str]:
     if (situation.session is not None
             and usable_hold(situation.session, situation.actor.id) is not None):
         out.append("An Abort spends your Held Action instead of your next "
-                   "Phase (6E2 p.24).")
+                   "Phase (6E2 p.22).")
     else:
-        out.append("An Abort costs your next Phase (6E2 p.23-24).")
+        out.append("An Abort costs your next Phase (6E2 p.21-22).")
     return out
 
 
@@ -1024,11 +1024,11 @@ def _held_lines(situation, by_name: str) -> list[str]:
     out = [
         f"OUT OF TURN: this is not your Phase. {by_name}'s Phase is about to "
         "start and you are Holding an Action, which you may use now or keep "
-        "holding (6E2 p.22).",
+        "holding (6E2 p.20).",
     ]
     if situation.session is not None and situation.halves_left == 1:
         out.append("What you Hold is only a Half Phase (you took a Half Phase "
-                   "Action first, 6E2 p.22): only what fits in a Half Phase is "
+                   "Action first, 6E2 p.20): only what fits in a Half Phase is "
                    "offered.")
     held = (usable_hold(situation.session, situation.actor.id)
             if situation.session is not None else None)
@@ -1066,7 +1066,7 @@ def _join(words: list[str]) -> str:
 
 def _say_answers(answered: frozenset[Defence]) -> str:
     """What answers a threat. Dodge is named when it does NOT: the page's
-    reader would otherwise reach for it first (6E1 p.321: an area is rolled
+    reader would otherwise reach for it first (6E1 p.319: an area is rolled
     against the target point, so his DCV plays no part)."""
     helps = [_DEFENCE_WORDS[d] for d in _DEFENCE_WORDS
              if d in answered and d is not Defence.DODGE]

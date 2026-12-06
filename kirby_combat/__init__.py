@@ -105,7 +105,7 @@ from kirby_combat.actions.grab import Grab  # noqa: E402
 from kirby_combat.actions.martial_arts import modifiers_for_maneuver_view  # noqa: E402
 from kirby_combat.actions.move_by import MoveBy  # noqa: E402
 from kirby_combat.actions.move_through import MoveThrough  # noqa: E402
-# Close-and-strike composite (6E2 p36, p56)
+# Close-and-strike composite (6E2 p34, p54)
 from kirby_combat.actions.move_strike import (  # noqa: E402
     MoveStrikeOutcome, StrikePlan, resolve_move_strike,
 )
@@ -114,7 +114,7 @@ from kirby_combat.actions.reach import ReachVerdict, within_reach  # noqa: E402
 from kirby_combat.actions.reactive.block import Block, BlockResult  # noqa: E402
 from kirby_combat.actions.throw import Throw, resolve_object_throw  # noqa: E402
 from kirby_combat.breakables.object_combatant import ObjectCombatant  # noqa: E402
-# The Objects Table (6E2 p173) lives in kirby-terrain, the leaf that owns
+# The Objects Table (6E2 p171) lives in kirby-terrain, the leaf that owns
 # what terrain IS. Re-exported here because combat is where it is used;
 # defined there because a transcribed rulebook table gets ONE home.
 from kirby_terrain import OBJECT_DURABILITY, ObjectDurability  # noqa: E402
@@ -171,13 +171,13 @@ from kirby_combat.resolution.object_damage import (  # noqa: E402
     apply_attack_to_construct, apply_autofire_to_construct,
 )
 # Whether a Reduced By Range offer can be resolved at a distance (6E1
-# p.390): the predicate `enumerate_actions` and `dc_loss_for` share. Here so
+# p.388): the predicate `enumerate_actions` and `dc_loss_for` share. Here so
 # a seat, which may not import `resolution`, asks the engine's own test.
 from kirby_combat.resolution.reduced_by_range import (  # noqa: E402
     range_is_known_for,
 )
-# The one reading of whether a ranged attack reaches a man (6E1 p.131;
-# Line Of Sight 6E1 p.346, RULING F4): seats rank and gate by it rather
+# The one reading of whether a ranged attack reaches a man (6E1 p.129;
+# Line Of Sight 6E1 p.344, RULING F4): seats rank and gate by it rather
 # than reading `range_m`, which is 0.0 for a Line Of Sight attack.
 from kirby_combat.actions.reach import (  # noqa: E402
     ranged_reach_m, reaches_at_range,
@@ -271,7 +271,7 @@ __all__ = [
     "terms_of", "gear_economy",
     # Weapon Familiarity groups of money weapons (kirby_combat.weapon_groups)
     "WeaponGroup", "WeaponGroupMissing", "WeaponGroupWrong", "state_weapon_groups",
-    # Money armor's coverage (kirby_combat.armor_coverage; 6E1 p.394, 6E2 p.110)
+    # Money armor's coverage (kirby_combat.armor_coverage; 6E1 p.392, 6E2 p.110)
     "ArmorCoverage", "ArmorCoverageMissing", "ArmorCoverageWrong",
     "ArmorRollUnreadable", "state_armor_coverage",
     "Brief", "CombatantLine",
@@ -333,11 +333,11 @@ __all__ = [
     "range_is_known_for", "range_penalty", "ranged_reach_m", "reaches_at_range",
     # Rules configuration
     "CombatTemplate", "RAW_SUPERHEROIC",
-    # Terrain durability, 6E2 p173
+    # Terrain durability, 6E2 p171
     "OBJECT_DURABILITY", "ObjectDurability",
-    # The reach rule (6E2 p56)
+    # The reach rule (6E2 p54)
     "ReachVerdict", "within_reach",
-    # Close-and-strike composite (6E2 p36, p56)
+    # Close-and-strike composite (6E2 p34, p54)
     "MoveStrikeOutcome", "StrikePlan", "resolve_move_strike",
     # Dice
     # Serialization

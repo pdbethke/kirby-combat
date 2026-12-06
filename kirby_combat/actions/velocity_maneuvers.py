@@ -10,22 +10,22 @@ module corrects:
 
   * it took the fraction of the STUN and BODY that got THROUGH THE
     TARGET'S defenses and applied it to the attacker with no defenses of
-    his own. 6E2 p.73's example runs the other way: The flyer rolls 23 STUN and
+    his own. 6E2 p.71's example runs the other way: The flyer rolls 23 STUN and
     8 BODY: the target takes it all and the attacker takes half, 11 STUN and 4
     BODY, against which his PD counts as usual. The fraction is of the ROLL,
     and his defenses apply;
-  * it never moved anybody. 6E2 p.72: a Move By is a Full Move carrying him
+  * it never moved anybody. 6E2 p.70: a Move By is a Full Move carrying him
     past the target, and whether he hits or not he ends at the end of his path; a
     Move Through that misses carries on in a straight line through the spot where
     the target stood;
-  * Move Through's attacker always took half. 6E2 p.72: if the blow did neither
+  * Move Through's attacker always took half. 6E2 p.70: if the blow did neither
     Knockdown nor Knockback, the attacker takes the full damage.
 
-THE RULE, 6E2 p.72. Move By: (STR/2) + (v/10)d6, -2 OCV / -2 DCV, the
+THE RULE, 6E2 p.70. Move By: (STR/2) + (v/10)d6, -2 OCV / -2 DCV, the
 attacker takes one-third. Move Through: STR + (v/6)d6, -v/10 OCV, -3 DCV,
 the attacker takes half (full with no Knockback). Halve his STR before working
 out a Move By's STR damage --- halved STR goes through the cost engine's
-`strike_dice`, which keeps the half die a remainder buys (6E2 p.72's own
+`strike_dice`, which keeps the half die a remainder buys (6E2 p.70's own
 example halves 3d6 to 1 1/2d6 instead; the rule text is followed, per the
 engine's standing preference). The DCV penalty holds until his next Phase,
 through the same key a martial maneuver's does
@@ -37,13 +37,13 @@ does not run and does not swing. This is the driver's
 `_velocity_charge_refusal`, kept.
 
 RULINGS, labelled: velocity is his full combat Running, the speed he can
-reach (6E2 p.72: he need not use his whole Full Move to do damage for his full
-velocity); a Move Through that hits stops where it hit (6E2 p.73's third
+reach (6E2 p.70: he need not use his whole Full Move to do damage for his full
+velocity); a Move Through that hits stops where it hit (6E2 p.71's third
 follow-through option, halt where he struck the target); and the recoil
 fraction rounds down. A Move Through's attacker takes half only when the blow
 did Knockback or knocked the man down (Knockback's knocked-down result, or
-Knockdown, 6E2 p.114, `wounds.knocked_down_on`), and the full damage otherwise,
-under every template (6E2 p.72; fix round 1, review I2: with Knockback switched
+Knockdown, 6E2 p.112, `wounds.knocked_down_on`), and the full damage otherwise,
+under every template (6E2 p.70; fix round 1, review I2: with Knockback switched
 off by the campaign it used to give half every time).
 """
 from __future__ import annotations
@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from kirby_combat.enumeration import LegalAction
     from kirby_combat.loop.registry import ResolvedAction
 
-#: 6E2 p.72: "attacker takes 1/3 damage" / the attacker takes half or all of the damage.
+#: 6E2 p.70: "attacker takes 1/3 damage" / the attacker takes half or all of the damage.
 MOVE_BY_RECOIL = 1.0 / 3.0
 MOVE_THROUGH_RECOIL = 0.5
 MOVE_THROUGH_RECOIL_NO_KNOCKBACK = 1.0
@@ -69,7 +69,7 @@ _REACH_EPS = 1e-6
 
 
 def damage_dice(*, strength: int, velocity_mps: float, through: bool) -> tuple[int, bool]:
-    """(full d6, half d6) for the maneuver, per 6E2 p.72."""
+    """(full d6, half d6) for the maneuver, per 6E2 p.70."""
     from kirby_cost.engine.damage import strike_dice
 
     if through:
@@ -144,7 +144,7 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
         damage_type="normal", defense_type="pd", range_m=None,
         uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
         increased_stun_mult=0,
-        # 6E2 p.133: STR costs 1 END per 10 points used, the price of any
+        # 6E2 p.131: STR costs 1 END per 10 points used, the price of any
         # 10 Active Points. The movement's own END is the move's.
         active_points=str_used, is_ranged=False, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
@@ -168,7 +168,7 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
     # THE RECOIL: a fraction of what was ROLLED, against his own defenses.
     if result.hit and result.damage is not None:
         if through:
-            # 6E2 p.72: half if the blow did Knockback OR Knockdown, the full
+            # 6E2 p.70: half if the blow did Knockback OR Knockdown, the full
             # damage if it did neither. It read Knockback alone and gave half
             # whenever the template had Knockback off, so under every Heroic
             # template (Knockdown, RULING F5) a Move Through that knocked

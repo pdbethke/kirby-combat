@@ -1,7 +1,7 @@
 """A one-target Flash or Entangle: the Attack Roll first.
 
-6E1 p.228: Flash needs an Attack Roll; on a hit he rolls the Flash dice and
-counts their Normal Damage BODY. 6E1 p.217, Entangle, word for word the same.
+6E1 p.226: Flash needs an Attack Roll; on a hit he rolls the Flash dice and
+counts their Normal Damage BODY. 6E1 p.215, Entangle, word for word the same.
 `loop/resolvers._resolve_flash` and `_resolve_entangle` made no roll at all ---
 every Flash and every Entangle in every fight landed --- and the Flash summed
 the pips for its BODY, so a 6d6 Flash blinded for about 21 Segments where the
@@ -9,7 +9,7 @@ book's count gives about 7.
 
 THE ONE DOOR. The roll is `actions/adjust.attack_roll`, the Drain/Aid/Dispel
 roll: an `AttackInput` folded by `recording._fold_session_cvs` (Dodge,
-Surprise, Stunned, Drained CV, the blind rows of 6E2 p.9 ...) and rolled by
+Surprise, Stunned, Drained CV, the blind rows of 6E2 p.7 ...) and rolled by
 `resolution/to_hit.resolve_to_hit`, Range Modifier included. The Area versions
 (`actions/area_effects.py`, kirby-combat #21) roll the same way per target for
 a Selective or Nonselective Area and count BODY the same way
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 def effect_attack_roll(session: "CombatSession", actor, target, power: Any,
                        roller, template) -> tuple["CombatSession", "ToHitResult"]:
-    """The Attack Roll against DCV (6E1 p.217, p.228), through the one door,
+    """The Attack Roll against DCV (6E1 p.215, p.226), through the one door,
     with the target's Surprise roll recorded first (`adjust.attack_roll`)."""
     from kirby_combat.actions.adjust import attack_roll
 

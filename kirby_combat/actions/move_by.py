@@ -1,6 +1,6 @@
 """Move-By — velocity-based half-phase attack while moving past target.
 
-Per 6E2 p72 §MOVE BY:
+Per 6E2 p70 §MOVE BY:
     Damage = (STR/2) + (vel/10)d6
         - STR is HALVED before conversion to DCs (so str_dc = (STR // 2) // 5).
         - Each 10m of velocity contributes 1d6 → 1 DC.
@@ -24,7 +24,7 @@ class MoveByOutcome:
     dcv_modifier: int                         # always -2 for Move-By
     phase_cost: Literal["half", "full"]       # "half" for Move-By
     distance_past_target_m: float = 0.0       # 0 unless caller supplies movement context
-    # Per 6E2 p72: attacker takes 1/3 of STUN/BODY done to the target.
+    # Per 6E2 p70: attacker takes 1/3 of STUN/BODY done to the target.
     # The actual self-damage is computed by the combat-session layer once
     # target defenses are applied; this field exposes the RAW fraction.
     attacker_self_damage_fraction: float = 1.0 / 3.0
@@ -57,7 +57,7 @@ class MoveBy:
         """
         v = max(0.0, velocity_mps)
         s = max(0, attacker_str)
-        # Per 6E2 p72: damage is (STR/2) + (vel/10)d6. STR is HALVED before DCs.
+        # Per 6E2 p70: damage is (STR/2) + (vel/10)d6. STR is HALVED before DCs.
         str_dc = (s // 2) // 5
         velocity_dc = math.floor(v / 10.0)
         damage_dc = str_dc + velocity_dc

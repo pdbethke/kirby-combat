@@ -30,7 +30,7 @@ class WallCollision:
     wall_id: str
     impact_position: Position
     distance_into_wall_m: float        # KB distance "lost" to the wall (target took collision damage from full KB)
-    #: The structure's PD and BODY, which cap the impact dice (6E2 p.118:
+    #: The structure's PD and BODY, which cap the impact dice (6E2 p.116:
     #: a man knocked into a structure takes at most as many dice of Knockback
     #: damage as its PD plus BODY). ``pd is None`` is a wall authored with no DEF
     #: -- an indestructible one -- and the caller must decide what that caps at;
@@ -58,7 +58,7 @@ class KnockbackMovementResult:
 class ForcedMovement:
     """Where a body pushed ``distance_m`` along ``direction_xy`` ends up.
 
-    The geometry knockback and a Throw share (6E2 p.118, p.84): the path
+    The geometry knockback and a Throw share (6E2 p.116, p.82): the path
     stops at the first wall that blocks it, and a body that ends over
     nothing falls. ``travel_end`` is where the horizontal travel stopped,
     BEFORE any fall; ``fall`` is None when he is still standing on
@@ -104,7 +104,7 @@ def _just_inside(bounds, start: Position, end: Position) -> Position:
 
 
 def away_from(source: Position, body: Position) -> tuple[float, float]:
-    """The unit direction straight away from ``source`` (6E2 p.118: away from the side the attack came from)."""
+    """The unit direction straight away from ``source`` (6E2 p.116: away from the side the attack came from)."""
     return _unit_xy(source, body)
 
 
@@ -121,7 +121,7 @@ def _construct_body(construct) -> int | None:
     if construct.body is None:
         raise ValueError(
             f"construct {construct.obj_id!r} has DEF {construct.def_value} but "
-            "no BODY: give it its BODY (6E2 p.173), or no DEF if nothing can "
+            "no BODY: give it its BODY (6E2 p.171), or no DEF if nothing can "
             "break it")
     return construct.body
 
@@ -141,7 +141,7 @@ def resolve_forced_movement(
     Walls and impermeable constructs stop it at the impact point. A body
     that ends unsupported FALLS -- unless it was ``airborne`` to begin
     with (a flyer), who is moved through the air and stays there: 6E2
-    p.118, a man so high up that he strikes nothing takes no damage at all, and
+    p.116, a man so high up that he strikes nothing takes no damage at all, and
     a flyer is able to get himself level and fly on.
     """
     return resolve_forced_movement_past(
@@ -165,7 +165,7 @@ def resolve_forced_movement_past(
     """`resolve_forced_movement`, ignoring the walls in ``passed_through``.
 
     A man Knocked Back through a structure he shattered "continues through
-    the hole" (6E2 p.118): the next leg of his flight starts ON the wall he
+    the hole" (6E2 p.116): the next leg of his flight starts ON the wall he
     broke, and that wall must not stop him a second time. A breached face
     stays on the board (`collapse._breach`) and still blocks other movement,
     so it is named here rather than removed.
@@ -212,7 +212,7 @@ def resolve_forced_movement_past(
             d = math.hypot(impact[0] - start.x, impact[1] - start.y)
             if d < closest_dist:
                 closest_dist = d
-                # 6E2 p.118: he hits the wall and stops --- on HIS side of
+                # 6E2 p.116: he hits the wall and stops --- on HIS side of
                 # it. The impact point is ON the wall's line, which is on
                 # neither side: every sight line to him crossed the wall
                 # and nobody could see him (`short_of_the_wall`).
@@ -282,7 +282,7 @@ def resolve_knockback_movement(
     template: "CombatTemplate",
     gravity_scale: float = 1.0,
 ) -> KnockbackMovementResult:
-    # 1. Phase 1 KB calc — per 6E2 p116, KB-roll is 2d6 (+ modifier dice)
+    # 1. Phase 1 KB calc — per 6E2 p114, KB-roll is 2d6 (+ modifier dice)
     # subtracted from BODY. Caller passes dice.knockback as the rolled pool.
     kb = compute_knockback(
         body=body_dealt,

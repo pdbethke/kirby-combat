@@ -14,7 +14,7 @@ _DEFAULT_ROLL = 11
 
 
 def _csl_reaches(csl, power) -> bool:
-    """Whether this Combat Skill Level covers ``power`` (6E1 p.72).
+    """Whether this Combat Skill Level covers ``power`` (6E1 p.70).
 
     The rule is kirby-cost's (`kirby_cost.engine.csl.reaches`), so the
     builder's limits and this roll read one rule: HTH / Ranged / All reach
@@ -43,13 +43,13 @@ def _csl_reaches(csl, power) -> bool:
 
 
 def range_penalty_of(attack: AttackInput) -> int:
-    """The Range Modifier this attack's roll takes (6E2 p.40; step six of
+    """The Range Modifier this attack's roll takes (6E2 p.38; step six of
     an Attack Roll, 6E2 p.38): 0 for a power bought No Range Modifier (6E1
-    p.346), and 0 when the power has no range or no distance is given.
+    p.344), and 0 when the power has no range or no distance is given.
 
     The one reading: `resolve_to_hit` applies it, and the attack door
     (`actions/recording._fold_session_cvs`) and the Area aim read it to fold
-    a Brace (6E2 p.62), which can cancel it up to 0 and no further.
+    a Brace (6E2 p.60), which can cancel it up to 0 and no further.
     """
     if attack.power.no_range_modifier:
         return 0
@@ -95,7 +95,7 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     # ------------------------------------------------------------------
     rng_penalty = 0
     if attack.power.no_range_modifier:
-        # 6E1 p.346. The audit must say WHY it is zero: a zero that was
+        # 6E1 p.344. The audit must say WHY it is zero: a zero that was
         # bought with an Advantage and a zero that means "nobody measured"
         # are different facts, and for a long time this line only ever
         # reported the second one.
@@ -143,7 +143,7 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     # ------------------------------------------------------------------
     # 6. Effective OCV
     # ------------------------------------------------------------------
-    # FIRING INTO MELEE (6E2 p.45): the other bodies are Behind Cover, so
+    # FIRING INTO MELEE (6E2 p.43): the other bodies are Behind Cover, so
     # the shot takes their OCV penalty. A DELTA, not a factor -- the page
     # treats it as an ordinary Behind Cover modifier, and the same
     # paragraph's example prices half-cover at -2 OCV.
@@ -151,13 +151,13 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     if melee_cover_ocv:
         audit.append(
             f"Firing into melee: {melee_cover_ocv:+d} OCV for the other "
-            f"bodies (6E2 p45)")
+            f"bodies (6E2 p43)")
 
     # THE BOOK'S ORDER (RULING F14, `cv_modifiers.fold_cv`; 6E2 p.36-37):
     # every addition above, THEN one halving however many sources ask
     # (a Grab in progress, 6E2 p.66: 1/2 OCV against anyone but the man
     # in the hold; a condition's `ocv_factors`), THEN the cut to 0 (6E2
-    # p.9's 0 OCV at Range), last of all. This halved the base before the
+    # p.7's 0 OCV at Range), last of all. This halved the base before the
     # additions and halved again for each source: a man held at 20m was
     # OCV 1 where the book gives 3.
     from kirby_combat.cv_modifiers import CombatValue, fold_cv
@@ -181,11 +181,11 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     base_dcv = attack.target.dcv
     dcv_mod = attack.dcv_modifier
     # THE SAME ORDER (F14): the DCV's additions, then one halving --
-    # a Grab in progress (6E2 p.66: both men 1/2 DCV), Surprised (6E2 p.52:
+    # a Grab in progress (6E2 p.66: both men 1/2 DCV), Surprised (6E2 p.50:
     # 1/2 DCV, `resolution/surprise.py`), a condition's `dcv_factors`
-    # (Stunned, 6E2 p.106; the p.9 row) -- however many apply, then the cut
+    # (Stunned, 6E2 p.104; the p.7 row) -- however many apply, then the cut
     # to 0. Surprised and Stunned used to halve twice (DCV 5 -> 2). And never
-    # below 0, whatever modifiers apply (codex p.39): a DCV 3 man under -5
+    # below 0, whatever modifiers apply (6E2 p.37): a DCV 3 man under -5
     # is DCV 0, not -2 that every attacker would have been paid for.
     from kirby_combat.cv_modifiers import CombatValue, fold_cv
 
@@ -225,7 +225,7 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     # ------------------------------------------------------------------
     # 10. Hit / miss
     # ------------------------------------------------------------------
-    # 6E2 p.37: a 3 always hits and an 18 always misses, whatever the CVs. Absent
+    # 6E2 p.35: a 3 always hits and an 18 always misses, whatever the CVs. Absent
     # until 2026-10-26, so a target number of 2 made a man unhittable and one of
     # 18 made him unmissable.
     hit = roll == 3 or (roll != 18 and roll <= target_number)

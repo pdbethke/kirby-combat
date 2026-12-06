@@ -1,6 +1,6 @@
-"""Brace: steadying a Ranged attack (6E2 p.62), a Zero Phase Action (6E2 p.25).
+"""Brace: steadying a Ranged attack (6E2 p.60), a Zero Phase Action (6E2 p.23).
 
-WHAT IT DOES (6E2 p.62):
+WHAT IT DOES (6E2 p.60):
 * +2 OCV whose only use is to cancel Range Modifier penalties: it can bring
   the Range Modifier up to 0 and no further (`apply_brace_to_range_modifier`).
   Folded wherever a Range Modifier reaches an Attack Roll: the attack door
@@ -9,28 +9,28 @@ WHAT IT DOES (6E2 p.62):
   (`actions/area_attack._aim`, which does not take the door), and placing a
   power at a point, i.e. an Image, a Darkness field or a Barrier
   (`loop/resolvers._placement_range_modifier`).
-* 1/2 DCV while braced (6E2 p.62; the DCV table, 6E2 p.39): a
+* 1/2 DCV while braced (6E2 p.60; the DCV table, 6E2 p.37): a
   `cv_modifiers` source, so it folds with every other halving the one way.
-* A Ranged weapon's STR Minimum is 5 less while braced (6E2 p.62, p.201).
+* A Ranged weapon's STR Minimum is 5 less while braced (6E2 p.60, p.199).
   MONEY-only scope RULING (Peter, 2026-12-03): read only through
   `money_gear.str_minimum_deltas`' existing MONEY gate.
 
 WHEN IT IS OFFERED (`brace_offers`): his menu holds a Ranged attack he can
 make without moving (a shot at an object counts, RULING F1), he has not moved this Phase, and he is not already
-braced. A Zero Phase Action (6E2 p.25) at the start of his Phase, so his
+braced. A Zero Phase Action (6E2 p.23) at the start of his Phase, so his
 Attack Action follows in the same Phase (`action_time.KIND_TIMES`).
 
 HOW LONG IT HOLDS. RULING (controller, 2026-12-03): until he moves or is
-Stunned. 6E2 p.62 names being Stunned; moving ends it because bracing means
-keeping still (our reading of p.62). It holds across Phases, so a Set after
-it combines with it as p.62 allows. Cost if wrong: a man keeps a Brace
+Stunned. 6E2 p.60 names being Stunned; moving ends it because bracing means
+keeping still (our reading of p.60). It holds across Phases, so a Set after
+it combines with it as p.60 allows. Cost if wrong: a man keeps a Brace
 across Phases.
 
 THE RULE AND THE RECORD. `braced` is the rule, folded off the log alone:
 his latest `Braced`, with no `BraceLost` after it, and NO ROW AFTER IT that
 moved him (`is_a_move`) or Stunned him (`statuses.stun_lands`, the same SET
 edge `_is_stunned` folds). Both legs scan the log after the `Braced`, never
-a present-tense state, so a Stun that has since worn off (6E2 p.107) still
+a present-tense state, so a Stun that has since worn off (6E2 p.105) still
 ended it. The Brace is therefore gone from the row that ended it on, on
 every path, whether or not any `BraceLost` was written. `record_brace_lost`
 is the one emitter of the record: at every Phase exit
@@ -60,19 +60,19 @@ if TYPE_CHECKING:
 
 #: The offer's kind.
 BRACE = "brace"
-#: Why a Brace ended: "stunned" (6E2 p.62); "moved" (RULING, controller,
-#: 2026-12-03, on our reading of p.62 that bracing means keeping still).
+#: Why a Brace ended: "stunned" (6E2 p.60); "moved" (RULING, controller,
+#: 2026-12-03, on our reading of p.60 that bracing means keeping still).
 MOVED, STUNNED = "moved", "stunned"
 LOST_CAUSES = (MOVED, STUNNED)
 
-#: 6E2 p.62: +2 OCV, good only against Range Modifier penalties.
+#: 6E2 p.60: +2 OCV, good only against Range Modifier penalties.
 _RANGE_OFFSET_BONUS = 2
-#: 6E2 p.62: 1/2 DCV while braced (halved as the DCV table does, 6E2 p.39).
+#: 6E2 p.60: 1/2 DCV while braced (halved as the DCV table does, 6E2 p.37).
 _DCV_FACTOR = 0.5
 
 
 def apply_brace_to_range_modifier(range_modifier: int) -> int:
-    """A Range Modifier (≤ 0) with the Brace's +2 against it (6E2 p.62).
+    """A Range Modifier (≤ 0) with the Brace's +2 against it (6E2 p.60).
 
     The bonus is good only against Range penalties, so it can bring the
     modifier up to 0 and never above:
@@ -116,7 +116,7 @@ def _ended_by(session: CombatSession, combatant_id: str, since: int) -> str | No
     """What first ended the Brace recorded at log index ``since``, or None,
     scanning only the rows after it: a move of his ("moved"; RULING,
     controller, 2026-12-03), or a row that Stunned him ("stunned", 6E2
-    p.62; the SET edge is `statuses.stun_lands`)."""
+    p.60; the SET edge is `statuses.stun_lands`)."""
     from kirby_combat.statuses import stun_lands
 
     con = int(session.combatants[combatant_id].combat_stats().con)
@@ -129,7 +129,7 @@ def _ended_by(session: CombatSession, combatant_id: str, since: int) -> str | No
 
 
 def braced(session: CombatSession, combatant_id: str) -> bool:
-    """Is he braced now (6E2 p.62)? Folded off the log; see the module
+    """Is he braced now (6E2 p.60)? Folded off the log; see the module
     docstring for when it ends."""
     since = _standing_brace(session, combatant_id)
     return since is not None and _ended_by(session, combatant_id, since) is None
@@ -142,14 +142,14 @@ def braced(session: CombatSession, combatant_id: str) -> bool:
 def range_ocv_delta(session: CombatSession, attacker_id: str,
                     range_modifier: int) -> int:
     """The OCV a braced attacker gets back from ``range_modifier`` (6E2
-    p.62): 0 when he is not braced or there is nothing to offset."""
+    p.60): 0 when he is not braced or there is nothing to offset."""
     if not braced(session, attacker_id):
         return 0
     return apply_brace_to_range_modifier(range_modifier) - range_modifier
 
 
 def brace_cv_modifiers(session: CombatSession, combatant_id: str) -> dict[str, float]:
-    """1/2 DCV while braced (6E2 p.62; DCV table 6E2 p.39). A
+    """1/2 DCV while braced (6E2 p.60; DCV table 6E2 p.37). A
     `cv_modifiers._CV_MODIFIER_SOURCES` entry, in any fight."""
     return {"dcv_factor": _DCV_FACTOR} if braced(session, combatant_id) else {}
 
@@ -180,9 +180,9 @@ def _moved_this_phase(session: CombatSession, combatant_id: str) -> bool:
 
 def _a_steady_shot(action: LegalAction, *, session: CombatSession,
                    actor_id: str) -> bool:
-    """A Ranged ATTACK he can make standing still (6E2 p.62).
+    """A Ranged ATTACK he can make standing still (6E2 p.60).
 
-    RULING (Peter, 2026-12-04), on 6E2 p.62: Brace steadies an attack, a
+    RULING (Peter, 2026-12-04), on 6E2 p.60: Brace steadies an attack, a
     power that hurts or hampers a target (a Blast, a Killing attack, a
     Flash, an Entangle, a Drain), and nothing else: not raising a Barrier,
     not a Ranged Aid or Healing, though each is rolled at range. Whether an
@@ -198,11 +198,11 @@ def _a_steady_shot(action: LegalAction, *, session: CombatSession,
     spends the Brace (`_MOVES_WITH_THE_ATTACK`).
 
     RULING F8 (controller, 2026-12-05): an attack that takes no Range
-    Modifier (Line Of Sight, 6E1 p.346, or bought No Range Modifier) has
+    Modifier (Line Of Sight, 6E1 p.344, or bought No Range Modifier) has
     nothing for the +2 to cancel, so it steadies nothing and he would pay
     1/2 DCV for it, UNLESS a STR Minimum bites on it now
     (`money_gear.str_minimum_deltas` not (0, 0): MONEY gear he is short of
-    STR for), when the Brace's -5 STR Minimum (6E2 p.62, p.201) is its gain.
+    STR for), when the Brace's -5 STR Minimum (6E2 p.60, p.199) is its gain.
     Asked for the offer's own shots: an Autofire offer's burst, else one.
     """
     from kirby_combat.actions.adjust import range_m
@@ -213,8 +213,8 @@ def _a_steady_shot(action: LegalAction, *, session: CombatSession,
     if view is None or action.kind in _MOVES_WITH_THE_ATTACK:
         return False
     # RULING F1 (controller, 2026-12-05): a shot at an object is an Attack
-    # Action at range too (6E2 p.62), and it now makes an Attack Roll with
-    # the Range Modifier on it (6E2 p.172, `actions/object_attack`), so a
+    # Action at range too (6E2 p.60), and it now makes an Attack Roll with
+    # the Range Modifier on it (6E2 p.170, `actions/object_attack`), so a
     # Brace steadies it. `attack_construct` is filed with the offers that
     # threaten no man (`defences.NON_THREAT_KINDS`), which is true and is
     # not the question here.
@@ -231,7 +231,7 @@ def _a_steady_shot(action: LegalAction, *, session: CombatSession,
 
             # The offer's own shots, as the attack door asks them
             # (`attack.shots_fired`): a burst keeps Autofire's +5 STR
-            # Minimum that one shot takes off (6E2 p.201).
+            # Minimum that one shot takes off (6E2 p.199).
             shots = (offered_shots(action)
                      if action.kind in (AUTOFIRE, AUTOFIRE_SPRAY) else 1)
             return str_minimum_deltas(session, actor_id, view,
@@ -246,7 +246,7 @@ def _a_steady_shot(action: LegalAction, *, session: CombatSession,
 
 def brace_offers(session: CombatSession, actor: Any,
                  menu: Iterable[LegalAction]) -> list[LegalAction]:
-    """One Brace offer (6E2 p.62), when the menu holds a Ranged attack he
+    """One Brace offer (6E2 p.60), when the menu holds a Ranged attack he
     can make without moving, he has not moved this Phase, and he is not
     already braced. Read off the menu, as `half_move_offers` is, so a gun he
     cannot fire now (empty, withheld) is not one he braces for."""
@@ -260,9 +260,9 @@ def brace_offers(session: CombatSession, actor: Any,
     return [LegalAction(
         action_id=BRACE, kind=BRACE, target_id=None,
         power_xmlid=None, power_name=None,
-        summary=("BRACE: a Zero Phase Action, then fire (6E2 p.25). +2 OCV "
+        summary=("BRACE: a Zero Phase Action, then fire (6E2 p.23). +2 OCV "
                  "that can cancel Range penalties down to 0, 1/2 DCV, until "
-                 "you move or are Stunned (6E2 p.62)"),
+                 "you move or are Stunned (6E2 p.60)"),
     )]
 
 
@@ -293,7 +293,7 @@ def record_brace_lost(session: CombatSession) -> CombatSession:
 
 
 class Brace:
-    """Brace (6E2 p.62). See the module docstring."""
+    """Brace (6E2 p.60). See the module docstring."""
 
     name: str = BRACE
 

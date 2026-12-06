@@ -1,8 +1,8 @@
 """Inability to sense an opponent — the CV consequence, per opponent.
 
-**The rule this module implements — 6E2 p.9**, restated in our own words
+**The rule this module implements — 6E2 p.7**, restated in our own words
 (this project ships no rules text; open your own copy to check us). The
-same numbers appear on p.127 under "Inability To Sense An Opponent";
+same numbers appear on p.125 under "Inability To Sense An Opponent";
 both pages were read before this was written and both support every
 claim made here.
 
@@ -26,7 +26,7 @@ claim made here.
 
 **Three things that rule forces, and any design missing one is wrong:**
 
-1. **Per-opponent.** The 6E2 p.9 worked example (the blind man, blinded by a
+1. **Per-opponent.** The 6E2 p.7 worked example (the blind man, blinded by a
    Flash, who makes his Hearing PER Roll against the man he hears) has the same
    combatant at different CVs against different attackers in the same
    Segment. So the CV seam this plugs into cannot be
@@ -42,7 +42,7 @@ claim made here.
    A single "blind, mitigated" boolean folded into one factor cannot
    express that; the table below is read per (combat_type, mitigated).
 
-**Why "combat_type" and not "attack_type".** p.9 is explicit that each
+**Why "combat_type" and not "attack_type".** p.7 is explicit that each
 row applies to a character both when he attacks and when he is attacked
 in that kind of combat. The parameter names the KIND OF COMBAT taking
 place between these two combatants, and it governs this combatant's OCV
@@ -59,7 +59,7 @@ callers want ``sense_penalty_modifiers`` or, better, the
 docstring for the pointer back here.
 
 **What counts as being unable to perceive with a Targeting Sense.** 6E2
-p.9 draws the Targeting/Nontargeting line explicitly, and defines a
+p.7 draws the Targeting/Nontargeting line explicitly, and defines a
 Targeting Sense as one that locates a target EXACTLY. It names Sight as
 the only Targeting Sense a normal human has, with Hearing and Smell
 Nontargeting. So a Flash against the Hearing Group costs a
@@ -71,11 +71,11 @@ actual senses rather than assuming a normal human.
 
 **Deliberately NOT treated as an inability to sense here: line-of-sight
 occlusion.** A wall between two combatants does block Sight, and by a
-literal reading of p.9 would trigger these penalties. It is left out
+literal reading of p.7 would trigger these penalties. It is left out
 because occlusion is already the province of ``resolution/line_of_sight``
 and the driver's targeting gate (which refuses the attack outright rather
 than pricing it), and folding it in here would silently re-price every
-existing cover interaction in the engine. Darkness, which p.127 names in
+existing cover interaction in the engine. Darkness, which p.125 names in
 the same breath as Flash, DOES belong here and arrives with Task 3 of the
 sense-affecting-powers plan; it converges on ``_targeting_senses_blocked``
 rather than growing a second implementation.
@@ -93,13 +93,13 @@ if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
 
-#: The two kinds of combat 6E2 p.9 gives separate rows for.
+#: The two kinds of combat 6E2 p.7 gives separate rows for.
 HTH = "hth"
 RANGED = "ranged"
 
 
 # ---------------------------------------------------------------------------
-# 6E2 p.9's table, written out rather than computed
+# 6E2 p.7's table, written out rather than computed
 # ---------------------------------------------------------------------------
 #
 # Keys: (combat_type, mitigated_by_nontargeting_per_roll). Values are the
@@ -136,7 +136,7 @@ def _normalise_combat_type(combat_type: str) -> str:
 # ---------------------------------------------------------------------------
 
 def senses_of(combatant) -> list:
-    """``combatant``'s senses, or 6E2 p.9's normal human when it has none.
+    """``combatant``'s senses, or 6E2 p.7's normal human when it has none.
 
     **The one home for that fallback.** Only a build-backed combatant
     exposes ``senses()``; a flat stat block -- every example script, much
@@ -147,7 +147,7 @@ def senses_of(combatant) -> list:
     Flashed the blind man reporting a full 8 DCV), so the fallback is written down
     once and shared rather than re-derived by each caller that needs it.
 
-    Grounded, not invented: 6E2 p.9 names Sight as the only Targeting
+    Grounded, not invented: 6E2 p.7 names Sight as the only Targeting
     Sense a normal human has. So a stat block Flashed in the Sight Group
     is blind and one Flashed in the Hearing Group is not, matching what
     the same character would do as a build with no bought senses.
@@ -162,7 +162,7 @@ def senses_of(combatant) -> list:
 
 
 class _NormalHumanObserver:
-    """``combatant``, wearing 6E2 p.9's normal human's senses.
+    """``combatant``, wearing 6E2 p.7's normal human's senses.
 
     ``perception.perceive`` asks the observer itself for ``senses()``, so a
     caller cannot hand it the fallback list the way ``senses_of``'s other
@@ -199,7 +199,7 @@ def _targeting_senses_blocked(
     session: "CombatSession", observer_id: str, opponent_id: str,
 ) -> bool:
     """True when NO Targeting Sense of ``observer_id`` can reach
-    ``opponent_id`` — the condition 6E2 p.9 attaches its CV penalties to.
+    ``opponent_id`` — the condition 6E2 p.7 attaches its CV penalties to.
 
     Deterministic by construction: it consults only sense-disabling state
     (Flash today; Darkness from Task 3), never a die roll. A CV is read
@@ -215,7 +215,7 @@ def _targeting_senses_blocked(
     everyone else, which is precisely the "a structure half the engine
     ignores" outcome. Caught by ``examples/raw_blinded_per_opponent.py`` on its first
     run: The blind man, Flashed, reported a full 8 DCV. The fallback is grounded
-    rather than invented — 6E2 p.9 names Sight as the only Targeting
+    rather than invented — 6E2 p.7 names Sight as the only Targeting
     Sense a normal human has — so a stat block flashed in the Sight Group
     is blind and one flashed in the Hearing Group is not, matching what
     the same character would do as a build with no bought senses.
@@ -234,7 +234,7 @@ def _targeting_senses_blocked(
     _, flashed = Flash.is_flashed(session, observer_id)
     blocked_groups = set(flashed)
 
-    # 6E2 p.9's normal human when the combatant has no senses() -- shared
+    # 6E2 p.7's normal human when the combatant has no senses() -- shared
     # with the maneuver path's `perceive` predicate through `senses_of`.
     senses = senses_of(combatant)
 
@@ -254,7 +254,7 @@ def _targeting_senses_blocked(
 
 
 # ---------------------------------------------------------------------------
-# The Nontargeting PER Roll (6E2 p.9) — mitigation, per observer per target
+# The Nontargeting PER Roll (6E2 p.7) — mitigation, per observer per target
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -276,13 +276,13 @@ class NontargetingPerception:
     non-Targeting-sense perception as a v1 deferral ("``senses()`` returns
     only Targeting senses, so ``perceive()`` never emits a
     'perceived_nontargeting' kind"). Rather than widen that resolver — and
-    with it every caller's meaning of "perceived" — the p.9 mitigation is
+    with it every caller's meaning of "perceived" — the p.7 mitigation is
     modelled as what the book actually calls it: a Half Phase Action with
     a PER Roll, recorded on the log, readable back per (observer, target).
 
     **Expiry follows the engine's existing precedent for "until the
     holder's next Phase", not a new one.** ``HeldAction`` faces the
-    identical duration wording (6E2 p.61) and resolves it with an explicit
+    identical duration wording (6E2 p.59) and resolves it with an explicit
     ``expire_for_combatant_next_phase`` call from the driver, because this
     engine's session carries a Segment-granularity timeline and no SPD
     chart to derive a combatant's next Phase from. This class mirrors that
@@ -307,7 +307,7 @@ class NontargetingPerception:
         ``target_number`` defaults to the observer's own PER roll target
         (``perception.per_roll_target``). It is exposed so a caller that
         has already applied situational modifiers — the Range Modifier
-        applies to PER rolls (6E2 p.13/p.40) and this function does not
+        applies to PER rolls (6E2 p.11/p.38) and this function does not
         know the distance — can pass the modified number rather than have
         this recompute a worse one.
 
@@ -338,7 +338,7 @@ class NontargetingPerception:
             parameters={
                 "sense_group": sense_group,
                 "target_number": int(target_number),
-                # 6E2 p.9 names the cost in the rule itself: "a Half Phase
+                # 6E2 p.7 names the cost in the rule itself: "a Half Phase
                 # Action". Surfaced as a declared parameter so a driver can
                 # charge for it without re-deriving the rule.
                 "phase_cost": "half",
@@ -386,7 +386,7 @@ class NontargetingPerception:
         ``Flash.is_flashed`` / ``is_entangled`` / ``is_grabbed``. The last
         event about this (observer, target) pair wins: a later expiry
         clears an earlier success, and a later success re-establishes it
-        (which is what p.9 requires to keep the benefit going: another
+        (which is what p.7 requires to keep the benefit going: another
         Half Phase Action and another successful roll).
         """
         held = False
@@ -421,9 +421,9 @@ class NontargetingPerception:
     ) -> tuple["CombatSession", list[str]]:
         """Clear every PER-Roll benefit ``observer_id`` holds.
 
-        6E2 p.9 ends the benefit at the start of the character's next
+        6E2 p.7 ends the benefit at the start of the character's next
         Phase. Called by the driver at that edge, mirroring
-        ``HeldAction.expire_for_combatant_next_phase`` (6E2 p.61) — see
+        ``HeldAction.expire_for_combatant_next_phase`` (6E2 p.59) — see
         this class's docstring for why the engine does not derive the edge
         itself. Returns the ids whose benefit was cleared, so a caller can
         report what lapsed.
@@ -459,7 +459,7 @@ class NontargetingPerception:
 def cannot_perceive(session: "CombatSession", observer, opponent) -> bool:
     """True when NO Targeting Sense of ``observer`` reaches ``opponent``.
 
-    **THE ENGINE'S ONE PREDICATE for 6E2 p.127 / p.9 on every path that
+    **THE ENGINE'S ONE PREDICATE for 6E2 p.125 / p.7 on every path that
     prices a blow rather than refusing one.** It lived in
     `loop/resolvers.py` while it served three maneuvers; it moved here when
     the attack path needed it too, because two copies of a perception
@@ -492,7 +492,7 @@ def cannot_perceive(session: "CombatSession", observer, opponent) -> bool:
     Trip by a stat-block combatant took NO penalty, silently, and every test
     in the suite stayed green because they all use builds.
     `as_sensing_observer` is the grounded answer, shared rather than copied:
-    the observer is handed 6E2 p.9's normal human (Sight, and only Sight,
+    the observer is handed 6E2 p.7's normal human (Sight, and only Sight,
     aims) when it has no senses of its own. So one stat block Flashed in the
     Sight Group is blind, and one Flashed in the Hearing Group still aims.
 
@@ -526,7 +526,7 @@ def sense_penalty_modifiers(
     opponent_id: str,
     combat_type: str = HTH,
 ) -> dict[str, float]:
-    """6E2 p.9's modifiers for ``combatant_id`` against ``opponent_id``.
+    """6E2 p.7's modifiers for ``combatant_id`` against ``opponent_id``.
 
     ``{}`` when the combatant can perceive that opponent with a Targeting
     Sense — so a caller that always folds this gets today's numbers back
@@ -564,7 +564,7 @@ def sense_penalty_row(
     opponent_id: str,
     combat_type: str = HTH,
 ) -> dict[str, float]:
-    """6E2 p.9's row for a combatant ALREADY ESTABLISHED to be unable to
+    """6E2 p.7's row for a combatant ALREADY ESTABLISHED to be unable to
     perceive ``opponent_id`` with a Targeting Sense.
 
     The table half of ``sense_penalty_modifiers``, without its predicate.
@@ -577,7 +577,7 @@ def sense_penalty_row(
     only the numbers.
 
     Splitting it out rather than letting that caller write its own halving
-    keeps 6E2 p.9's table, and the p.9 mitigation that reads it, in ONE
+    keeps 6E2 p.7's table, and the p.7 mitigation that reads it, in ONE
     place. Two copies of a rule drift; this engine has paid for that.
     """
     mitigated = NontargetingPerception.holds(session, combatant_id, opponent_id)

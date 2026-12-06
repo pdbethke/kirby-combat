@@ -1,11 +1,11 @@
-"""Merrick divides his Multipower — 6E1 p.404-406, reproduced.
+"""Merrick divides his Multipower — 6E1 p.402-404, reproduced.
 
 This is a conformance check that happens to be readable: the rulebook's own
 worked example is restated below, the engine is driven through it, and every
 number the book states is ASSERTED against what the engine produced. If the
 engine ever stops agreeing with the book, this script exits non-zero.
 
-THE BOOK'S SCENARIO (6E1 p.406, Merrick), PARAPHRASED — this project ships
+THE BOOK'S SCENARIO (6E1 p.404, Merrick), PARAPHRASED — this project ships
 no rules text; open your own copy:
 
     Merrick owns a Multipower whose reserve is 60 points. Its variable
@@ -132,7 +132,7 @@ def main() -> None:
 
     hero = merrick()
 
-    rule("30 into Blast, 30 into Flight (6E1 p.406)")
+    rule("30 into Blast, 30 into Flight (6E1 p.404)")
     h = divide(hero, **{BLAST: 30, FLIGHT: 30})
     print(f"\n  Blast {blast_dice(h)}d6, Flight {flight_m(h):g}m")
     assert blast_dice(h) == 6 and flight_m(h) == 30.0

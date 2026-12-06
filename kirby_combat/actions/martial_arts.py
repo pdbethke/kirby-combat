@@ -1,6 +1,6 @@
 """Martial Arts — declare a 6E martial maneuver and project its modifiers.
 
-Per 6E2 p90-93 §MARTIAL MANEUVERS. The character chooses one maneuver from
+Per 6E2 p88-91 §MARTIAL MANEUVERS. The character chooses one maneuver from
 the MARTIAL_MANEUVERS table; the maneuver's OCV/DCV/DC modifiers apply to
 the next attack made this segment.
 
@@ -274,8 +274,8 @@ MANEUVER_DCV_DELTA = "maneuver_dcv_delta"
 def maneuver_dcv_delta(session: CombatSession, combatant_id: str) -> int:
     """The DCV modifier this combatant's last martial maneuver left him at.
 
-    6E2 p.93: a maneuver's DCV is the maneuver's change to the attacker's DCV;
-    6E2 p.68's Grab example gives its duration: he misses, and stays at DCV 6
+    6E2 p.91: a maneuver's DCV is the maneuver's change to the attacker's DCV;
+    6E2 p.66's Grab example gives its duration: he misses, and stays at DCV 6
     until his next Phase. The deleted api driver RECORDED this delta and
     applied it to nothing, so a Defensive Strike (+3 DCV) defended no better
     than a Haymaker.

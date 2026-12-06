@@ -1,7 +1,7 @@
 """Powers a man switches on for himself and keeps up: Desolidification and
 Invisibility.
 
-Both are Constant personal powers (6E1 p.192 Desolidification, p.243
+Both are Constant personal powers (6E1 p.190 Desolidification, p.241
 Invisibility): nothing is aimed, nothing is left on the board. He turns one
 on, it stays on while he pays for it, and he turns it off. This module is
 the switch and the fold; what each one CHANGES lives with its rule
@@ -11,14 +11,14 @@ the switch and the fold; what each one CHANGES lives with its rule
 THE RULES (6E1 unless marked):
 
   * turning a Power on or off is a Zero Phase Action, and some, such as turning
-    a given Power on, may be done only once a Phase (6E2 p.20). Both offers are
+    a given Power on, may be done only once a Phase (6E2 p.18). Both offers are
     Zero Phase, and turning a given power ON is once a Phase.
   * A Constant power costs END to activate, which is that Phase's END, and
-    every Phase after it is kept up (p.129-130). Kept up by `kept_up`, with
+    every Phase after it is kept up (p.127-128). Kept up by `kept_up`, with
     every other kept-up power: END each Phase, its Multipower slot holding
-    the reserve (p.402), down when he is Stunned or Knocked Out as a
-    Segment ends (p.347, 6E2 p.107) or Recovers (6E2 p.131).
-  * A Persistent power is taken to be always on (p.130): never
+    the reserve (p.400), down when he is Stunned or Knocked Out as a
+    Segment ends (p.345, 6E2 p.105) or Recovers (6E2 p.129).
+  * A Persistent power is taken to be always on (p.128): never
     switched, on whenever its slot holds the reserve. RULING: it is on for
     this module's purposes and is not offered or kept up here.
 
@@ -113,7 +113,7 @@ def switched_on_ids(session, switch: Switched) -> list[str]:
 
 
 def turned_on_this_phase(session, combatant_id: str, switch: Switched) -> bool:
-    """6E2 p.20: turning a given power on is once a Phase."""
+    """6E2 p.18: turning a given power on is once a Phase."""
     from kirby_combat.pre_attacks.in_the_phase import _in_this_phase
 
     return any(
@@ -166,7 +166,7 @@ def turn_on_offers(session, actor, *, template) -> list:
             kind=switch.terms.on_kind, target_id=None,
             power_xmlid=switch.terms.xmlid, power_name=name,
             summary=(f"Turn on {name} ({switch.terms.noun}; a Zero Phase "
-                     f"Action, 6E2 p.20): {_SAYS[switch]}. Costs END every "
+                     f"Action, 6E2 p.18): {_SAYS[switch]}. Costs END every "
                      f"Phase you keep it up"),
         ))
     return out
@@ -189,7 +189,7 @@ def _row(session, combatant_id: str, payload: dict, *, by_engine: bool):
 
 
 def turn_on(session, actor, switch: Switched, *, template, roller):
-    """He turns it on: a declaration, its END (p.130), and the row."""
+    """He turns it on: a declaration, its END (p.128), and the row."""
     from kirby_combat.session.apply import apply_event
     from kirby_combat.session.events import ActionDeclared, make_author_combatant
     from kirby_combat.upkeep import pay_for_the_phase

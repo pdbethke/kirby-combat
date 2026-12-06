@@ -25,7 +25,7 @@ def _has_any_ranged(combatant) -> bool:
     for a in getattr(combatant, "attacks", []):
         if (
             (a.damage_dice or 0) > 0
-            and a.is_ranged          # Line Of Sight too (6E1 p.346)
+            and a.is_ranged          # Line Of Sight too (6E1 p.344)
             and (a.xmlid or "").upper() not in _MENTAL_XMLIDS
         ):
             return True

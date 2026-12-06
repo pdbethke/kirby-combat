@@ -1,4 +1,4 @@
-"""The flyer does a Move By — 6E2 p.72, where the book contradicts itself.
+"""The flyer does a Move By — 6E2 p.70, where the book contradicts itself.
 
 A conformance script, like `raw_recover_from_stunned.py`, but for the harder case: this
 page of the rulebook states a rule and then works an example that does not
@@ -6,7 +6,7 @@ follow it. The engine follows the RULE. This script asserts the rule's
 numbers and prints the divergence, so anyone checking Kirby against the
 book's example sees why the two differ and which one Kirby chose.
 
-THE RULE AND THE EXAMPLE (6E2 p.72, "MOVE BY"), BOTH PARAPHRASED --
+THE RULE AND THE EXAMPLE (6E2 p.70, "MOVE BY"), BOTH PARAPHRASED --
 this project ships no rules text; open your own copy:
 
     THE RULE. A Move By does half the attacker's STR damage plus one d6 per
@@ -23,7 +23,7 @@ WHY THEY DISAGREE. The parenthetical says to halve STR *before* converting to
 damage: STR 15 -> 7 STR -> 7/5 = 1 DC, so 1 + 3 = 4 DC. The example instead
 converts first and halves the dice: STR 15 -> 3d6, halved to 1 1/2d6, so
 1 1/2 + 3 = 4 1/2d6. The parenthetical exists specifically to forbid that --
-Which avoids halving a half die of damage (6E2 p.72) -- and the example then halves a die anyway.
+Which avoids halving a half die of damage (6E2 p.70) -- and the example then halves a die anyway.
 
 Kirby follows the rule. Distance past the target and the attacker's one-third
 self-damage match the example exactly; only the STR half-step differs.
@@ -46,7 +46,7 @@ velocity_dc = FLIGHT_M // 10
 rule_total_dc = rule_str_dc + velocity_dc
 
 print("=" * 70)
-print("  The flyer (STR 15, Flight 30m) Move Bys the brick from 10m - 6E2 p.72")
+print("  The flyer (STR 15, Flight 30m) Move Bys the brick from 10m - 6E2 p.70")
 print("=" * 70)
 print(f"  velocity                 : {FLIGHT_M}m per Phase -> {velocity_dc} DC")
 print(f"  STR, halved FIRST (rule) : {STR_} -> {STR_ // 2} STR -> {rule_str_dc} DC")
@@ -63,7 +63,7 @@ print("=" * 70)
 
 # The rule's numbers are ASSERTED. The example's 4 1/2d6 is not, on purpose.
 assert out.damage_dc == rule_total_dc == 4, (
-    f"6E2 p.72 rule gives {rule_total_dc} DC; engine gave {out.damage_dc}"
+    f"6E2 p.70 rule gives {rule_total_dc} DC; engine gave {out.damage_dc}"
 )
 assert out.distance_past_target_m == 20.0, out.distance_past_target_m
 assert abs(out.attacker_self_damage_fraction - 1.0 / 3.0) < 1e-9

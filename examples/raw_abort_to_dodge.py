@@ -1,4 +1,4 @@
-"""The dodger Aborts to Dodge — 6E2 p.24, reproduced.
+"""The dodger Aborts to Dodge — 6E2 p.22, reproduced.
 
 This is a conformance check that happens to be readable: the rulebook's own
 worked examples are restated below, the engine's turn loop (`run_phase`) is
@@ -6,7 +6,7 @@ driven through them, and every Segment the book names is ASSERTED against
 what the engine did. If the engine ever stops agreeing with the book, this
 script exits non-zero and `tests/test_examples.py` fails with it.
 
-THE BOOK'S SCENARIOS (6E2 p.24), PARAPHRASED — this project ships no rules
+THE BOOK'S SCENARIOS (6E2 p.22), PARAPHRASED — this project ships no rules
 text; open your own copy:
 
   1. The dodger (SPD 5: Phases in Segments 3, 5, 8, 10 and 12) is attacked in
@@ -19,7 +19,7 @@ text; open your own copy:
   3. Holding a Phase when he's attacked, he Aborts with the Held Action and
      loses no further Phase. (The book's example is a Half Move followed by
      a Held Half Phase; here he Holds his whole Phase. The clause is the
-     same one: holding a Phase or a Half Phase (6E2 p.24).)
+     same one: holding a Phase or a Half Phase (6E2 p.22).)
   4. A DEX 20, SPD 4 character (Phases 3, 6, 9, 12) Aborts his Segment 3
      Phase in Segment 2, to Block. He can do nothing in Segment 3, and
      attacks in Segment 6.
@@ -279,7 +279,7 @@ def main() -> None:
     assert ("dodger", 5, "abort") not in script.asked
     assert not _abort(events, "dodger")
 
-    rule("END — every Segment 6E2 p.24 names, confirmed through the turn loop.")
+    rule("END — every Segment 6E2 p.22 names, confirmed through the turn loop.")
 
 
 if __name__ == "__main__":

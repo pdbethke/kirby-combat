@@ -41,7 +41,7 @@ class AdjustmentEffect:
 
 @dataclass(frozen=True)
 class AdjustmentInstance:
-    """One Adjustment on one stat, tracked on its own (6E1 p.139: each use returns on its own clock rather than being pooled; track every Drain separately, and positive Adjustment Powers work the same way).
+    """One Adjustment on one stat, tracked on its own (6E1 p.137: each use returns on its own clock rather than being pooled; track every Drain separately, and positive Adjustment Powers work the same way).
 
     ``id`` is the `AdjustmentApplied` that started it. ``turn_ends`` counts
     the Post-Segment 12s that have passed since it landed (a
@@ -150,7 +150,7 @@ def entangle_state(session: "CombatSession", combatant_id: str) -> EntangleState
     """Walk the log accumulating EntangleApplied / EntangleEscape pairs.
 
     The PHYSICAL Entangle: a Mental Paralysis is a separate Entangle that
-    never adds to this one (6E1 p.219) --- see `Entangle.held`.
+    never adds to this one (6E1 p.217) --- see `Entangle.held`.
     """
     body: int | None = None
     pd = 0
@@ -203,7 +203,7 @@ def flash_state(session: "CombatSession", combatant_id: str) -> FlashState:
     """Walk the log accumulating FlashApplied / FlashRecovered events.
 
     A FlashApplied on a Sense Group already Flashed changes NOTHING. 6E1
-    p.228: a man under a Flash takes no more effect from another Flash of the
+    p.226: a man under a Flash takes no more effect from another Flash of the
     same Sense Group until the first one ends. This fold used to ADD the second
     Flash's Segments (citing "6E2 §Flash", which says no such thing) while
     ``Flash.is_flashed`` overwrote with them: two folds, two answers, neither
@@ -250,7 +250,7 @@ class PresenceState:
     yields_to_id: str | None = None
     #: Whether the single Full Phase this result costs has been spent.
     #: The tier's own duration is `segments_remaining` and governs the DCV
-    #: penalty; this governs the lost action, which 6E2 p.139 makes one
+    #: penalty; this governs the lost action, which 6E2 p.137 makes one
     #: Phase and not the whole five minutes.
     action_lost: bool = False
 
@@ -268,7 +268,7 @@ def presence_state(session: "CombatSession", combatant_id: str) -> PresenceState
     invert anything.
 
     A stronger tier replaces a weaker one and resets its clock; an equal tier
-    refreshes the clock; a weaker one is ignored entirely -- 6E2 p.139's
+    refreshes the clock; a weaker one is ignored entirely -- 6E2 p.137's
     tiers are a ladder, and a shout must not un-cow someone already cowed.
     """
     from kirby_combat.pre_attacks.presence_effects import effect_for_tier

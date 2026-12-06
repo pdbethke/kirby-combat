@@ -48,7 +48,7 @@ def _resolve_self_destruct(
     damage = compute_damage(power, dice, template)
     defense = compute_defense(me, power)
     stun = max(0, damage.stun - defense.total_defense)
-    # Packet by packet: Reduced Penetration (6E1 p.390).
+    # Packet by packet: Reduced Penetration (6E1 p.388).
     body = body_through(damage, defense.total_defense)
     if defense.damage_reduction_pct > 0:
         kept = (100 - defense.damage_reduction_pct) / 100.0

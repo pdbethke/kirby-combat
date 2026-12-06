@@ -9,31 +9,31 @@ slot check and none spent a Charge; this module is the one copy.
 
 THE RULES, page by page (6E1 unless marked):
 
-  * p.129: once a Constant Power is on he need only pay its END each Phase,
-    keeping Line Of Sight to where it is and paying on each of his Phases. p.130:
+  * p.127: once a Constant Power is on he need only pay its END each Phase,
+    keeping Line Of Sight to where it is and paying on each of his Phases. p.128:
     that END is paid at the start of his Phase, before he does anything.
-  * p.129 (the caster): two uses of one Constant power are two things to
+  * p.127 (the caster): two uses of one Constant power are two things to
     keep up --- He pays END to keep up each use of the Constant Power, 20 END a
     Phase in all. So nothing here counts uses; each pays its own way.
-  * p.369: a Charge usually lasts one Phase; p.403:
+  * p.367: a Charge usually lasts one Phase; p.401:
     a Constant Power uses one Charge a Phase, as usual. A Charged
     power keeps going on Charges, one each Phase, not on END.
-  * p.402: moving the reserve or Pool onto another slot while a Constant or
+  * p.400: moving the reserve or Pool onto another slot while a Constant or
     Persistent Power is running stops that power at once, unless it is
     Uncontrolled, has Continuing Charges or a like modifier; to keep it going the
-    reserve or Pool must stay on its slot. (p.413 says the same of a VPP.)
+    reserve or Pool must stay on its slot. (p.411 says the same of a VPP.)
 
-NOT BUILT, and so never offered (`not_built`): the three modifiers p.402
+NOT BUILT, and so never offered (`not_built`): the three modifiers p.400
 names as exceptions change how a power ENDS, and nothing here carries them.
-Uncontrolled (p.354) runs on a pool of END its user chooses and stops on a
+Uncontrolled (p.352) runs on a pool of END its user chooses and stops on a
 fairly common, plainly seen set of circumstances written on the build;
-Continuing Charges (p.371-372) last by the Time Chart; Fuel Charges (p.373)
+Continuing Charges (p.369-370) last by the Time Chart; Fuel Charges (p.371)
 burn by the second. Kept up by the plain rule they would end the way the
 modifier was bought to prevent, which is a wrong answer, not an
 approximation.
 
 RULING, carried over unchanged from `lingering` and `standing_areas`: a man
-who cannot pay stops rather than burn STUN for END (6E2 p.133 permits it).
+who cannot pay stops rather than burn STUN for END (6E2 p.131 permits it).
 """
 from __future__ import annotations
 
@@ -47,13 +47,13 @@ class UpkeepEnd(str, Enum):
     """Why something kept up came down. The values are on the wire
     (`DarknessEnded.reason`, an Image's ``image_ended`` row)."""
 
-    DROPPED = "dropped"                               # 6E2 p.20
-    NO_END = "could_not_pay_end"                      # 6E1 p.129, p.188
-    NO_CHARGES = "out_of_charges"                     # 6E1 p.369, p.403
-    LOST_LINE_OF_SIGHT = "lost_line_of_sight"         # 6E1 p.129
-    OWNER_STUNNED = "owner_stunned_or_out"            # 6E1 p.347, 6E2 p.107
-    RECOVERED = "owner_took_a_recovery"               # 6E2 p.131
-    SLOT_SWITCHED = "slot_switched_off"               # 6E1 p.402
+    DROPPED = "dropped"                               # 6E2 p.18
+    NO_END = "could_not_pay_end"                      # 6E1 p.127, p.186
+    NO_CHARGES = "out_of_charges"                     # 6E1 p.367, p.401
+    LOST_LINE_OF_SIGHT = "lost_line_of_sight"         # 6E1 p.127
+    OWNER_STUNNED = "owner_stunned_or_out"            # 6E1 p.345, 6E2 p.105
+    RECOVERED = "owner_took_a_recovery"               # 6E2 p.129
+    SLOT_SWITCHED = "slot_switched_off"               # 6E1 p.400
     POWER_NOT_ON_BUILD = "power_not_on_build"
 
 
@@ -87,7 +87,7 @@ def slot_on(combatant: Any, power: Any, slot_allocation) -> bool:
     `slot_still_allocated` gives from the combatant's state, for enumeration, which is
     handed the allocation rather than the fight.
 
-    6E1 p.402: putting reserve or Pool points into a Constant or Persistent
+    6E1 p.400: putting reserve or Pool points into a Constant or Persistent
     Power means he then has to turn it on --- the allocation comes first, so a
     Constant slot that is not allocated is not offered; switching to it is the
     ``reallocate`` offer.
@@ -103,9 +103,9 @@ def slot_on(combatant: Any, power: Any, slot_allocation) -> bool:
 
 
 def slot_still_allocated(session, owner_id: str, power: Any) -> bool:
-    """6E1 p.402: he must keep the reserve or Pool on that slot to keep it going it. A power in no Framework always is.
+    """6E1 p.400: he must keep the reserve or Pool on that slot to keep it going it. A power in no Framework always is.
 
-    The slot is allocated while it holds points (6E1 p.404-406): a slot cut
+    The slot is allocated while it holds points (6E1 p.402-404): a slot cut
     to 0 is off. A framework not yet opened is as the build has it
     (`framework.slot_points_for` is None); that exists only during setup.
     A slot an opened framework's split does not name raises `KeyError`
@@ -131,14 +131,14 @@ def not_built(power: Any) -> list[str]:
 
     out: list[str] = []
     if _find(power, "UNCONTROLLED") is not None:
-        out.append("Uncontrolled (6E1 p.354)")
+        out.append("Uncontrolled (6E1 p.352)")
     charges = _find(power, "CHARGES")
     if charges is not None:
         adders = _adders(charges)
         if "CONTINUING" in adders:
-            out.append("Continuing Charges (6E1 p.371-372)")
+            out.append("Continuing Charges (6E1 p.369-370)")
         if "FUEL" in adders:
-            out.append("Fuel Charges (6E1 p.373)")
+            out.append("Fuel Charges (6E1 p.371)")
     return out
 
 
@@ -148,7 +148,7 @@ def end_of(power: Any) -> int:
     """END one use of ``power`` costs, read off its sheet.
 
     A build power carries the cost engine's own END column (``end_usage``):
-    0 for a 0 END power or a Charged one (6E1 p.369), the Reduced or
+    0 for a 0 END power or a Charged one (6E1 p.367), the Reduced or
     Increased figure where it was bought. `endurance.end_cost` prices an
     attack view, which carries that same column as ``end_per_use``, and
     otherwise falls back to Active Points --- which charged a 0 END Darkness
@@ -163,7 +163,7 @@ def end_of(power: Any) -> int:
 
 
 def has_a_charge(session, owner_id: str, power: Any) -> bool:
-    """A use left (6E1 p.334), counted the way `charges.spent_charges`
+    """A use left (6E1 p.332), counted the way `charges.spent_charges`
     counts every other use."""
     from kirby_combat.charges import has_charges_left, spent_charges
 
@@ -207,7 +207,7 @@ def _charge_source(session, owner_id: str, power: Any) -> Any:
 def pay_for_the_phase(session, owner_id: str, power: Any, *, template,
                       end: int | None = None, roller):
     """Pay to keep ``power`` up this Phase: a Charge if it has them (6E1
-    p.369, p.403), and its END (p.129-130). ``(session, None)`` when paid,
+    p.367, p.401), and its END (p.127-128). ``(session, None)`` when paid,
     ``(session, reason)`` when he cannot --- in which case nothing is spent.
 
     ``end`` overrides the sheet's price for a caller that already has the
@@ -234,7 +234,7 @@ def pay_for_the_phase(session, owner_id: str, power: Any, *, template,
 # ---------------------------------------------------------- sight of it
 
 def sees(session, owner_id: str, point: tuple[float, float, float]) -> bool:
-    """6E1 p.129: keep Line Of Sight to where the Power is."""
+    """6E1 p.127: keep Line Of Sight to where the Power is."""
     from kirby_world.geometry import line_of_sight_clear
     from kirby_world.scene import Position
 
@@ -248,9 +248,9 @@ def sees(session, owner_id: str, point: tuple[float, float, float]) -> bool:
 
 
 def stunned_or_out(session, owner_id: str) -> bool:
-    """6E1 p.347 / 6E2 p.107: Stunned or Knocked Out NOW, as the Segment
+    """6E1 p.345 / 6E2 p.105: Stunned or Knocked Out NOW, as the Segment
     ends --- the ``stunned`` status, not `statuses.stunned_or_recovering_for`,
-    whose window runs on through the Segment he recovered in (his Constant Powers stay on, because he will be over being Stunned by the end of the Segment, 6E2 p.107)."""
+    whose window runs on through the Segment he recovered in (his Constant Powers stay on, because he will be over being Stunned by the end of the Segment, 6E2 p.105)."""
     from kirby_combat.enumeration import is_down
     from kirby_combat.statuses import statuses_for
 

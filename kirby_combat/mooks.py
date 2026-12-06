@@ -1,16 +1,16 @@
 """Minor NPCs: the book's three rules for making them fall like extras.
 
-6E2 p.121-122 offers optional rules to make the game play more like a story or
+6E2 p.119-120 offers optional rules to make the game play more like a story or
 a film, which is for minor NPCs only; important foes fight just as player
 characters do:
 
 * ``minor_dead_at_zero_body``: a minor foe at 0 BODY drops dead.
 * ``minor_stunned_is_dead``: whenever a Normal or Killing Damage attack would
-  Stun a minor NPC, he is dead instead (6E2 p.122).
+  Stun a minor NPC, he is dead instead (6E2 p.120).
 * ``minor_hit_counting``: the GM does not need not track a minor foe's exact
   STUN and BODY, only how many hits he takes: the weakest go down to one
   successful Attack Roll, and a two-hit foe needs two, or one made by 2 or more
-  (6E2 p.122). A hit made by N or more counts as N (at least 1).
+  (6E2 p.120). A hit made by N or more counts as N (at least 1).
 
 A minor NPC is a combatant with ``minor_hits`` set (the GM's call when he
 seats the fight); which rules apply is the campaign template's.
@@ -21,16 +21,16 @@ RULINGS, stated:
   (``damage_type``), as the Stunned rule says in so many words; a Mental
   Blast, an Entangle or a Drain does not.
 * Under hit counting his STUN and BODY are still rolled and folded, as the
-  book has the players keep rolling damage to hide what he is doing (6E2 p.122),
+  book has the players keep rolling damage to hide what he is doing (6E2 p.120),
   so he can still be knocked out by them. What the rule adds is the death.
   The book's a very good roll may count as making the Attack Roll by 1 or 2
-  more (6E2 p.122) is the GM's discretion and is not applied.
+  more (6E2 p.120) is the GM's discretion and is not applied.
 """
 from __future__ import annotations
 
 from typing import Any
 
-#: The damage the minor-NPC rules count (6E2 p.122: a Normal or Killing Damage attack).
+#: The damage the minor-NPC rules count (6E2 p.120: a Normal or Killing Damage attack).
 _COUNTED_DAMAGE = frozenset({"normal", "killing"})
 
 

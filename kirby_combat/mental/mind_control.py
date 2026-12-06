@@ -1,13 +1,13 @@
 """Mind Control --- an ORDER, the level it needs, and the Breakout Roll.
 
-6E1 p.255: the mentalist makes an MCV Attack Roll, gives the target an order,
+6E1 p.253: the mentalist makes an MCV Attack Roll, gives the target an order,
 the GM sets the level needed on the Mind Control Effects Table from how willing
 the target would be to obey, then makes an Effect Roll, less any Mental
 Defense, and compares. An Effect Roll short of the level needed does nothing
-(6E1 p.255).
+(6E1 p.253).
 
 THE ORDERS a fight can give, and the level each needs, come from the book's
-own combat guidance for each tier (6E1 p.256) --- see ``ORDERS``. The degree
+own combat guidance for each tier (6E1 p.254) --- see ``ORDERS``. The degree
 ladder is kept for the record (what the roll WOULD have bought), but it is the
 order that decides what happens.
 """
@@ -20,15 +20,15 @@ from kirby_combat.tables import mind_control_degree
 
 
 #: The orders Mind Control can give in a fight, to the level over EGO each
-#: needs (6E1 p.256, one row per tier's combat example):
+#: needs (6E1 p.254, one row per tier's combat example):
 #:
 #: * ``spare`` --- "leave me and mine alone, fight someone else". EGO+10
 #:   could make him pick a poor target, but could not make him leave the fight or stop fighting.
 #: * ``withdraw`` --- "get out of this fight". EGO+20: he could be made to run
 #: from the fight, but not to give up, attack a friend or harm himself (6E1
-#: p.256).
+#: p.254).
 #: * ``turn`` --- "attack your friends". Beyond what EGO+20 allows, so
-#:   EGO+30, things he is strongly against doing (6E1 p.255).
+#:   EGO+30, things he is strongly against doing (6E1 p.253).
 ORDERS: dict[str, int] = {"spare": 10, "withdraw": 20, "turn": 30}
 
 
@@ -44,7 +44,7 @@ class MindControlResult:
     order: str
     required_total: int                 # EGO + the order's level
     established: bool                   # effect_total >= required_total
-    #: 6E1 p.152: -1 for each 5 points of effect rolled past the minimum the level
+    #: 6E1 p.150: -1 for each 5 points of effect rolled past the minimum the level
     #: needed. 0 when not established.
     breakout_modifier: int
     audit: list[str] = field(default_factory=list)
@@ -59,7 +59,7 @@ class MindControlState:
 
 
 def breakout_modifier(effect_total: int, required_total: int) -> int:
-    """6E1 p.152: -1 to the Breakout Roll per full 5 points over the minimum.
+    """6E1 p.150: -1 to the Breakout Roll per full 5 points over the minimum.
 
     Aiming at EGO +20 and rolling EGO +30 gives the Breakout Roll -2. Shared by every
     continuing-effect power that establishes (Mind Control, Mind Scan).
@@ -105,7 +105,7 @@ def resolve_mind_control(
 def can_break_out_with_ego_roll(
     target: StatBlockCombatant, ego_roll_dice: list[int], *, modifier: int = 0,
 ) -> bool:
-    """The Breakout Roll: 3d6 <= EGO Roll + ``modifier`` (6E1 p.152).
+    """The Breakout Roll: 3d6 <= EGO Roll + ``modifier`` (6E1 p.150).
 
     His Breakout Roll is his EGO Roll, 9 + EGO/5, modified
     by the effect's margin (``breakout_modifier``) and, on later attempts, by
@@ -118,6 +118,6 @@ def can_break_out_with_ego_roll(
 
 
 def roll_succeeds(roll: int, target_number: int) -> bool:
-    """A 3d6 roll-under against ``target_number``. 6E1 p.57: a 3 always succeeds and an 18 always fails --- which is what keeps
+    """A 3d6 roll-under against ``target_number``. 6E1 p.55: a 3 always succeeds and an 18 always fails --- which is what keeps
     a Breakout Roll at -10 from being no roll at all."""
     return roll == 3 or (roll != 18 and roll <= target_number)

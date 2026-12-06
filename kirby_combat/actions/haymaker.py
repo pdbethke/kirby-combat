@@ -1,10 +1,10 @@
-"""Haymaker — a named attack that lands a Segment late, +4 DC (6E2 p.70, p.73).
+"""Haymaker — a named attack that lands a Segment late, +4 DC (6E2 p.68, p.69).
 
-6E2 p.70, paraphrased: a Haymaker takes an extra Segment. The character
+6E2 p.68, paraphrased: a Haymaker takes an extra Segment. The character
 begins it on one of his Phases (a Half Phase Action, so he may Half Move
 first), but the blow isn't launched until the very end of the NEXT Segment,
 after everyone who acts in that Segment has acted. It may be any attack; the
-Combat Maneuvers table (p.73) gives it +4 DC and -5 DCV. He may Abort to a
+Combat Maneuvers table (p.71) gives it +4 DC and -5 DCV. He may Abort to a
 defensive Action in the Segment it goes off, but that ruins the Haymaker.
 And the risk is the point: the target may move, or he may be hit while he
 stands winding up.
@@ -18,11 +18,11 @@ closes it: landed, or ruined. While pending he is at -5 DCV
 and resolves it with +4 DC added to its dice (kirby-cost's
 ``add_damage_classes``). If the attack is no longer on his menu --- the
 target moved out of reach or out of sight, or he can't act --- the Haymaker
-is ruined: that is the risk p.70 describes, and the engine doesn't
+is ruined: that is the risk p.68 describes, and the engine doesn't
 re-target it for him.
 
 WHAT IT CAN BE. A Normal or Killing Damage attack or Strike without an
-Advantage that changes its Damage Classes' price (6E2 p.99-100). p.70 also
+Advantage that changes its Damage Classes' price (6E2 p.97-98). p.68 also
 allows a Haymaker of a Drain or a Mental Blast with the GM setting what it
 adds; those aren't offered, because "the GM determines" is not a number.
 
@@ -44,7 +44,7 @@ from kirby_combat.session.events import (
     make_author_engine,
 )
 
-#: 6E2 p.73, Combat Maneuvers table.
+#: 6E2 p.56, Combat Maneuvers table.
 DC_BONUS = 4
 DCV_DELTA = -5
 
@@ -65,7 +65,7 @@ def can_haymaker(power) -> bool:
 
 
 def with_bonus(power):
-    """The attack's power with Haymaker's +4 DC on its dice (6E2 p.101)."""
+    """The attack's power with Haymaker's +4 DC on its dice (6E2 p.99)."""
     from dataclasses import replace
 
     from kirby_cost.engine.damage import Dice, add_damage_classes
@@ -113,7 +113,7 @@ def pending(session: CombatSession, combatant_id: str) -> ActionDeclared | None:
 
 
 def dcv_delta(session: CombatSession, combatant_id: str) -> int:
-    """-5 DCV while he winds up (6E2 p.73)."""
+    """-5 DCV while he winds up (6E2 p.69)."""
     return DCV_DELTA if pending(session, combatant_id) is not None else 0
 
 
@@ -150,7 +150,7 @@ def close(session: CombatSession, declaration: ActionDeclared, *,
 
 def land_due(session: CombatSession, *, template, roller) -> CombatSession:
     """At the very end of a Segment, after everyone in it has acted: every
-    Haymaker due now goes off, or is ruined (6E2 p.70)."""
+    Haymaker due now goes off, or is ruined (6E2 p.68)."""
     from dataclasses import replace
 
     from kirby_combat.enumeration import is_down

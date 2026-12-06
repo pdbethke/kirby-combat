@@ -2,8 +2,8 @@
 
 THE DEFECT (review I4, 2026-12-05; RULING F10, controller). The menu's
 perception gate called `perception.perceive` with no roller, so a Fringe PER
-roll within 2 m of an Invisible man (6E1 p.242) or a Hidden man's Stealth
-contest (6E2 p.9 and p.127; Western Hero p.29) drew fresh, secrets-seeded
+roll within 2 m of an Invisible man (6E1 p.240) or a Hidden man's Stealth
+contest (6E2 p.7 and p.125; Western Hero p.22) drew fresh, secrets-seeded
 dice: the same fight gave different menus from the same seed, and the roll
 that decided "he can shoot him" was on no row. A bare ``except Exception``
 around the call turned any fault into "he sees him".
@@ -16,7 +16,7 @@ REPLAYS the recorded dice through `perceive`, so the gate, the page and the
 adjustment offers all get the one answer the log holds, and a menu built
 sixty times is built the same sixty times.
 
-Why not roll at resolution (F10's other option): 6E2 p.9/p.127 make a man
+Why not roll at resolution (F10's other option): 6E2 p.7/p.125 make a man
 who cannot perceive his target attack at 0 OCV at range (1/2 OCV in HTH),
 which is a CV the menu shows and a seat weighs before he chooses; and the
 engine's standing rule (anti-metagaming, 2026-06-13) is that a man is not
@@ -24,18 +24,18 @@ OFFERED a shot at someone he cannot perceive. Rolling after he chose would
 offer him the Invisible man first and tell him afterwards whether he was
 there. The book's timing agrees with rolling first: perceiving an Invisible
 opponent is a PER roll a character makes once a Phase, what the roll gains him
-holds until his next Phase begins (6E2 p.127, paraphrased).
+holds until his next Phase begins (6E2 p.125, paraphrased).
 
 RULINGS (fix round 1), each in the report:
 
-- The roll costs him no time. 6E2 p.127 makes a Nontargeting PER roll a Half
-  Phase Action; the Fringe roll (6E1 p.242) and a Hidden man's contest are
+- The roll costs him no time. 6E2 p.125 makes a Nontargeting PER roll a Half
+  Phase Action; the Fringe roll (6E1 p.240) and a Hidden man's contest are
   the engine's Targeting-Sense rolls and are made at no cost, as the engine
   made them before (only now on the record). Cost if wrong: a man finds an
   Invisible foe for free.
 - It is rolled once for each other man on the board whose perception needs a
   roll at the top of his Phase, and holds until his next Phase begins
-  (p.127). A pair that only comes to need one mid-Phase (he moved to within
+  (p.125). A pair that only comes to need one mid-Phase (he moved to within
   2 m of the Invisible man) has no roll this Phase: an unrolled contest is
   not won by the sense that needed it, and his other senses still count
   (`perception.NotRolled`). Cost if wrong: one Phase late finding a man he
@@ -122,7 +122,7 @@ class Sight:
 
     def of(self, observer, target, scene) -> Perception:
         """His `Perception` of ``target``: the engine's `perceive`, with the
-        stat-block grounding (`as_sensing_observer`, 6E2 p.9's normal human)
+        stat-block grounding (`as_sensing_observer`, 6E2 p.7's normal human)
         and this Phase's recorded dice. Rolls nothing."""
         try:
             return _perceive_with(self, observer, target, scene,
@@ -137,7 +137,7 @@ class Sight:
 def rolled_perception(session: "CombatSession", observer_id: str
                       ) -> dict[str, tuple[tuple[int, ...], ...]]:
     """The perception dice he rolled at the top of his CURRENT Phase, per
-    target, held until his next Phase begins (6E2 p.127).
+    target, held until his next Phase begins (6E2 p.125).
 
     The window starts at the top of the Phase the roll was made in, marked by
     his `FightRead` (`fight_reading.read_the_fight`, rolled there every Phase
@@ -255,8 +255,8 @@ def surprise_roll(session: "CombatSession", observer_id: str, attacker_id: str,
     ``attacker_id`` as the attack comes, if that needs a roll and he has none
     this Phase; record it as `PerceptionRolled` (batch D item 1).
 
-    Surprise (6E2 p.52) turns on whether he perceives the attacker, and 1 m
-    from an Invisible man that is a Fringe PER roll (6E1 p.242). Until
+    Surprise (6E2 p.50) turns on whether he perceives the attacker, and 1 m
+    from an Invisible man that is a Fringe PER roll (6E1 p.240). Until
     0.44.0 `actions.recording._surprise_for` let `perceive` draw fresh,
     unseeded dice for it, every time it was asked, and wrote none down.
 
@@ -266,7 +266,7 @@ def surprise_roll(session: "CombatSession", observer_id: str, attacker_id: str,
     are replayed by `surprised_by` under the same inputs.
 
     A roll he made at the top of his own Phase holds until his next (6E2
-    p.127, `rolled_perception`; the book says so of a Nontargeting PER roll,
+    p.125, `rolled_perception`; the book says so of a Nontargeting PER roll,
     and the engine reads a Fringe roll the same way), so it is not rolled
     again. A Hidden attacker is not rolled for: the Hide he won is on the
     log and is not re-litigated (`recording._surprise_for`). Danger Sense
@@ -300,7 +300,7 @@ def surprise_roll(session: "CombatSession", observer_id: str, attacker_id: str,
     if roller is None:
         raise ValueError(
             f"{observer_id!r} owes a PER roll to perceive {attacker_id!r} "
-            "(6E1 p.242) and no roller was given: pass the fight's dice")
+            "(6E1 p.240) and no roller was given: pass the fight's dice")
     dice = RecordingRoller(roller)
     result = _perceive_with(reading, observer, attacker, scene, dice)
     return apply_event(session, PerceptionRolled(
@@ -317,7 +317,7 @@ def surprise_roll(session: "CombatSession", observer_id: str, attacker_id: str,
 
 
 def surprised_by(session: "CombatSession", observer, attacker) -> bool:
-    """Whether he is Surprised by ``attacker`` (6E2 p.52), read off the log:
+    """Whether he is Surprised by ``attacker`` (6E2 p.50), read off the log:
     `perception.is_surprised` with his `Sight` this Phase (concealment, Flash,
     Mind Scan locks and the dice `surprise_roll` or `roll_perception`
     recorded). Rolls nothing. A roll nobody made is lost by the sense that

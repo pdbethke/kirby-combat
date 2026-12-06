@@ -1,6 +1,6 @@
-"""Reduced Penetration: an attack's BODY in two packets (6E1 p.390).
+"""Reduced Penetration: an attack's BODY in two packets (6E1 p.388).
 
-6E1 p.390: Reduced Penetration (-1/4) splits the attack's damage into two
+6E1 p.388: Reduced Penetration (-1/4) splits the attack's damage into two
 equal halves. Each half is rolled as its own dice, and each half's BODY is
 applied against the target's defenses separately. The STUN is figured from
 the whole roll (one STUN Multiplier for a Killing attack), and Knockback
@@ -20,10 +20,10 @@ This module owns the SPLIT and the dice COUNT, and nothing else:
 applied per packet by `resolution/damage_taken`. The Damage Class arithmetic
 is kirby-cost's (`damage_classes`, `dice_for`), not a second copy here.
 
-RULING (controller, 2026-12-03), on 6E1 p.390: an odd number of Damage
+RULING (controller, 2026-12-03), on 6E1 p.388: an odd number of Damage
 Classes splits ceil and floor, the larger half first.
 
-RULING R15 (controller, 2026-12-03), on 6E1 p.390 and 6E2 p.101 (a half die
+RULING R15 (controller, 2026-12-03), on 6E1 p.388 and 6E2 p.99 (a half die
 is not a Damage Class): a Normal attack splits its WHOLE dice ceil/floor, and
 its 1/2d6 goes with the first, larger packet, as the odd Damage Class does:
 7 1/2d6 is 4 1/2d6 and 3d6; 6 1/2d6 is 3 1/2d6 and 3d6. A Normal attack's
@@ -52,7 +52,7 @@ def packets_of(power: Any, full_dice: int) -> tuple[Dice, ...]:
     """The packets ``full_dice`` whole dice of ``power`` are rolled in.
 
     One packet, the attack's own dice, unless it was bought with Reduced
-    Penetration; then two (6E1 p.390), the larger first (RULING, controller
+    Penetration; then two (6E1 p.388), the larger first (RULING, controller
     2026-12-03). ``full_dice`` is passed rather than read so a caller rolling
     a changed count (a Push's added DC, a trimmed Spread) splits what it
     rolls.
@@ -66,8 +66,8 @@ def packets_of(power: Any, full_dice: int) -> tuple[Dice, ...]:
     if power.damage_type != NORMAL:
         raise ValueError(
             f"Reduced Penetration on {power.name!r}: no split for damage type "
-            f"{power.damage_type!r}; 6E1 p.390 splits Normal or Killing damage")
-    # Normal: a whole die is a Damage Class (6E2 p.99).
+            f"{power.damage_type!r}; 6E1 p.388 splits Normal or Killing damage")
+    # Normal: a whole die is a Damage Class (6E2 p.97).
     big, small = whole.full - whole.full // 2, whole.full // 2
     # RULING R15 (controller, 2026-12-03): the 1/2d6 goes with the first,
     # larger packet (see the module).
@@ -85,7 +85,7 @@ def dice_in(packet: Dice) -> int:
 def dice_to_roll(power: Any, full_dice: int) -> int:
     """How many d6 an attack of ``full_dice`` whole dice draws, every packet
     counted. A 1d6+1 Killing attack with Reduced Penetration rolls TWO (1/2d6
-    and 1/2d6, 6E1 p.390); a 2 1/2d6 one rolls two where unsplit it rolls
+    and 1/2d6, 6E1 p.388); a 2 1/2d6 one rolls two where unsplit it rolls
     three."""
     return sum(dice_in(p) for p in packets_of(power, full_dice))
 
@@ -93,13 +93,13 @@ def dice_to_roll(power: Any, full_dice: int) -> int:
 def whole_dice_rolled(power: Any) -> int:
     """The whole dice an attack is ROLLED with: the whole dice it has.
 
-    No floor. Dice are whole dice, a half die and pips (6E2 p.99, the
-    Damage Class table; the half die, p.100): a 1/2d6 attack draws only its
+    No floor. Dice are whole dice, a half die and pips (6E2 p.97, the
+    Damage Class table; the half die, p.98): a 1/2d6 attack draws only its
     half die and a 0d6+1 attack draws nothing and does its pip. The doors used to floor this at one whole die, which
     rolled 1/2d6 as 1 1/2d6 and 0d6+1 as 1d6+1.
 
     A Reduced Penetration attack is rolled as its own Damage Classes split
-    in two (6E1 p.390), and `compute_damage` reads that split off
+    in two (6E1 p.388), and `compute_damage` reads that split off
     `power.damage_dice`; a 1/2d6 Killing bite (2 DC) is +1 and +1, and
     rolls none.
     """
@@ -122,7 +122,7 @@ def values_by_packet(power: Any, values: list[int]) -> tuple[tuple[Dice, list[in
             f"Reduced Penetration on {power.name!r}: {len(values)} dice rolled, "
             f"but its {power.damage_dice}d6 split into "
             f"{' + '.join(_label(p) for p in packets)} needs {needed} "
-            "(6E1 p.390; draw them with `dice_to_roll`)")
+            "(6E1 p.388; draw them with `dice_to_roll`)")
     out, at = [], 0
     for p in packets:
         out.append((p, values[at:at + dice_in(p)]))

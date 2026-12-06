@@ -1,9 +1,9 @@
 """The seat — the one thing in a fight the engine does not decide.
 
 Everything else about a Phase is a rule and belongs here: who has a Phase in
-this Segment (6E2 p.18), who among them acts first (6E2 p.19-21), what they
+this Segment (6E2 p.16), who among them acts first (6E2 p.19), what they
 may legally do (``enumerate_actions``), what that does when they do it, and
-whether the fight is over (6E1 p.421). What remains is the choice, and the
+whether the fight is over (6E2 p.106-107). What remains is the choice, and the
 engine takes that from a ``Chooser``.
 
 A ``Chooser`` is synchronous and performs no I/O. Anything that consults a
@@ -67,9 +67,9 @@ class InvalidChoice(Exception):
 class OutOfTurnReason(str, Enum):
     """The two questions the engine asks a man outside his own Phase."""
 
-    #: He is being attacked: Abort his next Phase to a defence? (6E2 p.24)
+    #: He is being attacked: Abort his next Phase to a defence? (6E2 p.22)
     ABORT = "abort"
-    #: Somebody else's Phase is starting: use his Held Action? (6E2 p.22)
+    #: Somebody else's Phase is starting: use his Held Action? (6E2 p.20)
     HELD_ACTION = "held_action"
 
 
@@ -81,7 +81,7 @@ class IncomingAttack:
     Killing attack comes at me", "Block his punches") has to test the
     attack against the order, and the two facts it tests are rules: whether
     the attack is hand-to-hand, which is what puts Block on the menu (6E2
-    p.59, `reactions._is_hth`), and whether it does Killing Damage (6E1
+    p.57, `reactions._is_hth`), and whether it does Killing Damage (6E2
     p.98). Handed over here so no seat above the engine re-derives either
     from a summary string or from the offer's private handles.
 
@@ -135,19 +135,19 @@ class PhaseSituation:
     #: previously ask how far anybody was --- see
     #: `kirby_combat.tactics.base.Situation.distances_m`.
     distances_m: dict[str, float] = field(default_factory=dict)
-    #: The actor's melee reach in metres (6E2 p.56).
+    #: The actor's melee reach in metres (6E2 p.54).
     reach_m: float = 1.0
     session: "CombatSession | None" = None
     segment: int = 0
     turn: int = 1
     #: Set when this is NOT his Phase: the engine is asking him to react to
     #: something out of turn --- to Abort to a defence against an attack
-    #: coming at him (6E2 p.24), or to use a Held Action before somebody
-    #: else's Phase (6E2 p.22). See `loop/reactions.py`. None on his own
+    #: coming at him (6E2 p.22), or to use a Held Action before somebody
+    #: else's Phase (6E2 p.20). See `loop/reactions.py`. None on his own
     #: Phase, which is what every chooser has always been shown.
     out_of_turn: "OutOfTurn | None" = None
     #: Set when this is the OPENING SPLIT of one of his Multipowers, asked
-    #: before Segment 12 (6E1 p.404-406; spec §5.2): the menu is one
+    #: before Segment 12 (6E1 p.402-404; spec §5.2): the menu is one
     #: ``opening_split`` offer that he answers with a split. False on every
     #: other question; a structural marker, not a domain choice.
     opening: bool = False
@@ -159,7 +159,7 @@ class PhaseSituation:
 
     @property
     def halves_left(self) -> int | None:
-        """How much of the Phase this decision is taken from (6E2 p.20).
+        """How much of the Phase this decision is taken from (6E2 p.18).
 
         Read from `action_time` --- the fold that cuts the menu --- so the
         seat is told the same thing the menu was built from, and nothing is
@@ -167,11 +167,11 @@ class PhaseSituation:
 
         * his own Phase: `action_time.halves_left` --- 2 at the start, 1
           after a first Half Phase Action, 1 all along for a very impressed
-          man (6E2 p.139);
+          man (6E2 p.137);
         * a Held Action question: 1 when what he Holds is only the second
-          half of a Phase (6E2 p.22, `holds_only_a_half`), else 2;
+          half of a Phase (6E2 p.20, `holds_only_a_half`), else 2;
         * an Abort question: None. An Abort is not taken out of a Phase in
-          hand; it costs his NEXT Phase (6E2 p.24).
+          hand; it costs his NEXT Phase (6E2 p.22).
 
         A situation with no fight behind it (``session`` None) cannot say,
         and raises rather than guessing.
@@ -204,7 +204,7 @@ class PhaseSituation:
     @property
     def fight_read(self):
         """His read of the fight this Phase (`fight_reading.FightRead`, 6E1
-        p.93), rolled by the engine at the top of the Phase; None out of
+        p.91), rolled by the engine at the top of the Phase; None out of
         turn, or with no fight behind the situation."""
         if self.session is None or self.out_of_turn is not None:
             return None
@@ -381,7 +381,7 @@ class FirstLegalChooser:
         # mean taking the first BUILDING. See `PhaseSituation.ordered_menu`.
         from kirby_combat.framework import SplitChoice
 
-        # NO DEFAULTS: how a Multipower's reserve is divided (6E1 p.404-406)
+        # NO DEFAULTS: how a Multipower's reserve is divided (6E1 p.402-404)
         # is his to state, and "the first preset" would be this seat
         # choosing it for him. A re-split may be passed over (the split in
         # force stands); an opening may not, so it is refused by name.
@@ -393,7 +393,7 @@ class FirstLegalChooser:
                 first.action_id, situation.action_ids,
                 note=(f"asks for a split of {first.choice.framework_id!r}, "
                       f"which first-legal will not choose for him: state one "
-                      f"(6E1 p.404-406)"))
+                      f"(6E1 p.402-404)"))
         if first.choice is not None:
             # The first legal ANSWER: the first names it may pick, in sheet
             # order. Not a tactic, like the rest of this seat.
@@ -600,7 +600,7 @@ def completion_of(action_id: str, menu: list[LegalAction]) -> LegalAction | None
     rule (too many, a duplicate, one the power cannot reach) raises
     ``InvalidChoice`` saying which --- it is not "off the menu", it is wrong.
 
-    6E1 p.144: a Variable Effect power's user names what each use affects;
+    6E1 p.142: a Variable Effect power's user names what each use affects;
     the offer carries what he may name (`LegalAction.choice`).
     """
     from dataclasses import replace

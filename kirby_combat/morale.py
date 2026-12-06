@@ -3,7 +3,7 @@
 Spec: `kirby/docs/superpowers/specs/2026-09-08-side-morale-design.md`.
 
 A SIDE, NOT A MAN. HERO gives an individual no morale stat, deliberately:
-PRE is the stat, and 6E2 p.140 says so in a worked example --- Hollis's
+PRE is the stat, and 6E2 p.138 says so in a worked example --- Hollis's
 beaten henchmen are on the point of running and she fixes it with a Presence
 Attack, not a morale roll. A per-character morale number would be a
 second system competing with PRE.
@@ -53,7 +53,7 @@ _LADDER = (UnitMorale.FRESH, UnitMorale.STEADY, UnitMorale.SHAKEN,
 FUTILITY_THRESHOLD = 3
 
 #: Psychological complications that keep a man in a fight his side has
-#: lost. OUR JUDGEMENT, and the reverse of the book's: 6E2 p.138 prices a
+#: lost. OUR JUDGEMENT, and the reverse of the book's: 6E2 p.136 prices a
 #: psych comp as a BONUS to an attack that plays to it. Nothing in HERO
 #: says Overconfidence resists a rout --- it follows from what the
 #: complication means, and it is recorded here as ours rather than

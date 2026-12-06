@@ -1,8 +1,8 @@
-"""Which wall a man is on, and what being on it costs him (6E2 p.48-49).
+"""Which wall a man is on, and what being on it costs him (6E2 p.46-47).
 
 `climbing.py` has priced climbing since it was written --- An easy climb such
 as a ladder costs -1 DCV; a hard one can halve his DCV and take 2 DCs off his
-attacks (6E2 p.48's table, p.49's text) --- and nothing read it, because
+attacks (6E2 p.46's table, p.47's text) --- and nothing read it, because
 nothing knew who was on a wall. `climbing.climb_status` names a status token no
 fold ever wrote.
 
@@ -17,15 +17,15 @@ WHO IS ON A WALL is folded from the log, the way every condition here is:
 THE PENALTIES, read by the attack door through the two seams every
 condition uses: the DCV through `cv_modifiers`' per-opponent sources, the
 DCs through `AttackInput.dc_modifier`, which the pure resolver trims the way
-it trims Damage Negation (6E1 p.185's DC arithmetic).
+it trims Damage Negation (6E1 p.183's DC arithmetic).
 
 Either way a Climbing roll removes those penalties; it is apart from any roll
-to keep climbing or hold on, and usually costs no time (p.49). RULING: a man
+to keep climbing or hold on, and usually costs no time (p.47). RULING: a man
 with the Skill makes it as part of each climb, at the face's difficulty, and it
 holds until he climbs again; without the Skill he cannot. The roll is on the
 climb's row (``penalties_roll``). The GM's Half Phase for it is not taken.
 
-6E1 p.70's summary (a man climbing is at half OCV and half DCV) is the
+6E1 p.68's summary (a man climbing is at half OCV and half DCV) is the
 one `climbing.ClimbModifiers` already records as disagreeing with the
 detailed 6E2 text it defers to; 6E2 is implemented.
 """
@@ -89,10 +89,10 @@ def on_the_wall(session: "CombatSession", combatant_id: str) -> OnTheWall | None
 
 def climbing_cv_modifiers(session: "CombatSession", combatant_id: str,
                           opponent_id: str, combat_type: str) -> dict[str, float]:
-    """The DCV a man on a wall fights at (6E2 p.48-49), for `cv_modifiers`.
+    """The DCV a man on a wall fights at (6E2 p.46-47), for `cv_modifiers`.
 
     The OCV, DCV and DC penalties for climbing and similar conditions count in
-    HTH and Ranged combat alike (6E2 p.48), so the opponent and the kind
+    HTH and Ranged combat alike (6E2 p.46), so the opponent and the kind
     of combat do not change it. Cut his DCV as far as half is taken at its
     most, half (`climbing.climb_modifiers`).
     """
@@ -109,7 +109,7 @@ def climbing_cv_modifiers(session: "CombatSession", combatant_id: str,
 
 
 def climbing_dc_penalty(session: "CombatSession", combatant_id: str) -> int:
-    """DCs off every attack he makes from a difficult face (6E2 p.49: take 2 DCs off every attack), as a negative number; 0 otherwise."""
+    """DCs off every attack he makes from a difficult face (6E2 p.47: take 2 DCs off every attack), as a negative number; 0 otherwise."""
     on = on_the_wall(session, combatant_id)
     mods = on.modifiers if on is not None else None
     return int(mods.dc_penalty) if mods is not None else 0

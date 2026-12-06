@@ -1,9 +1,9 @@
 """What the menu offers a Multipower: one re-split, and its presets.
 
-6E1 p.404-406: the reserve is divided among the slots, a FIXED slot at its
-full Active Points or not at all (p.404-405), a VARIABLE slot in any share
-from 0 to its Active Points (p.405), all of them together within the reserve
-(p.406). p.410: re-dividing it is a Zero Phase Action, once a Phase. A
+6E1 p.402-404: the reserve is divided among the slots, a FIXED slot at its
+full Active Points or not at all (p.402-403), a VARIABLE slot in any share
+from 0 to its Active Points (p.403), all of them together within the reserve
+(p.404). p.408: re-dividing it is a Zero Phase Action, once a Phase. A
 variable share is unbounded, so the menu makes ONE offer per Multipower that
 has a variable slot (`framework.SplitChoice`), answered with the points; and
 a short list of PRESETS a person at the table can read and pick (spec §5.3):
@@ -34,7 +34,7 @@ enemy. Which split suits the fight is the seat's call; the menu only lists
 splits worth naming.
 
 "Best fitting step": the highest rung of a slot's priced ladder at or under
-the points left (`rung_at`). A share that falls between rungs is legal (6E1 p.406:
+the points left (`rung_at`). A share that falls between rungs is legal (6E1 p.404:
 Merrick's 9-point Resistant Protection) but buys no more than the rung
 below it, so a remainder may leave a few points unspent.
 
@@ -60,7 +60,7 @@ NOTHING_ON = "nothing switched on"
 
 def rung_at(slot: "PricedSlotView", points: int) -> "SlotStep":
     """The rung a slot holding ``points`` stands on: the highest at or under
-    them (6E1 p.406). Public so a seat judging a preset reads what it
+    them (6E1 p.404). Public so a seat judging a preset reads what it
     enables (`rung_at(slot, pts).effect`) from here rather than restating
     the rule."""
     return [st for st in slot.steps if st.points <= points][-1]
@@ -167,7 +167,7 @@ def _neutral(view: "FrameworkView") -> list[tuple[str, dict[str, int], str]]:
 
 def whole_sets(view: "FrameworkView") -> list[tuple[str, ...]]:
     """The sets of slots a FIXED-only Multipower can have on at once (6E1
-    p.404-405: each at its full Active Points or off; p.404: within the
+    p.402-403: each at its full Active Points or off; p.402: within the
     reserve). Everything when the reserve carries it all, no reason to make
     him switch one at a time; otherwise each slot that fits by itself. A
     slot bigger than the whole reserve can never be on.
@@ -202,7 +202,7 @@ def _whole_set_presets(view: "FrameworkView") -> list[tuple[str, dict[str, int],
 def standing_refusals(view: "FrameworkView",
                       standing: tuple[StandingSplit, ...]) -> list[tuple[StandingSplit, str]]:
     """Each standing split that no longer fits the build in play, with the
-    rule it breaks (6E1 p.404-406). Left off the menu, never trimmed to fit
+    rule it breaks (6E1 p.402-404). Left off the menu, never trimmed to fit
     (spec §5.5a)."""
     out = []
     for sp in sorted(standing, key=lambda sp: sp.position):
@@ -210,7 +210,7 @@ def standing_refusals(view: "FrameworkView",
             validate_split(view, dict(sp.points))
         except ReserveExceeded as exc:
             out.append((sp, f"it draws {exc.requested} Active Points from a "
-                            f"{exc.reserve}-point reserve (6E1 p.404)"))
+                            f"{exc.reserve}-point reserve (6E1 p.402)"))
         except KeyError:
             out.append((sp, f"it names a slot {view.name} no longer has"))
         except ValueError as exc:      # the slot's kind forbids the share
@@ -265,7 +265,7 @@ def opening_offer(view: "FrameworkView",
     """The opening split's choice and its words, for a PRICED view of any
     Multipower, variable slots or not (spec §5.2, decision 7).
 
-    6E1 p.404-406: the reserve is divided among the slots before the fight
+    6E1 p.402-404: the reserve is divided among the slots before the fight
     begins. Nothing is in force yet (``current`` is {}), so no preset is
     dropped as "as is", and every legal split, nothing-on included, is an
     answer (`SplitChoice.parse`). The player's standing splits come first and his standard combat

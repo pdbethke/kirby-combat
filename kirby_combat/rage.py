@@ -1,6 +1,6 @@
 """Enraged and Berserk --- the rolls a Psychological fury makes in a fight.
 
-6E1 p.424-425 (Complications chapter, ENRAGED/BERSERK), in our own words:
+6E1 p.422-423 (Complications chapter, ENRAGED/BERSERK), in our own words:
 
 * The character names a CIRCUMSTANCE that sets him off, a chance to go
   (8-, 11- or 14-) and a chance to recover (14-, 11- or 8-).
@@ -9,13 +9,13 @@
 * Enraged, he mindlessly attacks whoever (or whatever) enraged him, with no
   defensive maneuvers (Dodge, Block, or actions primarily defensive),
   ignoring other targets and teammates who need help.
-* Berserk (p.425, the optional stronger form, HD's BERSERK adder) cannot
+* Berserk (p.423, the optional stronger form, HD's BERSERK adder) cannot
   tell friend from foe: he attacks whoever is nearest until he Knocks them
   Out or kills them, then the nearest visible target.
 * He rolls to recover when he finishes with his target, when he runs out of
   END, and --- free --- in Post-Segment 12 if he has not tried that Turn.
   Failing after finishing his target, an Enraged man turns on the targets
-  nearest in kind to his first target (6E1 p.424).
+  nearest in kind to his first target (6E1 p.422).
 
 THE DRIVER THIS PORTS (the parked consumer's, `_maybe_enter_rage` /
 `_maybe_recover_from_rage`, deleted in 70ad60f) got three things wrong, and
@@ -50,12 +50,12 @@ and the engine never rolls for it. ``classify`` is the whole of the reading
 and is tested clause by clause.
 
 Also built: the Concentration ban (an Enraged or Berserk man cannot use a power
-bought with the Concentration Limitation, p.424; the menu
+bought with the Concentration Limitation, p.422; the menu
 drops them, `RageMenu.narrowed`), and recovery when someone tries to bring him
 round (the `snap_out_of_rage` offer, `half_phase_offers.py`).
 
 RULING, NO HOLDING. An Enraged man attacks, without thought, whatever or
-whoever set him off (p.424). Holding an Action is waiting for a better moment,
+whoever set him off (p.422). Holding an Action is waiting for a better moment,
 which is the one thing a mindless attack does not do; `hold` is not offered
 while he rages.
 
@@ -85,14 +85,14 @@ class Circumstance(enum.Enum):
 
 
 class RollKind(enum.Enum):
-    """Which of the complication's two rolls this is (6E1 p.425)."""
+    """Which of the complication's two rolls this is (6E1 p.423)."""
 
     GO = "go"
     RECOVER = "recover"
 
 
 class RecoveryOccasion(enum.Enum):
-    """When 6E1 p.424 gives him a roll to recover."""
+    """When 6E1 p.422 gives him a roll to recover."""
 
     TARGET_DOWN = "target_down"            # "finishes with his target"
     OUT_OF_END = "out_of_end"              # "runs out of END"
@@ -158,7 +158,7 @@ def rage_complications_of(combatant: Any) -> list[RageComplication]:
     """Every Enraged/Berserk on this combatant's sheet that can run.
 
     HD writes Enraged as ``ENRAGED`` with CHANCETOGO / CHANCETORECOVER adders
-    carrying the roll ("11-") and an optional BERSERK adder (6E1 p.425's +10
+    carrying the roll ("11-") and an optional BERSERK adder (6E1 p.423's +10
     form). Read off ``assigned_adders``, which is where kirby-cost keeps
     them. A complication missing either roll is NOT run: guessing one would
     be inventing the character (the parked driver guessed 11-). In the local
@@ -185,7 +185,7 @@ def rage_complications_of(combatant: Any) -> list[RageComplication]:
             berserk="BERSERK" in adders,
             go=go, recover=recover,
         ))
-    # Berserk first: it is the stronger form (p.425), so a man carrying both
+    # Berserk first: it is the stronger form (p.423), so a man carrying both
     # rolls for it first and an Enraged roll never masks it.
     return sorted(out, key=lambda c: not c.berserk)
 
@@ -311,12 +311,12 @@ def _first_target(session, actor, rage: RageComplication, provoker: str | None) 
     from kirby_combat.roster import Roster
 
     if rage.berserk:
-        # p.425: whoever is in front of them or closest, friend or foe.
+        # p.423: whoever is in front of them or closest, friend or foe.
         return _nearest(session, actor.id, session.combatants.values())
     if provoker is not None and _standing(session, provoker):
         return provoker
     # RULING: a fury set off by the fight itself ("in combat") fixes on the
-    # nearest enemy --- the fight enraged him, and p.424 has him attack one
+    # nearest enemy --- the fight enraged him, and p.422 has him attack one
     # target until he finishes with it.
     return _nearest(session, actor.id, Roster(session).enemies_of(actor))
 
@@ -327,7 +327,7 @@ def _next_target(session, actor, state: RageState) -> str | None:
 
     if state.berserk:
         return _nearest(session, actor.id, session.combatants.values())
-    # p.424: beginning with the targets nearest in kind to his first target.
+    # p.422: beginning with the targets nearest in kind to his first target.
     # RULING: his side first, nearest first; then any enemy.
     old = session.combatants.get(state.target_id or "")
     if old is not None:
@@ -403,7 +403,7 @@ def try_to_recover(session: "CombatSession", combatant_id: str,
 
 
 def rage_phase_start(session: "CombatSession", actor_id: str, roller) -> "CombatSession":
-    """The rolls a rage owes at the top of his Phase (6E1 p.424-425)."""
+    """The rolls a rage owes at the top of his Phase (6E1 p.422-423)."""
     actor = session.combatants[actor_id]
     state = rage_state(session, actor_id)
     if state.raging:
@@ -461,7 +461,7 @@ def rage_post_segment_12(session: "CombatSession", roller) -> "CombatSession":
 
 
 #: What a raging man may not do: defensive maneuvers such as Dodge or Block, or
-#: actions the GM judges mainly defensive (6E1 p.424; p.425 for Berserk). RULING:
+#: actions the GM judges mainly defensive (6E1 p.422; p.423 for Berserk). RULING:
 #: hiding, breaking contact and running for cover are primarily defensive.
 DEFENSIVE_KINDS = frozenset({
     "dodge", "block", "hide", "disengage", "move_to_cover", "reposition",
@@ -487,7 +487,7 @@ class RageMenu:
     @staticmethod
     def narrowed(menu: Iterable) -> list:
         """What a raging man may do: no defence, no waiting (the ruling
-        above), and no power bought with Concentration (p.424)."""
+        above), and no power bought with Concentration (p.422)."""
         from kirby_combat.concentration import without_concentration_powers
 
         # RULING: a raging man fights only his rage target (above), and a
@@ -502,7 +502,7 @@ def rage_menu(session: "CombatSession", actor, enemies: list, allies: list) -> R
 
     He fights ONLY his target (Berserk: even a friend) and helps nobody;
     with no target to lock on (nobody standing), his enemies are unchanged.
-    No Abort: an Abort is to a defensive Action (6E2 p.23).
+    No Abort: an Abort is to a defensive Action (6E2 p.21).
     """
     state = rage_state(session, actor.id)
     if not state.raging:

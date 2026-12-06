@@ -5,7 +5,7 @@ by the threat picture (what he is TOLD), so the offer and the advice cannot
 disagree.
 
 Dodge and Block act on the defender's DCV or on the blow. An Area Of Effect
-attack is rolled against the target point, which has DCV 3 (6E1 p.321), so
+attack is rolled against the target point, which has DCV 3 (6E1 p.319), so
 his DCV plays no part and neither does anything that adds to it. Being an
 area therefore removes DODGE and BLOCK from whatever else the power is.
 RULING: when a power fits more than one row (an area Flash, an area Mental
@@ -14,7 +14,7 @@ is an area. The book states each row; it does not state the union.
 
 COVER, SPACING, DISTANCE and MOVE_OUT are not actions the book names as
 Abortable defences; they are what the table advises, each labelled RULING
-below. DIVE_FOR_COVER is the one book action among them (6E2 p.87).
+below. DIVE_FOR_COVER is the one book action among them (6E2 p.85).
 """
 from __future__ import annotations
 
@@ -26,11 +26,11 @@ from kirby_combat.pre_attacks.in_the_phase import PRESENCE_KINDS
 
 
 class Defence(str, Enum):
-    #: 6E2 p.55 / p.93: +3 DCV against all attacks.
+    #: 6E2 p.61 / p.91: +3 DCV against all attacks.
     DODGE = "dodge"
-    #: 6E2 p.59: stop a hand-to-hand attack outright.
+    #: 6E2 p.57: stop a hand-to-hand attack outright.
     BLOCK = "block"
-    #: 6E2 p.87: move up to half, prone at the point; the area's own answer.
+    #: 6E2 p.85: move up to half, prone at the point; the area's own answer.
     DIVE_FOR_COVER = "dive_for_cover"
     #: RULING: put something between him and the attacker.
     COVER = "cover"
@@ -50,9 +50,9 @@ class Defence(str, Enum):
 #: engine can offer; a test holds that each is in exactly one of the two
 #: sets, so a new kind fails loudly until someone classifies it.
 
-#: Mental powers that act on a man (6E1 p.150): rolled OMCV against DMCV.
+#: Mental powers that act on a man (6E1 p.148): rolled OMCV against DMCV.
 #: Mind Scan and Telepathy are among them: both roll MCV against the
-#: target's DMCV and act on him (Mind Scan 6E1 p.263; Telepathy as cited
+#: target's DMCV and act on him (Mind Scan 6E1 p.261; Telepathy as cited
 #: in `mental/telepathy.py`; both resolve in `loop.resolvers`).
 MENTAL_KINDS = frozenset({
     "mental_blast", "mind_control", "mental_entangle", "mental_illusion",
@@ -64,8 +64,8 @@ FLASH_KINDS = frozenset({"flash"})
 #: reaction menu already treats as an attack on a man
 #: (`loop.reactions.REACTABLE_KINDS`, less Flash, which has its own row).
 #: The rest resolve elsewhere but are rolled against DCV all the same:
-#: Grab 6E2 p.66, Throw 6E2 p.83, Move By / Move Through 6E2 p.72, Spread
-#: 6E2 p.52 (a single-target attack with fewer dice). Drain and Dispel are
+#: Grab 6E2 p.66, Throw 6E2 p.80, Move By / Move Through 6E2 p.70, Spread
+#: 6E2 p.50 (a single-target attack with fewer dice). Drain and Dispel are
 #: Adjustment Powers, attack-rolled like any other ranged power (RULING:
 #: the book's adjustment rows do not list a defence).
 DCV_KINDS = frozenset({
@@ -76,7 +76,7 @@ DCV_KINDS = frozenset({
     "grab", "throw", "move_by", "move_through", "spread", "reposition_push",
     "drain", "dispel",
 })
-#: Hand-to-hand attacks: the ones a Block answers (6E2 p.59). One list,
+#: Hand-to-hand attacks: the ones a Block answers (6E2 p.57). One list,
 #: read by the reaction menu too.
 HTH_KINDS = frozenset({
     "strike", "maneuver", "trip", "disarm", "sweep", "haymaker",
@@ -87,7 +87,7 @@ HTH_KINDS = frozenset({
 #: book does not classify offers, the engine does.
 NON_THREAT_KINDS = frozenset({
     "aid", "heal", "attack_construct", "force_wall", "image_decoy",
-    # Turning his own Darkness off threatens nobody (6E2 p.20).
+    # Turning his own Darkness off threatens nobody (6E2 p.18).
     "drop_darkness", "drop_image",
     # Desolidifying, or becoming solid again, acts on nobody else.
     "desolidify", "drop_desolid", "turn_invisible", "drop_invisible",
@@ -102,7 +102,7 @@ NON_THREAT_KINDS = frozenset({
     "draw_weapon", "fast_draw_weapon", "holster_weapon", "fast_holster_weapon",
     "drop_weapon", "reload", "fast_reload",
     "release_held", "reposition", "reposition_vantage", "set", "stabilize",
-    # Steadying his own shot (6E2 p.62): nobody else is touched.
+    # Steadying his own shot (6E2 p.60): nobody else is touched.
     "brace",
     "stand_up", "change_identity", "change_identity_instant",
     "raise_damage_shield", "snap_out_of_rage",
@@ -110,26 +110,26 @@ NON_THREAT_KINDS = frozenset({
     "self_destruct",
 })
 
-#: Single-target, against DCV. DODGE 6E2 p.55/p.93; DIVE_FOR_COVER 6E2 p.87;
+#: Single-target, against DCV. DODGE 6E2 p.61/p.91; DIVE_FOR_COVER 6E2 p.85;
 #: COVER and DISTANCE are RULINGs.
 _SINGLE = frozenset({Defence.DODGE, Defence.DIVE_FOR_COVER, Defence.COVER,
                      Defence.DISTANCE})
-#: BLOCK, hand-to-hand only: 6E2 p.59.
+#: BLOCK, hand-to-hand only: 6E2 p.57.
 _HTH = frozenset({Defence.BLOCK})
-#: Area Of Effect: rolled against the point, DCV 3 (6E1 p.321). RULING for
+#: Area Of Effect: rolled against the point, DCV 3 (6E1 p.319). RULING for
 #: SPACING, DISTANCE and COVER (cover that blocks the line to the point).
 _AREA = frozenset({Defence.DIVE_FOR_COVER, Defence.SPACING, Defence.DISTANCE,
                    Defence.COVER})
-#: Flash: cover that blocks sight, or distance (6E1 p.228; the answers are
+#: Flash: cover that blocks sight, or distance (6E1 p.226; the answers are
 #: a RULING).
 _FLASH = frozenset({Defence.COVER, Defence.DISTANCE})
-#: Darkness: step out of it (6E1 p.140; the answer is a RULING).
+#: Darkness: step out of it (6E1 p.138; the answer is a RULING).
 _DARKNESS = frozenset({Defence.MOVE_OUT})
-#: Mental, against DMCV, where range applies (6E1 p.150; DMCV is untouched by
+#: Mental, against DMCV, where range applies (6E1 p.148; DMCV is untouched by
 #: Dodge or Block). RULING: LOS-only powers have no range to open.
 _MENTAL_RANGED = frozenset({Defence.DISTANCE})
 #: Presence Attack: nothing answers it. RULING: no table row gives one, and
-#: the only defence the book names is PRE itself (6E1 p.180), which is not
+#: the only defence the book names is PRE itself (6E1 p.178), which is not
 #: an Abort.
 _PRESENCE = frozenset({Defence.NONE})
 
@@ -149,7 +149,7 @@ def threatens_a_man(kind: str) -> bool:
 
 
 def is_hth(kind: str, view: Any) -> bool:
-    """Is this offer hand-to-hand (so a Block answers it, 6E2 p.59)? By its
+    """Is this offer hand-to-hand (so a Block answers it, 6E2 p.57)? By its
     kind, else by its view: a power with no range is a melee one."""
     if kind in HTH_KINDS:
         return True
@@ -160,7 +160,7 @@ def is_hth(kind: str, view: Any) -> bool:
 
 def _ranged(view: Any) -> bool:
     # The same reading `loop.reactions._is_hth` makes of a view's range.
-    return bool(view.is_ranged)     # Line Of Sight too (6E1 p.346)
+    return bool(view.is_ranged)     # Line Of Sight too (6E1 p.344)
 
 
 _THREAT_KINDS = (PRESENCE_KINDS | MENTAL_KINDS | DARKNESS_KINDS | FLASH_KINDS
@@ -183,7 +183,7 @@ def answers_to(view: Any, *, kind: str) -> frozenset[Defence]:
         if is_hth(kind, view):
             out |= _HTH
     elif kind in FLASH_KINDS:
-        # A one-target Flash rolls to hit (6E1 p.228), so a Dodge is read.
+        # A one-target Flash rolls to hit (6E1 p.226), so a Dodge is read.
         out |= _FLASH | _SINGLE
     elif kind in DARKNESS_KINDS:
         out |= _DARKNESS

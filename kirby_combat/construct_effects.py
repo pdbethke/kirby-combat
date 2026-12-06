@@ -11,7 +11,7 @@ from typing import Literal
 
 from kirby_world.construct import Construct
 
-# HERO 6E2 suffocation (~p129): a character unable to breathe loses BODY as the
+# HERO 6E2 suffocation (p130): a character unable to breathe loses BODY as the
 # breath-hold runs out. v1 models a flat per-segment BODY loss while submerged.
 SUFFOCATION_BODY_PER_SEGMENT = 1
 

@@ -1,6 +1,6 @@
 """Grab — Attack Roll at -1 OCV / -2 DCV; grabbed status tracked via event log scan.
 
-Per 6E2 p67 §USING GRAB and the maneuver table on p62:
+Per 6E2 p62 §GRAB and the maneuver table on p56:
     - Performing a Grab requires a successful Attack Roll at -1 OCV.
       The grabber is also at -2 DCV while holding the grabbed character.
     - The STR-vs-STR contest is for the ESCAPE attempt, not the initial grab.
@@ -31,7 +31,7 @@ RELEASED = "grab_release"
 
 
 #: What is left of the escaper's Phase after each `Grab.escape_outcome`
-#: (6E2 p.126): keeps his whole Phase to act; is loose, but does nothing more that
+#: (6E2 p.124): keeps his whole Phase to act; is loose, but does nothing more that
 #: Phase; and held, his Phase gone.
 GRAB_ESCAPE_REGAINED = {"free_acting": "full", "free_spent": "none", "held": "none"}
 
@@ -43,7 +43,7 @@ class GrabResult:
     target_id: str
     attacker_str: int
     target_str: int
-    # To-hit details for the initial Grab Attack Roll (per 6E2 p67).
+    # To-hit details for the initial Grab Attack Roll (per 6E2 p62).
     # Only meaningful when supplied by declare_and_resolve callers; defaults
     # exist for back-compat with code that doesn't yet pass roll info.
     effective_ocv: int = 0
@@ -53,7 +53,7 @@ class GrabResult:
 
 
 def _body_of(roller, dice: int) -> int:
-    """Normal Damage BODY from `dice` d6 (6E2 p.66 counts BODY, not pips).
+    """Normal Damage BODY from `dice` d6 (6E2 p.64 counts BODY, not pips).
 
     Delegates the per-die rule to the resolver's own
     `_body_for_normal_die` rather than restating 1/2-5/6 here, so a
@@ -67,12 +67,12 @@ def _body_of(roller, dice: int) -> int:
     return sum(_body_for_normal_die(v) for v in roller.roll_dice(dice, 6))
 
 
-#: 6E2 p.66 (the maneuver table, p.62): a Grab is an Attack Roll at -1 OCV.
+#: 6E2 p.66 (the maneuver table, p.56): a Grab is an Attack Roll at -1 OCV.
 #: An ADDITION, folded before any halving (RULING F14).
 GRAB_OCV_MODIFIER = -1
 #: The same table: the man attempting a Grab is at -2 DCV. If he misses he
 #: stays there until his next Phase; if he takes hold, the hold's 1/2 DCV
-#: REPLACES it (6E2 codex p.68's worked example: DCV 8 -> 6 on a miss, 4 on
+#: REPLACES it (6E2 p.66's worked example: DCV 8 -> 6 on a miss, 4 on
 #: a hit, not 3).
 GRAB_DCV_MODIFIER = -2
 
@@ -96,7 +96,7 @@ class Grab:
     ) -> tuple[CombatSession, GrabResult]:
         """Apply a grab attempt. Emits ActionDeclared + ActionResolved events.
 
-        Per 6E2 p.66-67 (and the maneuver table on p.62), Grab requires a
+        Per 6E2 p.66-67 (and the maneuver table on p.56), Grab requires a
         successful Attack Roll at -1 OCV.
 
         Args:
@@ -109,7 +109,7 @@ class Grab:
                 -1 here, after any halving, and with no condition at all: a
                 Stunned man was grabbed at his full DCV (size-rereview3.md B4).
             attack_roll: Sum of the attacker's 3d6 to-hit roll.
-            blocked: the target's standing Block stopped it (6E2 codex p.59:
+            blocked: the target's standing Block stopped it (6E2 p.57:
                 a Block works against Grabs). A blocked Grab takes no hold
                 whatever the roll; required, since only the caller rolled
                 the Block.
@@ -175,7 +175,7 @@ class Grab:
                 "attack_roll": attack_roll,
                 "hit": hit,
                 "blocked": bool(blocked),
-                # THE GRABBER'S -2 DCV (6E2 codex p.58, p.68): on a miss it
+                # THE GRABBER'S -2 DCV (6E2 p.56, p.66): on a miss it
                 # stands until his next Phase, folded at every attack on him
                 # by `martial_arts.maneuver_dcv_delta`; on a hold the hold's
                 # 1/2 DCV (`grappling.grab_cv`) replaces it, so 0 here.
@@ -186,25 +186,25 @@ class Grab:
         return s, result
 
     # ------------------------------------------------------------------ escape
-    #: Breaking out hurts nobody. 6E2 p.66 and Western Hero p.104 both
+    #: Breaking out hurts nobody. 6E2 p.64 and Western Hero p.97 both
     #: say so in the same words: neither man takes any damage. Named so a reader
     #: does not have to infer it from the absence of a damage field.
     escape_deals_damage = False
 
     @staticmethod
     def escape_dice(str_value: int) -> int:
-        """Dice in a break-out contest: 6E2 p.66, "1d6 for each 5 STR"."""
+        """Dice in a break-out contest: 6E2 p.64, "1d6 for each 5 STR"."""
         return max(0, int(str_value) // 5)
 
     @staticmethod
     def escape_outcome(*, escaper_body: int, grabber_body: int) -> str:
         """Who wins the struggle, and what it cost.
 
-        THREE STATES, not two. Western Hero p.104: a victim who rolls more BODY
+        THREE STATES, not two. Western Hero p.97: a victim who rolls more BODY
         than the grabber is free but does nothing else that Phase; one who
         rolls double is free at no time cost and keeps his whole Phase.
 
-        6E2 p.66 gives ties to the grabber: on a higher grabber total or a tie,
+        6E2 p.64 gives ties to the grabber: on a higher grabber total or a tie,
         the victim stays held.
 
         Returns "held" | "free_spent" | "free_acting".
@@ -231,7 +231,7 @@ class Grab:
 
         Raises ValueError if escaper isn't currently grabbed. Both roll 1d6
         per 5 STR and count BODY; the escaper wins on more, the grabber on a
-        tie (6E2 p.66). ``roller`` is the fight's dice, required.
+        tie (6E2 p.64). ``roller`` is the fight's dice, required.
         """
         from kirby_combat.session.apply import apply_event
 
@@ -241,7 +241,7 @@ class Grab:
 
         # A CONTEST, NOT A COMPARISON. This read `escaper_str >
         # grabber_str`, so a STR 20 man always escaped a STR 10 man and a
-        # STR 10 man never escaped a STR 11 one. 6E2 p.66: both roll 1d6
+        # STR 10 man never escaped a STR 11 one. 6E2 p.64: both roll 1d6
         # per 5 STR and count BODY, which is why a weaker man can get
         # lucky -- the whole reason the book rolls.
         #
@@ -250,7 +250,7 @@ class Grab:
         # replaced, and now it refuses by name.
         from kirby_combat.fight_dice import owed
 
-        dice = owed(roller, "the Grab escape roll (6E2 p.66)")
+        dice = owed(roller, "the Grab escape roll (6E2 p.64)")
         escaper_body = _body_of(dice, Grab.escape_dice(escaper_str))
         grabber_body = _body_of(dice, Grab.escape_dice(grabber_str))
         outcome = Grab.escape_outcome(
@@ -292,7 +292,7 @@ class Grab:
                 "grabber_id": grabber_id,
                 "escaper_str": escaper_str,
                 "grabber_str": grabber_str,
-                # The three-way result, so the time it took (6E2 p.126) is
+                # The three-way result, so the time it took (6E2 p.124) is
                 # read off the record (`action_time.breakout_time`).
                 "outcome": outcome,
             },
@@ -329,7 +329,7 @@ class Grab:
                 grabber = None
             elif ptype == RELEASED and payload.get("target_id") == combatant_id:
                 # The grabber let go of him -- a Throw ends the hold, hit or
-                # miss (6E2 p.84; `resolvers._throw_grabbed`).
+                # miss (6E2 p.82; `resolvers._throw_grabbed`).
                 grabber = None
         return (grabber is not None, grabber)
 
@@ -341,7 +341,7 @@ class Grab:
     def holding_str_bonus(session: CombatSession, combatant_id: str) -> int:
         """Extra STR the grab holding this combatant brings to his escape.
 
-        6E2 p.94, Martial Grab: he gets extra STR that only helps him keep
+        6E2 p.92, Martial Grab: he gets extra STR that only helps him keep
         hold; it adds nothing to the damage of a squeeze or a throw. So it
         reaches the break-out contest and nothing else. 0 for a plain Grab, and
         for a man nobody is holding.

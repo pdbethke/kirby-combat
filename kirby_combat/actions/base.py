@@ -72,7 +72,7 @@ class AttackAction:
         # ------------------------------------------------------------------
         # 5. Apply defenses (subtract PD/ED/rPD/rED)
         # ------------------------------------------------------------------
-        # WHERE IT LANDED, WHEN THE CAMPAIGN CARES (6E2 p.110-111).
+        # WHERE IT LANDED, WHEN THE CAMPAIGN CARES (6E2 p.108-109).
         # `tables.HIT_LOCATIONS` has carried STUNx / N STUN / BODYx for
         # every body part all along and only `ocvMod` was ever read, so a
         # fighter could aim at the head, pay -8 OCV, hit, and do ordinary
@@ -83,7 +83,7 @@ class AttackAction:
         # `resolution/hit_location.py` rather than a factor applied here:
         # Killing STUN multiplies BEFORE defenses, Normal STUN AFTER, and
         # BODY always after.
-        # THE AIM BEATS THE ROLL (6E2 p.111's Placed Shot: the character
+        # THE AIM BEATS THE ROLL (6E2 p.109's Placed Shot: the character
         # chose the location, so the dice do not choose it for him).
         # Otherwise the table is rolled, which is step 1 of BOTH damage
         # procedures -- Roll 3d6 and read the first two columns --
@@ -96,7 +96,7 @@ class AttackAction:
             location = effect_for(attack.aim, template=template)
             if location is None:
                 rolled = sum(attack.dice.hit_location)
-                # BEHIND SOMETHING, THE HIGH ROLLS HIT IT (6E2 p.45):
+                # BEHIND SOMETHING, THE HIGH ROLLS HIT IT (6E2 p.43):
                 # a high enough roll hits the rock and does her no damage.
                 # An AIMED shot is exempt --- it chose a location and did
                 # not roll one (`landing_finds_cover`, shared with the
@@ -106,11 +106,11 @@ class AttackAction:
                     audit_trail.append(
                         f"Hit Location roll {rolled} finds the cover, not the "
                         f"target (cover {attack.target_cover_level}/4, 6E2 "
-                        f"p45): no damage"
+                        f"p43): no damage"
                     )
                 location = (effect_for(location_for_roll(rolled), template=template)
                             if rolled else None)
-        # A CRITICAL HIT (6E2 p.120, optional): under half of what he needed
+        # A CRITICAL HIT (6E2 p.118, optional): under half of what he needed
         # does maximum damage, to a living target. Only on a roll made HERE:
         # an Area's victims and a lingering power's later damage were hit by
         # a roll made elsewhere (`fixed_to_hit`), which is not this one.
@@ -124,7 +124,7 @@ class AttackAction:
         if critical:
             audit_trail.append(
                 f"Critical Hit: rolled {to_hit.roll}, under half of "
-                f"{to_hit.target_number} (6E2 p120) -- maximum damage")
+                f"{to_hit.target_number} (6E2 p118) -- maximum damage")
 
         from kirby_combat.resolution.damage_taken import damage_taken
 
@@ -149,7 +149,7 @@ class AttackAction:
         # 5. Knockback
         # ------------------------------------------------------------------
         knockback: KnockbackResult | None = None
-        # 6E2 p.116: count the BODY the attack dice rolled, whatever his
+        # 6E2 p.114: count the BODY the attack dice rolled, whatever his
         # defenses. This used BODY DEALT
         # -- after defenses -- so a punch that a brick's PD stopped cold
         # never moved him, and one that got through moved him by what got
@@ -161,16 +161,16 @@ class AttackAction:
         knockback_owed = bool(
             template.use_knockback and damage.body > 0
             and does_knockback(power)
-            # The shot that found the cover (6E2 p.45) never touched him.
+            # The shot that found the cover (6E2 p.43) never touched him.
             and not blocked_by_cover)
         if knockback_owed and attack.dice.knockback:
-            # Per 6E2 p116, the attacker rolls 2d6 (+ modifier dice) to
+            # Per 6E2 p114, the attacker rolls 2d6 (+ modifier dice) to
             # subtract from BODY rolled. We pass attack.dice.knockback as the
             # caller-rolled pool (caller is responsible for adding/removing
             # dice per the modifiers table).
             knockback = compute_knockback(
                 # The BODY rolled: for Reduced Penetration the higher
-                # packet's (6E1 p.390), `knockback_body_rolled`.
+                # packet's (6E1 p.388), `knockback_body_rolled`.
                 body=knockback_body(power, knockback_body_rolled(damage),
                                     attack.knockback_body_bonus),
                 knockback_dice=list(attack.dice.knockback),
@@ -199,7 +199,7 @@ class AttackAction:
         # ------------------------------------------------------------------
         # 7. END cost (simplified Phase 1)
         # ------------------------------------------------------------------
-        # 1 END per 10 Active Points (6E1 p.132). This read the DICE
+        # 1 END per 10 Active Points (6E1 p.130). This read the DICE
         # count, which is roughly double -- an 8d6 Blast is 40 Active
         # Points and costs 4 END, not 8 -- and a power on Charges or with
         # Reduced Endurance (0 END) was charged as if it were neither.

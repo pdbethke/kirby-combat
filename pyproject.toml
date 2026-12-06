@@ -27,7 +27,7 @@ dependencies = [
     # directly. A re-export here would just be a second name for one thing.
     "kirby-dice>=0.2.0",
     # Terrain: what is physically there and how hard it is to break.
-    # Owns the 6E2 p173 Objects Table, which this package re-exports
+    # Owns the 6E2 p171 Objects Table, which this package re-exports
     # rather than copying -- one home for a transcribed rulebook table.
     "kirby-terrain>=0.5.0,<0.6.0",
     # Places: World, Scene and the geometry inside them, split out at 0.20.0.

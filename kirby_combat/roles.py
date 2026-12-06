@@ -58,7 +58,7 @@ def classify_role(
     if xmlids & SUPPORT_XMLIDS:
         return "support"
     longest_range = max(
-        (ranged_reach_m(p) for p in powers),   # Line Of Sight: no limit (6E1 p.346)
+        (ranged_reach_m(p) for p in powers),   # Line Of Sight: no limit (6E1 p.344)
         default=0.0,
     )
     if longest_range >= 50:

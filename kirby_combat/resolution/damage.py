@@ -7,8 +7,8 @@ Normal damage
 - STUN = sum of all full dice values
 - BODY per full die: 1 → 0, 2-5 → 1, 6 → 2
 - Half die (power.half_die=True): consume next dice value as half-die.
-    STUN += ceil(value / 2)            (6E2 p.100: halved and rounded up)
-    BODY += 1 if value >= 4 else 0     (6E2 p.100: 1 BODY on a 4, 5 or 6)
+    STUN += ceil(value / 2)            (6E2 p.98: halved and rounded up)
+    BODY += 1 if value >= 4 else 0     (6E2 p.98: 1 BODY on a 4, 5 or 6)
 - Plus one (power.plus_one=True): STUN += 1, no BODY change
 - Minus one pip (power.minus_one=True): STUN -= 1, floored at 0
 
@@ -19,14 +19,14 @@ Killing damage
      everywhere else -- see `half_die_face`)
     (plus_one: BODY += 1)
     (minus_one: BODY -= 1, floored at 0, before the STUN multiplier)
-- STUN multiplier (per 6E2 p100 §Killing Damage Attacks):
+- STUN multiplier (per 6E2 p98 §Killing Damage Attacks):
     If template.killing_stun_mult_fixed is set → use that value.
     Otherwise: roll ½d6 (range 1-3) — caller passes a raw d6 in
     dice.stun_multiplier[0] (1-6) and we map to a half-die value
     via half_die = (raw_d6 + 1) // 2 (round-up halving).
     Final multiplier = base + (half_die - 1) + power.increased_stun_mult,
     minimum 1.
-    Per 6E1 p244, Increased STUN Multiplier ADDS to the rolled ½d6.
+    Per 6E1 p242, Increased STUN Multiplier ADDS to the rolled ½d6.
 - STUN = BODY × multiplier  (integer result)
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ def stun_for_body_taken(stun_taken: int, body_taken: int) -> int:
     """The STUN a man takes once his defenses are done: never less than
     the BODY that got through.
 
-    6E2 p.105: Normal or Killing, every point of BODY that gets through his
+    6E2 p.103: Normal or Killing, every point of BODY that gets through his
     defenses also costs him 1 STUN. The brick (PD 40, 5
     of it Resistant) takes "5 BODY, 0 STUN" from a .44 and so takes 5 STUN whatever his defenses.
 
@@ -60,10 +60,10 @@ def stun_for_body_taken(stun_taken: int, body_taken: int) -> int:
 
 
 def knockback_body_rolled(damage: DamageResult) -> int:
-    """The BODY rolled that Knockback is figured from (6E2 p.116).
+    """The BODY rolled that Knockback is figured from (6E2 p.114).
 
     The whole roll's BODY, except for Reduced Penetration, whose Knockback
-    comes from the higher of its two BODY rolls (6E1 p.390). An unsplit
+    comes from the higher of its two BODY rolls (6E1 p.388). An unsplit
     attack has one packet, which IS its BODY, so this is one reading for
     both.
     """
@@ -71,7 +71,7 @@ def knockback_body_rolled(damage: DamageResult) -> int:
 
 
 def body_through(damage: DamageResult, defense: int) -> int:
-    """The BODY that gets past ``defense``, packet by packet (6E1 p.390).
+    """The BODY that gets past ``defense``, packet by packet (6E1 p.388).
 
     Each packet is applied against the defense on its own; an unsplit
     attack is one packet, so this is ``max(0, body - defense)`` for it.
@@ -86,14 +86,14 @@ def body_through(damage: DamageResult, defense: int) -> int:
 def half_die_face(value: int) -> int:
     """What a ½d6 reads as: the d6 face halved and ROUNDED UP, 1-3.
 
-    6E2 p.100: the STUN is the die's face value halved and rounded up. This was ``value // 2``,
+    6E2 p.98: the STUN is the die's face value halved and rounded up. This was ``value // 2``,
     which rounds DOWN: a 1 did no STUN at all, a 5 did 2, and every half
     die in the engine was worth half a point less than the book's on
     average. The STUN Multiplier's ½d6 (same page) was always read this
     way, round-up, so the two half dice in one killing attack disagreed.
 
     A killing attack's ½d6 of BODY uses the same reading: its dice total
-    IS the BODY (p.100), and a half die totals 1-3 there as it does for
+    IS the BODY (p.98), and a half die totals 1-3 there as it does for
     the STUN Multiplier.
     """
     return (int(value) + 1) // 2
@@ -101,7 +101,7 @@ def half_die_face(value: int) -> int:
 
 def half_die_body(value: int) -> int:
     """A normal attack's ½d6 BODY: 1 BODY on a 4, 5 or 6
-    (6E2 p.100). This said ``>= 5``, so a 4 did none."""
+    (6E2 p.98). This said ``>= 5``, so a 4 did none."""
     return 1 if int(value) >= 4 else 0
 
 
@@ -205,7 +205,7 @@ def _compute_split(
     template: CombatTemplate,
     hit_location: str | None,
 ) -> DamageResult:
-    """Reduced Penetration (6E1 p.390): each packet's BODY on its own dice,
+    """Reduced Penetration (6E1 p.388): each packet's BODY on its own dice,
     the STUN on the whole roll.
 
     The roll is cut into its packets by `reduced_penetration.values_by_packet`
@@ -219,7 +219,7 @@ def _compute_split(
     from kirby_combat.resolution.reduced_penetration import values_by_packet
 
     audit: list[str] = [(
-        f"Reduced Penetration (6E1 p.390): {power.damage_dice}"
+        f"Reduced Penetration (6E1 p.388): {power.damage_dice}"
         f"{'½' if power.half_die else ''}d6 {power.damage_type} in two packets")]
     killing = power.damage_type == "killing"
     bodies: list[int] = []
@@ -335,7 +335,7 @@ def _killing_body(
     body = sum(full_dice)
     audit.append(f"Killing BODY from full dice: {body}")
 
-    # Half-die adds its 1-3 to BODY (6E2 p.100, round up)
+    # Half-die adds its 1-3 to BODY (6E2 p.98, round up)
     if half_die_value is not None:
         hd_body = half_die_face(half_die_value)
         body += hd_body
@@ -362,12 +362,12 @@ def _killing_stun_multiplier(
     template: CombatTemplate,
     audit: list[str],
 ) -> int:
-    """The killing STUN Multiplier (6E2 p.100), rolled once per attack."""
+    """The killing STUN Multiplier (6E2 p.98), rolled once per attack."""
     if template.killing_stun_mult_fixed is not None:
         stun_mult = template.killing_stun_mult_fixed
         audit.append(f"Killing STUN multiplier: fixed={stun_mult} (from template)")
     else:
-        # Per 6E2 p100: roll ½d6 (range 1-3). Caller passes a raw d6 (1-6);
+        # Per 6E2 p98: roll ½d6 (range 1-3). Caller passes a raw d6 (1-6);
         # we map to a half-die via round-up halving: (n+1)//2 → 1,1,2,2,3,3.
         stun_mult_die = dice.stun_multiplier[0] if dice.stun_multiplier else 1
         half_die = (stun_mult_die + 1) // 2

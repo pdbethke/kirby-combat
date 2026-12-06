@@ -1,13 +1,13 @@
 """Offers that exist because a Phase can now be spent in halves.
 
-* HALF MOVE (6E2 p.26): a Half Move is up to half his movement, and after it he
+* HALF MOVE (6E2 p.24): a Half Move is up to half his movement, and after it he
   may still take another Half Phase Action that Phase. The menu had a Full Move
   (`move`) and a Half Move welded to a strike (`move_strike`), and nothing
   that moved half and left the other half free --- so a man could not step
   up and then pick which blow to throw, step up and Grab, or step behind a
   wall and Hide. One `half_move` per `move` the menu already offers: the same
   mode, the same man, half the distance (`loop/half_phase_resolvers.py`).
-* SNAPPING A MAN OUT OF A RAGE (6E1 p.424): besides beating his foe, a man may
+* SNAPPING A MAN OUT OF A RAGE (6E1 p.422): besides beating his foe, a man may
   also roll to come out of a rage when someone tries to bring him round, which
   can be risky. Offered to anyone with an Enraged or Berserk ally.
   RULINGS: a Half Phase Action (`action_time.KIND_TIMES`); no range --- a
@@ -32,7 +32,7 @@ def half_move_offers(session: "CombatSession", actor,
     """A Half Move for every Full Move toward a man the menu offers.
 
     EACH ONE SAYS WHAT IT BUYS A SHOOTER: where it ends and the Range
-    Modifier there against the one now (6E2 p.40), because "step up, then
+    Modifier there against the one now (6E2 p.38), because "step up, then
     fire" is the point of a Half Move for anyone with a ranged attack. The
     landing is `closing_move` + `placement.landing_of`, the calls the
     resolver moves him by, and the modifier is `tables.range_penalty`, the
@@ -54,13 +54,13 @@ def half_move_offers(session: "CombatSession", actor,
         offer.summary = (
             f"Half Move toward {_friendly(man)} ({mode}, up to half your "
             f"movement){_what_it_buys(session, actor, offer)}: a Half Phase "
-            f"Action, your Phase goes on (6E2 p.26)")
+            f"Action, your Phase goes on (6E2 p.24)")
         out.append(offer)
     return out
 
 
 def _what_it_buys(session: "CombatSession", actor, offer: LegalAction) -> str:
-    """", ends 8m from him, Range Modifier 0 there, -4 now (6E2 p.40)"; empty
+    """", ends 8m from him, Range Modifier 0 there, -4 now (6E2 p.38)"; empty
     when the move cannot be asked about (he or the man is off the map)."""
     from kirby_combat.loop.resolvers import closing_move
     from kirby_combat.placement import landing_of
@@ -81,7 +81,7 @@ def _what_it_buys(session: "CombatSession", actor, offer: LegalAction) -> str:
     now = distance_3d(here, there)
     then = distance_3d(outcome.landing, there)
     return (f", ends {then:.0f}m from him, Range Modifier "
-            f"{range_penalty(then)} there, {range_penalty(now)} now (6E2 p.40)")
+            f"{range_penalty(then)} there, {range_penalty(now)} now (6E2 p.38)")
 
 
 def snap_out_offers(session: "CombatSession", actor, allies: Iterable) -> list[LegalAction]:
@@ -103,6 +103,6 @@ def snap_out_offers(session: "CombatSession", actor, allies: Iterable) -> list[L
             kind=SNAP_OUT_OF_RAGE, target_id=ally.id,
             power_xmlid=None, power_name=None,
             summary=(f"Try to snap {_friendly(ally)} out of being {word}: he "
-                     f"rolls to recover (6E1 p.424). A Half Phase Action"),
+                     f"rolls to recover (6E1 p.422). A Half Phase Action"),
         ))
     return out

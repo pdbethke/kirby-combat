@@ -6,25 +6,25 @@ offers, each gated on the fact its rule turns on:
 * MANEUVERS (``maneuver``), one per (attack maneuver x enemy) the engine can
   resolve (`maneuver_effects.decode_maneuver`), gated by what the maneuver
   must follow and how it reaches him:
-    - Must Follow Grab: only the man he is HOLDING (6E2 p.64);
+    - Must Follow Grab: only the man he is HOLDING (6E2 p.62);
     - Must Follow Block: only the man whose blow he Blocked, in the Phase
       after (`reactive.blocking.block_follow_ups`);
     - Disarm / Takeaway: one offer per weapon in the target's hand
       (`kirby_combat.weapons`) --- a Disarm knocks a weapon or other thing from
-      the target's hand (6E2 p.62), so a man holding nothing is not
-      offered one; a Takeaway (6E2 p.69) only of a weapon he has the free
+      the target's hand (6E2 p.60), so a man holding nothing is not
+      offered one; a Takeaway (6E2 p.67) only of a weapon he has the free
       hands for (RULING R6, `grips`);
-    - FMove: a charge that can END in contact on his full Running (6E2 p.72),
+    - FMove: a charge that can END in contact on his full Running (6E2 p.70),
       the gate `move_by` takes; everything else: within reach now;
-    - WITH A WEAPON (6E2 p.94, p.101): a maneuver HD marks "used with a
+    - WITH A WEAPON (6E2 p.92, p.99): a maneuver HD marks "used with a
       weapon" is offered once per hand-to-hand weapon of his own in his hand,
       its DCs added to the weapon's (`weapon_maneuver_power`). Without a
       Weapon Element it is a weapon style's and is not offered barehanded;
       one that adds no dice (a Killing Strike, an NND Strike, a Grab) is
       offered as it stands, with any weapon in hand.
-* DISARM (``disarm``), the plain maneuver (6E2 p.62), per weapon in reach.
+* DISARM (``disarm``), the plain maneuver (6E2 p.60), per weapon in reach.
 * PICK UP (``pick_up_weapon``), per weapon on the ground within reach, or
-  within a Half Move (6E2 p.62: a Half Phase to reach the weapon and another
+  within a Half Move (6E2 p.60: a Half Phase to reach the weapon and another
   Half Phase to pick it up).
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ def _legal_action(**kw):
 def charge_connects(actor, enemy_id: str, *, scene, budget_m: float, reach_m: float) -> bool:
     """Can a charge on ``budget_m`` of Running END within ``reach_m`` of him?
 
-    The `move_by` offer's own gate (`enumeration.py`, 6E2 p.56 + p.72): the
+    The `move_by` offer's own gate (`enumeration.py`, 6E2 p.54 + p.70): the
     Running case of `reach.closes_on`, the one copy of the question. No
     geometry to judge means no gate, the contract every scene gate in
     enumeration follows --- checked here, because `closes_on` itself never
@@ -85,7 +85,7 @@ def maneuver_offers(
     ``gate_at(enemy_id, reach_m)`` is enumeration's band ('direct' | 'close'
     | 'block') for a blow reaching ``reach_m``. Each form is gated at its
     own reach, `actions.reach.maneuver_reach_m`: barehanded his own (6E2
-    p.56), with a weapon the weapon's (6E2 p.101, p.203; 6E1 p.286), the
+    p.54), with a weapon the weapon's (6E2 p.99, p.201; 6E1 p.284), the
     same figure the resolution rolls at.
     """
     from kirby_combat.actions.reach import maneuver_reach_m
@@ -108,7 +108,7 @@ def maneuver_offers(
         name = getattr(mv, "name", None) or "Maneuver"
         does = describe_effect(effect, strength=int(strength))
         # The forms he can make it in: None is barehanded, an AttackPower is
-        # with that weapon, its DCs on the weapon's (6E2 p.101).
+        # with that weapon, its DCs on the weapon's (6E2 p.99).
         use = WeaponUse(mv.weapon_use)
         adds_dice = (effect.damage is ManeuverDamage.NORMAL
                      and effect.must_follow is not MustFollow.GRAB)
@@ -151,7 +151,7 @@ def maneuver_offers(
                 targets = list(weapons.held_by(enemy.id))
                 if effect.grab_weapon:
                     # RULING R6 (controller, 2026-12-03): what he wrenches
-                    # away (6E2 p.69) goes into the hands it needs, as a
+                    # away (6E2 p.67) goes into the hands it needs, as a
                     # pickup does; with them full there is no Take
                     # (`grips.hand_to_take`).
                     free = weapons.free_hands_of(actor.id)
@@ -177,7 +177,7 @@ def maneuver_offers(
 
 def disarm_offers(*, enemies: list, melee_gate: Callable[[str], str],
                   friendly: Callable[[Any], str], weapons) -> list:
-    """The plain Disarm (6E2 p.62), per weapon in an enemy's hand in reach."""
+    """The plain Disarm (6E2 p.60), per weapon in an enemy's hand in reach."""
     out: list = []
     if weapons is None:
         return out
@@ -192,7 +192,7 @@ def disarm_offers(*, enemies: list, melee_gate: Callable[[str], str],
                 kind="disarm", target_id=enemy.id,
                 power_xmlid="DISARM", power_name="Disarm",
                 summary=(f"Disarm {friendly(enemy)} of his {w.name}: half-phase, "
-                         f"-2 OCV, then STR vs STR; it flies 1d6+1m (6E2 p.62)"),
+                         f"-2 OCV, then STR vs STR; it flies 1d6+1m (6E2 p.60)"),
                 _weapon=w,
             ))
     return out
@@ -203,7 +203,7 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
     the hands for.
 
     RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): it goes
-    into the hands it needs (both for a Two-Handed weapon, 6E2 p.202; else
+    into the hands it needs (both for a Two-Handed weapon, 6E2 p.200; else
     one), so with those hands full there is no pickup (`grips.hand_to_take`).
     """
     from kirby_combat.enumeration import _xyz_dist
@@ -237,7 +237,7 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
             kind="pick_up_weapon", target_id=None,
             power_xmlid=None, power_name=w.name,
             summary=(f"{'Move to and pick' if dest else 'Pick'} up {whose} "
-                     f"{w.name} (6E2 p.62)"
+                     f"{w.name} (6E2 p.60)"
                      + ("" if w.owner_id == actor.id else
                         " --- it is no use to you, but he cannot have it")),
             reposition_dest=dest, _weapon=w,

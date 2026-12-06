@@ -1,4 +1,4 @@
-"""The hero recovers from being Stunned — 6E2 p.107, reproduced.
+"""The hero recovers from being Stunned — 6E2 p.105, reproduced.
 
 This is not an illustration. It is a conformance check that happens to be
 readable: the rulebook's own worked example is quoted verbatim below, the
@@ -9,11 +9,11 @@ book, this script exits non-zero and `tests/test_examples.py` fails with it.
 That matters here more than most places. An earlier version of this engine
 got this exact example wrong -- it refused Aborts the book grants by name in
 Segments 9, 10 and 11, and halved a DCV the book explicitly restores --
-because the design cited 6E2 p.39 and p.106 for a claim that lives on p.107.
+because the design cited 6E2 p.39 and p.104 for a claim that lives on p.105.
 Every test passed the whole time. Quoting the page in full, and then running
 the page, is what caught it.
 
-THE BOOK'S SCENARIO (6E2 p.107, "RECOVERING FROM BEING STUNNED"),
+THE BOOK'S SCENARIO (6E2 p.105, "RECOVERING FROM BEING STUNNED"),
 PARAPHRASED -- this project ships no rules text; open your own copy:
 
     A character with DEX 20 and SPD 3 is Stunned by an attack in Segment 6.
@@ -126,7 +126,7 @@ def _advance(session: CombatSession, to_segment: int, to_turn: int) -> CombatSes
 
 
 def main() -> None:
-    rule("THE HERO RECOVERS FROM BEING STUNNED — 6E2 p.107")
+    rule("THE HERO RECOVERS FROM BEING STUNNED — 6E2 p.105")
 
     session = state_terms(CombatSession.create(
         id="s1",
@@ -149,7 +149,7 @@ def main() -> None:
         dice=DiceValues(
             to_hit=[3, 3, 3],
             damage=[3, 2, 3, 2, 3, 2, 1, 2, 1, 1],
-            # The 2d6 Knockback roll (6E2 p.116): 12 against 8 BODY,
+            # The 2d6 Knockback roll (6E2 p.114): 12 against 8 BODY,
             # so nobody is knocked anywhere and the example is about STUN.
             knockback=[6, 6],
         ), shots_fired=1,
@@ -223,7 +223,7 @@ def main() -> None:
             )
 
     rule("END — the hero's book-stated Segments 9, 10, 11 confirmed: full DCV, "
-         "Abort allowed, matching 6E2 p.107 exactly.")
+         "Abort allowed, matching 6E2 p.105 exactly.")
 
 
 if __name__ == "__main__":

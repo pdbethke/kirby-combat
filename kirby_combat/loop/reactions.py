@@ -4,12 +4,12 @@ Two things a man may do when it is NOT his Phase, both of which the parked
 kirby-api driver did and the engine did not:
 
 1. **ABORT TO A DEFENCE WHEN ATTACKED** (driver ``_maybe_abort``, deleted in
-   70ad60f). 6E2 p.24: an Abort is usually declared when an attacker says he is
+   70ad60f). 6E2 p.22: an Abort is usually declared when an attacker says he is
    attacking the man, before any dice are rolled. Dodge and Block were offered
    only on the defender's OWN Phase, so the out-of-turn Abort --- the reason
    Abort exists --- never happened.
 
-2. **USING A HELD ACTION** (driver ``_resolve_release_held``). 6E2 p.22: a Held
+2. **USING A HELD ACTION** (driver ``_resolve_release_held``). 6E2 p.20: a Held
    Action can usually be used whenever he likes. The engine let a
    man Hold and never asked him again: `run_phase` passed no
    ``open_held_action_ids``, so ``release_held`` was never offered, and a held
@@ -17,7 +17,7 @@ kirby-api driver did and the engine did not:
 
 THE DEFENDER'S OWN CHOOSER DECIDES. The driver decided an Abort with a
 deterministic expected-damage picker (``sim_ai.maybe_abort_to_defense``)
-gated on an INT Roll. Neither is a rule: 6E2 p.24 makes the Abort the
+gated on an INT Roll. Neither is a rule: 6E2 p.22 makes the Abort the
 character's choice and asks no roll, so the INT Roll is dropped (a driver
 error, corrected here) and the choice goes to the one seat the loop has,
 `Chooser.choose`, with a `PhaseSituation` whose ``actor`` is the defender and
@@ -45,19 +45,19 @@ if TYPE_CHECKING:
 
 
 class Reaction(str, Enum):
-    """The answers to "he is attacking you --- do you Abort?" (6E2 p.24)."""
+    """The answers to "he is attacking you --- do you Abort?" (6E2 p.22)."""
 
     #: Take it on his ordinary DCV and keep his next Phase.
     NONE = "no_abort"
-    #: 6E2 p.55 / p.93: +3 DCV against all attacks (a Martial Dodge's +5).
+    #: 6E2 p.61 / p.91: +3 DCV against all attacks (a Martial Dodge's +5).
     DODGE = "dodge"
-    #: 6E2 p.59: roll to stop this hand-to-hand attack outright.
+    #: 6E2 p.57: roll to stop this hand-to-hand attack outright.
     BLOCK = "block"
-    #: 6E2 p.90: if the blow lands, roll to take half of it (and fly further).
+    #: 6E2 p.88: if the blow lands, roll to take half of it (and fly further).
     #: Conditional: nothing is spent unless it lands
     #: (`actions/reactive/roll_with_punch.py`).
     ROLL_WITH_PUNCH = "roll_with_punch"
-    #: 6E2 p.87: move out of an area, prone; a DEX Roll decides whether he
+    #: 6E2 p.85: move out of an area, prone; a DEX Roll decides whether he
     #: makes it. Offered only against an area, with a destination
     #: (`dive_destination`).
     DIVE_FOR_COVER = "dive_for_cover"
@@ -72,16 +72,16 @@ KEEP_HOLDING = "keep_holding"
 #: would be a Phase given up for nothing, so it is not offered: Grab,
 #: Move By and Move Through resolve elsewhere today. Since kirby-combat #22
 #: an Autofire burst and spray roll at the attack door, and a one-target
-#: Flash or Entangle rolls to hit (6E1 p.228, p.217) through the same CV
+#: Flash or Entangle rolls to hit (6E1 p.226, p.215) through the same CV
 #: fold, where a Dodge is read; so all four are Abortable.
 #: Mental Powers are absent on purpose: they roll OMCV against DMCV, and
-#: neither Dodge nor Block touches DMCV (6E1 p.150).
+#: neither Dodge nor Block touches DMCV (6E1 p.148).
 REACTABLE_KINDS = frozenset({
     "attack", "strike", "maneuver", "trip", "disarm", "push",
     "throw_object", "move_strike", "reposition_strike",
     "rapid_fire", "multiple_attack", "sweep",
     "autofire", "autofire_spray", "flash", "entangle",
-    # A Grab is an Attack Roll a Block works against (6E2 codex p.59).
+    # A Grab is an Attack Roll a Block works against (6E2 p.57).
     "grab",
 })
 
@@ -91,7 +91,7 @@ def _is_hth(action: LegalAction) -> bool:
 
 
 def _killing(action: LegalAction) -> bool:
-    """6E1 p.98: does this offer do Killing Damage? Read off the power or
+    """6E2 p.98: does this offer do Killing Damage? Read off the power or
     the maneuver it carries; an offer with neither does none."""
     for view in (action._attack_view, action._maneuver_view):
         if view is not None:
@@ -124,7 +124,7 @@ def nameable_powers(combatant) -> tuple[str, ...]:
     `LegalAction.power_name` when it fires. These are the SHEET's names ---
     the attacks this combatant carries, every power of the build in play,
     every bought maneuver, his Interaction Skills (offered as social
-    combat, APG p34), and the Strike and standard maneuvers (Grab, Trip,
+    combat, APG p32), and the Strike and standard maneuvers (Grab, Trip,
     Move-By, Move-Through) everyone has --- a superset of
     what any menu can put on an offer (`tests/loop/test_nameable_powers.py`
     holds that on real builds). A name with no matching offer when the order
@@ -163,7 +163,7 @@ def nameable_powers(combatant) -> tuple[str, ...]:
 
 
 def _used_his_phase_this_segment(session: "CombatSession", combatant_id: str) -> bool:
-    """6E2 p.24: after an Attack Action, or once his whole Phase in a Segment is used, he cannot Abort to anything until the next Segment."""
+    """6E2 p.22: after an Attack Action, or once his whole Phase in a Segment is used, he cannot Abort to anything until the next Segment."""
     timeline = session.timeline
     return any(
         slot.combatant_id == combatant_id and slot.has_acted
@@ -177,13 +177,13 @@ def may_abort(session: "CombatSession", defender_id: str, attacker) -> bool:
 
     Each refusal is a rule:
 
-    * down (6E1 p.421) --- he is in no condition to;
-    * already Aborted, inside the lockout (6E2 p.24);
-    * Stunned or recovering (6E2 p.106: "he cannot even Abort");
-    * used his Phase this Segment (6E2 p.24, quoted on the helper above);
-    * Surprised (6E2 p.24: a Surprised man usually cannot Abort his next Phase,
+    * down (6E2 p.106) --- he is in no condition to;
+    * already Aborted, inside the lockout (6E2 p.22);
+    * Stunned or recovering (6E2 p.104: "he cannot even Abort");
+    * used his Phase this Segment (6E2 p.22, quoted on the helper above);
+    * Surprised (6E2 p.22: a Surprised man usually cannot Abort his next Phase,
       having been caught off guard);
-    * concentrating (6E1 p.374: and may not Dodge or take any other Action).
+    * concentrating (6E1 p.372: and may not Dodge or take any other Action).
     """
     from kirby_combat.actions.reactive.abort import is_aborting
     from kirby_combat.actions.recording import _surprise_for
@@ -199,20 +199,20 @@ def may_abort(session: "CombatSession", defender_id: str, attacker) -> bool:
     if (_used_his_phase_this_segment(session, defender_id)
             and usable_hold(session, defender_id) is None):
         # A Held Action is the exception: The dodger, having made a Half Move
-        # and Held the rest, could give up his Held Half Phase to Abort to a Dodge (6E2 p.24).
+        # and Held the rest, could give up his Held Half Phase to Abort to a Dodge (6E2 p.22).
         return False
     from kirby_combat.rage import rage_state
 
     if rage_state(session, defender_id).raging:
-        # 6E1 p.424-425: an Enraged or Berserk man fights and does not
+        # 6E1 p.422-423: an Enraged or Berserk man fights and does not
         # defend himself, and an Abort is only ever to a defensive Action
-        # (6E2 p.23). `rage_menu` refuses it on his own Phase; this is the
+        # (6E2 p.21). `rage_menu` refuses it on his own Phase; this is the
         # same refusal out of turn.
         return False
     from kirby_combat.concentration import concentrating
 
     if concentrating(session, defender_id) is not None:
-        # 6E1 p.374: concentrating, and may not Dodge or take any other Action
+        # 6E1 p.372: concentrating, and may not Dodge or take any other Action
         # until his next Phase.
         return False
     surprise = _surprise_for(session, attacker, defender)
@@ -226,7 +226,7 @@ def defenders_of(incoming: LegalAction) -> tuple[str, ...]:
 
     A Sweep, a Multiple Attack and an Autofire spray name their men in
     ``target_ids`` (an Autofire spray carries no single ``target_id`` at
-    all), and 6E2 p.24 gives each man an attacker "announces he's attacking"
+    all), and 6E2 p.22 gives each man an attacker "announces he's attacking"
     the Abort, not only the first."""
     named = tuple(incoming.target_ids) or (
         (incoming.target_id,) if incoming.target_id else ())
@@ -243,9 +243,9 @@ def area_defenders(
     """Every man an area ``incoming`` holds as aimed at its announcement,
     the named man first.
 
-    6E2 p.24 gives the Abort to a man an attacker "announces he's
-    attacking"; an area attacks everyone in it (6E1 p.321), and each of
-    them may Dive for Cover (6E2 p.87). The area is the one its use will
+    6E2 p.22 gives the Abort to a man an attacker "announces he's
+    attacking"; an area attacks everyone in it (6E1 p.319), and each of
+    them may Dive for Cover (6E2 p.85). The area is the one its use will
     read (`area_attack.aimed_area`, `who_is_in`). With no map, a Surface,
     or anything that is not an area, the men named on the offer
     (`defenders_of`).
@@ -272,7 +272,7 @@ _DIVE_BEARINGS = 24
 
 
 def dive_mode(session: "CombatSession", defender_id: str) -> str:
-    """The mode he dives with. 6E2 p.87 moves him by the movement mode he was using. RULING: the mode he is using now is Flight if he is in the air
+    """The mode he dives with. 6E2 p.85 moves him by the movement mode he was using. RULING: the mode he is using now is Flight if he is in the air
     (`impact.is_airborne`) and Running otherwise."""
     from kirby_combat.impact import is_airborne
 
@@ -282,7 +282,7 @@ def dive_mode(session: "CombatSession", defender_id: str) -> str:
 def dive_destination(session: "CombatSession", defender_id: str, area):
     """Where a Dive for Cover out of ``area`` (an `area_attack.AimedArea`)
     takes him: the nearest point outside it that he can reach with half his
-    maximum movement in the mode he is using (6E2 p.87; `dive_mode`), at
+    maximum movement in the mode he is using (6E2 p.85; `dive_mode`), at
     his own height. A geometry rule, not a choice, so the engine picks it.
 
     Reachable means `movement_reach` gets him there without a fall, inside
@@ -367,7 +367,7 @@ def _dive_offer(session, attacker, defender_id: str, destination) -> LegalAction
                  f"{_friendly(attacker)}'s area on a DEX Roll of {target}- "
                  "(-1 per 2m). Make it and you are out, prone at half DCV "
                  "until your next Phase; miss and you are still in it, in "
-                 "the air, landing prone at your next Phase (6E2 p.87). "
+                 "the air, landing prone at your next Phase (6E2 p.85). "
                  "You give up your next Phase"),
         mode=mode,
         reposition_dest=(destination.x, destination.y, destination.z),
@@ -382,14 +382,14 @@ def reaction_menu(
 
     No Abort at all for a kind that is not an attack on a man
     (`REACTABLE_KINDS`), or for a target that is not a combatant (an Image).
-    Block is offered only against hand-to-hand attacks (6E2 p.59: a Block works
+    Block is offered only against hand-to-hand attacks (6E2 p.57: a Block works
     against Ranged attacks only if the GM allows it). Against an Area
     Of Effect attack rolled at the point Dodge, Block and Roll With The
-    Punch are not offered (6E1 p.321, `defences`); a Surface is rolled
-    against his DCV (6E1 p.323) and takes the single-target menu. Dive for
+    Punch are not offered (6E1 p.319, `defences`); a Surface is rolled
+    against his DCV (6E1 p.321) and takes the single-target menu. Dive for
     Cover is, when the defence table
     answers the area with it and there is somewhere out of the area he can
-    reach (`dive_destination`, 6E2 p.87). With no map there is nowhere to
+    reach (`dive_destination`, 6E2 p.85). With no map there is nowhere to
     go, and only `no_abort` is offered.
     """
     from kirby_combat.actions.reactive.martial import block_maneuver, dodge_maneuver
@@ -419,10 +419,10 @@ def reaction_menu(
         ),
     ]
     if area:
-        # 6E1 p.321: an area is rolled against the target point (DCV 3), so
+        # 6E1 p.319: an area is rolled against the target point (DCV 3), so
         # Dodge, Block and Roll With The Punch, which act on his DCV or the
         # blow, have nothing to act on. Dive for Cover gets him out of it
-        # (6E2 p.87), and the menu offers it only where the table does.
+        # (6E2 p.85), and the menu offers it only where the table does.
         view = incoming._attack_view
         if Defence.DIVE_FOR_COVER in answers_to(view, kind=incoming.kind):
             destination = dive_destination(
@@ -437,7 +437,7 @@ def reaction_menu(
             target_id=None, power_xmlid=None, power_name=None,
             summary=(f"Abort to {dodge.name or 'Dodge'}: +{dodge.dcv} DCV "
                      "against all attacks until your Phase after next; you "
-                     "give up your next Phase (6E2 p24)"),
+                     "give up your next Phase (6E2 p22)"),
         ),
     ]
     if _is_hth(incoming):
@@ -447,7 +447,7 @@ def reaction_menu(
             target_id=attacker.id, power_xmlid=None, power_name=None,
             summary=(f"Abort to {block.name or 'Block'}: roll OCV"
                      f"{block.ocv:+d} against {who}'s OCV; a success "
-                     "stops the blow (6E2 p59). You give up your next Phase"),
+                     "stops the blow (6E2 p57). You give up your next Phase"),
         ))
     from kirby_combat.actions.reactive.roll_with_punch import (
         OCV_PENALTY, OFFERED_AGAINST,
@@ -461,7 +461,7 @@ def reaction_menu(
             summary=(f"Roll With The Punch if {who}'s blow lands: roll OCV"
                      f"{OCV_PENALTY:+d} against his OCV; a success halves the "
                      "STUN and BODY you take, and you are knocked back further "
-                     "(6E2 p90). Only if it lands do you give up your next "
+                     "(6E2 p88). Only if it lands do you give up your next "
                      "Phase"),
         ))
     return menu
@@ -489,7 +489,7 @@ def _dive(session: "CombatSession", defender_id: str, attacker_id: str,
           offer: LegalAction, *, roller) -> "CombatSession":
     """Make the Dive for Cover ``offer`` names, now, at the announcement.
 
-    6E2 p.87: he is at the point when the attack is made only if the dive
+    6E2 p.85: he is at the point when the attack is made only if the dive
     is made before it does, so the DEX Roll is made here and the area reads
     its victims after the move. Success records `MovementResolved` to the
     destination, and he is prone (`statuses._is_prone`). Failure moves
@@ -543,15 +543,15 @@ def react_to_attack(
     """Ask each man ``incoming`` is announced against whether he Aborts.
 
     Called by `run_phase` after the attacker has chosen and before anything
-    is rolled --- the moment 6E2 p.24 fixes. Each target is asked in shot
+    is rolled --- the moment 6E2 p.22 fixes. Each target is asked in shot
     order (`defenders_of`); against an area, everyone in it, the named man
     first (`area_defenders`). Returns the new session and ``(defender,
     reaction)`` for every man who was entitled to be asked.
 
     ``roller`` is the loop's dice: a Dive for Cover rolls its DEX Roll here
-    (6E2 p.87, `_dive`).
+    (6E2 p.85, `_dive`).
 
-    A man Holding his Action Aborts with it: 6E2 p.24, a man Holding a Phase or
+    A man Holding his Action Aborts with it: 6E2 p.22, a man Holding a Phase or
     Half Phase may spend the Held Action on the defensive Action he Aborts to,
     and then loses no further Phases.
     """
@@ -562,9 +562,9 @@ def react_to_attack(
 
     taken: list[tuple[str, Reaction]] = []
     for defender_id in area_defenders(session, attacker, incoming):
-        # Whether he is Surprised (6E2 p.24 refuses a Surprised man the
-        # Abort, p.52 halves his DCV) may need his PER roll against an
-        # Invisible attacker (6E1 p.242): rolled once, here, with the
+        # Whether he is Surprised (6E2 p.22 refuses a Surprised man the
+        # Abort, p.50 halves his DCV) may need his PER roll against an
+        # Invisible attacker (6E1 p.240): rolled once, here, with the
         # fight's dice, and read by the Abort and the attack alike.
         if incoming.kind in REACTABLE_KINDS:
             session = surprise_roll(session, defender_id, attacker.id, roller)
@@ -583,7 +583,7 @@ def react_to_attack(
             continue
         if chosen is Reaction.ROLL_WITH_PUNCH:
             # Conditional: the Abort is declared at the attack door, and
-            # only if the blow lands (6E2 p.90; `actions/reactive/roll_with_punch.py`).
+            # only if the blow lands (6E2 p.88; `actions/reactive/roll_with_punch.py`).
             from kirby_combat.actions.reactive.roll_with_punch import declare_ready
 
             session = declare_ready(session, defender.id, attacker.id)
@@ -605,7 +605,7 @@ def react_to_attack(
 
 
 # ---------------------------------------------------------------------------
-# Held Actions (6E2 p.22)
+# Held Actions (6E2 p.20)
 # ---------------------------------------------------------------------------
 
 
@@ -623,7 +623,7 @@ def _held_at(session: "CombatSession", held: "HeldActionDeclared") -> tuple[int,
 
 
 def _lapsed(session: "CombatSession", held: "HeldActionDeclared") -> bool:
-    """6E2 p.22: his Held Action is lost when the next Segment that holds a Phase of his starts, since he can hold only one Phase at a time."""
+    """6E2 p.20: his Held Action is lost when the next Segment that holds a Phase of his starts, since he can hold only one Phase at a time."""
     from kirby_combat.session.timeline import next_phase
     from kirby_combat.tables import segments_for_spd
 
@@ -675,7 +675,7 @@ _NOT_FROM_A_HOLD = frozenset({"hold", "release_held"})
 
 
 def _contest_dex(session, holder, actor, roller) -> tuple[bool, str]:
-    """6E2 p.22's contested DEX Roll: does the holder act before the actor?
+    """6E2 p.20's contested DEX Roll: does the holder act before the actor?
 
     Two men who want to act at the same moment each roll DEX, and the one who
     makes it by more goes first; equal margins mean both Held Actions happen at
@@ -692,7 +692,7 @@ def _contest_dex(session, holder, actor, roller) -> tuple[bool, str]:
     h_roll = sum(roller.roll_dice(3, 6))
     a_roll = sum(roller.roll_dice(3, 6))
     first = (h_target - h_roll) > (a_target - a_roll)
-    note = (f"DEX Rolls (6E2 p22): {holder.id} {h_roll} vs {h_target}-, "
+    note = (f"DEX Rolls (6E2 p20): {holder.id} {h_roll} vs {h_target}-, "
             f"{actor.id} {a_roll} vs {a_target}-")
     return first, note
 
@@ -711,8 +711,8 @@ def ask_holders(
 
     Returns the session and two lists of ``(holder_id, action, note)``: the
     releases that go BEFORE the actor's Phase and those that go straight
-    AFTER it (a holder who lost 6E2 p.22's DEX contest). Defensive actions
-    (anything he could Abort to) "occur first" without a roll (6E2 p.22).
+    AFTER it (a holder who lost 6E2 p.20's DEX contest). Defensive actions
+    (anything he could Abort to) "occur first" without a roll (6E2 p.20).
     Nothing is resolved here; `run_phase` resolves each through the same
     registry as any other choice.
     """
@@ -747,7 +747,7 @@ def ask_holders(
         chosen = validate_choice(chooser.choose(situation), menu)
         if chosen.kind == KEEP_HOLDING:
             continue
-        # A PRESENCE ATTACK TAKES NO TIME (6E2 p.25), so it does not use the
+        # A PRESENCE ATTACK TAKES NO TIME (6E2 p.23), so it does not use the
         # Held Action: he makes it and is still Holding. One a Phase, as on
         # his own (`in_the_phase.presence_attack_made_this_phase` keeps the
         # offer off his menu once it is made).
@@ -757,7 +757,7 @@ def ask_holders(
                 trigger_observed=f"used before {actor_id}'s Phase: {chosen.kind}",
             )
         if chosen.kind in (Reaction.DODGE.value, Reaction.BLOCK.value):
-            before.append((holder_id, chosen, "a defensive Action goes first (6E2 p22)"))
+            before.append((holder_id, chosen, "a defensive Action goes first (6E2 p20)"))
             continue
         first, note = _contest_dex(
             session, session.combatants[holder_id], session.combatants[actor_id], roller,

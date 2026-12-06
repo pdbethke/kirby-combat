@@ -1,4 +1,4 @@
-"""Climbing — status tokens, rates and combat modifiers (6E1 p70, 6E2 p48-49).
+"""Climbing — status tokens, rates and combat modifiers (6E1 p68, 6E2 p46-47).
 
 Kept in its own module rather than folded into the consumer's driver because
 it is pure:
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-# 6E1 p70: base climbing speed is 2m per Phase (at most). The optional rule
+# 6E1 p68: base climbing speed is 2m per Phase (at most). The optional rule
 # allows +2m per -3 to the roll; the GM may cap how far that goes, and this
 # codebase caps it at one step.
 CLIMB_BASE_M: float = 2.0
@@ -38,11 +38,11 @@ def is_climbing(statuses: set[str]) -> bool:
 
 @dataclass(frozen=True)
 class ClimbModifiers:
-    """Combat penalties while climbing, per 6E2 p48-49.
+    """Combat penalties while climbing, per 6E2 p46-47.
 
-    NOTE the rulebook disagrees with itself. 6E1 p70 summarises this as a man
+    NOTE the rulebook disagrees with itself. 6E1 p68 summarises this as a man
     climbing is at half OCV and half DCV. The detailed treatment it
-    explicitly defers to (6E2 p48-49) says something different and more
+    explicitly defers to (6E2 p46-47) says something different and more
     specific: DCV only, no OCV penalty, plus a -2 DC penalty 6E1 omits. This
     implements 6E2. Do not "fix" it back to 6E1 without a ruling.
     """
@@ -52,7 +52,7 @@ class ClimbModifiers:
 
 
 def climb_modifiers(climb_difficulty: int) -> ClimbModifiers:
-    """Modifiers for a face of the given difficulty (6E2 p48-49).
+    """Modifiers for a face of the given difficulty (6E2 p46-47).
 
     Ordinary (0): -1 DCV, no OCV penalty, no DC penalty.
     Difficult (> 0): DCV reduced by up to half, and -2 DCs from all attacks.

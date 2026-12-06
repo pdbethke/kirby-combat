@@ -1,4 +1,4 @@
-"""Getting up off the ground (6E2 p.51, 6E1 p.68).
+"""Getting up off the ground (6E2 p.49, 6E1 p.66).
 
 Prone had a source (Trip, a martial Target Falls, and now Knockback, a
 Throw and a fall) and no way out: `statuses._is_prone` clears only on a
@@ -6,17 +6,17 @@ Throw and a fall) and no way out: `statuses._is_prone` clears only on a
 ever wrote one, so a man knocked down stayed down for the rest of the
 fight. This module writes it, two ways:
 
-- STAND UP, an action: standing up takes a Half Phase Action and costs no END (6E2 p.51).
+- STAND UP, an action: standing up takes a Half Phase Action and costs no END (6E2 p.49).
 - BREAKFALL, at the top of his Phase: Breakfall lets him get up from a fall,
   from prone or from lying on the ground without spending a Half Phase: on a
-  success he stands as a Zero Phase Action (6E1 p.68) -- and then has his
+  success he stands as a Zero Phase Action (6E1 p.66) -- and then has his
   whole Phase. RULING: anybody who owns the Skill makes the attempt when
   his Phase begins; a man would always rather be up.
 
 A Half Phase Action since the Phase can be spent in halves
 (`kirby_combat/action_time.py`): he stands, and the same Phase comes back to
 him for an attack or another Half Phase Action. A man on the ground can also
-fight from there, at 6E2 p.129's -2 OCV and half DCV
+fight from there, at 6E2 p.127's -2 OCV and half DCV
 (`cv_modifiers._ground_cv_modifiers`).
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ def _on_his_feet(session, combatant_id: str):
 
 
 def stand_up(session, combatant_id: str):
-    """He gets to his feet (6E2 p.51). Returns the session and the payload
+    """He gets to his feet (6E2 p.49). Returns the session and the payload
     for the action's row. Raises if he is not down: the offer is made only
     to a prone man, and standing a standing man up is a caller bug."""
     if not is_prone(session, combatant_id):
@@ -58,7 +58,7 @@ def stand_up(session, combatant_id: str):
 
 
 def breakfall_to_feet(session, combatant_id: str, roller):
-    """6E1 p.68's Zero Phase stand-up, tried at the top of a prone man's Phase.
+    """6E1 p.66's Zero Phase stand-up, tried at the top of a prone man's Phase.
 
     Rolls only for a man who is prone, owns BREAKFALL and is in a state to
     roll (`impact.can_save`). Writes the attempt either way -- a declaration

@@ -1,6 +1,6 @@
 """ObjectCombatant — objects (doors, walls, vases) as Combatants with BODY/DEF.
 
-6E2 p172-173: Inanimate objects have BODY and DEF (rPD/rED). They take Normal or
+6E2 p170-171: Inanimate objects have BODY and DEF (rPD/rED). They take Normal or
 Killing damage like characters but have no STUN, cannot Dodge or Abort, and
 cannot use powers. Some materials are vulnerable to specific damage types.
 """
@@ -14,7 +14,7 @@ from kirby_combat.participant import Breakable
 
 
 # Material -> typical (DEF, BODY) for an HDC-encoded object.
-# 6E2 p172-173 is the RULE that objects have DEF and BODY -- it is NOT the
+# 6E2 p170-171 is the RULE that objects have DEF and BODY -- it is NOT the
 # source of these seven numbers. These are engine approximations, not rows
 # of the Objects Table: the book has no generic "wood"/"stone"/"metal"
 # object row, and several of these values disagree with the real table
@@ -82,7 +82,7 @@ class ObjectCombatant(Breakable, StatBlockCombatant):
             hdc_source_xml=hdc_source_xml,
         )
 
-    # ── objects have no STUN behaviour at all (6E2 p172) ──────────────
+    # ── objects have no STUN behaviour at all (6E2 p170) ──────────────
     #
     # ``StatBlockCombatant`` mixes in ``Stunnable``; an object inherits from
     # it for the stat-block fields, not for the STUN track. ``make()`` above
@@ -100,7 +100,7 @@ class ObjectCombatant(Breakable, StatBlockCombatant):
     # ``is_destroyed()`` is the question to ask an object.
 
     _NO_STUN = (
-        "ObjectCombatant has no STUN track (6E2 p172: objects take BODY and "
+        "ObjectCombatant has no STUN track (6E2 p170: objects take BODY and "
         "break, they are never knocked out) -- ask is_destroyed() instead"
     )
 

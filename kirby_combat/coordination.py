@@ -1,4 +1,4 @@
-"""Coordinated Attacks — joining a same-Phase strike (6E2 p.46).
+"""Coordinated Attacks — joining a same-Phase strike (6E2 p.44).
 
 Two or more characters can time their attacks to land together. Each makes
 a Teamwork roll to join; once the window holds two or more, their attacks
@@ -13,7 +13,7 @@ dict on the session, which is the same reasoning ``session/effects.py``
 gives for Adjustment, Entangle and Flash: a forward fold over the log
 cannot desync from the log.
 
-THE ROLL, AND ITS LADDER. 6E2 p.46 makes Teamwork the skill for this. The
+THE ROLL, AND ITS LADDER. 6E2 p.44 makes Teamwork the skill for this. The
 parked driver's ladder --- Teamwork, else Tactics, else a flat DEX 8- ---
 is carried over unchanged, but its skill lookup was three database queries;
 here it reads ``hero.skills`` directly, the same way enumeration reads
@@ -51,21 +51,21 @@ class CoordinationRoll:
     @property
     def joined(self) -> bool:
         """3d6 rolled at or under the target number, the standard HERO
-        Skill Roll (6E1 p.58)."""
+        Skill Roll (6E1 p.56)."""
         return self.roll <= self.target_number
 
 
 def roll_profile(actor) -> tuple[str, int]:
     """The skill this actor coordinates with, and its target number.
 
-    Teamwork first (6E2 p.46 names it), then Tactics, then a flat DEX 8-
+    Teamwork first (6E2 p.44 names it), then Tactics, then a flat DEX 8-
     for a character with neither --- anyone can try to time a blow, just
     not well.
 
     The roll is the SHEET's (`skill_roll_value`, the cost engine's
     computed roll, the door perception and Paramedics use), not 9 + CHAR/5
-    worked out here: a Familiarity is "an 8- roll" (6E1 p.62) and bought
-    levels add +1 for 2 points (6E1 p.63), and the hand-rolled formula saw
+    worked out here: a Familiarity is "an 8- roll" (6E1 p.60) and bought
+    levels add +1 for 2 points (6E1 p.61), and the hand-rolled formula saw
     neither. Like every skill roll in this engine it is the roll as built;
     a Drained DEX does not lower it.
 
@@ -87,7 +87,7 @@ def window_for(
     """Who has joined the coordinated strike on ``target_id`` this Segment.
 
     Folded forward out of the log. A join is scoped to its Segment, because
-    6E2 p.46's whole premise is that the blows land TOGETHER --- a join from
+    6E2 p.44's whole premise is that the blows land TOGETHER --- a join from
     an earlier Segment is not part of this strike.
     """
     joined: list[str] = []
@@ -155,7 +155,7 @@ def pooled_stun(
 def pools_into_a_stun(
     session: "CombatSession", target_id: str, segment: int, con: int,
 ) -> bool:
-    """Whether the coordinated window Stuns the target (6E2 p.106).
+    """Whether the coordinated window Stuns the target (6E2 p.104).
 
     STUN from one attack, after defenses, that is more than his CON Stuns him.
     A coordinated strike is one attack for this purpose --- which is the whole
@@ -182,7 +182,7 @@ def joined_this_segment(session: "CombatSession", combatant_id: str) -> bool:
     return False
 
 
-#: 6E1 p.76: Defense Maneuver II takes away Multiple Attacker Bonuses for
+#: 6E1 p.74: Defense Maneuver II takes away Multiple Attacker Bonuses for
 #: attackers he can perceive, III against every attacker, even ones he cannot
 #: perceive. HD's option ids for I-II .. I-IV.
 _SPARES_PERCEIVED = frozenset({"TWO"})
@@ -213,11 +213,11 @@ def multiple_attacker_dcv_delta(
 ) -> int:
     """The Multiple Attacker Bonus on this attack, as a DCV delta (<= 0).
 
-    6E2 p.51, an OPTIONAL rule (`CombatTemplate.use_multiple_attacker_bonus`):
+    6E2 p.49, an OPTIONAL rule (`CombatTemplate.use_multiple_attacker_bonus`):
     when attackers Coordinate, the defender is at -1 DCV for each attacker
     after the first, never below half DCV, and only against the men who
     Coordinated. ``dcv`` is his DCV against this attack before the bonus; the
-    floor is half of it, rounded in his favour (6E1 p.14, `apply_cv_factor`).
+    floor is half of it, rounded in his favour (6E1 p.12, `apply_cv_factor`).
 
     RULING, stated: the book's coordinated blows land together and this
     loop's land one after another, so the bonus counts the men who have
@@ -225,7 +225,7 @@ def multiple_attacker_dcv_delta(
     who join after him.
 
     Not built: a defender who disregards some of them to deal with a more
-    dangerous foe (6E2 p.51), and the MCV bonus for Coordinated Mental
+    dangerous foe (6E2 p.49), and the MCV bonus for Coordinated Mental
     Powers (mental attacks take their own to-hit door).
     """
     if not session.template.use_multiple_attacker_bonus:

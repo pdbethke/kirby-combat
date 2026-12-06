@@ -1,16 +1,16 @@
 """Presence attacks — PRE/5 dice + situational bonuses + effects ladder.
 
-6E2 p138-139: Presence attacks resolve as PRE/5 d6 dice (round normally).
+6E2 p136-137: Presence attacks resolve as PRE/5 d6 dice (round normally).
 Situational modifiers add or subtract dice. The roll's BODY (or simple total)
 is compared to the target's PRE; the margin determines the effect tier.
 
-Citation: 6E2 p139 (PRE Attack effects table).
+Citation: 6E2 p137 (PRE Attack effects table).
 
 PRE DEFENSE RAISES THE PRE THE ROLL IS JUDGED AGAINST; IT REMOVES NO DICE.
 This module used to say PRE Defense "reduces incoming PRE-attack dice as if
 it were Resistant Defense", and subtracted it from the dice 1-for-1. That is
-not a 6E rule. 6E2 p.137: set the Presence Attack's total against the
-defender's PRE; and 6E has no Presence Defense Power --- 6E1 p.180's example
+not a 6E rule. 6E2 p.135: set the Presence Attack's total against the
+defender's PRE; and 6E has no Presence Defense Power --- 6E1 p.178's example
 "Presence Defense" is "+20 PRE; Only To Protect Against Presence Attacks
 (-1)". So a target's PRE Defense is PRE he adds when resisting, and nothing
 else (`pre_attacks/landing.py::pre_defense_of` reads it off the build).
@@ -30,7 +30,7 @@ class PresenceAttackResult:
     base_dice: int
     bonus_dice: int
     total_dice: int
-    #: PRE bought only to resist Presence Attacks (6E1 p.180); added to the
+    #: PRE bought only to resist Presence Attacks (6E1 p.178); added to the
     #: target's PRE for the comparison, never taken off the dice.
     target_pre_defense: int
     effective_dice: int              # the dice actually rolled: max(0, total_dice)
@@ -38,12 +38,12 @@ class PresenceAttackResult:
     target_pre: int
     #: What the roll was judged against: ``target_pre + target_pre_defense``.
     resisting_pre: int
-    effect: str                      # 6E2 p138 table: no_effect | impressed |
+    effect: str                      # 6E2 p136 table: no_effect | impressed |
     #                                very_impressed | awed | cowed | overwhelmed
     audit: list[str] = field(default_factory=list)
 
 
-#: 6E2 p.138's Presence Attack Modifiers table: "In combat, -1d6". Every PA
+#: 6E2 p.136's Presence Attack Modifiers table: "In combat, -1d6". Every PA
 #: resolved during a fight takes it, so a driver resolving one inside a combat
 #: session adds this unconditionally. It lives here, beside `base_pre_dice`,
 #: because it is a rule about how many dice you roll -- not a driver setting.
@@ -53,12 +53,12 @@ IN_COMBAT_DICE_MODIFIER = -1
 #: is enforced by `resolve_presence_attack`'s `target_stunned` branch.
 STUNNED_IMMUNE_REASON = (
     "target is Stunned or recovering from being Stunned and cannot be "
-    "affected by Presence Attacks (6E2 p.106)"
+    "affected by Presence Attacks (6E2 p.104)"
 )
 
 
 def base_pre_dice(attacker: StatBlockCombatant) -> int:
-    """PRE/5 dice (round normally) per 6E2 p138."""
+    """PRE/5 dice (round normally) per 6E2 p136."""
     return attacker.pre // 5
 
 
@@ -74,7 +74,7 @@ def resolve_presence_attack(
 
     `target_stunned`, new in Task 3 of ``conditions-must-bite``, defaults
     to ``False`` so every existing caller (none of which pass it) gets
-    today's behaviour back unchanged. 6E2 p.106: a man Stunned or recovering
+    today's behaviour back unchanged. 6E2 p.104: a man Stunned or recovering
     from it is not affected by Presence Attacks. This function stays a pure
     resolver of the values it's handed -- it takes no `CombatSession` and does
     not derive Stunned itself; a session-aware caller (this engine's own
@@ -85,13 +85,13 @@ def resolve_presence_attack(
     """
     base_dice = base_pre_dice(attacker)
     total_dice = base_dice + bonus_dice_from_situation
-    # PRE Defense is PRE the target resists with (6E1 p.180, 6E2 p.137);
+    # PRE Defense is PRE the target resists with (6E1 p.178, 6E2 p.135);
     # it is NOT taken off the dice. See the module docstring.
     effective_dice = max(0, total_dice)
     resisting_pre = target.pre + target_pre_defense
 
     if target_stunned:
-        # 6E2 p.106: a Stunned (or recovering) target cannot be affected
+        # 6E2 p.104: a Stunned (or recovering) target cannot be affected
         # at all -- forced to "no_effect" regardless of the roll, and no
         # dice are consumed/tallied since nothing about the attack is
         # actually applied to the target.
@@ -102,7 +102,7 @@ def resolve_presence_attack(
             f"{bonus_dice_from_situation:+d} situational -> "
             f"{effective_dice} dice",
             "Target is Stunned (or recovering from being Stunned) -- "
-            "cannot be affected by Presence Attacks (6E2 p.106) -> "
+            "cannot be affected by Presence Attacks (6E2 p.104) -> "
             "effect=no_effect",
         ]
         return PresenceAttackResult(
@@ -128,7 +128,7 @@ def resolve_presence_attack(
         f"{bonus_dice_from_situation:+d} situational -> {effective_dice} dice",
         f"Roll total={roll_total} vs target PRE={target.pre}"
         + (f" +{target_pre_defense} PRE only to resist Presence Attacks "
-           f"(6E1 p.180) = {resisting_pre}" if target_pre_defense else "")
+           f"(6E1 p.178) = {resisting_pre}" if target_pre_defense else "")
         + f" -> effect={effect}",
     ]
 
@@ -145,9 +145,9 @@ def resolve_presence_attack(
 def can_act_after(effect: str) -> bool:
     """Whether the target can still act after this Presence Attack result.
 
-    Preserves the previous MEANING under the corrected 6E2 p138 names: only
+    Preserves the previous MEANING under the corrected 6E2 p136 names: only
     the worst tiers stop a target outright. RAW is stricter — at "awed"
-    (PRE+20) the target does not act for one Full Phase (6E2 p139) — but
+    (PRE+20) the target does not act for one Full Phase (6E2 p137) — but
     consuming the table's mechanical consequences is separate work from
     correcting the table.
     """

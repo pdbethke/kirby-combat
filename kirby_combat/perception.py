@@ -26,12 +26,12 @@ MENTAL = "mental"
 RADIO = "radio"
 SMELL = "smell"
 
-# The Targeting Senses (HD6 p26) and the Sense Group each is bought into by
+# The Targeting Senses (HD6 p22) and the Sense Group each is bought into by
 # default. Sight Group is the only default Targeting group; the listed senses
 # are Targeting when present. xmlid -> group.
 _TARGETING_SENSE_XMLIDS: dict[str, str] = {
     "NORMALSIGHT": SIGHT,
-    "INFRAREDPERCEPTION": SIGHT,     # almost always bought into the Sight Group (6E2 p11)
+    "INFRAREDPERCEPTION": SIGHT,     # almost always bought into the Sight Group (6E2 p9)
     "NIGHTVISION": SIGHT,
     "ULTRAVIOLETPERCEPTION": SIGHT,
     "ACTIVESONAR": HEARING,          # Targeting when bought; its own group
@@ -52,8 +52,8 @@ class SenseCapability:
     name: str
     group: str
     is_targeting: bool = True
-    penetrative: bool = False       # 6E1 p215 — sees through walls
-    mental: bool = False            # Mind Scan family — non-LOS (6E2 p16)
+    penetrative: bool = False       # 6E1 p213 — sees through walls
+    mental: bool = False            # Mind Scan family — non-LOS (6E2 p14)
     functional: bool = True         # v1 always True; Flash/Darkness flip it later
 
 
@@ -122,8 +122,8 @@ def per_roll_target(observer) -> int:
 
 
 def range_modifier(distance_m: float) -> int:
-    """The HERO Range Modifier (6E2 p40), a penalty (≤0) that applies to all
-    PER rolls at distance (6E2 p13). No modifier out to 8m; −2 after 8m, then
+    """The HERO Range Modifier (6E2 p38), a penalty (≤0) that applies to all
+    PER rolls at distance (6E2 p11). No modifier out to 8m; −2 after 8m, then
     −2 for each doubling of range thereafter: −2 at 9-16m, −4 at 17-32m,
     −6 at 33-64m, and so on."""
     d = float(distance_m)
@@ -138,7 +138,7 @@ def _roll_3d6_succeeds(target: int, roller) -> bool:
 
 
 def disbelieve_image(*, per_target: int, image_penalty: int, roller) -> bool:
-    """A single observer's PER-Roll-to-disbelieve an Image (6E1 p238-240).
+    """A single observer's PER-Roll-to-disbelieve an Image (6E1 p236-238).
 
     An observer with a line to the Image may roll PER to see through it, at a
     penalty equal to the Image's complexity. Returns True if *this* observer
@@ -215,7 +215,7 @@ def _invisibility_has_no_fringe(hero) -> bool:
     """True if the target's INVISIBILITY power carries the No Fringe adder
     (XMLID ``NOFRINGE`` on ``assigned_adders``; falls back to ``adders`` /
     free-text for synthetic stubs). No Fringe removes the tell-tale shimmer,
-    so the ≤2m Fringe PER roll can't perceive it (6E1 p.242)."""
+    so the ≤2m Fringe PER roll can't perceive it (6E1 p.240)."""
     for p in getattr(hero, "powers", None) or []:
         if (getattr(p, "xmlid", None) or "").upper() != "INVISIBILITY":
             continue
@@ -301,7 +301,7 @@ def darkness_personal_immunity(power) -> bool:
     """True if a DARKNESS power carries the Personal Immunity adder (XMLID
     ``PERSONALIMMUNITY`` on ``assigned_adders``; falls back to ``adders`` /
     free-text for synthetic stubs). Personal Immunity lets the creating
-    combatant perceive through their own Darkness (6E1 p140)."""
+    combatant perceive through their own Darkness (6E1 p138)."""
     adders = (getattr(power, "assigned_adders", None)
               or getattr(power, "adders", None) or [])
     for a in adders:
@@ -354,7 +354,7 @@ class NotRolled:
     Re-review N-M2 (fix round 2): reading the whole pair as unperceived
     whenever one sense needed a roll was stricter than the book. A man with
     Radar beside his Sight still finds a Sight-Invisible foe 1 m off, and a
-    mind he can see by Radar is still a mind he can target (6E1 p.242: the
+    mind he can see by Radar is still a mind he can target (6E1 p.240: the
     Fringe is a roll for the affected Sense; the others are untouched).
     `perceive` checks for this roller at its two roll sites and never asks
     it for dice."""
@@ -496,7 +496,7 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
     locked on to (``mind_scan_locked``, folded from the fight by
     `mental/continuing.mind_scan_locks`): owning the power finds nobody,
     the lock is earned with an MCV Attack Roll and an Effect Roll (6E1
-    p.263-265). A lock is "a two-way circuit" (p.265), so the locked-on mind
+    p.261-263). A lock is "a two-way circuit" (p.263), so the locked-on mind
     has the same line of sight back even with no Mind Scan of its own.
     Pure: no DB, no mutation.
 
@@ -524,7 +524,7 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
     inv_groups = frozenset()
     inv_no_fringe = False
     if target_invisible:
-        # What he owns in the identity he is in (6E1 p.388).
+        # What he owns in the identity he is in (6E1 p.386).
         from kirby_combat.identity import build_in_play
 
         inv_groups = invisibility_groups(build_in_play(target)) or frozenset({SIGHT})
@@ -553,7 +553,7 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
         # Mental sense (Mind Scan / Mental Awareness): handle FIRST, before the
         # generic per-group Invisibility skip below. A mental sense perceives
         # the mind regardless of line-of-sight, walls, or a *physical*
-        # Invisibility (Mind Scan is non-LOS — 6E2 p16) — it is defeated ONLY
+        # Invisibility (Mind Scan is non-LOS — 6E2 p14) — it is defeated ONLY
         # when the target's Invisibility covers the MENTAL group. So gate it on
         # MENTAL ∈ inv_groups, never on the generic ``sense.group in
         # inv_groups`` (which would let a Sight-group Invisibility wrongly blind
@@ -567,7 +567,7 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
         # Invisibility: a non-mental sense whose group the target's Invisibility
         # covers can't normally perceive it — but a ≤2m physical sense can spot
         # the Fringe (the tell-tale shimmer) on a PER roll, unless the power has
-        # No Fringe (6E1 p.242).
+        # No Fringe (6E1 p.240).
         if sense.group in inv_groups:
             if (not inv_no_fringe
                     and "fringe" not in detail
@@ -593,9 +593,9 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
                 # No Stealth skill → the target can't actually hide → perceived.
                 via_physical.append(_via_token(sense.xmlid))
                 continue
-            # PER takes the Range Modifier at distance (6E2 p13/p40); the
+            # PER takes the Range Modifier at distance (6E2 p11/p38); the
             # hider's Stealth takes the movement modifier the driver supplies
-            # for how the hider moved this phase (Western Hero p29: Noncombat
+            # for how the hider moved this phase (Western Hero p22: Noncombat
             # −5 … creep ≤2m +2). A PER reduced to ≤0 by range can't perceive.
             rng = range_modifier(_distance(observer, target, scene))
             eff_per = per_roll_target(observer) + rng
@@ -604,7 +604,7 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
             detail["per"] = eff_per
             detail["range_modifier"] = rng
             if eff_per <= 0:
-                # Too far to perceive distinctly even on a 3 (6E2 p9) → hidden.
+                # Too far to perceive distinctly even on a 3 (6E2 p7) → hidden.
                 continue
             if isinstance(roller, NotRolled):
                 detail["stealth_contest"] = "not rolled"
@@ -619,7 +619,7 @@ def perceive(observer, target, scene, *, target_invisible: bool = False,
         via_physical.append(_via_token(sense.xmlid))
 
     # The far end of a lock: the scanned mind reaches back along it whether
-    # or not it owns a Mind Scan (6E1 p.265, "a two-way circuit") --- unless
+    # or not it owns a Mind Scan (6E1 p.263, "a two-way circuit") --- unless
     # its own Mental senses are Flashed or Darkened, or the scanner's mind is
     # Invisible to them.
     if (mind_scan_locked and not via_mental and not mental_blocked
@@ -671,7 +671,7 @@ def has_combat_sense(hero) -> bool:
 
 
 def is_surprised(*, observer, attacker, scene, sight: "Sight") -> bool:
-    """Whether ``observer`` is Surprised by ``attacker`` (6E2 p.52): he
+    """Whether ``observer`` is Surprised by ``attacker`` (6E2 p.50): he
     perceives the attacker by NO sense (no physical, no mental) AND lacks
     Danger Sense, which always negates Surprise.
 
@@ -685,7 +685,7 @@ def is_surprised(*, observer, attacker, scene, sight: "Sight") -> bool:
     (`Sight.unobstructed`, or the concealment it means). Every argument is
     required: no concealment flag defaults to "not concealed".
 
-    The "not already expecting attacks" half of p.52 (the combat clock) is
+    The "not already expecting attacks" half of p.50 (the combat clock) is
     not judged here."""
     if has_danger_sense(observer):
         return False

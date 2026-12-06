@@ -1,6 +1,6 @@
 """Pulling A Punch — voluntary damage reduction with OCV cost.
 
-Per 6E2 p89 §Pulling A Punch:
+Per 6E2 p87 §Pulling A Punch:
     - Apply -1 OCV per 5 DCs (or 5d6) of attack pulled.
     - Maximum DCs pulled: half the attack's DCs.
     - The pulled punch does HALF BODY (full STUN).
@@ -19,7 +19,7 @@ from dataclasses import dataclass
 class PulledPunchOutcome:
     """Result of attempting to pull a punch.
 
-    Per 6E2 p89: pulling reduces BODY (not DCs), at a cost of -1 OCV per
+    Per 6E2 p87: pulling reduces BODY (not DCs), at a cost of -1 OCV per
     5 DCs pulled. Rolling the Attack Roll exactly (margin == 0) forfeits
     the pull and full damage applies.
     """
@@ -51,7 +51,7 @@ def resolve_pulled_punch(
         roll) and the body_multiplier (caller multiplies BODY damage by).
     """
     base_dcs = max(0, base_dcs)
-    # Cap at half the attack's DCs per 6E2 p89.
+    # Cap at half the attack's DCs per 6E2 p87.
     max_pull = base_dcs // 2
     dcs_pulled = max(0, min(dcs_pulled, max_pull))
     # -1 OCV per 5 full DCs pulled (integer division — 4 DCs costs 0 OCV,
@@ -59,7 +59,7 @@ def resolve_pulled_punch(
     ocv_modifier = -(dcs_pulled // 5)
 
     if rolled_exactly:
-        # Per 6E2 p89: rolling the Attack Roll exactly forfeits the pull.
+        # Per 6E2 p87: rolling the Attack Roll exactly forfeits the pull.
         # OCV cost remains (the attacker chose to pull); damage is full.
         return PulledPunchOutcome(
             ocv_modifier=ocv_modifier,

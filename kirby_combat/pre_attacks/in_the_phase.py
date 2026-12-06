@@ -3,13 +3,13 @@
 Three rules the deleted driver (the parked consumer's driver, removed in
 kirby-api 70ad60f) enforced and the engine's loop did not:
 
-1. **A Presence Attack takes No Time** (6E2 p.25, Actions Table: "Make a
-   Presence Attack --- No Time"; p.20: a character may make one or take any
+1. **A Presence Attack takes No Time** (6E2 p.23, Actions Table: "Make a
+   Presence Attack --- No Time"; p.18: a character may make one or take any
    other Action that costs no time even on top of a Full Phase Action).
    The loop spent the attacker's Phase on it, so shouting cost as much as
    shooting and nobody ever did both.
 
-   ONE PER PHASE IS A RULING, NOT THE BOOK. p.20 says Actions that take no
+   ONE PER PHASE IS A RULING, NOT THE BOOK. p.18 says Actions that take no
    time may be performed as many times as he likes. A chooser offered a free
    action with no limit can pick it forever --- the driver's first version
    did exactly that and looped without end --- and the dice of a second
@@ -17,13 +17,13 @@ kirby-api 70ad60f) enforced and the engine's loop did not:
    same moment. So: one Presence Attack per Phase, in his own Phase. Recorded
    here as a GM ruling.
 
-2. **Impressed: he hesitates** (6E2 p.139, at PRE: he pauses long enough that
+2. **Impressed: he hesitates** (6E2 p.137, at PRE: he pauses long enough that
    the attacker may act before him that Phase). `presence_state` has
    folded `yields_to_id` for a long time and nothing read it. Now, at the
    top of his next Phase, if the man who impressed him still has a Phase to
    come in this Segment, he steps back behind him (`PresenceYielded`).
 
-3. **Very impressed: a Half Phase Action only** (6E2 p.139, at PRE+10: he
+3. **Very impressed: a Half Phase Action only** (6E2 p.137, at PRE+10: he
    acts for only a Half Phase in his next Phase).
    `PresenceTier.half_phase` was never read. `half_phase_only` answers it;
    `kirby_combat/action_time.py` gives him one Half Phase instead of two,
@@ -61,7 +61,7 @@ def _since_his_last_phase(session: "CombatSession", combatant_id: str) -> list:
 def _in_this_phase(session: "CombatSession", combatant_id: str) -> list:
     """The log since his last Phase AND within this Segment.
 
-    A Phase never spans Segments (6E2 p.18). A man Holding his Action can
+    A Phase never spans Segments (6E2 p.16). A man Holding his Action can
     make a No-Time Presence Attack out of turn (`loop/reactions.ask_holders`)
     without spending anything, and reading back only to his last
     `PhaseSpent` would count that attack as made in his NEXT Phase ---
@@ -110,7 +110,7 @@ def acted_this_phase(session: "CombatSession", combatant_id: str) -> bool:
     """Has he already taken an Action that left this Phase his?
 
     `phase_already_begun` less the hesitation: a man who stepped back behind
-    the man who impressed him (6E2 p.139) has had his Phase come back to him
+    the man who impressed him (6E2 p.137) has had his Phase come back to him
     without doing anything with it. What is owed before his first choice
     of the Phase (a squad leader's orders, `loop/run.py`) is still owed.
     """
@@ -122,12 +122,12 @@ def acted_this_phase(session: "CombatSession", combatant_id: str) -> bool:
            and getattr(evt, "combatant_id", None) == combatant_id
            for evt in _in_this_phase(session, combatant_id)):
         return True
-    # So does a Zero Phase Multipower reallocation (6E1 p.410).
+    # So does a Zero Phase Multipower reallocation (6E1 p.408).
     from kirby_combat.framework import reallocated_this_phase
 
     if reallocated_this_phase(session, combatant_id):
         return True
-    # A Zero Phase change of identity (Instant Change, 6E1 p.272) leaves
+    # A Zero Phase change of identity (Instant Change, 6E1 p.270) leaves
     # the Phase his in the same way; see `kirby_combat/identity.py`.
     return any(getattr(evt, "kind", None) == "IdentityChanged"
                and getattr(evt, "combatant_id", None) == combatant_id
@@ -157,14 +157,14 @@ def _owed_tiers(session: "CombatSession", combatant_id: str):
 
 
 def hesitation_owed(session: "CombatSession", combatant_id: str) -> str | None:
-    """Who he must let act first this Phase, or None (6E2 p.139)."""
+    """Who he must let act first this Phase, or None (6E2 p.137)."""
     owed = [attacker for rule, attacker in _owed_tiers(session, combatant_id)
             if rule.yields and attacker]
     return owed[-1] if owed else None
 
 
 def half_phase_only(session: "CombatSession", combatant_id: str) -> bool:
-    """Is this Phase limited to a Half Phase Action (6E2 p.139, PRE+10)?"""
+    """Is this Phase limited to a Half Phase Action (6E2 p.137, PRE+10)?"""
     return any(rule.half_phase for rule, _ in _owed_tiers(session, combatant_id))
 
 

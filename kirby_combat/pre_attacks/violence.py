@@ -1,4 +1,4 @@
-"""A violent act is a Presence Attack --- 6E2 p.138's modifiers table.
+"""A violent act is a Presence Attack --- 6E2 p.136's modifiers table.
 
 The engine could always RESOLVE a Presence Attack and always knew what
 the tiers do to a man. What it could not do was notice one happening.
@@ -10,7 +10,7 @@ At the O.K. Corral that showed as seven armed men emptying revolvers into
 Power Lad's hide for twenty-eight Phases, achieving nothing and never
 once wavering. Brave in a way nobody is brave.
 
-The table (6E2 p.138) prices it directly:
+The table (6E2 p.136) prices it directly:
 
     Violent action              +1d6
     Extremely violent action    +2d6
@@ -26,7 +26,7 @@ attacker's dice are. A `Basis` of judgement, quotable in an audit trail.
 """
 from __future__ import annotations
 
-#: 6E2 p.138, the three named rungs. Nothing invents a fourth.
+#: 6E2 p.136, the three named rungs. Nothing invents a fourth.
 VIOLENT = 1
 EXTREMELY_VIOLENT = 2
 INCREDIBLY_VIOLENT = 3
@@ -38,11 +38,11 @@ MAIMING_FRACTION = 0.5
 
 #: Why each rung was chosen, for the audit trail.
 REASONS = {
-    INCREDIBLY_VIOLENT: "the blow left the target dying or dead (6E2 p.138, "
+    INCREDIBLY_VIOLENT: "the blow left the target dying or dead (6E2 p.136, "
                         "'incredibly violent action')",
     EXTREMELY_VIOLENT: "the blow took half or more of the target's BODY in "
-                       "one hit (6E2 p.138, 'extremely violent action')",
-    VIOLENT: "the blow drew blood (6E2 p.138, 'violent action')",
+                       "one hit (6E2 p.136, 'extremely violent action')",
+    VIOLENT: "the blow drew blood (6E2 p.136, 'violent action')",
     0: "no BODY got through; nothing anybody saw was frightening",
 }
 
@@ -80,7 +80,7 @@ class _Speaker:
         self.pre = int(pre or 0)
 
 
-#: 6E2 p.139's ladder, weakest first. `one_level_lighter` walks it.
+#: 6E2 p.137's ladder, weakest first. `one_level_lighter` walks it.
 #:
 #: `overwhelmed` BELONGS HERE and leaving it out was a real bug, caught by
 #: the first test that resolved a big Presence Attack rather than reasoning
@@ -93,9 +93,9 @@ _LADDER = ("no_effect", "impressed", "very_impressed", "awed", "cowed",
 
 
 def one_level_lighter(tier: str) -> str:
-    """One rung down 6E2 p.139's ladder.
+    """One rung down 6E2 p.137's ladder.
 
-    6E2 p.137: a Presence Attack is one level weaker on anyone it was not aimed
+    6E2 p.135: a Presence Attack is one level weaker on anyone it was not aimed
     at. Nobody swung at the onlookers --- the blow was aimed at the
     man it killed --- so what they take is a level lighter than what a
     Presence Attack thrown AT them would have been.
@@ -129,7 +129,7 @@ def presence_from_violence(
     attacker.
 
     WITNESSES ARE EVERY OTHER COMBATANT, which is a simplification and
-    should be said out loud: 6E2 p.137 makes a Presence Attack land on
+    should be said out loud: 6E2 p.135 makes a Presence Attack land on
     everyone who can hear him make it, and this engine
     has a perception layer that could answer that properly. Gating on it
     is the right follow-up; assuming a 5.5m lot is within earshot is fine

@@ -1,7 +1,7 @@
 """Which Weapon Familiarity group each money weapon belongs to.
 
-6E2 p.200: in a Heroic campaign a character using a weapon he has no Weapon
-Familiarity with is -3 OCV with it. 6E1 p.96 sorts weapons into groups
+6E2 p.198: in a Heroic campaign a character using a weapon he has no Weapon
+Familiarity with is -3 OCV with it. 6E1 p.94 sorts weapons into groups
 (Small Arms) and kinds (Handguns); a familiarity with a group covers every
 kind in it, and four kinds are free to everyone. kirby-cost reads what a
 build is familiar with (`kirby_cost.engine.familiarity`); this module says
@@ -132,7 +132,7 @@ def check_statement(session: CombatSession, combatant_id: str,
         named = ", ".join(f"{s.name!r} (id {s.source_id})" for s in missing)
         raise WeaponGroupWrong(
             f"{combatant_id!r}'s statement leaves out {named}: state every "
-            "money weapon's group at once (6E2 p.200)")
+            "money weapon's group at once (6E2 p.198)")
 
 
 def state_weapon_groups(session: CombatSession, combatant_id: str,
@@ -193,7 +193,7 @@ def check_weapon_groups(session: CombatSession) -> None:
                 raise WeaponGroupMissing(
                     f"fighter {cid!r}: money weapon {weapon.name!r} (id "
                     f"{weapon.source_id}) has no stated Weapon Familiarity "
-                    "group (6E2 p.200); state it as the fight starts")
+                    "group (6E2 p.198); state it as the fight starts")
     if any_weapon:
         wf_template()
 

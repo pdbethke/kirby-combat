@@ -1,6 +1,6 @@
 """A horse spooks at gunfire, and a horse that spooks bolts.
 
-THE RULE. Western Hero p.113: a horse not trained for it must make a Presence
+THE RULE. Western Hero p.106: a horse not trained for it must make a Presence
 Roll or take fright and panic. RULING (Peter, 2026-11-27): the roll is made
 each time it is shot at or a shot lands near it, with its Timid complication
 against it (`courage.COWARDLY`, -5 when Strong, the penalty `nerve` already

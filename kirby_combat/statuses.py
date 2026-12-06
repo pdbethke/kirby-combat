@@ -82,7 +82,7 @@ STUNNED = "stunned"
 # `resolve_attack_in_session` (actions/recording.py) records the result on
 # the event log as an `ActionResolved` whose `result_payload["status_changes"]`
 # carries "Stunned"; `_is_stunned` below folds that back out. See
-# `statuses_for`'s docstring for the clear edge (6E2 p.107).
+# `statuses_for`'s docstring for the clear edge (6E2 p.105).
 #
 # `mental/mental_blast.py:45`'s own `target_stunned` (mental attacks) used
 # to be a SEPARATE computation that nothing recorded onto the event log
@@ -114,7 +114,7 @@ KNOCKED_OUT = "knockedOut"
 # knocked out). See `_is_knocked_out_from_payload`'s docstring for why its
 # clear edge is deliberately conservative rather than latching. The third
 # source exists because that clear edge (`RecoveryTaken`) fires for EVERY
-# combatant unconditionally at every Turn wrap (6E2 p.131), corpses
+# combatant unconditionally at every Turn wrap (6E2 p.129), corpses
 # included, so the payload fold alone would clear KNOCKED_OUT out from
 # under a DEAD combatant within one Turn -- reproducing the exact
 # contradiction above, just delayed. DEAD never clears (see below), so
@@ -138,16 +138,16 @@ DEAD = "dead"
 # never clears (see `statuses_for`'s docstring).
 
 RECOVERING_FROM_STUNNED = "recoveringFromStunned"
-# 6E2 p.39's condition-modifier table gives this its OWN named row,
+# 6E2 p.37's condition-modifier table gives this its OWN named row,
 # separate from "Stunned" -- Recovering from Stunned: DCV halved, Hit Location
 # modifiers halved -- the SAME penalty as Stunned outright, but the book treats
-# it as its own condition, not a lingering tail of the first. 6E2 p.107,
+# it as its own condition, not a lingering tail of the first. 6E2 p.105,
 # "RECOVERING FROM BEING STUNNED": In his next full Phase after being Stunned he
 # is no longer Stunned when his DEX comes up, but still cannot act until the
 # Phase after; recovering is all he does that Phase.
 #
 # Named for camelCase-multiword parity with KNOCKED_OUT ("knockedOut")
-# rather than a Stunned-prefixed variant -- this is p.39's own name for a
+# rather than a Stunned-prefixed variant -- this is p.37's own name for a
 # distinct row, not a qualifier on STUNNED.
 #
 # Coherence gap this closes (found by `examples/stunned.py` step 5, the
@@ -176,15 +176,15 @@ ENTANGLED = "entangled"
 # and 1/2 OCV).
 
 GRAB = "grab"
-# 6E2 p67 SS USING GRAB (maneuver table p62). See
+# 6E2 p62 SS GRAB (maneuver table p56). See
 # kirby_combat.actions.grab.Grab.is_grabbed.
 
 ABORTED = "aborted"
 # A state description, not itself a single cited rule: true whenever a
 # combatant has declared an abort this phase (Dodge, Block, or Dive for
 # Cover), forfeiting their next action. The underlying maneuvers each carry
-# their own citation -- Block 6E2 p59 SS USING BLOCK
-# (kirby_combat/actions/reactive/block.py), Dive for Cover 6E2 p87 SS USING
+# their own citation -- Block 6E2 p57 SS USING BLOCK
+# (kirby_combat/actions/reactive/block.py), Dive for Cover 6E2 p85 SS USING
 # DIVE FOR COVER (kirby_combat/actions/dive_for_cover.py), Dodge per the
 # maneuver table (kirby_combat/tables.py "martial_dodge" /
 # kirby_combat/actions/reactive/dodge.py, no page cited in source) -- but
@@ -192,7 +192,7 @@ ABORTED = "aborted"
 # See kirby_combat.actions.reactive.abort.is_aborting /
 # session.timeline.aborted_this_phase.
 #
-# It falls off when the Phase he gave up has passed: 6E2 p.24, "HOW TO
+# It falls off when the Phase he gave up has passed: 6E2 p.22, "HOW TO
 # ABORT AN ACTION" (may not Abort again or do anything else until the Phase he
 # gave up has gone by). This used to be a one-way latch that nothing cleared, so
 # one Dodge read as "aborted for the rest of the fight". `aborted_this_phase` is
@@ -200,7 +200,7 @@ ABORTED = "aborted"
 # one Phase longer, is read off the same window by `Dodge.dcv_bonus`.
 
 HOLDING = "holding"
-# 6E2 p61 SS HOLD AN ACTION -- phase consumed, waiting on a declared trigger.
+# 6E2 p59 SS HOLD AN ACTION -- phase consumed, waiting on a declared trigger.
 # See kirby_combat/actions/held_action.py (HeldActionDeclared without a
 # matching HeldActionReleased).
 
@@ -208,17 +208,17 @@ PRONE = "prone"
 
 FLEEING = "fleeing"
 SURRENDERED = "surrendered"
-# Western Hero p.128 / 6E2 p.139: a man who failed his PRE Roll with his side
+# Western Hero p.121 / 6E2 p.137: a man who failed his PRE Roll with his side
 # breaking runs, or, cornered, surrenders (`kirby_combat/nerve.py`, folded off
 # its `NerveRolled`).
 
 FLINCHING = "flinching"
-# 6E2 p.110 WOUNDING (optional) -- a failed EGO Roll after taking BODY: cannot
+# 6E2 p.108 WOUNDING (optional) -- a failed EGO Roll after taking BODY: cannot
 # attack in his next Phase. Folded by `wounds.flinching`
 # off the attack row's ``wounding`` payload until he spends a Phase.
 
 IN_THE_AIR = "inTheAir"
-# 6E2 p.87 DIVE FOR COVER, FAILED -- he is "in the air" at his starting
+# 6E2 p.85 DIVE FOR COVER, FAILED -- he is "in the air" at his starting
 # point until his next Phase, when he lands prone. His DCV does not change;
 # Knockback against him is rolled with 1d6 less (`impact.knockback_dice_for`
 # reads this id). Folded by `_is_in_the_air` off the `DivedForCover` event.
@@ -228,8 +228,8 @@ IN_THE_AIR = "inTheAir"
 #: on the ground (a martial maneuver's Target Falls / You Fall). Folded by
 #: `_is_prone` beside Trip's own `is_prone_after`.
 FELL = "fell"
-# 6E2 p.67 TRIP -- knocked off your feet. A prone man is at 1/2 DCV against
-# anybody standing and at -2 OCV himself (6E2 p.51, p.129), applied by
+# 6E2 p.83 TRIP -- knocked off your feet. A prone man is at 1/2 DCV against
+# anybody standing and at -2 OCV himself (6E2 p.49, p.127), applied by
 # `cv_modifiers._ground_cv_modifiers`. (This note used to say "+2 OCV from
 # melee attackers", which no page says.) Set by Trip, a martial Target Falls,
 # Knockback, a Throw and a fall (`statuses.FELL`, `kirby_combat.impact`).
@@ -247,8 +247,8 @@ FELL = "fell"
 #
 # WHEN IT CLEARS: when he gets up. A `StatusEffectsChanged` naming this
 # combatant with PRONE among its `removed` ids clears the flag, and two things
-# write one (`kirby_combat.standing`): the `stand_up` action (6E2 p.51's Half
-# Phase) and a Breakfall roll at the top of his Phase (6E1 p.68's Zero Phase
+# write one (`kirby_combat.standing`): the `stand_up` action (6E2 p.49's Half
+# Phase) and a Breakfall roll at the top of his Phase (6E1 p.66's Zero Phase
 # stand-up). There is no clearing by duration -- a man knocked down stays down
 # until he gets up.
 #
@@ -373,7 +373,7 @@ FOUNDRY_ID: dict[str, str] = {
 # this module already reads elsewhere) and against 6E1's own Foundry-side
 # HERO condition coverage -- neither defines any wire id for "recovering
 # from being Stunned" as its own condition (Foundry's Stunned handling is
-# a single `stunnedEffect`; the 6E2 p.39 table row this engine models has
+# a single `stunnedEffect`; the 6E2 p.37 table row this engine models has
 # no Foundry-side counterpart at all). This is expected and fine per the
 # module docstring, not an oversight -- Foundry's list is a coverage
 # reference, never the authority on what Kirby is allowed to define.
@@ -383,18 +383,18 @@ NO_FOUNDRY_EQUIVALENT: frozenset[str] = frozenset({RECOVERING_FROM_STUNNED})
 # Known-unmodelled -- Foundry ids for HERO Sense Groups this engine does not
 # produce yet (coverage reference only; §3b of the design doc)
 #
-# HERO 6E1 p.211 ("SENSE GROUPS") lists the Sense Groups: "Hearing Group;
+# HERO 6E1 p.209 ("SENSE GROUPS") lists the Sense Groups: "Hearing Group;
 # Mental Group; Radio Group; Sight Group; Smell/Taste Group: Normal Smell,
-# Normal Taste; Touch Group; Unusual Group: Active Sonar." (6E1 p.279 is a
+# Normal Taste; Touch Group; Unusual Group: Active Sonar." (6E1 p.277 is a
 # different table -- sense-group Flash/Images COST, not the enumeration --
 # and is not the citation for this claim.) This engine's perception.py:20-24
 # models five of those seven (sight, hearing, mental, radio, smell/taste);
 # it does not model Touch or Unusual (Active Sonar) as sense groups a Flash
 # can target. Foundry already has ids for several conditions in this space:
 #
-#   touchSenseDisabled              -- Flash vs the Touch Group (6E1 p.211)
+#   touchSenseDisabled              -- Flash vs the Touch Group (6E1 p.209)
 #   sonarSenseDisabled               -- Flash vs the Unusual Group / Active
-#                                        Sonar (6E1 p.211)
+#                                        Sonar (6E1 p.209)
 #   spatialAwarenessSenseDisabled    -- Spatial Awareness, a Targeting Sense
 #                                        this engine currently files under
 #                                        the Sight group (perception.py
@@ -444,7 +444,7 @@ def _is_prone(session: "CombatSession", combatant_id: str) -> bool:
     """Fold Prone's SET/CLEAR edges out of the event log.
 
     SET: an ``ActionResolved`` whose payload names this combatant as the
-    ``target_id`` of a landed ``trip`` (6E2 p.67) that the target did not
+    ``target_id`` of a landed ``trip`` (6E2 p.83) that the target did not
     stay standing through. ``is_prone_after`` is the resolver's single
     answer to that question -- it already accounts for the Acrobatics save
     (a house rule; see ``loop/resolvers._resolve_trip``), so this fold does
@@ -461,7 +461,7 @@ def _is_prone(session: "CombatSession", combatant_id: str) -> bool:
     for evt in session.event_log:
         kind = getattr(evt, "kind", None)
         if kind == "DivedForCover" and getattr(evt, "combatant_id", None) == combatant_id:
-            # 6E2 p.87: a dive ends prone --- at once if it made its DEX
+            # 6E2 p.85: a dive ends prone --- at once if it made its DEX
             # Roll, at his next Phase if it did not (`_is_in_the_air`
             # holds him off the ground until then, below).
             prone = True
@@ -473,7 +473,7 @@ def _is_prone(session: "CombatSession", combatant_id: str) -> bool:
                 and payload.get("is_prone_after", payload.get("hit"))
             ):
                 prone = True
-            # A martial maneuver's falls (6E2 p.94: Legsweep and Martial
+            # A martial maneuver's falls (6E2 p.92: Legsweep and Martial
             # Throw's "Target Falls", Sacrifice Throw's "You Fall"). Written
             # by `loop/resolvers._resolve_maneuver` as the ids that went
             # down, so this fold reads a fact rather than re-deriving it.
@@ -489,14 +489,14 @@ def _is_prone(session: "CombatSession", combatant_id: str) -> bool:
 
 
 def _is_in_the_air(session: "CombatSession", combatant_id: str) -> bool:
-    """Is he still "in the air" from a failed Dive for Cover (6E2 p.87)?
+    """Is he still "in the air" from a failed Dive for Cover (6E2 p.85)?
 
     SET: his latest ``DivedForCover`` failed.
 
-    CLEAR: he lands prone at his next Phase (6E2 p.87). His Phase
+    CLEAR: he lands prone at his next Phase (6E2 p.85). His Phase
     has begun when its slot is the first unspent one in this Segment's
     order, and has passed once a ``PhaseSpent`` for him follows the dive.
-    The next Phase is usually the one the dive's Abort gave up (6E2 p.24),
+    The next Phase is usually the one the dive's Abort gave up (6E2 p.22),
     which the loop spends for him; with a Held Action it is the next one he
     keeps.
     """
@@ -517,19 +517,19 @@ def _is_in_the_air(session: "CombatSession", combatant_id: str) -> bool:
 
 
 #: The `PhaseSpent.reason` for the Phase a Stunned man spends recovering
-#: (6E2 p.107: recovering is all he does that Phase).
+#: (6E2 p.105: recovering is all he does that Phase).
 STUN_RECOVERY = "stunned"
 
 
 def stun_lands(session: "CombatSession", combatant_id: str, evt, *,
                con: int) -> bool:
-    """Does this row Stun him (6E2 p.106)? The SET edge, in one place.
+    """Does this row Stun him (6E2 p.104)? The SET edge, in one place.
 
     An ``ActionResolved`` naming him (``"target_id"``, written by
     ``resolve_attack_in_session``) whose ``"status_changes"`` holds
     ``"Stunned"`` (STUN done exceeds CON, `determine_status_changes`); or
     one naming him that brings a coordinated strike's POOL over his CON
-    (6E2 p.46 + p.106; `coordination.pools_into_a_stun`), checked as each
+    (6E2 p.44 + p.104; `coordination.pools_into_a_stun`), checked as each
     attack lands so the Stun appears the moment the total first exceeds
     CON. ``con`` is his CON, stated by the caller.
     """
@@ -549,7 +549,7 @@ def stun_lands(session: "CombatSession", combatant_id: str, evt, *,
 def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
     """Fold Stunned's SET/CLEAR edges out of the event log (Task 4).
 
-    A SECOND SET SOURCE, added 2026-09-07: a coordinated strike (6E2 p.46).
+    A SECOND SET SOURCE, added 2026-09-07: a coordinated strike (6E2 p.44).
     Its participants' STUN pools against CON, so a Stun can exist that no
     single attack's `status_changes` ever named -- two blows that each fall
     short of CON together exceed it, which is the entire reason to
@@ -564,7 +564,7 @@ def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
     ``stun_dealt > con``).
 
     CLEAR (APPROXIMATE -- clears a Phase-fraction early; see below): 6E2
-    p.107, "RECOVERING FROM BEING STUNNED" -- In his next full Phase after
+    p.105, "RECOVERING FROM BEING STUNNED" -- In his next full Phase after
     being Stunned he is no longer Stunned when his DEX comes up and has his
     full DCV back, but he still cannot act until the Phase after; recovering is
     all he does that Phase. The precise rule clears Stunned PARTWAY
@@ -632,7 +632,7 @@ def _is_stunned(session: "CombatSession", combatant_id: str) -> bool:
             # HIS RECOVERY PHASE WAS IN THE SEGMENT HE WAS HIT IN. Stunned
             # before his own DEX came up in Segment N, his Phase in N is
             # His next full Phase after being Stunned
-            # (6E2 p.107) --- and no `SegmentAdvanced` marks it, so the loop
+            # (6E2 p.105) --- and no `SegmentAdvanced` marks it, so the loop
             # records the forfeit and this reads it.
             stunned = False
     return stunned
@@ -644,7 +644,7 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     below -- read the CORRECTED WINDOW section before touching this
     function again).
 
-    6E2 p.106, "Stunning": a man Stunned or recovering from it takes no Actions
+    6E2 p.104, "Stunning": a man Stunned or recovering from it takes no Actions
     and no Recoveries (bar the free Post-Segment 12 one), cannot move, and is
     not affected by Presence Attacks. -- this is a WIDER window than the
     ``stunned`` status id above: ``_is_stunned`` clears at the START of the
@@ -654,7 +654,7 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     explicitly extended to "recovering from being Stunned" as its own
     named state, by the same sentence that lists it.
 
-    **CORRECTED WINDOW (6E2 p.107, quoted in full, since an earlier
+    **CORRECTED WINDOW (6E2 p.105, quoted in full, since an earlier
     version of this function got the edge wrong by a whole Phase):**
 
     > in his next full Phase after being Stunned he is no longer Stunned when
@@ -707,7 +707,7 @@ def stunned_or_recovering_for(session: "CombatSession", combatant_id: str) -> bo
     model this branch does not have, not a change to this fold.
 
     The single source of truth for this window -- ``cv_modifiers.py``'s
-    Stunned CV penalty (6E2 p.39: the SAME DCV-1/2/hit-location-1/2 row
+    Stunned CV penalty (6E2 p.37: the SAME DCV-1/2/hit-location-1/2 row
     for "recovering from being Stunned" as for "Stunned" outright) reads
     this function rather than re-deriving the fold, so the two consumers
     (a CV penalty, an action denial) cannot silently drift to different
@@ -771,9 +771,9 @@ def _is_recovering_from_stunned(session: "CombatSession", combatant_id: str) -> 
     ``stunned_or_recovering_for`` was still gating the CV penalty and the
     Abort denial).
 
-    6E2 p.39's condition table gives "Recovering from being Stunned" its
+    6E2 p.37's condition table gives "Recovering from being Stunned" its
     own named row (DCV 1/2, hit locations 1/2 -- identical to "Stunned"),
-    and 6E2 p.107 narrates the same window: recovering is all he does that Phase.
+    and 6E2 p.105 narrates the same window: recovering is all he does that Phase.
     """
     return stunned_or_recovering_for(session, combatant_id) and not _is_stunned(
         session, combatant_id
@@ -797,7 +797,7 @@ def _is_dead(session: "CombatSession", combatant_id: str) -> bool:
                 and "Dead" in payload.get("status_changes", ())
             ):
                 return True
-        # A minor NPC dead by one of 6E2 p.121-122's rules (`mooks.py`).
+        # A minor NPC dead by one of 6E2 p.119-120's rules (`mooks.py`).
         elif evt.kind == "MinorFoeKilled" and evt.combatant_id == combatant_id:
             return True
     return False
@@ -835,13 +835,13 @@ def _is_knocked_out_from_payload(session: "CombatSession", combatant_id: str) ->
     rule (like STUNNED). Reasoning:
 
     - Being Knocked Out is not a fixed-duration condition the way Stunned
-      is (6E2 p.107 names an exact clearing Segment). It ends when STUN
+      is (6E2 p.105 names an exact clearing Segment). It ends when STUN
       rises back above 0 -- a live-vitals fact this fold, deliberately,
       never reconstructs (that would mean replaying a full STUN ledger
       from the log, which is a materially bigger derivation this task
       does not attempt, and would duplicate what live vitals already
       answer correctly whenever a caller DOES mutate them).
-    - ``RecoveryTaken`` (6E2 p.131, "POST-SEGMENT 12 RECOVERY") is the one
+    - ``RecoveryTaken`` (6E2 p.129, "POST-SEGMENT 12 RECOVERY") is the one
       log event that represents STUN being restored, so it is the most
       rule-relevant signal available for "this combatant may have
       recovered" -- but seeing the event proves neither that enough STUN
@@ -895,7 +895,7 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
       in 6E2 lets that reverse. This closes a real bug: without it, a
       lethal hit's KNOCKED_OUT (sourced from the payload fold) clears on
       the next ``RecoveryTaken`` -- emitted for every combatant
-      unconditionally at every Turn wrap, 6E2 p.131 -- while DEAD never
+      unconditionally at every Turn wrap, 6E2 p.129 -- while DEAD never
       clears, so the combatant would read back as dead-but-not-knocked-out
       within at most one Turn (12 Segments).
     - Entangled: ``Entangle.is_entangled(session, combatant_id)``
@@ -906,7 +906,7 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
       layers for the same fact risks them drifting out of sync, so this
       picks one.
     - Grabbed: ``Grab.is_grabbed(session, combatant_id)``
-      (``actions/grab.py``, 6E2 p67 SS USING GRAB) -- same reasoning.
+      (``actions/grab.py``, 6E2 p62 SS USING GRAB) -- same reasoning.
     - Flashed: ``Flash.is_flashed(session, combatant_id)``
       (``actions/flash.py``, HERO 6E1) -- same reasoning; the ``session
       .effects.FlashState.is_flashed`` property is the alternate layer, not
@@ -915,9 +915,9 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
       flashed in two groups gets both ids, never collapsed to one.
     - Aborted: ``session.timeline.aborted_this_phase`` (``session/timeline
       .py``), the ids inside an Abort's lockout, derived from
-      ``Timeline.aborts`` and the clock (6E2 p.24).
+      ``Timeline.aborts`` and the clock (6E2 p.22).
     - Holding: ``HeldAction.get_pending(session, combatant_id)``
-      (``actions/held_action.py``, 6E2 p61 SS HOLD AN ACTION) -- **not**
+      (``actions/held_action.py``, 6E2 p59 SS HOLD AN ACTION) -- **not**
       ``session.timeline.held_actions``, despite that field's name and
       shape looking like the obvious source: nothing in this codebase ever
       appends to it (``apply_event``'s ``HeldActionDeclared`` branch is a
@@ -929,7 +929,7 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
     - Stunned: ``_is_stunned(session, combatant_id)`` (this module) --
       folds ``ActionResolved.result_payload["status_changes"]`` (set,
       written by ``resolve_attack_in_session``) against ``SegmentAdvanced``
-      (clear, 6E2 p.107 -- see that function's docstring for the exact
+      (clear, 6E2 p.105 -- see that function's docstring for the exact
       SET/CLEAR fold). Covers a mental Stunned too, as of
       ``resolve_mental_blast_in_session`` (``actions/recording.py``,
       commit ``df2486c``) -- ``_is_stunned`` reads
@@ -938,7 +938,7 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
       physical one's does.
     - Recovering from being Stunned:
       ``_is_recovering_from_stunned(session, combatant_id)`` (this
-      module) -- 6E2 p.39's own separate condition-table row for this
+      module) -- 6E2 p.37's own separate condition-table row for this
       window (see ``RECOVERING_FROM_STUNNED``'s and
       ``_is_recovering_from_stunned``'s docstrings). Folded via an
       ``elif`` against ``_is_stunned`` immediately above, so ``STUNNED``
@@ -1054,17 +1054,17 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
         # site too, rather than relying only on the callee's own guarantee.
         statuses.add(RECOVERING_FROM_STUNNED)
 
-    # 6E2 p.67 -- knocked off your feet by a Trip. Independent of the Stunned
+    # 6E2 p.83 -- knocked off your feet by a Trip. Independent of the Stunned
     # chain above and deliberately its own `if`: a combatant can be Stunned
     # AND prone, and folding it into that if/elif would make one hide the
     # other. Its consumers (`scene/cover.py`, `actions/martial_arts.py`)
     # predate this by a long way; what they lacked was a source.
     if _is_prone(session, combatant_id):
         statuses.add(PRONE)
-    # 6E2 p.87: a failed Dive for Cover, not yet landed.
+    # 6E2 p.85: a failed Dive for Cover, not yet landed.
     if _is_in_the_air(session, combatant_id):
         statuses.add(IN_THE_AIR)
-    # Western Hero p.128: broken nerve (`nerve.nerve_state`).
+    # Western Hero p.121: broken nerve (`nerve.nerve_state`).
     from kirby_combat.nerve import FLED, SURRENDERED as _SURR, nerve_state
 
     broken = nerve_state(session, combatant_id)
@@ -1072,7 +1072,7 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
         statuses.add(FLEEING)
     elif broken == _SURR:
         statuses.add(SURRENDERED)
-    # 6E2 p.110: flinching from a wound, until his next Phase is spent.
+    # 6E2 p.108: flinching from a wound, until his next Phase is spent.
     from kirby_combat.wounds import flinching
 
     if flinching(session, combatant_id):
@@ -1085,7 +1085,7 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
         # state "dead but conscious/acting", so DEAD => KNOCKED_OUT always,
         # regardless of what the KO sources above concluded. This closes a
         # real coherence gap found in review: `_is_knocked_out_from_payload`
-        # clears on the very next `RecoveryTaken` (6E2 p.131's Post-Segment
+        # clears on the very next `RecoveryTaken` (6E2 p.129's Post-Segment
         # 12 Recovery, emitted for EVERY combatant unconditionally on every
         # Turn wrap -- `encounter.py::_apply_post_12_recovery` -- corpses
         # included), while `_is_dead` never clears. Without this line, a
@@ -1108,7 +1108,7 @@ def statuses_for(session: "CombatSession", combatant_id: str) -> frozenset[str]:
 
         # DEAD also implies NOT recovering-from-Stunned (review finding,
         # ``2026-08-28-conditions-must-bite`` final-fix pass): "recovering"
-        # names an active process -- 6E2 p.107, recovering is all he does that
+        # names an active process -- 6E2 p.105, recovering is all he does that
         # Phase -- and a corpse cannot undertake any process, active or passive.
         # Without this, a lethal hit followed by one at-Phase `SegmentAdvanced`
         # produces ``{dead, knockedOut, recoveringFromStunned}``, which names an

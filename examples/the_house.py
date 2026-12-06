@@ -1,6 +1,6 @@
 """The house, and the base — a Scene at rest, a Scene keeping time.
 
-6E2 p.8, "COMBAT AND NONCOMBAT TIME": outside a fight (or a chase or the like
+6E2 p.6, "COMBAT AND NONCOMBAT TIME": outside a fight (or a chase or the like
 that must be run step by step) the GM need not track time and distance exactly.
 Most of a campaign is NOT combat. Five people cooking dinner
 and doing chores in a house is a perfectly ordinary scene, and it needs
@@ -11,15 +11,15 @@ This example builds one Campaign, one World, and TWO Scenes in it:
   The house -- five occupants placed, going about their day. It has NO
   Encounter at all (`scene.encounter is None`). There is no Turn to be
   on, no Segment to advance, nothing that can tick a clock. That is not
-  a hole in the model -- it is the resting state 6E2 p.8 describes, and
+  a hole in the model -- it is the resting state 6E2 p.6 describes, and
   this example's whole point is to show it is a complete, valid Scene on
   its own, not a stub waiting for combat to fill it in.
 
   The base -- a Scene where a fight (or at least something that needs
   Segment-level accounting) is underway, so it carries an Encounter.
-  Combat begins on Segment 12 (6E2 p.20, "BEGINNING COMBAT"), which is
+  Combat begins on Segment 12 (6E2 p.18, "BEGINNING COMBAT"), which is
   why `Encounter.segment` defaults to 12; a Turn is 12 Segments (6E2
-  p.18, "SEGMENT"), so advancing the clock past Segment 12 wraps to
+  p.16, "SEGMENT"), so advancing the clock past Segment 12 wraps to
   Segment 1 of the next Turn. `Encounter.advance_segment(roller=None)` is exercised
   here to show that wrap happening.
 
@@ -59,7 +59,7 @@ def describe(scene: Scene) -> None:
     print(f"  Scene {scene.id!r} ({scene.name})")
     if scene.encounter is None:
         print("    encounter: None -- no Turn, no Segment, nothing ticking.")
-        print("    (6E2 p.8: this is the normal resting state of a place.)")
+        print("    (6E2 p.6: this is the normal resting state of a place.)")
     else:
         enc = scene.encounter
         print(f"    encounter: Turn {enc.turn}, Segment {enc.segment}")
@@ -93,7 +93,7 @@ def main() -> None:
         walls=[],
         hazards=[],
         ambient=AmbientConditions(),
-        encounter=Encounter(id="base-encounter"),  # Turn 1, Segment 12 (6E2 p.20)
+        encounter=Encounter(id="base-encounter"),  # Turn 1, Segment 12 (6E2 p.18)
     )
 
     world = World(id="haven-city", name="Haven City", scenes=[house, base])
@@ -166,7 +166,7 @@ def main() -> None:
     print(f"    base.encounter is None  : {base.encounter is None}")
     print("\n  A house at rest and a base under fire live in the same World,")
     print("  built from the same Scene class, told apart by nothing more than")
-    print("  whether time is being counted precisely (6E2 p.8).")
+    print("  whether time is being counted precisely (6E2 p.6).")
 
     rule("END")
 

@@ -67,7 +67,7 @@ class Situation:
     #: reading that as "out of reach" would silently disable every melee
     #: tactic in the catalogue's own suite. See `in_reach`.
     distances_m: dict[str, float] = field(default_factory=dict)
-    #: The actor's effective melee reach in metres (6E2 p.56; 1m base).
+    #: The actor's effective melee reach in metres (6E2 p.54; 1m base).
     reach_m: float = 1.0
     scene_features: list[Any] = field(default_factory=list)  # CoverFeature etc.
     current_segment: int = 0
@@ -81,7 +81,7 @@ class Situation:
     #: not: `threat` falls back to what is visible without it.
     session: Any = None
     #: Why he is being asked OUTSIDE his own Phase (`loop.chooser.OutOfTurn`):
-    #: an attack is coming and he may Abort to a defence (6E2 p.23-24), or
+    #: an attack is coming and he may Abort to a defence (6E2 p.21-22), or
     #: somebody's Phase is starting and he holds an Action. None in his own
     #: Phase. Without it no tactic could tell the Abort question from a
     #: Phase, so the abort page carried no doctrine at all (2026-11-27).

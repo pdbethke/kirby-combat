@@ -1,7 +1,7 @@
 """Stunned — a condition that bites.
 
 Most VTTs let a "Stunned" tag sit on a token as decoration: it's true, and
-nothing downstream reads it. HERO 6E does not allow that. 6E2 p.106,
+nothing downstream reads it. HERO 6E does not allow that. 6E2 p.104,
 "Stunning": a single attack that deals more STUN than the target's CON
 Stuns him, and the moment that happens the rules take three things away
 at once — his DCV and DMCV, his Abort, and his next Phase — while
@@ -85,7 +85,7 @@ STEELWRIGHT = StatBlockCombatant(
 )
 
 # CON 15, no defenses, DCV 9 / DMCV 7 — the same values 20 STUN could
-# shrug off but 36 cannot (6E2 p.106: "exceeds his CON", not "meets").
+# shrug off but 36 cannot (6E2 p.104: "exceeds his CON", not "meets").
 BOB = StatBlockCombatant(
     id="bob", name="Bob",
     ocv=8, dcv=9, omcv=5, dmcv=7,
@@ -111,7 +111,7 @@ def main() -> None:
     ).start(), TERMS)
 
     # ── 1. A hit that Stuns ───────────────────────────────────────────────
-    rule("1. A hit that Stuns — 6E2 p.106")
+    rule("1. A hit that Stuns — 6E2 p.104")
     print(f"  {BOB.name}: CON {BOB.con}, no PD/ED — anything over 15 STUN Stuns him.")
 
     # Fixed dice (no `random`): to-hit [3,3,3] -> roll 9, 8+11-9=10 >= DCV 9,
@@ -125,7 +125,7 @@ def main() -> None:
         dice=DiceValues(
             to_hit=[3, 3, 3],
             damage=[3, 2, 3, 2, 3, 2, 1, 2, 1, 1],
-            # The 2d6 Knockback roll (6E2 p.116): 12 against 8 BODY,
+            # The 2d6 Knockback roll (6E2 p.114): 12 against 8 BODY,
             # so nobody is knocked anywhere and the example is about STUN.
             knockback=[6, 6],
         ), shots_fired=1,
@@ -145,12 +145,12 @@ def main() -> None:
           f"{effective_ocv_for(session, 'bob'):>6}"
           f"{effective_dcv_for(session, 'bob'):>6}"
           f"{effective_dmcv_for(session, 'bob'):>6}")
-    print("\n  OCV is untouched (6E2 p.106 names only DCV and DMCV); both")
-    print("  defensive CVs are halved and rounded up (6E2 p.39).")
+    print("\n  OCV is untouched (6E2 p.104 names only DCV and DMCV); both")
+    print("  defensive CVs are halved and rounded up (6E2 p.37).")
 
     # ── 3. An Abort refused ──────────────────────────────────────────────
     rule("3. Abort to Dodge — REFUSED")
-    print("  6E2 p.106: a Stunned man may not even Abort to a defensive Action.")
+    print("  6E2 p.104: a Stunned man may not even Abort to a defensive Action.")
     try:
         Dodge.declare(session, "bob")
         print("  Dodge.declare succeeded -- THIS WOULD BE THE BUG.")
@@ -159,7 +159,7 @@ def main() -> None:
 
     # ── 4. The free Post-Segment 12 Recovery still arrives ─────────────────
     rule("4. Segment 12 wraps — the free Post-Segment 12 Recovery")
-    print("  6E2 p.131: everyone, Stunned men included, takes the free")
+    print("  6E2 p.129: everyone, Stunned men included, takes the free")
     print("  Post-Segment 12 Recovery.")
 
     # Bob's STUN HAS moved: `apply_event` folds the `VitalsChanged` the
@@ -189,14 +189,14 @@ def main() -> None:
     show_statuses(session, "bob", "bob")
     print("\n  Still Stunned by statuses_for (Segment 1 isn't one of bob's own")
     print("  Phases -- SPD 4 -> Segments 3/6/9/12), yet the free Recovery")
-    print("  reached him anyway. That is not a contradiction: p.131's free")
-    print("  Recovery is explicitly carved out from the p.106 denial, not an")
+    print("  reached him anyway. That is not a contradiction: p.129's free")
+    print("  Recovery is explicitly carved out from the p.104 denial, not an")
     print("  exception to it.")
 
     # ── 5. The recovery Phase itself is consumed ────────────────────────────
-    rule("5. Segment 3 — bob's own Phase, spent recovering (6E2 p.107)")
-    print("  6E2 p.107: recovering is all he does that Phase.")
-    print('  6E2 p.39: the SAME DCV/hit-location 1/2 penalty')
+    rule("5. Segment 3 — bob's own Phase, spent recovering (6E2 p.105)")
+    print("  6E2 p.105: recovering is all he does that Phase.")
+    print('  6E2 p.37: the SAME DCV/hit-location 1/2 penalty')
     print('  is given its own row for "Recovering from being Stunned" --')
     print("  it does not lift the instant the narrower `stunned` id clears.")
 
@@ -213,7 +213,7 @@ def main() -> None:
     except ValueError as exc:
         print(f"  Dodge.declare STILL raises: {exc}")
     print("\n  Read side by side: 'stunned' is gone from the status set above,")
-    print("  but 'recoveringFromStunned' has taken its place -- 6E2 p.39's")
+    print("  but 'recoveringFromStunned' has taken its place -- 6E2 p.37's")
     print("  own named row for this window (same 1/2 DCV/hit-location")
     print("  penalty as Stunned outright). The Abort is still refused and")
     print("  the DCV penalty is still live, and now the status set actually")
@@ -223,8 +223,8 @@ def main() -> None:
 
     # ── 6. Fully recovered — right after the recovery Segment, not bob's
     #      NEXT Phase ──────────────────────────────────────────────────────
-    rule("6. Segment 4 — fully recovered (6E2 p.107's example (the hero))")
-    print('  6E2 p.107\'s own worked example (the hero, DEX 20 SPD 3, Stunned')
+    rule("6. Segment 4 — fully recovered (6E2 p.105's example (the hero))")
+    print('  6E2 p.105\'s own worked example (the hero, DEX 20 SPD 3, Stunned')
     print('  Segment 6) restores full DCV and allows the Abort in Segments 9,')
     print('  10, and 11 -- all THREE Segments between her recovery Phase')
     print('  (Segment 8) and her next full Phase (Segment 12), not merely at')

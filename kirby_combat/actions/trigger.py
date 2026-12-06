@@ -1,6 +1,6 @@
 """Trigger — a stored action that fires when a condition matches a CombatEvent.
 
-Per 6E1 p366-368 §Trigger. A Trigger is purchased as a Power Advantage; the
+Per 6E1 p349-352 §Trigger. A Trigger is purchased as a Power Advantage; the
 combatant pre-arranges an action (e.g., a held Energy Blast) that resolves
 automatically when the trigger condition is satisfied by an in-game event.
 

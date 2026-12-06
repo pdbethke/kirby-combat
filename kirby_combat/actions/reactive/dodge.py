@@ -22,7 +22,7 @@ class Dodge:
     def dcv_bonus(session: CombatSession, combatant_id: str) -> int:
         """Return +3 while his Dodge is standing, else 0.
 
-        6E2 p.24: what he aborted to lasts until the Phase after his next
+        6E2 p.22: what he aborted to lasts until the Phase after his next
         the one he gave up --- longer than the lockout, which is why this
         reads the Abort's own window rather than `is_aborting`. The window
         is closed by `apply_event`; his latest Abort is the only one held,
@@ -31,7 +31,7 @@ class Dodge:
         window = session.timeline.aborts.get(combatant_id)
         if window is None or window.to_action != "dodge":
             return 0
-        # MARTIAL DODGE FEEDS THE PLAIN DODGE (6E2 p.93: +5 against the
+        # MARTIAL DODGE FEEDS THE PLAIN DODGE (6E2 p.91: +5 against the
         # plain maneuver's +3). Read off his own sheet at the moment the
         # bonus is asked for; see `actions/reactive/martial.py`.
         from kirby_combat.actions.reactive.martial import dodge_maneuver

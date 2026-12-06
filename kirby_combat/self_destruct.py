@@ -9,14 +9,14 @@ of two cases. A Self Only Aid or Healing is not a self-destruct and is not
 touched: only a damaging attack power (`AttackPower.self_only`) is read.
 
 (a) CAPTURE IS IMMINENT: he is Entangled (physically or by Mental Paralysis,
-    both Entangles, 6E1 p.219) or Grabbed (6E2 p.64). He was told to avoid
+    both Entangles, 6E1 p.217) or Grabbed (6E2 p.62). He was told to avoid
     capture, and a man held is a man about to be taken.
 
 (b) HE JUDGES THE SQUAD IS LOST: he fights in a squad (`squads.py`) whose
     casualty fraction, counted the way `morale.side_morale` counts a side
     (`morale.casualty_fraction`), is above one half, and he makes an INT
     Roll. PeterB: "thats an int role". The roll is a Characteristic Roll,
-    9 + INT/5 or less on 3d6 (6E1 p.14, `kirby_cost.engine.rolls`), made at
+    9 + INT/5 or less on 3d6 (6E1 p.12, `kirby_cost.engine.rolls`), made at
     the top of his own Phase, at most once a Phase, and only when it could
     matter: the squad is lost and he has a Self Only damaging power with a
     use left. It is recorded as `SelfDestructRolled`; a made roll puts the
@@ -27,7 +27,7 @@ touched: only a damaging attack power (`AttackPower.self_only`) is read.
 
 RULING, the third clause of the spec's capture trigger ("at or under 0 STUN
 with an enemy in reach") is NOT built. A man at or under 0 STUN is Knocked
-Out (6E1 p.421) and takes no Action, so an offer to him could never be
+Out (6E2 p.106) and takes no Action, so an offer to him could never be
 taken; `enumerate_actions` already offers a downed man nothing.
 
 The offer is spent from the power's Charges like any other use

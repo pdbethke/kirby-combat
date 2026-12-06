@@ -1,4 +1,4 @@
-"""Adding damage — 6E2 p.99, p.101 and p.70, reproduced.
+"""Adding damage — 6E2 p.97, p.99 and p.68, reproduced.
 
 This is a conformance check that happens to be readable: the rulebook's own
 worked examples are restated below, the engine is driven through them, and
@@ -9,16 +9,16 @@ and `tests/test_examples.py` fails with it.
 THE BOOK'S SCENARIOS, PARAPHRASED — this project ships no rules text; open
 your own copy:
 
-  1. 6E2 p.101. Maneuvers add damage a Damage Class at a time, whatever the
+  1. 6E2 p.99. Maneuvers add damage a Damage Class at a time, whatever the
      type of damage: a Martial Strike (+2 DC) takes a 3d6 club (3 DC) to
      5d6, and a 1d6 HKA sword (also 3 DC) to 1 1/2d6. A maneuver that does
      a different KIND of damage (a Killing Strike, an NND Strike) adds
      nothing to a weapon.
-  2. 6E2 p.99. A Killing Damage DC is 5 Active Points: +1 pip, and three of
+  2. 6E2 p.97. A Killing Damage DC is 5 Active Points: +1 pip, and three of
      them to the die. So STR adds to a 1d6 HKA a pip at a time: STR 5 gives
      1d6+1, STR 10 gives 1 1/2d6, STR 15 gives 2d6, and STR can't more than
-     double the attack (6E1 p.137).
-  3. 6E2 p.70. A character with a Phase in Segment 6 Haymakers his Strike.
+     double the attack (6E1 p.135).
+  3. 6E2 p.68. A character with a Phase in Segment 6 Haymakers his Strike.
      He begins it in Segment 6, and it lands at the very end of Segment 7,
      after everyone in Segment 7 has acted. He could Abort to Block in
      Segment 7 first, but then he loses the attack.
@@ -117,7 +117,7 @@ def _menu(student):
 
 
 def adding_to_weapons() -> None:
-    rule("1. A Martial Strike with a club and with a sword (6E2 p.101)")
+    rule("1. A Martial Strike with a club and with a sword (6E2 p.99)")
     menu = _menu(_student(strength=0))     # STR 0: the weapons' own dice, as the book has them
     strike = {o._wielded.name: o for o in menu
               if o.power_name == "Martial Strike" and o._wielded is not None}
@@ -133,7 +133,7 @@ def adding_to_weapons() -> None:
 
 
 def str_on_a_killing_attack() -> None:
-    rule("2. STR on a 1d6 HKA, a Damage Class at a time (6E2 p.99)")
+    rule("2. STR on a 1d6 HKA, a Damage Class at a time (6E2 p.97)")
     expected = {0: "1d6", 5: "1d6+1", 10: "1½d6", 15: "2d6", 20: "2d6"}
     for strength, book in expected.items():
         sword = next(a for a in _student(strength).attacks if a.name == "Sword")
@@ -195,7 +195,7 @@ def _haymaker_fight(script):
 
 
 def haymaker() -> None:
-    rule("3. A Haymaker begun in Segment 6 lands at the end of Segment 7 (6E2 p.70)")
+    rule("3. A Haymaker begun in Segment 6 lands at the end of Segment 7 (6E2 p.68)")
     timed = _haymaker_fight(_Script({("hero", 6): "haymaker:strike:other"}))
     blows = [(s, i) for i, (s, e) in enumerate(timed) if e.kind == "ActionResolved"
              and e.result_payload.get("kind") == "attack"
@@ -227,7 +227,7 @@ def main() -> None:
     else:
         rule("1 and 2 skipped: KIRBY_COST_HDT is not set (a build needs a template)")
     haymaker()
-    rule("END — every number 6E2 p.99, p.101 and p.70 state, confirmed.")
+    rule("END — every number 6E2 p.97, p.99 and p.68 state, confirmed.")
 
 
 if __name__ == "__main__":

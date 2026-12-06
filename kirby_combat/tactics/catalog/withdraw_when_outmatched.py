@@ -56,7 +56,7 @@ def _longest_reach(combatant) -> float:
 
     best = 0.0
     for attack in getattr(combatant, "attacks", None) or []:
-        # A Line Of Sight attack reaches without limit (6E1 p.346):
+        # A Line Of Sight attack reaches without limit (6E1 p.344):
         # `ranged_reach_m` is the one reading.
         best = max(best, ranged_reach_m(attack), float(attack.reach_m))
     return best

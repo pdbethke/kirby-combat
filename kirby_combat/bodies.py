@@ -1,6 +1,6 @@
 """A standing horse is cover: Behind Cover like a wagon, and it moves with him.
 
-6E2 p.45: when a man has some cover from his foe, the GM decides which Hit
+6E2 p.43: when a man has some cover from his foe, the GM decides which Hit
 Locations it covers. The record has Tom McLaury behind a
 horse at the O.K. Corral. RULING (Peter, 2026-11-27): a standing neutral
 body --- a horse --- shelters a man the way a furnishing its size does, from

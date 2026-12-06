@@ -1,4 +1,4 @@
-"""The blind man fights blind — 6E2 p.9, reproduced.
+"""The blind man fights blind — 6E2 p.7, reproduced.
 
 This is not an illustration. It is a conformance check that happens to be
 readable: the rulebook's own worked example is restated below, the engine is
@@ -6,7 +6,7 @@ driven through it, and every number the book states is ASSERTED against what
 the engine produced. If the engine ever stops agreeing with the book, this
 script exits non-zero and `tests/test_examples.py` fails with it.
 
-THE BOOK'S SCENARIO (6E2 p.9), PARAPHRASED — this project ships no rules
+THE BOOK'S SCENARIO (6E2 p.7), PARAPHRASED — this project ships no rules
 text; open your own copy:
 
     The blind man is blinded by a Flash. Unable to perceive anyone with a Targeting
@@ -95,7 +95,7 @@ def _report(session: CombatSession, opponent: str) -> tuple[int, int, int, int]:
 
 
 def main() -> None:
-    rule("BLIND FIGHTS BLIND — 6E2 p.9")
+    rule("BLIND FIGHTS BLIND — 6E2 p.7")
 
     session = state_terms(CombatSession.create(
         id="s1",
@@ -172,7 +172,7 @@ def main() -> None:
     assert _report(session, "heard") == (4, 4, 0, 4)
     assert _report(session, "unheard") == (4, 4, 0, 4)
 
-    rule("END — every number 6E2 p.9 states for the blind man confirmed, "
+    rule("END — every number 6E2 p.7 states for the blind man confirmed, "
          "against the man he hears and against everyone else.")
 
 

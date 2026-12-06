@@ -1,4 +1,4 @@
-"""Lightning Reflexes (6E1 p.116) -- initiative only, never Agility rolls.
+"""Lightning Reflexes (6E1 p.114) -- initiative only, never Agility rolls.
 
     DEX 16 with +6 Lightning Reflexes acts on 22, ahead of a man with DEX 20,
     but his Agility Skill Rolls stay at 12-.
@@ -8,7 +8,7 @@ Two consequences that shape this module:
   1. The bonus touches *acting order only*. It must never be added to a
      DEX Roll target (session/tie_rule.py's `dex_roll_target` takes plain
      printed DEX for exactly this reason) or to any other DEX-based roll.
-  2. 6E1 p.116 continues: taking the bonus is an election that costs the
+  2. 6E1 p.114 continues: taking the bonus is an election that costs the
      rest of the Phase (Lightning Reflexes covers only the Action or maneuver
      it was bought for, and nothing else: no movement, no acrobatics, no other
      Action). `phase_restricted_to`/ `restriction_for_slot` below enforce that
@@ -79,7 +79,7 @@ def _option_alias_text(talent: Any) -> str:
 
 def _matches_named_action(option_alias_text: str, action_type: str) -> bool:
     """SINGLE / LARGEGROUP scope: the Talent only applies to the one
-    named Action or group it was bought for (6E1 p.116). Matched by
+    named Action or group it was bought for (6E1 p.114). Matched by
     case-insensitive text equality against OPTION_ALIAS, which is the only
     thing the document states the scope in terms of -- there is no
     canonical action-type vocabulary shared between HD's OPTION_ALIAS
@@ -91,7 +91,7 @@ def _matches_named_action(option_alias_text: str, action_type: str) -> bool:
 
 
 def _is_ranged_action_type(action_type: str) -> bool:
-    """ALLRANGED scope: applies to ranged attacks (6E1 p.116 lets a
+    """ALLRANGED scope: applies to ranged attacks (6E1 p.114 lets a
     character buy Lightning Reflexes for a category of Action, not only a
     single one; "All Ranged Attacks" is the observed OPTION_ALIAS for it).
 
@@ -152,7 +152,7 @@ def _bonus_for_grant(grant: "LightningReflexesGrant", action_type: str) -> int:
 
     Scope comes from OPTIONID (`_option_id`), never the XMLID -- see the
     module docstring and `lightning_reflexes_bonus`. An OPTIONID this
-    function does not recognise returns 0: 6E1 p.116 defines exactly four
+    function does not recognise returns 0: 6E1 p.114 defines exactly four
     ways to buy this Talent (all Actions / a group / a single Action, plus
     the observed ALLRANGED category), and failing closed on anything else
     keeps an unrecognised scope from silently becoming "applies to
@@ -162,11 +162,11 @@ def _bonus_for_grant(grant: "LightningReflexesGrant", action_type: str) -> int:
         return 0
 
     if grant.option_id == "ALL":
-        # 6E1 p.116: bought for all Actions.
+        # 6E1 p.114: bought for all Actions.
         return grant.levels
 
     if grant.option_id in ("SINGLE", "LARGEGROUP"):
-        # 6E1 p.116: bought for a single Action, or a named group (often a
+        # 6E1 p.114: bought for a single Action, or a named group (often a
         # Multipower's slots) -- OPTIONID doesn't say WHICH powers are in
         # the group, only its OPTION_ALIAS name (e.g. "Sonic Implants
         # Multipower"); group *membership* isn't resolvable from the
@@ -195,7 +195,7 @@ def bonus_for_grants(
 
 def lightning_reflexes_bonus(hero: Any, action_type: str) -> int:
     """The Lightning Reflexes DEX bonus ``hero`` gets for ``action_type``
-    (6E1 p.116), or 0 if the Talent is absent or its bought scope doesn't
+    (6E1 p.114), or 0 if the Talent is absent or its bought scope doesn't
     cover this action.
 
     THE CENTRAL TRAP THIS FUNCTION EXISTS TO AVOID: every one of the 76
@@ -222,7 +222,7 @@ def lightning_reflexes_bonus(hero: Any, action_type: str) -> int:
 
 
 def phase_restricted_to(intent: "ActionIntent | None") -> str | None:
-    """6E1 p.116(c): raising his DEX with Lightning Reflexes, he may do only the Action or maneuver it was bought for, and nothing else: no movement, no acrobatics, no other Action. The pure, intent-only view of that restriction:
+    """6E1 p.114(c): raising his DEX with Lightning Reflexes, he may do only the Action or maneuver it was bought for, and nothing else: no movement, no acrobatics, no other Action. The pure, intent-only view of that restriction:
     whichever ``action_type`` the combatant declared alongside the
     election is the only action legal this Phase; ``None`` when the bonus
     was not elected (the Phase is unrestricted) or ``intent`` is absent.
@@ -249,11 +249,11 @@ def _bonus_applied_by_ordering(slot: "ActingSlot") -> int:
 
     This is deliberately NOT the same question as "does a grant on the
     build cover this action" (``bonus_for_grants``): for a mental intent,
-    ``ordering_value`` orders on EGO (APG p.50) and never looks at
+    ``ordering_value`` orders on EGO (APG p.48) and never looks at
     Lightning Reflexes at all, so the bonus is 0 here even when a grant
     would otherwise cover the action. ``restriction_for_slot`` gates 6E1
-    p.116(c)'s forfeiture on THIS -- whether the bonus actually reached
-    ordering -- not on mere scope coverage, because 6E1 p.116(c) forfeits
+    p.114(c)'s forfeiture on THIS -- whether the bonus actually reached
+    ordering -- not on mere scope coverage, because 6E1 p.114(c) forfeits
     the Phase for a character who raises his DEX with Lightning Reflexes; a
     mental actor whose ordering ran on EGO increased nothing.
     """
@@ -266,7 +266,7 @@ def _bonus_applied_by_ordering(slot: "ActingSlot") -> int:
 
 
 def restriction_for_slot(slot: "ActingSlot") -> str | None:
-    """The Phase restriction (6E1 p.116(c)) actually enforced for one
+    """The Phase restriction (6E1 p.114(c)) actually enforced for one
     *resolved* ``ActingSlot`` (post-``resolve_acting_order``, so
     ``slot.intent`` is populated) -- `phase_restricted_to`, corrected three
     ways using ``slot.lightning_reflexes_grants`` (captured at
@@ -276,14 +276,14 @@ def restriction_for_slot(slot: "ActingSlot") -> str | None:
          intent was mental (ordering ran on EGO, per
          ``timeline.ordering_value``) or no grant on the build covers the
          declared action_type -- nothing was "used" to increase effective
-         DEX, so 6E1 p.116(c)'s forfeiture does not apply either. See
+         DEX, so 6E1 p.114(c)'s forfeiture does not apply either. See
          `_bonus_applied_by_ordering`, which mirrors `ordering_value`'s
          rule for exactly this reason: restricting on mere scope coverage
          (``bonus_for_grants`` alone) would wrongly restrict a mental
          actor who elected the bonus but whose ordering never used it.
       2. If the grant that supplies the bonus is ALL-scoped, the
          combatant is not meaningfully restricted: the the Action it was bought
-         for (6E1 p.116) IS every Action, so there is nothing to narrow the
+         for (6E1 p.114) IS every Action, so there is nothing to narrow the
          Phase down to. Only a SINGLE/LARGEGROUP/ALLRANGED-scoped grant narrows
          the Phase to the one action/group/category it was bought for.
     """

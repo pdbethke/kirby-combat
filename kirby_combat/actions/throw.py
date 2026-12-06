@@ -1,6 +1,6 @@
 """Throw — pure-math distance + damage for throwing a grabbed target.
 
-Per 6E1 §STRENGTH TABLE / §THROWING TABLE (and 6E2 p87 for the maneuver):
+Per 6E1 §STRENGTH TABLE / §THROWING TABLE (and 6E2 p85 for the maneuver):
     - Half-phase action by the thrower (must already have grab on target).
     - Max throw distance scales NON-LINEARLY with STR per the
       published STR/THROWING TABLE — STR 50 throws ~64m, STR 100
@@ -102,7 +102,7 @@ def resolve_object_throw(
     body: int,
     damage_type: str = "normal",
 ) -> tuple[int, str]:
-    """Thrown-object damage (6E2 p82): the thrower's STR damage dice capped by
+    """Thrown-object damage (6E2 p80): the thrower's STR damage dice capped by
     the object's PD + BODY.  blunt → normal, sharp → killing (caller sets damage_type).
 
     STR damage dice = STR // 5.  The cap is max(0, pd + body) so a 0/0 object
@@ -124,13 +124,13 @@ def resolve_object_throw(
 
 
 # ---------------------------------------------------------------------------
-# Throwing a CHARACTER (6E2 p.83-85)
+# Throwing a CHARACTER (6E2 p.81-83)
 # ---------------------------------------------------------------------------
 
-#: 6E2 p.83's Throwing Table, the STANDING THROW column: extra STR -> metres.
+#: 6E2 p.81's Throwing Table, the STANDING THROW column: extra STR -> metres.
 #: Read off the page row by row. A Grab-and-Throw is a Standing Throw, unless the
 #: grabber starts his Phase holding the victim and the GM lets him move first (6E2
-#: p.64).
+#: p.62).
 STANDING_THROW_M: tuple[tuple[int, float], ...] = (
     (1, 1.0), (2, 1.5), (3, 2.0), (4, 3.0), (5, 4.0), (6, 5.0), (7, 5.5),
     (8, 6.0), (9, 7.0), (10, 8.0), (11, 9.0), (12, 9.5), (13, 10.0),
@@ -140,15 +140,15 @@ STANDING_THROW_M: tuple[tuple[int, float], ...] = (
     (70, 56.0), (75, 60.0), (80, 64.0), (85, 68.0), (90, 72.0), (100, 80.0),
 )
 
-#: The STR it takes to lift a man. 6E2 p.119 takes "'normal' being 100
-#: kilograms", and the Strength Table (6E1 p.43) lifts 100kg at STR 10.
+#: The STR it takes to lift a man. 6E2 p.117 takes "'normal' being 100
+#: kilograms", and the Strength Table (6E1 p.41) lifts 100kg at STR 10.
 #: RULING: every character weighs the normal 100kg -- the engine carries no
 #: mass (Density Increase, Growth and Shrinking are not read here).
 STR_TO_LIFT_A_MAN = 10
 
 
 def standing_throw_distance_m(thrower_str: int) -> float:
-    """How far a man of ``thrower_str`` throws another man (6E2 p.83).
+    """How far a man of ``thrower_str`` throws another man (6E2 p.81).
 
     Set his STR against the STR needed to lift the object; the surplus is the
     Extra Strength read on the Throwing Table. A row between two of the table's

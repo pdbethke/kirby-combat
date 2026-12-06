@@ -1,6 +1,6 @@
 """Abort, or stand and keep your shot: the out-of-turn question, answered.
 
-THE RULE (6E2 p.23-24): a man an attack is coming at may Abort to a
+THE RULE (6E2 p.21-22): a man an attack is coming at may Abort to a
 defensive action --- Dodge is +3 DCV --- and the Abort "costs his next
 Phase". Nothing in the book says when to.
 
@@ -59,14 +59,14 @@ def decide(situation: Situation) -> tuple[str, str]:
         return DODGE, f"he is {health}: an Abort to Dodge is worth his next Phase"
     if not _armed(situation.actor):
         return DODGE, "he has nothing to shoot back with: ducking costs him nothing"
-    return KEEP, "whole and armed: an Abort gives up his next shot (6E2 p.23-24)"
+    return KEEP, "whole and armed: an Abort gives up his next shot (6E2 p.21-22)"
 
 
 @register
 class AbortOrStand(Tactic):
     name = "abort_or_stand"
     basis = Basis(
-        mechanism="6E2 p24",
+        mechanism="6E2 p22",
         judgement=("complications first (a coward ducks, a fearless man stands), "
                    "then: whole and armed keeps his shot, hurt or unarmed ducks "
                    "(Peter's direction 2026-11-27; thresholds for his review)"),
@@ -76,7 +76,7 @@ class AbortOrStand(Tactic):
     priority = 90
     narrative_summary = (
         "An attack is coming at you. Aborting to Dodge (+3 DCV) costs your "
-        "NEXT Phase (6E2 p.23-24) --- a man who ducks every shot never shoots "
+        "NEXT Phase (6E2 p.21-22) --- a man who ducks every shot never shoots "
         "back. Duck if you are hurt, unarmed or not brave; otherwise take it "
         "and keep your shot."
     )

@@ -48,7 +48,7 @@ ACROBATICS = "ACROBATICS"
 def impact_power(dice: int, name: str) -> AttackPower:
     """The synthetic Normal Damage attack an impact is resolved as.
 
-    6E2 p.118: Knockback damage is "1d6 Normal Damage"; 6E2 p.142:
+    6E2 p.116: Knockback damage is "1d6 Normal Damage"; 6E2 p.140:
     falls usually do physical Normal Damage. So a normal attack
     against PD, which no Knockback of its own (a landing does not knock
     anybody further).
@@ -82,7 +82,7 @@ def is_airborne(session, combatant_id: str) -> bool:
     RULING: the engine has no "flying" flag. A combatant the Scene puts at
     a height with no supporting surface under him got there by Flight or a
     leap (`movement_reach` only lands a mover unsupported for those), so
-    he is in the air for 6E2 p.117's -1d6 and p.118's "hits nothing, takes
+    he is in the air for 6E2 p.115's -1d6 and p.116's "hits nothing, takes
     no damage". A fight with no Scene has no air to be in.
     """
     from kirby_world.falling import is_supported_at
@@ -113,7 +113,7 @@ def _record_move(session, combatant_id: str, start, end, *, move_type: str,
 
 
 def can_save(session, combatant_id: str) -> bool:
-    """6E2 p.119: Breakfall against Knockback needs a man "not unconscious or
+    """6E2 p.117: Breakfall against Knockback needs a man "not unconscious or
     Stunned". RULING: the same bar for every save in this module -- a man who
     is out cannot roll to land well, and that is the driver's bar too."""
     from kirby_combat.statuses import KNOCKED_OUT, STUNNED, statuses_for
@@ -161,13 +161,13 @@ def impact_damage(session, target_id: str, dice: int, *, roller, template,
 
     The same damage and defense functions every attack uses, so Damage
     Reduction, Hardened and the rest apply exactly as they would to a
-    punch. ``double_stun`` is 6E2 p.108: the Knockback damage from the
+    punch. ``double_stun`` is 6E2 p.106: the Knockback damage from the
     attack that Knocked him Out does 2x STUN.
 
     Returns the session and a payload, which carries `stunned` when this
     damage on its own beat his CON (each instance of damage is checked on
-    its own, 6E2 p.105). ``halved`` is a save that halves the damage TAKEN
-    (6E1 p.68's Breakfall against a fall), applied after defenses.
+    its own, 6E2 p.103). ``halved`` is a save that halves the damage TAKEN
+    (6E1 p.66's Breakfall against a fall), applied after defenses.
     """
     from kirby_combat.adjustments import adjusted_con
     from kirby_combat.resolution.damage import compute_damage, stun_for_body_taken
@@ -192,7 +192,7 @@ def impact_damage(session, target_id: str, dice: int, *, roller, template,
     if halved:
         stun_dealt //= 2
         body_dealt //= 2
-    stun_dealt = stun_for_body_taken(stun_dealt, body_dealt)   # 6E2 p.105
+    stun_dealt = stun_for_body_taken(stun_dealt, body_dealt)   # 6E2 p.103
     session, _ = record_vitals_change(
         session, target_id, stun=-stun_dealt, body=-body_dealt, reason=reason,
         caused_by=caused_by,
@@ -208,16 +208,16 @@ def impact_damage(session, target_id: str, dice: int, *, roller, template,
 
 
 # ---------------------------------------------------------------------------
-# Falling (6E2 p.142, 6E1 p.68)
+# Falling (6E2 p.140, 6E1 p.66)
 # ---------------------------------------------------------------------------
 
 def fall(session, combatant_id: str, from_pos: "Position", *, roller, template,
          caused_by: str | None, landing=None) -> tuple["CombatSession", dict]:
     """He falls from ``from_pos`` to whatever is below and takes the damage.
 
-    6E2 p.142: a fall of 20m or less does 1d6 for each full 2m --
+    6E2 p.140: a fall of 20m or less does 1d6 for each full 2m --
     `kirby_world.resolve_fall` finds the surface and the dice.
-    6E1 p.68, Breakfall: each 4m fallen, or part of 4m, is -1 to the roll, and
+    6E1 p.66, Breakfall: each 4m fallen, or part of 4m, is -1 to the roll, and
     making the Breakfall roll by half (after that modifier) means no damage at
     all; otherwise a success halves it. The driver applied full
     damage to everybody; the save is new here.
@@ -225,7 +225,7 @@ def fall(session, combatant_id: str, from_pos: "Position", *, roller, template,
     ``landing`` is an already-resolved `FallingResult` (a forced move finds
     the fall itself); None asks `resolve_fall`.
 
-    He lands PRONE: Breakfall's first use (6E1 p.68) is standing up "from
+    He lands PRONE: Breakfall's first use (6E1 p.66) is standing up "from
     falling" without a Half Phase, so a fall leaves him down. The caller
     puts him in its row's `statuses.FELL`.
     """
@@ -247,7 +247,7 @@ def fall(session, combatant_id: str, from_pos: "Position", *, roller, template,
     if save is not None and save["made"]:
         # "Succeeds by half": made by at least half of what he needed.
         # Otherwise "only half damage", read as half the damage TAKEN, the
-        # same reading as the Thrown character's Breakfall (6E2 p.85).
+        # same reading as the Thrown character's Breakfall (6E2 p.83).
         if save["made_by"] * 2 >= save["target"]:
             taken = 0
         else:
@@ -265,7 +265,7 @@ def fall(session, combatant_id: str, from_pos: "Position", *, roller, template,
 
 
 # ---------------------------------------------------------------------------
-# Knockback (6E2 p.116-119)
+# Knockback (6E2 p.114-117)
 # ---------------------------------------------------------------------------
 
 def in_water(session, combatant_id: str) -> bool:
@@ -274,7 +274,7 @@ def in_water(session, combatant_id: str) -> bool:
     RULING: a Scene's water is one level (`Surface.surface_type == "water"`,
     the surface `kirby_world.movement_legality` lets a swimmer move on), with
     no depth below it. A man standing in a water surface is in the water,
-    and that is 6E2 p.117's "Target is underwater" and p.170's "targets who
+    and that is 6E2 p.115's "Target is underwater" and p.168's "targets who
     are underwater" --- the place has nothing finer to say.
     """
     from kirby_world.geometry import point_in_polygon_xy
@@ -293,7 +293,7 @@ def in_water(session, combatant_id: str) -> bool:
 
 
 #: Limitations that keep a Clinging from resisting Knockback here.
-#: CANNOTRESISTKB is the book's own (6E1 p.184's "cannot resist knockback").
+#: CANNOTRESISTKB is the book's own (6E1 p.182's "cannot resist knockback").
 #: RULING for the other two: a Clinging that Requires A Roll works only on a
 #: roll nobody makes for it here, and one that Costs Endurance runs only
 #: while END is paid that nothing pays --- so neither is counted, rather
@@ -302,12 +302,12 @@ _CLINGING_DOES_NOT_HOLD = ("CANNOTRESISTKB", "REQUIRESASKILLROLL", "COSTSEND")
 
 
 def clinging_holds(session, combatant_id: str) -> bool:
-    """Does his Clinging resist this Knockback (6E1 p.184)?
+    """Does his Clinging resist this Knockback (6E1 p.182)?
 
     Clinging takes another 1d6 off every Knockback roll while he touches a solid surface.
 
     RULING, on "using": Clinging is Constant and costs no END to use
-    (6E1 p.184), so a man who owns it keeps it on, and the book's DEX Roll
+    (6E1 p.182), so a man who owns it keeps it on, and the book's DEX Roll
     contest for switching it on in time is never needed. He is in contact
     with a solid surface when he is standing on one (not in the air, not
     in the water). A Clinging bought in a framework slot or Only In Hero ID
@@ -334,13 +334,13 @@ def clinging_holds(session, combatant_id: str) -> bool:
 
 def knockback_dice_for(session, attack: "AttackInput", template, *,
                        rolled_with_punch: bool) -> int:
-    """How many d6 the attacker subtracts from the BODY (6E2 p.117's table).
+    """How many d6 the attacker subtracts from the BODY (6E2 p.115's table).
 
     2d6, +1d6 for a Killing attack, +1d6 for a Martial Maneuver, -1d6 for a
-    target in the air (airborne, or a failed Dive for Cover, 6E2 p.87),
+    target in the air (airborne, or a failed Dive for Cover, 6E2 p.85),
     -1d6 in zero gravity, -1d6 when he Rolled With The
-    Punch (6E2 p.90, `actions/reactive/roll_with_punch.py`), +1d6 underwater
-    (p.117, p.170; `in_water`), +1d6 using Clinging (p.117; 6E1 p.184,
+    Punch (6E2 p.88, `actions/reactive/roll_with_punch.py`), +1d6 underwater
+    (p.115, p.168; `in_water`), +1d6 using Clinging (p.115; 6E1 p.182,
     `clinging_holds`); "the modifiers are cumulative". 0 when this attack
     can do no Knockback, so nothing is rolled for it.
     """
@@ -358,7 +358,7 @@ def knockback_dice_for(session, attack: "AttackInput", template, *,
     target_id = getattr(attack.target, "id", None)
     if target_id in session.combatants:
         # In the air: standing on nothing, or still in the air from a
-        # failed Dive for Cover, "1d6 less" (6E2 p.87). Once, either way.
+        # failed Dive for Cover, "1d6 less" (6E2 p.85). Once, either way.
         from kirby_combat.statuses import IN_THE_AIR, statuses_for
 
         if (is_airborne(session, target_id)
@@ -382,8 +382,8 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
     (None when there was no Knockback to apply) and the ids who ended on
     the ground, for its `statuses.FELL`.
 
-    The distance is the pure resolver's (`result.knockback`, 6E2 p.116).
-    What happens to him (6E2 p.118-119):
+    The distance is the pure resolver's (`result.knockback`, 6E2 p.114).
+    What happens to him (6E2 p.116-117):
 
     - He travels away from the attacker until something stops him
       (`resolve_forced_movement`). With no Scene he goes nowhere, but he
@@ -392,21 +392,21 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
       no deceleration"), at most the wall's PD + BODY. Breakfall cannot
       help. A wall authored with no DEF is uncapped (RULING).
     - OFF AN EDGE: he falls, and takes falling damage INSTEAD of the 1d6
-      per 4m for hitting the ground (RULING, on p.118, the GM may apply falling
+      per 4m for hitting the ground (RULING, on p.116, the GM may apply falling
       damage in its place). The driver charged him both.
-    - IN THE AIR, hitting nothing: no damage at all (p.118), and he is not
+    - IN THE AIR, hitting nothing: no damage at all (p.116), and he is not
       Prone -- he is lying on nothing (RULING; the Half Phase to reorient
       is not modelled).
     - OTHERWISE he hits the ground: 1d6 per 4m, unless a Breakfall at -1
-      per 4m (or fraction) lands him on his feet with no damage (p.119).
+      per 4m (or fraction) lands him on his feet with no damage (p.117).
     - KNOCKED DOWN (BODY - roll = 0): no distance and no damage, but he is
-      on the ground (p.116); Breakfall at no penalty keeps his feet (6E1
-      p.68).
+      on the ground (p.114); Breakfall at no penalty keeps his feet (6E1
+      p.66).
 
-    He ends Prone unless Breakfall saved him (p.116: he lands on the ground and
+    He ends Prone unless Breakfall saved him (p.114: he lands on the ground and
     needs a Half Phase to get up). The driver set nobody prone.
 
-    THROUGH THE WALL (6E2 p.118): Knocked Back more than twice the structure's
+    THROUGH THE WALL (6E2 p.116): Knocked Back more than twice the structure's
     PD plus BODY in meters, he takes PD plus BODY dice of damage, breaks
     through, and keeps going (otherwise he stops), losing 2m of flight for each
     PD plus BODY of structure he passes through. The worked example (Wardrake,
@@ -417,9 +417,9 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
     Each further structure is judged on the Knockback he still has when he
     reaches it, and the ground he finally lands on the same way.
 
-    He and the structure both take damage (p.118). RULING: the structure
+    He and the structure both take damage (p.116). RULING: the structure
     takes the impact roll he took --- one roll, one collision --- as Normal
-    Damage BODY against its DEF (6E2 p.172's objects rule). A structure he
+    Damage BODY against its DEF (6E2 p.170's objects rule). A structure he
     goes through has shattered whatever that roll says, and comes down
     (`collapse.bring_it_down`: a face is breached, a stack of barrels is
     gone) once his flight is over, so the rubble lands on whoever is
@@ -450,7 +450,7 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
         "distance_m": meters, "knocked_down": bool(kb.knocked_down),
         "dice": kb.dice,
     }
-    # 6E2 p.108: Knockback damage from the attack that Knocked him Out
+    # 6E2 p.106: Knockback damage from the attack that Knocked him Out
     # does 2x STUN.
     double_stun = "Knocked Out" in (result.status_changes or [])
 
@@ -521,7 +521,7 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
             left = wall.distance_into_wall_m - (pd + body)
             # Through the whole thing: a wagon's far side is the same wagon.
             passed = passed | _faces_of(session, wall.wall_id, object_id)
-            # "Continues through the hole" (6E2 p.118): the next leg starts
+            # "Continues through the hole" (6E2 p.116): the next leg starts
             # ON the wall he broke, not short of it where he would have stopped.
             leg_start = wall.impact_position
             if left <= 0:
@@ -566,14 +566,14 @@ def apply_knockback(session, attack: "AttackInput", result: "AttackResult", *,
 
 def knockdown_movement(session, target_id: str, attacker_id: str, meters: float, *,
                        roller, template) -> tuple["CombatSession", dict, bool]:
-    """Move a man Knockdown sends back ``meters`` (6E2 p.114; RULING F12).
+    """Move a man Knockdown sends back ``meters`` (6E2 p.112; RULING F12).
 
     Returns ``(session, payload, fell_off)``. The same forced-movement door
     Knockback uses (`resolve_forced_movement_past`, straight away from the
     attacker, recorded as one ``MovementResolved``): a wall stops him, and
     an edge drops him (`fall`, which lands him Prone or not by its own
     Breakfall). RULING (fix round 1): Knockdown has no impact damage of its
-    own (6E2 p.114 gives none; p.118's impact is Knockback's), so a wall
+    own (6E2 p.112 gives none; p.116's impact is Knockback's), so a wall
     that stops him does him no damage and takes none. With no map he goes
     nowhere (as Knockback), and the payload says so.
     """
@@ -714,9 +714,9 @@ def keep_footing(session, target_id: str, result: "AttackResult", *, roller,
     """A man hit while standing on a narrow perch may lose his footing.
 
     GM RULING, ported from the driver (supported-vantages spec §5): the
-    book prices standing on a ledge (6E2 p.39, -2 DCV on a narrow surface)
-    and says how to keep one's balance there (6E1 p.65, Acrobatics can keep his
-    footing on narrow or awkward ground; 6E1 p.15, a DEX Roll to cross a narrow
+    book prices standing on a ledge (6E2 p.37, -2 DCV on a narrow surface)
+    and says how to keep one's balance there (6E1 p.63, Acrobatics can keep his
+    footing on narrow or awkward ground; 6E1 p.13, a DEX Roll to cross a narrow
     beam), and leaves when a roll is called for to the GM. This engine calls
     for one when an attack hits him there. Stunned, Knocked Out or already
     Prone, he cannot keep his feet.
@@ -724,7 +724,7 @@ def keep_footing(session, target_id: str, result: "AttackResult", *, roller,
     The roll is the better of his DEX Roll (9 + DEX/5) and Acrobatics.
     CORRECTED from the driver, which also let Breakfall count: Breakfall's
     footing use is soft or slick ground such as ice, wet rock or mud
-    (6E1 p.68), which a ledge is not.
+    (6E1 p.66), which a ledge is not.
 
     On a failure he falls from the perch (`fall`) and ends Prone.
     """

@@ -18,7 +18,7 @@ When the leader goes down the rule is applied again at once to the men still
 standing, in the same step, so `SquadLeaderNamed` follows the row that downed
 him. The new leader can give orders on his own next Phase.
 
-"Standing" is the Roster's: not `is_down` (6E1 p.421) and not gone from the
+"Standing" is the Roster's: not `is_down` (6E2 p.106-107) and not gone from the
 field.
 
 ORDERS. At the top of his own Phase the leader's seat is asked
@@ -30,7 +30,7 @@ member reads his team's order (`orders_for`), and `order_fit` says whether
 an offer carries it out. The order is a fact on his page, never a cut of
 his menu: following it is his seat's choice.
 
-RULING, Zero Phase: giving orders takes no time. 6E2 p.25's Time Chart
+RULING, Zero Phase: giving orders takes no time. 6E2 p.23's Time Chart
 lists "Speaking (conversation): Variable"; an order is a few words, so it
 is Zero Phase, and the leader still takes his ordinary action in the same
 Phase. Asked once a Phase, at its top, never out of turn.
@@ -187,7 +187,7 @@ def name_leaders(session: Any) -> Any:
 class TeamTask(str, Enum):
     """What a fire team is told to do (squad tactics spec, section 4)."""
 
-    #: Coordinate on one target (6E2 p.46, `coordination.py`). Needs ``target_id``.
+    #: Coordinate on one target (6E2 p.44, `coordination.py`). Needs ``target_id``.
     FOCUS_FIRE = "focus_fire"
     #: Move to within reach of the target. Needs ``target_id``.
     CLOSE = "close"
@@ -197,7 +197,7 @@ class TeamTask(str, Enum):
     SPREAD_OUT = "spread_out"
     #: Move to a ``position``.
     FLANK = "flank"
-    #: Hold an action (6E2 p.22).
+    #: Hold an action (6E2 p.20).
     HOLD = "hold"
     #: Fall back.
     WITHDRAW = "withdraw"
@@ -498,7 +498,7 @@ def order_fit(situation: PhaseSituation, action: LegalAction, *,
     task in its own terms):
 
     * FOCUS_FIRE: an attack (`defences.threatens_a_man`) or a Coordinated
-      Attack join (``coordinate``, 6E2 p.46) on the target, or a
+      Attack join (``coordinate``, 6E2 p.44) on the target, or a
       ``reposition_vantage`` or ``reposition_strike`` aimed at him: getting
       a line on the target is how a man who cannot see it obeys.
     * CLOSE: a move that ends closer to the target than he stands now.

@@ -5,15 +5,15 @@ the offer, and its resolver (`loop/resolvers._resolve_flash`,
 `_resolve_entangle`) blinds or binds the one man named. Bought with Area Of
 Effect, the book says otherwise:
 
-  * 6E1 p.321: an Area Of Effect power everyone in the area is affected alike,
-    one roll against the target point, DCV 3 (6E2 p.42).
-  * Flash, 6E1 p.228: he rolls the Flash dice and counts their Normal Damage
+  * 6E1 p.319: an Area Of Effect power everyone in the area is affected alike,
+    one roll against the target point, DCV 3 (6E2 p.40).
+  * Flash, 6E1 p.226: he rolls the Flash dice and counts their Normal Damage
     BODY; an Explosion 1d6 less effect for each 2m from the center
-    (also p.325). And p.326, the blaster: a Selective or Nonselective Flash
+    (also p.323). And p.324, the blaster: a Selective or Nonselective Flash
     makes one Attack Roll with all its modifiers against each man in the
     radius, and each man hit is Flashed.
-  * Entangle, 6E1 p.220: an Entangle Explosion is 1 BODY and 1 PD/ED weaker for
-    each 2m from the center (p.325 says the same).
+  * Entangle, 6E1 p.218: an Entangle Explosion is 1 BODY and 1 PD/ED weaker for
+    each 2m from the center (p.323 says the same).
 
 So the use is made exactly as an Area attack's is --- `area_attack.area_use`,
 the one place an Area is rolled, scattered, filled, paid for and written
@@ -23,7 +23,7 @@ BODY roll every victim shares.
 
 NOT BUILT, and so not offered (`area_effect_unbuilt`): a Constant or Damage
 Over Time Flash or Entangle (a Constant Area Entangle's the BODY of the latest
-roll before he came in, p.220, needs a zone of its own),
+roll before he came in, p.218, needs a zone of its own),
 and any Area part `power_modifiers` cannot read.
 
 RULING, labelled: a Flash of several Sense Groups blinds the first, as the
@@ -73,7 +73,7 @@ def _view(actor, power):
 
 
 def _per_target_hit(session, actor, victim, view, dice_to_hit, template, roller):
-    """6E1 p.326: one Attack Roll for each target in the area against that target's own DCV, with every OCV modifier that applies, such as the Range Modifier."""
+    """6E1 p.324: one Attack Roll for each target in the area against that target's own DCV, with every OCV modifier that applies, such as the Range Modifier."""
     from kirby_combat.actions.recording import fold_with_surprise
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.resolution.to_hit import resolve_to_hit
@@ -143,8 +143,8 @@ def resolve_area_effect(session, actor, action: "LegalAction", *, template,
             lost = (explosion_dice_lost(distance, killing=False)
                     if spec.explosion else 0)
             if kind == "flash":
-                # 6E1 p.228: 1d6 less effect for each 2m; the largest die
-                # first (p.325).
+                # 6E1 p.226: 1d6 less effect for each 2m; the largest die
+                # first (p.323).
                 kept = rolled[: max(0, len(rolled) - lost)]
                 s, result = Flash.apply(
                     s, attacker_id=actor.id, target_id=victim_id,
@@ -155,7 +155,7 @@ def resolve_area_effect(session, actor, action: "LegalAction", *, template,
                 pd, ed = entangle_default_defenses(dice_count)
                 pd = int(getattr(power, "entangle_pd", 0) or pd)
                 ed = int(getattr(power, "entangle_ed", 0) or ed)
-                # 6E1 p.220: 1 BODY and 1 PD/ED less for each 2m.
+                # 6E1 p.218: 1 BODY and 1 PD/ED less for each 2m.
                 body = max(0, counted_body(rolled) - lost)
                 if body <= 0:
                     results.append((victim_id, None))
@@ -175,19 +175,19 @@ def resolve_area_effect(session, actor, action: "LegalAction", *, template,
 
 
 # ---------------------------------------------------------------------------
-# An Area Drain (6E1 p.143, p.197, p.321)
+# An Area Drain (6E1 p.141, p.195, p.319)
 # ---------------------------------------------------------------------------
 
 def area_drain_unbuilt(power: Any) -> list[str]:
     """Why a shaped Drain cannot be carried out, or [].
 
     Built: an Instant Radius, Cone or Line Drain bought against
-    characteristics. 6E1 p.143: an Adjustment Power with this Advantage affects
+    characteristics. 6E1 p.141: an Adjustment Power with this Advantage affects
     everyone in the area the same.
 
     Not built, so not offered: a Constant or Damage Over Time Drain (no
     zone carries an Adjustment), a Surface or Any Area one (as for Flash and
-    Entangle above), an Explosion (6E1 p.325 writes how an Explosion loses
+    Entangle above), an Explosion (6E1 p.323 writes how an Explosion loses
     effect for damage, Flash and Entangle, and for nothing else), and a
     Drain bought against a power type rather than a characteristic (each
     victim's powers are his own; which of them the one roll reaches is not
@@ -200,7 +200,7 @@ def area_drain_unbuilt(power: Any) -> list[str]:
 
     area = shape_of(power)[0]
     if area is not None and area.explosion:
-        out.append("Explosion Drain (6E1 p.325 defines no Explosion for it)")
+        out.append("Explosion Drain (6E1 p.323 defines no Explosion for it)")
     if characteristic_targets(power) is None:
         out.append("Area Drain against a power rather than a characteristic")
     return out
@@ -209,12 +209,12 @@ def area_drain_unbuilt(power: Any) -> list[str]:
 def resolve_area_drain(session, actor, action: "LegalAction", *, template, roller):
     """Drain everyone in the Area, from one Attack Roll and one Effect Roll.
 
-    6E1 p.197's Drain, made as an Area use (`area_attack.area_use`: the roll
+    6E1 p.195's Drain, made as an Area use (`area_attack.area_use`: the roll
     at the target point, DCV 3, the scatter, who is in it, END): it affects
-    everyone in the area the same (6E1 p.143), so the one Effect Roll is
-    each victim's, less HIS Power Defense (p.197), halved against a defence
-    (p.143). A Selective or Nonselective Area rolls again against each one
-    (6E1 p.326). Returns (session, payload) as `resolve_aid_or_drain` does.
+    everyone in the area the same (6E1 p.141), so the one Effect Roll is
+    each victim's, less HIS Power Defense (p.195), halved against a defence
+    (p.141). A Selective or Nonselective Area rolls again against each one
+    (6E1 p.324). Returns (session, payload) as `resolve_aid_or_drain` does.
     """
     from kirby_combat.actions.adjust import (
         STANDARD_FADE_PER_TURN, apply_adjustment, fade_interval_turns,
@@ -280,10 +280,10 @@ def resolve_area_drain(session, actor, action: "LegalAction", *, template, rolle
 
 
 # ---------------------------------------------------------------------------
-# An Area Mind Control (6E1 p.154)
+# An Area Mind Control (6E1 p.152)
 # ---------------------------------------------------------------------------
 
-#: 6E1 p.154: an Area Of Effect Mental Power is aimed with OMCV at DMCV 3.
+#: 6E1 p.152: an Area Of Effect Mental Power is aimed with OMCV at DMCV 3.
 AREA_MENTAL_DMCV = 3
 
 
@@ -310,17 +310,17 @@ def area_mind_control_unbuilt(power: Any) -> list[str]:
 
 def resolve_area_mind_control(session, actor, action: "LegalAction", *,
                               template, roller) -> "ResolvedAction":
-    """Mind Control everyone in the Area with ONE order (6E1 p.154).
+    """Mind Control everyone in the Area with ONE order (6E1 p.152).
 
     An Area Of Effect Mental Power is aimed with OMCV at DMCV 3, and needs Line
     Of Sight only to the target point, not to every man in the area, and
     everyone in the area takes the same effect --- one order, and (as every
-    Area's one damage roll, 6E1 p.321) one Effect Roll, each victim's EGO + the
+    Area's one damage roll, 6E1 p.319) one Effect Roll, each victim's EGO + the
     order and his Mental Defense against it
     (`resolve_mind_control_in_session`). The use is placed like
     any Area (`area_attack.area_use`, scatter on a miss included) with the
     OMCV roll handed in as its Attack Roll. A Selective or Nonselective Area
-    rolls again, OMCV against each victim's own DMCV (6E1 p.326).
+    rolls again, OMCV against each victim's own DMCV (6E1 p.324).
     """
     from kirby_combat.actions.area_attack import area_use
     from kirby_combat.actions.entangle import mentally_shielded
@@ -358,7 +358,7 @@ def resolve_area_mind_control(session, actor, action: "LegalAction", *,
         per_target = spec.targeting in (AreaTargeting.SELECTIVE,
                                         AreaTargeting.NONSELECTIVE)
         for victim_id, _distance in placed.victims:
-            # Behind a Mental Paralysis's Mental Defense too (6E1 p.219).
+            # Behind a Mental Paralysis's Mental Defense too (6E1 p.217).
             victim = mentally_shielded(s, s.combatants[victim_id])
             roll = (mental_attack_roll(s, s.combatants[actor.id], victim, roller)
                     if per_target else to_hit)

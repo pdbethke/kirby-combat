@@ -1,9 +1,9 @@
 """Four armies, one engine, no database — a fight driven to its decision.
 
 WHAT THIS DEMONSTRATES. The engine now owns the turn loop. Whose Phase it is
-(6E2 p.18), who acts first (6E2 p.19-21), what they may legally do, what that
+(6E2 p.16), who acts first (6E2 p.19), what they may legally do, what that
 does, when the Turn wraps and the free Post-Segment 12 Recovery fires (6E2
-p.131), and when the fight is decided (6E1 p.421) are all answered here,
+p.129), and when the fight is decided (6E2 p.106-107) are all answered here,
 inside `kirby-combat`, with nothing but its leaf packages installed.
 
 Until 2026-09-06 all of that lived in a web service's driver: 258 lines of
@@ -114,7 +114,7 @@ class _MinimalHero:
         self.complications: list = []
         self.equipment: list = []
         # The template's rates for the movement characteristics (LVLCOST per
-        # LVLVAL), which price a move's END (6E1 p.158).
+        # LVLVAL), which price a move's END (6E1 p.156).
         self.characteristics = [
             _Rate("RUNNING", 1.0, 1.0), _Rate("LEAPING", 1.0, 2.0),
         ]
@@ -174,7 +174,7 @@ def _encounter(roster, seed: int, terms: FightTerms = TERMS) -> Encounter:
         template=CombatTemplate.default_6e_superheroic(),
         dice_roller=RandomRoller(seed=seed),
     ).start(), terms)
-    # Combat begins on Segment 12 (6E2 p.20, "BEGINNING COMBAT").
+    # Combat begins on Segment 12 (6E2 p.18, "BEGINNING COMBAT").
     return Encounter(id="battle", turn=1, segment=12, sessions=[session])
 
 

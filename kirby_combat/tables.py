@@ -46,7 +46,7 @@ HIT_LOCATIONS: dict[str, dict] = {
     "HighShot":  {"label": "High Shot",  "stunX": 3, "nStunX": 1,   "bodyX": 1,   "ocvMod": -2},
     # BodyShot: center mass
     # (Hands/Arms/Shoulders/Chest/Stomach/Vitals/Thighs/Legs); -1 OCV per 6E1
-    # p465 §Combat Modifiers
+    # 6E2 p110 Special Hit Locations
     "BodyShot":  {"label": "Body Shot",  "stunX": 3, "nStunX": 1,   "bodyX": 1,   "ocvMod": -1},
     # LowShot: lower body (thigh/leg/foot); -2 OCV
     "LowShot":   {"label": "Low Shot",   "stunX": 2, "nStunX": 0.5, "bodyX": 0.5, "ocvMod": -2},
@@ -55,7 +55,7 @@ HIT_LOCATIONS: dict[str, dict] = {
 }
 
 # ---------------------------------------------------------------------------
-# Hit Location Roll Table: 3d6 result -> location name (6E2 p.111).
+# Hit Location Roll Table: 3d6 result -> location name (6E2 p.109).
 # 14 is the Thigh and 15-16 the Leg; this read 14 as Vitals and 15 as Thigh
 # until 2026-12-04.
 # ---------------------------------------------------------------------------
@@ -132,8 +132,8 @@ def segments_for_spd(spd: int) -> frozenset[int]:
 
 
 # ---------------------------------------------------------------------------
-# Martial Maneuvers — 6E2 p93 §STANDARD MARTIAL MANEUVERS table.
-# Verified against Codex (throwback tenant, Hero System 6E2 p93) on 2026-04-25.
+# Martial Maneuvers — 6E2 p91 §STANDARD MARTIAL MANEUVERS table.
+# Verified against Codex (throwback tenant, Hero System 6E2 p91) on 2026-04-25.
 #
 # Each entry encodes the modifiers a character applies when declaring this
 # maneuver. `dc_bonus` is the extra Damage Classes added on top of STR (so
@@ -144,7 +144,7 @@ def segments_for_spd(spd: int) -> frozenset[int]:
 
 @dataclass(frozen=True)
 class MartialManeuver:
-    """A single 6E martial maneuver from 6E2 p93."""
+    """A single 6E martial maneuver from 6E2 p91."""
     name: str               # display name
     ocv: int                # OCV modifier
     dcv: int                # DCV modifier
@@ -153,7 +153,7 @@ class MartialManeuver:
     notes: str              # short tag/effect descriptor
 
 
-#: Per 6E2 p93 §STANDARD MARTIAL MANEUVERS. 14 standard + 2 element entries.
+#: Per 6E2 p91 §STANDARD MARTIAL MANEUVERS. 14 standard + 2 element entries.
 MARTIAL_MANEUVERS: dict[str, MartialManeuver] = {
     "choke_hold":       MartialManeuver("Choke Hold",       -2, 0, 0, "half", "Grab One Limb; 2d6 NND"),
     "defensive_strike": MartialManeuver("Defensive Strike", +1, +3, 0, "half", "STR Strike"),
@@ -182,7 +182,7 @@ MARTIAL_MANEUVERS: dict[str, MartialManeuver] = {
 # tiers reached.
 # ---------------------------------------------------------------------------
 
-#: 6E1 p101 Mind Control degrees.
+#: 6E1 p253 Mind Control degrees.
 MIND_CONTROL_DEGREES: list[tuple[int, str]] = [
     (0, "ego_push"),         # EGO+0:  push/nudge suggestion
     (10, "simple"),          # EGO+10: simple commands within target's normal behavior
@@ -201,7 +201,7 @@ def mind_control_degree(effect_roll_total: int, target_ego: int) -> str:
     return reached
 
 
-#: 6E1 p116 Telepathy degrees.
+#: 6E1 p114 Telepathy degrees.
 TELEPATHY_DEGREES: list[tuple[int, str]] = [
     (0, "surface_thoughts"),     # EGO+0:  current surface thoughts
     (10, "specific_memories"),   # EGO+10: specific memories on request
@@ -219,7 +219,7 @@ def telepathy_degree(effect_roll_total: int, target_ego: int) -> str:
     return reached
 
 
-#: 6E1 p109 Mental Illusion degrees.
+#: 6E1 p248 Mental Illusion degrees.
 MENTAL_ILLUSION_DEGREES: list[tuple[int, str]] = [
     (0, "simple"),                # EGO+0:  simple, brief illusion
     (10, "moderate"),             # EGO+10: moderately convincing
@@ -239,12 +239,12 @@ def mental_illusion_degree(effect_roll_total: int, target_ego: int) -> str:
 
 # ---------------------------------------------------------------------------
 # Presence Attack effects ladder — margin over target's PRE.
-# 6E2 p139.
+# 6E2 p137.
 # ---------------------------------------------------------------------------
 
-#: The 6E2 p138 Presence Attack Table, keyed on (roll total - target's PRE).
+#: The 6E2 p136 Presence Attack Table, keyed on (roll total - target's PRE).
 #:
-#: 6E2 p139 is explicit that a roll which merely EQUALS the target's PRE has
+#: 6E2 p137 is explicit that a roll which merely EQUALS the target's PRE has
 #: already landed: a Presence Attack total of at least the target's PRE impresses
 #: him. This table previously started at ``(0, "no_effect")``, which shifted every
 #: tier 10 points high and meant an attacker needed PRE+10 to buy the effect RAW
@@ -255,7 +255,7 @@ def mental_illusion_degree(effect_roll_total: int, target_ego: int) -> str:
 #: ("impressed" sitting at +20) is what made the off-by-one-tier plausible in
 #: the first place.
 PRESENCE_ATTACK_EFFECTS: list[tuple[int, str]] = [
-    # margin, effect          6E2 p139 combat consequence
+    # margin, effect          6E2 p137 combat consequence
     (0,  "impressed"),        # attacker may act before him this Phase
     (10, "very_impressed"),   # + only a Half Phase Action next Phase
     (20, "awed"),             # will not act for 1 Full Phase; 1/2 DCV
@@ -264,7 +264,7 @@ PRESENCE_ATTACK_EFFECTS: list[tuple[int, str]] = [
 ]
 
 #: Tiers at which the target is too far gone to act. NOTE: RAW is stricter —
-#: at "awed" (PRE+20) the target does not act for one Full Phase (AVPA2 p.95) — but
+#: at "awed" (PRE+20) the target does not act for one Full Phase (APG II p.93) — but
 #: consuming the table's mechanical consequences is separate work from
 #: getting the table itself right, so this preserves the previous meaning
 #: (only the worst tiers stop a target) under the corrected names.
@@ -272,7 +272,7 @@ _CANNOT_ACT = frozenset({"cowed", "overwhelmed"})
 
 
 def presence_attack_effect(roll_total: int, target_pre: int) -> str:
-    """The 6E2 p138 table entry for this roll against this target.
+    """The 6E2 p136 table entry for this roll against this target.
 
     Below the target's PRE there is no entry on the table at all, so a roll
     that falls short returns ``"no_effect"``.

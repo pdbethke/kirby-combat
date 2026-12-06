@@ -1,6 +1,6 @@
 """Dive for Cover — reactive abort; DEX Roll determines outcome.
 
-Per 6E2 p87 §Using Dive For Cover:
+Per 6E2 p85 §Using Dive For Cover:
     - He moves up to half his maximum movement, with the mode of movement
       he is using, and makes a DEX Roll at -1 per 2m moved.
     - Successful Dive: he is at the destination, PRONE, at HALF DCV until
@@ -15,7 +15,7 @@ Per 6E2 p87 §Using Dive For Cover:
 
 The DEX Roll is the standard HERO Characteristic Roll: 3d6 ≤ 9 + round(DEX / 5),
 with a penalty of -1 per 2m of distance moved (rounded up). Underwater
-the penalty doubles to -1 per 1m moved (per 6E2 p170).
+the penalty doubles to -1 per 1m moved (per 6E2 p168).
 
 Offered against an area by `loop/reactions.py`, which picks the destination
 and records the dive (`DivedForCover`); being in the air is folded by
@@ -30,7 +30,7 @@ from kirby_combat.session.events import AbortDeclared
 from kirby_combat.actions.reactive.abort import mark_aborting
 
 
-# 6E2 p87: a successful Dive ends in PRONE at the chosen destination
+# 6E2 p85: a successful Dive ends in PRONE at the chosen destination
 # at HALF DCV until next Phase. A failure leaves his DCV as it was.
 _HALF_DCV = 0.5
 _DCV_UNCHANGED = 1.0
@@ -40,7 +40,7 @@ _DCV_UNCHANGED = 1.0
 class DiveForCoverResult:
     """Outcome of resolving the Dive for Cover DEX roll.
 
-    Per 6E2 p87:
+    Per 6E2 p85:
         - On success: diver is prone at destination, at half DCV; AoE
           attacks miss if destination is outside the AoE.
         - On failure: diver is "in the air" where he started, DCV
@@ -63,9 +63,9 @@ class DiveForCover:
     determines whether the dive succeeds (move + prone + ½ DCV) or fails
     (no movement, in the air, DCV unchanged, prone at his next Phase).
 
-    DEX Roll formula (HERO standard Characteristic Roll, 6E2 p87):
+    DEX Roll formula (HERO standard Characteristic Roll, 6E2 p85):
     3d6 ≤ 9 + round(DEX / 5), with -1 per 2m of distance moved (or fraction).
-    Underwater the penalty doubles to -1 per 1m (6E2 p170).
+    Underwater the penalty doubles to -1 per 1m (6E2 p168).
     """
 
     name: str = "dive_for_cover"
@@ -86,8 +86,8 @@ class DiveForCover:
     ) -> int:
         """The number his DEX Roll must make for a dive of ``distance_m``.
 
-        6E2 p87: the standard Characteristic Roll, 9 + round(DEX/5), at -1
-        per 2m moved (or fraction). 6E2 p170: -1 per 1m underwater.
+        6E2 p85: the standard Characteristic Roll, 9 + round(DEX/5), at -1
+        per 2m moved (or fraction). 6E2 p168: -1 per 1m underwater.
         """
         from math import ceil
         from kirby_cost.engine.rolls import characteristic_roll
@@ -110,7 +110,7 @@ class DiveForCover:
         aoe_origin: tuple[float, float, float] | None = None,
         aoe_radius_m: float | None = None,
     ) -> DiveForCoverResult:
-        """Resolve the 3d6 DEX Roll for Dive for Cover per 6E2 p87.
+        """Resolve the 3d6 DEX Roll for Dive for Cover per 6E2 p85.
 
         Args:
             combatant_dex: The diver's DEX characteristic.
@@ -119,7 +119,7 @@ class DiveForCover:
                 -1 to the DEX Roll per 2m (rounded up). Caller computes from
                 scene state; default 0 means an in-place dive (no penalty).
             underwater: When True, the distance penalty doubles to -1/1m
-                per 6E2 p170.
+                per 6E2 p168.
             requested_destination: Where the diver wants to end up if
                 successful. Required if attack_is_aoe is True.
             attack_is_aoe: True if the incoming attack is an Area-of-Effect.
@@ -127,7 +127,7 @@ class DiveForCover:
             aoe_radius_m: Radius of the AoE.
 
         Returns:
-            DiveForCoverResult with outcome details. Per 6E2 p87:
+            DiveForCoverResult with outcome details. Per 6E2 p85:
               - Success: diver is prone at destination, at half DCV;
                 attacker's non-AoE attack misses; AoE misses iff
                 destination outside aoe_radius from aoe_origin.
@@ -162,7 +162,7 @@ class DiveForCover:
             )
 
         # Failed Dive: in the air where he started, DCV unchanged; prone
-        # only when he lands, at his next Phase (6E2 p87).
+        # only when he lands, at his next Phase (6E2 p85).
         return DiveForCoverResult(
             success=False,
             roll=roll,

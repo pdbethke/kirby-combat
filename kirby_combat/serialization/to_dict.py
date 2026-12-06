@@ -104,7 +104,7 @@ def to_dict(obj: Any) -> Any:
         # THE BUILD AS WRITTEN, not the split in force: the slots are
         # recorded as priced ladders (`SlotView.steps`) and a rebuilt
         # combatant swaps each slot's full rung for the one his split picks
-        # (6E1 p.404-406); `slot_points` below carries the split itself.
+        # (6E1 p.402-404); `slot_points` below carries the split itself.
         s = obj._as_bought().combat_stats()
         # EVERY DERIVED VIEW, read off the live combatant in one place.
         # The stat keys below are not enough to fight with: `attacks`,
@@ -181,7 +181,7 @@ def to_dict(obj: Any) -> Any:
                 k: to_dict(c) for k, c in view.slot_defence_terms.items()},
             "slot_defenses": {
                 k: to_dict(share) for k, share in view.slot_defenses.items()},
-            # HIS OTHER IDENTITY (6E1 p.388), so a rebuilt man who changes
+            # HIS OTHER IDENTITY (6E1 p.386), so a rebuilt man who changes
             # costume owns what the live one did. Always written: null for a
             # man with one identity.
             "other_identity": (

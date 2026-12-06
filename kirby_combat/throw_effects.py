@@ -1,9 +1,9 @@
-"""What a Throw does to a man besides the damage (6E2 p.84-85).
+"""What a Throw does to a man besides the damage (6E2 p.82-83).
 
 Three things the Throw resolver (`loop/resolvers._throw_grabbed`) left
 unbuilt, each from the book:
 
-1. THE THROWER ACTS FIRST. 6E2 p.84: if the thrower and the thrown man both
+1. THE THROWER ACTS FIRST. 6E2 p.82: if the thrower and the thrown man both
    have their next Phase in the same Segment, the thrower goes first whatever the
    DEX, the other waiting until after his DEX; this holds even if the victim makes
    a Breakfall or an Acrobatics roll to stay up, though the GM may waive it when
@@ -16,13 +16,13 @@ unbuilt, each from the book:
    (`Encounter.run_segment`). No event of its own: the row is the record
    of the Throw, and the Segment is a fact about it.
 
-2. KEEPING HIS FEET. 6E2 p.85: a man with Acrobatics may try to resist a Throw:
+2. KEEPING HIS FEET. 6E2 p.83: a man with Acrobatics may try to resist a Throw:
    an Acrobatics roll at -3 keeps him on his feet or lands him on them, though he
    still takes the Throw's damage.
 
 3. THE FALL'S OWN STUN CHECK. A Thrown man who leaves an edge falls
    (`impact.fall`), and that damage is an instance of its own, checked
-   against CON on its own (6E2 p.105). The Throw's row was already written
+   against CON on its own (6E2 p.103). The Throw's row was already written
    when he fell, so the landing gets a row of its own (`record_landing`)
    that names him and says whether it Stunned him --- the row
    `statuses._is_stunned` folds.
@@ -36,7 +36,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: 6E2 p.85: "an Acrobatics roll at -3".
+#: 6E2 p.83: "an Acrobatics roll at -3".
 KEEP_FEET_PENALTY = -3
 
 #: The Throw row key carrying the shared Segment, ``[turn, segment]``.
@@ -65,7 +65,7 @@ def _next_phase_of(session: "CombatSession", combatant_id: str, *,
 
 def shared_next_phase(session: "CombatSession", thrower_id: str,
                       thrown_id: str) -> list[int] | None:
-    """The Segment both men's next Phases fall in, or None (6E2 p.84)."""
+    """The Segment both men's next Phases fall in, or None (6E2 p.82)."""
     mine = _next_phase_of(session, thrower_id, acting_now=True)
     his = _next_phase_of(session, thrown_id, acting_now=False)
     return [mine[0], mine[1]] if mine == his else None
@@ -103,7 +103,7 @@ def keep_feet_roll(session: "CombatSession", thrown_id: str, *, roller) -> dict 
 def record_landing(session: "CombatSession", *, thrower_id: str, thrown_id: str,
                    landed: dict[str, Any], declaration_event_id: str) -> "CombatSession":
     """The row for a Thrown man's fall: what it did, and whether it Stunned
-    him on its own (6E2 p.105)."""
+    him on its own (6E2 p.103)."""
     from kirby_combat.session.apply import apply_event
     from kirby_combat.session.events import ActionResolved, make_author_engine
 

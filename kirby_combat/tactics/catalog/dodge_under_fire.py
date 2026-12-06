@@ -35,7 +35,7 @@ def _count_ranged_enemies(situation: Situation) -> int:
         for a in getattr(e, "attacks", []):
             if (
                 (a.damage_dice or 0) > 0
-                and a.is_ranged      # Line Of Sight too (6E1 p.346)
+                and a.is_ranged      # Line Of Sight too (6E1 p.344)
                 and (a.xmlid or "").upper() not in _MENTAL_XMLIDS
             ):
                 count += 1

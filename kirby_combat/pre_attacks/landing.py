@@ -1,4 +1,4 @@
-"""A chosen Presence Attack LANDS --- 6E2 p.137-139.
+"""A chosen Presence Attack LANDS --- 6E2 p.135-137.
 
 The resolvers rolled a Presence Attack, named its tier and wrote the tier
 into an `ActionResolved` payload, and that was all. `PresenceEffects.apply`
@@ -11,25 +11,25 @@ it.
 This module is the one door a chosen Presence Attack goes through, single or
 group, so the two cannot drift apart again:
 
-* **Dice** (6E2 p.137): 1d6 per 5 PRE, then the Presence Attack Modifiers
-  Table (6E2 p.138). "In combat -1d6" applies to every one this engine
+* **Dice** (6E2 p.135): 1d6 per 5 PRE, then the Presence Attack Modifiers
+  Table (6E2 p.136). "In combat -1d6" applies to every one this engine
   resolves, exactly as the driver applied it and as `violence.py` does.
   The driver's three invented bonuses (outnumbering 3:1, PRE more than 1.5x
-  the target's, a recent takedown) are NOT ported: none is on p.138's
+  the target's, a recent takedown) are NOT ported: none is on p.136's
   table, and the rule here is that a rule that cannot be cited does not
   ship.
 * **One roll for a group.** A group Presence Attack is one terrifying moment
-  judged against each target's PRE (6E2 p.137: it reaches everyone who can hear
+  judged against each target's PRE (6E2 p.135: it reaches everyone who can hear
   him, if it is meant for them).
-* **A repeat is worth a die less** (6E2 p.140): each repeat of a Presence
+* **A repeat is worth a die less** (6E2 p.138): each repeat of a Presence
   Attack is 1d6 weaker (-1d6 the second time, -2d6 the third, and so on), against
   "the same targets". Counted per target from the fight's own log
   (``repeats_against``), so one group roll is judged on each man's own
   dice. Only CHOSEN Presence Attacks count: the one a violent blow makes
   (``violence.py``) is the blow's, not a shout he repeated. The count is
   never reset --- the page gives no recovery, and a fight is short.
-* **Stunned targets are immune** (6E2 p.106), read from the fight.
-* **PRE Defense** raises the PRE the roll is judged against (6E1 p.180); see
+* **Stunned targets are immune** (6E2 p.104), read from the fight.
+* **PRE Defense** raises the PRE the roll is judged against (6E1 p.178); see
   ``pre_defense_of``.
 * **The tier is applied** through `PresenceEffects.apply`, so `can_act`, the
   half/zero DCV, the hesitation and the Half-Phase limit all read it.
@@ -42,7 +42,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: HD's LIMITEDPOWER text for 6E1 p.180's example Presence Defense ("+20 PRE;
+#: HD's LIMITEDPOWER text for 6E1 p.178's example Presence Defense ("+20 PRE;
 #: Only To Protect Against Presence Attacks (-1)"). Matching HD's rendering
 #: of a Limitation, not inventing a category --- the same move as
 #: `complications._INTENSITY`.
@@ -52,7 +52,7 @@ _ONLY_TO_RESIST = re.compile(r"protect\s+against\s+presence\s+attacks", re.I)
 def pre_defense_of(combatant: Any) -> int:
     """PRE this combatant adds ONLY when resisting a Presence Attack.
 
-    6E has no Presence Defense Power. 6E1 p.180 builds one as "+20 PRE; Only
+    6E has no Presence Defense Power. 6E1 p.178 builds one as "+20 PRE; Only
     To Protect Against Presence Attacks (-1)", so the defence is PRE, and
     what this returns is the part of it that is NOT already in his combat
     PRE.
@@ -87,7 +87,7 @@ def pre_defense_of(combatant: Any) -> int:
 def repeats_against(session: "CombatSession", attacker_id: str,
                     target_id: str) -> int:
     """How many Presence Attacks ``attacker_id`` has already made at
-    ``target_id`` in this fight --- single or group (6E2 p.140).
+    ``target_id`` in this fight --- single or group (6E2 p.138).
 
     Read off the resolutions (the group declaration names no targets; its
     payload names every one).
@@ -112,8 +112,8 @@ def repeats_against(session: "CombatSession", attacker_id: str,
 
 
 def presence_dice(actor: Any, *, repeats: int) -> int:
-    """How many dice a Presence Attack in a fight rolls (6E2 p.137-138),
-    after ``repeats`` earlier ones at the same target (6E2 p.140)."""
+    """How many dice a Presence Attack in a fight rolls (6E2 p.135-136),
+    after ``repeats`` earlier ones at the same target (6E2 p.138)."""
     from kirby_combat.pre_attacks.presence import (
         IN_COMBAT_DICE_MODIFIER, base_pre_dice,
     )
@@ -126,7 +126,7 @@ def without_spent_shouts(session: "CombatSession", actor: Any,
     """The menu less every Presence Attack that would roll no dice.
 
     A 0d6 Presence Attack totals 0 and can never reach a target's PRE (6E2
-    p.139), so it is a free action that buys nothing --- one a chooser can
+    p.137), so it is a free action that buys nothing --- one a chooser can
     take in every Phase without end. A group offer stays while any target
     would still face a die.
     """
@@ -152,7 +152,7 @@ def stating_the_dice(session: "CombatSession", actor: Any,
                      menu: list, enemies: list) -> list:
     """The menu with every Presence Attack offer stating the dice the
     resolver will roll at each man (`presence_dice`): PRE/5, less 1d6 in
-    combat (6E2 p.138), less 1d6 for each earlier one at him (6E2 p.140).
+    combat (6E2 p.136), less 1d6 for each earlier one at him (6E2 p.138).
 
     Enumeration has no fight to count repeats in, so it wrote PRE/5 --- a
     die more than any Presence Attack in a fight ever rolls. Found
@@ -171,8 +171,8 @@ def stating_the_dice(session: "CombatSession", actor: Any,
         return presence_dice(actor, repeats=n), n
 
     def why(n: int) -> str:
-        tail = (f", -{n}d6 for {n} earlier at him (6E2 p.140)" if n else "")
-        return f"PRE/5 less 1d6 in combat (6E2 p.138){tail}"
+        tail = (f", -{n}d6 for {n} earlier at him (6E2 p.138)" if n else "")
+        return f"PRE/5 less 1d6 in combat (6E2 p.136){tail}"
 
     out = []
     for offer in menu:
@@ -196,8 +196,8 @@ def stating_the_dice(session: "CombatSession", actor: Any,
             out.append(replace(offer, summary=(
                 f"Group Presence Attack on {len(standing)} enemies: one roll, "
                 f"judged on each man's own dice --- {'; '.join(parts)} "
-                f"(PRE/5 less 1d6 in combat, 6E2 p.138; less 1d6 a man for "
-                f"each earlier at him, 6E2 p.140)")))
+                f"(PRE/5 less 1d6 in combat, 6E2 p.136; less 1d6 a man for "
+                f"each earlier at him, 6E2 p.138)")))
     return out
 
 
@@ -216,7 +216,7 @@ def roll_presence_attack(
     from kirby_combat.statuses import stunned_or_recovering_for
 
     # ONE ROLL, JUDGED ON EACH MAN'S OWN DICE. A repeat costs a die against
-    # the man who has heard it before (6E2 p.140) and not against one who
+    # the man who has heard it before (6E2 p.138) and not against one who
     # has not, so the roll is made at the most dice any target faces and
     # each target is judged on the first `dice` of it.
     repeats = {t.id: repeats_against(session, actor.id, t.id) for t in targets}
@@ -235,7 +235,7 @@ def roll_presence_attack(
             result.audit.insert(1, (
                 f"Repeated Presence Attack at this target "
                 f"(#{repeats[target.id] + 1}): -{repeats[target.id]}d6 "
-                f"(6E2 p.140), within the situational dice above"))
+                f"(6E2 p.138), within the situational dice above"))
         results[target.id] = result
     return results
 

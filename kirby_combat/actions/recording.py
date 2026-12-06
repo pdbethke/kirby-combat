@@ -34,7 +34,7 @@ double-logging against kirby-api's own emission.
 ``resolve_block_in_session`` (below) does the same thing for
 ``Block.resolve`` (``actions/reactive/block.py``): that resolver is also a
 pure calculator, so a Block's outcome never reached the event log, and
-``Block.acts_first_priority`` (6E2 p.60, "ACTING FIRST") had no live
+``Block.acts_first_priority`` (6E2 p.58, "ACTING FIRST") had no live
 caller anywhere. See that function's docstring for the ``kind`` value it
 chose and the limits of what it wires versus what it returns for a caller
 to wire further.
@@ -127,7 +127,7 @@ def _dice_rolled(attack: AttackInput) -> dict[str, list[int]]:
 def _impact_stunned(landed: dict) -> bool:
     """Did a Knockback impact or a fall, on its own, beat his CON?
 
-    Every impact is its own instance of damage (6E2 p.105), so each wall he
+    Every impact is its own instance of damage (6E2 p.103), so each wall he
     went through counts, not only the one that stopped him or the ground."""
     kb = landed.get("knockback") or {}
     footing = landed.get("footing") or {}
@@ -148,7 +148,7 @@ def _spend_attack_end(session: CombatSession, attacker, cost: int,
     """Take an attack's END off the attacker, when the campaign counts it.
 
     What he lacks is paid in STUN with ``roller``, the fight's dice
-    (`endurance.spend_end`, 6E2 p.133); a roller of None raises only when
+    (`endurance.spend_end`, 6E2 p.131); a roller of None raises only when
     that is owed. The END taken is clamped at what he has BEFORE the
     event, deliberately: `apply_vitals_delta` clamps nothing, so the
     number in the log has to be the number that was really taken, or a
@@ -168,7 +168,7 @@ def _spend_attack_end(session: CombatSession, attacker, cost: int,
     if combatant is None:
         return session
     # FROM THE POOL THE POWER DRAWS ON: his own END, or an Endurance
-    # Reserve (6E1 p.207). ``power`` is required, so every spend says which;
+    # Reserve (6E1 p.205). ``power`` is required, so every spend says which;
     # None is a spend with no power behind it (STR, an EGO escape).
     return pay_end(session, combatant.id, cost, power=power, template=template,
                    roller=roller)
@@ -177,7 +177,7 @@ def _spend_attack_end(session: CombatSession, attacker, cost: int,
 def cover_ocv_for_level(level: int) -> int:
     """The OCV an attacker pays against a target at cover ``level`` (0-4).
 
-    `compute_cover_level` answers in levels; 6E2 p.45's Behind Cover table
+    `compute_cover_level` answers in levels; 6E2 p.43's Behind Cover table
     is in percent of the target covered (`cover_ocv_modifier`). A level is
     a quarter of him: level 2 is 50%, -2 OCV, the "behind a low wall"
     example. The one place that reading is made; `_cover_against` and any
@@ -191,7 +191,7 @@ def cover_ocv_for_level(level: int) -> int:
 def cover_ocv(level: int, *, template, target) -> int:
     """The OCV cover costs THIS shot: the table's, or none with Hit Locations.
 
-    6E2 p.45, "BEHIND COVER WITH HIT LOCATIONS": with the optional Hit Location
+    6E2 p.43, "BEHIND COVER WITH HIT LOCATIONS": with the optional Hit Location
     Table Behind Cover works another way: once the GM settles what the cover
     hides, the fight runs as usual, and when an attack hits, the Hit Location
     is rolled; a covered location means the cover took the hit. So with Hit
@@ -249,7 +249,7 @@ def _cover_against(session: CombatSession, attack: AttackInput,
 
 
 def _surprise_for(session: CombatSession, actor, target):
-    """6E2 p.52's Surprised for this attack, or None when it cannot apply.
+    """6E2 p.50's Surprised for this attack, or None when it cannot apply.
 
     Moved here from `loop/resolvers.py` with the rest of the per-fight CV
     rules: it was asked by the plain-attack resolver and by none of the
@@ -262,7 +262,7 @@ def _surprise_for(session: CombatSession, actor, target):
     comes from `concealment`, which reads the fight's own log -- a
     successful Hide recorded who lost track of whom.
 
-    NOT GEOMETRY. p.52 refuses the positional reading outright: moving
+    NOT GEOMETRY. p.50 refuses the positional reading outright: moving
     behind a man who can see you does not of itself give the attacker a
     Surprised bonus. So no angle is computed here, and none should be.
     """
@@ -284,13 +284,13 @@ def _surprise_for(session: CombatSession, actor, target):
         return surprise_for(target=target, perceives_attacker=False)
 
     # THE DICE ARE ON THE LOG (batch D item 1). A Fringe PER roll (6E1
-    # p.242) was drawn here from fresh, unseeded dice on every asking, and a
+    # p.240) was drawn here from fresh, unseeded dice on every asking, and a
     # bare ``except Exception`` read any fault as "not surprised". Now it is
     # read back: `sight.surprise_roll` rolled it with the fight's dice before
     # the fold (`fold_with_surprise`), at the announcement, or in his own
-    # Phase (6E2 p.127), and `sight.surprised_by` replays it through his
+    # Phase (6E2 p.125), and `sight.surprised_by` replays it through his
     # `Sight` (Flash and Mind Scan locks included). A stat block is 6E2
-    # p.9's normal human (`as_sensing_observer`) rather than a fault to
+    # p.7's normal human (`as_sensing_observer`) rather than a fault to
     # swallow.
     blind = surprised_by(session, target, actor)
     return surprise_for(target=target, perceives_attacker=not blind)
@@ -315,7 +315,7 @@ def fold_with_surprise(session: CombatSession, attack: AttackInput,
                        ) -> tuple[CombatSession, AttackInput]:
     """Every per-fight condition on the two CVs (`_fold_session_cvs`), after
     rolling, with the fight's dice, whether the man it is aimed at is
-    Surprised (6E2 p.52, `sight.surprise_roll`), if that needs a roll.
+    Surprised (6E2 p.50, `sight.surprise_roll`), if that needs a roll.
 
     EVERY DOOR THAT FOLDS AN ATTACK ON A MAN COMES HERE (fix round 1,
     review I1). The first pass rolled the Surprise only at the damaging
@@ -341,7 +341,7 @@ def surprise_row(session: CombatSession, attack: AttackInput) -> dict[str, Any]:
 
 
 def _activation_check(session: CombatSession, attack: AttackInput, roller):
-    """6E1 p.375's Activation Roll for this attack, or None if it has none.
+    """6E1 p.392's Activation Roll for this attack, or None if it has none.
 
     Returns ``{"activated": bool, "roll": int, "target": int}``. None ---
     not a dict saying "activated" --- when the power was not bought with an
@@ -373,7 +373,7 @@ def _activation_check(session: CombatSession, attack: AttackInput, roller):
     target = getattr(attack.power, "activation_roll", None)
     if target is None:
         return None
-    rolled = sum(owed(roller, "the Activation Roll (6E1 p.375)").roll_dice(3, 6))
+    rolled = sum(owed(roller, "the Activation Roll (6E1 p.392)").roll_dice(3, 6))
     return {"activated": rolled <= int(target), "roll": rolled,
             "target": int(target)}
 
@@ -457,7 +457,7 @@ def _record_failed_activation(
         stun_dealt=0, body_dealt=0, end_spent=0, knockback=None,
         status_changes=[], power_xmlid=attack.power.xmlid,
         audit_trail=[
-            f"Activation Roll (6E1 p375): {activation['roll']} vs "
+            f"Activation Roll (6E1 p392): {activation['roll']} vs "
             f"{activation['target']}- — the power does not go off"
         ],
     )
@@ -469,7 +469,7 @@ def _record_blocked_attack(
 ) -> tuple[CombatSession, AttackResult]:
     """Log an attack a Block stopped, and return a null result.
 
-    6E2 p.59: the blocker takes no damage, no Knockdown and no Knockback. The
+    6E2 p.57: the blocker takes no damage, no Knockdown and no Knockback. The
     attack WAS made, so it is declared and resolved like
     any other --- ``hit: False``, no damage, the Block's numbers beside it
     --- and the attacker pays its END and its Charge: he swung, and the
@@ -533,7 +533,7 @@ def _record_blocked_attack(
         stun_dealt=0, body_dealt=0, end_spent=end_spent, knockback=None,
         status_changes=[], power_xmlid=attack.power.xmlid,
         audit_trail=[
-            f"Blocked (6E2 p59): {target_id} rolled {block.blocker_roll} "
+            f"Blocked (6E2 p57): {target_id} rolled {block.blocker_roll} "
             f"with OCV {block.blocker_ocv} against OCV {block.attacker_ocv} "
             "--- no damage, no Knockback"
         ],
@@ -562,12 +562,12 @@ def attacker_deltas(
     is aimed at.
 
     Every condition of his own that reaches an Attack Roll: his CV
-    modifiers (`cv_modifiers.cv_parts`, with 6E2 p.9's
+    modifiers (`cv_modifiers.cv_parts`, with 6E2 p.7's
     per-opponent row when ``against`` names a combatant), an Impaired arm
-    (6E2 p.113), a Brace against the Range Modifier (6E2 p.62), and a money
-    weapon's STR Minimum (6E2 p.201), Weapon Familiarity (6E2 p.200) and
-    hands (6E2 p.201). Split out of `_fold_session_cvs` so the object
-    Attack Roll (`actions/object_attack.py`, 6E2 p.172) folds the SAME
+    (6E2 p.111), a Brace against the Range Modifier (6E2 p.60), and a money
+    weapon's STR Minimum (6E2 p.199), Weapon Familiarity (6E2 p.198) and
+    hands (6E2 p.199). Split out of `_fold_session_cvs` so the object
+    Attack Roll (`actions/object_attack.py`, 6E2 p.170) folds the SAME
     attacker rules as a shot at a man rather than a second copy of them.
     """
     from kirby_combat.cv_modifiers import cv_parts
@@ -575,19 +575,19 @@ def attacker_deltas(
     parts = cv_parts(session, attacker_id, "ocv", against=against,
                      combat_type=combat_type)
     ocv_delta = sum(parts.additions)
-    # AN IMPAIRED ARM (6E2 p.113): -3 OCV with any attack made with that
+    # AN IMPAIRED ARM (6E2 p.111): -3 OCV with any attack made with that
     # arm, which is this weapon's grip (`grips`, `wounds.arm_ocv_delta`).
     from kirby_combat.wounds import arm_ocv_delta
 
     ocv_delta += arm_ocv_delta(session, attacker_id, attack.power)
-    # A BRACE (6E2 p.62): +2 OCV against this shot's Range penalty
+    # A BRACE (6E2 p.60): +2 OCV against this shot's Range penalty
     # (`resolution.to_hit.range_penalty_of`, the one `resolve_to_hit`
     # applies), cancelling it up to 0 and no further. In any fight.
     from kirby_combat.actions.brace import range_ocv_delta
     from kirby_combat.resolution.to_hit import range_penalty_of
 
     ocv_delta += range_ocv_delta(session, attacker_id, range_penalty_of(attack))
-    # STR MINIMUM (6E2 p.201), a money fight's money weapon only: -1 OCV and
+    # STR MINIMUM (6E2 p.199), a money fight's money weapon only: -1 OCV and
     # -1 DC per 5 STR short, and a melee weapon adds only the STR above it.
     # (0, 0) in a POINTS fight (`money_gear`).
     from kirby_combat.money_gear import str_minimum_deltas
@@ -595,12 +595,12 @@ def attacker_deltas(
     str_min_ocv, str_min_dc = str_minimum_deltas(
         session, attacker_id, attack.power, shots=attack.shots_fired)
     ocv_delta += str_min_ocv
-    # WEAPON FAMILIARITY (6E2 p.200), likewise money gear in a money fight
+    # WEAPON FAMILIARITY (6E2 p.198), likewise money gear in a money fight
     # only: -3 OCV with a weapon whose stated group he is not familiar with.
     from kirby_combat.money_gear import familiarity_ocv_delta, hands_ocv_delta
 
     ocv_delta += familiarity_ocv_delta(session, attacker_id, attack.power)
-    # THE HANDS (6E2 p.201): a One-and-a-Half-Handed gun in one hand is -1 OCV.
+    # THE HANDS (6E2 p.199): a One-and-a-Half-Handed gun in one hand is -1 OCV.
     ocv_delta += hands_ocv_delta(session, attacker_id, attack.power)
     return AttackerFold(ocv_delta=ocv_delta, ocv_factors=parts.factors,
                         dc_delta=str_min_dc)
@@ -611,9 +611,9 @@ def _fold_session_cvs(
 ) -> AttackInput:
     """Fold every per-fight condition onto this attack's two CVs.
 
-    **THE ONE DOOR.** These rules -- 6E2 p.127's blind penalty, p.55's
-    Dodge, 6E1 p.139's Drained CV, p.52's Surprised, and through
-    `cv_modifiers` also p.106's Stunned and the multiple-attack penalty --
+    **THE ONE DOOR.** These rules -- 6E2 p.125's blind penalty, p.61's
+    Dodge, 6E1 p.139's Drained CV, 6E2 p.50's Surprised, and through
+    `cv_modifiers` also p.104's Stunned and the multiple-attack penalty --
     were applied by the plain-attack resolver and by NONE of the other six
     callers that reach this module. `_reposition(then_attack=True)`,
     `_resolve_shots` (multiple attack at one or several, sweep), `_resolve_throw`,
@@ -626,16 +626,16 @@ def _fold_session_cvs(
 
     **ONE FOLD, and it is `cv_modifiers.fold_cv` (RULING F14).** The
     conditions (`cv_modifiers.cv_parts`: Stunned, a landed Presence
-    Attack, the multiple-attack penalty, 6E2 p.9's per-opponent sense
+    Attack, the multiple-attack penalty, 6E2 p.7's per-opponent sense
     row) come back UNFOLDED: their additions on the `ocv_modifier` /
     `dcv_modifier` channel, their factors on `ocv_factors` /
     `dcv_factors`. `resolve_to_hit` folds them with the roll's own
     modifiers in the book's order (6E2 p.36-37): additions, one halving,
     the cut to 0. The Adjustment is already in the base (6E1 p.139).
 
-    **The DCV is halved ONCE** -- 6E2 p.37 (codex p.39), now the rule
+    **The DCV is halved ONCE** -- 6E2 p.37, now the rule
     for every halving source together (F14), where it was a judgement
-    for Surprised and p.9's row alone.
+    for Surprised and p.7's row alone.
 
     A combatant the session does not know is left alone entirely. Pure
     resolution is routinely handed a combatant object rather than a session
@@ -651,14 +651,14 @@ def _fold_session_cvs(
     if attacker_id not in session.combatants or target_id not in session.combatants:
         return attack
 
-    # 6E2 p.9's two rows. `is_ranged` is the field `AttackPower` already
+    # 6E2 p.7's two rows. `is_ranged` is the field `AttackPower` already
     # derives from the power's range and that `_is_melee` already reads;
     # asking it here keeps ONE answer to "is this a shot or a punch".
     # ``combat_type`` is derived from the power unless the CALLER knows
-    # better. A maneuver does: Trip (6E2 p.67) and Disarm (p.65) are
+    # better. A maneuver does: Trip (6E2 p.83) and Disarm (p.60) are
     # hand-to-hand maneuvers whatever power the offer happened to carry as
     # its damage handle, and reading `is_ranged` off that handle would put
-    # a man throwing a Trip on p.9's Ranged row -- OCV to ZERO instead of
+    # a man throwing a Trip on p.7's Ranged row -- OCV to ZERO instead of
     # halved, which is wrong by five and in the punishing direction.
     if combat_type is None:
         combat_type = RANGED if attack.power.is_ranged else HTH
@@ -680,41 +680,41 @@ def _fold_session_cvs(
 
     # HIS DCV, UNFOLDED (RULING F14): the conditions' additions here, their
     # factors handed to `resolve_to_hit` with the Grab's and the Surprise's,
-    # and halved there ONCE however many apply (6E2 p.37, codex p.39). The
-    # p.9 row's halving and a Surprise usually share a cause and halve
+    # and halved there ONCE however many apply (6E2 p.37). The
+    # p.7 row's halving and a Surprise usually share a cause and halve
     # once; that was a judgement here, it is now the book's rule.
     theirs = cv_parts(session, target_id, "dcv", against=attacker_id,
                       combat_type=combat_type)
-    # 6E2 p.55: a Dodge is +3 DCV against all attacks this Phase.
+    # 6E2 p.61: a Dodge is +3 DCV against all attacks this Phase.
     # `Dodge.dcv_bonus` had no production caller anywhere, so a fighter
     # gave up his next Phase for a bonus nothing read. Added here rather
     # than as a `cv_modifiers` source because it is a flat bonus a
     # combatant DECLARED, not a condition he is under.
     # And a standing Block's DCV: the CV bonuses a Block gives are general and
-    # count against everyone (6E2 p.59). +0 for the plain maneuver, a Martial
-    # Block's +2 (6E2 p.93).
+    # count against everyone (6E2 p.57). +0 for the plain maneuver, a Martial
+    # Block's +2 (6E2 p.91).
     from kirby_combat.actions.reactive.blocking import block_dcv_bonus
 
     dcv_delta = (sum(theirs.additions) + Dodge.dcv_bonus(session, target_id)
                  + block_dcv_bonus(session, target_id))
-    # 6E2 p.68 / p.93: the DCV a martial maneuver left him at, until his
+    # 6E2 p.66 / p.91: the DCV a martial maneuver left him at, until his
     # next Phase. A flat modifier he CHOSE, like the Dodge above, and read
     # here for the same reason: this is the one door every attack on him
     # takes.
     from kirby_combat.actions.martial_arts import maneuver_dcv_delta
 
     dcv_delta += maneuver_dcv_delta(session, target_id)
-    # 6E2 p.73: -5 DCV while he winds up a Haymaker.
+    # 6E2 p.69: -5 DCV while he winds up a Haymaker.
     from kirby_combat.actions.haymaker import dcv_delta as haymaker_dcv_delta
 
     dcv_delta += haymaker_dcv_delta(session, target_id)
 
-    # 6E2 p.49: from a difficult face he takes 2 DCs off every attack. A
+    # 6E2 p.47: from a difficult face he takes 2 DCs off every attack. A
     # condition of the ATTACKER's, on the DC channel the pure
     # resolver trims (`actions/base.py`). See `climbing_state`.
     from kirby_combat.climbing_state import climbing_dc_penalty
 
-    # 6E2 p.51: the Multiple Attacker Bonus, last, because its floor is half
+    # 6E2 p.49: the Multiple Attacker Bonus, last, because its floor is half
     # of the DCV everything above left him with.
     from kirby_combat.coordination import multiple_attacker_dcv_delta
 
@@ -830,7 +830,7 @@ def resolve_attack_in_session(
     # EVERY PER-FIGHT CONDITION ON THE TWO CVs, at this one door. See
     # `_fold_session_cvs`: these rules reached the plain-attack resolver and
     # none of the other six callers that arrive here.
-    # 6E1 p.375: does the power go off at all? Asked FIRST, because a power
+    # 6E1 p.392: does the power go off at all? Asked FIRST, because a power
     # that does not fire is never rolled to hit -- and asked HERE, so that
     # a thrown object, a Pushed blast and each shot of a rapid-fire burst
     # must make the roll the plain attack makes.
@@ -860,12 +860,12 @@ def resolve_attack_in_session(
     # computed a per shooter-target cover level since cover was wired and
     # only the penalty was ever used; a rolled Hit Location needs the
     # level to know whether the shot found the man or the barrel he is
-    # behind (6E2 p.45).
+    # behind (6E2 p.43).
     if cover_level:
         attack = replace(attack, target_cover_level=cover_level)
 
     # A STANDING BLOCK MEETS THE BLOW HERE, before the blow is rolled ---
-    # 6E2 p.59: a successful Block stops the attack and he takes no damage.
+    # 6E2 p.57: a successful Block stops the attack and he takes no damage.
     # Asked at the door every hand-to-hand attack reaches, against the
     # attack as it will be rolled (folded and covered just above). See
     # `actions/reactive/blocking.py`.
@@ -893,7 +893,7 @@ def resolve_attack_in_session(
     check_aim(session, attack, template)
     result = resolve_attack(attack, template)
 
-    # ARMOR COVERS WHAT IT COVERS (6E1 p.394, 6E2 p.110), MONEY fights: once
+    # ARMOR COVERS WHAT IT COVERS (6E1 p.392, 6E2 p.108), MONEY fights: once
     # the attack has hit, and where, each rolled money defense he has on
     # counts or is off for this hit (by its stated coverage, or a 3d6 drawn
     # here when Hit Locations are off), and the pure resolver is asked again
@@ -906,7 +906,7 @@ def resolve_attack_in_session(
     if any(not row["counts"] for row in armor_rows):
         result = resolve_attack(struck, template)
 
-    # ROLLING WITH THE PUNCH (6E2 p.90): once the attacker's Attack Roll has hit
+    # ROLLING WITH THE PUNCH (6E2 p.88): once the attacker's Attack Roll has hit
     # and before damage is rolled. A defender who chose it when
     # asked (`loop/reactions.py`) rolls here, and a success halves what he
     # takes "after defenses" --- the same `damage_taken_factor` a Thrown
@@ -924,8 +924,8 @@ def resolve_attack_in_session(
             result = resolve_attack(struck, template)
     rolled_with_punch = bool(rolled_with is not None and rolled_with["success"])
 
-    # THE KNOCKBACK ROLL (6E2 p.116), made here and only for a blow that
-    # landed with BODY on its dice: only the session knows two of p.117's
+    # THE KNOCKBACK ROLL (6E2 p.114), made here and only for a blow that
+    # landed with BODY on its dice: only the session knows two of p.115's
     # modifiers (is the target in the air; is there gravity), and a roll
     # nobody needs is a die drawn out of every seeded fight for nothing.
     # A BODY total below the number of dice can never beat the roll, so
@@ -938,10 +938,10 @@ def resolve_attack_in_session(
 
         kb_count = knockback_dice_for(session, attack, template,
                                       rolled_with_punch=rolled_with_punch)
-        # 6E1 p.329: an Autofire burst's Knockback is its largest hit's BODY
+        # 6E1 p.327: an Autofire burst's Knockback is its largest hit's BODY
         # plus 1 per other hit, rolled once (`AttackInput.knockback_body_bonus`);
-        # Double Knockback doubles the total (6E1 p.336).
-        # The BODY rolled; Reduced Penetration's higher packet (6E1 p.390).
+        # Double Knockback doubles the total (6E1 p.334).
+        # The BODY rolled; Reduced Penetration's higher packet (6E1 p.388).
         from kirby_combat.resolution.damage import knockback_body_rolled
 
         kb_body = knockback_body(attack.power, knockback_body_rolled(result.damage),
@@ -951,7 +951,7 @@ def resolve_attack_in_session(
 
             # OWED, SO ROLLED: with no dice this skipped the Knockback
             # silently (fix round 1, review I2); now it refuses by name.
-            pool = owed(roller, "a Knockback roll (6E2 p.116)").roll_dice(kb_count, 6)
+            pool = owed(roller, "a Knockback roll (6E2 p.114)").roll_dice(kb_count, 6)
             # ON THE ROW: `dice_rolled` reads `struck.dice`, and a pool
             # rolled here never reached it, so a row said "3 dice, 8 m"
             # with `dice_rolled["knockback"]` empty and the roll could not
@@ -984,7 +984,7 @@ def resolve_attack_in_session(
     # started with, in an engine that implements Recovery, Post-Segment 12
     # Recovery and a REC characteristic with nothing to recover from.
     #
-    # 6E1 p.132 prices it; `kirby_combat.endurance` computes it, and a
+    # 6E1 p.130 prices it; `kirby_combat.endurance` computes it, and a
     # power on Charges or with Reduced Endurance (0 END) comes back 0, so
     # a gunfight full of charged revolvers still costs nobody anything.
     #
@@ -1046,7 +1046,7 @@ def resolve_attack_in_session(
         wounded = {**wounded, _FELL: sorted(set(wounded[_FELL]) | set(landed[_FELL]))}
     landed.update(wounded)
     # A Knockback impact or a fall is damage of its own, checked against
-    # CON on its own (6E2 p.105): it can Stun a man the blow did not.
+    # CON on its own (6E2 p.103): it can Stun a man the blow did not.
     if (_impact_stunned(landed) and "Stunned" not in status_changes):
         status_changes = [*status_changes, "Stunned"]
         result = _replace(result, status_changes=status_changes)
@@ -1092,15 +1092,15 @@ def resolve_attack_in_session(
     result_payload: dict[str, Any] = {
         "kind": action_type,
         "hit": result.hit,
-        # 6E2 p.120: rolled at maximum. On the row so a replay and a
+        # 6E2 p.118: rolled at maximum. On the row so a replay and a
         # narrator can say so; the damage alone does not.
         "critical": result.critical,
-        # WHERE IT LANDED (6E2 p.110), None with no Hit Locations.
+        # WHERE IT LANDED (6E2 p.108), None with no Hit Locations.
         "location": result.location,
         "stun_dealt": result.stun_dealt,
         "body_dealt": result.body_dealt,
         # THE BODY OF EACH PACKET, before defenses: one value, or two for
-        # Reduced Penetration (6E1 p.390), so a reader can see why the BODY
+        # Reduced Penetration (6E1 p.388), so a reader can see why the BODY
         # through is less than the dice suggest. None on a miss.
         "body_packets": (list(result.damage.packets)
                          if result.damage is not None else None),
@@ -1130,7 +1130,7 @@ def resolve_attack_in_session(
         "cover_ocv": cover_ocv,
         # WHEN it landed. Needed by anything that reasons about blows within
         # one Segment -- a coordinated strike pools its participants' STUN
-        # against CON (6E2 p.46), and without this the pool cannot tell an
+        # against CON (6E2 p.44), and without this the pool cannot tell an
         # attack in THIS Segment from one three Segments ago.
         "segment": s.timeline.segment,
         # WHAT THE ROLL WAS ACTUALLY MADE AGAINST. Read off the engine's own
@@ -1157,13 +1157,13 @@ def resolve_attack_in_session(
         # above says whether one counted. tests/test_the_log_shows_the_dice.py
         "to_hit_roll": result.to_hit.roll,
         "dice_rolled": _dice_rolled(struck),
-        # THE SURPRISE ROLL HE MADE, if one was needed (6E1 p.242 Fringe,
-        # 6E2 p.52): the PER dice the fold read, also on the log as
+        # THE SURPRISE ROLL HE MADE, if one was needed (6E1 p.240 Fringe,
+        # 6E2 p.50): the PER dice the fold read, also on the log as
         # `PerceptionRolled` (fix round 1, review M1).
         **surprise_row(s, attack),
         # AND WHICH DAMAGE DICE COUNTED. A DC penalty (STR Minimum, 6E2
-        # p.201; Damage Negation, 6E1 p.185; a climb, 6E2 p.49; Reduced By
-        # Range, 6E1 p.390) comes off the attack before the roll, so the
+        # p.199; Damage Negation, 6E1 p.183; a climb, 6E2 p.47; Reduced By
+        # Range, 6E1 p.388) comes off the attack before the roll, so the
         # trimmed attack is what is rolled: its leading dice of the pool
         # drawn (`damage_taken`). Empty on a miss.
         "damage_counted": ([int(v) for v in result.damage.dice_values.damage]
@@ -1174,7 +1174,7 @@ def resolve_attack_in_session(
         # must halve these (fix round 1, review M6).
         "damage_counted_half_dice": (list(result.damage.half_dice_at)
                                      if result.damage is not None else []),
-        # WHAT EACH ROLLED MONEY DEFENSE DID (6E1 p.394, 6E2 p.110): its id,
+        # WHAT EACH ROLLED MONEY DEFENSE DID (6E1 p.392, 6E2 p.108): its id,
         # the location or the 3d6 total and the roll it needed, and whether
         # it counted. Empty when none was judged (`armor_coverage`).
         "armor": armor_rows,
@@ -1186,7 +1186,7 @@ def resolve_attack_in_session(
     if not paid and attack.power.constant:
         # WHERE A CONSTANT ATTACK LANDED, kept for every later dose (RULING
         # F2, controller 2026-12-05, with Peter's Damage Over Time ruling and
-        # R19; 6E2 p.110-111): the aim, else the 3d6 the hit drew. A dose
+        # R19; 6E2 p.108-109): the aim, else the 3d6 the hit drew. A dose
         # reads these back (`lingering.landing_location`) and rolls no
         # location of its own.
         result_payload["aim"] = attack.aim
@@ -1232,11 +1232,11 @@ def resolve_attack_in_session(
     s = apply_event(s, resolved)
 
     if not paid:
-        # 6E1 p.395: an "always occurs" Side Effect lands on every use.
+        # 6E1 p.393: an "always occurs" Side Effect lands on every use.
         s = apply_side_effects(s, attack, template, roller=roller, failed=False)
         # A BLOW THAT LANDED HAND TO HAND TOUCHED HIM: a Damage Shield, or a
         # Surface somebody laid on either man, hurts the other one (6E1
-        # p.323: anyone who lands a HTH attack on a man with a Damage Shield takes its damage, and
+        # p.321: anyone who lands a HTH attack on a man with a Damage Shield takes its damage, and
         # the shield's wearer's own punch carries it too).
         from kirby_combat.sense_penalties import HTH as _HTH
 
@@ -1248,8 +1248,8 @@ def resolve_attack_in_session(
             s = contact_doses(s, attacker_id, target_id, template=template,
                               roller=roller,
                               contact_event_id=resolved.id)
-        # 6E1 p.129: a Constant attack that hit is maintained from here ---
-        # unless its landing found the cover (6E2 p.45): it hit the cover,
+        # 6E1 p.127: a Constant attack that hit is maintained from here ---
+        # unless its landing found the cover (6E2 p.43): it hit the cover,
         # not him, so there is nothing on him to maintain (RULING F6,
         # controller 2026-12-05).
         from kirby_combat.resolution.hit_location import landing_finds_cover
@@ -1261,7 +1261,7 @@ def resolve_attack_in_session(
             s = begin_lingering(s, attacker_id=attacker_id,
                                 target_id=target_id, power=attack.power)
 
-    # WHAT THE ONLOOKERS SAW. 6E2 p.138 prices a violent action as bonus
+    # WHAT THE ONLOOKERS SAW. 6E2 p.136 prices a violent action as bonus
     # Presence dice, and the engine could always RESOLVE a Presence Attack
     # while being unable to notice one happening: only a declared
     # `presence_attack` action ever made one. So a fighter could tear a man
@@ -1288,7 +1288,7 @@ def resolve_attack_in_session(
     return s, result
 
 
-#: 6E1 p.397's own worked example: The wizard's Major Side Effect on a
+#: 6E1 p.395's own worked example: The wizard's Major Side Effect on a
 #: 40-point Blast is a 30 Active Point attack (a 6d6 Blast) --- 5 Active
 #: Points to the die.
 SIDE_EFFECT_ACTIVE_POINTS_PER_DIE = 5
@@ -1296,20 +1296,20 @@ SIDE_EFFECT_ACTIVE_POINTS_PER_DIE = 5
 
 def apply_side_effects(session: CombatSession, attack: AttackInput, template,
                        *, roller, failed: bool) -> CombatSession:
-    """Side Effects on the attacker, when they occur (6E1 p.395-397).
+    """Side Effects on the attacker, when they occur (6E1 p.393-395).
 
     When: whenever an attempt to turn on or use the power fails (``failed``)
     --- the engine's failing roll is the Activation Roll
-    (6E1 p.375) --- or on every use when bought each time he uses the power.
+    (6E1 p.392) --- or on every use when bought each time he uses the power.
 
     What: the book leaves the effect to the character's description (the player
     decides what the Side Effect is), and the build carries it only as words.
     RULING, labelled: the engine applies the table's size (Minor 15 AP or 1/4
-    the power's, Major 30 or 1/2, Extreme 60 or all, 6E1 p.396) as Normal
+    the power's, Major 30 or 1/2, Extreme 60 or all, 6E1 p.394) as Normal
     Damage at 5 Active Points a die --- the book's own example, the wizard's a 30
     Active Point attack (a 6d6 Blast)
     --- no defense stops the Side Effect and no Attack Roll is made
-    (p.397). The build's words ride on the row so a reader sees what the
+    (p.395). The build's words ride on the row so a reader sees what the
     character meant.
 
     The deleted api driver surfaced the modifier as a flag and did nothing.
@@ -1326,7 +1326,7 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
 
     points = spec.severity.active_points(int(attack.power.active_points or 0))
     if spec.environment_only:
-        # 6E1 p.396: it affects the surroundings instead of the character, and
+        # 6E1 p.394: it affects the surroundings instead of the character, and
         # should seldom if ever let him hurt others or gain any edge in a fight.
         # So it happens, on the same occasions as any Side Effect, and it is
         # written down --- and it moves no number in the fight. Nobody's STUN, no
@@ -1356,7 +1356,7 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
         armor_piercing=0, penetrating=0, increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=False, line_of_sight=False,
     )
     damage = compute_damage(
-        blast, DiceValues(damage=owed(roller, "a Side Effect (6E1 p.396)").roll_dice(dice, 6)),
+        blast, DiceValues(damage=owed(roller, "a Side Effect (6E1 p.394)").roll_dice(dice, 6)),
         template,
     )
     victim = session.combatants[victim_id]
@@ -1418,7 +1418,7 @@ def resolve_mental_blast_in_session(
     ``ActionResolved`` payload -- so ``statuses_for`` picks up a mental
     Stunned with no change to ``statuses.py`` at all.
 
-    Mental Blast deals STUN only by default (6E1 p.249: a Mental Blast does
+    Mental Blast deals STUN only by default (6E1 p.247: a Mental Blast does
     STUN only, does nothing to lifeless objects, and does no Knockback --
     ``MentalBlastResult.body_dealt`` is hard-coded to 0 in
     the pure resolver accordingly, ``mental/mental_blast.py:37``), so
@@ -1427,7 +1427,7 @@ def resolve_mental_blast_in_session(
     -max_body``) can therefore never fire from a Mental Blast as this
     resolver is built today.
 
-    6E2 p.106, "STUNNING": STUN from one attack, after defenses, that is more
+    6E2 p.104, "STUNNING": STUN from one attack, after defenses, that is more
     than his CON Stuns him, and a Stunned man's DCV and DMCV fall at once to
     half. The rule is stated generically for STUN dealt by a single attack and
     calls out DMCV by name, so it applies to Mental Blast exactly as it does to
@@ -1545,7 +1545,7 @@ def resolve_block_in_session(
     already declares itself with via ``Block.declare`` (which is exactly
     ``mark_aborting(session, combatant_id, to_action="block")``) -- and by
     doing so on this default path, THIS function opens an Abort window on
-    ``session.timeline.aborts`` (6E2 p.24: it spends one Phase and locks
+    ``session.timeline.aborts`` (6E2 p.22: it spends one Phase and locks
     him out until that Phase has passed) -- and uses
     its id as the resolution's ``declaration_event_id``. Pass the id
     ``Block.declare`` already returned when the caller declared the Block
@@ -1561,7 +1561,7 @@ def resolve_block_in_session(
     simply not recognizing it yet: extending kirby-api's filter to also
     accept "block" is kirby-api's call, out of scope here.
 
-    ``Block.acts_first_priority`` (6E2 p.60, "ACTING FIRST") is asked
+    ``Block.acts_first_priority`` (6E2 p.58, "ACTING FIRST") is asked
     here, and the answer GOES IN THE LOG: a successful Block emits a
     ``BlockPriorityGained``, which ``apply_event`` folds onto
     ``Timeline.block_priority``. It used to be returned to the caller and
@@ -1621,7 +1621,7 @@ def resolve_block_in_session(
 
     priority = Block.acts_first_priority(result, blocker_id, attacker_id)
 
-    # 6E2 p.60, INTO THE RECORD. One event per entry (there is at most
+    # 6E2 p.58, INTO THE RECORD. One event per entry (there is at most
     # one), emitted only on a success -- a failed Block earns nothing and
     # a row saying so would be a row saying nothing.
     for blocker, attacker in priority.items():

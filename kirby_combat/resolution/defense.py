@@ -4,14 +4,14 @@ compute_defense(target, power) → DefenseProfile
 
 Aggregation order:
   0. AVAD/NND short-circuit: if power.avad is True, apply all-or-nothing logic
-     (6E1 p328) before the normal map lookup.
+     (6E1 p326) before the normal map lookup.
   1. Base (non-resistant) defense from target characteristics by defense_type.
      An unrecognised defense_type RAISES -- see the map below.
   2. Resistant defense from target characteristics.
   3. Defense items: add applicable pd/ed/md/power_defense/flash_defense and
      their resistant counterparts, for an item NOT already on the stat block
      (`DefenseItem.on_sheet`); an on-sheet item is read for its Hardened
-     share only, so each point is counted once (6E1 p.277).
+     share only, so each point is counted once (6E1 p.275).
   4. Armor Piercing: halve total_defense and resistant_defense (integer division).
   5. Aggregate damage_reduction_pct, damage_negation, knockback_resistance.
 """
@@ -48,7 +48,7 @@ _DEFENSE_MAP: dict[str, tuple[str, str, str, str]] = {
 
 
 # ---------------------------------------------------------------------------
-# AVAD / NND support (6E1 p328)
+# AVAD / NND support (6E1 p326)
 # ---------------------------------------------------------------------------
 
 # Simple token → combatant attribute mapping for named alternate defenses that
@@ -111,7 +111,7 @@ def _target_has_named_defense(target, avad_defense: str) -> bool:
                 return True
 
     # LIFE SUPPORT (SELF-CONTAINED BREATHING), which Choke Hold's NND names
-    # (6E2 p.86: this NND is stopped by Life Support: Self-Contained Breathing).
+    # (6E2 p.84: this NND is stopped by Life Support: Self-Contained Breathing).
     # It is a Life Support power, not a defence item, so the walk below can never
     # find it; the combatant answers.
     if "SELF-CONTAINED BREATHING" in text:
@@ -145,7 +145,7 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
         Fully aggregated defense totals with audit trail.
     """
     # ------------------------------------------------------------------
-    # 0. AVAD / NND — all-or-nothing short-circuit (6E1 p328)
+    # 0. AVAD / NND — all-or-nothing short-circuit (6E1 p326)
     # ------------------------------------------------------------------
     if getattr(power, "avad", False):
         named = getattr(power, "avad_defense", "") or ""
@@ -222,17 +222,17 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
     total_from_items = 0
     res_from_items = 0
     # HARDENED IS PER-DEFENSE, which is what decides the shape here. 6E1
-    # p.149: a defense is either wholly Hardened or not Hardened at all, though a
+    # p.147: a defense is either wholly Hardened or not Hardened at all, though a
     # man may have some Hardened defenses and some not. So Armor Piercing halves
     # the UNHARDENED portion and leaves the rest alone --- a single flag on the
     # target could not express that, and halving the combined total (which is
     # what happened) ignored the Advantage entirely.
     hardened_total = 0
     hardened_res = 0
-    # Damage Reduction: per HERO 6E1 p185 multiple DR powers don't
+    # Damage Reduction: per HERO 6E1 p183 multiple DR powers don't
     # stack — apply max(matching). Track candidate %s per class.
     matching_dr_pcts: list[int] = []
-    # Damage Negation: per HERO 6E1 p185 stacks additively (each
+    # Damage Negation: per HERO 6E1 p183 stacks additively (each
     # 5 CP = -1 DC). Sum DCs for matching class.
     total_damage_negation = 0
     total_kb_from_items = 0
@@ -252,7 +252,7 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
         item_base: int = getattr(item, item_base_attr, 0)
         item_res: int = getattr(item, item_res_attr, 0)
 
-        # EACH POINT ONCE (6E1 p.277: Resistant Protection is resistant
+        # EACH POINT ONCE (6E1 p.275: Resistant Protection is resistant
         # defense on top of PD and ED). A built man's defense Powers are on
         # his stat block already, read in steps 1 and 2; the stat block owns
         # their points, since it is what Drains and Aids, Multipower splits
@@ -260,7 +260,7 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
         # (`on_sheet`) is read only for its Hardened share below. Until
         # 0.43.0 its points were added again: the resistant half doubled
         # and, clamped to the total, made natural PD stop Killing BODY
-        # (6E1 p.17: only resistant defenses do); Mental, Power and Flash
+        # (6E1 p.15: only resistant defenses do); Mental, Power and Flash
         # Defense bought as Powers counted twice in full.
         added_base = 0 if item.on_sheet else item_base
         added_res = 0 if item.on_sheet else item_res
@@ -268,7 +268,7 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
         total_from_items += added_base
         res_from_items += added_res
         # Hardened may be bought more than once to answer Armor Piercing bought
-        # more than once (6E1 p.149) -- level against level.
+        # more than once (6E1 p.147) -- level against level.
         # The item's own points are what is Hardened, wherever they are
         # counted.
         if power.armor_piercing > 0 and getattr(item, "hardened", 0) >= power.armor_piercing:
@@ -311,12 +311,12 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
             )
             defense_tags.append(f"item:{item.name}")
 
-    # Pick highest matching DR (no stacking per 6E1 p185)
+    # Pick highest matching DR (no stacking per 6E1 p183)
     total_damage_reduction_pct = max(matching_dr_pcts) if matching_dr_pcts else 0
     if matching_dr_pcts:
         audit.append(
             f"Damage Reduction selected: {total_damage_reduction_pct}% "
-            f"(from {len(matching_dr_pcts)} candidate(s); 6E1 p185 — pick max, no stack)"
+            f"(from {len(matching_dr_pcts)} candidate(s); 6E1 p183 — pick max, no stack)"
         )
 
     # ------------------------------------------------------------------
@@ -333,7 +333,7 @@ def compute_defense(target: StatBlockCombatant, power: AttackPower) -> DefensePr
     # 4. Armor Piercing — halves both totals (integer division)
     # ------------------------------------------------------------------
     if power.armor_piercing > 0:
-        # Only what is NOT Hardened is halved (6E1 p.149). A character's
+        # Only what is NOT Hardened is halved (6E1 p.147). A character's
         # own PD/ED can be Hardened in the book and this model has nowhere
         # to record it -- `DefenseItem` carries the flag, the combatant's
         # characteristics do not -- so natural defenses are treated as

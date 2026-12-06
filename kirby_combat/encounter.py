@@ -1,17 +1,17 @@
 """Encounter -- precise time for one Scene.
 
-6E2 p.8, "COMBAT AND NONCOMBAT TIME": outside a fight (or a chase or the like
+6E2 p.6, "COMBAT AND NONCOMBAT TIME": outside a fight (or a chase or the like
 that must be run step by step) the GM need not track time and distance exactly.
 An Encounter is that precisely-timed sequence -- it exists
 only while a scene needs Segment-level accounting, and it need not
 contain a fight at all: a rocket countdown with zero CombatSessions is a
 legitimate Encounter.
 
-Combat begins on Segment 12 (6E2 p.20, "BEGINNING COMBAT"), which is why
-``segment`` defaults to 12. A Turn is 12 Segments (6E2 p.18, "SEGMENT"),
+Combat begins on Segment 12 (6E2 p.18, "BEGINNING COMBAT"), which is why
+``segment`` defaults to 12. A Turn is 12 Segments (6E2 p.16, "SEGMENT"),
 so advancing past Segment 12 wraps to Segment 1 of the next Turn.
 
-Post-Segment 12 Recovery (6E2 p.131: after Segment 12 of every Turn, everyone,
+Post-Segment 12 Recovery (6E2 p.129: after Segment 12 of every Turn, everyone,
 Stunned men included, takes a free Post-Segment 12 Recovery) is
 implemented here, in `advance_segment`, on the wrap step -- the acting
 order (`run_segment`, below) now puts the participants in play, so the
@@ -48,18 +48,18 @@ if TYPE_CHECKING:
     from kirby_combat.session.timeline import ActingSlot
     from kirby_combat.template import CombatTemplate
 
-#: 6E2 p.18, "SEGMENT": a Turn consists of 12 Segments.
+#: 6E2 p.16, "SEGMENT": a Turn consists of 12 Segments.
 SEGMENTS_PER_TURN = 12
 
 
 def _apply_post_12_recovery(
     session: "CombatSession", template: "CombatTemplate",
 ) -> "CombatSession":
-    """Apply the free Post-Segment 12 Recovery (6E2 p.131) to every
+    """Apply the free Post-Segment 12 Recovery (6E2 p.129) to every
     combatant in ``session``, emitting one ``RecoveryTaken`` event per
     combatant onto that same session's own event log.
 
-    6E2 p.131, "POST-SEGMENT 12 RECOVERY": after Segment 12 of every Turn,
+    6E2 p.129, "POST-SEGMENT 12 RECOVERY": after Segment 12 of every Turn,
     everyone, Stunned men included, takes a free Post-Segment 12 Recovery. This
     applies to EVERY combatant unconditionally -- no consciousness/status
     filter belongs here. `compute_recovery`'s "post_12" branch
@@ -99,11 +99,11 @@ def _apply_post_12_recovery(
         stun_delta, end_delta = compute_recovery(
             session.combatants[combatant_id], template, "post_12",
         )
-        # Not under water (6E2 p.132), and not the STUN a running Damage
-        # Over Time has taken (6E1 p.333). See `recovery_limits`.
+        # Not under water (6E2 p.130), and not the STUN a running Damage
+        # Over Time has taken (6E1 p.331). See `recovery_limits`.
         stun_delta, end_delta = allowed_recovery(
             session, session.combatants[combatant_id], stun_delta, end_delta)
-        # A CHEST, STOMACH OR VITALS WOUND (6E2 p.113, Impairing): loses his
+        # A CHEST, STOMACH OR VITALS WOUND (6E2 p.111, Impairing): loses his
         # Post-Segment 12 Recoveries. See `wounds`.
         from kirby_combat.wounds import no_post_twelve_recovery
 
@@ -122,7 +122,7 @@ def _apply_post_12_recovery(
 
     # AND EVERY ENDURANCE RESERVE, on the same hook: an Endurance Reserve
     # recovers its REC in END each Turn, at every Post-Segment 12 Recovery (6E1
-    # p.207). Its own row, because it is not his END. See
+    # p.205). Its own row, because it is not his END. See
     # `endurance.recover_reserves`.
     from kirby_combat.endurance import recover_reserves
 
@@ -130,7 +130,7 @@ def _apply_post_12_recovery(
 
 
 def _apply_bleeding(session: "CombatSession") -> "CombatSession":
-    """6E2 p.109's bleeding to death, at the end of Segment 12.
+    """6E2 p.107's bleeding to death, at the end of Segment 12.
 
     A man at 0 BODY or less is dying and loses 1 BODY every Turn at the end of
     Segment 12. That is THIS hook --- the one the free
@@ -143,7 +143,7 @@ def _apply_bleeding(session: "CombatSession") -> "CombatSession":
     NOT CLAMPED AT DEATH. Once he is past -max BODY he is Dead, and
     `resolution/status.py` says so; continuing to subtract would be
     bookkeeping on a corpse. Stopping the loss is what a Paramedics roll
-    is for (p.109), and this is the loss it stops.
+    is for (p.107), and this is the loss it stops.
     """
     from kirby_combat.resolution.bleeding import bleed_out_body
 
@@ -154,7 +154,7 @@ def _apply_bleeding(session: "CombatSession") -> "CombatSession":
         if max_body is not None and body <= -max_body:
             continue                      # already Dead; nothing left to lose
         if is_stabilized(session, combatant_id):
-            continue                      # 6E2 p.109: he stops losing BODY
+            continue                      # 6E2 p.107: he stops losing BODY
         lost = bleed_out_body(current_body=body)
         if not lost:
             continue
@@ -176,7 +176,7 @@ def _apply_bleeding(session: "CombatSession") -> "CombatSession":
 
 
 def max_body_of(combatant) -> int | None:
-    """Starting BODY --- 6E2 p.109's death threshold denominator.
+    """Starting BODY --- 6E2 p.107's death threshold denominator.
 
     ``max_body`` is a property of the COMBATANT, not of its state: that
     is where `hero_view` puts it and where `actions/recording.py` reads
@@ -191,12 +191,12 @@ def max_body_of(combatant) -> int | None:
 
 
 def is_stabilized(session, combatant_id: str) -> bool:
-    """Whether somebody made the Paramedics roll on this man (6E2 p.109).
+    """Whether somebody made the Paramedics roll on this man (6E2 p.107).
 
     Folded from the log, like every other fight-fact in this engine, so a
     `dataclasses.replace` on a vitals change cannot drop it.
 
-    A LATER WOUND UNDOES IT. p.109 stabilizes "his condition", and being
+    A LATER WOUND UNDOES IT. p.107 stabilizes "his condition", and being
     shot again is a new one --- so a stabilize only counts while it is
     the most recent thing to have happened to him. Without this a man
     patched up once was immune to bleeding for the rest of the fight
@@ -210,14 +210,14 @@ def is_stabilized(session, combatant_id: str) -> bool:
         if payload.get("target_id") != combatant_id:
             continue
         if payload.get("kind") == "stabilize":
-            # A MISSED ROLL CHANGES NO WOUND. p.109 stabilizes "his
+            # A MISSED ROLL CHANGES NO WOUND. p.107 stabilizes "his
             # condition"; a second man fumbling a roll he did not need
             # leaves it stable. This read the latest attempt, so a miss
             # after a made roll set him bleeding again.
             stabilized = stabilized or bool(payload.get("stabilized"))
         elif (payload.get("kind") == "heal"
               and "BODY" in (payload.get("rolled_by_stat") or {})):
-            # 6E1 p.234: any Healing BODY that works stops Bleeding, though a
+            # 6E1 p.232: any Healing BODY that works stops Bleeding, though a
             # wound not fully Healed can open again --- which the next wound
             # below does.
             stabilized = True
@@ -229,7 +229,7 @@ def is_stabilized(session, combatant_id: str) -> bool:
 def _damage_was_all_normal(session, combatant_id: str) -> bool:
     """Whether every hit this man took was Normal Damage.
 
-    6E2 p.115: blunt weapons and Normal Damage of any kind bleed less, one
+    6E2 p.113: blunt weapons and Normal Damage of any kind bleed less, one
     level down on the Bleeding table. Read off the log, which has carried
     `damage_type` on every attack payload since the recording gained it,
     rather than kept as a second flag on the combatant that could drift.
@@ -256,12 +256,12 @@ def _damage_was_all_normal(session, combatant_id: str) -> bool:
 def _apply_wound_bleeding(
     session: "CombatSession", template: "CombatTemplate", roller,
 ) -> "CombatSession":
-    """6E2 p.115's optional Bleeding, rolled on Segment 1 of each Turn.
+    """6E2 p.113's optional Bleeding, rolled on Segment 1 of each Turn.
 
     Any man who loses BODY bleeds, losing STUN and now and then more BODY, and
     a wounded man rolls on Segment 1 of each Turn.
 
-    Gated on the template because the page frames it as optional. p.109's
+    Gated on the template because the page frames it as optional. p.107's
     bleeding to DEATH is a different rule, is not optional, and fires at
     the END of Segment 12 -- both can take from the same man in the same
     Turn, which is why the event says which one did.
@@ -286,7 +286,7 @@ def _apply_wound_bleeding(
         from kirby_combat.fight_dice import owed
 
         loss = bleeding_result(
-            owed(roller, "a Bleeding roll (6E2 p.115)").roll_dice(dice, 6))
+            owed(roller, "a Bleeding roll (6E2 p.113)").roll_dice(dice, 6))
         session = apply_event(session, BleedingSuffered(
             id=str(uuid.uuid4()),
             session_id=session.id,
@@ -313,7 +313,7 @@ def _apply_adjustment_fade(session: "CombatSession") -> "CombatSession":
     forever. Exactly the "class + reducer exist, emitter does not" shape as
     the Krackle ``RecoveryTaken`` finding.
 
-    6E1 p.133 (Aid) and p.139 (Drain): the effect fades at a rate of Active
+    6E1 p.131 (Aid) and p.137 (Drain): the effect fades at a rate of Active
     Points per Turn --- 5 by default, carried on the ``AdjustmentApplied``
     that started it, so a power with a bought-up fade rate keeps its own.
 
@@ -331,7 +331,7 @@ def _apply_adjustment_fade(session: "CombatSession") -> "CombatSession":
     from kirby_combat.session.effects import adjustment_instances
     from kirby_combat.session.events import AdjustmentFaded
 
-    # EACH ADJUSTMENT ON ITS OWN (6E1 p.139: he recovers 5 points a Turn from
+    # EACH ADJUSTMENT ON ITS OWN (6E1 p.137: he recovers 5 points a Turn from
     # each Drain on its own), and each on its own clock: a Delayed Return Rate
     # fades only every ``fade_interval_turns`` Post-Segment 12s (6E1 p.142),
     # counting this one.
@@ -381,10 +381,10 @@ def _expendable_points(session, combatant_id: str, stat: str) -> int | None:
 def _expendable_fade(session, combatant_id: str, stat: str, before: int):
     """What a fading Adjustment does to the CURRENT value of an expendable.
 
-    6E1 p.138: Drained points raise both his current Characteristic and the
+    6E1 p.136: Drained points raise both his current Characteristic and the
     maximum he can Recover it to as they return. An Aided STUN or
     END that fades takes away only what is left of the boost: points lost or
-    spent come off the added points first (p.169), so he loses
+    spent come off the added points first (p.167), so he loses
     nothing he has already spent and is cut back to his new maximum at most.
     """
     from kirby_combat.adjustments import expendable_vital, live_adjustments
@@ -432,7 +432,7 @@ def _tick_presence(session):
 
 
 def _tick_flash(session):
-    """One Segment off every Flash in this session (6E1 p.228).
+    """One Segment off every Flash in this session (6E1 p.226).
 
     `Flash.recover` existed and NOTHING CALLED IT, so a Flashed man stayed
     blind for the rest of the fight. Wound here, on both branches, for the
@@ -481,7 +481,7 @@ class Encounter:
 
     id: str
     turn: int = 1
-    segment: int = 12  # 6E2 p.20: combat begins on Segment 12.
+    segment: int = 12  # 6E2 p.18: combat begins on Segment 12.
     #: HAZARD -- TWO INDEPENDENT CLOCKS (PARTIALLY CLOSED). `Encounter(turn,
     #: segment, current_slot_index)` duplicates `Timeline(turn, segment,
     #: current_slot_index)` (kirby_combat/session/timeline.py) field for
@@ -497,7 +497,7 @@ class Encounter:
     #: guard, which matches a resolved `ActingSlot` against
     #: `session.timeline.segment`, only ever matched when the Encounter
     #: happened to be sitting on whatever segment `CombatSession.create()`
-    #: hardcodes (12, 6E2 p.20's combat-start default) -- a live Critical
+    #: hardcodes (12, 6E2 p.18's combat-start default) -- a live Critical
     #: bug this docstring's own "NEITHER is authoritative" line had
     #: (wrongly) treated as already understood and merely unfixed. Fixed:
     #: `run_segment` now also sets `segment=self.segment, turn=self.turn`
@@ -556,7 +556,7 @@ class Encounter:
     sessions: list["CombatSession"] = field(default_factory=list)
     template: "CombatTemplate | None" = None
     #: The scene-wide acting order for `self.segment`, as last built by
-    #: `run_segment`. 6E2 p.18 counts DEX among the characters who have a
+    #: `run_segment`. 6E2 p.16 counts DEX among the characters who have a
     #: Phase in a Segment -- it does not partition by fight -- so this is
     #: the ONE order `run_segment` resolves for the whole Encounter. Each
     #: session's `Timeline.acting_order` only ever gets the slice of this
@@ -572,7 +572,7 @@ class Encounter:
     #: slots acted is the expected future caller. Empty until
     #: `run_segment` is called.
     scene_acting_order: list["ActingSlot"] = field(default_factory=list)
-    #: Carried Block "acts first" priority (6E2 p.60, "ACTING FIRST"):
+    #: Carried Block "acts first" priority (6E2 p.58, "ACTING FIRST"):
     #: blocker_id -> attacker_id, as produced by
     #: `Block.acts_first_priority`. This is state, not a per-call
     #: argument, because the rule is explicit the benefit holds whether or
@@ -602,7 +602,7 @@ class Encounter:
 
     def carried_block_priority(self) -> dict[str, str]:
         """The Block "acts first" priority this fight is carrying (6E2
-        p.60), folded off the sessions' own logs, with any hand-set
+        p.58), folded off the sessions' own logs, with any hand-set
         `self.acts_first` merged on top.
 
         One reading, so a fight that ran and a fight rebuilt from its rows
@@ -621,7 +621,7 @@ class Encounter:
         This is THE missing link `actions/reactive/block.py`'s
         `Block.acts_first_priority` docstring described: that pure
         function and `resolve_block_in_session` (`actions/recording.py`)
-        already compute a Block's 6E2 p.60 priority as a
+        already compute a Block's 6E2 p.58 priority as a
         `{blocker_id: attacker_id}` mapping, and `run_segment`/
         `consume_block_priority` already know how to spend an entry out
         of `self.acts_first` -- nothing previously carried a value from
@@ -629,7 +629,7 @@ class Encounter:
         `{}` on a failed Block and a one-entry mapping on a successful
         one; either is safe to pass here unconditionally.
 
-        6E2 p.60, "ACTING FIRST": the priority is additive carried state,
+        6E2 p.58, "ACTING FIRST": the priority is additive carried state,
         not a per-call argument -- it holds whether or not the attacker
         attacks him again, so it must survive across Segments the
         blocker and that attacker do not share, until they do. So this
@@ -697,14 +697,14 @@ class Encounter:
         """Return a new Encounter one Segment later.
 
         ``roller`` is the fight's dice, required (fix round 1, review I2):
-        the wrap rolls 6E2 p.115's optional wound Bleeding with it, and a
+        the wrap rolls 6E2 p.113's optional wound Bleeding with it, and a
         bleed that is owed with no dice refuses by name rather than being
         skipped. None is accepted when nothing on this advance rolls.
 
-        6E2 p.18: a Turn is 12 Segments, so advancing past Segment 12
+        6E2 p.16: a Turn is 12 Segments, so advancing past Segment 12
         wraps to Segment 1 of the next Turn.
 
-        6E2 p.131, "POST-SEGMENT 12 RECOVERY": leaving Segment 12 (i.e.
+        6E2 p.129, "POST-SEGMENT 12 RECOVERY": leaving Segment 12 (i.e.
         this wrap) additionally gives every combatant in every session a
         free Recovery -- see `_apply_post_12_recovery`. It fires ONLY on
         this branch; a plain within-Turn advance (the `else` below) does
@@ -737,7 +737,7 @@ class Encounter:
         `tests/test_encounter.py::
         test_segment_advanced_is_recorded_after_post_12_recovery`): on the
         Segment-12 wrap, `RecoveryTaken` is logged BEFORE
-        `SegmentAdvanced`. 6E2 p.131 names the free Recovery "POST-Segment
+        `SegmentAdvanced`. 6E2 p.129 names the free Recovery "POST-Segment
         12 Recovery" -- it is a consequence of Segment 12 finishing, so it
         belongs to the Segment that is ENDING (12), not the Segment 1 that
         is about to begin. Logging it first keeps a replayer's "what
@@ -751,7 +751,7 @@ class Encounter:
 
             # ORDERING: Recovery, then the Adjustment fade, then the
             # SegmentAdvanced that closes the Turn. Both belong to the Turn
-            # that is ENDING -- 6E1 p.133's fade is "per Turn", and logging
+            # that is ENDING -- 6E1 p.131's fade is "per Turn", and logging
             # them before the advance keeps a replayer's "what Turn did this
             # happen in" answer on the Turn they happened in, exactly as the
             # RecoveryTaken ordering note above requires.
@@ -759,16 +759,16 @@ class Encounter:
                 _record_segment_advanced(
                     _tick_flash(_tick_presence(
                         _apply_adjustment_fade(
-                            # 6E2 p.109's bleeding to death goes here, on
+                            # 6E2 p.107's bleeding to death goes here, on
                             # the same end-of-Segment-12 hook the free
                             # Recovery uses and AFTER it: the Recovery is
                             # STUN and END, the bleed is BODY, and a dying
                             # man getting his wind back does not stop him
                             # bleeding. Ordering matters only for the log,
                             # and both belong to the Turn that is ending.
-                            # p.115's wound Bleeding belongs to Segment 1
+                            # p.113's wound Bleeding belongs to Segment 1
                             # of the Turn now beginning, so it goes
-                            # OUTSIDE p.109's end-of-Segment-12 bleed-out
+                            # OUTSIDE p.107's end-of-Segment-12 bleed-out
                             # -- last in, first out: recovery and
                             # bleed-out close the old Turn, the wound roll
                             # opens the new one.
@@ -806,7 +806,7 @@ class Encounter:
         roller: Callable[[], int | list[int] | tuple[int, ...]] | None = None,
     ) -> list["ActingSlot"]:
         """Build the acting order for ``self.segment``, honoring the
-        resolved CombatTemplate's ``tie_rule`` (6E2 p.21).
+        resolved CombatTemplate's ``tie_rule`` (6E2 p.19).
 
         This is the wiring `CombatTemplate.tie_rule` never had: it plumbs
         the resolved template's tie-breaking rule into
@@ -818,13 +818,13 @@ class Encounter:
         override, else the campaign's default -- see that function's
         docstring). When no ``campaign`` is given, ``self.template`` is
         used; with neither it raises
-        (`TieRule.DEX_ROLL`, 6E2 p.21's default rule). This fallback lets
+        (`TieRule.DEX_ROLL`, 6E2 p.19's default rule). This fallback lets
         an Encounter resolve acting order standalone -- a fight can exist
         before the Campaign/World hierarchy above it is populated, and
         requiring a Campaign here would make Encounter unusable on its
         own.
 
-        `TieRule.DEX_ROLL` (6E2 p.21's default: a contested DEX Roll)
+        `TieRule.DEX_ROLL` (6E2 p.19's default: a contested DEX Roll)
         requires a ``roller`` -- `build_acting_order_for_segment` raises
         `ValueError` if the resolved tie_rule needs one and none is
         supplied. Callers whose template resolves to `DEX_ROLL` (both
@@ -854,7 +854,7 @@ class Encounter:
         `Timeline.acting_order`, which is why both of those guards have
         stood as documented no-ops.
 
-        6E2 p.18, "SEGMENT": in a Segment, the men who have a Phase act in DEX
+        6E2 p.16, "SEGMENT": in a Segment, the men who have a Phase act in DEX
         order -- counting DEX among the characters PRESENT, not
         characters-in-your-fight. So the order below is built ONCE across
         every combatant in every one of `self.sessions`, exactly like
@@ -870,7 +870,7 @@ class Encounter:
 
         Does NOT advance the clock: this resolves the order for the
         CURRENT `self.segment`. Advancing to the next Segment/Turn is
-        `advance_segment`'s job (6E2 p.18's Segment-12 wrap); composing the
+        `advance_segment`'s job (6E2 p.16's Segment-12 wrap); composing the
         two is later work.
 
         `current_slot_index` finally becomes meaningful once an order
@@ -883,7 +883,7 @@ class Encounter:
         method resolves the template once, the same way, before building
         the provisional order.
 
-        Block "acts first" priority (6E2 p.60, "ACTING FIRST"): when the
+        Block "acts first" priority (6E2 p.58, "ACTING FIRST"): when the
         caller passes `acts_first=`, that mapping is used for this call
         and `self.acts_first` is IGNORED -- an explicit argument OVERRIDES
         the carried field rather than merging with it. This mirrors how
@@ -911,7 +911,7 @@ class Encounter:
         intents = intents or {}
 
         # Scene-wide: every combatant from every session, not partitioned
-        # by fight (6E2 p.18 -- see docstring above). `owner_of` remembers
+        # by fight (6E2 p.16 -- see docstring above). `owner_of` remembers
         # which session each combatant_id came from so the resolved order
         # can be sliced back apart below.
         all_combatants: list["StatBlockCombatant"] = []
@@ -932,7 +932,7 @@ class Encounter:
         )
 
         # A THROWER ACTS FIRST in the Segment both men's next Phases share
-        # (6E2 p.84; `throw_effects`). Folded off the Throw rows for THIS
+        # (6E2 p.82; `throw_effects`). Folded off the Throw rows for THIS
         # Segment only, and merged into the order without being carried:
         # the book's rule is about those two next Phases, so a priority
         # that does not fall in this Segment lapses rather than waits.
@@ -972,7 +972,7 @@ class Encounter:
             # with the Encounter's -- session/apply.py's Lightning
             # Reflexes guard matches a resolved ActingSlot against
             # `session.timeline.segment`, and `CombatSession.create()`
-            # hardcodes `Timeline(turn=1, segment=12, ...)` (6E2 p.20's
+            # hardcodes `Timeline(turn=1, segment=12, ...)` (6E2 p.18's
             # combat-start default). Writing `acting_order` alone left
             # that guard comparing every slot's REAL segment against a
             # frozen 12: it only ever matched when `self.segment` also
@@ -1006,7 +1006,7 @@ class Encounter:
                 # The declared intents that produced this order, carried
                 # with it. They are not derivable from the ids: whether a
                 # man elected Lightning Reflexes for the Action he named
-                # (6E1 p.116(c)) decides what he may declare in the Phase
+                # (6E1 p.114(c)) decides what he may declare in the Phase
                 # that follows, and that rule is enforced off the slot.
                 intents={
                     slot.combatant_id: slot.intent for slot in own_slots

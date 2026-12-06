@@ -1,12 +1,12 @@
-"""The Attack Roll at an object: a wall, a door, a crate (6E2 p.172).
+"""The Attack Roll at an object: a wall, a door, a crate (6E2 p.170).
 
-6E2 p.172: how easy an object is to hit depends on its size. A human-sized
+6E2 p.170: how easy an object is to hit depends on its size. A human-sized
 inanimate object typically has DCV 3; for a larger or smaller one the Target
 Size modifiers (6E2 p.51) are applied to the attacker's OCV, which in effect
 changes the object's DCV. The size is the object's own: kirby-world's
 `Construct.target_size`, measured from its geometry by kirby-terrain
 (`largest_extent_m`, `target_size_from_extent`; the scale is RULING F13's,
-the one 6E2 p.189's Vehicle Size Table uses).
+the one 6E2 p.187's Vehicle Size Table uses).
 
 Until 0.45.0 both object doors (`loop/resolvers._resolve_attack_construct`
 and `_multiple_attack_at_construct`) hit automatically. This is the roll
@@ -16,36 +16,36 @@ sequence both doors run (one attack, or a Multiple Attack at the object).
 WHAT IS FOLDED, and from where:
 * the attacker's own conditions, the SAME ones a shot at a man folds
   (`recording.attacker_deltas`: his CV modifiers, an Impaired arm, a Brace
-  against the Range Modifier (6E2 p.62; ruling F1), STR Minimum, Weapon
+  against the Range Modifier (6E2 p.60; ruling F1), STR Minimum, Weapon
   Familiarity, hands);
-* 6E2 p.9: an attacker none of whose Targeting Senses reaches the object
+* 6E2 p.7: an attacker none of whose Targeting Senses reaches the object
   (Flashed in them, `sense_penalties._targeting_senses_blocked`) takes the
   unmitigated row, 1/2 OCV hand-to-hand and 0 OCV at Range, as he would at
   a man (review I3);
-* a Grab he is in (6E2 p.66, codex p.68): 1/2 OCV against anything but
+* a Grab he is in (6E2 p.66): 1/2 OCV against anything but
   the man in the hold, as at the person door (review M3);
-* the Range Modifier (6E2 p.40), measured to the object's nearest point;
-* the object's size (6E2 p.51 via p.172), to the attacker's OCV;
+* the Range Modifier (6E2 p.38), measured to the object's nearest point;
+* the object's size (6E2 p.51 via p.170), to the attacker's OCV;
 * the cover something ELSE gives the object against this shooter (6E2
-  p.45), as the Behind Cover OCV penalty.
+  p.43), as the Behind Cover OCV penalty.
 
 All of it folded in the book's order (RULING F14, `cv_modifiers.fold_cv`,
 6E2 p.36-37): every addition (range, size, cover, a Multiple Attack's
 penalty, Brace, his own), then ONE halving however many sources ask
-(the Grab, p.9 hand-to-hand), then the cut to 0 (p.9 at Range) last.
+(the Grab, p.7 hand-to-hand), then the cut to 0 (p.7 at Range) last.
 
 RULINGS (2026-12-06, object-size task; recorded in the CHANGELOG):
 * The size modifier goes on the attacker's OCV and the DCV stays 3, which
-  is the book's own wording on p.172; p.51 lets a GM treat it as a DCV
+  is the book's own wording on p.170; p.51 lets a GM treat it as a DCV
   change instead, and the target number is the same either way.
 * Range is to the object's NEAREST point (`aim_point`), not its middle, and
   the menu's reach gate measures the same point (review M4). Cost if wrong:
   a long object is a little easier to reach than measuring to its middle
   allows.
-* Cover at an object is the Behind Cover OCV penalty (6E2 p.45) even in a
-  Hit Location fight: the Hit Location form of p.45 works by rolling a
+* Cover at an object is the Behind Cover OCV penalty (6E2 p.43) even in a
+  Hit Location fight: the Hit Location form of p.43 works by rolling a
   location the cover hides, and an object has no Hit Locations.
-* 6E2 p.9 at an object takes only the Flash half: a Darkness field on the
+* 6E2 p.7 at an object takes only the Flash half: a Darkness field on the
   ray to the object, or a wall hiding it whole, is not asked (the engine's
   Darkness test is between two combatants). Known limit. No Nontargeting
   PER Roll mitigates it (none is made at an object).
@@ -64,15 +64,15 @@ if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
     from kirby_combat.template import CombatTemplate
 
-#: 6E2 p.172: a human-sized inanimate object typically has DCV 3.
+#: 6E2 p.170: a human-sized inanimate object typically has DCV 3.
 OBJECT_DCV = 3
 
 
 @dataclass(frozen=True)
 class ObjectTarget:
     """What an object Attack Roll is made against: the object's DCV (6E2
-    p.172). The stand-in `resolve_to_hit` reads, as `area_attack` reads a
-    target point (6E2 p.42)."""
+    p.170). The stand-in `resolve_to_hit` reads, as `area_attack` reads a
+    target point (6E2 p.40)."""
 
     id: str
     dcv: int
@@ -192,7 +192,7 @@ def _without(scene, construct: Construct):
 
 def _cover(session: CombatSession, attacker_id: str, shooter, point,
            construct: Construct) -> tuple[int, int]:
-    """Cover the object has from this shooter (6E2 p.45) and its OCV."""
+    """Cover the object has from this shooter (6E2 p.43) and its OCV."""
     from kirby_world.cover import compute_cover_level
 
     from kirby_combat.actions.recording import cover_ocv_for_level
@@ -225,7 +225,7 @@ def _shooter_position(session: CombatSession, attacker_id: str):
 
 def _sense_ocv_factor(session: CombatSession, attacker_id: str,
                       construct: Construct, combat_type: str) -> tuple[float, bool]:
-    """6E2 p.9 at an object (review I3): when none of his Targeting Senses
+    """6E2 p.7 at an object (review I3): when none of his Targeting Senses
     reaches it, the unmitigated row's OCV factor (1/2 hand-to-hand, 0 at
     Range), handed to the one fold with every other factor on the roll
     (F14: halved once, the cut to 0 last). `_targeting_senses_blocked` with
@@ -245,10 +245,10 @@ def object_attack_roll(
     template: CombatTemplate, *, to_hit_dice: list[int], ocv_modifier: int,
     shots_fired: int,
 ) -> ObjectRoll:
-    """The Attack Roll at ``construct`` (6E2 p.172), on dice already rolled.
+    """The Attack Roll at ``construct`` (6E2 p.170), on dice already rolled.
 
     ``ocv_modifier`` is the maneuver's own (a Multiple Attack's flat
-    penalty, 6E2 p.75), 0 for a single attack. ``to_hit_dice`` are three d6
+    penalty, 6E2 p.73), 0 for a single attack. ``to_hit_dice`` are three d6
     the caller rolled on the fight's seeded roller and records.
     """
     from kirby_world.geometry import distance_3d
@@ -272,7 +272,7 @@ def object_attack_roll(
                                                dcv=OBJECT_DCV),
         power=power, distance_m=distance_m, aim=None,
         dice=DiceValues(to_hit=list(to_hit_dice)), shots_fired=shots_fired,
-        # 6E2 p.66 (codex p.68): a man in a hold is 1/2 OCV against
+        # 6E2 p.66: a man in a hold is 1/2 OCV against
         # anything but the man in it; an object is never that man.
         grab_ocv_factor=grab_cv(session_holds(session), attacker=attacker_id,
                                 target=construct.obj_id).ocv_factor,
@@ -301,9 +301,9 @@ class ObjectSequence:
     in order, and how many automatically missed or were never made."""
 
     shots: list[ObjectShot]
-    #: 6E2 p.75: after a miss, every remaining attack automatically misses.
+    #: 6E2 p.73: after a miss, every remaining attack automatically misses.
     auto_missed: int
-    #: 6E2 p.75: he may stop after any successful attack; he does once the
+    #: 6E2 p.73: he may stop after any successful attack; he does once the
     #: object has fallen, since there is nothing left to hit (review M8).
     not_taken: int
 
@@ -321,15 +321,15 @@ def object_sequence(
     template: CombatTemplate, *, roller, attacks: int, ocv_modifier: int,
     damage_dice,
 ) -> ObjectSequence:
-    """``attacks`` attacks at one object, in order (6E2 p.75): one for a
+    """``attacks`` attacks at one object, in order (6E2 p.73): one for a
     single attack, several for a Multiple Attack, each at the sequence's
     flat ``ocv_modifier``.
 
     THE DICE, IN ORDER: each attack draws its three to-hit dice, then, on a
     hit, its damage dice (``damage_dice()`` gives the roll), before the
     next attack draws anything. The sequence STOPS DRAWING at a miss (6E2
-    p.75: the rest automatically miss) and once the object has fallen (6E2
-    p.75: he may stop after any successful attack; review M8). No dice are
+    p.73: the rest automatically miss) and once the object has fallen (6E2
+    p.73: he may stop after any successful attack; review M8). No dice are
     drawn for an attack that is not rolled.
     """
     from kirby_combat.models import DiceValues

@@ -29,28 +29,28 @@ if TYPE_CHECKING:
 #: multi-shot kinds).
 #:
 #: THE MULTI-SHOT KINDS ARE IN, and Batch C's reason for leaving them out
-#: was wrong. It read 6E1 p.321 as requiring Autofire for a multi-shot
-#: Area; that page prices Autofire ON an Area, and 6E2 p.76 lists, among
+#: was wrong. It read 6E1 p.319 as requiring Autofire for a multi-shot
+#: Area; that page prices Autofire ON an Area, and 6E2 p.74 lists, among
 #: the Multiple Attacks a character may make, use a Blast and an Area Of Effect
 #: RKA on one target or on several. And a Constant power used again is another
-#: maintained use (6E1 p.129, hit him with the power two times). Each shot reaches
+#: maintained use (6E1 p.127, hit him with the power two times). Each shot reaches
 #: the door, which shapes it.
 #:
 #: NOT IN: `spread` --- An Area Of Effect attack cannot be Spread
-#: (6E1 p.321), and a Spread of a Constant or Damage Over Time power is not
+#: (6E1 p.319), and a Spread of a Constant or Damage Over Time power is not
 #: a rule the book writes.
 SHAPED_DOOR_KINDS = frozenset({
     "attack", "strike", "push", "move_strike", "reposition_strike",
     "multiple_attack", "rapid_fire", "sweep",
-    # An Autofire Area's landings are Area uses through the door (6E2 p.45,
+    # An Autofire Area's landings are Area uses through the door (6E2 p.43,
     # `loop/autofire_resolvers.py`). A spray of one is never offered.
     "autofire",
 })
 
 #: Kinds whose resolver places a shaped power's AREA itself, on its own
 #: path (`actions/area_effects.py`): an Area Flash blinds everyone in it
-#: (6E1 p.228, p.326, the blaster), an Area Entangle binds everyone in it
-#: (6E1 p.220). Instant only: a Constant or Damage Over Time one is not
+#: (6E1 p.226, p.324, the blaster), an Area Entangle binds everyone in it
+#: (6E1 p.218). Instant only: a Constant or Damage Over Time one is not
 #: built.
 AREA_EFFECT_KINDS = frozenset({"flash", "entangle"})
 
@@ -104,18 +104,18 @@ def offer_is_buildable(session, actor_id: str, action: "LegalAction") -> bool:
     if action.kind == "drain" and _shaped(power):
         area, constant, dot = shape_of(power)
         if area is not None:
-            # An Instant Area Drain (6E1 p.143); the rest stay unoffered.
+            # An Instant Area Drain (6E1 p.141); the rest stay unoffered.
             from kirby_combat.actions.area_effects import area_drain_unbuilt
 
             return not area_drain_unbuilt(power)
-        # A one-target Damage Over Time Drain (6E1 p.330-332;
+        # A one-target Damage Over Time Drain (6E1 p.328-330;
         # `actions/adjust.drain_dose`). A Constant one stays unoffered.
         if constant or dot is None or dot.unbuilt:
             return False
         return not (action.target_id
                     and locked_out(session, actor_id, power, action.target_id))
     if action.kind == "mind_control" and _shaped(power):
-        # An Instant Area Mind Control (6E1 p.154); the rest stay unoffered.
+        # An Instant Area Mind Control (6E1 p.152); the rest stay unoffered.
         from kirby_combat.actions.area_effects import area_mind_control_unbuilt
 
         return not area_mind_control_unbuilt(power)

@@ -1,7 +1,7 @@
 """How badly hurt a combatant is — one rung ladder, one place.
 
 NOT A BOOK NUMBER. 6E gives no "wounded" or "critical" state: a character
-is up, Stunned, unconscious at 0 STUN, or dying at 0 BODY (6E1 p.421), and
+is up, Stunned, unconscious at 0 STUN, or dying at 0 BODY (6E2 p.106-107), and
 nothing in between is named. The half-STUN and quarter-STUN rungs below are
 THIS ENGINE'S JUDGEMENT about when a fighter should stop trading blows, and
 they are said out loud here rather than hidden in whichever module needed
@@ -42,7 +42,7 @@ from typing import Any, Literal
 #: Below half STUN is "wounded" -- the rung the Recover offer also uses.
 STUN_WOUNDED_PCT = 50
 #: At or below a quarter STUN is "critical", and so is any BODY at or below
-#: zero (6E1 p.421's dying is not a matter of degree).
+#: zero (6E2 p.107's dying is not a matter of degree).
 STUN_CRITICAL_PCT = 25
 
 HealthState = Literal["healthy", "wounded", "critical"]

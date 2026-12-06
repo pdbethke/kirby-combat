@@ -1,11 +1,11 @@
 """Continuing-effect Mental Powers --- what is still in force, and breaking out.
 
-6E1 p.150 calls Mental Illusions, Mind Control, Mind Link and Telepathy
+6E1 p.148 calls Mental Illusions, Mind Control, Mind Link and Telepathy
 continuing-effect Mental Powers, whose effects last past the Phase of the
-attack; a Mind Scan lock-on is broken out of "in the usual manner" (p.265).
+attack; a Mind Scan lock-on is broken out of "in the usual manner" (p.263).
 This module holds the two this engine gives a lasting effect: **Mind Control**
 (an order the target obeys), a **Mental Illusion** (something he believes, 6E1
-p.250) and a **Mind Scan lock** (mental line of sight to a mind the scanner
+p.248) and a **Mind Scan lock** (mental line of sight to a mind the scanner
 cannot see).
 
 THE EFFECT IS THE ``ActionResolved`` THAT ESTABLISHED IT. Its payload already
@@ -16,7 +16,7 @@ exactly as `framework.slot_points_for` reads the folded
 an action record cannot say, the Breakout Rolls the target makes on his own
 Phases, is its own event, `BreakoutRolled`.
 
-**The Breakout Roll** (6E1 p.151-152, p.258). From his next Phase after the
+**The Breakout Roll** (6E1 p.149-150, p.256). From his next Phase after the
 attack lands he may try to break free; the attempt is subconscious and costs no
 time, so pass or fail he still acts that Phase, and he always gets exactly one
 Breakout Roll before the effect takes hold. It is an EGO Roll at
@@ -24,7 +24,7 @@ Breakout Roll before the effect takes hold. It is an EGO Roll at
 try again at +1 for each step down the Time Chart: +1 after a Turn, +2 after a
 Minute, and so on; he does not roll every Phase, only when the Time Chart says
 
-RULING: nobody pays END to stop the effect deteriorating (p.152). The engine
+RULING: nobody pays END to stop the effect deteriorating (p.150). The engine
 has no such action, so the Time Chart bonus always accrues.
 """
 from __future__ import annotations
@@ -40,11 +40,11 @@ if TYPE_CHECKING:
 #: The kinds whose established result is a continuing effect.
 CONTINUING_KINDS = frozenset({"mind_control", "mental_illusion", "mind_scan"})
 
-#: Segments in a Turn (6E2 p.18).
+#: Segments in a Turn (6E2 p.16).
 _SEGMENTS_PER_TURN = 12
 
 #: The Time Chart steps after the first Breakout attempt, in Turns, each with
-#: the bonus it brings (6E1 p.152; the Time Chart, 6E2 p.27): 1 Turn, 1
+#: the bonus it brings (6E1 p.150; the Time Chart, 6E2 p.25): 1 Turn, 1
 #: Minute (5 Turns), 5 Minutes, 20 Minutes, 1 Hour.
 _TIME_CHART_TURNS: tuple[tuple[int, int], ...] = (
     (1, 1), (5, 2), (25, 3), (100, 4), (300, 5),
@@ -79,7 +79,7 @@ def _now(session: "CombatSession") -> int:
 
 
 def _scan_switched_off(session: "CombatSession", effect: ContinuingEffect) -> bool:
-    """A Mind Scan is a Constant Power: off breaks the lock (6E1 p.263).
+    """A Mind Scan is a Constant Power: off breaks the lock (6E1 p.261).
 
     Off is either the scanner going down (a Constant Power does not stay on
     in an unconscious man) or his Multipower's latest split leaving the
@@ -144,7 +144,7 @@ def mind_control_orders(session: "CombatSession", target_id: str) -> list[Contin
     """The Mind Control orders ``target_id`` is OBEYING right now.
 
     He acts under the Mind Control only once he has tried and failed his first
-    Breakout Roll (6E1 p.258) --- so an order with no attempt yet is in force
+    Breakout Roll (6E1 p.256) --- so an order with no attempt yet is in force
     but not yet obeyed, and is left out.
     """
     return [e for e in effects_on(session, target_id)
@@ -157,8 +157,8 @@ def illusions_believed(session: "CombatSession", target_id: str):
 
     Read the same way as `mind_control_orders`: a Mental Illusion's damage
     counts only once the target has failed his first Breakout Roll
-    (6E1 p.253), and on his first Phase he may try to see through the illusion
-    with a Breakout Roll (p.250) --- which `run_phase`
+    (6E1 p.251), and on his first Phase he may try to see through the illusion
+    with a Breakout Roll (p.248) --- which `run_phase`
     makes before he acts. So an illusion with no attempt yet has not reached
     a Phase of his, and is left out.
     """
@@ -171,10 +171,10 @@ def illusions_believed(session: "CombatSession", target_id: str):
 def mind_scan_locks(session: "CombatSession", observer_id: str) -> frozenset[str]:
     """The minds ``observer_id`` has mental line of sight to through a lock.
 
-    His own locks at EGO+10 or better (6E1 p.266: the mentalist may use any of
+    His own locks at EGO+10 or better (6E1 p.264: the mentalist may use any of
     his Mental Powers on the target) --- and, because a Mind Scan lock runs
     both ways: if he can attack the target's mind, the target can attack his
-    (p.265), every scanner who holds such a lock on HIM.
+    (p.263), every scanner who holds such a lock on HIM.
     """
     out: set[str] = set()
     for e in continuing_effects(session):
@@ -212,7 +212,7 @@ def breakout_due(session: "CombatSession", effect: ContinuingEffect) -> int | No
 def roll_breakouts(session: "CombatSession", target_id: str, roller) -> "CombatSession":
     """Make every Breakout Roll ``target_id`` is owed, at the top of his Phase.
 
-    Takes no time (6E1 p.151); recorded as `BreakoutRolled`, one per effect.
+    Takes no time (6E1 p.149); recorded as `BreakoutRolled`, one per effect.
     """
     from kirby_cost.engine.rolls import characteristic_roll
 
@@ -240,11 +240,11 @@ def roll_breakouts(session: "CombatSession", target_id: str, roller) -> "CombatS
         # A HARMFUL ILLUSION STRIKES ONCE, when he first fails to see through
         # it: a Mental Illusion's damage counts only once the target has failed
         # his first Breakout Roll, and after that in the Segment he takes it (6E1
-        # p.253), and illusory attacks work like Instant Powers, doing damage
-        # once for each Effect Roll (6E1 p.253). RULING: no repeat damage ---
+        # p.251), and illusory attacks work like Instant Powers, doing damage
+        # once for each Effect Roll (6E1 p.251). RULING: no repeat damage ---
         # that needs the mentalist to maintain it with END and a Half Phase each
-        # Phase (p.253), an action this engine does not have, the same reason
-        # Mind Control's END-to-maintain is not modelled (p.152).
+        # Phase (p.251), an action this engine does not have, the same reason
+        # Mind Control's END-to-maintain is not modelled (p.150).
         if effect.kind == "mental_illusion" and not broke_free and not effect.attempts:
             from kirby_combat.mental.recording import illusion_strikes
 
@@ -253,7 +253,7 @@ def roll_breakouts(session: "CombatSession", target_id: str, roller) -> "CombatS
 
 
 #: What a man ordered to ``withdraw`` may still do: everything that is not
-#: an attack on somebody (6E1 p.256, made to run from the fight).
+#: an attack on somebody (6E1 p.254, made to run from the fight).
 #: Moving TOWARD an enemy (``move``, ``move_strike``) is not fleeing.
 WITHDRAW_KINDS = frozenset({
     "dodge", "recover", "reposition", "disengage", "move_to_cover", "hide",
@@ -263,7 +263,7 @@ WITHDRAW_KINDS = frozenset({
 
 
 #: The `PhaseSpent.reason` for a Phase spent lost in an EGO+30 Mental
-#: Illusion: most of the time he just stands where he is (6E1 p.251).
+#: Illusion: most of the time he just stands where he is (6E1 p.249).
 ENTRANCED = "entranced"
 
 
@@ -274,7 +274,7 @@ class Obedience:
     enemies: list
     allies: list
     withdraw: bool
-    #: Lost in an EGO+30 Mental Illusion: he takes no action at all (6E1 p.251).
+    #: Lost in an EGO+30 Mental Illusion: he takes no action at all (6E1 p.249).
     entranced: bool
 
 
@@ -288,7 +288,7 @@ def obey(session: "CombatSession", actor, enemies: list, allies: list) -> Obedie
     * ``withdraw`` --- the menu is cut to `WITHDRAW_KINDS` by the caller.
 
     He still chooses HOW, with his own chooser: must fight as well as he would
-    on his own behalf (6E1 p.258).
+    on his own behalf (6E1 p.256).
     """
     from kirby_combat.roster import Roster
     from kirby_combat.side import Side
@@ -305,7 +305,7 @@ def obey(session: "CombatSession", actor, enemies: list, allies: list) -> Obedie
             allies = []
         elif effect.order == "withdraw":
             withdraw = True
-    # WHAT HE BELIEVES (6E1 p.250-251). For the first three levels the victim
+    # WHAT HE BELIEVES (6E1 p.248-249). For the first three levels the victim
     # still deals with the real world, so he still fights --- at the
     # people the illusion shows him. He chooses how with his own chooser,
     # as a man under Mind Control does.

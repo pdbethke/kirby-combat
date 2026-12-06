@@ -37,7 +37,7 @@ RULINGS
   "critical"), the rung the rest of the engine already cuts from. It is how
   hurt he LOOKS; the percentage behind it stays on his sheet.
 * A MOOK only when `minor_hits` is set AND the template has any of the
-  minor-NPC rules on (6E2 p.121-122; `mooks.py`): in cinematic play extras
+  minor-NPC rules on (6E2 p.119-120; `mooks.py`): in cinematic play extras
   look like extras, and under RAW rules `minor_hits` changes nothing, so it
   is not shown either.
 * A MACHINE when his build in play has an AUTOMATON power. A robot looks

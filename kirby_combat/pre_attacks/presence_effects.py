@@ -1,9 +1,9 @@
-"""What a landed Presence Attack COSTS the target — 6E2 p.138-139.
+"""What a landed Presence Attack COSTS the target — 6E2 p.136-137.
 
 ``presence.py`` next door resolves the roll and names the tier. It has always
 stopped there, and said so: ``can_act_after``'s docstring reads *"RAW is
 stricter -- at 'awed' (PRE+20) the target 'will not act for 1 Full Phase'
-(6E2 p139) -- but consuming the table's mechanical consequences is separate
+(6E2 p137) -- but consuming the table's mechanical consequences is separate
 work from correcting the table."* This module is that work. Until it existed,
 a Presence Attack changed nothing mechanically, and PRE was a Characteristic
 you could pay Character Points for and never cash in.
@@ -26,7 +26,7 @@ at PRE +40       **overwhelmed** (GM's option) — the SAME combat effects as
                  About 1 Hour.
 ===============  ==========================================================
 
-**Durations are derived, not chosen.** 6E2 p.18: a Turn is 12 seconds and 12
+**Durations are derived, not chosen.** 6E2 p.16: a Turn is 12 seconds and 12
 Segments, each 1 second. So 1 Turn = 12 segments, 1 Minute = 60, 5 Minutes =
 300, 20 Minutes = 1200, 1 Hour = 3600. A scale that merely *preserves the
 ordering* of the book's figures would be a house rule wearing a citation.
@@ -50,7 +50,7 @@ COUNT is honest where an absolute "expires at segment N" would not be.
 * the **+5 / +10 PRE bonus** a target gets for resisting *contrary* Presence
   Attacks at the impressed / very-impressed and awed tiers;
 * the **EGO Roll to resist**, with its escalating −1 / −2 / −3 / −5 penalties.
-  6E2 p.139 gates this on the GM (if the GM lets the target try),
+  6E2 p.137 gates this on the GM (if the GM lets the target try),
   so it is a table ruling rather than a mechanic the engine can decide;
 * the **Psychological Complication** framing of the cowed and overwhelmed
   tiers, which is character-sheet territory, not combat resolution.
@@ -70,14 +70,14 @@ if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
 
-#: 6E2 p.18 — a Turn is 12 seconds and 12 Segments, each 1 second.
+#: 6E2 p.16 — a Turn is 12 seconds and 12 Segments, each 1 second.
 SEGMENTS_PER_TURN = 12
 _SEGMENTS_PER_MINUTE = 60
 
 
 @dataclass(frozen=True)
 class PresenceTier:
-    """One row of 6E2 p.139's ladder, as mechanics."""
+    """One row of 6E2 p.137's ladder, as mechanics."""
 
     #: The attacker may act before the target that Phase.
     yields: bool
@@ -86,7 +86,7 @@ class PresenceTier:
     #: Will not act for 1 Full Phase.
     no_action: bool
     #: Folded through ``cv_modifiers.apply_cv_factor``, which accepts only
-    #: 1.0, 0.5 and 0.0 -- the values 6E2 p.39 grounds. Every tier here uses
+    #: 1.0, 0.5 and 0.0 -- the values 6E2 p.37 grounds. Every tier here uses
     #: one of those, so none can raise at resolution time.
     dcv_factor: float
     #: Derived from the book's wall-clock figure; see the module docstring.
@@ -101,34 +101,34 @@ PRESENCE_TIERS: dict[str, PresenceTier] = {
     "impressed": PresenceTier(
         yields=True, half_phase=False, no_action=False, dcv_factor=1.0,
         duration_segments=SEGMENTS_PER_TURN, rank=1,
-        citation="6E2 p.139, at PRE: hesitates so the attacker may act "
+        citation="6E2 p.137, at PRE: hesitates so the attacker may act "
                  "first that Phase; no more than 1 Turn.",
     ),
     "very_impressed": PresenceTier(
         yields=True, half_phase=True, no_action=False, dcv_factor=1.0,
         duration_segments=_SEGMENTS_PER_MINUTE, rank=2,
-        citation="6E2 p.139, at PRE+10: hesitates as above and takes only a "
+        citation="6E2 p.137, at PRE+10: hesitates as above and takes only a "
                  "Half Phase Action next Phase; about 1 Minute.",
     ),
     "awed": PresenceTier(
         yields=False, half_phase=False, no_action=True, dcv_factor=0.5,
         duration_segments=5 * _SEGMENTS_PER_MINUTE, rank=3,
-        citation="6E2 p.139, at PRE+20: will not act for 1 Full Phase and is "
+        citation="6E2 p.137, at PRE+20: will not act for 1 Full Phase and is "
                  "at half DCV; about 5 Minutes.",
     ),
     "cowed": PresenceTier(
         yields=False, half_phase=False, no_action=True, dcv_factor=0.0,
         duration_segments=20 * _SEGMENTS_PER_MINUTE, rank=4,
-        citation="6E2 p.139, at PRE+30: may surrender, run away or faint; "
+        citation="6E2 p.137, at PRE+30: may surrender, run away or faint; "
                  "0 DCV; about 20 Minutes.",
     ),
     "overwhelmed": PresenceTier(
         # Identical combat fields to `cowed` BY THE BOOK, not by oversight:
-        # 6E2 p.139 says PRE+40 produces the same combat effects as PRE+30.
+        # 6E2 p.137 says PRE+40 produces the same combat effects as PRE+30.
         # Only the duration and the (unmodelled) mental severity differ.
         yields=False, half_phase=False, no_action=True, dcv_factor=0.0,
         duration_segments=60 * _SEGMENTS_PER_MINUTE, rank=5,
-        citation="6E2 p.139, at PRE+40 (GM's option): the same combat effects "
+        citation="6E2 p.137, at PRE+40 (GM's option): the same combat effects "
                  "as PRE+30 with far severer mental ones; about 1 Hour.",
     ),
 }
@@ -219,7 +219,7 @@ class PresenceEffects:
 
     @staticmethod
     def forfeit_phase(session: "CombatSession", combatant_id: str):
-        """Spend the one Full Phase this result costs (6E2 p.139).
+        """Spend the one Full Phase this result costs (6E2 p.137).
 
         Called by the loop when it declines to hand a frozen man a Phase.
         Recorded rather than counted in the timeline so it survives replay,
@@ -258,7 +258,7 @@ def can_act(session: "CombatSession", combatant_id: str) -> bool:
     """False while a Presence Attack is holding this combatant frozen.
 
     The live-state counterpart to ``presence.can_act_after``, which answers
-    the same question from a tier string alone. 6E2 p.139 stops the target
+    the same question from a tier string alone. 6E2 p.137 stops the target
     outright from ``awed`` upward.
 
     ONE PHASE, NOT THE WHOLE DURATION. At PRE+20 the book says does not act for
@@ -283,7 +283,7 @@ def presence_cv_modifiers(
     Wired into ``cv_modifiers._CV_MODIFIER_SOURCES``. Opponent-independent --
     an awed character is at half DCV against everyone, not just whoever
     frightened him -- so it belongs in the original seam rather than the
-    per-opponent one added for 6E2 p.9.
+    per-opponent one added for 6E2 p.7.
     """
     from kirby_combat.session.effects import presence_state
 

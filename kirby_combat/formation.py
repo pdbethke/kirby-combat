@@ -16,7 +16,7 @@ bearings --- exact, and silent about the shape:
 Attack worth a Phase, and it is exactly what a picture gives away for
 free and a list of distances does not.
 
-THE THRESHOLD IS THE BOOK'S, NOT A FEEL. 6E1 p.322: the cheapest Area Of
+THE THRESHOLD IS THE BOOK'S, NOT A FEEL. 6E1 p.320: the cheapest Area Of
 Effect (Radius) a character can buy, at +1/4, may set a Radius at any size up
 to 4m, doubling per further quarter. A 4m radius spans
 8m, so a group whose widest gap is under that is one an ordinary,
@@ -38,7 +38,7 @@ from dataclasses import dataclass
 class Formation:
     """How a group of combatants is arranged, as one fact."""
 
-    #: 6E1 p.322 --- the span of the cheapest Area Of Effect radius.
+    #: 6E1 p.320 --- the span of the cheapest Area Of Effect radius.
     BUNCHED_WITHIN_M = 8.0
 
     count: int

@@ -1,7 +1,7 @@
-"""Cannot Be Escaped With Teleportation — 6E1 p220 (Entangle) / p175 (Barrier).
+"""Cannot Be Escaped With Teleportation — 6E1 p218 (Entangle) / p173 (Barrier).
 
-Teleportation is the one escape hatch an Entangle leaves open (6E1 p217: it
-stops every Movement Power EXCEPT Teleportation; p218 lists Teleporting out
+Teleportation is the one escape hatch an Entangle leaves open (6E1 p215: it
+stops every Movement Power EXCEPT Teleportation; p216 lists Teleporting out
 among the escape routes) and the normal way out of an englobing Barrier. The
 +1/4 Advantage "Cannot Be Escaped With Teleportation" (XMLID NOTELEPORT)
 closes that hatch -- unless the escaper's Teleportation is Armor Piercing,
@@ -42,11 +42,11 @@ assert noteleport_levels(sticky_web) == 2
 assert noteleport_levels(plain_net) == 0
 assert armor_piercing_levels(phase_blink) == 2
 
-assert can_teleport_escape(plain_net, blink)          # 6E1 p218: works normally
-assert not can_teleport_escape(sticky_web, blink)     # 6E1 p220: blocked
+assert can_teleport_escape(plain_net, blink)          # 6E1 p216: works normally
+assert not can_teleport_escape(sticky_web, blink)     # 6E1 p218: blocked
 assert can_teleport_escape(sticky_web, phase_blink)   # AP 2 cancels x2
 
-# -- the same rule, on the map (6E1 p175: an englobing Barrier) -------------
+# -- the same rule, on the map (6E1 p173: an englobing Barrier) -------------
 scene = Scene(
     id="cell", name="No Exit",
     bounds=SceneBounds(0, 0, 0, 20, 20, 20),
@@ -71,7 +71,7 @@ freed = movement_reach("teleportation", inside, outside, 20.0, scene,
                        teleport_ap_levels=1)
 assert freed.reachable is True                        # AP meets the levels
 
-# -- breakout margins (6E2 p126) and STR dice (6E1 p134) --------------------
+# -- breakout margins (6E2 p124) and STR dice (6E1 p132) --------------------
 from kirby_combat import breakout, stacked_entangle, str_escape_dice
 
 assert breakout(8, 4).action_regained == "full"     # 2x remaining: full Phase
@@ -80,7 +80,7 @@ assert not breakout(3, 4).escaped
 assert stacked_entangle(6, 4, 4, 3, 2, 5) == (7, 4, 5)   # highest +1; highest defs
 assert str_escape_dice(30) == 6 and str_escape_dice(30, casual=True) == 3
 
-# -- END and default defenses (6E2 p41; 6E1 p217) ---------------------------
+# -- END and default defenses (6E2 p39; 6E1 p215) ---------------------------
 from kirby_combat import entangle_default_defenses, str_escape_end_cost
 
 assert str_escape_end_cost(30) == 3                 # 1 END per 10 STR used

@@ -22,7 +22,7 @@ he is in, and who he can see.
 rewound to sequence N, projected here, is the fight as it stood at N.
 
 AND PERCEPTION IS READ OFF THE LOG, NOT ROLLED. `perceive` rolls for an
-Invisible target's Fringe within 2 m (6E1 p.242) and a Hidden one's Stealth
+Invisible target's Fringe within 2 m (6E1 p.240) and a Hidden one's Stealth
 contest. Those rolls are made by the loop at the top of his Phase with the
 fight's dice and recorded (`sight.roll_perception`, `PerceptionRolled`), and
 this view reads them through the same `sight.Sight` his menu reads. So the

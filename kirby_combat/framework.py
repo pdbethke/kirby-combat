@@ -46,7 +46,7 @@ def framework_id_of(action_id: str) -> str:
 
 def slot_points_for(actor, framework_id: str) -> dict[str, int] | None:
     """The points ``actor`` has put in each slot of ``framework_id``, as the
-    latest `SlotsAllocated` left them on his state (6E1 p.404-406), or None
+    latest `SlotsAllocated` left them on his state (6E1 p.402-404), or None
     when the framework has not been opened.
 
     None means the build reads as written. That state exists only during
@@ -78,7 +78,7 @@ def share_of(split: dict[str, int], slot_id: str, framework_id: str) -> int:
         raise KeyError(
             f"slot {slot_id!r} of framework {framework_id!r} is not in its "
             f"split {sorted(split)!r}: a split names every slot (6E1 "
-            "p.404-406), so the split and the build disagree") from None
+            "p.402-404), so the split and the build disagree") from None
 
 
 class Allocation(NamedTuple):
@@ -88,7 +88,7 @@ class Allocation(NamedTuple):
     reserve: int
     #: Points drawn: the sum of the split.
     used: int
-    #: Slots holding points (> 0): the ones that are on (6E1 p.402).
+    #: Slots holding points (> 0): the ones that are on (6E1 p.400).
     active: set
     #: Full Active Points of each slot --- build data.
     slot_costs: dict
@@ -133,7 +133,7 @@ def allocation_for(session: "CombatSession", actor) -> dict[str, Allocation] | N
 class ReserveExceeded(Exception):
     """A reallocation asked for more slots than the reserve can carry.
 
-    6E1 p.404: a Multipower's reserve is the total Active Points its slots
+    6E1 p.402: a Multipower's reserve is the total Active Points its slots
     may draw AT ONCE. Switching on a set that costs more than the reserve is
     not a legal configuration --- it is the one thing the framework exists
     to constrain, and the whole reason a Multipower is cheaper than buying
@@ -168,11 +168,11 @@ _POINTS = re.compile(r"-?[0-9]+")
 
 @dataclass(frozen=True)
 class SlotTerms:
-    """What a split needs to know about one slot (6E1 p.404-406).
+    """What a split needs to know about one slot (6E1 p.402-404).
 
     ``max_points`` is the slot's Active Points; ``steps`` the points of
     each rung of its priced ladder (the points themselves need not sit on a
-    rung: p.406), or None for a slot read from a plain, unpriced view. A
+    rung: p.404), or None for a slot read from a plain, unpriced view. A
     variable slot whose ladder is just ``(0, max_points)`` has nothing
     between off and as bought, so a share in between is refused (R9);
     ``displays`` holds kirby-cost's words for each rung of ``steps`` ("" at
@@ -195,9 +195,9 @@ def _check_split(
 ) -> int:
     """The one rule set a split is held to; returns the points drawn.
 
-    6E1 p.404-405: a FIXED slot is on at its full Active Points or off. A
+    6E1 p.402-403: a FIXED slot is on at its full Active Points or off. A
     VARIABLE slot takes any share of the reserve from 0 to its Active
-    Points (p.405). p.404: the shares together may not exceed the reserve.
+    Points (p.403). p.402: the shares together may not exceed the reserve.
     Raises ``KeyError`` for a slot the framework lacks, ``ValueError`` for
     a share the slot's kind forbids, ``ReserveExceeded`` for an overdraw,
     and ``TypeError`` for a variable slot with no priced ladder (an unpriced
@@ -219,17 +219,17 @@ def _check_split(
             if not 0 <= pts <= t.max_points:
                 raise ValueError(
                     f"{t.name!r} is a variable slot of {t.max_points} Active "
-                    f"Points; {pts} is outside 0..{t.max_points} (6E1 p.405)")
+                    f"Points; {pts} is outside 0..{t.max_points} (6E1 p.403)")
             if (t.steps is not None and tuple(t.steps) == (0, t.max_points)
                     and 0 < pts < t.max_points):
                 raise ValueError(
                     f"{t.name!r} cannot be split: it has no step between off "
                     f"and its full {t.max_points} Active Points, so it takes "
-                    f"0 or {t.max_points}, not {pts} (6E1 p.404-406)")
+                    f"0 or {t.max_points}, not {pts} (6E1 p.402-404)")
         elif pts not in (0, t.max_points):
             raise ValueError(
                 f"{t.name!r} is a fixed slot: it is off (0) or on at its "
-                f"full {t.max_points} Active Points, not {pts} (6E1 p.404-405)")
+                f"full {t.max_points} Active Points, not {pts} (6E1 p.402-403)")
     drawn = sum(points.values())
     if drawn > reserve:
         raise ReserveExceeded(framework_id, drawn, reserve)
@@ -239,7 +239,7 @@ def _check_split(
 def slot_max_points(slot) -> int:
     """The most a split can give ``slot``: its Active Points, and for a
     purchase costing nothing (a Naked Advantage) 1, because a slot holding
-    none is off (6E1 p.404-405) and it must hold something to be on. On a
+    none is off (6E1 p.402-403) and it must hold something to be on. On a
     priced view that is its ladder's top rung, which
     `HeroCombatant._slot_steps` writes the same way; the two never differ.
     """
@@ -267,7 +267,7 @@ def _terms_of(slot) -> SlotTerms:
 def validate_split(view: "FrameworkView", points: dict[str, int]) -> int:
     """Check a proposed split of ``view``'s reserve; returns the total drawn.
 
-    6E1 p.404-406 (rules in `_check_split`); p.406: points need not sit on
+    6E1 p.402-404 (rules in `_check_split`); p.404: points need not sit on
     a step. ENFORCED, NOT ASSUMED: an offer is not a permission slip, so
     the resolver re-asks this of whatever id it is handed.
     """
@@ -317,8 +317,8 @@ class StandingSplit:
 class SplitChoice:
     """What a Multipower's user states per split: points per slot.
 
-    6E1 p.404-406: the reserve is divided among the slots, fixed ones whole
-    or not at all, variable ones in any share. p.410: he may re-divide it
+    6E1 p.402-404: the reserve is divided among the slots, fixed ones whole
+    or not at all, variable ones in any share. p.408: he may re-divide it
     as a Zero Phase Action, once a Phase. The offer stands for every legal
     split (`LegalAction.choice`) rather than one offer per division, which
     for a variable slot is unbounded; the seat answers the offer's id plus
@@ -391,7 +391,7 @@ REALLOCATE_KIND = "reallocate"
 def reallocated_this_phase(session: "CombatSession", combatant_id: str) -> bool:
     """Has he already reallocated a Multipower in this Phase?
 
-    6E1 p.410: redistributing a Multipower's reserve is a Zero Phase Action,
+    6E1 p.408: redistributing a Multipower's reserve is a Zero Phase Action,
     but unless the GM allows otherwise only once a Phase. The loop reads this
     to keep the Phase his after a reallocation and to take the offer off the
     menu when the same Phase comes back to him.

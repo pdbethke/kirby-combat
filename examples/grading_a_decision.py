@@ -122,7 +122,7 @@ def main() -> None:
                                  segment=12), wall.action_id))
 
     print("\n5b. Emptying a revolver into a stone bank wall")
-    print("    A construct's BODY answers to its DEF (6E2 p.173).")
+    print("    A construct's BODY answers to its DEF (6E2 p.171).")
     print("    2d6 killing maxes at 12 BODY; DEF 12 eats all of it,")
     print("    so the wall can be shot all day and never mark.")
     from kirby_combat.scene.construct import Construct

@@ -16,7 +16,7 @@ The three lines that build it were its only references in the engine, so:
     passed none, leaving the perception gate blind to hiding;
   * `perception.is_surprised` took ``attacker_hidden`` and no caller
     supplied it, so the one manoeuvre in the game designed to produce
-    6E2 p.52's Surprised could never produce it.
+    6E2 p.50's Surprised could never produce it.
 
 A Phase spent Hiding bought a log entry and nothing else.
 
@@ -42,10 +42,10 @@ HIDE_BROKEN = "hide_broken"
 #: Every action kind that is an OVERT ATTACK and so gives a hider away.
 #:
 #: RULING (6E2 leaves this to the GM, and so it is recorded rather than
-#: cited as RAW): a Hide ends when the hider attacks. 6E2 p.52 names a sniper no
+#: cited as RAW): a Hide ends when the hider attacks. 6E2 p.50 names a sniper no
 #: one had seen opens fire on him as the Surprise a hidden
 #: man earns --- the shot is what makes him seen, and the same page has a
-#: man revealing his powers spend his Surprise in the revealing. 6E1 p.127
+#: man revealing his powers spend his Surprise in the revealing. 6E1 p.125
 #: charges a hider -1 to his Stealth roll per 10 Active Points of an Obvious
 #: Power he uses, which no attack this engine resolves survives for long.
 #: The one attack out of hiding is still Surprised (the break is recorded
@@ -140,7 +140,7 @@ def hidden_from(session, observer_id: str) -> set[str]:
 
 def is_invisible(session, combatant) -> bool:
     """Whether his Invisibility is ON now (`switched_powers`): switched on and
-    kept up, or Persistent with its slot holding the reserve (6E1 p.130).
+    kept up, or Persistent with its slot holding the reserve (6E1 p.128).
 
     It read the BUILD ("carries any Invisibility at all"), so a man whose
     Invisibility sat in an empty Multipower slot, never turned on, was unseen
@@ -193,7 +193,7 @@ def perceives(session, observer, target, *, roller, **kwargs: Any) -> bool:
 
     AND IT DOES NOT FAIL OPEN. `perceive` asks the observer for
     `senses()`, which only a build-backed combatant has. A flat stat
-    block is handed 6E2 p.9's normal human by `as_sensing_observer` ---
+    block is handed 6E2 p.7's normal human by `as_sensing_observer` ---
     the same grounding `sense_penalties.cannot_perceive` uses, shared
     rather than copied --- so a stat block Flashed in the Sight Group is
     blind here rather than silently sighted.
@@ -221,7 +221,7 @@ def perception_of(session, observer, target, *, roller) -> Perception:
     """The whole `Perception` of ``target`` by ``observer``, as the menu's
     gate is handed it: concealment, the observer's Flash and the stat-block
     grounding (as `perceives`), AND the Mind Scan locks folded from the
-    fight (`mental.continuing.mind_scan_locks`, 6E1 p.263-266), which
+    fight (`mental.continuing.mind_scan_locks`, 6E1 p.261-264), which
     `perceives` leaves to its caller.
 
     For a reader that needs the physical/mental split `perceives` folds
@@ -239,10 +239,10 @@ def perception_of(session, observer, target, *, roller) -> Perception:
 
 def perception_of_entangle_on(session, observer, victim, *, roller) -> Perception:
     """The `Perception` of the physical ENTANGLE holding ``victim``, which an
-    outside attack targets on its own (6E1 p.218).
+    outside attack targets on its own (6E1 p.216).
 
     The Entangle is a thing in plain view where he is: an Invisible man
-    caught in one is given away by it (6E1 p.242), and RULING F9
+    caught in one is given away by it (6E1 p.240), and RULING F9
     (controller, 2026-12-05) reads a Hidden man's the same way. So his
     Invisibility and his Hide do not hide it; everything else
     `perception_of` reads still does: the observer's Flash, the stat-block

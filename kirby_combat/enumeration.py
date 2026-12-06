@@ -55,7 +55,7 @@ _DEBRIS_KG_PER_BODY = 50.0
 
 
 def cover_half_move(actor: Any) -> float:
-    """How far a `move_to_cover` offer can take him: a Half Move (6E2 p.42,
+    """How far a `move_to_cover` offer can take him: a Half Move (6E2 p.40,
     one offer per feature within a Half Move) in Running. RUNNING, not
     `dive_mode`: the resolver moves the offer by ``action.mode or "running"``,
     so an offer is judged by the move that will be made. The menu and
@@ -207,7 +207,7 @@ def _point_within_reach(actor_pos: Any, enemy_pos: Any, reach_m: float) -> Any:
     from kirby_world.scene import Position
 
     d = _xyz_dist(actor_pos, enemy_pos)
-    # The reach decision is the engine's (6E2 p56); the `d < _EPS_M` arm is a
+    # The reach decision is the engine's (6E2 p54); the `d < _EPS_M` arm is a
     # degenerate-geometry guard (co-located actor and enemy — nothing to walk
     # back along), not a rule.
     if within_reach(d, reach_m).in_reach or d < _EPS_M:
@@ -261,7 +261,7 @@ _HTH_ACTION_KINDS: frozenset[str] = frozenset({
 # ``target_id`` only to name the destination, so the targeting gate skips them;
 # perception is re-evaluated at strike-resolution time. (``move_by`` /
 # ``move_through`` are velocity attacks but are movement-led, same reasoning.)
-# The escape ladder (6E2 p.64-66, 6E1 p.217): its ``target_id`` names the
+# The escape ladder (6E2 p.64-66, 6E1 p.215): its ``target_id`` names the
 # man or Entangle HOLDING the actor, not a target he must perceive.
 _ESCAPE_KINDS: frozenset[str] = frozenset({
     "escape_str", "escape_attack", "escape_ego", "escape_teleport",
@@ -379,8 +379,8 @@ class LegalAction:
     # ``pick_up_weapon`` offer names: which object in which hand (or on which
     # spot of ground). None for every other kind.
     _weapon: Any = None
-    # The actor's OWN weapon a ``maneuver`` offer is made with (6E2 p.94,
-    # p.101): the ``AttackPower`` of a hand-to-hand weapon in his hand. None
+    # The actor's OWN weapon a ``maneuver`` offer is made with (6E2 p.92,
+    # p.99): the ``AttackPower`` of a hand-to-hand weapon in his hand. None
     # for a barehanded maneuver and every other kind.
     _wielded: Any = None
     # The (OCV, DCV, needs) an ``attack`` offer's summary prints in
@@ -401,7 +401,7 @@ class LegalAction:
     # Mind Control's ORDER (`mental/mind_control.ORDERS`), or a Mental
     # Illusion's ILLUSION (`mental/mental_illusion.ILLUSIONS`, by name): the
     # book names either before the roll and it sets the level needed (6E1
-    # p.255, p.250), so it is part of the offer, not something chosen after.
+    # p.253, p.248), so it is part of the offer, not something chosen after.
     # None for every other kind.
     order: str | None = None
     # True when this action is aimed at TERRAIN (a wall/construct) rather than
@@ -428,7 +428,7 @@ class LegalAction:
     # it (via ``nearest_visible_point`` / ``nearest_hidden_point``); the resolver
     # consumes it (no recompute → no drift). A ``dive_for_cover`` reaction
     # carries its destination here too (`loop/reactions.dive_destination`,
-    # 6E2 p.87), with its mode on ``mode``. None for every other kind.
+    # 6E2 p.85), with its mode on ``mode``. None for every other kind.
     reposition_dest: tuple[float, float, float] | None = None
     # Spec §7: for a ``reposition_push``, the extra metres bought by Pushing
     # the movement power and the END that costs. Both 0 for every other kind.
@@ -438,7 +438,7 @@ class LegalAction:
     push_end: int = 0
     # A choice the SEAT completes (`adjustments.CharacteristicChoice`): a
     # Variable Effect Drain or Aid picks which characteristics each use
-    # affects (6E1 p.144-145). The offer stands for every legal pick, and the
+    # affects (6E1 p.142-143). The offer stands for every legal pick, and the
     # seat answers ``<action_id>=A+B``; `loop.chooser.validate_choice` holds
     # the answer to the rule. The bare id is NOT an answer. None for every
     # offer that is complete as offered.
@@ -490,7 +490,7 @@ def cover_where_he_stands(scene: Any, at: Any, threats: dict[str, Any]) -> int:
     """The best cover level (0-4) he has where he stands, against any of
     ``threats`` (``{id: position}``); 0 with no threats.
 
-    Cover is a fact about the target against one shooter (6E2 p.45), so this
+    Cover is a fact about the target against one shooter (6E2 p.43), so this
     is the best of his levels against each. One computation, two callers
     who pass DIFFERENT threats. RULING: the menu passes every live enemy, to
     withhold cover no better than what he has (its existing behaviour);
@@ -510,13 +510,13 @@ def cover_where_he_stands(scene: Any, at: Any, threats: dict[str, Any]) -> int:
 
 
 def is_down(c: HeroCombatant) -> bool:
-    """KO'd at STUN ≤ 0; unconscious / dying at BODY ≤ 0 per 6E1 p421.
+    """KO'd at STUN ≤ 0; unconscious / dying at BODY ≤ 0 per 6E2 p106-107.
 
     Used by both this module (gate enumeration) and the driver loop
     (skip phases for downed combatants, detect win condition).
     """
     return (c.state.current_stun <= 0 or c.state.current_body <= 0
-            # A minor NPC dead by rule (6E2 p.121-122; `mooks.py`).
+            # A minor NPC dead by rule (6E2 p.119-120; `mooks.py`).
             or bool(getattr(c.state, "dead_by_minor_rule", False)))
 
 
@@ -593,7 +593,7 @@ def _reallocate_summary(framework: str, reserve: float, drawn: float,
                         kept_on: dict[str, list[str]]) -> str:
     """A `reallocate` offer in words: which slots it turns on, by name, each
     fixed or variable and what it draws; which it turns off; and what a
-    slot turning off takes down with it (6E1 p.402)."""
+    slot turning off takes down with it (6E1 p.400)."""
     def _named(sid: str) -> str:
         return names.get(sid) or sid
 
@@ -609,7 +609,7 @@ def _reallocate_summary(framework: str, reserve: float, drawn: float,
         if ends:
             text += (" --- which ends " + ", ".join(ends)
                      + ": a Constant power stops when its slot loses the "
-                       "reserve (6E1 p.402)")
+                       "reserve (6E1 p.400)")
     return text
 
 
@@ -619,7 +619,7 @@ def _multipower_offers(actor: Any, fw_views: list, *, actions: list,
 
     A Multipower with a variable slot gets ONE offer, ``reallocate_slots:
     <fw>:split``, which a seat completes with points per slot
-    (`framework.SplitChoice`, 6E1 p.404-406), carrying neutral presets
+    (`framework.SplitChoice`, 6E1 p.402-404), carrying neutral presets
     (`split_menu`). One with only fixed slots keeps whole-set offers, each a
     complete id with every slot named at its full Active Points or off.
 
@@ -666,7 +666,7 @@ def _multipower_offers(actor: Any, fw_views: list, *, actions: list,
 def _fixed_set_offers(actor: Any, fv: Any, current: dict, *, actions: list,
                       alive_enemies: list, kept_up_items: Any) -> list["LegalAction"]:
     """Whole-set offers for a Multipower whose slots are all fixed (6E1
-    p.404-405: each on at its full Active Points or off).
+    p.402-403: each on at its full Active Points or off).
 
     Each id is a completed split (``reallocate_slots:<fw>:split=<sid>@<AP>
     +...``) the resolver holds to the rule like any other answer.
@@ -678,7 +678,7 @@ def _fixed_set_offers(actor: Any, fv: Any, current: dict, *, actions: list,
     # slots against a 45-point reserve draw 224, so the resolver refused it
     # with `ReserveExceeded` every time. He chose it 152 times in one fight
     # and the O.K. Corral ran to `max_turns` undecided --- the menu offering
-    # what the engine rejects, for ever. 6E1 p.404 makes the reserve the
+    # what the engine rejects, for ever. 6E1 p.402 makes the reserve the
     # total a Multipower's slots may draw AT ONCE.
     from kirby_combat.split_menu import whole_sets
 
@@ -691,7 +691,7 @@ def _fixed_set_offers(actor: Any, fv: Any, current: dict, *, actions: list,
     # per slot he can actually switch TO (`split_menu.whole_sets`, shared
     # with the opening's presets). A Multipower of ONE fixed slot has one
     # whole set, so it also gets the empty one: on and off are its only two
-    # splits, and an opening may leave it off (R13, 6E1 p.404-405).
+    # splits, and an opening may leave it off (R13, 6E1 p.402-403).
     _sets = whole_sets(fv)
     if len(fv.slots) == 1:
         _sets.append(())
@@ -721,7 +721,7 @@ def _fixed_set_offers(actor: Any, fv: Any, current: dict, *, actions: list,
     _attack_slots = {sl.slot_id for sl in fv.slots if sl.kind == "attack"}
     _armed_now = any(a.kind in _ATTACKING_KINDS for a in actions)
 
-    # WHAT EACH SLOT IS, BY NAME, and what keeps going on it: 6E1 p.402
+    # WHAT EACH SLOT IS, BY NAME, and what keeps going on it: 6E1 p.400
     # takes down a Constant power whose slot loses the reserve, so a switch
     # that ends a Darkness field or an Image he is keeping up says so.
     _slot_name = {sl.slot_id: sl.name for sl in fv.slots}
@@ -766,8 +766,8 @@ def _fixed_set_offers(actor: Any, fv: Any, current: dict, *, actions: list,
 def barrier_not_built(power: Any) -> list[str]:
     """What on a Barrier changes how it lasts and is not carried out here.
 
-    6E1 p.172: a Barrier he must keep up takes the Limitation Costs Endurance
-    (to maintain; -1/2), and p.376: such a power costs END every Phase and
+    6E1 p.170: a Barrier he must keep up takes the Limitation Costs Endurance
+    (to maintain; -1/2), and p.374: such a power costs END every Phase and
     switches off when he is Stunned or Knocked Out. Raised as a plain Barrier
     it would stand until destroyed, which is the thing that Limitation was
     taken to give up. No Barrier in the corpus carries it (2026-11-12), so it
@@ -776,7 +776,7 @@ def barrier_not_built(power: Any) -> list[str]:
     from kirby_combat.power_modifiers import _find
 
     if power is not None and _find(power, "COSTSEND") is not None:
-        return ["Costs Endurance (to maintain) on a Barrier (6E1 p.172, p.376)"]
+        return ["Costs Endurance (to maintain) on a Barrier (6E1 p.170, p.374)"]
     return []
 
 
@@ -813,7 +813,7 @@ def ranged_damaging_attacks(attacks: list[Any]) -> list[Any]:
     autofire nudge (Task 9).
 
     Predicate: damage_dice > 0, `is_ranged` (a Line Of Sight attack has no
-    metres and is ranged, 6E1 p.132), xmlid NOT in _MENTAL_ATTACK_XMLIDS.  The
+    metres and is ranged, 6E1 p.130), xmlid NOT in _MENTAL_ATTACK_XMLIDS.  The
     mental exclusion matters because constructs are physical objects that do
     not have Mental Defense.
     """
@@ -834,7 +834,7 @@ MOVE_BY_NAME = "Move-By"
 MOVE_THROUGH_NAME = "Move-Through"
 STANDARD_MANEUVER_NAMES = (GRAB_NAME, TRIP_NAME, MOVE_BY_NAME, MOVE_THROUGH_NAME)
 
-#: PR-50: Interaction Skills as social-combat actions (APG p34), by skill
+#: PR-50: Interaction Skills as social-combat actions (APG p32), by skill
 #: xmlid: (offer kind, the name the menu gives it).
 INTERACTION_SKILLS = {
     "CHARM": ("charm", "Charm"),
@@ -852,7 +852,7 @@ def _friendly(c: HeroCombatant) -> str:
 class PhysicalEntangleState:
     """The actor's own live physical Entangle, read off its combatant row
     (spec 2026-08-31). ``pd``/``ed`` are the ENTANGLE's defenses (escape
-    damage soaks against them, 6E1 p218)."""
+    damage soaks against them, 6E1 p216)."""
     body: int
     pd: int
     ed: int
@@ -862,7 +862,7 @@ class PhysicalEntangleState:
 
 @dataclass(frozen=True)
 class MentalParalysisState:
-    """The actor's own live Mental Paralysis (6E1 p.219), a separate Entangle
+    """The actor's own live Mental Paralysis (6E1 p.217), a separate Entangle
     from any physical one. ``md`` is its Resistant Mental Defense, which an
     EGO or Mental Blast escape must get through."""
     body: int
@@ -921,9 +921,9 @@ ALL_ACTION_KINDS = frozenset({
     "aid", "attack", "attack_construct", "block", "charm", "climb",
     "climb_fast", "conversation", "coordinate", "darkness_zone", "disarm",
     "drop_darkness", "drop_image",
-    # Desolidification on and off (`desolidification`, 6E1 p.192; 6E2 p.20).
+    # Desolidification on and off (`desolidification`, 6E1 p.190; 6E2 p.18).
     "desolidify", "drop_desolid",
-    # Invisibility on and off (`switched_powers`, 6E1 p.243; 6E2 p.20).
+    # Invisibility on and off (`switched_powers`, 6E1 p.241; 6E2 p.18).
     "turn_invisible", "drop_invisible",
     "disengage",
     "dispel", "dodge", "drain", "entangle", "escape_attack", "escape_ego",
@@ -945,37 +945,37 @@ ALL_ACTION_KINDS = frozenset({
     "reposition_vantage", "set", "spread", "strike", "sweep", "telepathy",
     "throw", "throw_object", "trading", "trip",
     "change_identity", "change_identity_instant",
-    # Offered by `autofire_offers.autofire_offers` (6E2 p.44-45).
+    # Offered by `autofire_offers.autofire_offers` (6E2 p.42-43).
     "autofire", "autofire_spray",
-    # Offered by `actions.brace.brace_offers` (6E2 p.62), which the loop
+    # Offered by `actions.brace.brace_offers` (6E2 p.60), which the loop
     # adds to this menu: it knows whether he has moved or is braced.
     "brace",
     # Offered by `self_destruct.self_destruct_offers` (squad tactics spec 7).
     "self_destruct",
-    # Offered by `standing_areas.standing_offers` (6E1 p.323), which the
+    # Offered by `standing_areas.standing_offers` (6E1 p.321), which the
     # loop runs over this menu.
     "raise_damage_shield",
-    # Offered by `half_phase_offers` (6E2 p.26; 6E1 p.424) and
-    # `entangle_offers` (6E1 p.218-219), which the loop adds to this menu.
+    # Offered by `half_phase_offers` (6E2 p.24; 6E1 p.422) and
+    # `entangle_offers` (6E1 p.216-217), which the loop adds to this menu.
     "half_move", "snap_out_of_rage", "attack_entangle",
 })
 
 #: What a Grabbed man may NOT do.
 #:
 #: RULING F16 (controller, from the book): by default he uses NO Combat or
-#: Martial Maneuver other than Strike unless the GM permits (6E2 codex p.68),
-#: since they need a freedom of movement the hold takes away; codex p.58's
+#: Martial Maneuver other than Strike unless the GM permits (6E2 p.66),
+#: since they need a freedom of movement the hold takes away; 6E2 p.56's
 #: table lists Dodge, Block, Set and Brace among the Combat Maneuvers, so
-#: they go with the rest, and so does Rolling With A Punch (codex p.90, an
+#: they go with the rest, and so does Rolling With A Punch (6E2 p.88, an
 #: optional maneuver). His own attacks (`attack`) and Strike stay; so does
 #: breaking out (`escape_*`).
 #:
 #: RULING F17 (controller, from the book): he cannot use any form of
-#: movement while Grabbed (6E2 codex p.65), so every movement kind is
+#: movement while Grabbed (6E2 p.63), so every movement kind is
 #: refused, and so is any offer that moves him first (`reposition_dest`).
 #: The page adds that Teleportation lets a man escape most Grabs; the engine
 #: has no Teleport-out-of-a-Grab escape (`escape_teleport` is the Entangle's,
-#: 6E1 p.218), and a Teleport MOVE would leave him away and still held, so
+#: 6E1 p.216), and a Teleport MOVE would leave him away and still held, so
 #: it is refused too until that escape is built (a Known limit).
 #:
 #: RULING (fix round 5): the page's other default -- against third parties
@@ -997,7 +997,7 @@ HELD_MAN_REFUSED_KINDS = frozenset({
 
 
 def _a_plain_strike(offer: "LegalAction") -> bool:
-    """A martial maneuver whose only effect is damage: a Strike (codex p.68).
+    """A martial maneuver whose only effect is damage: a Strike (6E2 p.66).
     It must deal damage, and do nothing else besides."""
     from kirby_combat.actions.maneuver_effects import ManeuverDamage, decode_maneuver
 
@@ -1184,7 +1184,7 @@ def enumerate_actions(
         read through `health.stun_percent` so there is one expression of
         the number --- or low on END (<⅓ END). Deliberately the STUN rung
         and not the whole ladder: the ladder also calls a man at 0 BODY
-        critical, and 6E2 p.130 prices a Recovery in STUN and END.
+        critical, and 6E2 p.129 prices a Recovery in STUN and END.
       * (PR-9) one ``move`` action per alive enemy when
         ``has_scene=True`` — the driver will read positions and
         step toward the chosen target.
@@ -1193,14 +1193,14 @@ def enumerate_actions(
     ``framework_id -> framework.Allocation`` (``reserve, used,
     active, slot_costs, points``). When provided:
       * a slot with no points (not in ``active``) is skipped
-        (6E1 p.402, p.404-406): the split was checked against the reserve
+        (6E1 p.400, p.402-404): the split was checked against the reserve
         when it was made, so no remainder is computed here.
       * None / missing → no gate (all slots offered; existing
         single-attack behavior unchanged).
     Also offers, per opened Multipower, one re-split
     (``reallocate_slots:{framework_id}:split``, completed with points) or,
     when every slot is fixed, whole-set switches (`_multipower_offers`;
-    6E1 p.404-406, a Zero Phase Action once a Phase: p.410).
+    6E1 p.402-404, a Zero Phase Action once a Phase: p.408).
 
     ``extra_attacks`` (Task 6): additional ``AttackPower`` instances to offer
     alongside ``actor.attacks`` — used to hydrate a VPP-built power (carrying
@@ -1264,7 +1264,7 @@ def enumerate_actions(
 
     # Pure brawler: no listed attack powers. Synthesize a Strike via STR.
     def _has_ammunition(ap: Any) -> bool:
-        """Is there anything left in it? 6E1 p.334: Charges are uses.
+        """Is there anything left in it? 6E1 p.332: Charges are uses.
 
         `used_charges` has been on `HeroCombatState` for a long time,
         documented and serialized both ways, written by nothing and read
@@ -1289,7 +1289,7 @@ def enumerate_actions(
     if spent_charges:
         attack_powers = [ap for ap in attack_powers if _has_ammunition(ap)]
 
-    # AN EMPTY BATTERY RUNS NOTHING. 6E1 p.207: when an Endurance Reserve cannot
+    # AN EMPTY BATTERY RUNS NOTHING. 6E1 p.205: when an Endurance Reserve cannot
     # work, he draws no END from it, and a power fed only by it cannot be used
     # --- and STUN cannot stand in for Endurance Reserve END. Filtered at the
     # source with the ammunition, for the same reason. ``reserve_end_left`` is
@@ -1310,9 +1310,9 @@ def enumerate_actions(
         except Exception:
             attack_powers = []
 
-    # A GRABBED MAN MAY STRUGGLE. 6E2 p.64: and he may at once try a Casual STR
+    # A GRABBED MAN MAY STRUGGLE. 6E2 p.62: and he may at once try a Casual STR
     # roll to get free. The ladder below is keyed to `physical_entangle` and
-    # answers 6E1 p.217's Entangle only, so a man held by a Grab was offered no
+    # answers 6E1 p.215's Entangle only, so a man held by a Grab was offered no
     # escape at all --- while `Grab.escape` sat in the package unused, tie rule
     # and all.
     #
@@ -1337,7 +1337,7 @@ def enumerate_actions(
         ))
 
     # Spec 2026-08-31: an Entangled character must escape before doing
-    # anything else (6E1 p217) — the menu IS the escape ladder. Fail-open:
+    # anything else (6E1 p215) — the menu IS the escape ladder. Fail-open:
     # no entangle state, no change.
     ladder: list[LegalAction] = []
     if physical_entangle is not None and physical_entangle.body > 0:
@@ -1365,19 +1365,19 @@ def enumerate_actions(
                     kind="escape_attack", target_id=None,
                     power_xmlid=ap.xmlid, power_name=ap.name,
                     summary=(f"Blast the Entangle apart with {ap.name or ap.xmlid}"
-                             " (auto-hit, 6E1 p218)"),
+                             " (auto-hit, 6E1 p216)"),
                     _attack_view=ap,
                 ))
         from kirby_combat import armor_piercing_levels
-        # A Teleport slot holding nothing cannot carry him out (6E1 p.404).
+        # A Teleport slot holding nothing cannot carry him out (6E1 p.402).
         _tp = next(iter(actor.powers_at_split({"TELEPORTATION"})), None)
         if _tp is not None and armor_piercing_levels(_tp) >= pe.no_teleport:
             ladder.append(LegalAction(
                 action_id="escape:teleport", kind="escape_teleport",
                 target_id=None, power_xmlid="TELEPORTATION", power_name=None,
-                summary="Teleport out of the Entangle (6E1 p218)",
+                summary="Teleport out of the Entangle (6E1 p216)",
             ))
-    # MENTAL PARALYSIS (6E1 p.219): an Entangle he breaks with EGO, 1d6 for each
+    # MENTAL PARALYSIS (6E1 p.217): an Entangle he breaks with EGO, 1d6 for each
     # 5 EGO, or with a Mental Blast (Mental Blasts, not other Mental Powers can
     # affect it); attacks with a physical form cannot harm a Mental Paralysis,
     # and Teleporting leaves him still paralysed, so neither is offered. Its own
@@ -1392,7 +1392,7 @@ def enumerate_actions(
             target_id=None, power_xmlid=None, power_name=None,
             summary=(f"Break the Mental Paralysis with EGO "
                      f"({ego_escape_dice(int(s.ego))}d6 vs its BODY {mp.body}, "
-                     f"Mental Defense {mp.md}) — your action this phase (6E1 p219)"),
+                     f"Mental Defense {mp.md}) — your action this phase (6E1 p217)"),
         ))
         for ap in attack_powers:
             if (ap.xmlid or "").upper() != "MENTALBLAST" or (ap.damage_dice or 0) <= 0:
@@ -1402,7 +1402,7 @@ def enumerate_actions(
                 kind="escape_attack", target_id=None,
                 power_xmlid=ap.xmlid, power_name=ap.name,
                 summary=(f"Blast the Mental Paralysis apart with {ap.name or ap.xmlid} "
-                         f"(its dice count as Normal Damage BODY vs MD {mp.md}, 6E1 p219)"),
+                         f"(its dice count as Normal Damage BODY vs MD {mp.md}, 6E1 p217)"),
                 _attack_view=ap,
             ))
     if ladder:
@@ -1411,12 +1411,12 @@ def enumerate_actions(
     alive_enemies = [e for e in enemies if not is_down(e)]
 
     # Reach spec §2: gate melee enumeration by real distance vs reach.
-    # reach_m = actor's effective melee reach (1m base per 6E2 p56, plus 1m
+    # reach_m = actor's effective melee reach (1m base per 6E2 p54, plus 1m
     # per level of Stretching — the engine's figure, carried on the combat
     # stats view); half_move_m = how far RUNNING can close this phase.
     # `distances` maps enemy_id → metres (None / unknown ⇒ scene-less ⇒ no
     # gate, melee offered freely). Every stats view states it (a stat block,
-    # with no build, the 6E2 p.56 base: `StatBlockCombatant.reach_m`).
+    # with no build, the 6E2 p.54 base: `StatBlockCombatant.reach_m`).
     reach_m = float(s.reach_m)
     running_m = float(actor.hero.characteristic_value("RUNNING") or 0)
     half_move_m = max(0.0, running_m / 2.0)
@@ -1433,7 +1433,7 @@ def enumerate_actions(
 
     def _attack_gate(enemy_id: str, ap: Any) -> str:
         """`_melee_gate` for one attack, at THAT attack's reach: his own
-        plus its weapon's (6E2 p.203; `actions.reach.attack_reach_m`). A
+        plus its weapon's (6E2 p.201; `actions.reach.attack_reach_m`). A
         pole reaches 3m though his fist reaches 1m."""
         return _gate_at(enemy_id, attack_reach_m(actor, ap))
 
@@ -1459,11 +1459,11 @@ def enumerate_actions(
         return "block"
 
     def _is_melee(ap: Any) -> bool:
-        # `is_ranged`, the one field `attack_reach_m` asks (6E2 p.36, p.56).
+        # `is_ranged`, the one field `attack_reach_m` asks (6E2 p.34, p.54).
         return not ap.is_ranged
 
     def _no_range_area_covers(ap: Any, enemy_id: str) -> bool:
-        """A No Range Radius, Cone or Line centred on him (6E1 p.321-322)
+        """A No Range Radius, Cone or Line centred on him (6E1 p.319-320)
         that would take in this enemy: a Radius reaches its size every way,
         and a Cone or Line opens toward the man it is aimed at."""
         area = getattr(ap, "area", None)
@@ -1475,7 +1475,7 @@ def enumerate_actions(
         return d is not None and d <= float(area.size_m)
 
     def _pushable(ap: Any) -> bool:
-        """Can this attack be Pushed at all? 6E2 p.135.
+        """Can this attack be Pushed at all? 6E2 p.133.
 
         Only Powers that cost END can be. Ones that never cost END, are
         bought to 0 END, or run on CHARGES cannot --- but one bought to
@@ -1497,7 +1497,7 @@ def enumerate_actions(
         test over exactly those two fields. Falling back to a blanket yes
         threw that away, so every man at the O.K. Corral was offered a
         Push of a six-shot Colt --- 37 offers in one opening menu --- and
-        taking one charged him the 5 END of 6E2 p.133 for a Power that
+        taking one charged him the 5 END of 6E2 p.131 for a Power that
         can never spend END at all.
         """
         target = _src_id(ap)
@@ -1596,11 +1596,11 @@ def enumerate_actions(
             # Reach spec §2: gate melee (non-ranged) attacks by distance.
             # Ranged attacks are unaffected (their range is gated elsewhere).
             # A No Range AREA is not a blow: it is laid on himself and covers
-            # whoever stands in it (6E1 p.321-322), so it reaches every enemy
+            # whoever stands in it (6E1 p.319-320), so it reaches every enemy
             # inside its size, not only the one within arm's length.
             if _is_melee(ap) and not _no_range_area_covers(ap, enemy.id):
-                # At THIS attack's reach (6E2 p.56 plus its weapon's,
-                # 6E2 p.203), not his own: a pole is offered at 3m.
+                # At THIS attack's reach (6E2 p.54 plus its weapon's,
+                # 6E2 p.201), not his own: a pole is offered at 3m.
                 gate = _attack_gate(enemy.id, ap)
                 if gate == "block":
                     continue
@@ -1612,8 +1612,8 @@ def enumerate_actions(
                     # 33bf8bee, three `move_strike`s in a row that left the
                     # mover standing where he was.
                     continue
-            # A Multipower slot is usable iff it holds points (6E1 p.402,
-            # p.404-406): the split was checked against the reserve when it
+            # A Multipower slot is usable iff it holds points (6E1 p.400,
+            # p.402-404): the split was checked against the reserve when it
             # was made (`framework.validate_split`), so there is no
             # "does it fit what is left" to ask here. Plain top-level powers
             # (framework_id empty) are never gated; no entry for the
@@ -1695,7 +1695,7 @@ def enumerate_actions(
         own_attacks=attack_powers,
     ))
 
-    # MULTIPOWER RE-SPLITS (6E1 p.404-406; once a Phase, p.410, which the
+    # MULTIPOWER RE-SPLITS (6E1 p.402-404; once a Phase, p.408, which the
     # loop enforces: `loop.run`). The VPP offer below reuses ``fw_views``.
     # Wrapped defensively as before: a raising framework_view yields no
     # framework offers rather than breaking the menu.
@@ -1748,15 +1748,15 @@ def enumerate_actions(
         )
         if primary is not None:
             pname = primary.name or (primary.xmlid or "").lower()
-            # 6E2 p56: when the actor owns no ranged attack, `best_pool` falls
+            # 6E2 p54: when the actor owns no ranged attack, `best_pool` falls
             # back to their best MELEE power — and a melee attack on a wall
             # still needs the wall inside their Reach. Without this filter a
             # melee-only actor was offered every destructible construct in the
             # arena and the resolver auto-hit it, punching a wall from across
             # the map. A ranged primary is never distance-filtered here (the
             # line-of-sight gate is what governs it). Melee is `is_ranged`
-            # False, the one field `attack_reach_m` also asks (6E2 p.36,
-            # p.56), so the gate never asks a ranged attack its Reach.
+            # False, the one field `attack_reach_m` also asks (6E2 p.34,
+            # p.54), so the gate never asks a ranged attack its Reach.
             _primary_is_melee = not primary.is_ranged
             _c_actor_pos = (
                 (getattr(scene, "combatant_positions", None) or {}).get(actor.id)
@@ -1796,16 +1796,16 @@ def enumerate_actions(
                         f"Attack the {c.kind} (DEF {c.def_value} BODY {c.body}, "
                         f"{c.target_size.name} {c.target_size.ocv_modifier:+d} OCV "
                         f"to hit, DCV 3) with {pname} — destroy it to open a "
-                        f"lane / strip cover (6E2 p.172)"
+                        f"lane / strip cover (6E2 p.170)"
                     ),
                     _attack_view=primary,
                 ))
-        # A MULTIPLE ATTACK at the object (6E2 p.75: several attacks at a
+        # A MULTIPLE ATTACK at the object (6E2 p.73: several attacks at a
         # single target with a single attack; offer kind `rapid_fire`, a
         # stored name). Each attack is a separate roll and a separate hit,
         # so DEF applies to EACH: several shots shred soft cover (wood)
         # while barely chipping hard cover (steel). A ranged power; mental
-        # attacks already filtered out of `damaging`. 6E2 p.77: not an
+        # attacks already filtered out of `damaging`. 6E2 p.75: not an
         # Autofire power (see the combatant offer).
         rf_candidates = [ap for ap in ranged_damaging
                          if getattr(ap, "autofire", None) is None]
@@ -1835,30 +1835,30 @@ def enumerate_actions(
                         f"(DEF {c.def_value} BODY {c.body}, "
                         f"{c.target_size.name} {c.target_size.ocv_modifier:+d} OCV "
                         f"to hit, DCV 3): 3 attacks, -4 OCV on each, ½ DCV; "
-                        f"a miss ends it; DEF applies to each hit (6E2 p.75, p.172)"
+                        f"a miss ends it; DEF applies to each hit (6E2 p.73, p.170)"
                     ),
                     _attack_view=rf_primary,
                 ))
 
-    # THE THINGS HE CAN PUT ON THE BOARD: a Barrier (6E1 p.171-173), a
-    # Darkness field (p.188), an Image (p.238). Each is offered when he can
+    # THE THINGS HE CAN PUT ON THE BOARD: a Barrier (6E1 p.169-171), a
+    # Darkness field (p.186), an Image (p.236). Each is offered when he can
     # use the power NOW, which the book asks four things of:
     #   * the map can say where it goes --- the resolvers put it short of
     #     the nearest enemy and refuse when the map cannot (these offers
     #     were once made on `has_scene` alone: 99 of 99 raised in a
     #     20-fight sweep). `placing.has_a_place_near_an_enemy`.
-    # * its Framework slot holds the reserve (p.402: putting reserve or Pool
+    # * its Framework slot holds the reserve (p.400: putting reserve or Pool
     # points into a Constant or Persistent Power means he then has to turn it on;
     # switching to it is the `reallocate` offer). `upkeep.slot_on`.
-    #   * a Charge is left, if it has Charges (p.334). `has_charges_left`.
+    #   * a Charge is left, if it has Charges (p.332). `has_charges_left`.
     #   * nothing on it changes how it lasts in a way the engine does not
     #     carry out (`upkeep.not_built`; for a Barrier also Costs Endurance
-    #     to maintain, p.172 and p.376).
+    #     to maintain, p.170 and p.374).
     # NOTHING LIMITS HOW MANY. The one-wall, one-field and one-Image guards
-    # this replaced were menu rulings with no page behind them: p.172's
-    # Barrier lasts until it is destroyed, p.188 lets a man
+    # this replaced were menu rulings with no page behind them: p.170's
+    # Barrier lasts until it is destroyed, p.186 lets a man
     # Keep several Darkness fields up together as long as he pays END for each,
-    # and p.129, the caster keeps two uses of one Constant power going at once. What
+    # and p.127, the caster keeps two uses of one Constant power going at once. What
     # limits him is END, Charges and the reserve.
     from kirby_combat.charges import has_charges_left
     from kirby_combat.upkeep import not_built, slot_on
@@ -1873,7 +1873,7 @@ def enumerate_actions(
         scene, actor.id, [e.id for e in enemies if not is_down(e)])
     _build = build_in_play(actor)
     if _placeable:
-        # AT THE SPLIT (6E1 p.404-406): None for a slot holding nothing, the
+        # AT THE SPLIT (6E1 p.402-404): None for a slot holding nothing, the
         # priced copy for a part share (`HeroCombatant.at_split`).
         fw_power = actor.at_split(forcewall_power(_build))
         if _can_use_now(fw_power, extra_unbuilt=barrier_not_built(fw_power)):
@@ -1887,7 +1887,7 @@ def enumerate_actions(
                     "Raise a Force Wall between you and the nearest enemy "
                     "(blocks LoS and movement; can be attacked down). An "
                     "Attack Roll against DCV 3 places it at Range (6E1 "
-                    "p.172); once up it stays until destroyed, and costs "
+                    "p.170); once up it stays until destroyed, and costs "
                     "END only to raise"
                 ),
                 _attack_view=fw_power,
@@ -1925,7 +1925,7 @@ def enumerate_actions(
                 ),
             ))
 
-    # TURNING ONE OFF: a Zero Phase Action (6E2 p.20), one offer per thing he
+    # TURNING ONE OFF: a Zero Phase Action (6E2 p.18), one offer per thing he
     # keeps up, so he chooses which (`kept_up`).
     from kirby_combat.kept_up import DROP_KIND, KeptKind
 
@@ -1937,11 +1937,11 @@ def enumerate_actions(
                 kind=DROP_KIND[item.kind], target_id=None,
                 power_xmlid="DESOLIDIFICATION" if desolid else "INVISIBILITY",
                 power_name="Desolidification" if desolid else "Invisibility",
-                summary=(("Become solid again (a Zero Phase Action, 6E2 p.20): "
+                summary=(("Become solid again (a Zero Phase Action, 6E2 p.18): "
                           "you can hit, Grab and use your powers on solid "
                           "targets, and they can hit you") if desolid else
                          ("Turn your Invisibility off (a Zero Phase Action, "
-                          "6E2 p.20): it stops costing END, and you can be seen")),
+                          "6E2 p.18): it stops costing END, and you can be seen")),
             ))
             continue
         what = "Darkness field" if item.kind is KeptKind.DARKNESS else "Image"
@@ -1953,7 +1953,7 @@ def enumerate_actions(
             power_name=what,
             summary=(
                 f"Turn off your {what} {item.id} (a Zero Phase Action, 6E2 "
-                f"p.20): it stops costing END or Charges and leaves the board"
+                f"p.18): it stops costing END or Charges and leaves the board"
             ),
         ))
 
@@ -2149,7 +2149,7 @@ def enumerate_actions(
     #
     # ONE QUESTION, NOT ONE REASON. This was `already_aborted`, and
     # `mark_aborting` refuses for TWO reasons: a second abort in a Phase,
-    # and 6E2 p.106, a man Stunned or recovering from it cannot Abort to a
+    # and 6E2 p.104, a man Stunned or recovering from it cannot Abort to a
     # defensive Action. Gating only the first left the second to escape exactly
     # as the paragraph above describes --- a ValueError past
     # `on_unresolvable="skip"`, killing a model-driven street fight on its second
@@ -2159,7 +2159,7 @@ def enumerate_actions(
     # Passed in rather than read: enumeration holds no session, exactly as
     # `actor_holding` and the lockout ids are computed by the caller.
     if can_abort:
-        # A BOUGHT MARTIAL DODGE FEEDS THIS OFFER (6E2 p.93): the summary
+        # A BOUGHT MARTIAL DODGE FEEDS THIS OFFER (6E2 p.91): the summary
         # states the number `Dodge.dcv_bonus` will actually apply.
         from kirby_combat.actions.reactive.martial import dodge_maneuver
 
@@ -2173,14 +2173,14 @@ def enumerate_actions(
                 "attacks until your next phase (no attack)"
             ),
         ))
-    # DRAWING A BEAD, at a MAN, with a GUN. 6E2 p.81: Set is for Ranged attacks
+    # DRAWING A BEAD, at a MAN, with a GUN. 6E2 p.79: Set is for Ranged attacks
     # only, and must be on a named target, a man or an object, not one that has
     # yet to appear.
     #
     # This was one offer per Phase with `target_id=None` and a summary
     # calling it a "telegraphed strike" -- melee flavour on a ranged-only
     # maneuver, promising "+1 OCV next phase" where the rule grants it
-    # On every attack at that target for as long as his Set holds (6E2 p.81).
+    # On every attack at that target for as long as his Set holds (6E2 p.79).
     # Offered 520 times across the western benchmarks, taken zero.
     # Computed here rather than reusing the `_has_ranged_attack` below it:
     # that binding is established further down for the Haymaker offer, and
@@ -2194,7 +2194,7 @@ def enumerate_actions(
                 summary=(
                     f"SET on {_friendly(enemy)}: spend the Phase aiming "
                     f"(no moving, no firing). +1 OCV against them while "
-                    f"the Set holds (6E2 p81)"
+                    f"the Set holds (6E2 p79)"
                 ),
             ))
     # Perception §4: Hide — a self-targeted action (mirrors Dodge) offered only
@@ -2205,7 +2205,7 @@ def enumerate_actions(
     # overt attack (break-on-attack, driver-side).
     _actor_already_hidden = bool(sight.concealment.get(actor.id, (False, False))[1])
     # RULING: not while Grabbed. A Grab holds him against the grabber (6E2
-    # p.67-68), and nobody breaks line of sight from the man whose hands are
+    # p.65-66), and nobody breaks line of sight from the man whose hands are
     # on him. tests/test_a_held_man_cannot_hide.py.
     if not _actor_already_hidden and not grabbed_by:
         # NO `except Exception` here. One swallowed every Surface's
@@ -2220,11 +2220,11 @@ def enumerate_actions(
                     "Hide — break line-of-sight behind cover. An enemy who "
                     "can't perceive you can't target you, and is SURPRISED "
                     "when you break cover to shoot: half DCV against that "
-                    "attack (6E2 p52). Hiding is the only way to cause it. "
+                    "attack (6E2 p50). Hiding is the only way to cause it. "
                     "Ends the moment you attack."
                 ),
             ))
-    # ADJUSTMENT AND HEALING POWERS (6E1 p.169, p.197, p.234). Offered on
+    # ADJUSTMENT AND HEALING POWERS (6E1 p.167, p.195, p.232). Offered on
     # the actor and each ally by name, and on enemies in range --- see
     # `adjustment_offers` for what changed and why.
     from kirby_combat.adjustment_offers import adjustment_offers
@@ -2236,7 +2236,7 @@ def enumerate_actions(
         actor, enemies=alive_enemies, allies=list(allies or []), scene=scene,
         distances=distances, limitation_label=_limitation_label, sight=_sight,
     ))
-    # DISPEL (6E1 p.195): one offer per enemy power it is bought against,
+    # DISPEL (6E1 p.193): one offer per enemy power it is bought against,
     # in range --- see `adjustment_offers.dispel_offers`.
     from kirby_combat.adjustment_offers import dispel_offers
 
@@ -2245,7 +2245,7 @@ def enumerate_actions(
         limitation_label=_limitation_label, sight=_sight,
     ))
     # PR-73: Block as a first-class declaration (not just abort).
-    # 6E1 p373: Block has -2 OCV penalty BUT successful Block grants
+    # 6E1 p371: Block has -2 OCV penalty BUT successful Block grants
     # +1 OCV initiative bonus next phase against the blocked attacker.
     # Useful as a defensive setup when expecting a specific incoming.
     # Block reaches `mark_aborting` too (see `recording.py`), so it wears
@@ -2256,7 +2256,7 @@ def enumerate_actions(
 
         _block = block_maneuver(actor)
         for enemy in alive_enemies:
-            # YOU CANNOT BLOCK A BULLET. 6E2 p.59: a Block works against Ranged
+            # YOU CANNOT BLOCK A BULLET. 6E2 p.57: a Block works against Ranged
             # attacks only if the GM allows it, under special rules, and the
             # maneuver otherwise covers "any HTH Combat attack". `_melee_gate`
             # already decides reach for melee attacks, Move By, Move Through,
@@ -2284,11 +2284,11 @@ def enumerate_actions(
                     f"{_friendly(enemy)}'s attack: until your next phase, "
                     f"roll OCV{_block.ocv:+d} against the OCV of each "
                     f"hand-to-hand attack made at you; a success stops it "
-                    f"(6E2 p59), each later Block at a further -2 (6E2 p60). "
+                    f"(6E2 p57), each later Block at a further -2 (6E2 p58). "
                     f"{_block.dcv:+d} DCV meanwhile"
                 ),
             ))
-    # PR-50: Interaction skills as social-combat actions per APG p34.
+    # PR-50: Interaction skills as social-combat actions per APG p32.
     # Charm / Persuasion / Conversation / Trading map to the same
     # MC degree ladder when used in combat (EGO+10/20/30 thresholds).
     # Detection: the actor's hero.skills carries the interaction skill.
@@ -2309,10 +2309,10 @@ def enumerate_actions(
                 summary=(
                     f"{label} {_friendly(enemy)}: skill roll vs "
                     f"target's complications/EGO; success bands map "
-                    f"to MC degree ladder (APG p34)"
+                    f"to MC degree ladder (APG p32)"
                 ),
             ))
-    # STABILIZE A DYING ALLY (6E2 p.109). This end can be avoided: a successful
+    # STABILIZE A DYING ALLY (6E2 p.107). This end can be avoided: a successful
     # Paramedics roll by someone else stabilizes a man at 0 BODY or below, at -1
     # for each 2 BODY below 0.
     #
@@ -2324,17 +2324,17 @@ def enumerate_actions(
     # computes `roster.allies_of(actor)` for the PhaseSituation, so
     # passing it costs nothing.
     #
-    # Offered on the ALLY's condition, not the actor's skill: 6E2 p.115
+    # Offered on the ALLY's condition, not the actor's skill: 6E2 p.113
     # gives the attempt to anyone, even the everyman 8- roll.
     for _ally in (allies or []):
         if _ally.state.current_body > 0:
             continue
-        # ALREADY STABLE: p.109's roll stops his losing BODY, and it holds
+        # ALREADY STABLE: p.107's roll stops his losing BODY, and it holds
         # until he is wounded again (`encounter.is_stabilized`, read off the
         # log by the loop, since enumeration holds no session).
         if _ally.id in (stabilized or ()):
             continue
-        # DEAD IS PAST SAVING: at negative his starting BODY (6E2 p.109).
+        # DEAD IS PAST SAVING: at negative his starting BODY (6E2 p.107).
         _max_body = getattr(_ally, "max_body", None)
         if _max_body is not None and _ally.state.current_body <= -int(_max_body):
             continue
@@ -2349,13 +2349,13 @@ def enumerate_actions(
             summary=(
                 f"Stabilize {getattr(_ally, 'name', None) or _ally.id} at "
                 f"{_ally.state.current_body} BODY — Paramedics {_target}- "
-                f"to stop the bleeding (6E2 p109)"
+                f"to stop the bleeding (6E2 p107)"
             ),
         ))
 
     # PR-48/RAW: Coordinate attacks with same-phase allies against one
     # target. The driver resolves roll + join + execution semantics.
-    # A MAN ON HIS OWN CANNOT COORDINATE. 6E2 p.46: a man cannot Coordinate with
+    # A MAN ON HIS OWN CANNOT COORDINATE. 6E2 p.44: a man cannot Coordinate with
     # himself. The offer was gated on `alive_enemies and allow_coordinate`, and
     # `allow_coordinate` is a parameter defaulting True that nothing in this
     # package ever sets -- so the only condition ever really tested was that
@@ -2364,7 +2364,7 @@ def enumerate_actions(
     # coordinate with the dead. `run.py` passes fallen allies on purpose so a
     # chooser knows who it has lost; that list must not read as a partner.
     #
-    # STILL UNENFORCED, and not enforceable here: 6E2 p.46 also requires
+    # STILL UNENFORCED, and not enforceable here: 6E2 p.44 also requires
     # the partners to strike on the same DEX in the same Phase. This
     # function takes no `segment` and holds no phase table, so that half
     # belongs to the driver, which already resolves roll, join and
@@ -2376,13 +2376,13 @@ def enumerate_actions(
         # actually contribute an attack to. Two conditions, and they are
         # deliberately NOT the same:
         #
-        #   * a RANGED attack reaches across the map, and 6E2 p36 does not put
+        #   * a RANGED attack reaches across the map, and 6E2 p34 does not put
         #     it behind Reach — so an actor holding one can coordinate at any
         #     distance. Gating the offer on Reach alone would stop two snipers
         #     forty metres from a target from ever coordinating, which is the
         #     same over-gating this whole line of work exists to avoid.
         #   * an actor with only MELEE attacks can contribute nothing unless
-        #     the enemy is already inside their Reach (6E2 p56). Coordination
+        #     the enemy is already inside their Reach (6E2 p54). Coordination
         #     resolves on the pool's timing window, not after a half-move, so
         #     a "close" verdict is worth nothing here — "direct" only, the
         #     same standard Sweep and Throw use.
@@ -2409,13 +2409,13 @@ def enumerate_actions(
                     f"Coordinate vs {_friendly(enemy)}, then attack him this "
                     f"Phase: a Teamwork roll (or Tactics/DEX 8-), Half Phase. "
                     f"Allies who join this Segment pool their STUN against "
-                    f"his CON to Stun him (6E2 p46); where the campaign "
+                    f"his CON to Stun him (6E2 p44); where the campaign "
                     f"uses Multiple Attackers he is also -1 DCV per joined "
-                    f"attacker after the first, to 1/2 DCV (6E2 p51)"
+                    f"attacker after the first, to 1/2 DCV (6E2 p49)"
                 ),
             ))
     # PR-18: Hold action — declare a held action to react when a
-    # trigger fires. Phase is consumed on declare per 6E1 p378. Useful
+    # trigger fires. Phase is consumed on declare per 6E1 p376. Useful
     # when no current target deserves the attack but an ally is about
     # to act, OR when waiting for an enemy to leave cover.
     if alive_enemies:
@@ -2442,7 +2442,7 @@ def enumerate_actions(
                     f"trigger has fired; resolve the held intent now"
                 ),
             ))
-    # HAYMAKER (6E2 p.70, p.73): one per attack or Strike already on the
+    # HAYMAKER (6E2 p.68, p.69): one per attack or Strike already on the
     # menu that +4 DC is a number for (`actions/haymaker.can_haymaker`). It
     # names THAT attack and lands at the end of the next Segment; -5 DCV
     # until then. Not while one is already in the air.
@@ -2467,7 +2467,7 @@ def enumerate_actions(
                 _attack_view=wound._attack_view,
             ))
     # PR-24: PRE attack vs the entire group of witnessing enemies
-    # (6E2 p139). One roll, applied against each enemy's PRE. Useful
+    # (6E2 p137). One roll, applied against each enemy's PRE. Useful
     # when the actor's PRE/5 is high enough to plausibly cow several
     # foes at once. Same dice eligibility (PRE/5 >= 1) as the single-
     # target version.
@@ -2484,7 +2484,7 @@ def enumerate_actions(
             ),
         ))
 
-    # A MULTIPLE ATTACK AT ONE TARGET (6E2 p.75-76; offer kind `rapid_fire`,
+    # A MULTIPLE ATTACK AT ONE TARGET (6E2 p.73-74; offer kind `rapid_fire`,
     # a stored name): three ranged attacks at one man, each at -4, ½ DCV,
     # Full Phase, a miss ends it. The other offer below spreads its
     # attacks across enemies. Ranged powers only.
@@ -2493,7 +2493,7 @@ def enumerate_actions(
             for ap in attack_powers:
                 if not ap.is_ranged:
                     continue
-                # 6E2 p.77: an Autofire attack can be part of a Multiple Attack
+                # 6E2 p.75: an Autofire attack can be part of a Multiple Attack
                 # only with the Rapid Autofire Skill (not modelled). Its own
                 # burst is the `autofire` offer (`autofire_offers.py`).
                 if getattr(ap, "autofire", None) is not None:
@@ -2501,7 +2501,7 @@ def enumerate_actions(
                 xmlid_upper = (ap.xmlid or "").upper()
                 if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                     continue
-                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: a bullet cannot
+                # A BULLET DOES NOT WIDEN. Equipment Guide p.68: a bullet cannot
                 # be Spread. Every firearm in the corral
                 # arsenal carries the limitation and this offer ignored
                 # it, so a gunfighter was invited 95 times across the
@@ -2521,7 +2521,7 @@ def enumerate_actions(
                         f"MULTIPLE ATTACK with {pname} at {_friendly(enemy)}: "
                         f"3 attacks, all at OCV {_multi_attack_ocv(s.ocv, 3)} "
                         f"(-4 for three), ½ DCV, full-phase; a miss ends it "
-                        f"(6E2 p.75)"
+                        f"(6E2 p.73)"
                     ),
                     _attack_view=ap,
                 ))
@@ -2537,7 +2537,7 @@ def enumerate_actions(
             xmlid_upper = (ap.xmlid or "").upper()
             if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                 continue
-            # 6E2 p.77, as the one-target offer above: no Autofire attack in a
+            # 6E2 p.75, as the one-target offer above: no Autofire attack in a
             # Multiple Attack sequence without Rapid Autofire.
             if getattr(ap, "autofire", None) is not None:
                 continue
@@ -2545,7 +2545,7 @@ def enumerate_actions(
             is_hth = not ap.is_ranged
             kind = "sweep" if is_hth else "multiple_attack"
             label = "SWEEP" if is_hth else "MULTIPLE ATTACK"
-            # 6E2 p56: every shot of a Sweep is a hand-to-hand attack, so it
+            # 6E2 p54: every shot of a Sweep is a hand-to-hand attack, so it
             # can only touch enemies already inside the actor's Reach. Sweep
             # is FULL-PHASE, so there is no half-move in front of it — a
             # 'close' verdict is no use here and only 'direct' counts.
@@ -2585,7 +2585,7 @@ def enumerate_actions(
                 target_ids=tuple(e.id for e in reachable_enemies),
             ))
     # PR-47: Push — spend +5 END for +1 DC on a specific attack
-    # (6E2 p.135). Per-power × per-enemy variant of attack with the
+    # (6E2 p.133). Per-power × per-enemy variant of attack with the
     # cost/damage tradeoff. We surface one "push" option per
     # (attack power × alive enemy) so the picker can choose which
     # attack to push without exploding the menu.
@@ -2596,7 +2596,7 @@ def enumerate_actions(
                 xmlid_upper = (ap.xmlid or "").upper()
                 if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                     continue
-                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: a bullet cannot
+                # A BULLET DOES NOT WIDEN. Equipment Guide p.68: a bullet cannot
                 # be Spread. Every firearm in the corral
                 # arsenal carries the limitation and this offer ignored
                 # it, so a gunfighter was invited 95 times across the
@@ -2608,13 +2608,13 @@ def enumerate_actions(
                 # at range is legal, so only gate when the power is melee.
                 if _is_melee(ap) and _attack_gate(enemy.id, ap) != "direct":
                     continue
-                # 6E2 p.135: nothing to spend, nothing to Push.
+                # 6E2 p.133: nothing to spend, nothing to Push.
                 if not _pushable(ap):
                     continue
                 from kirby_combat.resolution.damage_taken import pushed_power
 
                 # The dice as the resolver will roll them: a Killing die is
-                # 3 DC (6E2 p.99), so 1d6K pushed is 1d6+1K, not 2d6K.
+                # 3 DC (6E2 p.97), so 1d6K pushed is 1d6+1K, not 2d6K.
                 pushed = pushed_power(ap, 1)
                 actions.append(LegalAction(
                     action_id=_power_action_id("push", enemy.id, ap),
@@ -2625,12 +2625,12 @@ def enumerate_actions(
                     summary=(
                         f"PUSH {pname} vs {_friendly(enemy)}: "
                         f"+1 DC ({dice_label(pushed)} instead of "
-                        f"{dice_label(ap)}) for +5 END (6E2 p.135)"
+                        f"{dice_label(ap)}) for +5 END (6E2 p.133)"
                     ),
                     _attack_view=ap,
                 ))
     # PR-47: Spread — trade attack dice for OCV. Each die spread =
-    # +1 OCV (6E2 p52). Surfaced as one "spread by 2" option per
+    # +1 OCV (6E2 p50). Surfaced as one "spread by 2" option per
     # attack power × enemy when the actor has at least 3 dice
     # available (so post-spread damage is non-trivial).
     if attack_powers:
@@ -2642,7 +2642,7 @@ def enumerate_actions(
                 xmlid_upper = (ap.xmlid or "").upper()
                 if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                     continue
-                # A BULLET DOES NOT WIDEN. Equipment Guide p.69: a bullet cannot
+                # A BULLET DOES NOT WIDEN. Equipment Guide p.68: a bullet cannot
                 # be Spread. Every firearm in the corral
                 # arsenal carries the limitation and this offer ignored
                 # it, so a gunfighter was invited 95 times across the
@@ -2663,14 +2663,14 @@ def enumerate_actions(
                     summary=(
                         f"SPREAD {pname} vs {_friendly(enemy)}: "
                         f"sacrifice 2 dice ({base}d6 → {base - 2}d6) "
-                        f"for +2 OCV (6E2 p52)"
+                        f"for +2 OCV (6E2 p50)"
                     ),
                     _attack_view=ap,
                 ))
     # PR-22: Grab — physical hold on a single target. -1 OCV to hit and
-    # -2 DCV while attempting it (6E2 p67; codex p.58's table): a miss leaves
+    # -2 DCV while attempting it (6E2 p.66; p.56's table): a miss leaves
     # him at -2 DCV until his next Phase, a hold puts him at 1/2 DCV in its
-    # place until it ends (codex p.68). The summary said "-2 DCV until
+    # place until it ends (6E2 p.66). The summary said "-2 DCV until
     # released", which was wrong both ways. Target loses actions until they
     # break free (STR contest) or the grabber releases.
     if s.str_ >= 5:
@@ -2704,7 +2704,7 @@ def enumerate_actions(
         for enemy in alive_enemies:
             if enemy.id not in held_set:
                 continue
-            # 6E2 p56/p67: a Throw is hand-to-hand — you cannot hurl someone
+            # 6E2 p56/p62: a Throw is hand-to-hand — you cannot hurl someone
             # you are not holding on to. ``held_target_ids`` is built from the
             # TARGET's bare ``is_held`` boolean, which records that SOMEBODY
             # has hold of them, not that THIS actor does and not where either
@@ -2726,7 +2726,7 @@ def enumerate_actions(
                     f"Throw {_friendly(enemy)}: an Attack Roll at +0 OCV "
                     f"against his halved DCV; {throw_dc}d6N normal damage, "
                     f"{standing_throw_distance_m(s.str_):.0f}m away and "
-                    f"prone (6E2 p.64, p.84); hit or miss, the hold ends"
+                    f"prone (6E2 p.62, p.82); hit or miss, the hold ends"
                 ),
             ))
     # PR-38: Mind Control — derived directly from hero.powers since
@@ -2738,7 +2738,7 @@ def enumerate_actions(
     if block_mental_powers:
         mind_control_powers: list = []
     else:
-        # AT THE SPLIT (6E1 p.404-406): a slot holding nothing is not
+        # AT THE SPLIT (6E1 p.402-404): a slot holding nothing is not
         # offered, one holding part of its cost is offered at the dice its
         # points buy (`HeroCombatant.powers_at_split`). The same door for
         # every source-power scan below.
@@ -2759,7 +2759,7 @@ def enumerate_actions(
             # from here: the actor's enemies other than the target, split by
             # the target's side. `spare` needs somebody else for him to
             # fight (else it is "stop fighting", beyond EGO+10 --- 6E1
-            # p.256); `turn` needs friends for him to turn on.
+            # p.254); `turn` needs friends for him to turn on.
             others = [e for e in alive_enemies if e.id != enemy.id]
             his_friends = [e for e in others if _Side.of(e) == _Side.of(enemy)]
             his_foes = [e for e in others if _Side.of(e).hostile_to(_Side.of(enemy))]
@@ -2791,7 +2791,7 @@ def enumerate_actions(
                     _attack_view=mc_power,
                     order=order,
                 ))
-    # Mind Scan (6E1 p.263): how a mentalist finds a mind he cannot see.
+    # Mind Scan (6E1 p.261): how a mentalist finds a mind he cannot see.
     # Offered against each enemy he has NO mental line of sight to --- the
     # perception gate below drops it again for anyone he can already reach,
     # since scanning a mind in plain view buys nothing.
@@ -2865,7 +2865,7 @@ def enumerate_actions(
     else:
         mental_entangle_powers = [
             p for p in actor.powers_at_split({"ENTANGLE"}) if _has_versus_ego(p)]
-    # PR-63: physical Entangle (6E1 p102). ENTANGLE without VERSUSEGO.
+    # PR-63: physical Entangle (6E1 p215). ENTANGLE without VERSUSEGO.
     # Persisted separately on the row; escape via STR contest.
     physical_entangle_powers = [
         p for p in actor.powers_at_split({"ENTANGLE"}) if not _has_versus_ego(p)]
@@ -2904,7 +2904,7 @@ def enumerate_actions(
     # PR-42: Mental Illusion — same source-power discovery pattern as
     # Mind Control. Effect dice → degree ladder vs target EGO. The
     # target perceives a sensory hallucination until they make a
-    # disbelief check. Doesn't directly damage STUN/BODY (6E1 p109).
+    # disbelief check. Doesn't directly damage STUN/BODY (6E1 p251).
     if block_mental_powers:
         mental_illusion_powers: list = []
     else:
@@ -2936,7 +2936,7 @@ def enumerate_actions(
                 ),
                 _attack_view=tp_power,
             ))
-    # Mental Illusions (6E1 p.250): like Mind Control's order, the illusion is
+    # Mental Illusions (6E1 p.248): like Mind Control's order, the illusion is
     # named BEFORE the roll and sets the level needed, so it is part of the
     # offer --- one per (target x illusion x power). See
     # `mental/mental_illusion.ILLUSIONS` for the set and its pages.
@@ -2955,7 +2955,7 @@ def enumerate_actions(
                 # Friends shown as foes needs friends to show.
                 if illusion.allies_as_foes and not his_friends:
                     continue
-                # 6E1 p.253 caps an illusory attack at the power's Active
+                # 6E1 p.251 caps an illusory attack at the power's Active
                 # Points; a power that states none cannot be priced.
                 if illusion.harm is not None and mi_ap <= 0:
                     continue
@@ -2982,7 +2982,7 @@ def enumerate_actions(
                     _attack_view=mi_power,
                     order=illusion.name,
                 ))
-    # PR-35: Trip — knock the target prone (6E2 p67). -1 OCV, no
+    # PR-35: Trip — knock the target prone (6E2 p83). -1 OCV, no
     # damage, on hit the target's is_prone flag flips. Prone targets
     # take +2 OCV from melee attackers, -2 to their own OCV. Half-
     # phase action.
@@ -3003,10 +3003,10 @@ def enumerate_actions(
                     f"melee attackers next phase)"
                 ),
             ))
-    # Disarm --- knock a weapon out of the target's hand (6E2 p.62). Offered
+    # Disarm --- knock a weapon out of the target's hand (6E2 p.60). Offered
     # per weapon in his hand (`kirby_combat.weapons`): a man holding nothing
     # has nothing to be disarmed of. And picking one up off the ground (6E2
-    # p.25, p.62), within reach or a Half Move.
+    # p.23, p.60), within reach or a Half Move.
     from kirby_combat.actions.martial_offers import disarm_offers, pick_up_offers
 
     if s.str_ >= 5:
@@ -3017,7 +3017,7 @@ def enumerate_actions(
         actor, scene=scene, weapons=weapons, reach_m=reach_m,
         half_move_m=half_move_m))
     # PR-33: Move-By + Move-Through — velocity-based maneuvers per
-    # 6E2 p72. Both require a scene (positions must exist) and at
+    # 6E2 p70. Both require a scene (positions must exist) and at
     # least minimal RUNNING. Move-By is half-phase, Move-Through
     # full-phase; the picker chooses based on damage-vs-self-risk
     # tradeoff. Damage scales with velocity, so high-RUNNING
@@ -3041,7 +3041,7 @@ def enumerate_actions(
             mt_vel_dc = int(running_m // 6)
             mt_total = mt_str_dc + mt_vel_dc
             mt_ocv_pen = int(running_m // 10)
-            # 6E2 p56 + p72: a velocity maneuver is a CONTACT attack — the
+            # 6E2 p54 + p70: a velocity maneuver is a CONTACT attack — the
             # damage comes from running into someone. So the offer is gated
             # not on where the enemy is now (the actor is meant to be far
             # away and charge) but on whether the charge can actually END in
@@ -3078,7 +3078,7 @@ def enumerate_actions(
                     return True
 
             for enemy in alive_enemies:
-                # A FULL MOVE for both. 6E2 p.72: a Move By is a Full Move that
+                # A FULL MOVE for both. 6E2 p.70: a Move By is a Full Move that
                 # carries him past the target (the flyer covers his whole 30m);
                 # it is a Half Phase of TIME, not a Half Move of distance.
                 if _charge_connects(enemy.id, running_m):
@@ -3120,7 +3120,7 @@ def enumerate_actions(
     # tidier-looking call and it is the WRONG one here: it answers
     # "critical" for BODY at or below zero whatever the STUN is, so it
     # would offer a Recovery to a man at full STUN and 0 BODY who was
-    # never offered one before. 6E2 p.130 prices a Recovery in STUN and
+    # never offered one before. 6E2 p.129 prices a Recovery in STUN and
     # END; no page was found that makes a Recovery the answer to a BODY
     # wound, and a rule change with no citation is a rule invented. The
     # offer stays where it was, said through the one door.
@@ -3143,7 +3143,7 @@ def enumerate_actions(
             ),
         ))
 
-    # Getting up (6E2 p.51): standing up takes a Half Phase Action. Offered only
+    # Getting up (6E2 p.49): standing up takes a Half Phase Action. Offered only
     # to a man on the ground; `prone` is folded from the fight by the caller
     # (`loop/run.py`), the same way `can_abort` is.
     if prone:
@@ -3153,7 +3153,7 @@ def enumerate_actions(
             target_id=None, power_xmlid=None, power_name=None,
             summary=(
                 "Stand up — get off the ground (takes this Phase; until you "
-                "do you are at ½ DCV and -2 OCV, 6E2 p.51, p.129)"
+                "do you are at ½ DCV and -2 OCV, 6E2 p.49, p.127)"
             ),
         ))
 
@@ -3225,7 +3225,7 @@ def enumerate_actions(
         def _close_to_reach(mode: str, actor_pos: Any, enemy_pos: Any,
                             half_m: float, reach: float) -> Any:
             """Where a half move in ``mode`` lands within ``reach`` of him,
-            or None when it cannot (6E2 p.56: a blow needs him in Reach)."""
+            or None when it cannot (6E2 p.54: a blow needs him in Reach)."""
             strike_pt = _point_within_reach(actor_pos, enemy_pos, reach)
             ms = movement_reach(
                 mode, actor_pos, strike_pt, half_m, scene,
@@ -3299,7 +3299,7 @@ def enumerate_actions(
                         f"move:{enemy.id}" if is_running
                         else f"move:{mode}:{enemy.id}"
                     )
-                    # A FULL MOVE (6E2 p.26; `action_time`: "move" is
+                    # A FULL MOVE (6E2 p.24; `action_time`: "move" is
                     # FULL). It called itself a "Half-move" that "cuts
                     # range penalty next phase", so a shooter read it as
                     # step-up-and-fire; the Half Move that is that offer
@@ -3307,7 +3307,7 @@ def enumerate_actions(
                     summary = (
                         f"Full Move toward {_friendly(enemy)} "
                         f"({mode}, up to {combat_m:g}m): the whole Phase, "
-                        f"no attack (6E2 p.26)"
+                        f"no attack (6E2 p.24)"
                     )
                     actions.append(LegalAction(
                         action_id=aid, kind="move", target_id=enemy.id,
@@ -3318,8 +3318,8 @@ def enumerate_actions(
                 # ── move-and-strike: HALF-move to within melee reach, strike.
                 # move_strike is offered independently of the full reposition
                 # move above — see the comment there for the HERO rationale.
-                # EACH ATTACK CLOSES TO ITS OWN REACH (6E2 p.56, plus its
-                # weapon's, 6E2 p.203): a pole stops 3m short of him, a fist
+                # EACH ATTACK CLOSES TO ITS OWN REACH (6E2 p.54, plus its
+                # weapon's, 6E2 p.201): a pole stops 3m short of him, a fist
                 # 1m. One landing per distinct reach, so a man with a pole
                 # and his hands has two; the longest is the pole's.
                 landings: dict[float, Any] = {}
@@ -3373,7 +3373,7 @@ def enumerate_actions(
                     summary=(
                         f"Full Move toward {_friendly(enemy)} "
                         f"(running, up to {running_m}m): the whole Phase, "
-                        f"no attack (6E2 p.26)"
+                        f"no attack (6E2 p.24)"
                     ),
                     mode="running",
                 ))
@@ -3401,7 +3401,7 @@ def enumerate_actions(
     #
     # THE ONE DOOR, AND NO FAIL-OPEN (fix round 1, review I4, RULING F10).
     # Each enemy is read through `sight.Sight.of`: the stat-block grounding
-    # (6E2 p.9's normal human), the concealment, his Flash, his Mind Scan
+    # (6E2 p.7's normal human), the concealment, his Flash, his Mind Scan
     # locks and this Phase's RECORDED perception dice (`sight.roll_perception`,
     # rolled by the loop with the Phase's roller). It draws no dice, so the
     # menu is the same however many times it is built. It used to call
@@ -3415,7 +3415,7 @@ def enumerate_actions(
         drop it, given the per-enemy ``perceive`` result + reach band."""
         if action.kind == "mind_scan":
             # A scan is how you GET mental line of sight; a mind already in
-            # reach has nothing to find (6E1 p.263).
+            # reach has nothing to find (6E1 p.261).
             return None if perc.targetable_mental else action
         if action.kind in _MENTAL_ACTION_KINDS:
             if not perc.targetable_mental:
@@ -3423,7 +3423,7 @@ def enumerate_actions(
             # Mind Control through a Mind Scan lock alone: he needs the
             # Telepathic Advantage on his Mind Control, Telepathy through the
             # lock at the same time, or some other way to speak at a distance
-            # (6E1 p.266). An order nobody can hear is not given.
+            # (6E1 p.264). An order nobody can hear is not given.
             if (action.kind == "mind_control" and perc.via == ("mindscan",)
                     and not _has_modifier(action._attack_view, "TELEPATHIC")):
                 return None
@@ -3456,7 +3456,7 @@ def enumerate_actions(
                 # somebody he must see: he has hold of him. The gate dropped
                 # a Grab's escape whenever the grabber was Invisible or out
                 # of sight, so a man held by Ravel (Active Camouflage) was
-                # offered no way out in any fight (6E2 p.64-66 give him one).
+                # offered no way out in any fight (6E2 p.62-64 give him one).
                 gated.append(a)
                 continue
             kept = _gate_targeted(a, perc_by_enemy[tid], _melee_gate(tid))
@@ -3795,7 +3795,7 @@ def enumerate_actions(
                         _def_offered += 1
                         break  # one best mode per enemy
 
-    # Climbing (6E1 p70). Offered when the actor is on or beside a climbable
+    # Climbing (6E1 p68). Offered when the actor is on or beside a climbable
     # face — independent of whether any enemy is present (an empty
     # ``alive_enemies``/``_enemy_ids`` must not suppress climbing). Base
     # 2m/Phase; the optional +2m-per--3 trade is capped at one step, which
@@ -3820,7 +3820,7 @@ def enumerate_actions(
     # offer, and the actor moved, stopped against a wall it could not
     # cross, and ended the Phase no safer than it began.
     #
-    # One offer per feature within a Half Move (6E2 p.42), so taking cover
+    # One offer per feature within a Half Move (6E2 p.40), so taking cover
     # still leaves an attack. Anything further is a full Move.
     _cover_positions = (
         (getattr(scene, "combatant_positions", None) or {})
@@ -3971,7 +3971,7 @@ def enumerate_actions(
                     f"{cover_ocv_for_level(_level):+d} OCV against you, or, "
                     f"with Hit Locations, any location roll of "
                     f"{_MAX_LOC - _PER_LEVEL * _level}+ hits the cover instead"
-                    f"{_flank}. Half Move, so you may still attack (6E2 p45)"
+                    f"{_flank}. Half Move, so you may still attack (6E2 p43)"
                 ),
                 reposition_dest=(_spot.x, _spot.y, _spot.z),
             ))
@@ -3987,7 +3987,7 @@ def enumerate_actions(
     # a fighter could stop.
     #
     # The book needs no Flee maneuver -- moving away is moving. What was
-    # missing is an offer pointing the other way. 6E2 p.139 supplies the
+    # missing is an offer pointing the other way. 6E2 p.137 supplies the
     # consequence side at PRE+30 (may give up, flee or faint),
     # whose 0 DCV the engine already consumes and whose running it could
     # not express.
@@ -4099,7 +4099,7 @@ def enumerate_actions(
         from kirby_world.scene import Position as _ClimbPos
         from kirby_world.scene import is_climbable
 
-        # 6E1 p70 gating needs only "does the hero HAVE the Skill" here;
+        # 6E1 p68 gating needs only "does the hero HAVE the Skill" here;
         # the roll TARGET is read in the resolver via _skill_roll_target.
         # This module already reads skills this way at :1296.
         _has_climbing = any(
@@ -4110,7 +4110,7 @@ def enumerate_actions(
             if not is_climbable(wall):
                 continue
             difficulty = int(wall.climb_difficulty or 0)
-            # 6E1 p70: difficult faces need the Skill; ordinary ones do not.
+            # 6E1 p68: difficult faces need the Skill; ordinary ones do not.
             if difficulty > 0 and not _has_climbing:
                 continue
             a, b = wall.segment
@@ -4129,7 +4129,7 @@ def enumerate_actions(
                 ("climb", CLIMB_BASE_M, 0),
                 ("climb_fast", CLIMB_FAST_M, CLIMB_FAST_PENALTY),
             ):
-                # 6E1 p.70's faster climb is +2m a Phase for each -3 he takes on
+                # 6E1 p.68's faster climb is +2m a Phase for each -3 he takes on
                 # the Climbing roll -- a man with no Climbing roll has
                 # nothing to take the penalty on.
                 if kind == "climb_fast" and not _has_climbing:
@@ -4176,7 +4176,7 @@ def enumerate_actions(
                     climb_wall_id=str(wall.id),
                 ))
 
-    # AUTOFIRE (6E1 p.329, 6E2 p.44-45): a burst at a man, a spray along
+    # AUTOFIRE (6E1 p.327, 6E2 p.42-43): a burst at a man, a spray along
     # several, built from the `attack` offers that survived the perception
     # gate just above, so a burst goes only where one shot could. See
     # `autofire_offers.py`.
@@ -4226,14 +4226,14 @@ def enumerate_actions(
                 _attack_view=ap,
             ))
 
-    # CHANGING IDENTITY (6E1 p.388-389). Whatever he bought Only In Alternate
+    # CHANGING IDENTITY (6E1 p.386-387). Whatever he bought Only In Alternate
     # Identity works only in it, so the change is an action of its own: a
     # Full Phase, or a Zero Phase with Instant Change. See `identity.py`.
     change = identity_change_offer(actor)
     if change is not None:
         actions.append(change)
 
-    # REDUCED BY RANGE NEEDS THE RANGE (6E1 p.390). An attack bought with it
+    # REDUCED BY RANGE NEEDS THE RANGE (6E1 p.388). An attack bought with it
     # is thinned by the distance to the man it is resolved against, and an
     # unknown distance (no Scene, or a man the Scene has no position for) has
     # nothing to thin by. `range_is_known_for` is the very test

@@ -1,6 +1,6 @@
 """An Area Of Effect attack --- everyone in the area, from one Attack Roll.
 
-6E1 p.321: an Area Of Effect power is aimed at a target point at the area's
+6E1 p.319: an Area Of Effect power is aimed at a target point at the area's
 center (DCV 3), with an Attack Roll taking every modifier that applies, the
 Range Modifier included. And: an Area Of Effect power hits everyone in the
 area, with damage rolled once and taken by each of them.
@@ -26,20 +26,20 @@ shot on his own would.
 RULINGS, labelled where they are made:
   * no map: the area holds the named target and nobody else, because
     nothing can be shown to stand beside him;
-  * the miss direction (6E2 p.42's d6 diagram is a picture the text does
+  * the miss direction (6E2 p.40's d6 diagram is a picture the text does
     not reproduce): 1 = long, past the target point, then 60 degrees
     clockwise per pip;
   * Selective hits the attacker's enemies --- "he can ignore 'friendlies'"
     --- and no constructs; Nonselective rolls against every character;
-    neither attacks a construct. 6E1 p.326's further rolls are against each
-    target's own DCV; an object has one since 0.45.0 (6E2 p.172,
+    neither attacks a construct. 6E1 p.324's further rolls are against each
+    target's own DCV; an object has one since 0.45.0 (6E2 p.170,
     `actions/object_attack.object_attack_roll`), so this is now a choice not
     yet made rather than a missing rule (a known limit in the CHANGELOG).
 
-THE PLAIN AREA'S CONSTRUCTS NEED NO ROLL OF THEIR OWN. 6E1 p.321: the one
+THE PLAIN AREA'S CONSTRUCTS NEED NO ROLL OF THEIR OWN. 6E1 p.319: the one
 Attack Roll is at the target point, and the power affects everyone in the
 area; a wall or crate inside it takes the same damage roll
-(`_damage_construct`). The object Attack Roll (6E2 p.172) is for a shot AT
+(`_damage_construct`). The object Attack Roll (6E2 p.170) is for a shot AT
 an object, which this is not.
 """
 from __future__ import annotations
@@ -58,17 +58,17 @@ if TYPE_CHECKING:
     from kirby_combat.template import CombatTemplate
 
 
-#: 6E2 p.42: a target point is DCV 3, or DCV 0 within 2m of the attacker.
+#: 6E2 p.40: a target point is DCV 3, or DCV 0 within 2m of the attacker.
 TARGET_POINT_DCV = 3
 ADJACENT_TARGET_POINT_DCV = 0
 ADJACENT_M = 2.0
-#: 6E2 p.42: a miss lands 2m off for each point it missed by, never more than half
+#: 6E2 p.40: a miss lands 2m off for each point it missed by, never more than half
 #: the distance to the target point.
 MISS_M_PER_POINT = 2.0
-#: 6E1 p.322: "a 60 degree cone"; a Thin Cone a cone only 30 degrees wide.
+#: 6E1 p.320: "a 60 degree cone"; a Thin Cone a cone only 30 degrees wide.
 CONE_HALF_ANGLE_RAD = math.radians(30)
 THIN_CONE_HALF_ANGLE_RAD = math.radians(15)
-#: 6E1 p.325: full effect at the target point and for 2m past it, then one Damage
+#: 6E1 p.323: full effect at the target point and for 2m past it, then one Damage
 #: Class less for each further 2m.
 EXPLOSION_FULL_M = 2.0
 EXPLOSION_STEP_M = 2.0
@@ -88,7 +88,7 @@ class AreaGeometry:
 
     point: tuple[float, float, float]
     #: Unit vector, attacker toward the target point, in xy. Cones and Lines
-    #: open along it (6E1 p.322: a Cone with one corner on the attacker).
+    #: open along it (6E1 p.320: a Cone with one corner on the attacker).
     axis: tuple[float, float]
 
 
@@ -97,9 +97,9 @@ def is_area_attack(power: Any) -> bool:
 
 
 def rolled_against_the_point(power: Any) -> bool:
-    """An area rolled at its target point (DCV 3, 6E1 p.321), so his own DCV
+    """An area rolled at its target point (DCV 3, 6E1 p.319), so his own DCV
     plays no part. Every shape but a Surface: a Surface laid on a man is
-    rolled against his standard DCV (6E1 p.323, `standing_areas.
+    rolled against his standard DCV (6E1 p.321, `standing_areas.
     resolve_surface_use`), so it is answered as a single-target attack."""
     return is_area_attack(power) and power.area.shape is not AreaShape.SURFACE
 
@@ -119,7 +119,7 @@ def distance_between(session, a_id: str, b_id: str) -> float | None:
     """Metres between two combatants on the session's Scene, or None when
     either has no position there (an unknown distance stays unknown, never 0).
     The one reading of "how far is he from the shooter" that a per-target
-    Range Modifier (6E1 p.326) and Reduced By Range (6E1 p.390) both use."""
+    Range Modifier (6E1 p.324) and Reduced By Range (6E1 p.388) both use."""
     here, there = _position(session, a_id), _position(session, b_id)
     if here is None or there is None:
         return None
@@ -139,7 +139,7 @@ def _axis(frm, to) -> tuple[float, float]:
 
 
 def _deviate(point, shooter, missed_by: int, roll: int):
-    """6E2 p.42's miss: 2m per point missed, at most half the distance to the
+    """6E2 p.40's miss: 2m per point missed, at most half the distance to the
     target, in a d6 direction (1 = long, then 60 degrees clockwise --- the
     RULING in the module docstring)."""
     full = math.dist(point[:2], shooter[:2])
@@ -156,7 +156,7 @@ def _in_area(spec: AreaSpec, geo: AreaGeometry, here) -> tuple[bool, float]:
     px, py, pz = geo.point
     dist2d = math.hypot(here[0] - px, here[1] - py)
     if spec.shape is AreaShape.RADIUS:
-        # 6E1 p.322: a Radius area is a sphere.
+        # 6E1 p.320: a Radius area is a sphere.
         d = math.dist(here, geo.point)
         return d <= spec.size_m, d
     along = (here[0] - px) * geo.axis[0] + (here[1] - py) * geo.axis[1]
@@ -176,7 +176,7 @@ def _in_area(spec: AreaSpec, geo: AreaGeometry, here) -> tuple[bool, float]:
                      "not have been offered")
 
 
-#: 6E1 p.325, Killing Attacks: one die off, largest first, for each 6m of
+#: 6E1 p.323, Killing Attacks: one die off, largest first, for each 6m of
 #: expansion: full dice inside 6m, one fewer over the next 6m, and so on.
 KILLING_EXPLOSION_STEP_M = 6.0
 
@@ -184,7 +184,7 @@ KILLING_EXPLOSION_STEP_M = 6.0
 def explosion_dice_lost(distance_m: float, *, killing: bool) -> int:
     """Dice an Explosion has lost this far from the target point.
 
-    6E1 p.325: full effect at the target point and for 2m past it, then
+    6E1 p.323: full effect at the target point and for 2m past it, then
     one DC "for every 2m". The book's own example: The blaster's 8d6, a man 5m
     from the target point takes the same roll with the two sixes taken off ---
     two dice at 5m.
@@ -206,7 +206,7 @@ def explosion_dice_lost(distance_m: float, *, killing: bool) -> int:
 
 
 def _explosion_dice(dice, power, lost: int):
-    """6E1 p.325: the largest die rolled goes first.
+    """6E1 p.323: the largest die rolled goes first.
 
     The half die, when there is one, is the last value in ``dice.damage``
     (`resolution/damage.py`) and the smallest Damage Class, so it goes only
@@ -231,9 +231,9 @@ def _victims(session, spec, geo, attacker_id, no_range, enemies) -> list[tuple[s
         if here is None:
             continue
         if cid == attacker_id:
-            # 6E1 p.321: centred on himself, full effect, unless something like
+            # 6E1 p.319: centred on himself, full effect, unless something like
             # Personal Immunity protects him; a No Range Cone or Line starts in
-            # front of him yet the attack does him no damage (p.322).
+            # front of him yet the attack does him no damage (p.320).
             if spec.personal_immunity:
                 continue
             if no_range and spec.shape is not AreaShape.RADIUS:
@@ -278,7 +278,7 @@ def _record(session, event):
 class AreaUse:
     """One use of an Area: where it landed, whom it holds, the use's row.
 
-    ``failed`` is the result of a power that did not go off (6E1 p.375):
+    ``failed`` is the result of a power that did not go off (6E1 p.392):
     then nothing else is set and the use covers nobody.
     """
 
@@ -298,8 +298,8 @@ def _announced_spot(session, attacker_id: str, named_id: str):
     """Where the named man stood when the attack was announced.
 
     An area is aimed at a place, the spot where the defender stands
-    (6E1 p.321), fixed when the attacker announces it. A man who Dives for
-    Cover out of it (6E2 p.87) has moved by the time it goes off, and the
+    (6E1 p.319), fixed when the attacker announces it. A man who Dives for
+    Cover out of it (6E2 p.85) has moved by the time it goes off, and the
     area does not follow him: his dive's ``origin`` is the spot. Only a dive
     against this attacker in this Phase counts, so the search stops at the
     last Phase spent.
@@ -320,7 +320,7 @@ def _announced_spot(session, attacker_id: str, named_id: str):
 def _geometry(session, attacker_id: str, named_id: str, power) -> "AreaGeometry | None":
     """Where an area aimed at ``named_id`` lies, before it is rolled.
 
-    WHERE THE AREA GOES. No Range: on the attacker (6E1 p.321-322).
+    WHERE THE AREA GOES. No Range: on the attacker (6E1 p.319-320).
     Otherwise on the named target's own spot --- the offer named a man,
     and Pellam's example targets the spot where the defender stands.
     None with no map.
@@ -349,7 +349,7 @@ class AimedArea:
 def aimed_area(session, attacker_id: str, named_id: str | None, power) -> "AimedArea | None":
     """The area ``power`` would cover, aimed at ``named_id`` now, by the
     same geometry its use reads (`_aim`). None with no map, no named man, or
-    a Surface, which covers a thing rather than a place (6E1 p.323)."""
+    a Surface, which covers a thing rather than a place (6E1 p.321)."""
     spec = getattr(power, "area", None)
     if not isinstance(spec, AreaSpec) or spec.shape is AreaShape.SURFACE or named_id is None:
         return None
@@ -360,7 +360,7 @@ def aimed_area(session, attacker_id: str, named_id: str | None, power) -> "Aimed
 def who_is_in(session, spec: AreaSpec, geo: AreaGeometry, attacker_id: str,
               named_id: str, power) -> list[tuple[str, float]]:
     """Every man the area holds, with his distance from the target point:
-    `_victims`, then Accurate's one man (6E1 p.322: aimed at one man only, automatically)."""
+    `_victims`, then Accurate's one man (6E1 p.320: aimed at one man only, automatically)."""
     from kirby_combat.roster import Roster
 
     attacker = session.combatants[attacker_id]
@@ -399,8 +399,8 @@ def _aim(session, attack, combat_type) -> _Aim:
         shooter_xyz = None
         range_m = None
 
-    # THE ATTACK ROLL, against the point. 6E1 p.322: a No Range Area is
-    # rolled "against DCV 0"; 6E2 p.42: a point within 2m is DCV 0.
+    # THE ATTACK ROLL, against the point. 6E1 p.320: a No Range Area is
+    # rolled "against DCV 0"; 6E2 p.40: a point within 2m is DCV 0.
     point_dcv = (ADJACENT_TARGET_POINT_DCV
                  if no_range or (range_m is not None and range_m <= ADJACENT_M)
                  else TARGET_POINT_DCV)
@@ -412,9 +412,9 @@ def _aim(session, attack, combat_type) -> _Aim:
     )
     # HIS OWN HALF OF THE ROLL, by the one attacker fold the attack door and
     # the object door use (`recording.attacker_deltas`): his conditions
-    # (6E2 p.9 against the man it is aimed at), an Impaired arm (6E2
-    # p.113; this aim used to leave it out), Brace against this roll's
-    # Range Modifier (6E2 p.62), STR Minimum, Weapon Familiarity, hands.
+    # (6E2 p.7 against the man it is aimed at), an Impaired arm (6E2
+    # p.111; this aim used to leave it out), Brace against this roll's
+    # Range Modifier (6E2 p.60), STR Minimum, Weapon Familiarity, hands.
     # Unfolded, so `resolve_to_hit` halves once after the Range Modifier
     # (RULING F14).
     from kirby_combat.actions.recording import attacker_deltas
@@ -431,7 +431,7 @@ def _aim(session, attack, combat_type) -> _Aim:
 def area_attack_roll(session, attack, template, *, combat_type=None):
     """The Attack Roll an Area use makes against its target point, made
     without making the use. An Autofire Area burst rolls once and lands as
-    many times as the roll's margin allows (6E2 p.45)."""
+    many times as the roll's margin allows (6E2 p.43)."""
     from kirby_combat.resolution.to_hit import resolve_to_hit
 
     return resolve_to_hit(_aim(session, attack, combat_type).roll_input, template)
@@ -459,11 +459,11 @@ def area_use(session, attack, template, *, roller, declaration_event_id,
     named = attack.target
     no_range = _no_range(attack.power)
 
-    # AN AUTOFIRE BURST'S LANDING (6E2 p.45) arrives with the burst's one
+    # AN AUTOFIRE BURST'S LANDING (6E2 p.43) arrives with the burst's one
     # Attack Roll already made, and its Activation Roll with it
     # (`actions/autofire_attack.py`): this use rolls neither.
     burst_roll = attack.fixed_to_hit
-    # 6E1 p.375 first: a power that does not go off covers nobody.
+    # 6E1 p.392 first: a power that does not go off covers nobody.
     activated = None if burst_roll is not None else _activation_check(session, attack, roller)
     if activated is not None and not activated["activated"]:
         s, result = _record_failed_activation(
@@ -502,7 +502,7 @@ def area_use(session, attack, template, *, roller, declaration_event_id,
         moved, deviated_m = _deviate(geo.point, shooter_xyz, missed_by, direction)
         geo = AreaGeometry(point=moved, axis=geo.axis)
 
-    # WHO IS IN IT. A No Range miss affects nobody (6E1 p.322: the attack affects nobody at all).
+    # WHO IS IN IT. A No Range miss affects nobody (6E1 p.320: the attack affects nobody at all).
     landed = to_hit.hit or (not no_range and geo is not None)
     if not landed:
         victims: list[tuple[str, float]] = []
@@ -583,7 +583,7 @@ def resolve_area_attack_in_session(
     spec: AreaSpec = attack.power.area
     if spec.shape is AreaShape.SURFACE:
         # A Surface is not an area on the ground: it covers a thing, and
-        # another man "has his standard DCV" (6E1 p.323). See
+        # another man "has his standard DCV" (6E1 p.321). See
         # `standing_areas.resolve_surface_use`.
         from kirby_combat.standing_areas import resolve_surface_use
 
@@ -617,9 +617,9 @@ def resolve_area_attack_in_session(
         return extra
 
     # A DAMAGE OVER TIME AREA DOES NOTHING ON THE USE: the first dose lands one
-    # interval after the attack is used (6E1 p.331), and the zone keeps that
-    # clock (p.332). A Constant one hits now, the target takes the damage as
-    # usual (6E1 p.129), and then stays.
+    # interval after the attack is used (6E1 p.329), and the zone keeps that
+    # clock (p.330). A Constant one hits now, the target takes the damage as
+    # usual (6E1 p.127), and then stays.
     dot_zone = getattr(attack.power, "damage_over_time", None) is not None
     caught: list[str] = []
     for victim_id, distance in ([] if dot_zone else victims):
@@ -629,8 +629,8 @@ def resolve_area_attack_in_session(
             dice, power = _explosion_dice(dice, bare, explosion_dice_lost(
                 distance, killing=bare.damage_type == "killing"))
         # EACH VICTIM'S OWN HIT LOCATION. The damage is rolled once and each
-        # victim takes it (6E1 p.321); where it lands on him is rolled for
-        # him. Western Hero p.159 leaves Areas with Hit Locations to the GM
+        # victim takes it (6E1 p.319); where it lands on him is rolled for
+        # him. Western Hero p.152 leaves Areas with Hit Locations to the GM
         # (roll as normal, or ignore them); RULING (Peter, 2026-11-27): roll
         # as normal, for each victim. One roll for all put one blast in eight
         # men's Stomachs.
@@ -641,14 +641,14 @@ def resolve_area_attack_in_session(
         per_target = spec.targeting in (AreaTargeting.SELECTIVE,
                                         AreaTargeting.NONSELECTIVE)
         if per_target:
-            # 6E1 p.326: one Attack Roll for each target in the area against that
+            # 6E1 p.324: one Attack Roll for each target in the area against that
             # target's own DCV, with every OCV modifier that applies, such as the
             # Range Modifier.
             dice = replace(dice, to_hit=roller.roll_dice(3, 6))
         # HIS DISTANCE FROM THE SHOOTER, not from the area's centre (the
         # Explosion falloff above is the one measured from the centre).
-        # It prices the Range Modifier of a per-target roll (6E1 p.326) and
-        # a Reduced By Range power's lost DCs (6E1 p.390; RULING (controller,
+        # It prices the Range Modifier of a per-target roll (6E1 p.324) and
+        # a Reduced By Range power's lost DCs (6E1 p.388; RULING (controller,
         # 2026-12-03): an Area victim's range is his distance from the
         # shooter). Left None for any other Area, whose one roll is fixed.
         dist = None
@@ -676,7 +676,7 @@ def resolve_area_attack_in_session(
     # AND THEN IT STAYS. A Constant or Damage Over Time Area is a zone from
     # here on (`kirby_combat/standing_areas.py`): where it landed --- even
     # where a miss scattered it --- or, with No Range, on him. A No Range
-    # miss affects nobody at all (6E1 p.322), so no zone.
+    # miss affects nobody at all (6E1 p.320), so no zone.
     from kirby_combat.standing_areas import establish, is_standing
 
     if landed and is_standing(attack.power):
@@ -685,7 +685,7 @@ def resolve_area_attack_in_session(
             point=geo.point if geo is not None else None,
             axis=geo.axis if geo is not None else (1.0, 0.0),
             covered_id=None,
-            # Selective: whoever the per-target rolls caught (6E1 p.326).
+            # Selective: whoever the per-target rolls caught (6E1 p.324).
             # Damage Over Time: whoever was in it, whose clocks start now.
             affected=([c for c, _ in victims] if dot_zone else caught),
             use_event_id=use.id,
@@ -705,7 +705,7 @@ def resolve_area_attack_in_session(
 
 def _damage_construct(s, attacker, power, dice, construct, template, roller,
                       decl_id, use_id):
-    """A construct in the area takes the same damage roll (6E1 p.321)."""
+    """A construct in the area takes the same damage roll (6E1 p.319)."""
     from kirby_combat.resolution.object_damage import apply_attack_to_construct
     from kirby_combat.session.events import ActionResolved, make_author_combatant
 

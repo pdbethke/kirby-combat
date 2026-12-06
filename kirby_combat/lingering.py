@@ -11,24 +11,24 @@ flat 4 Phases.
 Almost none of that is in the book, and this module does not port it:
 
   * THERE IS NO CON SHAKE-OFF. 6E1 p.102 is not about Constant powers and
-    no page gives a victim a CON Roll against one. 6E1 p.129 ends a Constant
+    no page gives a victim a CON Roll against one. 6E1 p.127 ends a Constant
     attack when the attacker turns the Power off, stops paying END to keep it
-    up, or loses Line Of Sight to the target; 6E1 p.333
+    up, or loses Line Of Sight to the target; 6E1 p.331
     ends a Damage Over Time when it runs its course, is negated by its
     stated counter, or is Adjusted to 0 Active Points. Nothing the victim
     rolls.
-  * A CONSTANT ATTACK FIRES ON THE ATTACKER'S PHASES (6E1 p.129: in each
+  * A CONSTANT ATTACK FIRES ON THE ATTACKER'S PHASES (6E1 p.127: in each
     Segment the attacker has a Phase in, on his DEX), and lasts as long as he
     maintains it --- not four Phases.
-  * A DAMAGE OVER TIME FIRES ON ITS OWN CLOCK (6E1 p.331: the first dose lands
+  * A DAMAGE OVER TIME FIRES ON ITS OWN CLOCK (6E1 p.329: the first dose lands
     one interval after the attack is used), in whatever Segment that falls, and
     the attack itself does no damage: a power meant to hit the target once on use
     could be bought as a Linked attack.
   * EACH DOSE IS THE WHOLE ATTACK: its dice, the victim's defenses "to each
-    damage increment" (6E1 p.332), Killing or Normal, BODY and STUN, and it
+    damage increment" (6E1 p.330), Killing or Normal, BODY and STUN, and it
     can Stun him. So each one goes through the attack door
     (`recording.resolve_attack_in_session`) with no Attack Roll (the attacker
-    makes no more Attack Rolls, 6E1 p.129) and the use already paid for.
+    makes no more Attack Rolls, 6E1 p.127) and the use already paid for.
   * AVAD/NND (the driver's cobra venom) needs nothing here: the door's
     damage pipeline already applies the alternate defense and STUN-only.
 
@@ -66,15 +66,15 @@ class LingeringMode(str, Enum):
 class LingeringEnd(str, Enum):
     """Why a lingering attack stopped (`LingeringAttackEnded.reason`)."""
 
-    RAN_ITS_COURSE = "ran_its_course"          # 6E1 p.331
-    NO_END = "could_not_pay_end"               # 6E1 p.129
-    LOST_LINE_OF_SIGHT = "lost_line_of_sight"  # 6E1 p.129
-    ATTACKER_STUNNED = "attacker_stunned_or_out"   # 6E1 p.347
+    RAN_ITS_COURSE = "ran_its_course"          # 6E1 p.329
+    NO_END = "could_not_pay_end"               # 6E1 p.127
+    LOST_LINE_OF_SIGHT = "lost_line_of_sight"  # 6E1 p.127
+    ATTACKER_STUNNED = "attacker_stunned_or_out"   # 6E1 p.345
     SLOT_SWITCHED = "slot_switched_off"        # 6E1 p.400
     TARGET_DOWN = "target_out_of_the_fight"    # RULING
     POWER_NOT_ON_BUILD = "power_not_on_build"
-    RECOVERED = "attacker_took_a_recovery"     # 6E2 p.131
-    NO_CHARGES = "out_of_charges"              # 6E1 p.369, p.403
+    RECOVERED = "attacker_took_a_recovery"     # 6E2 p.129
+    NO_CHARGES = "out_of_charges"              # 6E1 p.367, p.401
 
 
 @dataclass(frozen=True)
@@ -98,7 +98,7 @@ class Lingering:
 
 
 def absolute_segment(turn: int, segment: int) -> int:
-    """Segments since the start of Turn 1 (6E2 p.18: twelve to a Turn)."""
+    """Segments since the start of Turn 1 (6E2 p.16: twelve to a Turn)."""
     return (int(turn) - 1) * SEGMENTS_PER_TURN + int(segment)
 
 
@@ -151,7 +151,7 @@ def active_lingering(session, *, attacker_id: str | None = None,
 
 
 def locked_out(session, attacker_id: str, power, target_id: str) -> bool:
-    """6E1 p.332's Lock Out: one use of a Damage Over Time attack locks it out against that target until that use stops affecting him."""
+    """6E1 p.330's Lock Out: one use of a Damage Over Time attack locks it out against that target until that use stops affecting him."""
     dot = _dot_of(power)
     if dot is None or not dot.lockout:
         return False
@@ -212,7 +212,7 @@ def begin_lingering(session, *, attacker_id: str, target_id: str, power,
     """Record that a Constant or Damage Over Time attack has hit.
 
     A Constant power used again is a SECOND maintained effect, not a
-    replacement. 6E1 p.129: he could attack the same man again and so affect
+    replacement. 6E1 p.127: he could attack the same man again and so affect
     him twice, paying END to start and keep up each use, and the caster's example
     keeps two Darkness fields burning at once (20 END a Phase in all). Batch C
     ruled that a new use ended the old one; the page says otherwise, and
@@ -277,7 +277,7 @@ def _dose(session, effect: Lingering, power, *, template, roller,
 
     attacker = session.combatants[effect.attacker_id]
     target = session.combatants[effect.target_id]
-    page = "6E1 p.129" if effect.mode is LingeringMode.CONSTANT else "6E1 p.331"
+    page = "6E1 p.127" if effect.mode is LingeringMode.CONSTANT else "6E1 p.329"
     fixed = ToHitResult(
         hit=True, roll=0, target_number=0, margin=0,
         effective_ocv=0, effective_dcv=0, range_penalty=0,
@@ -287,7 +287,7 @@ def _dose(session, effect: Lingering, power, *, template, roller,
     bare = replace(power, constant=False, damage_over_time=None, area=None,
                    side_effects=None)
     # Its whole dice and half die, or both Reduced Penetration packets
-    # (6E1 p.390): `dice_to_roll` owns the count.
+    # (6E1 p.388): `dice_to_roll` owns the count.
     from kirby_combat.resolution.reduced_penetration import (
         dice_to_roll, whole_dice_rolled,
     )
@@ -352,7 +352,7 @@ def landing_location(session, effect: Lingering) -> tuple[str | None, list[int]]
 
 def _absorbed_so_far(session, effect: Lingering) -> tuple[int, int]:
     """STUN and BODY the victim's defense has already soaked from this one
-    Damage Over Time (6E1 p.332: his defense applies once against the whole attack)."""
+    Damage Over Time (6E1 p.330: his defense applies once against the whole attack)."""
     stun = body = 0
     for event in session.event_log:
         if event.kind != "ActionResolved":
@@ -368,13 +368,13 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
                               template, roller, increments_remaining):
     """A dose against what is left of ONE application of his defense.
 
-    6E1 p.332's acid on the armored man (PD 3/ED 3): 2 BODY, "his armor protects
+    6E1 p.330's acid on the armored man (PD 3/ED 3): 2 BODY, "his armor protects
     him"; then 4, his armor stops one more point and the rest, 3, gets through;
     then 3, takes all of it with no defense, because his defense was already
     overcome. The pool is the defense the attack works against
     (`compute_defense`, so an AVAD's alternate defense too): resistant against
     a Killing attack's BODY, total against STUN and against Normal BODY, as for
-    any hit (6E2 p.105). Damage Reduction is not reapplied: the page spends the
+    any hit (6E2 p.103). Damage Reduction is not reapplied: the page spends the
     defense, not a share of the damage.
     """
     from kirby_combat.adjustments import adjusted_con
@@ -389,7 +389,7 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     bare = replace(power, constant=False, damage_over_time=None, area=None,
                    side_effects=None)
     # Its whole dice and half die, or both Reduced Penetration packets
-    # (6E1 p.390): `dice_to_roll` owns the count.
+    # (6E1 p.388): `dice_to_roll` owns the count.
     from kirby_combat.resolution.reduced_penetration import (
         dice_to_roll, whole_dice_rolled,
     )
@@ -399,7 +399,7 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
         bare, DiceValues(damage=roller.roll_dice(count, 6),
                          stun_multiplier=roller.roll_dice(1, 6)), template)
     # His armor as the attack found it where it landed (RULING R19): the
-    # pool below is that defense, spent across the doses (6E1 p.332).
+    # pool below is that defense, spent across the doses (6E1 p.330).
     from kirby_combat.armor_coverage import dose_target
 
     struck, armor_rows = dose_target(session, effect.id, target)
@@ -410,7 +410,7 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
                 else defense.total_defense)
     body_pool = max(0, int(body_def) - spent_body)
     # WHERE IT LANDED, ITS MULTIPLIERS (RULING F3, controller 2026-12-05;
-    # 6E2 p.110-111), in the order `resolution/hit_location.py` and
+    # 6E2 p.108-109), in the order `resolution/hit_location.py` and
     # `damage_taken.through_defenses` use, the pool standing for the
     # defenses: a Killing dose's STUN is its BODY times STUNx BEFORE the
     # pool (no STUN Multiplier); a Normal dose's STUN is multiplied by N
@@ -427,9 +427,9 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     if location is not None and not killing:
         stun = int(stun * location.normal_stun_x)
     # RULING R14 (controller, 2026-12-03): where defenses apply only once
-    # (6E1 p.332), a Reduced Penetration dose's two packets (6E1 p.390)
+    # (6E1 p.330), a Reduced Penetration dose's two packets (6E1 p.388)
     # draw on ONE shared pool, packet by packet, so what the defense absorbs
-    # never exceeds the defense. p.332 is the more specific rule. Drawn in
+    # never exceeds the defense. p.330 is the more specific rule. Drawn in
     # order, the packets soak min(their sum, the pool): the unsplit reading.
     soak_body = 0
     body = 0
@@ -440,8 +440,8 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
         body += (int(through * location.body_x) if location is not None
                  else through)
     if bare.avad and not bare.avad_does_body:
-        body = 0                      # 6E1 p.328: AVAD does STUN only
-    stun = stun_for_body_taken(stun, body)    # 6E2 p.105
+        body = 0                      # 6E1 p.326: AVAD does STUN only
+    stun = stun_for_body_taken(stun, body)    # 6E2 p.103
     if stun or body:
         session, _ = record_vitals_change(session, effect.target_id,
                                           stun=-stun, body=-body,
@@ -468,7 +468,7 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
             "increments_remaining": increments_remaining,
             "defense_absorbed_stun": soak_stun,
             "defense_absorbed_body": soak_body,
-            # WHERE IT LANDED (6E2 p.110), None with no Hit Locations.
+            # WHERE IT LANDED (6E2 p.108), None with no Hit Locations.
             "location": location.name if location is not None else None,
             "armor": armor_rows,
             "segment": session.timeline.segment,
@@ -481,7 +481,7 @@ def _landing_effect(session, effect: Lingering, target, template):
     or None when the campaign does not use Hit Locations against him.
 
     The aim beats the roll, as at the attack door (`actions/base.py`; 6E2
-    p.111's Placed Shot); otherwise the landing's own 3d6 (RULING, Peter
+    p.109's Placed Shot); otherwise the landing's own 3d6 (RULING, Peter
     2026-12-05). A location the campaign has taken out of play has none.
     """
     from kirby_combat.resolution.hit_location import (
@@ -499,7 +499,7 @@ def _landing_effect(session, effect: Lingering, target, template):
 
 
 def _attacker_out_since(session, effect: Lingering) -> bool:
-    """6E1 p.347: a Constant power switches off at the end of the Segment whenever he is asleep, Stunned or Knocked Out."""
+    """6E1 p.345: a Constant power switches off at the end of the Segment whenever he is asleep, Stunned or Knocked Out."""
     from kirby_combat.enumeration import is_down
     from kirby_combat.statuses import stunned_or_recovering_for
 
@@ -533,7 +533,7 @@ def _line_of_sight(session, effect: Lingering) -> bool:
 
 
 def _slot_still_on(session, effect: Lingering, power) -> bool:
-    """6E1 p.402, the one copy every maintained power shares (`upkeep`)."""
+    """6E1 p.400, the one copy every maintained power shares (`upkeep`)."""
     from kirby_combat.upkeep import slot_still_allocated
 
     return slot_still_allocated(session, effect.attacker_id, power)
@@ -542,7 +542,7 @@ def _slot_still_on(session, effect: Lingering, power) -> bool:
 def maintain_constant_attacks(session, actor_id: str, *, template, roller):
     """At the start of the attacker's Phase: pay, then hurt, or let it go.
 
-    6E1 p.130: END to keep a Constant Power going is paid at the start of his
+    6E1 p.128: END to keep a Constant Power going is paid at the start of his
     Phase, before he does anything. Then the target takes the damage, in each
     Segment the attacker has a Phase in. Maintaining takes no Action, so the
     Phase is still his.
@@ -569,7 +569,7 @@ def maintain_constant_attacks(session, actor_id: str, *, template, roller):
         if not _slot_still_on(session, effect, power):
             session = _end(session, effect.id, LingeringEnd.SLOT_SWITCHED)
             continue
-        # A Charge or its END (6E1 p.129, p.369, p.403), the price every
+        # A Charge or its END (6E1 p.127, p.367, p.401), the price every
         # maintained power pays (`upkeep`; its RULING: he stops rather than
         # burn STUN for END).
         session, unpaid = pay_for_the_phase(session, actor_id, power,
@@ -585,7 +585,7 @@ def maintain_constant_attacks(session, actor_id: str, *, template, roller):
 def fire_due_doses(session, *, template, roller):
     """Every Damage Over Time dose due by now, in the order it fell due.
 
-    6E1 p.332: it goes on working by itself, even if the caster is Stunned,
+    6E1 p.330: it goes on working by itself, even if the caster is Stunned,
     Knocked Out or loses Line Of Sight to the target. So nothing about the
     attacker is asked --- only the clock.
     """
@@ -621,8 +621,8 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
                                  combat_type, payload_extras):
     """Use a Damage Over Time power: the Attack Roll, and no damage yet.
 
-    Reached from the attack door. 6E1 p.331: the first dose lands one interval
-    after the attack is used. 6E1 p.332: a Damage Over Time power costs END
+    Reached from the attack door. 6E1 p.329: the first dose lands one interval
+    after the attack is used. 6E1 p.330: a Damage Over Time power costs END
     once, when it is used. So the roll is made here with every condition
     the door folds onto any other attack (cover, blindness, Dodge, Drained
     CV), the END is paid once, and a hit is written down as a
@@ -660,14 +660,14 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
     check_aim(session, folded, template)
     to_hit = resolve_to_hit(folded, template)
     # WHERE IT LANDED, ITS ARMOR IS JUDGED, ONCE (RULING R19, controller
-    # 2026-12-03; 6E1 p.394, 6E2 p.110): every dose reads this row's answer
+    # 2026-12-03; 6E1 p.392, 6E2 p.108): every dose reads this row's answer
     # back (`armor_coverage.landing_rows`) and draws no dice.
     armor_rows: list[dict] = []
     if to_hit.hit and _judged_here(session, folded.target):
         _totals, armor_rows = judge(session, folded, template, roller=roller)
     dot = attack.power.damage_over_time
     cost = end_cost(attack.power)
-    # A LANDING ON THE COVER (6E2 p.45) hit the cover, not him: no dose
+    # A LANDING ON THE COVER (6E2 p.43) hit the cover, not him: no dose
     # follows (RULING F6, controller 2026-12-05). The location a dose would
     # resolve at is the landing's, and the landing never touched him.
     from kirby_combat.resolution.hit_location import landing_finds_cover
@@ -681,11 +681,11 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         audit_trail=list(to_hit.audit) + ([
             f"Hit Location roll {sum(folded.dice.hit_location)} finds the "
             f"cover, not the target (cover {folded.target_cover_level}/4, "
-            "6E2 p45): no damage, and no increments follow (RULING F6)"]
+            "6E2 p43): no damage, and no increments follow (RULING F6)"]
             if on_cover else [
             f"Damage Over Time: {dot.increments} increments, one every "
             f"{dot.interval_segments} Segments, the first one interval after "
-            "the hit (6E1 p.331)"]),
+            "the hit (6E1 p.329)"]),
     )
 
     now = datetime.now(timezone.utc)
@@ -720,11 +720,11 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
         # rolled money defense's location or 3d6 total, and whether it counts.
         "armor": armor_rows,
         # WHERE IT LANDED, kept for every dose (RULING, Peter 2026-12-05;
-        # 6E2 p.110-111): the aim, else the 3d6 the hit drew. A dose reads
+        # 6E2 p.108-109): the aim, else the 3d6 the hit drew. A dose reads
         # these back (`landing_location`) and rolls no location of its own.
         "aim": folded.aim,
         "hit_location_dice": list(folded.dice.hit_location),
-        # It hit, and the hit found the cover, not him (6E2 p.45; RULING
+        # It hit, and the hit found the cover, not him (6E2 p.43; RULING
         # F6): no increments follow.
         "found_cover": on_cover,
         # The Surprise roll the fold read (fix round 1, review M1).

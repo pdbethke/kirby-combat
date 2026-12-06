@@ -45,7 +45,7 @@ class _Power:
         return self.range_m > 0
 
     line_of_sight = False
-    reach_m = 1.0                    # the 6E2 p.56 base Reach
+    reach_m = 1.0                    # the 6E2 p.54 base Reach
 
 
 @dataclass

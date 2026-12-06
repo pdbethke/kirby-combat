@@ -1,4 +1,4 @@
-"""Using an Aid, a Drain or a Healing on someone (6E1 p.169, p.197, p.234).
+"""Using an Aid, a Drain or a Healing on someone (6E1 p.167, p.195, p.232).
 
 The resolvers in `loop/resolvers.py` delegate here; the rule lives in one
 place and the registry keeps its one-line doors.
@@ -7,21 +7,21 @@ THE CONSUMER'S OLD DRIVER (deleted in kirby-api 70ad60f) is where this was
 ported from, and it was wrong in ways this corrects:
 
 - it fell back to STR when the power named something it did not parse
-  (`_AID_STAT_DEFAULT`, `_DRAIN_STAT_DEFAULT`). 6E1 p.137: the user names
+  (`_AID_STAT_DEFAULT`, `_DRAIN_STAT_DEFAULT`). 6E1 p.135: the user names
   exactly which Characteristic or Power of the target he adjusts. A power
   naming what this engine cannot adjust is NOT OFFERED;
-- it applied the dice total as POINTS of the stat. 6E1 p.137 divides by the
-  characteristic's cost per point, and p.143 halves the effect against a
+- it applied the dice total as POINTS of the stat. 6E1 p.135 divides by the
+  characteristic's cost per point, and p.141 halves the effect against a
   defensive one;
-- it rolled no Attack Roll for a Drain (6E1 p.197) and subtracted no Power
+- it rolled no Attack Roll for a Drain (6E1 p.195) and subtracted no Power
   Defense;
-- its Aid had no maximum effect (6E1 p.169) and also added the roll to the
+- its Aid had no maximum effect (6E1 p.167) and also added the roll to the
   target's current STUN whatever was being Aided;
 - its Healing restored the roll as STUN and a quarter of it as BODY, "as a
-  heuristic". 6E1 p.234 heals the Characteristic the power is bought for,
-  never above its starting value, at half effect for BODY and STUN (p.143;
-  the p.234 example: a 2d6 Healing BODY spell (12 points at most, so 6 BODY)),
-  and only by the margin over earlier rolls (p.234).
+  heuristic". 6E1 p.232 heals the Characteristic the power is bought for,
+  never above its starting value, at half effect for BODY and STUN (p.141;
+  the p.232 example: a 2d6 Healing BODY spell (12 points at most, so 6 BODY)),
+  and only by the margin over earlier rolls (p.232).
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ HEAL = "heal"
 
 def power_action_suffix(target: AdjustedPower) -> str:
     """The tail an offer's action_id carries when it names one of the
-    target's powers (6E1 p.137: he names which Blast he means)."""
+    target's powers (6E1 p.135: he names which Blast he means)."""
     return f"power={target.source_id}"
 
 
@@ -72,7 +72,7 @@ def targets_for(action, power, target) -> tuple:
         return chars
     tail = action.action_id.rsplit(":", 1)[-1]
     if tail.startswith(CHOICE_SUFFIX + "="):
-        # A Variable Effect answer (6E1 p.144): the characteristics the seat
+        # A Variable Effect answer (6E1 p.142): the characteristics the seat
         # named, held to the power's choice again here --- a resolver does
         # not trust an id it did not see validated.
         choice = characteristic_choice(power)
@@ -92,8 +92,8 @@ def targets_for(action, power, target) -> tuple:
 
 
 def is_ranged(power) -> bool:
-    """6E1 p.169 (Aid) and p.233 (Healing) are No Range; p.197's Drain
-    ranges 10 m per Base Point; the Ranged Advantage (6E1 p.132, p.344) makes a No
+    """6E1 p.167 (Aid) and p.232 (Healing) are No Range; p.195's Drain
+    ranges 10 m per Base Point; the Ranged Advantage (6E1 p.130, p.344) makes a No
     Range power ranged. The cost engine says which: `is_ranged` (kirby-cost
     0.13.1, HD's own ``range_value != 0`` test). HD's ``range`` field says
     only whether a power is ranged BY DEFAULT and stays "No" on a Ranged
@@ -102,14 +102,14 @@ def is_ranged(power) -> bool:
 
 
 def line_of_sight(power) -> bool:
-    """A Line Of Sight power (6E1 p.346): no Range limit and no Range
+    """A Line Of Sight power (6E1 p.344): no Range limit and no Range
     Modifier, but he must see the target. kirby-cost's ``range_value`` -1
     (HD's getRangeValue)."""
     return int(power.range_value) == -1
 
 
 def range_m(power) -> float:
-    """Its maximum Range in metres (6E1 p.131, kirby-cost's ``range_value``):
+    """Its maximum Range in metres (6E1 p.129, kirby-cost's ``range_value``):
     0 for a touch power and for a Line Of Sight one, which has no metres
     (`line_of_sight`)."""
     value = int(power.range_value)
@@ -133,14 +133,14 @@ def _attack_view(power):
         damage_dice=0, half_die=False, plus_one=False, damage_type="normal",
         defense_type="power", range_m=reach, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
-        # 6E1 p.346: a Line Of Sight power is not subject to the Range
+        # 6E1 p.344: a Line Of Sight power is not subject to the Range
         # Modifier.
         no_range_modifier=(_has_modifier(power, "NORANGEMODIFIER")
                            or line_of_sight(power)),
         active_points=int(float(getattr(power, "active_cost", 0) or 0)),
         is_ranged=is_ranged(power), source_id=str(getattr(power, "id", "") or ""), reduced_penetration=False, reduced_by_range=False,
-        # A touch Drain bought on a long weapon reaches with it (6E2 p.203,
-        # 6E1 p.286); a ranged one has no Reach (RULING R22).
+        # A touch Drain bought on a long weapon reaches with it (6E2 p.201,
+        # 6E1 p.284); a ranged one has no Reach (RULING R22).
         weapon_reach_m=0.0 if is_ranged(power) else weapon_reach_m(power),
         line_of_sight=line_of_sight(power),
     )
@@ -148,11 +148,11 @@ def _attack_view(power):
 
 def attack_roll(session: "CombatSession", actor, target, power, roller, template
                 ) -> tuple["CombatSession", "ToHitResult"]:
-    """6E1 p.197: Drain needs an Attack Roll ---
+    """6E1 p.195: Drain needs an Attack Roll ---
     against DCV, with every condition of the fight on both CVs, through the
     same door every attack takes (`recording.fold_with_surprise`).
 
-    Returns the session too: whether the target is Surprised (6E2 p.52) may
+    Returns the session too: whether the target is Surprised (6E2 p.50) may
     need his PER roll, made here with the fight's dice and recorded before
     the fold reads it (fix round 1, review I1). Until then this door folded
     without it, so an Invisible drainer at his elbow Surprised him every
@@ -172,7 +172,7 @@ def attack_roll(session: "CombatSession", actor, target, power, roller, template
     session, attack = fold_with_surprise(session, AttackInput(
         attacker=actor, target=target, power=_attack_view(power),
         distance_m=distance, aim=None, shots_fired=1,
-        dice=DiceValues(to_hit=owed(roller, "the Attack Roll (6E1 p.197)").roll_dice(3, 6)),
+        dice=DiceValues(to_hit=owed(roller, "the Attack Roll (6E1 p.195)").roll_dice(3, 6)),
     ), None, roller)
     return session, resolve_to_hit(attack, template)
 
@@ -218,9 +218,9 @@ def apply_adjustment(
     """Record ``character_points`` (signed) on one stat of the target, and
     move the current value of an expendable one with it.
 
-    6E1 p.138, Decreasing Expendable Abilities: a Drain changes both the
+    6E1 p.136, Decreasing Expendable Abilities: a Drain changes both the
     Characteristic's current value and its maximum; an Aid to STUN or
-    END adds to what he has now (p.169, the aided hero "gaining 10 STUN and 20
+    END adds to what he has now (p.167, the aided hero "gaining 10 STUN and 20
     END"). Returns the session and the points of the stat that moved.
     """
     from kirby_combat.session.apply import apply_event
@@ -247,13 +247,13 @@ def apply_adjustment(
     return session, moved
 
 
-#: 6E1 p.141: points gained or lost to an Adjustment Power, Healing aside, fade or
+#: 6E1 p.139: points gained or lost to an Adjustment Power, Healing aside, fade or
 #: come back at 5 Character Points a Turn.
 STANDARD_FADE_PER_TURN = 5
 
 #: Delayed Return Rate (6E1 p.142; HD's DELAYEDRETURNRATE options): still 5
 #: Character Points, once per this many Turns. A Turn is 12 Segments of one
-#: second (6E2 p.18), so a Minute is 5 Turns. RULING for the calendar steps
+#: second (6E2 p.16), so a Minute is 5 Turns. RULING for the calendar steps
 #: the Time Chart names without a length: a Month is 30 Days, a Season 3
 #: Months, a Year 365 Days. None of them ends inside a fight.
 _TURN_S = 12
@@ -319,14 +319,14 @@ def _record(session, actor, action, payload: dict):
 # ---------------------------------------------------------------------------
 
 def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template):
-    """Aid (6E1 p.169) or Drain (6E1 p.197). Returns (session, payload)."""
+    """Aid (6E1 p.167) or Drain (6E1 p.195). Returns (session, payload)."""
     if action.target_id is None:
         raise ValueError(f"{action.action_id!r}: an Adjustment names its target")
     power = action._attack_view
     from kirby_combat.actions.area_effects import is_area_effect
 
     if which == DRAIN and is_area_effect(power):
-        # Everyone in the Area (6E1 p.143), from one roll.
+        # Everyone in the Area (6E1 p.141), from one roll.
         from kirby_combat.actions.area_effects import resolve_area_drain
 
         return resolve_area_drain(session, actor, action, template=template,
@@ -350,7 +350,7 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
             return _record(session, actor, action, payload), payload
         dot = _damage_over_time(power)
         if dot is not None:
-            # 6E1 p.331: the first dose lands one interval after the attack is used. The use
+            # 6E1 p.329: the first dose lands one interval after the attack is used. The use
             # is the Attack Roll; each increment is a Drain of its own,
             # dosed on the clock by `lingering.fire_due_doses`.
             from kirby_combat.lingering import begin_lingering
@@ -363,7 +363,7 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
                                       adjusts=tuple(a.stat for a in adjusted))
             return session, payload
     else:
-        # 6E1 p.169: against a willing target, the user himself included, the
+        # 6E1 p.167: against a willing target, the user himself included, the
         # Aid's Attack Roll succeeds automatically. Aid is offered only on the
         # actor and his own side.
         payload.update(hit=True)
@@ -371,7 +371,7 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
     rolled = roll_effect(power, roller)
     payload["rolled"] = rolled
     if which == DRAIN:
-        # Less the target's Power Defense, if he has any (p.197).
+        # Less the target's Power Defense, if he has any (p.195).
         power_defense = int(target.combat_stats().power_defense)
         rolled = max(0, rolled - power_defense)
         payload["power_defense"] = power_defense
@@ -383,13 +383,13 @@ def resolve_aid_or_drain(session, actor, action, *, which: str, roller, template
         points = halved_for(element, rolled)
         already = _live_cp(session, target.id, element.stat)
         if which == AID:
-            # MAXIMUM EFFECT (6E1 p.169, p.138): what is already Aided on this
+            # MAXIMUM EFFECT (6E1 p.167, p.136): what is already Aided on this
             # stat counts against it, the highest maximum among the Powers used
             # -- which, for one power, is this one's.
             cap = halved_for(element, maximum_effect(power))
             signed = max(0, min(points, cap - max(0, already)))
         else:
-            # Drain has no cap on the points it can take (p.197); the stat floors
+            # Drain has no cap on the points it can take (p.195); the stat floors
             # at 0 where it is read.
             signed = -points
         per_point = _per_point(target, element)
@@ -417,7 +417,7 @@ def _damage_over_time(power):
 
 def adjustment_power_by_id(combatant, source_id: str):
     """The Adjustment Power on his build with this id, at his split (6E1
-    p.404-406: a slot's dice are what its points buy), or None when he has
+    p.402-404: a slot's dice are what its points buy), or None when he has
     none or its slot holds nothing: what a Damage Over Time Drain's later
     increments are rolled from."""
     from kirby_combat.identity import build_in_play
@@ -442,7 +442,7 @@ def _element_of(stat: str):
 
 def _power_defense_spent(session, lingering_id: str) -> int:
     """Power Defense this one Damage Over Time Drain has already used up
-    (6E1 p.331, the target's defenses count only once)."""
+    (6E1 p.329, the target's defenses count only once)."""
     return sum(
         int((e.result_payload or {}).get("power_defense_absorbed", 0) or 0)
         for e in session.event_log
@@ -451,13 +451,13 @@ def _power_defense_spent(session, lingering_id: str) -> int:
 
 
 def drain_dose(session, effect, power, *, roller, increments_remaining: int):
-    """One increment of a Damage Over Time Drain (6E1 p.330-332).
+    """One increment of a Damage Over Time Drain (6E1 p.328-330).
 
     Its own effect roll, no Attack Roll (the use made it), less the target's
     Power Defense --- each increment, or, bought with "defenses only apply
-    once" (p.331), out of what is left of ONE application of it, as
+    once" (p.329), out of what is left of ONE application of it, as
     `lingering._dose_against_one_defense` spends PD/ED for damage. Each
-    increment is a separate Adjustment and returns at its own rate (p.141).
+    increment is a separate Adjustment and returns at its own rate (p.139).
     """
     from kirby_combat.session.apply import apply_event
     from kirby_combat.session.events import ActionResolved, make_author_combatant
@@ -513,7 +513,7 @@ def drain_dose(session, effect, power, *, roller, increments_remaining: int):
 # Healing
 # ---------------------------------------------------------------------------
 
-#: What HD writes in a Healing's INPUT for 6E1 p.236's Simplified Healing:
+#: What HD writes in a Healing's INPUT for 6E1 p.234's Simplified Healing:
 #: the Healing dice's total heals STUN and their Normal Damage BODY count heals BODY.
 _SIMPLIFIED = frozenset({"SIMPLIFIED", "SIMPLIFIED HEALING"})
 
@@ -525,7 +525,7 @@ def is_simplified(power) -> bool:
 def healing_targets(power) -> tuple[AdjustedCharacteristic, ...] | None:
     """What a Healing restores, or None when it is not built here.
 
-    Any characteristic: 6E1 p.234, Healing restores BODY or any Characteristic
+    Any characteristic: 6E1 p.232, Healing restores BODY or any Characteristic
     lost to any cause, such as wounds, disease, poison or a Drain. A fight
     takes away only BODY, STUN and END by damage; every characteristic can be
     Drained, and Healing cancels what a Drain took (`drained_points`).
@@ -537,7 +537,7 @@ def healing_targets(power) -> tuple[AdjustedCharacteristic, ...] | None:
 
 def drained_points(session, target_id: str, stat: str) -> int:
     """Points of ``stat`` a Drain holds him below his starting value: the net
-    of every Adjustment on it, when negative. 6E1 p.236: a characteristic an
+    of every Adjustment on it, when negative. 6E1 p.234: a characteristic an
     Aid holds above its starting value cannot be Healed even when a negative Adjustment has trimmed the positive one a little --- so the NET is what counts."""
     for live in live_adjustments(session, target_id):
         if live.stat == stat and live.character_points < 0:
@@ -548,9 +548,9 @@ def drained_points(session, target_id: str, stat: str) -> int:
 def _cancel_drains(session, actor_id: str, target_id: str, stat: str, points: int):
     """Heal ``points`` of a Drained ``stat`` away: the Drains' Character Points
     come off, oldest Drain first (RULING: the book treats a loss as "a single
-    unit", 6E1 p.235, and says nothing of which Drain goes first), recorded
+    unit", 6E1 p.233, and says nothing of which Drain goes first), recorded
     as what is LEFT of each (`AdjustmentFaded`). Healed points do not fade
-    back (6E1 p.234), and a Drain that is gone returns nothing."""
+    back (6E1 p.232), and a Drain that is gone returns nothing."""
     import math as _math
 
     from kirby_combat.session.apply import apply_event
@@ -578,7 +578,7 @@ def _cancel_drains(session, actor_id: str, target_id: str, stat: str, points: in
 
 
 def _best_prior_roll(session, target_id: str, stat: str) -> int:
-    """6E1 p.234, Repeated Healing: within a Day, a later Healing must beat his earlier roll to Heal him more, and heals only by the margin he beats it by it --- whoever made the earlier one
+    """6E1 p.232, Repeated Healing: within a Day, a later Healing must beat his earlier roll to Heal him more, and heals only by the margin he beats it by it --- whoever made the earlier one
     (one healer against another's earlier 4). A fight is shorter than a
     Day, so every earlier Healing of this stat in it counts."""
     best = 0
@@ -592,13 +592,13 @@ def _best_prior_roll(session, target_id: str, stat: str) -> int:
 
 
 def resolve_heal(session, actor, action, *, roller, template):
-    """Healing (6E1 p.234). Returns (session, payload).
+    """Healing (6E1 p.232). Returns (session, payload).
 
     Healing is an Attack Action with an Attack Roll, which the GM may waive for
     a willing subject --- RULING: dispensed with, since it is offered only on
     the healer and his own side. Healing never raises a Characteristic or Power
     above its starting value, and points restored by Healing do not fade (6E1
-    p.234), so it is a `VitalsChanged`, never an `AdjustmentApplied`.
+    p.232), so it is a `VitalsChanged`, never an `AdjustmentApplied`.
     """
     from kirby_combat.resolution.damage import _body_for_normal_die, half_die_face
     from kirby_combat.adjustments import effect_dice
@@ -618,10 +618,10 @@ def resolve_heal(session, actor, action, *, roller, template):
     # Per stat, the CHARACTER POINTS rolled (before the margin rule) and the
     # points of the stat they buy.
     if is_simplified(power):
-        # 6E1 p.236: the total heals STUN; the dice counted as Normal Damage BODY
+        # 6E1 p.234: the total heals STUN; the dice counted as Normal Damage BODY
         # heal BODY. Simplified Healing restores those directly
         # --- the example heals "20 STUN and 6 BODY" off a 20 --- so no
-        # halving. Its ½d6 counts BODY as 6E2 p.100's does.
+        # halving. Its ½d6 counts BODY as 6E2 p.98's does.
         from kirby_combat.resolution.damage import half_die_body
 
         body = sum(_body_for_normal_die(v) for v in dice[:full]) + (
@@ -649,9 +649,9 @@ def resolve_heal(session, actor, action, *, roller, template):
         points = points_for(cp, per_point[element.stat])
         vital = expendable_vital(element.xmlid)
         # THE DAMAGE FIRST, THEN THE DRAIN (RULING). Both are one loss
-        # (6E1 p.235) and Healing restores either (p.234); his current
+        # (6E1 p.233) and Healing restores either (p.232); his current
         # value rises the same either way, but a Drain comes back on its own
-        # (6E1 p.141) and an injury does not, so the healer mends what would
+        # (6E1 p.139) and an injury does not, so the healer mends what would
         # stay lost.
         damage_part = 0
         if vital is not None:
@@ -671,7 +671,7 @@ def resolve_heal(session, actor, action, *, roller, template):
     session = _record(session, actor, action, dict(payload))
     for element in targets:
         # The Drain off first, so his maximum is back before his current
-        # value rises to meet it (6E1 p.138: returning points raise both).
+        # value rises to meet it (6E1 p.136: returning points raise both).
         if undrained[element.stat]:
             session = _cancel_drains(session, actor.id, target.id, element.stat,
                                      undrained[element.stat])

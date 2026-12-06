@@ -85,7 +85,7 @@ class ActingOrderResolved(BaseEvent):
     """Who acts, in what order, in one Segment of one fight.
 
     THE LOOP'S OWN DECISION, WHICH NEVER REACHED THE RECORD. The order is
-    resolved once per Segment --- 6E2 p.18-21: the characters who have a
+    resolved once per Segment --- 6E2 p.16-19: the characters who have a
     Phase this Segment act in DEX order, ties broken by the campaign's tie
     rule --- and until this event existed it was written straight onto
     ``Timeline.acting_order`` and nowhere else. A consumer that persists
@@ -103,7 +103,7 @@ class ActingOrderResolved(BaseEvent):
     ``intents`` IS part of the decision, not derived from anything. A
     declared ``ActionIntent`` changes what the order MEANS as well as how
     it sorted: a man who elected Lightning Reflexes for one named Action
-    may not then do something else in that Phase (6E1 p.116(c)), and
+    may not then do something else in that Phase (6E1 p.114(c)), and
     ``apply_event`` enforces exactly that off ``ActingSlot.intent``. Left
     out of this event, a replayed fight would ACCEPT a declaration the
     live fight refuses --- the rule enforced at one door and not the
@@ -132,7 +132,7 @@ class PhaseSpent(BaseEvent):
 
     ``reason`` says WHICH of those it was. Two of them are not decisions
     the loop made at all but consequences of the man's condition --- he is
-    down (6E1 p.421), or he has left the field --- and a consumer that
+    down (6E2 p.106-107), or he has left the field --- and a consumer that
     folds no stats at all must still land on the same next actor as the
     fight that ran. That is only possible if the skip is in the log
     saying why.
@@ -142,11 +142,11 @@ class PhaseSpent(BaseEvent):
     combatant_id: str = ""
     segment: int = 0
     turn: int = 0
-    #: "acted" (he used it), "down" (unconscious or worse, 6E1 p.421),
+    #: "acted" (he used it), "down" (unconscious or worse, 6E2 p.106-107),
     #: "left" (out of the scene's bounds, so no longer in the fight),
-    #: "aborted" (he already spent it on an Abort, 6E2 p.24), "stunned"
-    #: (he spent it recovering from being Stunned, 6E2 p.107) or "entranced"
-    #: (lost in an EGO+30 Mental Illusion, 6E1 p.251), or "surrendered" (his
+    #: "aborted" (he already spent it on an Abort, 6E2 p.22), "stunned"
+    #: (he spent it recovering from being Stunned, 6E2 p.105) or "entranced"
+    #: (lost in an EGO+30 Mental Illusion, 6E1 p.249), or "surrendered" (his
     #: nerve broke and he could not run, `kirby_combat.nerve`), or "stands"
     #: (a neutral body, a horse, taking no part until it spooks).
     reason: str = "acted"
@@ -187,20 +187,20 @@ class VitalsChanged(BaseEvent):
     So the change itself is an event, and `apply_event` is the only thing
     that writes a vital. The deltas are SIGNED and they are DELTAS, not
     resulting values: `stun=-14` is fourteen STUN taken off him,
-    `end=-5` is a Push paid for (6E2 p.135). That is the opposite
+    `end=-5` is a Push paid for (6E2 p.133). That is the opposite
     discipline from `AdjustmentFaded.remaining_delta` and
     `PresenceFaded.segments_remaining`, which carry absolutes, and
     deliberately so --- those fold a running effect forward and this
     records a transaction. `apply_vitals_delta` clamps nothing in either
     direction, which is what keeps how far below zero a man fell
-    readable (6E1 p.421), so a caller that owes a bounded amount bounds
+    readable (6E2 p.106-107), so a caller that owes a bounded amount bounds
     it before emitting and the number in the log is the number that
     happened.
 
     `reason` is for the reader, not the fold: "damage", "end_spent",
     "collapse". The rules-bearing losses have their own typed events and
-    keep them --- `RecoveryTaken` (6E2 p.130/p.131) and
-    `BleedingSuffered` (6E2 p.109/p.115) both already carried their
+    keep them --- `RecoveryTaken` (6E2 p.129/p.129) and
+    `BleedingSuffered` (6E2 p.107/p.113) both already carried their
     numbers in typed fields and both now fold through the same one door.
     """
 
@@ -230,8 +230,8 @@ class RecoveryTaken(BaseEvent):
 class BleedingSuffered(BaseEvent):
     """BODY (and, under the optional rules, STUN) lost between Phases.
 
-    6E2 p.109's bleeding to death is 1 BODY at the end of each Turn for
-    anyone at or below 0 BODY; p.115's optional Bleeding rules take STUN
+    6E2 p.107's bleeding to death is 1 BODY at the end of each Turn for
+    anyone at or below 0 BODY; p.113's optional Bleeding rules take STUN
     per Turn from any wound, and a further BODY on a six. Both are losses
     nobody chose and no attack caused, so neither has an ActionResolved
     to hang off --- and a man who quietly got worse between Segments,
@@ -244,7 +244,7 @@ class BleedingSuffered(BaseEvent):
     combatant_id: str = ""
     body_lost: int = 0
     stun_lost: int = 0
-    #: "bleed_out" (p.109) or "wound" (p.115) --- two different rules that
+    #: "bleed_out" (p.107) or "wound" (p.113) --- two different rules that
     #: both take BODY, and a reader must be able to tell which fired.
     rule: str = ""
     dice: tuple[int, ...] = ()
@@ -318,7 +318,7 @@ class AbortDeclared(BaseEvent):
     kind: Literal["AbortDeclared"] = field(default="AbortDeclared", init=False)
     combatant_id: str = ""
     to_action: str = ""
-    #: The Phase he gave up (6E2 p.24, "HOW TO ABORT AN ACTION"). He can
+    #: The Phase he gave up (6E2 p.22, "HOW TO ABORT AN ACTION"). He can
     #: neither abort again nor act until it has passed, and when it comes
     #: round he does nothing in it.
     aborted_turn: int = 0
@@ -334,7 +334,7 @@ class AbortDeclared(BaseEvent):
 
 @dataclass
 class DivedForCover(BaseEvent):
-    """A Dive for Cover, made at the attack's announcement (6E2 p.87).
+    """A Dive for Cover, made at the attack's announcement (6E2 p.85).
 
     He Aborted to it (`AbortDeclared` with ``to_action="dive_for_cover"``,
     recorded beside this). ``roll`` is the 3d6 DEX Roll and ``target`` the
@@ -363,7 +363,7 @@ class DivedForCover(BaseEvent):
 class BlockPriorityGained(BaseEvent):
     """A successful Block earning its blocker the right to act first.
 
-    6E2 p.60, "ACTING FIRST": a man who Blocks an attack successfully goes
+    6E2 p.58, "ACTING FIRST": a man who Blocks an attack successfully goes
     before that attacker in the next Phase both of them act in, whether or
     not the attacker attacks him again (paraphrased).
 
@@ -405,11 +405,11 @@ class HeldActionReleased(BaseEvent):
 
 @dataclass
 class AdjustmentApplied(BaseEvent):
-    """An Aid, a Drain (6E1 p.169, p.197) landing on one stat of one target.
+    """An Aid, a Drain (6E1 p.167, p.195) landing on one stat of one target.
 
     ``delta`` is CHARACTER POINTS, signed: + for an Aid, - for a Drain. 6E1
-    p.137 applies an Adjustment on a Characteristic's or Power's Active Points,
-    and the 5-points-per-Turn fade (6E1 p.141) comes off those, so
+    p.135 applies an Adjustment on a Characteristic's or Power's Active Points,
+    and the 5-points-per-Turn fade (6E1 p.139) comes off those, so
     that is the unit the fold walks. ``stat`` is the characteristic's xmlid
     ("DEX") or ``"POWER:<source id>"`` for one attack power's dice.
 
@@ -426,7 +426,7 @@ class AdjustmentApplied(BaseEvent):
     fade_rate_per_turn: int = 5
     source_event_id: str = ""
     cost_per_point: float = 0.0
-    #: How many Turns between fades: 1 is 6E1 p.141's "5 Character Points
+    #: How many Turns between fades: 1 is 6E1 p.139's "5 Character Points
     #: per Turn"; Delayed Return Rate (6E1 p.142) moves it down the Time
     #: Chart, e.g. 5 per Minute = every 5 Turns (`actions/adjust.py`). 1 on
     #: rows written before it was recorded, which faded every Turn.
@@ -438,7 +438,7 @@ class AdjustmentFaded(BaseEvent):
     """What is LEFT of one Adjustment after it fades (or is Healed away).
 
     ``adjustment_id`` names the `AdjustmentApplied` it belongs to: two Drains
-    on one stat fade separately (6E1 p.139). Empty only on rows written
+    on one stat fade separately (6E1 p.137). Empty only on rows written
     before instances were tracked, which set the whole stat's total
     (`session.effects.adjustment_instances`).
     """
@@ -457,26 +457,26 @@ class EntangleApplied(BaseEvent):
     entangle_pd: int = 0
     entangle_ed: int = 0
     #: Levels of "Cannot Be Escaped With Teleportation" (+1/4 each) on the
-    #: source Entangle (6E1 p220). 0 = teleport escape works normally.
+    #: source Entangle (6E1 p218). 0 = teleport escape works normally.
     no_teleport_levels: int = 0
-    #: A Mental Paralysis (6E1 p.219): escaped with EGO not STR, defended by
+    #: A Mental Paralysis (6E1 p.217): escaped with EGO not STR, defended by
     #: ``entangle_md`` instead of PD/ED, and a separate Entangle from any
     #: physical one (physical Entangles and Mental Paralysis do not add to each
     #: other). The False default exists only so a log written before 0.22 still
     #: reads; every emitter states it (`Entangle.apply` /
     #: `Entangle.apply_mental_paralysis`).
     mental_paralysis: bool = False
-    #: The Mental Paralysis's Resistant Mental Defense (6E1 p.219); 0 for a
+    #: The Mental Paralysis's Resistant Mental Defense (6E1 p.217); 0 for a
     #: physical Entangle, whose defenses are ``entangle_pd``/``entangle_ed``.
     entangle_md: int = 0
-    #: Takes No Damage From Attacks (6E1 p.221), an `entangle.Transparency`
+    #: Takes No Damage From Attacks (6E1 p.219), an `entangle.Transparency`
     #: value: ``"none"``, ``"limited"`` / ``"all"`` (transparent to some or
     #: all outside attacks) or ``"str_only"`` (+1: nobody outside can affect
     #: it, and the victim breaks out with STR or EGO alone). The ``"none"``
     #: default exists only so a log written before it still reads; every
     #: emitter states it.
     transparency: str = "none"
-    #: Entangle And Character Both Take Damage (6E1 p.220).
+    #: Entangle And Character Both Take Damage (6E1 p.218).
     both_take_damage: bool = False
 
 
@@ -487,7 +487,7 @@ class EntangleEscape(BaseEvent):
     method: str = ""                      # "casual_str" | "full_str" | "full_ego" | "teleport" | "attack"
     damage_to_entangle_body: int = 0
     escaped: bool = False
-    #: Which Entangle he is escaping: a Mental Paralysis (6E1 p.219) or the
+    #: Which Entangle he is escaping: a Mental Paralysis (6E1 p.217) or the
     #: physical one. Default as on `EntangleApplied`, for older logs only.
     mental_paralysis: bool = False
 
@@ -510,14 +510,14 @@ class FlashRecovered(BaseEvent):
 
 @dataclass
 class IdentityChanged(BaseEvent):
-    """He changed identity (6E1 p.388-389; see ``kirby_combat/identity.py``).
+    """He changed identity (6E1 p.386-387; see ``kirby_combat/identity.py``).
 
     ``in_hero_id`` is the identity he is in AFTER the change --- absolute,
     not a toggle, for the same reason ``FlashRecovered`` carries the
     remaining value: a replay that missed one row would otherwise come out
     in the wrong costume for the rest of the fight. ``zero_phase`` records
-    whether it took No Time (Instant Change, 6E1 p.272) or the Full Phase
-    p.389 requires.
+    whether it took No Time (Instant Change, 6E1 p.270) or the Full Phase
+    p.387 requires.
     """
     kind: Literal["IdentityChanged"] = field(default="IdentityChanged", init=False)
     combatant_id: str = ""
@@ -527,7 +527,7 @@ class IdentityChanged(BaseEvent):
 
 @dataclass
 class PresenceApplied(BaseEvent):
-    """A Presence Attack tier landing on a target (6E2 p.139).
+    """A Presence Attack tier landing on a target (6E2 p.137).
 
     ``segments`` is the tier's full duration at the moment it lands. The
     fold in ``session/effects.py`` reads it forward; nothing inverts it.
@@ -541,7 +541,7 @@ class PresenceApplied(BaseEvent):
 
 @dataclass
 class PresenceActionLost(BaseEvent):
-    """The one Full Phase a Presence Attack costs its target (6E2 p.139).
+    """The one Full Phase a Presence Attack costs its target (6E2 p.137).
 
     ITS OWN CLOCK, because the tier has two. At PRE+20 the book says
     does not act for one Full Phase and is at half DCV; about 5 Minutes:
@@ -578,8 +578,8 @@ class PresenceFaded(BaseEvent):
 class BreakoutRolled(BaseEvent):
     """A target's Breakout Roll against a continuing-effect Mental Power.
 
-    6E1 p.151: from his next Phase after a continuing-effect Mental Power lands
-    he may try to break free, subconsciously and at no time cost. p.152 prices
+    6E1 p.149: from his next Phase after a continuing-effect Mental Power lands
+    he may try to break free, subconsciously and at no time cost. p.150 prices
     it: EGO Roll, -1 per 5 points the effect beat its minimum, and later
     attempts at +1 after a Turn, +2 after a Minute and so on up the Time Chart.
 
@@ -604,7 +604,7 @@ class BreakoutRolled(BaseEvent):
 class PhaseTimeUsed(BaseEvent):
     """Part of a Phase used by an Action that did NOT end it.
 
-    6E2 p.20 sorts every Action by the time it takes: a Full Phase Action
+    6E2 p.18 sorts every Action by the time it takes: a Full Phase Action
     takes the Phase; a Half Phase Action takes half of it, a Phase holds two
     Half Phase Actions; an Attack Action is a Half Phase Action that ENDS the
     Phase; a Zero Phase Action and an Action that takes no time leave it as it
@@ -630,7 +630,7 @@ class PhaseTimeUsed(BaseEvent):
 class ConcentrationBegan(BaseEvent):
     """A man used a power bought with the Concentration Limitation.
 
-    6E1 p.374-375: he is at ½ DCV or 0 DCV (the Limitation's value) through the
+    6E1 p.372-373: he is at ½ DCV or 0 DCV (the Limitation's value) through the
     Phase he turns the power on and on until his next Phase; he may move no
     more than 2m a Phase and may not Dodge or take any other Action; and any
     STUN or BODY from an Attack Power breaks it. ``dcv`` is a
@@ -657,7 +657,7 @@ class ForcedOffTheBoard(BaseEvent):
     spent bringing him back at COMBAT speed to ``exit_point``, where he
     crossed. ``mode`` is the movement that gets him back in the fewest
     Phases (`off_board.way_back`); ``phases`` counts the Half Phase it
-    takes to get up first (6E2 p.116). ``returns_turn`` / ``returns_segment``
+    takes to get up first (6E2 p.114). ``returns_turn`` / ``returns_segment``
     is the Segment of the Phase he is due back in, by his SPD.
 
     A projection, written once, when he goes off: each Phase is worked out
@@ -679,7 +679,7 @@ class ForcedOffTheBoard(BaseEvent):
 
 @dataclass
 class MinorFoeKilled(BaseEvent):
-    """A minor NPC dead by one of 6E2 p.121-122's rules (`mooks.py`).
+    """A minor NPC dead by one of 6E2 p.119-120's rules (`mooks.py`).
 
     ``rule`` is ``zero_body`` (a minor foe at 0 BODY drops dead), ``stunned``
     (whenever a Normal or Killing Damage attack would Stun a minor NPC, he is
@@ -756,13 +756,13 @@ class ReturnedToTheBoard(BaseEvent):
 
 @dataclass
 class EnduranceReserveChanged(BaseEvent):
-    """END into or out of one of a character's Endurance Reserves (6E1 p.207).
+    """END into or out of one of a character's Endurance Reserves (6E1 p.205).
 
     ``end`` is the change, negative for a spend: a power bought to take END
     from the Reserve is paid for here, never from his own END, and
     the Reserve recovers its REC in END each Turn (``reason`` "recovery")
     at the Post-Segment 12 Recovery --- even while he is Knocked Out, because
-    it stands apart from the character (6E1 p.207). Clamped before it is written, so
+    it stands apart from the character (6E1 p.205). Clamped before it is written, so
     the log holds the END that really moved. Folded by
     `kirby_combat/endurance.py` (`reserve_end`).
     """
@@ -778,7 +778,7 @@ class EnduranceReserveChanged(BaseEvent):
 class PresenceYielded(BaseEvent):
     """An impressed man stepping back behind the one who impressed him.
 
-    6E2 p.139, at PRE: he pauses long enough that the attacker may act before
+    6E2 p.137, at PRE: he pauses long enough that the attacker may act before
     him that Phase. Applying it moves the target's first unspent
     slot in this Segment's acting order to just after the attacker's, so a
     fight replayed from its log hands the Phases out in the same order.
@@ -833,10 +833,10 @@ class TruceBroken(BaseEvent):
 class NerveRolled(BaseEvent):
     """A man's PRE Roll to stand when his side is breaking (`kirby_combat.nerve`).
 
-    Western Hero p.128: a PRE roll may decide whether someone hopelessly
+    Western Hero p.121: a PRE roll may decide whether someone hopelessly
     outnumbered stands or flees. ``modifiers`` is each penalty as
     ``"label:value"``; ``outcome`` is ``held``, ``fled`` (he breaks off from
-    here on) or ``surrendered`` (6E2 p.139: he "may surrender, run away"; he
+    here on) or ``surrendered`` (6E2 p.137: he "may surrender, run away"; he
     is out of the fight). Recorded so a replay lands on the same outcome.
     """
     kind: Literal["NerveRolled"] = field(default="NerveRolled", init=False)
@@ -849,7 +849,7 @@ class NerveRolled(BaseEvent):
 
 @dataclass
 class RageRolled(BaseEvent):
-    """A roll against an Enraged/Berserk complication (6E1 p.424-425).
+    """A roll against an Enraged/Berserk complication (6E1 p.422-423).
 
     ``roll_kind`` is ``"go"`` (his chance to give in to fury, rolled every
     Phase the circumstance holds) or ``"recover"`` (his chance to calm
@@ -876,7 +876,7 @@ class RageRolled(BaseEvent):
 
 @dataclass
 class FightRead(BaseEvent):
-    """His roll to read the fight, made at the top of his Phase (6E1 p.93).
+    """His roll to read the fight, made at the top of his Phase (6E1 p.91).
 
     Tactics: a success means the GM hints at what the foe plans next and how to
     answer it; a failure usually means no plan comes to mind, though it may
@@ -905,11 +905,11 @@ class PerceptionRolled(BaseEvent):
     attacker he had not yet rolled for attacks him and his Surprise turns on
     it (`sight.surprise_roll`; ``detail`` then carries ``rolled:as_attacked``).
 
-    A Fringe PER roll within 2 m of an Invisible man (6E1 p.242), or the PER
+    A Fringe PER roll within 2 m of an Invisible man (6E1 p.240), or the PER
     vs Stealth contest against a Hidden one. ``dice`` is every roll drawn, in
     order, so `Sight.of` replays `perceive` to the same answer; the outcome
     is kept beside it for a reader of the log. It holds until his next Phase
-    begins (6E2 p.127; `sight.rolled_perception` draws the window).
+    begins (6E2 p.125; `sight.rolled_perception` draws the window).
     Audit-only: no fold changes state.
     """
     kind: Literal["PerceptionRolled"] = field(default="PerceptionRolled", init=False)
@@ -950,8 +950,8 @@ class SelfDestructRolled(BaseEvent):
 class RageTargeted(BaseEvent):
     """A raging man turning on a new target after finishing the last.
 
-    6E1 p.424 (Enraged): having failed to recover, he takes his rage out on
-    other targets, beginning with those nearest in kind to his first one; p.425
+    6E1 p.422 (Enraged): having failed to recover, he takes his rage out on
+    other targets, beginning with those nearest in kind to his first one; p.423
     (Berserk): he attacks the closest target he can see.
     """
     kind: Literal["RageTargeted"] = field(default="RageTargeted", init=False)
@@ -968,10 +968,10 @@ class LingeringAttackApplied(BaseEvent):
     both in a JSON column on the combatant row (`continuous_effects`), so a
     fight rebuilt from its log had never been poisoned:
 
-      * Constant (HD's CONTINUOUS), 6E1 p.129: the target is hurt in each
+      * Constant (HD's CONTINUOUS), 6E1 p.127: the target is hurt in each
         Segment the attacker has a Phase in, on his DEX, until the attacker turns
         the Power off, stops keeping it up, or loses Line Of Sight to him.
-      * Damage Over Time, 6E1 p.330-333: ``increments`` doses,
+      * Damage Over Time, 6E1 p.328-331: ``increments`` doses,
         ``interval_segments`` apart, the first one interval after the attack is
         used, whatever the attacker does after.
 
@@ -993,10 +993,10 @@ class LingeringAttackApplied(BaseEvent):
     interval_segments: int | None = None
     applied_turn: int = 0
     applied_segment: int = 0
-    #: A Damage Over Time DRAIN's targets (6E1 p.330 names Drain among the
+    #: A Damage Over Time DRAIN's targets (6E1 p.328 names Drain among the
     #: Instant powers the Modifier is for): the `AdjustmentApplied.stat` of
     #: each characteristic or power every increment drains, fixed at the use
-    #: (a Variable Effect choice is made when the power is used, 6E1 p.144).
+    #: (a Variable Effect choice is made when the power is used, 6E1 p.142).
     #: Empty for a damage attack.
     adjusts: list[str] = field(default_factory=list)
 
@@ -1006,9 +1006,9 @@ class LingeringAttackEnded(BaseEvent):
     """A lingering attack stopped, and why (`lingering.LingeringEnd`).
 
     A Damage Over Time ends by running out of doses; a Constant attack ends
-    when its attacker stops paying, is Stunned or Knocked Out (6E1 p.347),
-    loses Line Of Sight (6E1 p.129), switches the slot off (6E1 p.400) or
-    takes a Recovery (6E2 p.131). ``lingering_id`` is the
+    when its attacker stops paying, is Stunned or Knocked Out (6E1 p.345),
+    loses Line Of Sight (6E1 p.127), switches the slot off (6E1 p.400) or
+    takes a Recovery (6E2 p.129). ``lingering_id`` is the
     `LingeringAttackApplied`.
     """
     kind: Literal["LingeringAttackEnded"] = field(
@@ -1021,11 +1021,11 @@ class LingeringAttackEnded(BaseEvent):
 class StandingAreaEstablished(BaseEvent):
     """A zone a power has left in the scene, and goes on hurting from.
 
-    A Constant or Damage Over Time Area Of Effect (6E1 p.129, p.332) stays
+    A Constant or Damage Over Time Area Of Effect (6E1 p.127, p.330) stays
     where it landed --- or, with No Range, on the man who made it (6E1
-    p.326) --- and catches whoever is in it on its owner's Phases (Constant)
+    p.324) --- and catches whoever is in it on its owner's Phases (Constant)
     or on its own clock (Damage Over Time), and whoever walks into it. A
-    Damage Shield (6E1 p.323) is the same thing on a man's skin:
+    Damage Shield (6E1 p.321) is the same thing on a man's skin:
     ``shape="surface"``, ``covered_id`` the wearer.
 
     Its running state is folded by `kirby_combat/standing_areas.py`: each
@@ -1033,7 +1033,7 @@ class StandingAreaEstablished(BaseEvent):
     ``standing_area_id``. ``point`` is where it was set down (empty for one
     that follows its owner, which is wherever the log has put him);
     ``axis`` is the direction a Cone or Line opens. ``affected`` is who a
-    Selective zone works on (6E1 p.326). A Persistent always-on aura has no
+    Selective zone works on (6E1 p.324). A Persistent always-on aura has no
     such event: it is read off the build.
     """
     kind: Literal["StandingAreaEstablished"] = field(
@@ -1060,9 +1060,9 @@ class StandingAreaEstablished(BaseEvent):
 @dataclass
 class StandingAreaEnded(BaseEvent):
     """A zone stopped, and why (`standing_areas.StandingEnd`): its owner
-    stopped paying, was Stunned or Knocked Out (6E1 p.347), lost sight of
-    it (6E1 p.129), switched the slot off (6E1 p.400) or took a Recovery
-    (6E2 p.131); a Damage Over Time zone ran its course (6E1 p.332)."""
+    stopped paying, was Stunned or Knocked Out (6E1 p.345), lost sight of
+    it (6E1 p.127), switched the slot off (6E1 p.400) or took a Recovery
+    (6E2 p.129); a Damage Over Time zone ran its course (6E1 p.330)."""
     kind: Literal["StandingAreaEnded"] = field(
         default="StandingAreaEnded", init=False)
     area_id: str = ""
@@ -1127,7 +1127,7 @@ class ConstructSpawned(BaseEvent):
 
 @dataclass
 class BarrierRaised(BaseEvent):
-    """A Barrier put up in the fight (6E1 p.167) --- and what applies it.
+    """A Barrier put up in the fight (6E1 p.169) --- and what applies it.
 
     THE WALL WAS NEVER IN THE RECORD. `_resolve_force_wall` appended a
     `Wall` to `session.scene.walls` IN PLACE and logged an `ActionResolved`
@@ -1156,7 +1156,7 @@ class BarrierRaised(BaseEvent):
 
 @dataclass
 class DarknessPlaced(BaseEvent):
-    """A Darkness field put on the board (6E1 p.188) --- and what places it.
+    """A Darkness field put on the board (6E1 p.186) --- and what places it.
 
     THE FIELD WAS NEVER IN THE RECORD. `Darkness.place` appended a
     darkness_zone to `session.scene.constructs` IN PLACE and logged a
@@ -1187,7 +1187,7 @@ class DarknessPlaced(BaseEvent):
 
 @dataclass
 class SlotsAllocated(BaseEvent):
-    """A Multipower's reserve is split among its slots (6E1 p.404-406).
+    """A Multipower's reserve is split among its slots (6E1 p.402-404).
 
     ``slot_points`` is ABSOLUTE and names EVERY slot of the framework
     (0 = off), so the fold replaces that framework's entry on the combatant
@@ -1210,9 +1210,9 @@ class SlotsAllocated(BaseEvent):
 
 @dataclass
 class DarknessEnded(BaseEvent):
-    """A Darkness field comes down (6E1 p.188) --- and what takes it down.
+    """A Darkness field comes down (6E1 p.186) --- and what takes it down.
 
-    A Darkness field lasts as long as he pays END for it (6E1 p.188): it is a
+    A Darkness field lasts as long as he pays END for it (6E1 p.186): it is a
     Constant power, so it goes when he stops paying, loses sight of it, takes a
     Recovery, is Stunned or Knocked Out at the end of a Segment, turns it off,
     or its Framework slot loses the reserve (`kept_up`, which says which page
@@ -1233,8 +1233,8 @@ class ChargeSpent(BaseEvent):
 
     A use spends its Charge through its `ActionResolved` (``power_source_id``,
     `charges.spent_charges`). Keeping a Charged Constant power up spends one
-    more each Phase with no use to carry it --- 6E1 p.369: a Charge usually
-    lasts one Phase; p.403: a Constant Power uses one Charge a Phase, as usual
+    more each Phase with no use to carry it --- 6E1 p.367: a Charge usually
+    lasts one Phase; p.401: a Constant Power uses one Charge a Phase, as usual
     --- so it is this row (`upkeep`). ``power_source_id`` is the power's own
     id; `spent_charges` counts it against the same pool a use would.
     """
@@ -1266,7 +1266,7 @@ class RulingsStated(BaseEvent):
 
 @dataclass
 class PowerDispelled(BaseEvent):
-    """One of the target's powers stops working (6E1 p.195).
+    """One of the target's powers stops working (6E1 p.193).
 
     `apply_event` folds it into the target's build (`actions/dispel.py`):
     every reader of his powers reads them without this one until a
@@ -1282,7 +1282,7 @@ class PowerDispelled(BaseEvent):
 @dataclass
 class PowerRestarted(BaseEvent):
     """He turns a dispelled power back on --- a Zero Phase Action at the
-    start of his Phase (6E2 p.20; 6E1 p.195: the victim of a Dispel may start the power again)."""
+    start of his Phase (6E2 p.18; 6E1 p.193: the victim of a Dispel may start the power again)."""
     kind: Literal["PowerRestarted"] = field(default="PowerRestarted", init=False)
     combatant_id: str = ""
     power_id: str = ""
@@ -1292,8 +1292,8 @@ class PowerRestarted(BaseEvent):
 class WeaponMoved(BaseEvent):
     """An Accessible Focus changing hands, or landing on the ground.
 
-    6E2 p.62 (a Disarm knocks it 1d6+1m), p.69 and 6E1 p.379 (a Grab wrenches
-    it away), 6E2 p.25 (picking it up). Carries where it ENDED UP --- in
+    6E2 p.60 (a Disarm knocks it 1d6+1m), p.67 and 6E1 p.377 (a Grab wrenches
+    it away), 6E2 p.23 (picking it up). Carries where it ENDED UP --- in
     ``holder_id``'s hand, or on the ground at (x, y, z) when ``on_map`` ---
     never a delta, so a replay folds the same place (`kirby_combat.weapons`).
     `apply_event` folds the owner's out-of-hand weapons out of his build, the
@@ -1332,7 +1332,7 @@ class GripsStated(BaseEvent):
 @dataclass
 class WeaponGroupsStated(BaseEvent):
     """The Weapon Familiarity group of each of one fighter's money weapons
-    (`kirby_combat.weapon_groups`; 6E2 p.200, 6E1 p.96).
+    (`kirby_combat.weapon_groups`; 6E2 p.198, 6E1 p.94).
 
     Stated once per fighter as the fight starts, in the same window as
     `GripsStated` (Peter's ruling, 2026-12-02: stated, never guessed), and
@@ -1347,7 +1347,7 @@ class WeaponGroupsStated(BaseEvent):
 @dataclass
 class ArmorCoverageStated(BaseEvent):
     """The Hit Locations each of one fighter's rolled money defenses covers
-    (`kirby_combat.armor_coverage`; 6E2 p.110, 6E1 p.394).
+    (`kirby_combat.armor_coverage`; 6E2 p.110, 6E1 p.392).
 
     Stated once per fighter as the fight starts, in the same window as
     `WeaponGroupsStated` (RULING, Peter, 2026-12-03: coverage is stated, by
@@ -1374,14 +1374,14 @@ class GripChanged(BaseEvent):
 
 @dataclass
 class ClipChanged(BaseEvent):
-    """A fresh clip in a Charged power (6E1 p.371, `kirby_combat.reload`).
+    """A fresh clip in a Charged power (6E1 p.369, `kirby_combat.reload`).
     ``pool_id`` is what `charges.charge_pool` counts uses against; the uses
     counted against it restart here, and whatever was left in the old clip
     is gone with it."""
     kind: Literal["ClipChanged"] = field(default="ClipChanged", init=False)
     combatant_id: str = ""
     pool_id: str = ""
-    #: What it took: "full" (6E1 p.371), or "half" on a made Fast Draw roll
+    #: What it took: "full" (6E1 p.369), or "half" on a made Fast Draw roll
     #: (6E1 p.76). The roll, when there was one; 0 when there was not.
     took: str = ""
     fast_draw_roll: int = 0
@@ -1390,7 +1390,7 @@ class ClipChanged(BaseEvent):
 
 @dataclass
 class Braced(BaseEvent):
-    """He Braced (6E2 p.62): a Zero Phase Action (6E2 p.25) that steadies his
+    """He Braced (6E2 p.60): a Zero Phase Action (6E2 p.23) that steadies his
     Ranged attacks. Folded off the log by `actions.brace.braced`, which also
     decides when it has ended; `BraceLost` is the row that says so."""
     kind: Literal["Braced"] = field(default="Braced", init=False)
@@ -1400,8 +1400,8 @@ class Braced(BaseEvent):
 @dataclass
 class BraceLost(BaseEvent):
     """His Brace ended. ``cause`` is one of `actions.brace.LOST_CAUSES`:
-    "stunned" (6E2 p.62), or "moved" (RULING, controller, 2026-12-03, on
-    our reading of p.62 that bracing means keeping still). Written by `actions.brace.record_brace_lost`."""
+    "stunned" (6E2 p.60), or "moved" (RULING, controller, 2026-12-03, on
+    our reading of p.60 that bracing means keeping still). Written by `actions.brace.record_brace_lost`."""
     kind: Literal["BraceLost"] = field(default="BraceLost", init=False)
     combatant_id: str = ""
     cause: str = ""

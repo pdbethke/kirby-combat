@@ -11,7 +11,7 @@ apart in two Turns is not evidence to be weighed; it is the moment you
 leave.
 
 MORALE IS A SIDE'S, NOT A MAN'S --- HERO gives an individual no morale
-stat because PRE is the stat (6E2 p.140). `kirby_combat.morale` derives
+stat because PRE is the stat (6E2 p.138). `kirby_combat.morale` derives
 the side's tier from casualties and futility, using the FRESH / STEADY /
 SHAKEN / ROUTING / BROKEN vocabulary `masscombat` already defines.
 

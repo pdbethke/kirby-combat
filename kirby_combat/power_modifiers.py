@@ -27,7 +27,7 @@ from typing import Any
 
 
 class AreaShape(str, Enum):
-    """6E1 p.322: Radius, Cone, Line, Any Area and Surface."""
+    """6E1 p.320: Radius, Cone, Line, Any Area and Surface."""
 
     RADIUS = "radius"
     CONE = "cone"
@@ -40,9 +40,9 @@ class AreaTargeting(str, Enum):
     """Who in the area is affected, and how.
 
     STANDARD: everyone in it, one Attack Roll against the target point
-    (6E1 p.321). SELECTIVE / NONSELECTIVE: a further Attack Roll against
-    each chosen / every target against that target's own DCV (6E1 p.326).
-    ACCURATE: one person only, against DCV 3 (6E1 p.322).
+    (6E1 p.319). SELECTIVE / NONSELECTIVE: a further Attack Roll against
+    each chosen / every target against that target's own DCV (6E1 p.324).
+    ACCURATE: one person only, against DCV 3 (6E1 p.320).
     """
 
     STANDARD = "standard"
@@ -51,7 +51,7 @@ class AreaTargeting(str, Enum):
     ACCURATE = "accurate"
 
 
-#: 6E1 p.322: a Line is 2m wide by 2m high unless widened or heightened.
+#: 6E1 p.320: a Line is 2m wide by 2m high unless widened or heightened.
 LINE_DEFAULT_WIDTH_M = 2.0
 LINE_DEFAULT_HEIGHT_M = 2.0
 
@@ -78,7 +78,7 @@ class AreaSpec:
 
 @dataclass(frozen=True)
 class DamageOverTimeSpec:
-    """Damage Over Time as bought (6E1 p.330-333).
+    """Damage Over Time as bought (6E1 p.328-331).
 
     ``increments`` is the upper bound of HD's band (the option "6" reads
     "5-6"): HD records the band and not the number inside it, so the
@@ -89,7 +89,7 @@ class DamageOverTimeSpec:
     increments: int
     interval_segments: int
     lockout: bool
-    #: 6E1 p.332: the victim applies his defense only once against the attack's
+    #: 6E1 p.330: the victim applies his defense only once against the attack's
     #: total damage, and it keeps stopping damage until the total passes the
     #: defense. HD's ONEDEFENSE.
     one_defense: bool
@@ -97,7 +97,7 @@ class DamageOverTimeSpec:
 
 
 class SideEffectSeverity(str, Enum):
-    """6E1 p.396's Side Effects Table, in Active Points."""
+    """6E1 p.394's Side Effects Table, in Active Points."""
 
     MINOR = "minor"
     MAJOR = "major"
@@ -118,7 +118,7 @@ _SIDE_EFFECT_SIZES = {
 
 @dataclass(frozen=True)
 class SideEffectsSpec:
-    """Side Effects as bought (6E1 p.395-397).
+    """Side Effects as bought (6E1 p.393-395).
 
     ``always_occurs``: each time he uses the power, whether or not it
     activates. Otherwise it happens whenever an attempt to turn on or use the
@@ -129,7 +129,7 @@ class SideEffectsSpec:
     always_occurs: bool
     text: str
     unbuilt: tuple[str, ...]
-    #: 6E1 p.396: a Side Effect may strike the surroundings instead of the
+    #: 6E1 p.394: a Side Effect may strike the surroundings instead of the
     #: character, but should seldom if ever let him hurt others or gain an edge in
     #: a fight. HD's ONLYNEARCHARACTER. It happens, is written down, and hurts
     #: nobody (`apply_side_effects`).
@@ -138,13 +138,13 @@ class SideEffectsSpec:
 
 @dataclass(frozen=True)
 class AutofireSpec:
-    """Autofire as bought (6E1 p.329): the most shots a Phase may fire.
+    """Autofire as bought (6E1 p.327): the most shots a Phase may fire.
 
     HD's options are ``TWO`` / ``THREE`` / ``FIVE``; ``FIVE`` takes a
     ``DOUBLE`` adder whose LEVELS doubles the five that many times (the
-    template's ``LVLPOWER="2"``; 6E1 p.329: each further +1/2 Advantage may
+    template's ``LVLPOWER="2"``; 6E1 p.327: each further +1/2 Advantage may
     double the 5-shot limit). ``ODDPOWER`` is the
-    +1 surcharge (6E1 p.329), a price and nothing the fight reads.
+    +1 surcharge (6E1 p.327), a price and nothing the fight reads.
     """
 
     shots: int
@@ -156,14 +156,14 @@ _AUTOFIRE_SHOTS = {"TWO": 2, "THREE": 3, "FIVE": 5}
 
 @dataclass(frozen=True)
 class IncreasedEnd:
-    """Increased Endurance Cost (6E1 p.376): "x2 END" ... "x10 END"."""
+    """Increased Endurance Cost (6E1 p.374): "x2 END" ... "x10 END"."""
 
     multiplier: int
     unbuilt: tuple[str, ...]
 
 
 class ConcentrationDCV(str, Enum):
-    """6E1 p.374's Concentration Table: "-1/4 1/2 DCV; -1/2 0 DCV"."""
+    """6E1 p.372's Concentration Table: "-1/4 1/2 DCV; -1/2 0 DCV"."""
 
     HALF = "half"
     ZERO = "zero"
@@ -175,7 +175,7 @@ class ConcentrationDCV(str, Enum):
 
 @dataclass(frozen=True)
 class ConcentrationSpec:
-    """The Concentration Limitation as bought (6E1 p.374-375).
+    """The Concentration Limitation as bought (6E1 p.372-373).
 
     ``oblivious`` is HD's OBLIVIOUS Adder ("totally unaware of nearby
     events", the extra -1/4). ``throughout`` is CONTINUOUSCONCENTRATION,
@@ -248,20 +248,20 @@ def area_spec_of(power: Any) -> AreaSpec | None:
         unbuilt.append("Area Of Effect with no size")
 
     # SURFACE is built (`kirby_combat/standing_areas.py`): on himself it is a
-    # Damage Shield (6E1 p.323-324), on another man it is an attack at his
+    # Damage Shield (6E1 p.321-322), on another man it is an attack at his
     # own DCV whose covered skin hurts whoever touches it. What a Surface
     # on a mere object would do is asked in `unbuilt_reasons`, which sees
     # the whole view.
     if shape is AreaShape.ANY:
-        # 6E1 p.323: the attacker arranges 2m Areas "as desired" each use;
+        # 6E1 p.321: the attacker arranges 2m Areas "as desired" each use;
         # nothing in a menu offer says how.
         unbuilt.append("Area Of Effect (Any Area)")
     if "MOBILE" in adders:
         unbuilt.append("Mobile Area Of Effect")
     if _find(power, "HOLEINTHEMIDDLE") is not None:
         unbuilt.append("Hole In The Middle")
-    # AUTOFIRE ON AN AREA IS BUILT for one target point (6E1 p.321; 6E2
-    # p.45, `actions/autofire_attack.py`); `unbuilt_reasons` refuses only the
+    # AUTOFIRE ON AN AREA IS BUILT for one target point (6E1 p.319; 6E2
+    # p.43, `actions/autofire_attack.py`); `unbuilt_reasons` refuses only the
     # combinations nothing resolves.
 
     if "ACCURATE" in adders:
@@ -291,11 +291,11 @@ def area_spec_of(power: Any) -> AreaSpec | None:
 
 
 def is_constant(power: Any) -> bool:
-    """HD's CONTINUOUS is 6E's Constant Advantage (+1/2, 6E1 p.336)."""
+    """HD's CONTINUOUS is 6E's Constant Advantage (+1/2, 6E1 p.334)."""
     return _find(power, "CONTINUOUS") is not None
 
 
-#: HD's TIMEBETWEEN options, in Segments. 6E2 p.18: a Segment is one
+#: HD's TIMEBETWEEN options, in Segments. 6E2 p.16: a Segment is one
 #: second and a Turn is 12; the Time Chart's longer steps are seconds too.
 _DOT_INTERVAL_SEGMENTS = {
     "SEGMENT": 1, "2SEGMENTS": 2, "3SEGMENTS": 3, "4SEGMENTS": 4,
@@ -354,7 +354,7 @@ def side_effects_of(power: Any) -> SideEffectsSpec | None:
     ):
         if adder in adders:
             unbuilt.append(why)
-    # 6E1 p.396: an environment-only Side Effect should seldom if ever let him
+    # 6E1 p.394: an environment-only Side Effect should seldom if ever let him
     # hurt others or gain an edge in a fight. So it is built as exactly that: it
     # occurs when the table says, is recorded, and changes nothing in the fight.
     environment_only = "ONLYNEARCHARACTER" in adders
@@ -375,14 +375,14 @@ def concentration_of(power: Any) -> ConcentrationSpec | None:
     written with no OPTIONID reads as the template's first option, which is
     kirby-cost's (and HD's) reading, not this module's.
 
-    THROUGHOUT ON AN INSTANT POWER is the one-Phase kind. 6E1 p.375 doubles
+    THROUGHOUT ON AN INSTANT POWER is the one-Phase kind. 6E1 p.373 doubles
     the value if he must Concentrate for as long as a Constant Power runs; an
     Instant power has no duration to concentrate through. The GM
     option that extends it to powers with Extra Time of a Turn or more is not
     taken. THROUGHOUT ON A CONSTANT POWER is not built: he would concentrate
     for as long as he maintained it, and the loop does not yet hold a man to
     that (he may turn on no other power while keeping this one going (6E1
-    p.375)), so such a power is not offered.
+    p.373)), so such a power is not offered.
     """
     mod = _find(power, "CONCENTRATION")
     if mod is None:
@@ -396,7 +396,7 @@ def concentration_of(power: Any) -> ConcentrationSpec | None:
         unbuilt.append(f"Concentration option {option!r}")
     throughout = "CONTINUOUSCONCENTRATION" in _sub_modifiers(mod)
     if throughout and is_constant(power):
-        unbuilt.append("Concentration throughout a Constant power (6E1 p.375)")
+        unbuilt.append("Concentration throughout a Constant power (6E1 p.373)")
     return ConcentrationSpec(
         dcv=dcv, oblivious="OBLIVIOUS" in _adders(mod),
         throughout=throughout, unbuilt=tuple(unbuilt),
@@ -432,7 +432,7 @@ def increased_end_of(power: Any) -> IncreasedEnd | None:
         multiplier = 0
         unbuilt.append(f"Increased Endurance Cost option {option!r}")
     if "CIRCUMSTANCE" in _adders(mod):
-        # 6E1 p.376: the higher cost "only applies in an Uncommon / Common
+        # 6E1 p.374: the higher cost "only applies in an Uncommon / Common
         # / Very Common circumstance" the build describes in words.
         unbuilt.append("Increased Endurance Cost only in certain circumstances")
     return IncreasedEnd(multiplier=multiplier, unbuilt=tuple(unbuilt))
@@ -496,25 +496,25 @@ def unbuilt_reasons(power: Any) -> list[str]:
         # different power.
         out.append("Self Only: it affects only its user")
     if autofire is not None and (constant or dot is not None):
-        # 6E2 p.44: an Autofire Constant attack goes on affecting the target with
+        # 6E2 p.42: an Autofire Constant attack goes on affecting the target with
         # as many shots as hit him the first time; a maintained use here is one
         # shot, and a lingering dose has no shot count at all.
-        out.append("Autofire on a Constant or Damage Over Time attack (6E2 p.44)")
+        out.append("Autofire on a Constant or Damage Over Time attack (6E2 p.42)")
     if (autofire is not None and area is not None
             and area.shape is AreaShape.SURFACE):
         out.append("Autofire Surface")
     if (constant or dot is not None) and getattr(power, "uncontrolled", False):
-        # 6E1 p.354: he puts as much END into the power as he likes, making a
+        # 6E1 p.352: he puts as much END into the power as he likes, making a
         # pool of END that runs it, and it runs until a fairly common, plainly
         # seen set of circumstances turns it off. The pool is a choice no offer
         # carries, and the circumstance is words on the build; maintained as
         # plain Constant it would stop when he is Stunned or loses sight of it,
         # which Uncontrolled exists to prevent.
-        out.append("Uncontrolled (6E1 p.354)")
+        out.append("Uncontrolled (6E1 p.352)")
     if constant and dot is not None:
         # No page says what a power bought with both does: Constant's dose
-        # In each Segment the attacker has a Phase in (6E1 p.129)
-        # and Damage Over Time's own clock (p.331) are two different
+        # In each Segment the attacker has a Phase in (6E1 p.127)
+        # and Damage Over Time's own clock (p.329) are two different
         # answers to the same question.
         out.append("Constant and Damage Over Time together")
     if area is not None:
@@ -522,22 +522,22 @@ def unbuilt_reasons(power: Any) -> list[str]:
         if surface and dot is not None:
             out.append("Damage Over Time on a Surface")
         if surface and getattr(power, "damage_type", "") == "mental":
-            # 6E1 p.324's Mental Damage Shield needs Mental Contact Only and
+            # 6E1 p.322's Mental Damage Shield needs Mental Contact Only and
             # works through mental contact, which no offer makes.
-            out.append("Mental Surface (6E1 p.324)")
+            out.append("Mental Surface (6E1 p.322)")
         if surface and not power.is_ranged and not constant:
-            # 6E1 p.323: a Constant Area Of Effect (personal Surface) power on
+            # 6E1 p.321: a Constant Area Of Effect (personal Surface) power on
             # himself is a Damage Shield. An Instant one on his own skin lasts no
             # time at all.
             out.append("Instant Surface on himself")
         if dot is not None and dot.one_defense:
-            # 6E1 p.332's spent defense is the victim's against the attack's
+            # 6E1 p.330's spent defense is the victim's against the attack's
             # total damage; a zone doses whoever walks in, each on
             # his own clock, and the book does not say whose total it is.
             out.append("Damage Over Time Area with defenses that apply once")
         if area.explosion and getattr(power, "damage_type", "") not in (
                 "normal", "killing"):
-            # 6E1 p.325 writes Explosion for Normal and Killing damage, Flash
+            # 6E1 p.323 writes Explosion for Normal and Killing damage, Flash
             # and Entangle; an attack door kind with any other damage is
             # none of those.
             out.append("Explosion on an attack that is neither Normal nor "

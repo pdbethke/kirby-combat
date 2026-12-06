@@ -1,4 +1,4 @@
-"""Where you hit somebody, and what it costs them (6E2 p.110-111).
+"""Where you hit somebody, and what it costs them (6E2 p.108-109).
 
 THE TABLE WAS ALWAYS HERE AND ONLY ONE COLUMN OF IT WAS READ.
 `tables.HIT_LOCATIONS` carries `stunX`, `nStunX`, `bodyX` and `ocvMod` for
@@ -14,12 +14,12 @@ THAN NOT AIMING, in every fight this engine has run.
 
 THE RULES, quoted, because the ordering is not what you would guess.
 
-KILLING (6E2 p.110): multiply the BODY rolled by the location's STUNx in place
+KILLING (6E2 p.108): multiply the BODY rolled by the location's STUNx in place
 of a STUN Multiplier; that is the STUN before defenses, and his defenses come
 off it. And: take his Resistant Defense from the attack's BODY, then multiply
 what is left by the BODYx.
 
-NORMAL (6E2 p.111): roll the STUN, apply his defenses, then multiply what got
+NORMAL (6E2 p.109): roll the STUN, apply his defenses, then multiply what got
 through by the location's N STUN modifier. BODY the same way: take his defenses
 from the attack's BODY, then multiply what is left by the BODYx.
 
@@ -29,7 +29,7 @@ multiplies after. Getting that backwards changes a head shot from lethal
 to survivable and is exactly the sort of thing a resolver written from
 memory gets wrong.
 
-A PLACED SHOT USES THE SAME NUMBERS (6E2 p.111): a hit with the location's OCV
+A PLACED SHOT USES THE SAME NUMBERS (6E2 p.109): a hit with the location's OCV
 modifier applied strikes that location, for its BODYx and STUNx. Aiming and
 rolling differ only in how the location is chosen.
 """
@@ -65,7 +65,7 @@ def effect_for(location: str | None, *, template: Any) -> LocationEffect | None:
     uses was ignored. A location outside the list comes back None: the
     campaign has taken it out of play, so the multipliers do not apply.
 
-    NOT THE SAME THING as 6E2 p.45's cover case --- Only head, arms, shoulders
+    NOT THE SAME THING as 6E2 p.43's cover case --- Only head, arms, shoulders
     and chest show above the rock, so a Hit Location roll of 12 or more strikes
     the rock and does no harm --- which is per-TARGET and per-cover, needs a
     map from cover to exposed locations that the book leaves to the GM, and is
@@ -87,8 +87,8 @@ def effect_for(location: str | None, *, template: Any) -> LocationEffect | None:
 
 
 def location_for_roll(total: int) -> str | None:
-    """The body part a 3d6 Hit Location roll lands on (6E2 p.110 step 1;
-    the table is 6E2 p.111).
+    """The body part a 3d6 Hit Location roll lands on (6E2 p.108 step 1;
+    the table is 6E2 p.109).
 
     `HIT_LOCATION_ROLL` has been in `tables.py` the whole time and nothing
     ever consulted it: no fight this engine has run ever rolled a location.
@@ -99,17 +99,17 @@ def location_for_roll(total: int) -> str | None:
 def killing_damage(body_rolled: int, *, total_defense: int,
                    resistant_defense: int, effect: LocationEffect,
                    stun_multiplier: int = 1) -> tuple[int, int]:
-    """STUN and BODY for a Killing attack at a location (6E2 p.110).
+    """STUN and BODY for a Killing attack at a location (6E2 p.108).
 
     STUN is BODY x STUNx and THEN defenses; BODY is defenses and THEN
     BODYx. The book's worked example: an RKA rolling 13 BODY into the Arms
     (BODYx 1/2) against 3 PD leaves 10, halved to "5 BODY".
 
-    ``stun_multiplier`` is 6E2 p.52's doubling for a target Surprised out
+    ``stun_multiplier`` is 6E2 p.50's doubling for a target Surprised out
     of combat: STUN is doubled before defenses, and with Hit Locations before
     the location's STUN modifier too. Killing STUN already multiplies ahead of
     defenses, so it joins that product and the ordering is satisfied by
-    construction. It NEVER touches BODY -- p.52 doubles STUN.
+    construction. It NEVER touches BODY -- p.50 doubles STUN.
     """
     stun = max(0, int(body_rolled * effect.stun_x) * stun_multiplier
                - total_defense)
@@ -120,11 +120,11 @@ def killing_damage(body_rolled: int, *, total_defense: int,
 def normal_damage(stun_rolled: int, body_rolled: int, *, total_defense: int,
                   effect: LocationEffect,
                   stun_multiplier: int = 1) -> tuple[int, int]:
-    """STUN and BODY for a Normal attack at a location (6E2 p.111).
+    """STUN and BODY for a Normal attack at a location (6E2 p.109).
 
     Both multiply AFTER defenses --- the opposite of Killing STUN.
 
-    Which is exactly why 6E2 p.52's Surprised doubling cannot be folded
+    Which is exactly why 6E2 p.50's Surprised doubling cannot be folded
     into the location multiplier here the way it can for a Killing
     attack: the doubling happens BEFORE defenses and the location's
     nSTUNx after, so the two sit on opposite sides of the subtraction.
@@ -157,7 +157,7 @@ def uses_hit_locations(template: Any, target: Any) -> bool:
 #: GM, exactly as `collapse.COLLAPSE_RADIUS_M` is a judgement about a
 #: footprint the book has no opinion on.
 #:
-#: THE EXAMPLE IS THE ANCHOR (6E2 p.45): only head, arms, shoulders and chest show
+#: THE EXAMPLE IS THE ANCHOR (6E2 p.43): only head, arms, shoulders and chest show
 #: above the rock, so a Hit Location roll of 12 or more strikes the rock and does
 #: no harm. Her rock is cover 2 on this engine's 0-4 scale, and 18 - 3*2 = 12 ---
 #: the FIRST BLOCKED roll, not the last exposed one, which is what "12 or more"
@@ -167,7 +167,7 @@ def uses_hit_locations(template: Any, target: Any) -> bool:
 #: head/torso" for the top band.
 #:
 #: The ordering does the work: `HIT_LOCATION_ROLL` runs head-first (3-5
-#: Head, 9 Shoulder, 10-11 Chest, 14 Thigh, 18 Foot; 6E2 p.111), so a man crouched
+#: Head, 9 Shoulder, 10-11 Chest, 14 Thigh, 18 Foot; 6E2 p.109), so a man crouched
 #: behind something is exposed on the LOW rolls and covered on the high
 #: ones, which is what a roll of 12 or more strikes the rock describes.
 ROLLS_HIDDEN_PER_COVER_LEVEL = 3
@@ -177,8 +177,8 @@ MAX_LOCATION_ROLL = 18
 def landing_finds_cover(attack: Any, *, template: Any) -> bool:
     """Whether THIS hit's Hit Location roll found the cover, not the man.
 
-    6E2 p.45: with Hit Locations, a roll on a covered location hits the
-    cover and does him no damage. An AIMED shot is exempt (6E2 p.111's
+    6E2 p.43: with Hit Locations, a roll on a covered location hits the
+    cover and does him no damage. An AIMED shot is exempt (6E2 p.109's
     Placed Shot chose its location and rolled none), as is a campaign or
     target with no Hit Locations, and a shot with no location dice. The one
     reading the attack door (`actions/base.py`) and the lingering doors
@@ -197,13 +197,13 @@ def landing_finds_cover(attack: Any, *, template: Any) -> bool:
 def exposed_through_cover(roll: int, *, cover_level: int) -> bool:
     """Whether a Hit Location roll finds the man or the thing he is behind.
 
-    A roll above the threshold hits the cover and, per p.45, does no
+    A roll above the threshold hits the cover and, per p.43, does no
     damage to him. Damaging the COVER on such a shot is not modelled here;
     the book's example does not do it either.
     """
     level = max(0, min(4, int(cover_level or 0)))
     if level <= 0:
         return True
-    # STRICTLY LESS THAN: p.45, a roll of 12 or more strikes the rock makes 12 the
+    # STRICTLY LESS THAN: p.43, a roll of 12 or more strikes the rock makes 12 the
     # first blocked roll at cover 2, and 18 - 3*2 is 12.
     return int(roll) < MAX_LOCATION_ROLL - ROLLS_HIDDEN_PER_COVER_LEVEL * level

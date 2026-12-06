@@ -61,7 +61,7 @@ class CombatTemplate:
     # Initiative / DEX ties
     # Was `randomize_dex_ties: bool = False`, declared, defaulted in both
     # templates below, and read by nothing (never wired to acting order).
-    # 6E2 p.21's default for a DEX tie is a contested DEX Roll; grep for
+    # 6E2 p.19's default for a DEX tie is a contested DEX Roll; grep for
     # `randomize_dex_ties` if you're looking for the old flag -- this is
     # where it went, widened to name the GM's stated alternative too.
     #
@@ -90,20 +90,20 @@ class CombatTemplate:
     tie_rule: TieRule
 
     # One-Hit Wonder optional rule
-    # MINOR NPCs, 6E2 p.121-122's optional rules, which is for minor NPCs only (a
+    # MINOR NPCs, 6E2 p.119-120's optional rules, which is for minor NPCs only (a
     # combatant's `minor_hits`; see `kirby_combat/mooks.py`). Each is the
     # campaign's choice. They replace `one_hit_wonder_enabled` /
     # `one_hit_wonder_pct`, which nothing read and which described a STUN
     # threshold the book does not have.
-    #: a minor foe at 0 BODY drops dead (6E2 p.122).
+    #: a minor foe at 0 BODY drops dead (6E2 p.120).
     minor_dead_at_zero_body: bool
     #: whenever a Normal or Killing Damage attack would Stun a minor NPC, he is
-    #: dead instead (6E2 p.122).
+    #: dead instead (6E2 p.120).
     minor_stunned_is_dead: bool
     #: Counting hits: a minor NPC dies to `minor_hits` successful Attack
     #: Rolls, a roll made by N or more counting as N.
     minor_hit_counting: bool
-    #: 6E2 p.51's optional Multiple Attacker Bonus: against attackers who
+    #: 6E2 p.49's optional Multiple Attacker Bonus: against attackers who
     #: Coordinate, the defender is -1 DCV per attacker after the first, down
     #: to 1/2 DCV (`coordination.multiple_attacker_dcv_delta`). The page
     #: calls it "particularly inappropriate" where heroes cut through
@@ -115,17 +115,17 @@ class CombatTemplate:
     killing_stun_mult_base: int         # base before the d3 roll
     killing_stun_mult_fixed: int | None  # None → roll d3; int → fixed value
 
-    # 6E2 p.115's optional Bleeding rules. OFF by default, because the
+    # 6E2 p.113's optional Bleeding rules. OFF by default, because the
     # page itself frames them as a choice -- Where a wounded man gets medical
     # care straight away the Bleeding rules need not be used -- and because every
     # fight this engine has run so far ran without them. A gunfight is the case
     # they were written for; see `resolution/bleeding.py`.
     #
-    # 6E2 p.109's bleeding to DEATH is NOT gated by this and never should
+    # 6E2 p.107's bleeding to DEATH is NOT gated by this and never should
     # be: it is a core rule, it applies only at or below 0 BODY, and it
     # takes BODY rather than STUN.
     use_bleeding_rules: bool
-    #: 6E2 p.45's optional "firing into melee" rule. OFF by default,
+    #: 6E2 p.43's optional "firing into melee" rule. OFF by default,
     #: because the page offers it rather than imposing it --- The GM may treat a
     #: Ranged attack at a man in the middle of a HTH fight under the usual Behind
     #: Cover rules -- and because it can hurt a combatant
@@ -137,15 +137,15 @@ class CombatTemplate:
     # template but `GRITTY_HEROIC` (Peter, 2026-11-27), except Knockdown
     # (`use_knockdown`), which every Heroic template has on in place of
     # Knockback (RULING F5, 2026-12-05).
-    #: 6E2 p.110: BODY taken calls for an EGO Roll, -1 per full 2 BODY of
+    #: 6E2 p.108: BODY taken calls for an EGO Roll, -1 per full 2 BODY of
     #: the hit; a failure costs his next Phase's offensive actions.
     use_wounding: bool
-    #: 6E2 p.113-114: a location's BODY over half (Impaired) or all
+    #: 6E2 p.111-112: a location's BODY over half (Impaired) or all
     #: (Disabled) of his starting BODY. Needs Hit Locations.
     use_impairing_disabling: bool
-    #: 6E2 p.114-115: Impairing and Disabling wounds knock a man down.
+    #: 6E2 p.112-113: Impairing and Disabling wounds knock a man down.
     use_knockdown: bool
-    #: 6E2 p.120: an Attack Roll under half of what he needed does
+    #: 6E2 p.118: an Attack Roll under half of what he needed does
     #: maximum damage.
     use_critical_hits: bool
     #: What a fighter's page shows of her ENEMIES: JUDGED is what she can
@@ -215,7 +215,7 @@ class CombatTemplate:
 #:
 #: END WAS OFF HERE, labelled "optional", and every fight the product ran
 #: used this template --- so nobody ever paid END for anything. The book
-#: says the opposite of optional: 6E2 p.133, in Superheroic games many characters
+#: says the opposite of optional: 6E2 p.131, in Superheroic games many characters
 #: pay END just to keep their Powers up, so END matters a great deal. Peter's
 #: ruling, 2026-10-29: superheroic counts END, for player characters and NPCs
 #: alike. A table that hand-waves it can still say so with its own template.
@@ -248,9 +248,9 @@ RAW_SUPERHEROIC = CombatTemplate(
 
 #: Standard RAW Heroic play (grittier; hit locations and END tracked).
 #:
-#: KNOCKDOWN, NOT KNOCKBACK (RULING F5, controller 2026-12-05): 6E2 p.116
+#: KNOCKDOWN, NOT KNOCKBACK (RULING F5, controller 2026-12-05): 6E2 p.114
 #: has Heroic campaigns generally use Knockdown instead of Knockback, and
-#: p.114 recommends Knockdown only for Heroic play. Knockdown here runs
+#: p.112 recommends Knockdown only for Heroic play. Knockdown here runs
 #: without the Impairing/Disabling effects (`wounds.after_the_wound`): the
 #: thresholds decide it, nothing else of the wound applies. Until 0.44.0
 #: this template threw men back.
@@ -290,7 +290,7 @@ RAW_HEROIC = CombatTemplate(
 #: consumer persists against a fight, so they are stable identifiers
 #: ("6e-superheroic"), not the display `name` field ("RAW Superheroic")
 #: which is prose and may be reworded.
-#: The RAW templates with 6E2 p.121-122's minor-NPC rules on (`mooks.py`):
+#: The RAW templates with 6E2 p.119-120's minor-NPC rules on (`mooks.py`):
 #: to make the game play more like a story or a film. Peter's choice
 #: (2026-10-31) of how a table turns them on, until GM-editable templates.
 CINEMATIC_SUPERHEROIC = replace(
@@ -302,7 +302,7 @@ CINEMATIC_HEROIC = replace(
     minor_dead_at_zero_body=True, minor_stunned_is_dead=True, minor_hit_counting=True,
 )
 
-#: The cinematic templates with 6E2 p.51's Multiple Attacker Bonus on: a
+#: The cinematic templates with 6E2 p.49's Multiple Attacker Bonus on: a
 #: horde that Coordinates is dangerous. Peter's choice (2026-10-31), kept
 #: apart from the cinematic ones because the page itself advises against
 #: the bonus in exactly the games those are for.
@@ -318,7 +318,7 @@ CINEMATIC_HEROIC_GANG = replace(
 #: Western Hero's Gritty Campaign (book p.168; its Historical variant names
 #: Tombstone): all of the optional rules that make play harder and more dangerous.
 #: RAW Heroic with each 6E2 lethality option on, the optional Bleeding rules (6E2
-#: p.115) on, and Knockdown instead of Knockback, which Western Hero p.112 calls
+#: p.113) on, and Knockdown instead of Knockback, which Western Hero p.105 calls
 #: not a good fit for most Western games. Peter, 2026-11-27, for the
 #: O.K. Corral: "gunfights were messy affairs never as cinematic as the
 #: movies". Fumbles are left out: 6E2 has no fumble rule.

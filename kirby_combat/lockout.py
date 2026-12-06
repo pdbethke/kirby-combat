@@ -1,6 +1,6 @@
 """Lockout: a framework slot that, while in use, shuts its siblings out.
 
-6E1 p.388: this Limitation stops him using some or all of his other powers
+6E1 p.386: this Limitation stops him using some or all of his other powers
 while it is in use, most often a Framework slot that bars the other slots where
 it otherwise would not.
 
@@ -12,7 +12,7 @@ fold that feeds it, from the fight's own log.
 WHAT IS BLOCKED --- the driver's ruling, kept: the slots that share the
 in-use Lockout slot's FRAMEWORK, and nothing else. A Lockout outside a
 framework prevents whatever its own text names (cannot be used while he is
-Desolidified, 6E1 p.193), and nothing in a build says which powers that
+Desolidified, 6E1 p.191), and nothing in a build says which powers that
 is in a form an engine can read, so it blocks nothing rather than inventing
 a set; the limitation text still reaches the chooser through the offer's
 `[limited: ...]` label.
@@ -20,7 +20,7 @@ a set; the limitation text still reaches the chooser through the offer's
 WHEN A SLOT IS "IN USE" --- an explicit ruling, because the page does not
 define it beyond the Power's own duration:
 
-- a CONTINUING EFFECT it established is still in force. 6E1 p.388's own
+- a CONTINUING EFFECT it established is still in force. 6E1 p.386's own
   example is a spell bought "Lockout (cannot cast this spell or other spells
   while maintaining Mind Control)": the Mind Control is in use for as long
   as it holds, and its siblings are shut out that whole time;
@@ -29,7 +29,7 @@ define it beyond the Power's own duration:
   when it is used, and no longer.
 
 NOT BUILT: an Entangle bought with Lockout "while the Entangle affects a
-target" (6E1 p.388's Elastic Body Entrapment). Entangle is an Instant
+target" (6E1 p.386's Elastic Body Entrapment). Entangle is an Instant
 Power, so it is in use only as it is used unless its own text extends it,
 and `EntangleApplied` records no source power to hold the extension
 against. Such a slot locks nothing beyond the Segment it fires in.
@@ -49,7 +49,7 @@ def _lockout_ids(actor) -> frozenset[str]:
     From the attack views (which carry the flag, and survive a rebuild from
     a snapshot) AND from the build's own powers: a continuing Mental Power
     such as Mind Control is offered off the build, not off `attacks`, and is
-    the commonest thing a Lockout is "maintaining" (6E1 p.388).
+    the commonest thing a Lockout is "maintaining" (6E1 p.386).
     """
     from kirby_combat.hero_view import _has_modifier
 
@@ -111,7 +111,7 @@ def blocked_lockout_ids(session: "CombatSession", actor) -> frozenset[str]:
 
     The shape `enumerate_actions(blocked_lockout_ids=...)` wants --- the
     sibling set, NOT including the locked-to slot itself, which stays
-    usable (6E1 p.388 prevents "his other powers").
+    usable (6E1 p.386 prevents "his other powers").
     """
     in_use = in_use_lockout_ids(session, actor)
     if not in_use:

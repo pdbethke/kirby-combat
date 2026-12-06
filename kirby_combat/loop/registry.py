@@ -60,14 +60,14 @@ class UnresolvableAction(Exception):
 
 class RefusedWhileHeld(UnresolvableAction):
     """A Grabbed man chose what the book refuses him by default: a maneuver
-    other than Strike, or movement (RULINGS F16, F17; 6E2 codex p.65, p.68).
+    other than Strike, or movement (RULINGS F16, F17; 6E2 p.63, p.66).
     An `UnresolvableAction`, so `on_unresolvable` treats it as one."""
 
     def __init__(self, kind: str, action_id: str, holder_id: str) -> None:
         Exception.__init__(
             self, f"{kind!r} ({action_id!r}) refused: he is held by "
             f"{holder_id!r}, and a Grabbed man uses no maneuver but Strike and "
-            "no movement (6E2 codex p.65, p.68)")
+            "no movement (6E2 p.63, p.66)")
         self.kind, self.action_id, self.holder_id = kind, action_id, holder_id
 
 

@@ -7,20 +7,20 @@ timeline (see its docstring — Lightning Reflexes' Phase restriction and
 Block's "acts first" priority had both stood as documented no-ops until
 something drove the clock; this is that something).
 
-6E2 p.18, "SEGMENT": in a Segment, the men who have a Phase act in DEX order —
+6E2 p.16, "SEGMENT": in a Segment, the men who have a Phase act in DEX order —
 and DEX is counted among the characters PRESENT, not per-fight, which is why
 `run_segment` resolves ONE scene-wide order across every session in the
 Encounter even though this example only uses one.
 
 Three combatants, one Scene, one Encounter, one Turn:
 
-  Vex     — SPD 4, DEX 16, with Lightning Reflexes (6E1 p.116) bought
+  Vex     — SPD 4, DEX 16, with Lightning Reflexes (6E1 p.114) bought
             SINGLE-scope for "Shuriken" only. Electing the bonus is the
             book's own example: DEX 16 + 6 = effective 22, enough to act
             before a DEX 20 rival — Segment 3 shows that beat happening.
             Segment 6 shows the OTHER half of the same rule: electing
             the bonus for one Action forfeits the rest of the Phase
-            (nothing else: no movement, no acrobatics, no other Action, 6E1 p.116(c)).
+            (nothing else: no movement, no acrobatics, no other Action, 6E1 p.114(c)).
             Vex elects it, then a different action is declared anyway —
             `apply_event` raises, caught and printed here rather than
             left to crash the example, because the raise IS the point.
@@ -30,18 +30,18 @@ Three combatants, one Scene, one Encounter, one Turn:
             something visible to restore.
 
 The loop below drives Segments 1 through 12 of Turn 1 (a full Turn,
-6E2 p.18: twelve Segments make a Turn), prints who has a Phase each
+6E2 p.16: twelve Segments make a Turn), prints who has a Phase each
 Segment (most are empty — SPD 3/4 combatants don't act every Segment),
 then calls `Encounter.advance_segment` once more to show the Segment 12
 -> Turn 2 Segment 1 wrap and the free Post-Segment 12 Recovery
-(6E2 p.131) that fires on it.
+(6E2 p.129) that fires on it.
 
 Exercises:
   - Encounter.run_segment / Encounter.scene_acting_order / Encounter.acts_first
   - Encounter.advance_segment (the wrap + Post-Segment 12 Recovery)
   - ActionIntent(elect_lightning_reflexes=...), talents/lightning_reflexes.py
   - session.apply.apply_event raising on the Lightning Reflexes Phase
-    restriction (6E1 p.116(c))
+    restriction (6E1 p.114(c))
   - Campaign / World / Scene / Scene.place_combatant
 
 May import kirby_cost (LightningReflexesAll, the real oracle-validated
@@ -93,7 +93,7 @@ def rule(title: str) -> None:
 
 # ── A tiny, deterministic dice roller ────────────────────────────────────
 #
-# `RAW_SUPERHEROIC.tie_rule` is `TieRule.DEX_ROLL` (6E2 p.21's own
+# `RAW_SUPERHEROIC.tie_rule` is `TieRule.DEX_ROLL` (6E2 p.19's own
 # default rule), and `resolve_acting_order` calls its `roller` once per
 # combatant with a Phase that Segment — regardless of whether a tie
 # actually occurs (see timeline.py's docstring: "called exactly once per
@@ -169,7 +169,7 @@ def _char_values(
 def show_acting_order(encounter: Encounter, segment: int) -> None:
     print(f"\n  Segment {segment}:")
     if not encounter.scene_acting_order:
-        print("    (no one has a Phase this Segment — SPD chart, 6E2 p.18)")
+        print("    (no one has a Phase this Segment — SPD chart, 6E2 p.16)")
         return
     for i, slot in enumerate(encounter.scene_acting_order, start=1):
         bonus_note = ""
@@ -194,10 +194,10 @@ def main() -> None:
             ocv=6, dcv=6, omcv=3, dmcv=3, spd=4, dex=16, ego=10, int_=10,
             str_=13, con=15, pre=13, rec=6, pd=6, ed=6, stun=25, body=12, end=30,
         ),
-        # 6E1 p.116, verbatim example: DEX 16 with +6 Lightning Reflexes acts on
+        # 6E1 p.114, verbatim example: DEX 16 with +6 Lightning Reflexes acts on
         # 22, ahead of a man with DEX 20. SINGLE scope, so
         # only "Shuriken" gets the bonus — and only "Shuriken" may be
-        # declared in a Phase where the bonus is elected (6E1 p.116(c)).
+        # declared in a Phase where the bonus is elected (6E1 p.114(c)).
         talents=[_lightning_reflexes_talent(
             levels=6, option_id="SINGLE", option_alias="Shuriken")],
     )
@@ -218,7 +218,7 @@ def main() -> None:
 
     # Battered on purpose: STUN and END already spent (a prior Segment's
     # fighting, off-page) so the Post-Segment 12 Recovery has something
-    # visible to restore (6E2 p.131).
+    # visible to restore (6E2 p.129).
     bruiser = StatBlockCombatant(
         id="bruiser", name="The Bruiser",
         ocv=5, dcv=4, omcv=2, dmcv=2, spd=3, dex=13, ego=10, int_=10,
@@ -248,7 +248,7 @@ def main() -> None:
         scene=scene, template=RAW_SUPERHEROIC,
     ).start(), TERMS)
 
-    # Segment 1, not the usual Segment-12 combat-start default (6E2 p.20)
+    # Segment 1, not the usual Segment-12 combat-start default (6E2 p.18)
     # — this example wants to walk EVERY Segment of Turn 1 in order, and
     # Encounter.segment's own default exists for the more common case of
     # joining a fight already in progress.
@@ -259,7 +259,7 @@ def main() -> None:
                         template=RAW_SUPERHEROIC, worlds=[world])
 
     # `CombatSession.create` hardcodes its Timeline to Turn 1, Segment 12
-    # (6E2 p.20's combat-start default) — but `Encounter.run_segment`
+    # (6E2 p.18's combat-start default) — but `Encounter.run_segment`
     # brings a session's `Timeline.segment`/`turn` into step with the
     # Encounter's own every time it runs (see `encounter.py`'s
     # `run_segment` docstring), so the very first `run_segment` call
@@ -292,7 +292,7 @@ def main() -> None:
             intents["talon"] = ActionIntent("Strike")
         elif segment == 6:
             # Same election again — this time to show the OTHER half of
-            # 6E1 p.116(c) biting: electing the bonus for "Shuriken" costs
+            # 6E1 p.114(c) biting: electing the bonus for "Shuriken" costs
             # the rest of the Phase.
             intents["vex"] = ActionIntent("Shuriken", elect_lightning_reflexes=True)
             intents["talon"] = ActionIntent("Strike")
@@ -310,7 +310,7 @@ def main() -> None:
         show_acting_order(encounter, segment)
 
         if segment == 6:
-            # 6E1 p.116(c): Lightning Reflexes covers only the Action or maneuver
+            # 6E1 p.114(c): Lightning Reflexes covers only the Action or maneuver
             # it was bought for, and nothing else: no movement, no acrobatics, no
             # other Action. Vex elected the bonus for "Shuriken" above; declaring
             # "Move" instead must be refused.
@@ -327,7 +327,7 @@ def main() -> None:
             try:
                 apply_event(fight, bad_declare)
             except ValueError as exc:
-                print(f"      REFUSED (6E1 p.116(c)): {exc}")
+                print(f"      REFUSED (6E1 p.114(c)): {exc}")
             else:
                 raise AssertionError(
                     "expected the Lightning Reflexes Phase restriction to fire"
@@ -359,14 +359,14 @@ def main() -> None:
             # is now on -- see the comment above section 3's loop.
 
     # ── 4. The Segment 12 -> Turn 2 Segment 1 wrap ───────────────────────
-    rule("THE WRAP — Segment 12 -> Turn 2, Segment 1 (6E2 p.18)")
+    rule("THE WRAP — Segment 12 -> Turn 2, Segment 1 (6E2 p.16)")
     print(f"\n  Before: Turn {encounter.turn}, Segment {encounter.segment}")
     before = {c.id: c for c in encounter.sessions[0].combatants.values()}
     show_vitals("vex", before["vex"])
     show_vitals("talon", before["talon"])
     show_vitals("bruiser", before["bruiser"])
 
-    # 6E2 p.131, "POST-SEGMENT 12 RECOVERY": after Segment 12 of every Turn,
+    # 6E2 p.129, "POST-SEGMENT 12 RECOVERY": after Segment 12 of every Turn,
     # everyone, Stunned men included, takes a free Post-Segment 12 Recovery.
     # Fires as part of this one call, on the wrap branch only.
     encounter = encounter.advance_segment(roller=None, campaign=campaign)

@@ -4,8 +4,8 @@ The engine could Grab, and a Grab changed nothing about anyone's combat
 ability afterwards --- which makes grappling strictly free, and so never
 worth doing to anybody you could simply shoot instead.
 
-Western Hero p.104, the genre book for the western benchmarks, prices the
-hold exactly, and 6E2 p.64-66 agrees:
+Western Hero p.97, the genre book for the western benchmarks, prices the
+hold exactly, and 6E2 p.62-64 agrees:
 
     while the hold lasts both men are at 1/2 DCV; the grabber keeps full OCV
     against his victim, the victim is at -3 OCV against the grabber, and each
@@ -23,7 +23,7 @@ no-op:
   * -3 OCV victim -> grabber   -- delta
 
 THE FACTORS ARE 0.5 AND 1.0 AND NOTHING ELSE. `cv_modifiers.apply_cv_factor`
-is 6E2 p.39's halving and refuses any other value, which is the check
+is 6E2 p.37's halving and refuses any other value, which is the check
 that keeps a "reasonable" 0.75 out of the rules.
 
 THIS MODULE HOLDS NO STATE. It is handed a reader --- anything answering
@@ -36,11 +36,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-#: 6E2 p.39's single halving, the only factor this file ever produces.
+#: 6E2 p.37's single halving, the only factor this file ever produces.
 _HALF = 0.5
 _NONE = 1.0
 
-#: Western Hero p.104: the victim is at -3 OCV against the grabber.
+#: Western Hero p.97: the victim is at -3 OCV against the grabber.
 _VICTIM_OCV_VS_GRABBER = -3
 
 
@@ -83,7 +83,7 @@ def grab_cv(holds: HoldReader, *, attacker: str, target: str) -> GrabCV:
     attacker_held_by_target = holds.grabbed_by(attacker) == target
 
     if attacker_grabber_of_target:
-        # The grabber keeps full OCV against the victim (Western Hero p.104). Stated rather
+        # The grabber keeps full OCV against the victim (Western Hero p.97). Stated rather
         # than left to the default so a later halving cannot creep in.
         return GrabCV(ocv_factor=_NONE, dcv_factor=dcv, ocv_delta=0)
     if attacker_held_by_target:
@@ -92,7 +92,7 @@ def grab_cv(holds: HoldReader, *, attacker: str, target: str) -> GrabCV:
 
     attacker_in_a_hold = (
         holds.grabbed_by(attacker) is not None or holds.is_grabbing(attacker))
-    # Each is at 1/2 OCV against anyone else (Western Hero p.104) -- the man in a hold is
+    # Each is at 1/2 OCV against anyone else (Western Hero p.97) -- the man in a hold is
     # the one penalised, whoever he is shooting at.
     return GrabCV(ocv_factor=_HALF if attacker_in_a_hold else _NONE,
                   dcv_factor=dcv)
@@ -125,7 +125,7 @@ class session_holds:                                  # noqa: N801
             for other in getattr(self._session, "combatants", {})
         )
 
-#: 6E2 p.45 leaves the figure to the GM --- By how many are fighting, how fast
+#: 6E2 p.43 leaves the figure to the GM --- By how many are fighting, how fast
 #: they move about and how big they are. Its own Behind Cover example on the same
 #: page prices a rock that "protects roughly half of the hero" at -2 OCV, and one
 #: man held in front of another is the same shape of obstruction. A judgement, and
@@ -135,7 +135,7 @@ DEFAULT_MELEE_COVER_OCV = -2
 
 @dataclass(frozen=True)
 class MeleeCover:
-    """The bodies between a shooter and his target (6E2 p.45).
+    """The bodies between a shooter and his target (6E2 p.43).
 
     `other_body` is the man the GM nominates as the alternative target.
     The page makes that a judgement (the GM picks which fighter the shot might
@@ -155,7 +155,7 @@ class MeleeCover:
         """Whether this shot may have hit the other man instead.
 
         If the shot misses only because of the Behind Cover penalty (by no more
-        than the penalty) (6E2 p.45).
+        than the penalty) (6E2 p.43).
 
         A CLOSED BAND, and both ends matter. `missed_by <= 0` is a hit and
         strays nowhere. A miss by MORE than the penalty missed on its own
@@ -196,7 +196,7 @@ def _known(holds: HoldReader) -> tuple[str, ...]:
 
 
 def stray_ocv(*, base_ocv: int, effective_ocv: int) -> int:
-    """The OCV for the second roll (6E2 p.45).
+    """The OCV for the second roll (6E2 p.43).
 
     With his base OCV only, without Skill Levels, maneuvers or other bonuses
     --- so the whole modified figure is discarded, whether it was better than

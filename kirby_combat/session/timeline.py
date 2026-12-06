@@ -18,9 +18,9 @@ class ActionIntent:
     """What a combatant is about to do, as declared before final ordering.
 
     `is_mental` makes a mental action order on EGO rather than DEX (APG
-    p.50, see `ordering_value`); `elect_lightning_reflexes` makes Lightning
+    p.48, see `ordering_value`); `elect_lightning_reflexes` makes Lightning
     Reflexes raise effective DEX for the specific action it was bought for
-    (6E1 p.116, see `ordering_value` and `talents/lightning_reflexes.py`).
+    (6E1 p.114, see `ordering_value` and `talents/lightning_reflexes.py`).
     """
     action_type: str
     is_mental: bool = False
@@ -38,7 +38,7 @@ class ActingSlot:
     ego: int
     has_acted: bool = False
     intent: ActionIntent | None = None
-    #: Lightning Reflexes (6E1 p.116), captured from the combatant's BUILD at
+    #: Lightning Reflexes (6E1 p.114), captured from the combatant's BUILD at
     #: provisional-order time -- not applied yet, because whether any grant
     #: here actually applies depends on the declared ActionIntent, which
     #: isn't known until `resolve_acting_order`. See `ordering_value`, which
@@ -57,7 +57,7 @@ class HeldAction:
 
 @dataclass(frozen=True)
 class AbortWindow:
-    """One standing Abort and the two windows 6E2 p.24 gives it.
+    """One standing Abort and the two windows 6E2 p.22 gives it.
 
     "HOW TO ABORT AN ACTION": once a character aborts he may not Abort again or
     do anything else until the Phase he gave up has gone by (the LOCKOUT,
@@ -88,9 +88,9 @@ class Timeline:
     #: bonus Phase (`SegmentAdvanced`) or he spends that Phase
     #: (`PhaseSpent`). A man appears here at most once: aborting again
     #: replaces the old window, which is the book's or until he Aborts to
-    #: something else (6E2 p.24).
+    #: something else (6E2 p.22).
     aborts: dict[str, AbortWindow] = field(default_factory=dict)
-    #: Carried Block "acts first" priority (6E2 p.60): blocker_id ->
+    #: Carried Block "acts first" priority (6E2 p.58): blocker_id ->
     #: attacker_id. It lives HERE, on the timeline `apply_event` writes,
     #: rather than only on `Encounter.acts_first`, because it is fight
     #: state that has to survive a rehydration: the rule holds whether or
@@ -106,7 +106,7 @@ class Timeline:
 
     @property
     def aborted_this_phase(self) -> frozenset[str]:
-        """Who is inside an Abort's LOCKOUT right now (6E2 p.24).
+        """Who is inside an Abort's LOCKOUT right now (6E2 p.22).
 
         Was a stored set that nothing ever cleared, so one Dodge locked a
         man out of aborting for the rest of the fight. Now derived from
@@ -120,9 +120,9 @@ class Timeline:
 
 
 def _tie_key(c: StatBlockCombatant) -> tuple[int, int]:
-    """The 6E2 p.21 tie ladder: highest INT first, then highest PRE.
+    """The 6E2 p.19 tie ladder: highest INT first, then highest PRE.
 
-    Quoting p.21: the GM may skip the DEX Roll and let the higher INT act
+    Quoting p.19: the GM may skip the DEX Roll and let the higher INT act
     first, then the higher PRE if INT ties.
 
     Note this is the book's *alternative* to a contested DEX Roll, not the
@@ -148,13 +148,13 @@ def build_provisional_order_for_segment(
     Combatants without a phase in this segment (per SPD chart) are excluded.
     This is a provisional pass because a final order can depend on what
     action a combatant is about to take -- mental actions order on EGO
-    rather than DEX (APG p.50), and Lightning Reflexes raises effective DEX
-    only for the specific action it was bought for (6E1 p.116) -- neither of
+    rather than DEX (APG p.48), and Lightning Reflexes raises effective DEX
+    only for the specific action it was bought for (6E1 p.114) -- neither of
     which is knowable from stats alone. Feed this list's slots, together
     with any declared intents, to `resolve_acting_order` to get the final
     order (DEX ties included).
 
-    `int_tiebreak`/`pre_tiebreak` are captured here (per 6E2 p.21's tie
+    `int_tiebreak`/`pre_tiebreak` are captured here (per 6E2 p.19's tie
     ladder) so `resolve_acting_order` can break ties without re-reading
     stats.
 
@@ -199,7 +199,7 @@ def slot_for(combatant: StatBlockCombatant, segment: int) -> ActingSlot:
     that is the SPD chart's question and the callers ask it (or, for a
     restored order, the log has already answered it).
 
-    Lightning Reflexes (6E1 p.116) is BUILD data (levels, bought scope) --
+    Lightning Reflexes (6E1 p.114) is BUILD data (levels, bought scope) --
     read here, while the combatant is in hand, so `ordering_value` doesn't
     need a participant reference later (see `ActingSlot.
     lightning_reflexes_grants`). `hero` is absent on a flat
@@ -237,11 +237,11 @@ def restore_acting_order(
     combatants had a Phase in this Segment; deciding that again would be a
     second ruling on the same question, and a combatant whose SPD was
     Drained after the order was resolved would silently vanish from an
-    order he is already standing in (6E2 p.20's "changes in SPD" do not
+    order he is already standing in (6E2 p.17's "changes in SPD" do not
     retroactively unmake a Phase already resolved).
 
     `intents` are NOT derived and must be supplied: a declared intent
-    changes what the slot MEANS, not just how it sorted --- 6E1 p.116(c)
+    changes what the slot MEANS, not just how it sorted --- 6E1 p.114(c)
     forbids a man who elected Lightning Reflexes for one named Action from
     doing anything else that Phase, and that rule is enforced off
     `ActingSlot.intent`. A restored order without them is an order under
@@ -269,7 +269,7 @@ def restore_acting_order(
 def ordering_value(slot: "ActingSlot") -> int:
     """The characteristic a slot's *acting order* is decided on.
 
-    APG p.50: mental combat and mental powers let EGO decide who goes first --
+    APG p.48: mental combat and mental powers let EGO decide who goes first --
     so a mental action orders on EGO, not DEX, even though
     the same combatant's physical actions in another segment still order
     on DEX. Whether a given slot is a mental action is per-declared-intent
@@ -277,22 +277,22 @@ def ordering_value(slot: "ActingSlot") -> int:
     punch still orders on DEX.
 
     Non-mental slots order on `dex_at_phase` PLUS Lightning Reflexes' bonus
-    (6E1 p.116) when the intent elected it (`ActionIntent.
+    (6E1 p.114) when the intent elected it (`ActionIntent.
     elect_lightning_reflexes`) and the combatant's bought scope covers this
     action (`ActingSlot.lightning_reflexes_grants`, captured at provisional
     time -- see `build_provisional_order_for_segment`). An intent-less slot
-    gets no bonus: electing the bonus is the whole point (6E1 p.116(c) --
+    gets no bonus: electing the bonus is the whole point (6E1 p.114(c) --
     it costs the rest of the Phase), so it is never applied silently.
 
     This is initiative ONLY -- it must never reach `dex_roll_target`
-    (session/tie_rule.py), which 6E1 p.116 requires stay on printed DEX
+    (session/tie_rule.py), which 6E1 p.114 requires stay on printed DEX
     (his Agility Skill Rolls stay at 12-).
 
     A mental intent never gets the Lightning Reflexes bonus applied here,
     even when elected and even when the build has a matching grant --
     ordering runs on EGO instead. `talents/lightning_reflexes.py`'s
     `restriction_for_slot` mirrors this exact rule (via
-    `_bonus_applied_by_ordering`) before enforcing 6E1 p.116(c)'s Phase
+    `_bonus_applied_by_ordering`) before enforcing 6E1 p.114(c)'s Phase
     forfeiture, so a mental actor who elected the bonus is never
     restricted for a bonus that was never actually applied.
     """
@@ -316,7 +316,7 @@ def resolve_acting_order(
     """Resolve a provisional order into the final acting order for a segment.
 
     `acts_first` maps blocker_id -> attacker_id: a successful Block (6E2
-    p.60, "ACTING FIRST") lets the blocker acts first whatever the DEX in the
+    p.58, "ACTING FIRST") lets the blocker acts first whatever the DEX in the
     next Segment where both his Phase and the attacker's Phase fall -- and the
     book is explicit that it holds whether or not the attacker attacks him
     again, so it is consulted purely off who has a Phase this Segment, never off
@@ -328,7 +328,7 @@ def resolve_acting_order(
     Block priority is implemented here as an ABSOLUTE leading sort key,
     checked before `ordering_value` is even read -- it outranks the mental
     EGO ordering and the INT/PRE tie ladder for every combatant with a
-    Phase this Segment, not only against the named attacker. 6E2 p.60 only
+    Phase this Segment, not only against the named attacker. 6E2 p.58 only
     says the blocker acts "regardless of relative DEX", which reads
     pairwise against the attacker; the books do not settle whether the
     priority is pairwise (only leapfrogs the named attacker) or absolute
@@ -350,7 +350,7 @@ def resolve_acting_order(
     Ordering: the leading key is Block priority (above); within that,
     `ordering_value` decides (printed DEX, or EGO for a declared mental
     action, plus any applied Lightning Reflexes bonus); DEX ties are then
-    broken per `tie_rule` -- 6E2 p.21's default is a contested DEX Roll
+    broken per `tie_rule` -- 6E2 p.19's default is a contested DEX Roll
     (TieRule.DEX_ROLL); the GM's stated alternative is highest INT then PRE
     (TieRule.INT_THEN_PRE, the higher INT acts first, then the higher PRE if
     INT ties); TieRule.RANDOM is not from the books -- it is the campaign
@@ -407,7 +407,7 @@ def resolve_acting_order(
         for s in slots:
             if roller is None:
                 raise ValueError("TieRule.DEX_ROLL requires a roller callable")
-            # 6E2 p.21: whoever makes his DEX Roll by more goes first -- score is
+            # 6E2 p.19: whoever makes his DEX Roll by more goes first -- score is
             # margin of success. `dex_at_phase` is printed DEX as captured by
             # `build_provisional_order_for_segment`, satisfying
             # `dex_roll_target`'s "callers MUST pass printed DEX" contract.
@@ -420,7 +420,7 @@ def resolve_acting_order(
             # declared as `template.randomize_dex_ties` and never wired up.
             tie_scores[s.combatant_id] = _sum_roll(roller())
 
-    # Block priority (6E2 p.60), as this engine implements it (absolute,
+    # Block priority (6E2 p.58), as this engine implements it (absolute,
     # not pairwise -- see this function's docstring), must be the LEADING
     # sort key -- ahead of `ordering_value` (which is itself ahead of the
     # INT/PRE tie ladder). 0 sorts before 1, so a combatant with a
@@ -434,10 +434,10 @@ def resolve_acting_order(
         target = acts_first.get(combatant_id)
         return 0 if (target is not None and target in ids_present) else 1
 
-    # Primary ordering: `ordering_value` (APG p.50 -- EGO for a declared
+    # Primary ordering: `ordering_value` (APG p.48 -- EGO for a declared
     # mental action, printed DEX otherwise, see that function's docstring).
     # DEX-tie tie-breaking (INT/PRE ladder, DEX Roll, RANDOM) is unchanged
-    # by this and still keys off printed DEX/`dex_at_phase` -- APG p.50
+    # by this and still keys off printed DEX/`dex_at_phase` -- APG p.48
     # only relocates who's compared on what for the *primary* sort.
     if tie_rule is TieRule.INT_THEN_PRE:
         key = lambda s: (_block_priority_rank(s.combatant_id), -ordering_value(s),
@@ -465,7 +465,7 @@ def build_acting_order_for_segment(
     intents to declare. See `build_provisional_order_for_segment` and
     `resolve_acting_order` for the two-phase split this wraps.
 
-    `acts_first` (6E2 p.60) is forwarded to `resolve_acting_order` as-is
+    `acts_first` (6E2 p.58) is forwarded to `resolve_acting_order` as-is
     and is read-only here -- this function never mutates it. A Segment
     can spend an `acts_first` entry (see `resolve_acting_order`'s
     docstring for the "same Segment" condition); callers who need to know
@@ -487,9 +487,9 @@ def consume_block_priority(
     combatants: Iterable[StatBlockCombatant],
     segment: int,
 ) -> dict[str, str]:
-    """Spend any `acts_first` (6E2 p.60) entries usable in `segment`.
+    """Spend any `acts_first` (6E2 p.58) entries usable in `segment`.
 
-    6E2 p.60: a successful Block's "act first" priority is good for the
+    6E2 p.58: a successful Block's "act first" priority is good for the
     next Segment in which both the blocker's and the attacker's Phases
     fall -- one shared Segment, not a standing advantage. It holds whether
     or not the attacker attacks him again, so an entry is spent

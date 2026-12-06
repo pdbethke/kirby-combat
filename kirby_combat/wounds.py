@@ -6,7 +6,7 @@ follow from BODY taken, called by `recording.resolve_attack_in_session`
 right after `impact.after_the_blow` and before the row, so the row can say
 what the wound did.
 
-**WOUNDING (6E2 p.110, `CombatTemplate.use_wounding`).** any BODY damage calls
+**WOUNDING (6E2 p.108, `CombatTemplate.use_wounding`).** any BODY damage calls
 for an EGO Roll at -1 per full 2 BODY taken; a failure means no offensive
 action in his next Phase (no shooting, no striking back, no offensive
 maneuver), though he may still take cover, Dodge or use any neutral or
@@ -15,7 +15,7 @@ defensive maneuver.
   * RULING (Peter, 2026-11-27): the BODY is THIS hit's, not the running
     total.
   * A 3 always makes a Characteristic Roll and an 18 always fails it
-    (6E1 p.57).
+    (6E1 p.55).
   * The flinch is read back off the log: a failed roll on a row, and no
     `PhaseSpent` of his since. Recorded rather than held, so a replay
     lands on the same menu.
@@ -25,7 +25,7 @@ defensive maneuver.
     Set is aiming and a Held Action waits to attack, and both are the
     offence the page takes away.
 
-**IMPAIRING AND DISABLING (6E2 p.113-114, `use_impairing_disabling`, with
+**IMPAIRING AND DISABLING (6E2 p.111-112, `use_impairing_disabling`, with
 Hit Locations).** BODY done to one area that is more than half his total BODY
 Impairs that area; more than his total BODY, Disabled. The BODY is the hit's
 BODY taken, after defenses and the location's BODYx (Western Hero p.154: "after
@@ -34,15 +34,15 @@ campaign book these fights run under:
 
   * HEAD: Knocked Out (to -10 STUN), and -2 to his CVs after.
   * HANDS, ARMS, SHOULDERS: -3 OCV with any attack made with that arm
-    (6E2 p.113) --- a gun held in that hand, or in both (`grips`).
+    (6E2 p.111) --- a gun held in that hand, or in both (`grips`).
   * CHEST, STOMACH, VITALS: no Post-Segment 12 Recovery.
   * THIGHS, LEGS, FEET: -2 DCV and Running halved.
 
   RULING (Peter, 2026-11-27): head and torso effects only on a failed CON
-  Roll (6E2 p.113: for the head and torso the Impairment applies only if he
+  Roll (6E2 p.111: for the head and torso the Impairment applies only if he
   fails a CON Roll), never outright death. Duration: 1d6 on the Impairment
   Table (1 Turn, 1 Minute, 5 Minutes, 1 Hour, 5 Hours, 1 Day). A Disabling
-  wound lasts the fight; its long-term result (6E2 p.114's tables) is recorded
+  wound lasts the fight; its long-term result (6E2 p.112's tables) is recorded
   on the row, not applied here.
 
 **WHICH ARM (rulings, Peter 2026-11-27).** 6E has no facing rule for a
@@ -64,13 +64,13 @@ from typing import TYPE_CHECKING, Any, Iterable
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: 6E2 p.110: -1 "for every full 2 BODY".
+#: 6E2 p.108: -1 "for every full 2 BODY".
 BODY_PER_POINT = 2
 
-#: 6E1 p.57.
+#: 6E1 p.55.
 ALWAYS_MAKES, ALWAYS_FAILS = 3, 18
 
-#: Neutral or defensive: what a flinching man may still do (6E2 p.110
+#: Neutral or defensive: what a flinching man may still do (6E2 p.108
 #: names moving to cover and Dodge; any other neutral or defensive maneuver).
 #: Movement, getting up, recovering, tending the dying and
 #: getting out of a hold are neither offence nor attack.
@@ -91,7 +91,7 @@ WOUND = "wound"
 KNOCKDOWN = "knockdown"
 
 HEAD, ARM, TORSO, LEG = "head", "arm", "torso", "leg"
-#: 6E2 p.113's areas, by the Hit Location table's names (`tables`).
+#: 6E2 p.111's areas, by the Hit Location table's names (`tables`).
 REGION = {
     "Head": HEAD,
     "Hand": ARM, "Arm": ARM, "Shoulder": ARM,
@@ -100,8 +100,8 @@ REGION = {
 }
 IMPAIRED, DISABLED = "impaired", "disabled"
 
-#: 6E2 p.113's Impairment Table, 1d6 -> how long, in Segments (a Turn is
-#: 12 Segments, 6E2 p.18). Everything past a Turn outlasts any fight.
+#: 6E2 p.111's Impairment Table, 1d6 -> how long, in Segments (a Turn is
+#: 12 Segments, 6E2 p.16). Everything past a Turn outlasts any fight.
 IMPAIRMENT_SEGMENTS = {1: 12, 2: 60, 3: 300, 4: 3600, 5: 18000, 6: 86400}
 IMPAIRMENT_LABEL = {1: "1 Turn", 2: "1 Minute", 3: "5 Minutes", 4: "1 Hour",
                     5: "5 Hours", 6: "1 Day"}
@@ -133,7 +133,7 @@ def characteristic_roll_of(combatant: Any, characteristic: str) -> int:
 
 
 def wounding_target(combatant: Any, *, body_taken: int) -> int:
-    """The EGO Roll a man makes after taking ``body_taken`` BODY (6E2 p.110)."""
+    """The EGO Roll a man makes after taking ``body_taken`` BODY (6E2 p.108)."""
     return characteristic_roll_of(combatant, "EGO") - int(body_taken) // BODY_PER_POINT
 
 
@@ -157,7 +157,7 @@ def wounding_check(session: "CombatSession", target_id: str, body_taken: int, *,
 
 
 def severity(body_taken: int, starting_body: int) -> str | None:
-    """IMPAIRED over half his BODY, DISABLED over all of it (6E2 p.113)."""
+    """IMPAIRED over half his BODY, DISABLED over all of it (6E2 p.111)."""
     if body_taken > starting_body:
         return DISABLED
     if 2 * body_taken > starting_body:
@@ -192,9 +192,9 @@ def after_the_wound(session: "CombatSession", attack: Any, result: Any, *,
                     out[FELL] = [target_id]
     elif template.use_knockdown and result.location and body_taken > 0:
         # KNOCKDOWN WITHOUT THE WOUND EFFECTS (RULING F5, the Heroic
-        # template; 6E2 p.114, p.116). Knockdown is together with the Hit
+        # template; 6E2 p.112, p.114). Knockdown is together with the Hit
         # Location Table and is decided by whether the hit is an Impairing
-        # or a Disabling wound; those are THRESHOLDS (6E2 p.113: over half,
+        # or a Disabling wound; those are THRESHOLDS (6E2 p.111: over half,
         # over all of his starting BODY at the location). RULING
         # (implementer, batch C item 2): the thresholds decide Knockdown
         # whether or not the campaign applies the Impairing/Disabling
@@ -218,9 +218,9 @@ def after_the_wound(session: "CombatSession", attack: Any, result: Any, *,
 
 
 def knocked_down_on(row: dict) -> bool:
-    """Whether the blow this row records Knocked him Down (6E2 p.114): under
+    """Whether the blow this row records Knocked him Down (6E2 p.112): under
     the Impairing/Disabling rule (`wound["knockdown"]`) or on its own
-    (`KNOCKDOWN`). RULING (fix round 1, I2): "did Knockdown" (6E2 p.72) is
+    (`KNOCKDOWN`). RULING (fix round 1, I2): "did Knockdown" (6E2 p.70) is
     the man going down; an Impairing hit he keeps his feet against (a made
     DEX Roll) knocked nobody down, though he gives ground."""
     alone = row.get(KNOCKDOWN)
@@ -231,13 +231,13 @@ def knocked_down_on(row: dict) -> bool:
     return bool(down is not None and down["fell"])
 
 
-#: 6E2 p.114: an Impairing wound makes him retreat 2 m.
+#: 6E2 p.112: an Impairing wound makes him retreat 2 m.
 IMPAIRING_RETREAT_M = 2.0
 
 
 def knockdown(session, wound: dict, *, attacker_id: str, body_rolled: int,
               starting_body: int, roller, template) -> tuple["CombatSession", dict]:
-    """6E2 p.114: an Impairing wound is a 2 m retreat and a DEX Roll or fall;
+    """6E2 p.112: an Impairing wound is a 2 m retreat and a DEX Roll or fall;
     a Disabling one puts him down and back 1 m per BODY rolled on the dice
     over his starting BODY (RULING F12, controller 2026-12-05: build both
     movements). The book's example: 14 BODY rolled against a 10 BODY man,
@@ -317,7 +317,7 @@ def _knock_out(session, target_id: str, by_id: str):
 
 
 def flinching(session: "CombatSession", combatant_id: str) -> bool:
-    """Whether a failed Wounding roll still takes his offence (6E2 p.110).
+    """Whether a failed Wounding roll still takes his offence (6E2 p.108).
 
     From the last failed roll against him until he spends a Phase.
     """
@@ -478,7 +478,7 @@ def active_wounds(session, combatant_id: str) -> list[dict]:
 
 
 def arm_ocv_delta(session, attacker_id: str, power: Any) -> int:
-    """-3 OCV for an attack with a weapon in an impaired arm (6E2 p.113)."""
+    """-3 OCV for an attack with a weapon in an impaired arm (6E2 p.111)."""
     from kirby_combat.grips import BOTH
 
     sides = {w.get("side") for w in active_wounds(session, attacker_id)
@@ -507,5 +507,5 @@ def wound_cv_modifiers(session, combatant_id: str) -> dict[str, float]:
 
 
 def no_post_twelve_recovery(session, combatant_id: str) -> bool:
-    """A torso wound: no Post-Segment 12 Recovery (6E2 p.113)."""
+    """A torso wound: no Post-Segment 12 Recovery (6E2 p.111)."""
     return any(w["region"] == TORSO for w in active_wounds(session, combatant_id))

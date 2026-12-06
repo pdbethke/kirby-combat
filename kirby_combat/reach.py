@@ -4,7 +4,7 @@ someone who knows whether he can move at all.
 `kirby_world.movement_legality.movement_reach` answers for the place --- walls,
 supports, reach, falls. Whether the mover may move at all is a rule about the
 MOVER: a character who is Stunned or recovering from being Stunned cannot move
-(6E2 p.106). That question needs the fight, so it is asked here and handed to
+(6E2 p.104). That question needs the fight, so it is asked here and handed to
 the world as `mover_can_move`.
 
 Same signature as the function this used to be, `session` included, so every
@@ -12,7 +12,7 @@ caller --- and anyone importing it from `kirby_combat.scene.movement_legality`
 --- keeps working unchanged.
 
 `closes_on` asks the next question: does the move END within his reach of
-that enemy (6E2 p.56)? It is the one copy, used by the Move By gate, the
+that enemy (6E2 p.54)? It is the one copy, used by the Move By gate, the
 page's reach lines and a seat weighing a Multipower split.
 """
 from __future__ import annotations
@@ -72,9 +72,9 @@ def closes_on(
 
     THE ONE COPY of the question. The place says where the move lands
     (`movement_reach`, refused for a Stunned mover when ``session`` is
-    given) and the landing is held to his reach (`within_reach`, 6E2 p.56):
+    given) and the landing is held to his reach (`within_reach`, 6E2 p.54):
     a move that arrives but stops out of reach does not close. The Move By /
-    Move Through gate (`martial_offers.charge_connects`, 6E2 p.72) is its
+    Move Through gate (`martial_offers.charge_connects`, 6E2 p.70) is its
     Running case, the page's "reaches him this Phase" its other modes, and a
     seat weighing a Multipower split asks it of a slot's movement.
 

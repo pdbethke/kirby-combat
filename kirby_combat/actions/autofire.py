@@ -1,12 +1,12 @@
-"""Autofire --- the arithmetic of a burst (6E1 p.329; 6E2 p.44-45).
+"""Autofire --- the arithmetic of a burst (6E1 p.327; 6E2 p.42-43).
 
 Pure numbers; the burst itself is resolved in `actions/autofire_attack.py`.
 
-6E2 p.44, single target: he picks how many shots to fire, up to the number
+6E2 p.42, single target: he picks how many shots to fire, up to the number
 bought, and makes one Attack Roll: a hit lands once, plus once more for each
 full 2 points of margin, and never more often than the shots fired.
 
-6E2 p.44, multiple targets: he names the targets and counts the meters of the
+6E2 p.42, multiple targets: he names the targets and counts the meters of the
 line joining them, at -1 OCV per 2m of it; each target takes its own Attack
 Roll and at most one hit; at least one shot goes into every 2m of the line,
 empty or not, and a miss on one target does not stop him trying the rest.
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 def burst_hits(margin: int, shots: int) -> int:
     """How many of ``shots`` hit one target, from the one roll's margin
-    (6E2 p.44): one for making it, one more per full 2 points over."""
+    (6E2 p.42): one for making it, one more per full 2 points over."""
     if shots < 1:
         raise ValueError("autofire_shots must be >= 1")
     if margin < 0:
@@ -36,7 +36,7 @@ def burst_hits_on(to_hit, shots: int) -> int:
     """How many of ``shots`` hit, read off the engine's own to-hit answer
     (``ToHitResult``: ``hit`` and ``margin``).
 
-    6E2 p.44's count, plus 6E2 p.37: a roll of 3 always hits, so a hit can
+    6E2 p.42's count, plus 6E2 p.35: a roll of 3 always hits, so a hit can
     carry a negative margin, and it lands once. Public because two callers
     need it, the burst resolver and kirby-ai's EV seat, which prices a burst
     before it is fired; a second copy of the natural-3 rule would drift.
@@ -47,7 +47,7 @@ def burst_hits_on(to_hit, shots: int) -> int:
 
 
 def line_penalty(line_m: float) -> int:
-    """6E2 p.44: -1 OCV for every 2m of the line (a negative OCV
+    """6E2 p.42: -1 OCV for every 2m of the line (a negative OCV
     modifier; a part of 2m is not a 2m)."""
     return -(int(max(0.0, line_m)) // 2)
 
@@ -94,7 +94,7 @@ def resolve_autofire_single_target(
     attacker_roll: int,
     autofire_shots: int,
 ) -> AutofireSingleTargetOutcome:
-    """A single-target burst from bare numbers (6E2 p.44)."""
+    """A single-target burst from bare numbers (6E2 p.42)."""
     if autofire_shots < 1:
         raise ValueError("autofire_shots must be >= 1")
     margin = (attacker_ocv + 11 - attacker_roll) - target_dcv
@@ -112,7 +112,7 @@ def resolve_autofire_multi_target(
     attacker_rolls: list[int],
     autofire_shots: int,
 ) -> list[MultiTargetHit]:
-    """A multi-target burst from bare numbers (6E2 p.44): one roll per
+    """A multi-target burst from bare numbers (6E2 p.42): one roll per
     target, each at the whole line's penalty."""
     if len(targets) != len(attacker_rolls):
         raise ValueError("targets and attacker_rolls must have the same length")

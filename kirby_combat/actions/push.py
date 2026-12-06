@@ -1,4 +1,4 @@
-"""Pushing — exceeding a characteristic's normal limit for one Phase (6E2 p135).
+"""Pushing — exceeding a characteristic's normal limit for one Phase (6E2 p133).
 
 A character can spend extra END to exceed a STR or Power's normal points for
 a single Phase, at the cost of extra fatigue. The rulebook caps how much a
@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from kirby_cost.model.activation import Contribution
 
-#: END spent per Character Point Pushed (6E2 p135).
+#: END spent per Character Point Pushed (6E2 p133).
 PUSH_END_PER_POINT = 1
 
 

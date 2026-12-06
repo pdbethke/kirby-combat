@@ -1,14 +1,14 @@
-"""Rolling With A Punch (6E2 p.90): half the damage, more Knockback.
+"""Rolling With A Punch (6E2 p.88): half the damage, more Knockback.
 
 Roll With A Punch cuts the damage of a HTH attack, and may be used after the
 blow has landed (after the Attack Roll hits, before damage is rolled): an
 Attack Roll at -2 OCV against the attacker's OCV, as for Block; on a success he
 takes half the STUN and BODY, halved after defenses, and the attacker rolls one
 die fewer for Knockback; it cannot be used against several attacks. And: he may
-Abort to Roll With A Punch, unless he cannot act or Abort at all (6E2 p.90).
+Abort to Roll With A Punch, unless he cannot act or Abort at all (6E2 p.88).
 
 WHEN HE DECIDES. The loop asks a defender one question, before anything is
-rolled (`loop/reactions.react_to_attack`, 6E2 p.24's moment). The book lets
+rolled (`loop/reactions.react_to_attack`, 6E2 p.22's moment). The book lets
 him decide on Rolling With A Punch after the blow has landed. RULING: the
 answer he gives then is CONDITIONAL --- "if it lands, I roll with it" --- and
 nothing is spent unless it does. The "ready" row records the choice; the
@@ -18,7 +18,7 @@ declared (his next Phase given up, or the Held Action used) and the roll
 made. Since he would know nothing at the door he did not know at the
 question except that it hit, the decision is the one the book gives him.
 
-Any HTH attack (p.90) and never "multiple attacks": offered
+Any HTH attack (p.88) and never "multiple attacks": offered
 only against a single hand-to-hand blow (`OFFERED_AGAINST`).
 """
 from __future__ import annotations
@@ -37,12 +37,12 @@ ROLL_WITH_PUNCH = "roll_with_punch"
 #: The conditional choice, recorded when he makes it.
 READY = "roll_with_punch_ready"
 
-#: 6E2 p.90: at -2 OCV.
+#: 6E2 p.88: at -2 OCV.
 OCV_PENALTY = -2
 
 #: The single hand-to-hand blows he may roll with. Not Sweep, Multiple
 #: Attack (at several men or at one, offer kind `rapid_fire`): cannot be used
-#: against several attacks (p.90).
+#: against several attacks (p.88).
 OFFERED_AGAINST = frozenset({"attack", "strike", "maneuver", "move_strike",
                              "reposition_strike"})
 
@@ -99,8 +99,8 @@ def standing_ready(session: "CombatSession", defender_id: str,
 
 
 def _target_number(defender_ocv: int, attacker_ocv: int) -> int:
-    """6E2 p.36's 11 + OCV - DCV, the attacker's OCV standing in for DCV as
-    a Block's does (6E2 p.59)."""
+    """6E2 p.35's 11 + OCV - DCV, the attacker's OCV standing in for DCV as
+    a Block's does (6E2 p.57)."""
     return 11 + int(defender_ocv) - int(attacker_ocv)
 
 
@@ -133,7 +133,7 @@ def try_roll_with_punch(
         return session, None
     if not may_abort(session, defender_id, session.combatants[attacker_id]):
         # Unless he cannot act or Abort at all
-        # (p.90): something between the question and the blow took that
+        # (p.88): something between the question and the blow took that
         # away. The choice lapses, recorded.
         return _record(session, ready, defender_id, attacker_id,
                        {"rolled": False, "success": False,
@@ -150,13 +150,13 @@ def try_roll_with_punch(
         session, _ = mark_aborting(session, defender_id, to_action=ROLL_WITH_PUNCH)
 
     attacker_ocv = int(resolve_to_hit(attack, template).effective_ocv)
-    # p.90's -2 is an addition, folded with his conditions and the Grab
+    # p.88's -2 is an addition, folded with his conditions and the Grab
     # BEFORE the one halving (RULING F14, `cv_modifiers.folded_ocv`).
     defender_ocv = folded_ocv(session, defender_id, against=attacker_id,
                               combat_type=HTH, additions=[OCV_PENALTY])
     needed = _target_number(defender_ocv, attacker_ocv)
     rolled = sum(roller.roll_dice(3, 6))
-    # 6E2 p.37: a 3 always hits and an 18 always misses.
+    # 6E2 p.35: a 3 always hits and an 18 always misses.
     success = rolled == 3 or (rolled != 18 and rolled <= needed)
     payload = {"rolled": True, "roll": rolled, "target_number": needed,
                "defender_ocv": defender_ocv, "attacker_ocv": attacker_ocv,

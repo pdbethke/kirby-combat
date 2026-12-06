@@ -21,7 +21,7 @@ def _resolve_raise_damage_shield(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Switch a Damage Shield on (6E1 p.323): a Zero Phase Action."""
+    """Switch a Damage Shield on (6E1 p.321): a Zero Phase Action."""
     power = action._attack_view
     if power is None:
         raise ValueError(f"{action.action_id!r} carries no power to raise")

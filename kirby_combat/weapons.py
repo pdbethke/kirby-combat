@@ -1,11 +1,11 @@
 """Weapons, and every other thing a man holds that can be taken off him.
 
 THE ENGINE TRACKED NO WEAPONS, so a Disarm rolled to hit and took nothing
-away (6E2 p.62's whole consequence was missing) and Takeaway could not be
+away (6E2 p.60's whole consequence was missing) and Takeaway could not be
 offered at all. This module is where a held thing lives now: in its owner's
 hand, in somebody else's, or on the ground at a point on the map.
 
-WHAT COUNTS. 6E1 p.379: an Accessible Focus is easily taken from him and can be
+WHAT COUNTS. 6E1 p.377: an Accessible Focus is easily taken from him and can be
 struck by a Grab or another non-ranged attack; most weapons, shields and wands
 are examples. An Inaccessible Focus cannot be Grabbed or attacked to take it
 from him while he is fighting. So the thing that can be taken
@@ -28,14 +28,14 @@ way a Dispel's is (`actions/dispel.py`, `HeroWithPowersOff`), so his attacks,
 defences and movement are read without it and nothing else needs telling.
 
 RULING, labelled: in a POINTS fight, and for a Focus bought with points in
-any fight, a weapon in somebody else's hand is useless to him. 6E1 p.382 lets
+any fight, a weapon in somebody else's hand is useless to him. 6E1 p.380 lets
 a player make a Focus usable by its owner alone or by anyone, at the same
 cost, and HD records no choice; a points-bought Focus is its owner's Power.
 So the man holding it denies it to its owner and fights with it no better
 than without it.
 
 IN A MONEY FIGHT a money weapon (one bought in the build's Equipment,
-``Weapon.money``) is an object, not anyone's Power (6E2 p.200), so it works
+``Weapon.money``) is an object, not anyone's Power (6E2 p.198), so it works
 for whoever holds it: `held_gear.held_purchases` puts it on the holder's
 sheet under namespaced ids, at his STR. The fight's terms say which economy
 it is (`ending.gear_economy`). Ownership does not move: it is still its
@@ -45,8 +45,8 @@ Either way its owner gets it back by taking it back (Disarm or Takeaway
 against the holder) or picking it up off the ground.
 
 NOT MODELLED: a Knocked Out man letting go (he generally lets go of the Focus,
-6E1 p.379: usually, the GM's call); breaking a Focus by attacking it; Fast
-Draw's Zero Phase pick-up (6E2 p.62); a weapon flying into or through a wall
+6E1 p.377: usually, the GM's call); breaking a Focus by attacking it; Fast
+Draw's Zero Phase pick-up (6E2 p.60); a weapon flying into or through a wall
 (it lands on the line of the blow, inside the map's bounds).
 """
 from __future__ import annotations
@@ -60,13 +60,13 @@ from typing import TYPE_CHECKING, Any, Iterable
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
-#: 6E1 p.379: the Foci that can be taken away in combat.
+#: 6E1 p.377: the Foci that can be taken away in combat.
 ACCESSIBLE_FOCI = frozenset({"OAF", "IAF"})
 
 #: What moved a weapon --- the ``cause`` a ``WeaponMoved`` records.
-DISARMED = "disarm"            # 6E2 p.62: knocked flying
-TAKEN = "takeaway"             # 6E2 p.69 / 6E1 p.379: wrenched away
-PICKED_UP = "pick_up"          # 6E2 p.25, p.62: recovered off the ground
+DISARMED = "disarm"            # 6E2 p.60: knocked flying
+TAKEN = "takeaway"             # 6E2 p.67 / 6E1 p.377: wrenched away
+PICKED_UP = "pick_up"          # 6E2 p.23, p.60: recovered off the ground
 DROPPED = "drop"               # let fall by its owner: a Zero Phase Action (ruling, `holster`)
 CAUSES = frozenset({DISARMED, TAKEN, PICKED_UP, DROPPED})
 
@@ -89,7 +89,7 @@ class Weapon:
     #: of equality; nothing in a POINTS fight reads it.
     money: bool
     #: The hands it takes: 2 when bought Two-Handed (Required Hands, 6E2
-    #: p.202; `grips.hands_needed`), else 1. Read off the build, like
+    #: p.200; `grips.hands_needed`), else 1. Read off the build, like
     #: ``money``; what a pickup needs free (`grips.hand_to_take`).
     hands: int
 
@@ -162,7 +162,7 @@ def accessible_foci(combatant) -> list[Weapon]:
     """Every Accessible Focus he OWNS, held or not.
 
     Read off his build as bought (``dispel.original_hero``), in the identity
-    he is in (6E1 p.388: what he bought Only In Hero ID is not with him out
+    he is in (6E1 p.386: what he bought Only In Hero ID is not with him out
     of it). A combatant rebuilt from a snapshot has no build to read and owns
     nothing takeable, the stance `actions/dispel.py` takes for the same
     reason; a flat stat block has no build either.
@@ -217,7 +217,7 @@ def money_weapons(combatant) -> list[Weapon]:
 @dataclass(frozen=True)
 class MoneyAttackSource:
     """One purchase in his Equipment that makes at least one attack: a
-    weapon in the sense 6E2 p.200-201 (Weapon Familiarity, STR Minimum)
+    weapon in the sense 6E2 p.198-199 (Weapon Familiarity, STR Minimum)
     read. A framework is one source with its slots under it."""
 
     owner_id: str
@@ -242,7 +242,7 @@ def money_attack_sources(combatant) -> list[MoneyAttackSource]:
     combatant has no build and so none (a MONEY fight refuses him,
     `money_gear.check_builds_present`).
 
-    Whatever its Focus, or none: 6E2 p.200 asks about a weapon, not about
+    Whatever its Focus, or none: 6E2 p.198 asks about a weapon, not about
     whether it can be taken. Binoculars or armor bought in Equipment make
     no attack and are not here. What can change HANDS is the narrower
     `money_weapons` (Accessible Foci only).
@@ -458,7 +458,7 @@ def move_weapon(
 # ---------------------------------------------------------------------------
 
 def str_body(roller, strength: int) -> tuple[int, list[int]]:
-    """1d6 per 5 STR, counted as Normal Damage BODY (6E2 p.62, p.66)."""
+    """1d6 per 5 STR, counted as Normal Damage BODY (6E2 p.60, p.64)."""
     from kirby_combat.resolution.damage import _body_for_normal_die
 
     dice = max(0, int(strength) // 5)
@@ -467,7 +467,7 @@ def str_body(roller, strength: int) -> tuple[int, list[int]]:
 
 
 def disarm_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
-    """6E2 p.62: each rolls 1d6 per 5 STR and counts Normal Damage BODY, and a higher attacker total or a tie means the Disarm works."""
+    """6E2 p.60: each rolls 1d6 per 5 STR and counts Normal Damage BODY, and a higher attacker total or a tie means the Disarm works."""
     a, a_faces = str_body(roller, attacker_str)
     d, d_faces = str_body(roller, defender_str)
     return {"attacker_str": int(attacker_str), "defender_str": int(defender_str),
@@ -477,11 +477,11 @@ def disarm_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
 
 
 def wrench_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
-    """Wrenching a Grabbed Focus away. 6E2 p.69 sends a Grab of a weapon to
-    "normal Grab rules"; 6E1 p.379 states them for a Focus: it is knocked loose
+    """Wrenching a Grabbed Focus away. 6E2 p.67 sends a Grab of a weapon to
+    "normal Grab rules"; 6E1 p.377 states them for a Focus: it is knocked loose
     if the attack rolls more BODY than the defender's STR roll does. MORE: a
     tie leaves it where it is, which is
-    also the Grab's own tie rule (6E2 p.66, the holder keeps his hold)."""
+    also the Grab's own tie rule (6E2 p.64, the holder keeps his hold)."""
     a, a_faces = str_body(roller, attacker_str)
     d, d_faces = str_body(roller, defender_str)
     return {"attacker_str": int(attacker_str), "defender_str": int(defender_str),
@@ -492,7 +492,7 @@ def wrench_contest(roller, *, attacker_str: int, defender_str: int) -> dict:
 
 def disarm_landing(session: "CombatSession", attacker_id: str, target_id: str,
                    metres: float):
-    """Where a Disarmed weapon lands: 6E2 p.62, flies 1d6+1 meters the way the blow went (the attacker picks, within reach).
+    """Where a Disarmed weapon lands: 6E2 p.60, flies 1d6+1 meters the way the blow went (the attacker picks, within reach).
 
     RULING: the attacker's choice is straight on along the line of the blow,
     from him through the man he disarmed --- away from them both and the one
@@ -523,7 +523,7 @@ def disarm_landing(session: "CombatSession", attacker_id: str, target_id: str,
 
 def knock_away(session: "CombatSession", weapon: Weapon, *, attacker_id: str,
                target_id: str, roller) -> tuple["CombatSession", dict]:
-    """The Disarm's consequence: the weapon flies 1d6+1m (6E2 p.62)."""
+    """The Disarm's consequence: the weapon flies 1d6+1m (6E2 p.60)."""
     metres = float(sum(roller.roll_dice(1, 6)) + 1)
     landing = disarm_landing(session, attacker_id, target_id, metres)
     session = move_weapon(session, weapon, by_id=attacker_id, cause=DISARMED,

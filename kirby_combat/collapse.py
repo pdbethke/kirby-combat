@@ -3,7 +3,7 @@
 PeterB, after a thrown wagon flattened Fly's Studio and hurt nobody:
 "add the damage when the house collapses on ike".
 
-THE DICE ARE THE BOOK'S. 6E2 p.142: a fall of 20m or less does 1d6 for each
+THE DICE ARE THE BOOK'S. 6E2 p.140: a fall of 20m or less does 1d6 for each
 full 2m, physical Normal Damage. A building landing on a man is that same fall
 with the roles swapped --- the mass comes down the structure's height --- so
 Fly's Studio at 5m is 2d6 and the Harwood House at 6m is 3d6.
@@ -23,7 +23,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any
 
-#: 6E2 p.142. One die per FULL 2m --- a five-metre building is two dice,
+#: 6E2 p.140. One die per FULL 2m --- a five-metre building is two dice,
 #: not two and a half.
 METRES_PER_DIE = 2.0
 
@@ -31,7 +31,7 @@ METRES_PER_DIE = 2.0
 #: book has no opinion about the footprint of a collapse.
 COLLAPSE_RADIUS_M = 2.0
 
-#: What a wall with a hole in it still covers. 6E2 p.45's Behind Cover
+#: What a wall with a hole in it still covers. 6E2 p.43's Behind Cover
 #: Modifiers price cover level 3 (75% covered) at -4 OCV --- "full cover
 #: except head/torso", which is what a man seen through a hole in a wall
 #: is. PeterB asked for a large OCV penalty for how small the hole is; this takes
@@ -54,12 +54,12 @@ def is_structure(construct: Any) -> bool:
 def _breach(session: Any, wall_id: str):
     """Put a hole in a wall and leave the building standing.
 
-    6E2 p.172's own worked example is the authority for what a wall's
+    6E2 p.170's own worked example is the authority for what a wall's
     BODY buys: The swordsman chops a 5 PD, 6 BODY wall, takes 5 through, and it
     is damaged and still up, and one more good hit will break through it.
     Cutting through a wall is a HOLE. The book is describing a
     breach and never a demolition, and the Objects Table agrees about the
-    scale --- a Wooden wall is BODY 3, a Brick wall BODY 3 (6E2 p.173).
+    scale --- a Wooden wall is BODY 3, a Brick wall BODY 3 (6E2 p.171).
 
     So a holed wall STAYS ON THE BOARD. It stops blocking line of sight,
     which is the genre tactic PeterB named --- shoot a hole, shoot the man
@@ -214,12 +214,12 @@ def bring_it_down(session: Any, construct: Any, *, roller, template,
                              template)
         stats = victim.combat_stats()
         # Normal Damage against ordinary PD. Resistant defenses count too ---
-        # they are defenses, and 6E2 p.105 has them stopping Normal Damage
+        # they are defenses, and 6E2 p.103 has them stopping Normal Damage
         # as well as Killing.
         defense = int(getattr(stats, "pd", 0) or 0)
         stun = max(0, int(dmg.stun) - defense)
         body = max(0, int(dmg.body) - defense)
-        stun = stun_for_body_taken(stun, body)    # 6E2 p.105
+        stun = stun_for_body_taken(stun, body)    # 6E2 p.103
         if stun or body:
             session = _apply_damage(session, cid, stun=stun, body=body,
                                     caused_by=caused_by)

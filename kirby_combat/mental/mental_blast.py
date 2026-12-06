@@ -1,6 +1,6 @@
 """Mental Blast — damage vs Mental Defense, no BODY/KB.
 
-6E1 p.249: a Mental Blast does STUN only, does nothing to lifeless objects, and
+6E1 p.247: a Mental Blast does STUN only, does nothing to lifeless objects, and
 does no Knockback. STUN is reduced by the target's Mental Defense (MD). No BODY
 damage. No knockback. Stunning rules apply normally (STUN dealt > CON ->
 Stunned).
@@ -47,7 +47,7 @@ def resolve_mental_blast(
 
     audit = [
         f"Mental Blast: raw_stun={raw_stun} - MD={target.md} = {stun_dealt} STUN",
-        f"BODY=0; KB=0 (mental attacks deal STUN only, 6E1 p105)",
+        f"BODY=0; KB=0 (mental attacks deal STUN only, 6E1 p247)",
         f"Stunned={target_stunned} (STUN > CON {target.con}); KO={target_ko}",
     ]
     return MentalBlastResult(

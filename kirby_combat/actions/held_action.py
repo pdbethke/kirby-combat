@@ -1,6 +1,6 @@
-"""Held Action — phase consumed; releases on trigger (6E2 p61 §HOLD AN ACTION).
+"""Held Action — phase consumed; releases on trigger (6E2 p59 §HOLD AN ACTION).
 
-Per 6E2 p61: a character may declare 'I'll wait until X happens' on his phase,
+Per 6E2 p59: a character may declare 'I'll wait until X happens' on his phase,
 giving up his current Phase to act when X does happen. The held action expires
 when the holder's NEXT phase begins (he can't hold across his own phase
 indefinitely) — at which point the saved phase is lost.
@@ -11,7 +11,7 @@ This module adds three capabilities on top of the basic declare/release:
     * `release_with_resolution` — release + immediately resolve the held
       action as a normal action this segment (the released action runs).
     * `expire_for_combatant_next_phase` — drop pending held actions when
-      the owner's next phase begins, per 6E2 p61.
+      the owner's next phase begins, per 6E2 p59.
 """
 from __future__ import annotations
 
@@ -274,7 +274,7 @@ class HeldAction:
     ) -> tuple[CombatSession, list[HeldActionReleased]]:
         """Expire all of `combatant_id`'s pending held actions.
 
-        Per 6E2 p61: a held action expires when the holder's next phase
+        Per 6E2 p59: a held action expires when the holder's next phase
         begins. This is modelled as a HeldActionReleased event with
         trigger_observed="phase_expired" — the held action is consumed
         without resolution.

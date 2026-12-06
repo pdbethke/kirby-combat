@@ -1,6 +1,6 @@
 """The MCV Attack Roll, on the live path --- one door for every Mental Power.
 
-6E1 p.150: Mental Powers are aimed with MCV, by an MCV Attack Roll; p.151:
+6E1 p.148: Mental Powers are aimed with MCV, by an MCV Attack Roll; p.149:
 after a successful MCV Attack Roll he makes an Effect Roll. The arithmetic has
 lived in ``mental_combat.resolve_mental_to_hit`` for a long time and was called
 by its unit tests and nothing else, so every Mental Blast, Mind Control,
@@ -9,11 +9,11 @@ Telepathy and Mental Illusion the engine ever resolved hit automatically.
 ONE FUNCTION, because this engine's dominant defect is a rule at one door
 and not the others (`actions/recording.py::_fold_session_cvs`). The CVs are
 the folded ones --- `cv_modifiers.effective_omcv_for` / `effective_dmcv_for`,
-so a Stunned target's halved DMCV (6E2 p.106) and an Aid or Drain to either
+so a Stunned target's halved DMCV (6E2 p.104) and an Aid or Drain to either
 value apply here exactly as they do to an OCV. The pure arithmetic is still
 ``resolve_mental_to_hit``'s; this hands it the modifiers as deltas.
 
-No Range Modifier (6E1 p.150: Mental Powers take no Range Modifier).
+No Range Modifier (6E1 p.148: Mental Powers take no Range Modifier).
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def mental_attack_roll(
 
 
 def mind_scan_omcv_modifier(minds: int) -> int:
-    """The Mind Scan Modifiers Table's OMCV penalty for ``minds`` (6E1 p.263).
+    """The Mind Scan Modifiers Table's OMCV penalty for ``minds`` (6E1 p.261).
 
     The table prints one row per power of ten: 1 mind 0, 10 minds -2, 100
     minds -4 ... "and so forth", -2 a step. RULING: a row is read as an

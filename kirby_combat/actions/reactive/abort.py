@@ -9,7 +9,7 @@ from kirby_combat.session.events import AbortDeclared, make_author_combatant
 
 
 def is_aborting(session: CombatSession, combatant_id: str) -> bool:
-    """True while an Abort locks him out (6E2 p.24): from the declaration
+    """True while an Abort locks him out (6E2 p.22): from the declaration
     until the Phase he gave up has passed."""
     return combatant_id in session.timeline.aborted_this_phase
 
@@ -19,11 +19,11 @@ def abort_windows(
 ) -> tuple[tuple[int, int], tuple[int, int]]:
     """Which Phase an Abort declared now gives up, and when its bonus ends.
 
-    6E2 p.24, "HOW TO ABORT AN ACTION". The Phase given up is THIS
+    6E2 p.22, "HOW TO ABORT AN ACTION". The Phase given up is THIS
     Segment's if he has one here and has not yet used it (his Phase in Segment
     5 was still unused, so he could Abort with it to a Dodge),
     and otherwise his next one (the dodger, attacked in Segment 6, gives up
-    Segment 8). The bonus lasts until the Phase after his next one (6E2 p.24).
+    Segment 8). The bonus lasts until the Phase after his next one (6E2 p.22).
 
     Both read his SPD as it stands NOW, and are recorded on the event, so
     a later Drain does not move a window already opened.
@@ -48,7 +48,7 @@ def abort_windows(
 
 
 def _ruin_a_haymaker(session: CombatSession, combatant_id: str) -> CombatSession:
-    """6E2 p.70: he may Abort to a defensive Action, which spoils the Haymaker."""
+    """6E2 p.68: he may Abort to a defensive Action, which spoils the Haymaker."""
     from kirby_combat.actions import haymaker
 
     winding_up = haymaker.pending(session, combatant_id)
@@ -70,7 +70,7 @@ def mark_aborting(
     the event itself.
 
     Raises ValueError if the combatant has already aborted this phase, OR
-    (6E2 p.106, "Stunning": he stays Stunned and does nothing until his next
+    (6E2 p.104, "Stunning": he stays Stunned and does nothing until his next
     Phase, not even an Abort to a defensive Action; a man Stunned or recovering
     from it takes no Actions) if the combatant is currently Stunned or
     recovering from being Stunned. The WIDER window (not merely the
@@ -89,7 +89,7 @@ def mark_aborting(
     function rather than emitting `AbortDeclared` themselves -- so denying
     it here denies Abort-to-Dodge and Abort-to-Block (and Dive for Cover)
     in one place, matching the rule's own he may not even Abort to a defensive
-    Action (6E2 p.106) (no carve-out by which defensive Action).
+    Action (6E2 p.104) (no carve-out by which defensive Action).
 
     Denial style: raises ValueError, matching the sibling precondition
     failure two lines below (`is_aborting`) -- both are "this Action is
@@ -108,7 +108,7 @@ def mark_aborting(
         raise ValueError(
             f"combatant {combatant_id!r} is Stunned (or recovering from "
             "being Stunned) and cannot Abort to a defensive Action "
-            "(6E2 p.106)"
+            "(6E2 p.104)"
         )
 
     session = _ruin_a_haymaker(session, combatant_id)
@@ -136,7 +136,7 @@ def mark_aborting_with_held(
     *,
     to_action: str,
 ) -> tuple[CombatSession, AbortDeclared]:
-    """Abort using a HELD Action rather than his next Phase (6E2 p.24).
+    """Abort using a HELD Action rather than his next Phase (6E2 p.22).
 
     A man Holding a Phase or Half Phase may spend the Held Action on the
     defensive Action he Aborts to, and then loses no further Phases. The Phase
@@ -146,7 +146,7 @@ def mark_aborting_with_held(
     Action itself (`HeldAction.release`); this only opens the window.
 
     Same refusals as `mark_aborting`: one Abort at a time, and not while
-    Stunned (6E2 p.106).
+    Stunned (6E2 p.104).
     """
     from kirby_combat.session.apply import apply_event
     from kirby_combat.session.timeline import next_phase
@@ -161,7 +161,7 @@ def mark_aborting_with_held(
         raise ValueError(
             f"combatant {combatant_id!r} is Stunned (or recovering from "
             "being Stunned) and cannot Abort to a defensive Action "
-            "(6E2 p.106)"
+            "(6E2 p.104)"
         )
     session = _ruin_a_haymaker(session, combatant_id)
     timeline = session.timeline

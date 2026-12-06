@@ -83,7 +83,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
-#: Gear is bought with MONEY (6E2 p.200): these are Heroic men with guns
+#: Gear is bought with MONEY (6E2 p.198): these are Heroic men with guns
 #: from a store, so a gun is an object that works for whoever holds it, its
 #: STR Minimum counts, and a man unfamiliar with it is -3 OCV.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
@@ -120,7 +120,7 @@ BUILDS = os.environ.get("KIRBY_CORRAL_BUILDS")
 #: Historical armament. The Earps carried revolvers; Doc Holliday carried a
 #: coach gun, which is why he is the most dangerous man on the lot. HSEG's
 #: arsenal has no shotgun of its own (only LeMat barrels), so his is the
-#: Equipment Guide's 10-gauge double-barrel (EG p.81, Peter's choice
+#: Equipment Guide's 10-gauge double-barrel (EG p.80, Peter's choice
 #: 2026-11-27), built as a doc and costed by kirby-cost at the book's own
 #: 124 Active / 22 Real. It is Two-Handed, so his nickel-plated Colt starts
 #: in its holster: when the shotgun is empty he lets it fall and draws
@@ -161,7 +161,7 @@ RULES = GRITTY_HEROIC
 
 #: WHICH HAND HOLDS EACH GUN, stated, never assumed (`grips`; Peter's
 #: ruling, 2026-11-27). An Impairing arm wound spoils the gun in that hand
-#: (6E2 p.113). No account of the fight records anybody's handedness, so
+#: (6E2 p.111). No account of the fight records anybody's handedness, so
 #: every man is stated right-handed. Doc's shotgun is bought Two-Handed
 #: (REQUIREDHANDS), so both hands.
 #:
@@ -195,9 +195,9 @@ GRIPS: dict[str, dict[str, str]] = {
 
 #: EACH GUN'S WEAPON FAMILIARITY GROUP, stated, never guessed
 #: (`weapon_groups`; Peter's ruling, 2026-12-02), as HD's WF adder XMLID
-#: (6E1 p.96). In a money fight every man is checked against the group of
+#: (6E1 p.94). In a money fight every man is checked against the group of
 #: the gun he fires, his own included: no familiarity is -3 OCV (6E2
-#: p.200). Every Colt is a handgun; Doc's 10-gauge is a shotgun.
+#: p.198). Every Colt is a handgun; Doc's 10-gauge is a shotgun.
 WEAPON_GROUPS: dict[str, str] = {
     "Colt Peacemaker": "HANDGUNS",
     "Colt Frontier .44-40": "HANDGUNS",
@@ -220,8 +220,8 @@ def state_the_weapon_groups(session):
     return session
 
 
-#: WHAT EACH MAN'S ARMOR COVERS, by Hit Location name (6E2 p.110; RULING,
-#: Peter, 2026-12-03). Money armor bought with Requires A Roll (6E1 p.394)
+#: WHAT EACH MAN'S ARMOR COVERS, by Hit Location name (6E2 p.108; RULING,
+#: Peter, 2026-12-03). Money armor bought with Requires A Roll (6E1 p.392)
 #: counts only on a hit to a covered location, and a MONEY fight using Hit
 #: Locations refuses to step until it is stated. Nobody at the corral wears
 #: any, so nothing is stated; an armored man added here would stop the
@@ -327,7 +327,7 @@ def the_lot() -> Scene:
     The nine men stood in two facing lines roughly two metres apart, which
     is the single most important fact about the gunfight: at that range
     nobody misses for long, and every melee offer in the engine is gated
-    out because 6E2 p.56 puts Reach at one metre. They could shoot each
+    out because 6E2 p.54 puts Reach at one metre. They could shoot each
     other but not punch each other, and the numbers say so.
 
     Positions are the map's own, north to south:
@@ -346,9 +346,9 @@ def the_lot() -> Scene:
             elevation_m=0.0, surface_type="ground", cover_level=0,
         )],
         walls=[
-            # THE BOOK'S OWN NUMBERS. 6E2 p.173's Objects Table: a Home
+            # THE BOOK'S OWN NUMBERS. 6E2 p.171's Objects Table: a Home
             # outside wall is PD 4 / ED 6 / BODY 3. These were BODY 8, and
-            # p.172's worked example says what a wall's BODY actually buys
+            # p.170's worked example says what a wall's BODY actually buys
             # --- the swordsman chops a 5 PD, 6 BODY wall and it is damaged and still
             # up, and one more good hit will break through it. That is a HOLE,
             # not a demolition.
@@ -373,7 +373,7 @@ def the_lot() -> Scene:
                  part_of="flys-interior", climb_difficulty=-3),
             # A photographer's wagon stood at the lot's mouth on Fremont.
             # Low: something to drop behind, not something to hide inside.
-            # 6E2 p.173: Wagon, covered --- PD 3 / ED 2 / BODY 12. A wagon
+            # 6E2 p.171: Wagon, covered --- PD 3 / ED 2 / BODY 12. A wagon
             # is a solid thing to shelter behind and takes real work to
             # break, which is the opposite of a wall.
             Wall(id="wagon", name="Photographer's wagon",
@@ -611,7 +611,7 @@ class PresetSplitSeat:
 
     `FirstLegalChooser` (the fallback under `TacticChooser`) refuses an
     opening split by name, and skips a re-split, because stating how the
-    reserve is divided (6E1 p.404-406) is the SEAT's decision and no default
+    reserve is divided (6E1 p.402-404) is the SEAT's decision and no default
     may make it for him. A fighter with a Multipower, such as Power Lad, needs
     a seat that does. This one answers an `opening_split` or re-split offer
     by naming one of the offer's own presets, and defers every other decision

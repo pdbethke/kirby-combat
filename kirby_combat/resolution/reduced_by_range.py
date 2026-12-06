@@ -1,10 +1,10 @@
-"""Reduced By Range (-1/4): an attack that thins with distance (6E1 p.390).
+"""Reduced By Range (-1/4): an attack that thins with distance (6E1 p.388).
 
-6E1 p.390: the attack does its full damage out to 8m and then loses 2 DC
+6E1 p.388: the attack does its full damage out to 8m and then loses 2 DC
 for every doubling of the distance past that (9-16m -2, 17-32m -4, 33-64m
 -6, and so on by the same step). The DCs come off before the dice are
-rolled, the way Damage Negation's do (6E1 p.185; `damage_taken`), and
-before Reduced Penetration splits what is left (6E1 p.390), so the two
+rolled, the way Damage Negation's do (6E1 p.183; `damage_taken`), and
+before Reduced Penetration splits what is left (6E1 p.388), so the two
 together are the book's shotgun.
 
 The distance is the one from the SHOOTER to the man the attack is
@@ -16,14 +16,14 @@ from __future__ import annotations
 
 import math
 
-#: 6E1 p.390: full damage out to this many metres.
+#: 6E1 p.388: full damage out to this many metres.
 FULL_DAMAGE_M = 8.0
-#: 6E1 p.390: the DCs lost per doubling of the distance beyond it.
+#: 6E1 p.388: the DCs lost per doubling of the distance beyond it.
 DC_PER_DOUBLING = 2
 
 
 def reduced_by_range_dc_loss(distance_m: float) -> int:
-    """DCs a Reduced By Range attack loses at ``distance_m`` (6E1 p.390)."""
+    """DCs a Reduced By Range attack loses at ``distance_m`` (6E1 p.388)."""
     if distance_m <= FULL_DAMAGE_M:
         return 0
     return DC_PER_DOUBLING * math.ceil(math.log2(distance_m / FULL_DAMAGE_M))
@@ -32,7 +32,7 @@ def reduced_by_range_dc_loss(distance_m: float) -> int:
 def range_is_known_for(power, distance_m: float | None) -> bool:
     """Whether ``power`` can be resolved at ``distance_m``: always for a
     power not bought with Reduced By Range; for one that is, only when the
-    distance is known (6E1 p.390 thins it by the range, and there is no
+    distance is known (6E1 p.388 thins it by the range, and there is no
     default range).
 
     THE ONE TEST, BOTH SIDES. `dc_loss_for` raises exactly when this is
@@ -53,7 +53,7 @@ def dc_loss_for(power, distance_m: float | None) -> int:
     power with none raises, naming what to pass (`range_is_known_for`)."""
     if not range_is_known_for(power, distance_m):
         raise ValueError(
-            f"{power.name!r} is Reduced By Range (6E1 p.390), which needs the "
+            f"{power.name!r} is Reduced By Range (6E1 p.388), which needs the "
             "distance from the shooter to the target: pass distance_m")
     if not power.reduced_by_range:
         return 0
@@ -61,18 +61,18 @@ def dc_loss_for(power, distance_m: float | None) -> int:
 
 
 class ReducedByRangeLingers(ValueError):
-    """A Constant (6E1 p.129) or Damage Over Time (6E1 p.331) attack bought
-    with Reduced By Range (6E1 p.390): not built. See
+    """A Constant (6E1 p.127) or Damage Over Time (6E1 p.329) attack bought
+    with Reduced By Range (6E1 p.388): not built. See
     `check_reduced_by_range`."""
 
 
 def check_reduced_by_range(session) -> None:
     """Refuse, by name, a fight in which anyone carries a Reduced By Range
-    attack that lingers (Constant, 6E1 p.129; Damage Over Time, 6E1 p.331).
+    attack that lingers (Constant, 6E1 p.127; Damage Over Time, 6E1 p.329).
 
     Its later doses (`lingering._dose`, a standing area's `dose`) come with
     no Attack Roll and no new range, so they have no distance to thin by
-    (6E1 p.390) and would raise at the second dose, mid-fight. Which range
+    (6E1 p.388) and would raise at the second dose, mid-fight. Which range
     a later dose thins by (the range at the landing, or the range now) is
     not settled; until it is, the fight is refused before it steps
     (`loop.run.check_fight_ready`), as a money rule it cannot read is. Any
@@ -89,6 +89,6 @@ def check_reduced_by_range(session) -> None:
                     f"{combatant.id!r}'s {power.name!r} "
                     f"({getattr(power, 'source_id', None)}) is "
                     f"{mode_of(power).value} and Reduced By Range "
-                    "(6E1 p.390): its later doses have no range to thin by, "
+                    "(6E1 p.388): its later doses have no range to thin by, "
                     "and that is not built. Remove one of the two from the "
                     "power before the fight.")

@@ -13,7 +13,7 @@ built to show the SEAM between them:
     HERO mechanics: entangle BODY/PD/ED (HERO 6E1 Entangle; 6E2 Entangled
     characters are 0 DCV / half OCV), Flash segments-blinded (HERO 6E1
     Flash: segments = BODY dealt − Flash Defense), a Grab's Attack Roll
-    (6E2 p67 SS USING GRAB). A client that wants to know *why* a token
+    (6E2 p62 SS USING GRAB). A client that wants to know *why* a token
     changed replays these -- but to render a token's ring icons it would
     first have to re-derive "is this combatant currently entangled" itself,
     by scanning for an Applied event with no matching Escape/Recovered event
@@ -151,7 +151,7 @@ def main() -> None:
         combatants=[WEAVER, VANGUARD],
         scene=None,
         template=CombatTemplate.default_6e_superheroic(),
-        # BREAKING A GRAB NOW ROLLS. 6E2 p.66: both men roll 1d6 per 5
+        # BREAKING A GRAB NOW ROLLS. 6E2 p.64: both men roll 1d6 per 5
         # STR and count BODY, so an empty pool exhausts on the escape
         # below. Vanguard at STR 25 rolls 5 dice, Weaver at 15 rolls 3.
         # Fixed values rather than a seed so this script always prints
@@ -191,16 +191,16 @@ def main() -> None:
     rule("3. Vanguard aborts to Dodge, then holds a phase")
     before = session
     session, _ = mark_aborting(session, "vanguard", to_action="dodge")
-    show_step('Abort to Dodge (6E2 p63, DODGE -- "Characters can Abort to Dodge")', before, session)
+    show_step('Abort to Dodge (6E2 p61, DODGE -- "Characters can Abort to Dodge")', before, session)
 
     before = session
     session, _ = HeldAction.declare(
         session, "vanguard", trigger_condition="Weaver breaks cover",
     )
-    show_step("Hold an Action (6E2 p61 SS HOLD AN ACTION)", before, session)
+    show_step("Hold an Action (6E2 p59 SS HOLD AN ACTION)", before, session)
 
     # ── 4. Weaver grabs Vanguard on top of the entangle ─────────────────────
-    rule("4. The Weaver grabs Vanguard (6E2 p67 SS USING GRAB)")
+    rule("4. The Weaver grabs Vanguard (6E2 p62 SS USING GRAB)")
     before = session
     session, grab = Grab.declare_and_resolve(
         session, attacker_id="weaver", target_id="vanguard",

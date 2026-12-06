@@ -132,7 +132,7 @@ class FightPredates043(ValueError):
 class FightPredates044(ValueError):
     """A fight recorded before kirby-combat 0.44.0, which must be
     re-recorded: an AttackPower with no `line_of_sight` (an attack's maximum
-    Range became the cost engine's, 6E1 p.131, p.346), or a framework slot
+    Range became the cost engine's, 6E1 p.129, p.344), or a framework slot
     with no `attacks` (a Compound Power slot is all its attack parts)."""
 
 
@@ -274,7 +274,7 @@ def _hero_combatant_from_dict(data: dict) -> Any:
             # A man recorded in BOTH identities (``other_identity``) answers
             # for the one he is in now: the values above are the identity he
             # was recorded in, and the other identity's are recorded beside
-            # them (6E1 p.388).
+            # them (6E1 p.386).
             if (ctx is not None and self._other_char_values is not None
                     and bool(ctx.in_hero_id) != self._in_hero_id):
                 return self._other_char_values.get(xmlid.upper(), 0)
@@ -457,7 +457,7 @@ def _snapshot_from_dict(data: dict) -> Any:
                         f"{slot.get('slot_id')!r} of framework "
                         f"{fw.get('framework_id')!r} has no `steps` --- it was "
                         "recorded before snapshots held each slot's priced "
-                        "ladder (6E1 p.404-406), so a rebuilt combatant could "
+                        "ladder (6E1 p.402-404), so a rebuilt combatant could "
                         "not split his reserve as the live one did. Re-record "
                         "it from the canonical character with "
                         "HeroCombatant.from_build(...).")
@@ -568,9 +568,9 @@ def from_dict(data: Any) -> Any:
                 f"attack {data.get('name')!r} (source {data.get('source_id')!r}) "
                 f"was recorded without {', '.join(f'`{k}`' for k in missing)}: "
                 "the fight predates kirby-combat 0.43.0, when Reduced "
-                "Penetration (6E1 p.390) began to split an attack's BODY, "
-                "Reduced By Range (6E1 p.390) to thin it with distance, and "
-                "an attack to carry its weapon's own Reach (6E2 p.203). "
+                "Penetration (6E1 p.388) began to split an attack's BODY, "
+                "Reduced By Range (6E1 p.388) to thin it with distance, and "
+                "an attack to carry its weapon's own Reach (6E2 p.201). "
                 "Re-record it from the canonical character with "
                 "HeroCombatant.from_build(...).")
         elif type_name == "AttackPower" and "line_of_sight" not in data:
@@ -579,8 +579,8 @@ def from_dict(data: Any) -> Any:
                 f"attack {data.get('name')!r} (source {data.get('source_id')!r}) "
                 "was recorded without `line_of_sight`: the fight predates "
                 "kirby-combat 0.44.0, when an attack's maximum Range became "
-                "10m a base point (6E1 p.131) and a Line Of Sight attack "
-                "stopped being read as metres (6E1 p.346). Re-record it "
+                "10m a base point (6E1 p.129) and a Line Of Sight attack "
+                "stopped being read as metres (6E1 p.344). Re-record it "
                 "from the canonical character with HeroCombatant.from_build(...).")
         elif type_name == "DefenseItem" and "on_sheet" not in data:
             # Same: a defense recorded before 0.43.0 does not say whether
@@ -589,7 +589,7 @@ def from_dict(data: Any) -> Any:
                 f"defense {data.get('name')!r} was recorded without "
                 "`on_sheet`: the fight predates kirby-combat 0.43.0, when "
                 "each point of defense began to be counted once (6E1 "
-                "p.277). Re-record it from the canonical character with "
+                "p.275). Re-record it from the canonical character with "
                 "HeroCombatant.from_build(...).")
         kwargs: dict[str, Any] = {}
         for f in fields(cls):

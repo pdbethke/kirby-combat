@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 class StopKind(str, Enum):
     """Which condition decides the fight. Named, so the log can carry it."""
 
-    #: Over when at most one side still has someone up (6E1 p.421 for "up").
+    #: Over when at most one side still has someone up (6E2 p.106-107 for "up").
     LAST_SIDE_STANDING = "last_side_standing"
     #: Over the moment anyone has lost STUN. A scenario condition the GM
     #: chooses, not a book rule.

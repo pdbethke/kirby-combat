@@ -2,7 +2,7 @@
 
 HERO 6E2 p.73:
 - The penalty is (N-1) x -2 for N attacks, applied to EVERY Attack Roll
-- 1/2 DCV per 6E2 p.79 SS DCV Modifiers
+- 1/2 DCV per 6E2 p.77 SS DCV Modifiers
 - Full-phase action
 - CSL offset (Combat Skill Levels allocated to OCV) buys the penalty down,
   and cannot lift a shot above the base OCV

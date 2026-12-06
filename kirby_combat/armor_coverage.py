@@ -1,6 +1,6 @@
-"""Armor covers what it covers (6E1 p.394, 6E2 p.110), MONEY fights.
+"""Armor covers what it covers (6E1 p.392, 6E2 p.110), MONEY fights.
 
-Partial armor is bought with the Requires A Roll Limitation (6E1 p.394).
+Partial armor is bought with the Requires A Roll Limitation (6E1 p.392).
 With Hit Locations off, its roll is made against every attack that hits
 him, and if it fails the armor gives no defense against that attack. With
 Hit Locations on, defenses work by location instead (sectional defenses,
@@ -19,9 +19,9 @@ RULINGS:
     the fight uses Hit Locations for, and, when it uses them for ANYONE,
     each one that can change hands (an Accessible Focus,
     `weapons.money_weapons`), since its next holder may be on them.
-  * RULING (controller, 2026-12-03), on 6E2 p.111: a placed shot's location
+  * RULING (controller, 2026-12-03), on 6E2 p.109: a placed shot's location
     counts the same as a rolled one.
-  * RULING R19 (controller, 2026-12-03), on 6E1 p.394 and p.331-332:
+  * RULING R19 (controller, 2026-12-03), on 6E1 p.392 and p.329-330:
     coverage is judged ONCE, at the hit that lands a Constant or Damage Over
     Time attack, and every later dose of that attack keeps that answer: the
     attack landed on one spot, and a dose is not a new use. No dice are
@@ -40,7 +40,7 @@ REQUIRESASKILLROLL. Its number is the modifier's option, which HD and
 kirby-arsenal write as the roll itself ("10" is 10-); an option that is not
 a number (HD's Skill, Characteristic, PER and Attack roll options) is not
 built and raises `ArmorRollUnreadable`, at fight start. Sectional armor
-bought with an Activation Roll instead (6E2 p.112-113) is not recognised.
+bought with an Activation Roll instead (6E2 p.110-111) is not recognised.
 
 WHO STATES IT. The owner, once, in the start window (`ArmorCoverageStated`,
 beside `GripsStated` and `WeaponGroupsStated`), naming every rolled money
@@ -91,10 +91,10 @@ if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
 #: The location names a statement may use: the Hit Location table's (6E2
-#: p.111). A grouped shot (HeadShot, BodyShot...) names no one location.
+#: p.109). A grouped shot (HeadShot, BodyShot...) names no one location.
 LOCATIONS = frozenset(HIT_LOCATION_ROLL.values())
 
-#: Requires A Roll is rolled on 3d6, at or under its number (6E1 p.394).
+#: Requires A Roll is rolled on 3d6, at or under its number (6E1 p.392).
 _ROLL_DICE = 3
 
 
@@ -112,7 +112,7 @@ class ArmorRollUnreadable(ValueError):
 
 
 class GroupedShotAgainstArmor(ValueError):
-    """A grouped shot (6E2 p.111) at a man in rolled money armor: it names
+    """A grouped shot (6E2 p.109) at a man in rolled money armor: it names
     no one location, so coverage cannot be judged."""
 
 
@@ -134,7 +134,7 @@ class RolledDefense:
 
     source_id: str
     name: str
-    #: The roll it needs, 3d6 at or under (6E1 p.394).
+    #: The roll it needs, 3d6 at or under (6E1 p.392).
     needed: int
 
 
@@ -155,7 +155,7 @@ def _name(purchase: Any) -> str:
 
 def roll_needed(purchase: Any) -> int:
     """The roll ``purchase``'s Requires A Roll asks for: its option's
-    number ("10" is 10-, 6E1 p.394). Raises `ArmorRollUnreadable` naming
+    number ("10" is 10-, 6E1 p.392). Raises `ArmorRollUnreadable` naming
     the purchase and what it found when the option is not a number (HD's
     Skill/Characteristic/PER/Attack roll options are not built here), and
     `LookupError` when it has no Requires A Roll."""
@@ -171,7 +171,7 @@ def roll_needed(purchase: Any) -> int:
         raise ArmorRollUnreadable(
             f"{_name(purchase)!r} (id {getattr(purchase, 'id', None)}): its "
             f"Requires A Roll option is {found!r}, not a roll number; only a "
-            "numbered roll (8- to 14-) is read (6E1 p.394)")
+            "numbered roll (8- to 14-) is read (6E1 p.392)")
     return int(text)
 
 
@@ -279,7 +279,7 @@ def check_statement(session: CombatSession, combatant_id: str,
     """Refuse a statement the fight cannot accept, by name
     (`ArmorCoverageWrong`): one in a POINTS fight; one by a man with no
     rolled money defense; a defense that is not one of his; a location the
-    Hit Location table does not name (6E2 p.111), or none; one defense
+    Hit Location table does not name (6E2 p.109), or none; one defense
     stated twice; and a statement leaving any of his rolled money defenses
     out (it is made once, so a partial one could never be completed).
 
@@ -313,7 +313,7 @@ def check_statement(session: CombatSession, combatant_id: str,
         if unknown:
             raise ArmorCoverageWrong(
                 f"{combatant_id!r}'s {_name(mine[item.source_id])!r}: {unknown!r} "
-                f"is not a Hit Location (6E2 p.111); one of {sorted(LOCATIONS)}")
+                f"is not a Hit Location (6E2 p.109); one of {sorted(LOCATIONS)}")
         if item.source_id in seen:
             raise ArmorCoverageWrong(
                 f"{combatant_id!r}'s {_name(mine[item.source_id])!r} is stated twice")
@@ -390,18 +390,18 @@ def covered(session: CombatSession, defender_id: str, defense_source_id: str, *,
 
     Pass exactly one. ``location`` (Hit Locations on, 6E2 p.110): whether
     its owner's statement covers it; `ArmorCoverageMissing` without one.
-    ``roll`` (Hit Locations off, 6E1 p.394): the 3d6 total, made if at or
+    ``roll`` (Hit Locations off, 6E1 p.392): the 3d6 total, made if at or
     under the number its Requires A Roll asks for. ``defense_source_id`` is
     the id as the defender reads it (`RolledDefense.source_id`)."""
     if (location is None) == (roll is None):
         raise ValueError(
             "covered needs exactly one of location (Hit Locations on, 6E2 "
-            "p.110) or roll (Hit Locations off, 6E1 p.394)")
+            "p.108) or roll (Hit Locations off, 6E1 p.392)")
     owner_id, original = _owner_and_id(session, defender_id, defense_source_id)
     if location is not None:
         if location not in LOCATIONS:
             raise GroupedShotAgainstArmor(
-                f"{location!r} is not one Hit Location (6E2 p.111)")
+                f"{location!r} is not one Hit Location (6E2 p.109)")
         stated = stated_coverage(session, owner_id)
         if original not in stated:
             raise ArmorCoverageMissing(
@@ -430,11 +430,11 @@ def _judged_here(session: CombatSession, target: Any) -> bool:
 
 
 def check_aim(session: CombatSession, attack: AttackInput, template: Any) -> None:
-    """Refuse, before the attack is rolled, a grouped shot (6E2 p.111: Head
+    """Refuse, before the attack is rolled, a grouped shot (6E2 p.109: Head
     Shot, Body Shot and the rest) at a man in rolled money armor with Hit
     Locations on: it names no one location, so his armor's coverage cannot
     be judged. Raises `GroupedShotAgainstArmor`. The book's sub-roll for a
-    grouped shot (6E2 p.111-112) is the future fix; nothing in the loop
+    grouped shot (6E2 p.109-110) is the future fix; nothing in the loop
     offers aimed shots today."""
     from kirby_combat.resolution.hit_location import uses_hit_locations
 
@@ -446,15 +446,15 @@ def check_aim(session: CombatSession, attack: AttackInput, template: Any) -> Non
     raise GroupedShotAgainstArmor(
         f"a {aim!r} at {attack.target.id!r}, who wears rolled money armor: a "
         "grouped shot names no one location, so its coverage cannot be judged "
-        "(6E2 p.110-112; the grouped shot's sub-roll is not built)")
+        "(6E2 p.108-110; the grouped shot's sub-roll is not built)")
 
 
 def _location_of(attack: AttackInput) -> str | None:
-    """The body part this hit landed on, for coverage: the aim (6E2 p.111, a
+    """The body part this hit landed on, for coverage: the aim (6E2 p.109, a
     placed shot counts as a rolled one), else the Hit Location roll (6E2
-    p.110), whether or not the campaign keeps that location's multipliers
+    p.108), whether or not the campaign keeps that location's multipliers
     in play (`allowed_hit_locations`); None when the cover took it (6E2
-    p.45). Raises when a hit under Hit Locations carries no location roll."""
+    p.43). Raises when a hit under Hit Locations carries no location roll."""
     from kirby_combat.resolution.hit_location import (
         exposed_through_cover,
         location_for_roll,
@@ -477,7 +477,7 @@ def judge(session: CombatSession, attack: AttackInput, template: Any, *,
     """``(3d6 totals drawn, one row per rolled money defense he has on)``
     for a hit that lands now. By location with Hit Locations on (no dice);
     by a 3d6 per defense, drawn from ``roller`` in source-id order, with
-    them off (6E1 p.394). Nothing for a hit the cover took. Ask only when
+    them off (6E1 p.392). Nothing for a hit the cover took. Ask only when
     `_judged_here`."""
     from kirby_combat.resolution.hit_location import uses_hit_locations
 
@@ -488,7 +488,7 @@ def judge(session: CombatSession, attack: AttackInput, template: Any, *,
     if uses_hit_locations(template, target):
         location = _location_of(attack)
         if location is None:
-            return [], []      # into the cover, 6E2 p.45: it touched no armor
+            return [], []      # into the cover, 6E2 p.43: it touched no armor
         for d in on:
             rows.append({"source_id": d.source_id, "name": d.name,
                          "location": location, "roll": None, "needed": None,

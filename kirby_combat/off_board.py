@@ -1,7 +1,7 @@
 """Knocked off the board, and coming back.
 
 PETER'S RULING (2026-10-29): the edge of the map is not the edge of the
-world. Knockback, a Throw or a shove (6E2 p.116-118) can carry a man past
+world. Knockback, a Throw or a shove (6E2 p.114-116) can carry a man past
 it; until this ruling `Roster.has_left` read that as "gone" and he was out
 of the fight for good --- 4 of 6 demo seeds rang somebody out that way.
 Now he is coming back, and the engine works out how:
@@ -11,24 +11,24 @@ Now he is coming back, and the engine works out how:
   He comes back there and nowhere else: a teleporter could choose any
   spot in range, but every choice the engine weighs is worked out from a
   position ON the board, so the engine takes none from off it.
-- HOW FAST: COMBAT speed. 6E2 p.25-26: a Full Move is his combat
+- HOW FAST: COMBAT speed. 6E2 p.23-24: a Full Move is his combat
   movement, and a move of half of it or less is a Half Phase Action.
-  Noncombat speed (6E2 p.26) was rejected: its 1/2 DCV and 0 OCV, and p.27's
+  Noncombat speed (6E2 p.24) was rejected: its 1/2 DCV and 0 OCV, and p.25's
   limit on accelerating, are state the engine does not carry.
 - BY WHICH MODE: the one that gets him back in the FEWEST Phases, of
   running, leaping, flight and teleportation (`way_back`). A tie goes to
-  the cheaper trip in END (6E1 p.158), then to `_ORDER`. A man in the air can only fly or
+  the cheaper trip in END (6E1 p.156), then to `_ORDER`. A man in the air can only fly or
   teleport; swimming and tunneling do not cross open ground.
 - GETTING UP: a man on the ground spends a Half Phase getting up first
-  (6E2 p.116: needs a Half Phase to get up), so his first Phase
-  covers half his movement. Breakfall's Zero Phase stand-up (6E1 p.68) has
+  (6E2 p.114: needs a Half Phase to get up), so his first Phase
+  covers half his movement. Breakfall's Zero Phase stand-up (6E1 p.66) has
   already been tried at the top of the Phase.
 - WHILE HE IS OFF: nobody can target him and he has not left --- his side
   is not beaten while he is on his way back. The loop spends his Phases
   moving him (`come_back`); he is never handed a menu.
 - ARRIVING: if the move that brings him back used half his movement or
   less, a Half Phase is still his, and the next step hands him the menu
-  from the edge (6E2 p.26).
+  from the edge (6E2 p.24).
 - NO WAY BACK at all (no mode he can use) is leaving. So is walking off:
   only a FORCED move puts a man off the board rather than out of the fight.
 
@@ -67,7 +67,7 @@ _INSIDE_BY_M = 0.01
 @dataclass(frozen=True)
 class WayBack:
     """How he comes back: by ``mode``, at ``combat_m`` a Phase, in ``phases``,
-    for ``trip_end`` END all told (6E1 p.158). ``capability`` is the
+    for ``trip_end`` END all told (6E1 p.156). ``capability`` is the
     `MovementCapability` he moves by, which says which pool pays."""
 
     mode: str
@@ -80,7 +80,7 @@ class WayBack:
 
 def phases_needed(combat_m: float, distance_m: float, *, prone: bool) -> int:
     """Phases to cover ``distance_m`` at combat speed, getting up first if
-    ``prone`` (half of the first Phase, 6E2 p.116)."""
+    ``prone`` (half of the first Phase, 6E2 p.114)."""
     first = combat_m / 2.0 if prone else combat_m
     if distance_m <= first + _EPS:
         return 1
@@ -90,7 +90,7 @@ def phases_needed(combat_m: float, distance_m: float, *, prone: bool) -> int:
 def trip_end(full_end: int, combat_m: float, distance_m: float, *,
              prone: bool) -> int:
     """END for the whole trip back: each Phase's move pays its share of a
-    full move's END (6E1 p.158), the way `come_back` will charge it."""
+    full move's END (6E1 p.156), the way `come_back` will charge it."""
     from kirby_combat.endurance import movement_end
 
     left, total = float(distance_m), 0
@@ -201,7 +201,7 @@ def _forced_crossing(session: "CombatSession", combatant_id: str):
 def _payable(session: "CombatSession", combatant_id: str) -> list:
     """His movement, less any mode an empty Endurance Reserve runs: the
     same rule the menu applies (a reserve-powered mode only while the
-    Reserve can pay for a full move; 6E1 p.208, no STUN for reserve END)."""
+    Reserve can pay for a full move; 6E1 p.206, no STUN for reserve END)."""
     from kirby_combat.endurance import draws_on_reserve, end_available
 
     caps = []
@@ -347,7 +347,7 @@ def _free_spot_near(session: "CombatSession", combatant_id: str, point):
     """``point``, or the nearest spot inside the map within a few metres of
     it that no other combatant stands within `PERSONAL_SPACE_M` of. He can
     see the board from off it (Peter, 2026-10-31), so he picks his landing;
-    6E2 p.31's Teleport the nearest space to the target point he fits into,
+    6E2 p.29's Teleport the nearest space to the target point he fits into,
     without the damage. None when there is no such spot nearby."""
     from kirby_world.scene import Position
 
@@ -408,7 +408,7 @@ def come_back(session: "CombatSession", combatant_id: str, *, roller) -> tuple["
                        here.y + f * (target.y - here.y), here.z, here.facing)
     session = _record_move(session, combatant_id, here, end,
                            move_type=back.mode, distance_m=moved)
-    # The trip back is a move, and moving costs END (6E1 p.158).
+    # The trip back is a move, and moving costs END (6E1 p.156).
     session = pay_end(session, combatant_id, movement_end(
         int(back.capability.end_cost), used_m=moved, combat_m=back.combat_m),
         power=back.capability, template=session.template, roller=roller)
@@ -421,7 +421,7 @@ def come_back(session: "CombatSession", combatant_id: str, *, roller) -> tuple["
                              f"return_to_board:{back.mode}")
         return session, True, (
             f"{combatant_id} is back on the board ({back.mode}, {moved:g}m, a "
-            f"Half Move); the rest of his Phase is his (6E2 p.26)")
+            f"Half Move); the rest of his Phase is his (6E2 p.24)")
     if arrived:
         return session, False, (
             f"{combatant_id} is back on the board ({back.mode}, {moved:g}m)")

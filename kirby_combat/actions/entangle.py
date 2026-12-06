@@ -51,9 +51,9 @@ def _levels_of(power, xmlid: str) -> int:
 def noteleport_levels(power) -> int:
     """Levels of Cannot Be Escaped With Teleportation (NOTELEPORT) on a power.
 
-    6E1 p220 (Entangle) / p175 (Barrier): the advantage stops the one escape
-    route an Entangle normally leaves open — 6E1 p217 has an Entangle block
-    every Movement Power EXCEPT Teleportation, and 6E1 p218 lists Teleporting
+    6E1 p218 (Entangle) / p173 (Barrier): the advantage stops the one escape
+    route an Entangle normally leaves open — 6E1 p215 has an Entangle block
+    every Movement Power EXCEPT Teleportation, and 6E1 p216 lists Teleporting
     out among the escape methods. Multiple levels may be bought to outbid an
     escaper's Armor Piercing (see ``can_teleport_escape``)."""
     return _levels_of(power, "NOTELEPORT")
@@ -62,14 +62,14 @@ def noteleport_levels(power) -> int:
 def armor_piercing_levels(power) -> int:
     """Levels of Armor Piercing on a power (each cancels one NOTELEPORT
     level when the power is the Teleportation doing the escaping —
-    6E1 p220/p175)."""
+    6E1 p218/p173)."""
     return _levels_of(power, "ARMORPIERCING")
 
 
 def can_teleport_escape(entangle_power, teleportation_power=None) -> bool:
     """May this Teleportation escape that Entangle/Barrier?
 
-    6E1 p218: Teleportation is a normal escape route. 6E1 p220 (and p175 for
+    6E1 p216: Teleportation is a normal escape route. 6E1 p218 (and p173 for
     an englobing Barrier): Cannot Be Escaped With Teleportation blocks it,
     UNLESS the Teleportation is Armor Piercing, which cancels the advantage —
     both sides stack levels, so the escape works when AP levels >= NOTELEPORT
@@ -79,17 +79,17 @@ def can_teleport_escape(entangle_power, teleportation_power=None) -> bool:
 
 
 class Transparency(str, Enum):
-    """Takes No Damage From Attacks (6E1 p.221), HD's TAKESNODAMAGE options.
+    """Takes No Damage From Attacks (6E1 p.219), HD's TAKESNODAMAGE options.
 
     * NONE --- an ordinary Entangle: an attack on the man inside hits the
-      Entangle first (6E1 p.218), and anyone may target it.
+      Entangle first (6E1 p.216), and anyone may target it.
     * LIMITED / ALL --- Lets some kinds of attack pass through (+1/4) /
       "to all attacks" (+1/2): attacks reach the man and leave it whole; an
       attack aimed at the Entangle itself (-3 OCV) damages the Entangle first
       and then the man in it.
     * STR_ONLY --- +1: it outside attacks cannot touch it at all; only the man
       inside can break out, using only his STR (or his EGO, for a Mental
-      Paralysis) (6E1 p.221).
+      Paralysis) (6E1 p.219).
     """
 
     NONE = "none"
@@ -124,12 +124,12 @@ def transparency_of(power) -> Transparency:
         raise ValueError(
             f"Takes No Damage From Attacks option {option!r} on "
             f"{getattr(power, 'id', power)!r} is none of "
-            f"{sorted(_TRANSPARENCY_OPTIONS)} (6E1 p.221)"
+            f"{sorted(_TRANSPARENCY_OPTIONS)} (6E1 p.219)"
         ) from None
 
 
 def both_take_damage(power) -> bool:
-    """Entangle And Character Both Take Damage (6E1 p.220), HD's BOTHDAMAGE."""
+    """Entangle And Character Both Take Damage (6E1 p.218), HD's BOTHDAMAGE."""
     from kirby_combat.power_modifiers import _find
 
     return _find(power, "BOTHDAMAGE") is not None
@@ -140,18 +140,18 @@ def _stated(transparency) -> Transparency:
     if not isinstance(transparency, Transparency):
         raise ValueError(
             f"an Entangle must state its Takes No Damage From Attacks "
-            f"(a Transparency, 6E1 p.221); got {transparency!r}. Read it off "
+            f"(a Transparency, 6E1 p.219); got {transparency!r}. Read it off "
             f"the power with `transparency_of`."
         )
     return transparency
 
 
-#: 6E1 p217: an Entangled character is at DCV 0. The one authority for the
+#: 6E1 p215: an Entangled character is at DCV 0. The one authority for the
 #: factor -- ``Entangle.modifiers`` and any row-based driver read THIS, so
 #: the number cannot drift between the event-sourced and relational paths.
 ENTANGLED_DCV_FACTOR: float = 0.0
 
-#: 6E1 p218: breaking out of an Entangle needs no Attack Roll -- an escape attempt
+#: 6E1 p216: breaking out of an Entangle needs no Attack Roll -- an escape attempt
 #: against the Entangle always connects. Drivers consult this rather than encoding
 #: the absence of a to-hit themselves.
 ENTANGLE_ESCAPE_AUTO_HITS: bool = True
@@ -160,8 +160,8 @@ ENTANGLE_ESCAPE_AUTO_HITS: bool = True
 def str_escape_end_cost(str_value: int, *, casual: bool = False) -> int:
     """END for a STR breakout attempt.
 
-    6E2 p41: STR costs 1 END per 10 points USED. Casual Use is half the
-    character's STR and pays only for the amount used (6E1 p134), so the
+    6E2 p39: STR costs 1 END per 10 points USED. Casual Use is half the
+    character's STR and pays only for the amount used (6E1 p132), so the
     casual attempt charges half's worth."""
     used = (str_value // 2) if casual else str_value
     return max(0, used // 10)
@@ -170,20 +170,20 @@ def str_escape_end_cost(str_value: int, *, casual: bool = False) -> int:
 def entangle_default_defenses(dice: int) -> tuple[int, int]:
     """The Entangle's own PD and ED when the build states no split.
 
-    6E1 p217: each 1d6 of Entangle has 1 PD and 1 ED (both Resistant), so a
+    6E1 p215: each 1d6 of Entangle has 1 PD and 1 ED (both Resistant), so a
     document that writes no PDLEVELS/EDLEVELS defends at (dice, dice)."""
     return max(0, dice), max(0, dice)
 
 
 @dataclass(frozen=True)
 class BreakoutResult:
-    """One breakout attempt's outcome tier (6E2 p126)."""
+    """One breakout attempt's outcome tier (6E2 p124)."""
     escaped: bool
     action_regained: str   # "full" | "half" | "none"
 
 
 def breakout(damage_body: int, remaining_body: int) -> BreakoutResult:
-    """The breakout-margin rule, 6E2 p126: damage of at least TWICE the
+    """The breakout-margin rule, 6E2 p124: damage of at least TWICE the
     Entangle's remaining BODY frees the victim with a Full Phase still to
     act; at least the remaining BODY frees with a Half Phase; anything
     less leaves them trapped with no more actions that Phase."""
@@ -202,7 +202,7 @@ def stacked_entangle(
 ) -> tuple[int, int, int]:
     """Combine a fresh Entangle hit with one already holding the target.
 
-    6E1 p217: the combined Entangle has the HIGHEST BODY of all the
+    6E1 p215: the combined Entangle has the HIGHEST BODY of all the
     Entangles, +1 BODY for each additional Entangle, and the highest PD
     and ED. With no live existing Entangle the new one applies as-is."""
     if existing_body <= 0:
@@ -215,8 +215,8 @@ def str_escape_dice(str_value: int, *, casual: bool = False) -> int:
     """Normal-damage dice for a STR breakout attempt.
 
     Full STR: STR//5 dice (the standard STR-to-damage conversion). Casual
-    STR is HALF the character's STR (6E1 p134), a Zero Phase attempt --
-    win or lose, the character keeps their action (6E1 p133-134). The
+    STR is HALF the character's STR (6E1 p132), a Zero Phase attempt --
+    win or lose, the character keeps their action (6E1 p131-132). The
     CALLER rolls these dice and counts BODY; this function never touches
     dice."""
     if casual:
@@ -225,7 +225,7 @@ def str_escape_dice(str_value: int, *, casual: bool = False) -> int:
 
 
 def counted_body(dice_values) -> int:
-    """Normal Damage BODY of a roll: a 1 counts 0 BODY, a 2 to 5 counts 1, a 6 counts 2 (6E2 p.100). An Entangle's own BODY is counted this way (he rolls the Entangle dice and counts their Normal Damage BODY, 6E1 p.217),
+    """Normal Damage BODY of a roll: a 1 counts 0 BODY, a 2 to 5 counts 1, a 6 counts 2 (6E2 p.98). An Entangle's own BODY is counted this way (he rolls the Entangle dice and counts their Normal Damage BODY, 6E1 p.215),
     and so is the BODY a STR or EGO escape does. Delegates the per-die rule
     to the damage resolver so the two cannot disagree."""
     from kirby_combat.resolution.damage import _body_for_normal_die
@@ -235,20 +235,20 @@ def counted_body(dice_values) -> int:
 
 def escape_body(body: int, defense: int) -> int:
     """What an escape attempt does to the Entangle: its BODY less the
-    ENTANGLE's defense (6E1 p.218: enough BODY to get past the Entangle's defenses), never the victim's."""
+    ENTANGLE's defense (6E1 p.216: enough BODY to get past the Entangle's defenses), never the victim's."""
     return max(0, int(body) - int(defense))
 
 
 def escape_through(damage, defense: int) -> int:
     """What an escape attack's roll does to the Entangle, packet by packet:
     each Reduced Penetration packet meets the Entangle's defense on its own
-    (6E1 p.390), the same reading `resolution.damage.body_through` makes of a
+    (6E1 p.388), the same reading `resolution.damage.body_through` makes of a
     man's. An unsplit attack is one packet, so this is `escape_body`."""
     return sum(escape_body(p, defense) for p in damage.packets)
 
 
 def ego_escape_end_cost(ego: int) -> int:
-    """END for breaking a Mental Paralysis with EGO: at 1 END for each 10 points of EGO he puts in (6E1 p.219). EGO is 1 Character Point a
+    """END for breaking a Mental Paralysis with EGO: at 1 END for each 10 points of EGO he puts in (6E1 p.217). EGO is 1 Character Point a
     point (6E1 p.40), so 1 END per 10 EGO."""
     return max(0, int(ego) // 10)
 
@@ -258,7 +258,7 @@ class _ShieldedMind:
 
     Everything is his except ``md``, which carries the paralysis's own:
     its Mental Defense guards the Entangle when it is attacked and guards the
-    man held in it against mental attacks (6E1 p.219).
+    man held in it against mental attacks (6E1 p.217).
     """
 
     def __init__(self, inner, extra_md: int) -> None:
@@ -275,7 +275,7 @@ class _ShieldedMind:
 
 def mentally_shielded(session: CombatSession, target):
     """``target`` as a mental attack meets him: behind his Mental Paralysis's
-    Mental Defense when one holds him (6E1 p.219), else himself."""
+    Mental Defense when one holds him (6E1 p.217), else himself."""
     hold = Entangle.held(session, target.id, mental_paralysis=True)
     if hold is None or hold.md <= 0:
         return target
@@ -283,11 +283,11 @@ def mentally_shielded(session: CombatSession, target):
 
 
 def ego_escape_dice(ego: int) -> int:
-    """Mental Paralysis (6E1 p.219): the victim breaks out with EGO instead of STR, at 1d6 per 5 EGO. Mental Defense adds nothing (Mental Defense neither raises his EGO for breaking free nor protects him from Mental Paralysis in any other way), short of
+    """Mental Paralysis (6E1 p.217): the victim breaks out with EGO instead of STR, at 1d6 per 5 EGO. Mental Defense adds nothing (Mental Defense neither raises his EGO for breaking free nor protects him from Mental Paralysis in any other way), short of
     the -1/2 Limitation Mental Defense Adds To EGO, which no build here reads.
 
-    The Casual EGO attempt (half EGO) p.219 also allows is not offered: like
-    a Casual STR attempt it is a Zero Phase extra (6E1 p.133-134), and the
+    The Casual EGO attempt (half EGO) p.217 also allows is not offered: like
+    a Casual STR attempt it is a Zero Phase extra (6E1 p.131-132), and the
     loop gives a man one action a Phase.
     """
     return max(0, int(ego) // 5)
@@ -298,7 +298,7 @@ class EntangleHold:
     """One live Entangle on a man, as the log has left it.
 
     ``mental_paralysis`` says which of the two separate Entangles a man can
-    be in this is (6E1 p.219). A physical Entangle defends with ``pd``/``ed``;
+    be in this is (6E1 p.217). A physical Entangle defends with ``pd``/``ed``;
     a Mental Paralysis with ``md``.
     """
     body: int
@@ -307,11 +307,11 @@ class EntangleHold:
     md: int
     no_teleport: int
     mental_paralysis: bool
-    #: Takes No Damage From Attacks (6E1 p.221). A Mental Paralysis "must be
-    #: built with" it (6E1 p.219) and breaks with EGO or a Mental Blast, so
+    #: Takes No Damage From Attacks (6E1 p.219). A Mental Paralysis "must be
+    #: built with" it (6E1 p.217) and breaks with EGO or a Mental Blast, so
     #: it is recorded as ``ALL`` unless the build says ``STR_ONLY``.
     transparency: "Transparency"
-    #: Entangle And Character Both Take Damage (6E1 p.220).
+    #: Entangle And Character Both Take Damage (6E1 p.218).
     both_take_damage: bool
 
 
@@ -322,7 +322,7 @@ class EntangleResult:
     damage_to_entangle_body: int
     body_remaining: int
     escaped: bool
-    #: What is left of his Phase after a break-out (6E2 p.126, `breakout`):
+    #: What is left of his Phase after a break-out (6E2 p.124, `breakout`):
     #: "full" | "half" | "none". An Entangle applied leaves "none" --- it is
     #: not his Action.
     action_regained: str
@@ -348,7 +348,7 @@ class Entangle:
     ) -> tuple[CombatSession, EntangleResult]:
         """Apply an entangle to target. Emits ActionDeclared + ActionResolved + EntangleApplied.
 
-        ``attack_roll`` is the Attack Roll that landed it (6E1 p.217), as
+        ``attack_roll`` is the Attack Roll that landed it (6E1 p.215), as
         ``targeted_effects.roll_record`` writes it, merged into the row. None
         from a caller whose roll is recorded on a row of its own (an Area's
         use)."""
@@ -428,18 +428,18 @@ class Entangle:
         entangle_md: int,
         transparency: Transparency,
     ) -> tuple[CombatSession, EntangleResult]:
-        """Bind ``target_id`` in a Mental Paralysis (6E1 p.219).
+        """Bind ``target_id`` in a Mental Paralysis (6E1 p.217).
 
         ``transparency``: a Mental Paralysis is built with Takes No Damage
-        From Attacks (p.219), so ``ALL`` unless the build bought ``STR_ONLY``
-        (only EGO, for a Mental Paralysis, p.221).
+        From Attacks (p.217), so ``ALL`` unless the build bought ``STR_ONLY``
+        (only EGO, for a Mental Paralysis, p.219).
 
         Emits ONLY the `EntangleApplied` --- the MCV Attack Roll and Effect
         Roll that put it there are the mental resolver's own `ActionResolved`.
 
         Several Entangles stack on a man in the usual way for Mental Paralysis
         too, but a physical Entangle never adds to a Mental Paralysis: a second
-        paralysis stacks onto a live one (`stacked_entangle`, 6E1 p.217), a
+        paralysis stacks onto a live one (`stacked_entangle`, 6E1 p.215), a
         physical one never does.
         """
         from kirby_combat.session.apply import apply_event
@@ -484,9 +484,9 @@ class Entangle:
 
         ``damage_body`` is the escape attempt's counted BODY with the
         Entangle's own defense already applied (escape damage soaks against
-        the ENTANGLE's PD/ED, 6E1 p218 -- never the victim's). The margin
-        rule decides the outcome (``breakout``, 6E2 p126). escape_type:
-        "full" = the Phase's action; "casual" = the 6E1 p133-134 Zero Phase
+        the ENTANGLE's PD/ED, 6E1 p216 -- never the victim's). The margin
+        rule decides the outcome (``breakout``, 6E2 p124). escape_type:
+        "full" = the Phase's action; "casual" = the 6E1 p131-132 Zero Phase
         half-STR attempt (the caller keeps its action either way -- phase
         economy is the caller's job; this method only moves BODY).
 
@@ -504,7 +504,7 @@ class Entangle:
         session: CombatSession, *, target_id: str, damage_body: int, method: str,
     ) -> tuple[CombatSession, EntangleResult]:
         """Escape a Mental Paralysis with BODY the caller rolled and already
-        soaked against the paralysis's Mental Defense (6E1 p.219): EGO
+        soaked against the paralysis's Mental Defense (6E1 p.217): EGO
         (``method="full_ego"``) or a Mental Blast (``"attack"``)."""
         return Entangle._escape(session, target_id=target_id, damage_body=damage_body,
                                 method=method, mental_paralysis=True)
@@ -555,13 +555,13 @@ class Entangle:
         damage_body: int, mental_paralysis: bool,
     ) -> tuple[CombatSession, EntangleResult]:
         """Someone else's attack on the Entangle holding ``target_id`` (6E1
-        p.218-219), with BODY the caller rolled and already soaked against
+        p.216-217), with BODY the caller rolled and already soaked against
         the Entangle's own defense.
 
         The same `EntangleEscape` row a break-out writes --- it moves the
         same BODY --- authored by the attacker, ``method="outside_attack"``.
         Destroyed when the BODY reaches the Entangle's remaining BODY (6E1
-        p.218: he is free once the Entangle's BODY is down to 0). The
+        p.216: he is free once the Entangle's BODY is down to 0). The
         man inside gains no Action by it: it was not his.
         """
         from kirby_combat.session.apply import apply_event
@@ -597,9 +597,9 @@ class Entangle:
     ) -> tuple[CombatSession, EntangleResult]:
         """Escape the entangle by Teleporting out of it.
 
-        6E1 p218 lists Teleportation among an Entangle's escape routes; it
+        6E1 p216 lists Teleportation among an Entangle's escape routes; it
         needs no Attack Roll and does no BODY to the Entangle — the victim is
-        simply elsewhere. 6E1 p220: an Entangle bought with Cannot Be Escaped
+        simply elsewhere. 6E1 p218: an Entangle bought with Cannot Be Escaped
         With Teleportation refuses it, unless the Teleportation carries at
         least as many levels of Armor Piercing (``teleport_ap_levels``, from
         ``armor_piercing_levels`` on the escaper's TELEPORTATION power).
@@ -610,7 +610,7 @@ class Entangle:
         from kirby_combat.session.apply import apply_event
 
         # The PHYSICAL Entangle only: from a Mental Paralysis a man may
-        # Teleport, yet the Mental Paralysis still holds him when he arrives (6E1 p.219).
+        # Teleport, yet the Mental Paralysis still holds him when he arrives (6E1 p.217).
         hold = Entangle.held(session, target_id, mental_paralysis=False)
         if hold is None:
             raise ValueError(f"{target_id} is not entangled; cannot escape")
@@ -656,8 +656,8 @@ class Entangle:
         session: CombatSession, combatant_id: str,
     ) -> tuple[bool, Optional[int]]:
         """Whether ANY Entangle holds ``combatant_id`` --- physical or a Mental
-        Paralysis, both of which are Entangles (6E1 p.219) with the same
-        effects on him (DCV 0, escape first, p.217).
+        Paralysis, both of which are Entangles (6E1 p.217) with the same
+        effects on him (DCV 0, escape first, p.215).
 
         Returns (True, body_remaining) when entangled --- the physical
         Entangle's BODY when there is one, else the paralysis's ---
@@ -677,7 +677,7 @@ class Entangle:
         """The live Entangle of one kind on ``combatant_id``, or None.
 
         Folded forward from `EntangleApplied` / `EntangleEscape`, each kind
-        on its own (6E1 p.219: the two never add to each other).
+        on its own (6E1 p.217: the two never add to each other).
         """
         hold: Optional[EntangleHold] = None
         for evt in session.event_log:
