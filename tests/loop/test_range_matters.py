@@ -157,7 +157,7 @@ def _to_hit_at(distance_m: float, *, bought_off: bool):
 
 
 def test_no_range_modifier_ignores_the_penalty():
-    """6E1 p.346: a power with this +1/2 Advantage takes no Range Modifier on its Attack Rolls, hitting as well at maximum range
+    """6E1 p.344: a power with this +1/2 Advantage takes no Range Modifier on its Attack Rolls, hitting as well at maximum range
     as at point blank. The penalty is not reduced -- it does not apply."""
     assert _to_hit_at(100.0, bought_off=False).range_penalty == -8
     assert _to_hit_at(100.0, bought_off=True).range_penalty == 0

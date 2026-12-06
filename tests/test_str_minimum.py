@@ -1,4 +1,4 @@
-"""STR Minimum, in a money fight only (6E2 p.201).
+"""STR Minimum, in a money fight only (6E2 p.199).
 
 Below a weapon's STR Minimum its wielder is -1 OCV and -1 DC for every 5
 STR, or fraction, he is short. A melee weapon adds damage only for STR above
@@ -93,7 +93,7 @@ def _man(id_, side, *, strength=10, powers=(), equipment=(), skills=()):
 
 def _fight(terms, *combatants, hands="right"):
     """``hands``: the grip stated for every weapon (STR Minimum follows the
-    hands on the weapon, 6E2 p.201-202, so a money weapon needs one). None
+    hands on the weapon, 6E2 p.199-200, so a money weapon needs one). None
     states none, for a test of the refusal."""
     scene = Scene(
         id="room", name="Room", bounds=SceneBounds(0, 0, 0, 40, 40, 10),
@@ -153,7 +153,7 @@ def test_an_unreadable_number_raises_naming_the_purchase(alias):
 
 
 # ---------------------------------------------------------------------------
-# The deltas (6E2 p.201)
+# The deltas (6E2 p.199)
 # ---------------------------------------------------------------------------
 
 def test_short_of_the_minimum_is_minus_one_ocv_and_dc():
@@ -299,7 +299,7 @@ def test_a_gun_keeps_no_unaugmented_dice():
 
 def test_the_door_folds_the_deltas():
     # Familiar with the pistol (WF Small Arms), so the door's other money
-    # rule, Weapon Familiarity's -3 (6E2 p.200), is not in the difference.
+    # rule, Weapon Familiarity's -3 (6E2 p.198), is not in the difference.
     session = groups_stated(_fight(
         MONEY_LAST_SIDE_STANDING_AUTO,
         _man("m", "a", strength=8, equipment=[_pistol("12")],
@@ -429,7 +429,7 @@ OIF = {"xmlid": "FOCUS", "option_id": "OIF", "base_cost": -0.5}
 
 
 def test_an_inaccessible_money_gun_has_its_str_minimum():
-    """6E2 p.201 is about money weapons, not only Accessible ones: an OIF
+    """6E2 p.199 is about money weapons, not only Accessible ones: an OIF
     gun bought in Equipment takes the short penalty too."""
     mounted = {"id": "880320", "xmlid": "RKA", "name": "Mounted Gun", "levels": 1,
                "modifiers": [OIF, _str_min("12")]}

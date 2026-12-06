@@ -95,7 +95,7 @@ class TestPayloadCarriesKindDiscriminator:
 
 
 class TestStatusChangesStunnedThreshold:
-    """6E2 p.106: Stunned when STUN dealt EXCEEDS CON -- '>', not '>='."""
+    """6E2 p.104: Stunned when STUN dealt EXCEEDS CON -- '>', not '>='."""
 
     def test_stun_dealt_exceeds_con_sets_stunned(self):
         attacker = _mentalist()
@@ -116,7 +116,7 @@ class TestStatusChangesStunnedThreshold:
         target = _target(md=0, con=15)
         session = _session(attacker, target)
 
-        # 15 STUN vs CON 15: 15 == 15 -> NOT Stunned (p.106 says "exceeds")
+        # 15 STUN vs CON 15: 15 == 15 -> NOT Stunned (p.104 says "exceeds")
         new_session, result = resolve_mental_blast_in_session(
             session, attacker, target, [4, 4, 4, 3], to_hit=_HIT,
         )

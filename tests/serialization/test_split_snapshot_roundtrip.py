@@ -1,6 +1,6 @@
 """A combatant rebuilt from a snapshot splits his reserve as the live one did.
 
-6E1 p.404-406: a variable slot holds the points its split gave it and has as
+6E1 p.402-404: a variable slot holds the points its split gave it and has as
 many levels as fit them. The snapshot cannot carry the build, so it records
 each slot's PRICED LADDER (kirby-cost's `ladder`; nothing is priced here) and
 a rebuilt combatant picks the highest step that fits the points allocated.
@@ -110,7 +110,7 @@ def test_several_slots_at_once_and_a_fixed_slot_rebuild_the_same():
 
 
 def test_an_unladderable_slot_records_exactly_nothing_and_full():
-    """6E1 p.404-406 cannot split what has no levels: kirby-cost raises
+    """6E1 p.402-404 cannot split what has no levels: kirby-cost raises
     `NotLadderable`, and the snapshot records the two steps that exist."""
     live = _merrick()
     for sid in (DR, DN):
@@ -127,7 +127,7 @@ def test_a_drained_combatant_with_a_split_rebuilds_the_same():
 
 
 def test_points_between_two_rungs_read_the_lower_rung():
-    """6E1 p.406: points need not sit on a step; the highest rung that fits."""
+    """6E1 p.404: points need not sit on a step; the highest rung that fits."""
     live = _merrick()
     rebuilt = _rebuilt(live)
     off = _all_off(live)

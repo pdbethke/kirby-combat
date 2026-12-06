@@ -1,8 +1,8 @@
 """Noncombat movement is double combat movement, and each Improved
 Noncombat level doubles it again.
 
-6E1 p.157: his Noncombat Movement is twice his Combat Movement; p.159: each +5
-Character Points doubles his Noncombat rate in one mode of movement; p.302:
+6E1 p.155: his Noncombat Movement is twice his Combat Movement; p.157: each +5
+Character Points doubles his Noncombat rate in one mode of movement; p.300:
 Teleportation has a Noncombat mode, as other Movement Powers do.
 The view had x4 for running, leaping, flight and swimming and x1 for
 teleportation and tunneling, from a table nobody cited, and read no
@@ -22,7 +22,7 @@ _CHARS = [{"xmlid": x, "levels": 0} for x in (
 @pytest.mark.parametrize("levels, multiple", [
     (0, 2), (1, 4), (2, 8), (3, 16), (4, 32), (5, 64), (6, 125), (7, 250)])
 def test_the_doubling_steps(levels, multiple):
-    """x125, not x128, at six levels: 6E1 p.450's doubling table, and what
+    """x125, not x128, at six levels: 6E1 p.448's doubling table, and what
     Hero Designer writes ("x125 Noncombat")."""
     assert noncombat_multiple(levels) == multiple
 

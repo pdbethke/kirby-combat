@@ -5,7 +5,7 @@ its occupant and nothing in the engine called it (it was the parked api
 driver's). Now `run_phase` fires every ``every_segment`` zone at the top of
 each Segment.
 
-Drowning follows 6E2 p.132-133, not the old flat "1 BODY per Segment": 1
+Drowning follows 6E2 p.130-131, not the old flat "1 BODY per Segment": 1
 END per Phase at SPD 2 or better, then STUN as END (1d6 per 2 END, no
 defense), then -1 BODY a Phase.
 """
@@ -65,7 +65,7 @@ def test_a_fire_zone_burns_whoever_stands_in_it_every_segment():
 
 
 def test_a_man_who_cannot_swim_spends_his_breath_in_his_phases():
-    """6E2 p.132: spends at least 1 END a Phase --- SPD 4, so in
+    """6E2 p.130: spends at least 1 END a Phase --- SPD 4, so in
     Segment 12 and then Segment 3, and not in Segments 1 or 2."""
     zone = _zone("suffocation", gating="breathing_swimming")
     enc = _fight(zone)
@@ -80,7 +80,7 @@ def test_a_man_who_cannot_swim_spends_his_breath_in_his_phases():
 
 
 def test_out_of_breath_he_burns_stun_and_then_body():
-    """6E2 p.132-133: no END left, 1d6 STUN as END with no defense; no STUN
+    """6E2 p.130-131: no END left, 1d6 STUN as END with no defense; no STUN
     left either, -1 BODY."""
     zone = _zone("suffocation", gating="breathing_swimming")
     enc = _fight(zone, end=0)
@@ -96,7 +96,7 @@ def test_out_of_breath_he_burns_stun_and_then_body():
 
 
 def test_a_man_holding_his_breath_gets_no_recovery():
-    """6E2 p.132: a man holding his breath does not Recover, not even Post-Segment 12. b is under water through the Turn's end; his
+    """6E2 p.130: a man holding his breath does not Recover, not even Post-Segment 12. b is under water through the Turn's end; his
     free Recovery gives him nothing, while c's, on dry land, gives REC."""
     enc = _fight(_zone("suffocation", gating="breathing_swimming"), end=2, stun=30)
     enc.sessions[0].combatants["b"].state.statuses.add("cannot_swim")
@@ -108,7 +108,7 @@ def test_a_man_holding_his_breath_gets_no_recovery():
 
 def test_a_slippery_floor_puts_him_on_the_ground():
     """A status zone puts the condition it names on whoever stands in it,
-    when it is one the engine keeps: here Prone (6E2 p.51). The driver
+    when it is one the engine keeps: here Prone (6E2 p.49). The driver
     skipped status zones; Batch C listed them as missing."""
     from kirby_combat.statuses import PRONE, statuses_for
 

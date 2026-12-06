@@ -1,9 +1,9 @@
 """A Presence Attack offer states the dice the engine will roll.
 
 Found 2026-11-10: Blight (PRE 20) was offered "PRE 20 -> 4d6 vs target's
-PRE" every time. The engine rolls PRE/5 less 1d6 in combat (6E2 p.138) and
+PRE" every time. The engine rolls PRE/5 less 1d6 in combat (6E2 p.136) and
 1d6 less again for each earlier Presence Attack at the same man (6E2
-p.140): 3d6, then 2d6. The page promised a die more than any roll he made.
+p.138): 3d6, then 2d6. The page promised a die more than any roll he made.
 The offer now reads `pre_attacks.landing.presence_dice`, the resolver's own.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ class _Shouts:
             return situation.menu[0].action_id
         shout = [o for o in situation.menu if o.kind == "presence_attack"]
         if situation.actor.id != "a" or not shout:
-            # A Presence Attack takes no time (6E2 p.137): the rest of his
+            # A Presence Attack takes no time (6E2 p.135): the rest of his
             # Phase comes back without one, and he Dodges it away.
             return next(o.action_id for o in situation.menu if o.kind == "dodge")
         self.menus.append(list(situation.menu))
@@ -56,13 +56,13 @@ def test_the_first_presence_attack_offers_three_dice_not_four():
     first = _menus(1)[0]
     single = _offer(first, "presence_attack", "b")
     assert "3d6" in single.summary and "4d6" not in single.summary, single.summary
-    assert "6E2 p.138" in single.summary
+    assert "6E2 p.136" in single.summary
 
 
 def test_a_repeat_offers_a_die_less_and_says_why():
     second = _menus(2)[1]
     shouted = next(o for o in second if o.kind == "presence_attack"
                    and "2d6" in o.summary)
-    assert "1 earlier" in shouted.summary and "6E2 p.140" in shouted.summary, shouted.summary
+    assert "1 earlier" in shouted.summary and "6E2 p.138" in shouted.summary, shouted.summary
     group = _offer(second, "presence_attack_group")
     assert "2d6" in group.summary and "3d6" in group.summary, group.summary

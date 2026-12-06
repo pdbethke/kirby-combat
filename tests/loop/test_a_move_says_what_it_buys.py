@@ -1,4 +1,4 @@
-"""A move offer says what it buys a shooter (6E2 p.26, p.40).
+"""A move offer says what it buys a shooter (6E2 p.24, p.38).
 
 Found 2026-11-10, Blight against four government agents: 0 hits in 7 shots at
 -4 OCV, never once closing. His menu offered a `half_move` that said only

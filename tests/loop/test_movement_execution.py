@@ -118,7 +118,7 @@ def test_a_full_move_is_capped_by_the_characters_running():
 
 
 def test_a_reachable_man_is_reached_within_reach_of_him():
-    """Reached, and not stood on: he stops his Reach (1m) short (6E2 p.56;
+    """Reached, and not stood on: he stops his Reach (1m) short (6E2 p.54;
     Peter's ruling 2026-10-31, tests/loop/test_no_two_men_in_one_place.py).
     This asserted x == 5.0, the man's own point."""
     session = _session(apart=5.0)
@@ -181,7 +181,7 @@ def test_a_reposition_strike_attacks_from_the_NEW_position():
 
     Five metres, because the Phase also holds an attack. This asked for
     nine and asserted it landed there, which on a Running 12 character is
-    a FULL Move (6E2 p.26: more than half his movement, after which he does
+    a FULL Move (6E2 p.24: more than half his movement, after which he does
     nothing else that Phase). What the test is actually about -- the shot comes
     from where he ended up, not where he began -- is unchanged by moving a
     legal distance.
@@ -200,7 +200,7 @@ def test_a_reposition_strike_attacks_from_the_NEW_position():
 
 
 def test_a_reposition_strike_is_capped_at_a_half_move():
-    """Ask for nine and get six. 6E2 p.26 measures a Full Move by the
+    """Ask for nine and get six. 6E2 p.24 measures a Full Move by the
     DISTANCE covered, so the cap is what keeps the following attack legal
     rather than a check that refuses it after the fact."""
     session = _session(apart=20.0)
@@ -218,7 +218,7 @@ def test_a_reposition_strike_is_capped_at_a_half_move():
 def test_move_strike_closes_on_the_target_then_strikes():
     session = _session(apart=10.0)
     resolved = _resolve(session, _act(
-        # A melee blow: move-and-strike closes to Reach (6E2 p.56), and a
+        # A melee blow: move-and-strike closes to Reach (6E2 p.54), and a
         # ranged attack has none (RULING R22, controller, 2026-12-04).
         "move_strike", _attack_view=blast("fist", dice=8, range_m=0),
     ))

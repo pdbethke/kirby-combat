@@ -12,7 +12,7 @@ was simply the first thing he was allowed to hit.
 HERO ALREADY HAS A GOALS MODEL AND IT IS NOT A NEW SUBSYSTEM. Psychological
 Complications are what a character will and will not do --- "Code Against
 Killing", "Overconfidence", "Protective Of Innocents" --- priced on the
-sheet and, per 6E2 p.138, severe enough to be worth Presence Attack dice.
+sheet and, per 6E2 p.136, severe enough to be worth Presence Attack dice.
 `complications_of` has read them since the loop learned to fill
 `Situation.actor_complications`, and exactly two tactics look at them.
 The page never showed them to anybody.

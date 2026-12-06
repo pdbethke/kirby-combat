@@ -30,7 +30,7 @@ def _open_scene_with_ground() -> Scene:
 
 
 def test_no_kb_when_body_resisted():
-    """Per 6E2 p116: if KB resistance ≥ pre-resistance distance, KB is fully resisted.
+    """Per 6E2 p114: if KB resistance ≥ pre-resistance distance, KB is fully resisted.
 
     BODY=6, KB-roll=[3,3]=6 → delta=0 → 0m before resistance. Resisted.
     """

@@ -65,7 +65,7 @@ def test_run_phase_resolves_the_order_itself_when_there_is_none():
     """It used to return `actor_id is None` here --- "no order, no slots,
     your move" --- and a caller had to know to call `run_segment`. That
     signal is gone: `run_phase` resolves the Segment's order (6E2
-    p.18-21) when the fight is carrying none, so ONE door steps a fight
+    p.16-19) when the fight is carrying none, so ONE door steps a fight
     from any state it can be rehydrated in."""
     result = run_phase(
         encounter_of(fighter("a", side=Side.named("x"), dex=25),
@@ -110,7 +110,7 @@ def test_a_spent_slot_is_not_offered_again():
 
 
 def test_a_downed_combatant_is_skipped_not_asked():
-    """6E1 p.421. Their slot is consumed -- they had a Phase and are in no
+    """6E2 p.106. Their slot is consumed -- they had a Phase and are in no
     condition to use it -- but they are never enumerated for."""
     # THREE, not two. With his only enemy down the fight is DECIDED, and
     # `run_phase` refuses to step a decided fight at all now -- which is
@@ -136,7 +136,7 @@ def test_a_downed_combatant_is_skipped_not_asked():
              if e.kind == "PhaseSpent"]
     assert spent[0] == ("down", "down")
     # c's own Phase follows. "a" opened by shooting him, and a shot that
-    # Stuns him costs him this Phase (6E2 p.106) --- so it is spent acting
+    # Stuns him costs him this Phase (6E2 p.104) --- so it is spent acting
     # or spent recovering, and either way it is c's.
     assert spent[1] in {("c", "acted"), ("c", "stunned")}
 

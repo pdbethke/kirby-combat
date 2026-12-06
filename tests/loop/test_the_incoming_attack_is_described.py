@@ -3,8 +3,8 @@
 A seat answering "he is attacking you --- do you Abort?" out of a STANDING
 ORDER ("Dodge when a Killing attack comes at me", "Block his punches") has
 to know two things about the incoming attack that are rules, not display:
-whether it is hand-to-hand (6E2 p.59: Block is a hand-to-hand defence) and
-whether it does Killing Damage (6E1 p.98). `reaction_menu` already decides
+whether it is hand-to-hand (6E2 p.57: Block is a hand-to-hand defence) and
+whether it does Killing Damage (6E2 p.98). `reaction_menu` already decides
 the first (`_is_hth`) and the attack's power or maneuver carries the second.
 `OutOfTurn.attack` hands both over, so no seat above the engine re-derives
 either from a summary string or a private handle.
@@ -81,7 +81,7 @@ def test_a_killing_attack_says_it_is_killing():
 
 def test_a_hand_to_hand_attack_says_so_and_is_the_one_block_is_offered_against():
     """`hand_to_hand` is `reaction_menu`'s own test, so it agrees with
-    whether Block was put on the menu (6E2 p.59)."""
+    whether Block was put on the menu (6E2 p.57)."""
     fist = blast("a-fist", dice=6, range_m=0)
     a = fighter("a", side=HEROES, dex=30)
     a.attacks[:] = [fist]

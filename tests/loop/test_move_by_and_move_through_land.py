@@ -1,6 +1,6 @@
 """A Move By or Move Through is an attack: a run, a roll, a blow, a recoil.
 
-6E2 p.72. Until now both resolvers wrote a damage class into a payload and
+6E2 p.70. Until now both resolvers wrote a damage class into a payload and
 nothing else happened: nobody moved, nobody rolled, nobody was hurt.
 
 The scene: a (STR 20, Running 12m) at the origin, b 10m away along x.
@@ -69,7 +69,7 @@ def test_a_move_by_is_offered_and_lands_through_run_phase():
 
 def test_a_move_by_recoil_is_a_third_of_the_roll_less_his_pd():
     """3d6 of 6s = 18 STUN, 6 BODY; b's PD 4 leaves 14 / 2. a takes 6 / 2 of
-    the ROLL less PD 4: 2 STUN, 0 BODY (6E2 p.73: his PD may reduce it). The
+    the ROLL less PD 4: 2 STUN, 0 BODY (6E2 p.71: his PD may reduce it). The
     deleted driver took a third of the 14 / 2 that got
     through b instead, and gave a no defense."""
     enc = _fight()
@@ -81,7 +81,7 @@ def test_a_move_by_recoil_is_a_third_of_the_roll_less_his_pd():
 
 
 def test_a_move_by_finishes_at_the_end_of_his_path():
-    """6E2 p.72: a Full Move carrying him past the target, and whether he hits or not he ends at the end of his path. 12m of Running from the
+    """6E2 p.70: a Full Move carrying him past the target, and whether he hits or not he ends at the end of his path. 12m of Running from the
     origin, through where b stands, ends at x = 12."""
     enc = _fight()
     s = enc.sessions[0]
@@ -107,7 +107,7 @@ def test_a_move_through_that_knocks_him_back_costs_half():
 
 
 def test_a_move_through_into_a_man_who_does_not_budge_costs_it_all():
-    """6E2 p.72: if the blow did neither Knockdown nor Knockback, the attacker takes the full damage. b resists all Knockback: a
+    """6E2 p.70: if the blow did neither Knockdown nor Knockback, the attacker takes the full damage. b resists all Knockback: a
     takes 36 / 12 less PD 4 = 32 / 8."""
     enc = _fight(knockback_resistance=100)
     s = enc.sessions[0]
@@ -117,7 +117,7 @@ def test_a_move_through_into_a_man_who_does_not_budge_costs_it_all():
 
 
 def test_the_maneuvers_dcv_holds_until_his_next_phase():
-    """6E2 p.58: Move By -2 DCV, Move Through -3. Recorded through the same
+    """6E2 p.56: Move By -2 DCV, Move Through -3. Recorded through the same
     key a martial maneuver's DCV uses, so the attack door folds it."""
     from kirby_combat.actions.martial_arts import maneuver_dcv_delta
 

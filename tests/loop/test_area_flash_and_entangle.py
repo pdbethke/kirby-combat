@@ -7,7 +7,7 @@ Entangle (8) were offered and resolved as if they hit the one man named.
 Now the filter reads the build (`attack_shapes.shape_of`), and an Area one
 is made like any Area use (`area_attack.area_use`: one roll against the
 target point, scatter, END, the use's row) and lands on everyone in it
-(`actions/area_effects.py`; 6E1 p.220, p.228, p.321, p.326).
+(`actions/area_effects.py`; 6E1 p.218, p.226, p.319, p.324).
 
 Scene as in `test_an_area_hits_everyone_in_it.py`: a at the origin, b 8m
 out, c 3m past b, a's own ally e beside b, d 12m past b.
@@ -55,7 +55,7 @@ class _Power:
     @property
     def range_value(self) -> int:
         """kirby-cost's maximum Range: Line Of Sight (-1) for a Mental
-        Power (6E1 p.346), else 10m a base point (6E1 p.131)."""
+        Power (6E1 p.344), else 10m a base point (6E1 p.129)."""
         if self.xmlid in ("MINDCONTROL", "EGOATTACK", "MENTALBLAST"):
             return -1
         return 10 * int(self.active_cost)
@@ -81,7 +81,7 @@ def _offer(kind, power, target="b"):
 
 def test_an_area_flash_blinds_everyone_in_it():
     """Seam: 6d6 Sight Flash, 7m Radius. 3d6 of 3s = 9 hits the target point
-    (DCV 3); 6d6 of 3s is 6 Normal Damage BODY (6E1 p.228: counts the Normal
+    (DCV 3); 6d6 of 3s is 6 Normal Damage BODY (6E1 p.226: counts the Normal
     Damage BODY) --- 6 Segments blind for b, c and a's own e; d,
     12m off, sees."""
     flare = _Power("FLASH", "Flare", 6, assigned_modifiers=[_area()])
@@ -100,7 +100,7 @@ def test_an_area_flash_blinds_everyone_in_it():
 
 
 def test_an_explosion_flash_loses_a_die_per_2m():
-    """6E1 p.228: 1d6 less effect for each 2m from the center. d at 4m
+    """6E1 p.226: 1d6 less effect for each 2m from the center. d at 4m
     from the point of a 7m Explosion keeps 6 - 1 dice: 5 BODY at 3s."""
     flare = _Power("FLASH", "Flare", 6,
                    assigned_modifiers=[_area(7, "EXPLOSION")])
@@ -115,7 +115,7 @@ def test_an_explosion_flash_loses_a_die_per_2m():
 
 
 def test_an_area_entangle_binds_everyone_in_it():
-    """6E1 p.321 with p.217: one Entangle roll, 4d6 of 3s = 4 BODY, PD/ED 4,
+    """6E1 p.319 with p.215: one Entangle roll, 4d6 of 3s = 4 BODY, PD/ED 4,
     on everyone in the 7m Radius."""
     from kirby_combat.session.effects import entangle_state
 
@@ -133,7 +133,7 @@ def test_an_area_entangle_binds_everyone_in_it():
 
 def test_a_constant_area_flash_is_still_not_offered():
     """A Constant Flash re-blinds a man once he can perceive again
-    (6E1 p.228): nothing keeps that, so it is not offered --- and before the
+    (6E1 p.226): nothing keeps that, so it is not offered --- and before the
     filter read the build, it was, as a one-target Flash."""
     flare = _Power("FLASH", "Blinding Light Field", 6,
                    assigned_modifiers=[_area(), _Mod("CONTINUOUS")])

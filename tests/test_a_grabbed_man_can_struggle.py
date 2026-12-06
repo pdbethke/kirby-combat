@@ -1,7 +1,7 @@
 """A grabbed man had no way to struggle.
 
 The escape ladder in `enumerate_actions` is keyed to `physical_entangle`,
-so it answers 6E1 p.217's Entangle and nothing else. A man held by a
+so it answers 6E1 p.215's Entangle and nothing else. A man held by a
 GRAB --- 6E2 p.64 --- was offered no escape at all, while
 `Grab.escape(session, escaper_id=, escaper_str=, grabber_str=)` sat in
 the package unused, complete with the tie rule ("grabber wins ties").
@@ -42,7 +42,7 @@ def test_a_grabbed_man_may_struggle():
 
 
 def test_both_the_casual_and_the_full_attempt_are_offered():
-    """6E2 p.64 gives the victim a Casual STR roll immediately, and a
+    """6E2 p.62 gives the victim a Casual STR roll immediately, and a
     full-STR attempt costs the Phase. They are different prices and the
     chooser must be able to pick either."""
     ids = {a.action_id for a in _escapes("doc")}

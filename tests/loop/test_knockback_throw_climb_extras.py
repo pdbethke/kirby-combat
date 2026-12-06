@@ -1,10 +1,10 @@
 """Follow-up K2b: the pieces #10 (bodies moving) left unbuilt.
 
-Through the wall (6E2 p.118), Double Knockback (6E1 p.336), Does Knockback
-(6E1 p.335), underwater (6E2 p.117, p.170), Clinging (6E1 p.184), Rolling
-With The Punch (6E2 p.90), the Thrower acting first and the Acrobatics roll
-to keep one's feet (6E2 p.84-85), a Thrown man's fall checked for Stun on
-its own (6E2 p.105), and the climbing penalties (6E2 p.48-49). Each goes
+Through the wall (6E2 p.116), Double Knockback (6E1 p.334), Does Knockback
+(6E1 p.333), underwater (6E2 p.115, p.168), Clinging (6E1 p.182), Rolling
+With The Punch (6E2 p.88), the Thrower acting first and the Acrobatics roll
+to keep one's feet (6E2 p.82-83), a Thrown man's fall checked for Stun on
+its own (6E2 p.103), and the climbing penalties (6E2 p.46-47). Each goes
 through `resolve_chosen` or `run_phase(on_unresolvable="raise")`, and each
 fails on origin/main.
 """
@@ -36,7 +36,7 @@ from kirby_combat.synthetic import synthetic_combatant
 
 
 # ---------------------------------------------------------------------------
-# Through the wall (6E2 p.118)
+# Through the wall (6E2 p.116)
 # ---------------------------------------------------------------------------
 
 def test_a_man_knocked_through_a_wall_shatters_it_and_flies_on():
@@ -63,9 +63,9 @@ def test_a_man_knocked_through_a_wall_shatters_it_and_flies_on():
 
 
 def test_a_wall_he_does_not_shatter_still_takes_the_impact():
-    """6E2 p.118: both the man and the structure are damaged. 20m into a 5/5
+    """6E2 p.116: both the man and the structure are damaged. 20m into a 5/5
     wall holds (not MORE than 2 x 10); the 10d6 of twos he takes is 10 BODY,
-    5 through the wall's DEF 5 (6E2 p.172) -- which is all its BODY."""
+    5 through the wall's DEF 5 (6E2 p.170) -- which is all its BODY."""
     wall = Wall(id="w", name="brick", segment=(Position(20, 0, 0), Position(20, 100, 0)),
                 height_m=1.0, body=5, def_value=5)
     out = _resolve(_session(_scene(walls=[wall])), _blast_at_t(),
@@ -92,9 +92,9 @@ def _wagon_scene(pd: int, body: int):
 
 
 def test_a_wagon_he_does_not_shatter_is_the_wagon_not_a_plank():
-    """20m into a 6 PD / 6 BODY wagon: not MORE than 2 x 12 (6E2 p.118), so
+    """20m into a 6 PD / 6 BODY wagon: not MORE than 2 x 12 (6E2 p.116), so
     it holds and he stops at its face. The 10d6 of twos is 10 BODY, 4
-    through its DEF 6 (6E2 p.172), and the wagon is what took it."""
+    through its DEF 6 (6E2 p.170), and the wagon is what took it."""
     out = _resolve(_session(_wagon_scene(6, 6)), _blast_at_t(),
                    [HIT, [6] * 6, LOCATION, STUN_X, [1, 1], [2] * 10])
     struck = _attack_row(out)["knockback"]["walls"][0]
@@ -119,7 +119,7 @@ def test_a_wagon_he_shatters_goes_entirely_and_he_flies_on():
 
 
 def test_a_wall_he_goes_through_can_stun_him_on_its_own():
-    """6E2 p.105: each instance of damage is checked against CON on its own.
+    """6E2 p.103: each instance of damage is checked against CON on its own.
     8d6 of sixes going through the fence is 48 STUN over CON 35; the
     Breakfall afterwards takes nothing away from that."""
     wall = Wall(id="w", name="board fence", segment=(Position(14, 0, 0), Position(14, 100, 0)),
@@ -134,11 +134,11 @@ def test_a_wall_he_goes_through_can_stun_him_on_its_own():
 
 
 # ---------------------------------------------------------------------------
-# What changes the Knockback roll (6E2 p.117, 6E1 p.335-336)
+# What changes the Knockback roll (6E2 p.115, 6E1 p.333-334)
 # ---------------------------------------------------------------------------
 
 def test_double_knockback_doubles_the_body_before_the_roll():
-    """6E1 p.336: 3d6 of sixes is 6 BODY, doubled to 12, less a 2 on the
+    """6E1 p.334: 3d6 of sixes is 6 BODY, doubled to 12, less a 2 on the
     Knockback roll: (12 - 2) x 2m = 20m. Without it, 8m."""
     power = replace(blast("a-eb", dice=3), double_knockback=True)
     attacker = _attacker(attacks=[power])
@@ -149,7 +149,7 @@ def test_double_knockback_doubles_the_body_before_the_roll():
 
 
 def test_does_knockback_lets_a_no_body_attack_knock_him_back():
-    """6E1 p.335: an AVAD does no BODY and so no Knockback (6E2 p.116),
+    """6E1 p.333: an AVAD does no BODY and so no Knockback (6E2 p.114),
     unless bought with Does Knockback: then count the Normal Damage BODY of the effect dice. 6d6 of sixes counts 12."""
     avad = replace(blast("a-eb", dice=6), avad=True, avad_defense="FORCEFIELD",
                    does_knockback=True)
@@ -167,7 +167,7 @@ def _water_under_t() -> Surface:
 
 
 def test_underwater_adds_a_die_to_the_knockback_roll():
-    """6E2 p.117 / p.170: +1d6 for a target in the water. Three dice rolled."""
+    """6E2 p.115 / p.168: +1d6 for a target in the water. Three dice rolled."""
     scene = _scene(surfaces=[_ground(), _water_under_t()])
     out = _resolve(_session(scene), _blast_at_t(),
                    [HIT, [6] * 6, LOCATION, STUN_X, [1, 1, 1], [1] * 4])
@@ -184,7 +184,7 @@ def _clinger(*limitations):
 
 
 def test_clinging_adds_a_die_to_the_knockback_roll():
-    """6E1 p.184: Clinging takes another 1d6 off every Knockback roll while he touches a solid surface."""
+    """6E1 p.182: Clinging takes another 1d6 off every Knockback roll while he touches a solid surface."""
     out = _resolve(_session(_scene(), target=_clinger()), _blast_at_t(),
                    [HIT, [6] * 6, LOCATION, STUN_X, [1, 1, 1], [1] * 4])
     assert _attack_row(out)["knockback"]["dice"] == 3
@@ -197,7 +197,7 @@ def test_clinging_that_cannot_resist_knockback_adds_nothing():
 
 
 # ---------------------------------------------------------------------------
-# Rolling With The Punch (6E2 p.90)
+# Rolling With The Punch (6E2 p.88)
 # ---------------------------------------------------------------------------
 
 class Ones(RandomRoller):
@@ -242,7 +242,7 @@ def test_rolling_with_the_punch_halves_what_he_takes():
 
 def test_rolling_with_the_punch_costs_nothing_when_the_blow_misses():
     """RULING: the choice is made before the roll, and is conditional --
-    p.90 lets him decide after the blow lands. Every die a six: the blow
+    p.88 lets him decide after the blow lands. Every die a six: the blow
     misses, and no Abort is declared."""
     out = run_phase(_punch_duel(), Script(own={"a": ("attack", "d")},
                                           react={"d": "roll_with_punch"}),
@@ -252,7 +252,7 @@ def test_rolling_with_the_punch_costs_nothing_when_the_blow_misses():
 
 
 def test_rolling_with_the_punch_takes_a_die_off_the_knockback():
-    """p.90: the attacker rolls one die fewer for Knockback."""
+    """p.88: the attacker rolls one die fewer for Knockback."""
     from kirby_combat.actions.reactive.roll_with_punch import declare_ready
     from kirby_combat.enumeration import LegalAction
 
@@ -269,11 +269,11 @@ def test_rolling_with_the_punch_takes_a_die_off_the_knockback():
 
 
 # ---------------------------------------------------------------------------
-# What a Throw does besides the damage (6E2 p.84-85)
+# What a Throw does besides the damage (6E2 p.82-83)
 # ---------------------------------------------------------------------------
 
 def test_the_thrower_acts_first_when_their_next_phases_share_a_segment():
-    """6E2 p.84: both SPD 4, so both next act in Segment 3 of Turn 2, and the
+    """6E2 p.82: both SPD 4, so both next act in Segment 3 of Turn 2, and the
     Thrower goes first "regardless of relative DEX" -- here DEX 20 against
     the thrown man's 30."""
     s = _held(_close(), target=_target(dex=30))
@@ -294,7 +294,7 @@ def test_the_priority_lapses_when_their_next_phases_do_not_share_a_segment():
 
 
 def test_acrobatics_at_minus_three_keeps_his_feet():
-    """6E2 p.85: an Acrobatics roll at -3 keeps him on his feet or lands him on them, though he still takes the damage."""
+    """6E2 p.83: an Acrobatics roll at -3 keeps him on his feet or lands him on them, though he still takes the damage."""
     s = _held(_close(), target=_target(skills={"ACROBATICS": 14}))
     out = _resolve(s, _THROW, [[3, 3, 3], HIT, [6, 6, 6], LOCATION, STUN_X])
     row = _attack_row(out)
@@ -306,8 +306,8 @@ def test_acrobatics_at_minus_three_keeps_his_feet():
 
 def test_a_thrown_mans_fall_can_stun_him_on_its_own():
     """Thrown off a 20m roof: the Throw's 1d6 of ones does nothing, the 10d6
-    fall (6E2 p.142) of sixes beats CON 35 alone -- its own instance of
-    damage (6E2 p.105) -- and he is Stunned."""
+    fall (6E2 p.140) of sixes beats CON 35 alone -- its own instance of
+    damage (6E2 p.103) -- and he is Stunned."""
     roof = _ground(0, 14, 20.0, sid="roof")
     scene = _scene(surfaces=[_ground(), roof], a=Position(10, 10, 20),
                    t=Position(11, 10, 20))
@@ -319,7 +319,7 @@ def test_a_thrown_mans_fall_can_stun_him_on_its_own():
 
 
 # ---------------------------------------------------------------------------
-# On the wall (6E2 p.48-49)
+# On the wall (6E2 p.46-47)
 # ---------------------------------------------------------------------------
 
 def test_a_man_on_a_difficult_face_is_at_half_dcv():
@@ -338,7 +338,7 @@ def test_an_easy_face_is_minus_one_dcv():
 
 
 def test_his_climbing_roll_sheds_the_penalties():
-    """6E2 p.49: a Climbing roll removes these penalties -- the 9 after his climb makes it."""
+    """6E2 p.47: a Climbing roll removes these penalties -- the 9 after his climb makes it."""
     s = _climber()
     out = _resolve(s, _climb_offer(s), [[3, 3, 3], [3, 3, 3]])
     assert out.events[-1].result_payload["penalties_roll"]["made"]
@@ -346,7 +346,7 @@ def test_his_climbing_roll_sheds_the_penalties():
 
 
 def test_from_a_difficult_face_his_attacks_lose_two_dcs():
-    """6E2 p.49: take 2 DCs off every attack. His 6d6 Blast fires 4d6."""
+    """6E2 p.47: take 2 DCs off every attack. His 6d6 Blast fires 4d6."""
     s = _climber()
     out = _resolve(s, _climb_offer(s), [[3, 3, 3], [6, 6, 6]])
     shot = _resolve(out.session, replace(_blast_at_t(), target_id="t"),
@@ -369,7 +369,7 @@ def test_a_man_knocked_off_the_wall_is_no_longer_on_it():
 
 
 def test_a_long_fall_is_read_off_the_velocity_not_capped():
-    """6E2 p.142: a Long Fall does 1d6 per 2m/Segment of velocity at impact,
+    """6E2 p.140: a Long Fall does 1d6 per 2m/Segment of velocity at impact,
     and velocity tops out at 60m -- so 30d6, not the 20d6 kirby-world 0.1.0
     capped at. `impact.fall` asks `kirby_world.resolve_fall` (>= 0.1.1)."""
     from kirby_combat.impact import fall

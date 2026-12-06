@@ -115,7 +115,7 @@ def _weapon(xmlid: str, name: str, levels: int):
     p.xmlid, p.name = xmlid, name
     p.sub_powers = []
     p.assigned_modifiers = []
-    p.range_value = 10 * levels * 15        # kirby-cost's: 10m a base point (6E1 p.131)
+    p.range_value = 10 * levels * 15        # kirby-cost's: 10m a base point (6E1 p.129)
     return p
 
 

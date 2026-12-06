@@ -13,7 +13,7 @@ CASUALTIES ARE THE FAST SIGNAL. Watching half your side torn apart in two
 Turns is what actually breaks a group, and nothing read it.
 
 A SIDE, NOT A MAN. HERO gives an individual no morale stat --- PRE is the
-stat, and 6E2 p.140 says so outright: Hollis's beaten henchmen are on the point
+stat, and 6E2 p.138 says so outright: Hollis's beaten henchmen are on the point
 of running is fixed with a Presence Attack, not a morale roll. A side
 is the thing that routs, and the book has no opinion about it because a
 side is not a character. So this is judgement throughout, and the tiers
@@ -126,7 +126,7 @@ def test_overconfidence_keeps_a_man_in_a_fight_his_side_has_lost():
     who they are, and a man who cannot conceive of losing is still
     standing there.
 
-    Our judgement, and the reverse of the book's: 6E2 p.138 prices a
+    Our judgement, and the reverse of the book's: 6E2 p.136 prices a
     psychological complication as a BONUS to an attack that plays to it.
     Nothing in HERO says Overconfidence resists a rout; it follows from
     what the complication MEANS.

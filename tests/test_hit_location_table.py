@@ -1,4 +1,4 @@
-"""The Hit Location Table, 3d6 roll to location (6E2 p.111).
+"""The Hit Location Table, 3d6 roll to location (6E2 p.109).
 
 Pinned whole, roll by roll, because a wrong band is invisible in play: the
 table read 14 as Vitals and 15 as Thigh until 2026-12-04.
@@ -9,7 +9,7 @@ from kirby_combat.tables import HIT_LOCATION_ROLL, HIT_LOCATIONS
 
 
 def test_the_roll_table_is_the_books():
-    """6E2 p.111: 3-5 Head, 6 Hands, 7-8 Arms, 9 Shoulders, 10-11 Chest,
+    """6E2 p.109: 3-5 Head, 6 Hands, 7-8 Arms, 9 Shoulders, 10-11 Chest,
     12 Stomach, 13 Vitals, 14 Thighs, 15-16 Legs, 17-18 Feet."""
     assert HIT_LOCATION_ROLL == {
         3: "Head", 4: "Head", 5: "Head",
@@ -26,7 +26,7 @@ def test_the_roll_table_is_the_books():
 
 
 def test_the_location_rows_are_the_books():
-    """6E2 p.111: STUNx, N STUNx, BODYx and the OCV to aim there, for each
+    """6E2 p.109: STUNx, N STUNx, BODYx and the OCV to aim there, for each
     of the ten locations."""
     rows = {name: (r["stunX"], r["nStunX"], r["bodyX"], r["ocvMod"])
             for name, r in HIT_LOCATIONS.items()
@@ -52,7 +52,7 @@ def test_every_rolled_location_has_its_multipliers():
 def test_the_names_kirby_arsenal_covers_are_table_locations():
     """kirby-arsenal's armor states its coverage by these names (RULING,
     Peter, 2026-12-03); `armor_coverage` refuses a statement naming anything
-    the table does not (6E2 p.111). Stated literally here so the contract is
+    the table does not (6E2 p.109). Stated literally here so the contract is
     pinned on this side: kirby-arsenal's own check skips where kirby-combat
     is not installed, and kirby-combat does not import kirby-arsenal."""
     from kirby_combat.armor_coverage import LOCATIONS

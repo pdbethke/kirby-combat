@@ -16,20 +16,20 @@ player paid for them.
 
 THE RULES, quoted from the book rather than derived.
 
-6E1 p.149. Hardened (+1/4): a Defense Power with it stands up to Armor
+6E1 p.147. Hardened (+1/4): a Defense Power with it stands up to Armor
 Piercing, which then works as usual against it without the halving; Hardened
 may be bought more than once against Armor Piercing bought more than once. And,
 decisively for how this is implemented: a defense is either wholly Hardened or
 not Hardened at all, though a man may have some Hardened defenses and some not
-(6E1 p.149). So AP halves the UNHARDENED portion and leaves the
+(6E1 p.147). So AP halves the UNHARDENED portion and leaves the
 rest alone --- not the whole total, which is what a single flag on the
 target would have given.
 
-6E1 p.149. Impenetrable (+1/4): a Penetrating attack works as usual but loses
+6E1 p.147. Impenetrable (+1/4): a Penetrating attack works as usual but loses
 its minimum damage, and Impenetrable may be bought more than once against
 Penetrating bought more than once.
 
-6E1 p.188 gives Penetrating's minimum in a worked example: a man with 50%
+6E1 p.186 gives Penetrating's minimum in a worked example: a man with 50%
 Damage Reduction hit by a Penetrating 4d6 RKA rolling 5, 3, 2, 2 (12 BODY, 36
 STUN), whose defenses and Damage Reduction would cut the BODY to 2, takes 4
 BODY, the least that roll can do. Four dice, four BODY: ONE BODY PER DIE, and
@@ -77,7 +77,7 @@ def _target(defenses):
     )
 
 
-# ---- Hardened vs Armor Piercing (6E1 p.149) ----
+# ---- Hardened vs Armor Piercing (6E1 p.147) ----
 
 def test_armor_piercing_halves_an_ordinary_defense():
     """The behaviour that already worked, pinned so the fix cannot break
@@ -94,7 +94,7 @@ def test_hardened_ignores_the_halving():
 
 
 def test_one_level_of_hardened_does_not_stop_two_of_armor_piercing():
-    """Hardened may be bought more than once to answer Armor Piercing bought more than once (6E1 p.149) -- so it is level against level."""
+    """Hardened may be bought more than once to answer Armor Piercing bought more than once (6E1 p.147) -- so it is level against level."""
     target = _target([_armour(8, hardened=1)])
     out = compute_defense(target, _gun(ap=2))
     assert out.resistant_defense == 4
@@ -110,7 +110,7 @@ def test_some_defenses_hardened_and_others_not():
     assert out.resistant_defense == 8 + 2
 
 
-# ---- Penetrating, and Impenetrable against it (6E1 p.149, p.188) ----
+# ---- Penetrating, and Impenetrable against it (6E1 p.147, p.186) ----
 
 def _min(gun, target, roll):
     from kirby_combat.resolution.penetrating import penetrating_minimum
@@ -119,14 +119,14 @@ def _min(gun, target, roll):
 
 
 def test_the_books_roll_gives_its_four_body():
-    """6E1 p.188: an RKA 4d6, Penetrating, rolling 5, 3, 2, 2 takes 4 BODY
-    through any defence: four Normal BODY on those dice (p.344)."""
+    """6E1 p.186: an RKA 4d6, Penetrating, rolling 5, 3, 2, 2 takes 4 BODY
+    through any defence: four Normal BODY on those dice (p.342)."""
     out = _min(_gun(dice=4, pen=1), _target([_armour(30)]), [5, 3, 2, 2])
     assert (out.body, out.stun) == (4, 0)
 
 
 def test_the_minimum_counts_normal_body_not_dice():
-    """p.344: no points of effect from a 1 and 2 from a 6. The engine counted dice: 4 for every 4d6."""
+    """p.342: no points of effect from a 1 and 2 from a 6. The engine counted dice: 4 for every 4d6."""
     gun, armour = _gun(dice=4, pen=1), _target([_armour(30)])
     assert _min(gun, armour, [6, 6, 1, 1]).body == 4
     assert _min(gun, armour, [6, 6, 6, 2]).body == 7
@@ -134,7 +134,7 @@ def test_the_minimum_counts_normal_body_not_dice():
 
 
 def test_a_normal_attack_is_guaranteed_stun_not_body():
-    """p.344: Penetrating applies to Normal Damage STUN
+    """p.342: Penetrating applies to Normal Damage STUN
     and may not be used with Normal Damage BODY. This is
     what lets coordinated Penetrating blasts wear down a high-defence man."""
     out = _min(_gun(dice=4, pen=1, killing=False), _target([_armour(30)]), [5, 3, 2, 6])
@@ -146,14 +146,14 @@ def test_no_penetrating_no_minimum():
 
 
 def test_not_with_an_avad():
-    """p.344: nor may it be used with an AVAD. """
+    """p.342: nor may it be used with an AVAD. """
     gun = _gun(dice=4, pen=1)
     gun.avad = True
     assert _min(gun, _target([_armour(30)]), [6, 6, 6, 6]).body == 0
 
 
 def test_impenetrable_ignores_the_minimum():
-    """6E1 p.149: but the usual minimum damage does not apply. """
+    """6E1 p.147: but the usual minimum damage does not apply. """
     target = _target([_armour(30, impenetrable=1)])
     assert _min(_gun(dice=4, pen=1), target, [5, 3, 2, 2]).body == 0
 
@@ -165,7 +165,7 @@ def test_one_impenetrable_does_not_stop_two_penetrating():
 
 
 def test_a_half_die_counts_on_a_four_to_six():
-    """A ½d6 of Killing Attack does 1 BODY on a 4, 5 or 6 (6E1 p.344)."""
+    """A ½d6 of Killing Attack does 1 BODY on a 4, 5 or 6 (6E1 p.342)."""
     gun = _gun(dice=2, pen=1)
     gun.half_die = True
     armour = _target([_armour(30)])
@@ -174,7 +174,7 @@ def test_a_half_die_counts_on_a_four_to_six():
 
 
 def test_damage_reduction_does_not_cut_the_minimum():
-    """p.188: Damage Reduction does not cut a Penetrating attack's minimum damage --- the engine floored BEFORE Damage Reduction,
+    """p.186: Damage Reduction does not cut a Penetrating attack's minimum damage --- the engine floored BEFORE Damage Reduction,
     which then halved it."""
     from kirby_combat.actions import resolve_attack
     from kirby_combat.models import AttackInput, DiceValues
@@ -198,7 +198,7 @@ def test_the_resolver_actually_applies_it():
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.template import CombatTemplate
 
-    # THE BOOK'S ROLL, so nothing here depends on a seed: 6E1 p.188's
+    # THE BOOK'S ROLL, so nothing here depends on a seed: 6E1 p.186's
     # example is an RKA 4d6 Penetrating rolling 5, 3, 2, 2 for 12 BODY.
     # Against 30 resistant DEF the defences stop all of it, and the
     # minimum is what gets through.

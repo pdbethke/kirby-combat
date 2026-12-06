@@ -388,7 +388,7 @@ def _hero_with_talent(xmlid: str) -> HeroCombatant:
 
 def test_mind_scan_perceives_through_a_wall_mentally():
     """A LOCKED mind is reached through a wall and through sight-Invisibility
-    (6E1 p.263-265; Mind Scan is not a line-of-sight sense)."""
+    (6E1 p.261-263; Mind Scan is not a line-of-sight sense)."""
     obs = _hero_with_sense("MINDSCAN")
     tgt = _real_character()
     scene = _two_combatant_scene(obs, tgt, wall=True)   # sight blocked
@@ -405,7 +405,7 @@ def test_owning_mind_scan_finds_nobody_without_a_lock():
     """The defect a prod fight showed (2026-10-26): a mentalist with NO line
     of sight to anyone was offered mental attacks on all four enemies,
     because owning MINDSCAN counted as perceiving every mind. RAW the lock
-    is earned with an MCV Attack Roll and an Effect Roll (6E1 p.265)."""
+    is earned with an MCV Attack Roll and an Effect Roll (6E1 p.263)."""
     obs = _hero_with_sense("MINDSCAN")
     tgt = _real_character()
     scene = _two_combatant_scene(obs, tgt, wall=True)
@@ -417,7 +417,7 @@ def test_owning_mind_scan_finds_nobody_without_a_lock():
 
 
 def test_the_locked_mind_reaches_back_without_a_mind_scan_of_its_own():
-    """6E1 p.265: a Mind Scan lock runs both ways: if he can attack the target's mind, the target can attack his.
+    """6E1 p.263: a Mind Scan lock runs both ways: if he can attack the target's mind, the target can attack his.
     """
     tgt = _real_character()                     # the scanned mind: no Mind Scan
     scanner = _hero_with_sense("MINDSCAN")
@@ -456,7 +456,7 @@ class _StubStealthyHero:
     """A LoadedHero stand-in carrying Stealth at a known roll target.
 
     DEX 25 gives Stealth 14- by the standard formula, base skill roll =
-    9 + (CHAR/5) (6E1 p57). Stated as data rather than loaded from a
+    9 + (CHAR/5) (6E1 p55). Stated as data rather than loaded from a
     character file so the test asserts the CONTEST, not a third party's
     published statistics.
     """
@@ -484,7 +484,7 @@ def _stealthy_hero(*, dex: int = 25) -> HeroCombatant:
 
 def test_a_hidden_target_with_stealth_runs_a_real_opposed_contest():
     # A target that HAS Stealth forces a real opposed 3d6 contest, and both
-    # rolls are surfaced in detail. DEX 25 -> Stealth 14- (9 + 25/5, 6E1 p57).
+    # rolls are surfaced in detail. DEX 25 -> Stealth 14- (9 + 25/5, 6E1 p55).
     obs = _hero_with_sense("NORMALSIGHT")
     tgt = _stealthy_hero(dex=25)
     obs.id, tgt.id = "observer", "target"
@@ -508,7 +508,7 @@ def test_a_hidden_target_with_stealth_runs_a_real_opposed_contest():
 
 def test_the_targets_own_stealth_roll_reaches_the_contest():
     # The engine does not COMPUTE the roll (kirby-cost does, 9 + CHAR/5,
-    # 6E1 p57) — it must carry whatever the character actually has into the
+    # 6E1 p55) — it must carry whatever the character actually has into the
     # contest. Three different targets, three different numbers arriving.
     for dex, expected in ((10, 11), (25, 14), (30, 15)):
         obs = _hero_with_sense("NORMALSIGHT")
@@ -666,7 +666,7 @@ from kirby_combat.perception import range_modifier  # noqa: E402
 
 
 def test_range_modifier_table():
-    # 6E2 p40: no modifier ≤8m; −2 after 8m; −2 per range-doubling thereafter.
+    # 6E2 p38: no modifier ≤8m; −2 after 8m; −2 per range-doubling thereafter.
     assert range_modifier(0) == 0
     assert range_modifier(8) == 0
     assert range_modifier(9) == -2
@@ -732,7 +732,7 @@ def test_extreme_range_per_drops_to_zero_cannot_perceive():
     tgt = _hider(stealth=14)
     scene = _two_combatant_scene_adjacent(obs, tgt, gap_m=300.0)  # range mod −12
     p = perceive(obs, tgt, scene, target_hidden=True, roller=RandomRoller(seed=5))
-    # eff PER 11 − 12 = −1 ≤ 0 → too far to perceive even on a 3 (6E2 p9).
+    # eff PER 11 − 12 = −1 ≤ 0 → too far to perceive even on a 3 (6E2 p7).
     assert p.targetable_physical is False
 
 

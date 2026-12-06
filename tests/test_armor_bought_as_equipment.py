@@ -5,7 +5,7 @@ that list since 2026-09-07 (`HeroCombatant.attacks`), but the defence totals
 walked ``hero.powers`` alone, so a bodysuit bought as Equipment gave its
 wearer rPD 0 in a fight while his sheet showed it (found rebuilding The
 Specialist with his gear as Equipment, 2026-12-01). Resistant Protection is
-the same purchase wherever it is listed (6E1 p.300; 6E2 p.105: defenses bought
+the same purchase wherever it is listed (6E1 p.275; 6E2 p.103: defenses bought
 as Powers add to natural PD/ED), and HD records the PD/ED split on the
 element itself (PDLEVELS/EDLEVELS).
 """

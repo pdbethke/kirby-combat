@@ -5,8 +5,8 @@ _Pow carries xmlid/levels. No HDC needed.
 
 NCM confirmed from movement class sources:
   every movement mode: noncombat x2, doubled per Improved Noncombat level
-  (6E1 p.157, p.159, p.302; tests/test_noncombat_movement.py)
-END is a full move's (6E1 p.158): a power's is the cost engine's
+  (6E1 p.155, p.157, p.300; tests/test_noncombat_movement.py)
+END is a full move's (6E1 p.156): a power's is the cost engine's
 `end_usage`; Running/Leaping price their metres at the template's rate.
 See tests/loop/test_movement_costs_end.py.
 
@@ -79,7 +79,7 @@ def test_running_and_leaping_from_characteristics():
     assert "running" in modes
     assert modes["running"].combat_m == 12.0
     assert modes["running"].end_cost == 1          # 12 points' worth
-    assert modes["running"].noncombat_m == 24.0  # 12 * 2 (6E1 p.157)
+    assert modes["running"].noncombat_m == 24.0  # 12 * 2 (6E1 p.155)
     assert "leaping" in modes
     assert modes["leaping"].combat_m == 4.0
     assert modes["leaping"].vertical_m == 2.0    # vertical = half horizontal (6E)
@@ -100,7 +100,7 @@ def test_flight_teleport_from_powers():
     assert modes["flight"].combat_m == 20.0
     assert modes["flight"].noncombat_m == 40.0   # 20 * 2
     assert modes["flight"].end_cost == 2
-    # Teleportation: the cost engine's END; noncombat x2 like every mode (6E1 p.302)
+    # Teleportation: the cost engine's END; noncombat x2 like every mode (6E1 p.300)
     assert "teleportation" in modes
     assert modes["teleportation"].combat_m == 15.0
     assert modes["teleportation"].noncombat_m == 30.0  # 15 * 2
@@ -138,7 +138,7 @@ def test_no_zero_distance_modes():
 def test_all_modes_present_for_full_mover():
     """A combatant with all seven modes has all seven in movement_view().
 
-    climbing added: 6E1 p70 makes it universal (every hero can climb ordinary
+    climbing added: 6E1 p68 makes it universal (every hero can climb ordinary
     things without the Skill), so it now always appears alongside the rest."""
     c = _combatant(
         cv={"RUNNING": 12, "LEAPING": 6},
@@ -313,12 +313,12 @@ def test_power_derived_mode_with_unusable_active_cost_becomes_none():
 
 
 def test_every_hero_can_climb():
-    """6E1 p70: most characters can climb ordinary things without the Skill,
+    """6E1 p68: most characters can climb ordinary things without the Skill,
     so the MODE is universal. The Skill gates difficult faces, not the mode."""
     c = _combatant(powers=[_Pow("TELEPORTATION", levels=15)])
     caps = {m.mode: m for m in c.movement_view()}
     climb = caps["climbing"]
-    assert climb.combat_m == 2.0          # 6E1 p70: base speed 2m per Phase
+    assert climb.combat_m == 2.0          # 6E1 p68: base speed 2m per Phase
     assert climb.vertical_m == 2.0        # climbing IS vertical
     assert climb.noncombat_m == 2.0       # no noncombat sprint up a wall
     assert climb.end_cost == 0          # RULING: a Skill, and Skills cost no END

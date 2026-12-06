@@ -263,7 +263,7 @@ def test_self_only_aid_is_untouched():
 # ---- the narrowings that apply to every offer apply to this one ----
 
 def test_a_man_ordered_to_withdraw_is_not_offered_it(monkeypatch):
-    """Mind Control's withdraw cuts the menu to `WITHDRAW_KINDS` (6E1 p.256)."""
+    """Mind Control's withdraw cuts the menu to `WITHDRAW_KINDS` (6E1 p.254)."""
     from kirby_combat.loop import run
     from kirby_combat.mental.continuing import Obedience
 

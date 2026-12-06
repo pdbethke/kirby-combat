@@ -2,7 +2,7 @@
 
 `perception.is_surprised` has answered the perception question since the
 perception line shipped and had ZERO production callers. Nothing outside
-`perception.py` mentioned surprise at all, so 6E2 p.52's halved DCV and
+`perception.py` mentioned surprise at all, so 6E2 p.50's halved DCV and
 doubled STUN had never reached a resolver.
 
 The ordering is the part that is easy to get wrong, and the two damage
@@ -13,7 +13,7 @@ types get it wrong in opposite directions:
   * NORMAL STUN multiplies AFTER defenses, so the doubling must happen
     ahead of the subtraction on its own: (STUN x 2 - defense) x nSTUNx.
 
-p.52: STUN is doubled before defenses, and with Hit Locations before the
+p.50: STUN is doubled before defenses, and with Hit Locations before the
 location's STUN modifier too.
 
 Example paraphrased; this project ships no rules text.
@@ -42,7 +42,7 @@ def test_killing_stun_doubles_before_defenses():
 
 
 def test_doubling_never_touches_body():
-    """p.52 doubles the STUN. BODY is not STUN."""
+    """p.50 doubles the STUN. BODY is not STUN."""
     _, body = killing_damage(9, total_defense=0, resistant_defense=4,
                              effect=CHEST, stun_multiplier=2)
     plain_body = killing_damage(9, total_defense=0, resistant_defense=4,
@@ -52,7 +52,7 @@ def test_doubling_never_touches_body():
 
 def test_normal_stun_doubles_before_defenses_too():
     """The multiplier the LOCATION applies still comes after defenses --
-    that asymmetry is 6E2 p.111 and stays -- but p.52's doubling does
+    that asymmetry is 6E2 p.109 and stays -- but p.50's doubling does
     not: (20 x 2 - 25) = 15, not (20 - 25) x 2 = 0."""
     plain = normal_damage(20, 4, total_defense=25, effect=CHEST)
     assert plain[0] == 0
@@ -63,7 +63,7 @@ def test_normal_stun_doubles_before_defenses_too():
 
 
 def test_in_combat_surprise_does_not_double():
-    """1/2 DCV yes, doubled STUN no -- p.52 is explicit that a character
+    """1/2 DCV yes, doubled STUN no -- p.50 is explicit that a character
     Surprised while in combat "takes regular STUN damage"."""
     s = Surprise(applies=True, out_of_combat=False)
     assert killing_damage(5, total_defense=20, resistant_defense=0,
@@ -75,7 +75,7 @@ def test_in_combat_surprise_does_not_double():
 # Through a whole attack, which is the only place it counts
 # ---------------------------------------------------------------------------
 def test_a_surprised_target_is_at_half_dcv():
-    """6E2 p.52, in combat or out. The to-hit step is the only place a
+    """6E2 p.50, in combat or out. The to-hit step is the only place a
     DCV exists, so this is where the factor has to land."""
     from kirby_combat.models import AttackInput, AttackPower, DiceValues
     from kirby_combat.resolution.to_hit import resolve_to_hit

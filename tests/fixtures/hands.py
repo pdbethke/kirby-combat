@@ -1,4 +1,4 @@
-"""Grips for hand-built money fights (6E2 p.201-202).
+"""Grips for hand-built money fights (6E2 p.199-200).
 
 STR Minimum follows the hands on the weapon, so a MONEY fight's weapon with
 a STR Minimum (or Required Hands One-and-a-Half) needs its grip stated

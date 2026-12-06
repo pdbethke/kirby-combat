@@ -1,14 +1,14 @@
 """A weapon picked up by anyone goes into his free hands.
 
 RULING (Peter, 2026-11-27; extended to any holder 2026-12-03): a weapon
-picked up (6E2 p.25, a Half Phase) goes to the hands it needs --- both for
-one bought Two-Handed (Required Hands, 6E2 p.202), else the right if it is
+picked up (6E2 p.23, a Half Phase) goes to the hands it needs --- both for
+one bought Two-Handed (Required Hands, 6E2 p.200), else the right if it is
 free, else the left. With no free hand there is no pickup.
 
 A held weapon's grip is keyed by the HOLDER and the namespaced id
 ``"<owner>/<id>"`` (`kirby_combat.held_gear`); its owner's own grip for it is
 None while somebody else has it. An Impairing wound to the arm holding it is
--3 OCV with it (6E2 p.113).
+-3 OCV with it (6E2 p.111).
 
 Every character is builder-built (`build_from_json`); no licensed names.
 """
@@ -41,7 +41,7 @@ from kirby_combat.side import Side
 from kirby_combat.template import RAW_HEROIC
 from kirby_combat.wounds import ARM_OCV_DELTA, WOUND, arm_ocv_delta
 
-#: Impairing wounds on (6E2 p.113); nothing knocks anyone about.
+#: Impairing wounds on (6E2 p.111); nothing knocks anyone about.
 RULES = replace(RAW_HEROIC, use_impairing_disabling=True, use_knockdown=False,
                 use_knockback=False)
 
@@ -115,7 +115,7 @@ def _pick_up(session, who, owner_id, name):
 
 
 class _AlwaysLow(RandomRoller):
-    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
@@ -151,7 +151,7 @@ def test_with_his_right_hand_full_it_goes_to_the_left():
 
 
 def test_two_handed_needs_both_free():
-    """6E2 p.202: a Two-Handed weapon needs both hands. B holds his own
+    """6E2 p.200: a Two-Handed weapon needs both hands. B holds his own
     pistol right-handed: A's rifle is not offered, A's pistol is."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("A", "a", equipment=[PISTOL, RIFLE]),
@@ -219,7 +219,7 @@ def test_a_held_id_naming_no_weapon_is_refused():
 
 
 # ---------------------------------------------------------------------------
-# A wounded arm spoils what is in it (6E2 p.113)
+# A wounded arm spoils what is in it (6E2 p.111)
 # ---------------------------------------------------------------------------
 
 def test_held_weapon_wound_spoils_it():
@@ -281,12 +281,12 @@ def test_replay_same_grips():
 
 
 # ---------------------------------------------------------------------------
-# In a POINTS fight the held weapon is useless (6E1 p.382), but in his hand
+# In a POINTS fight the held weapon is useless (6E1 p.380), but in his hand
 # ---------------------------------------------------------------------------
 
 def test_points_fight_a_held_focus_fills_his_hand():
     """A points-bought Focus in another man's hand gives him nothing to
-    fight with (6E1 p.382, `weapons`' ruling) --- but it is in his hand, so
+    fight with (6E1 p.380, `weapons`' ruling) --- but it is in his hand, so
     that hand is full, and with both full nothing more is offered."""
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
                      _man("A", "a", powers=[PISTOL, SIDEARM]),

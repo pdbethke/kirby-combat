@@ -8,8 +8,8 @@ A ground observer stands at (0,13,0) and a rooftop figure at (0,13,6) on the URB
 polygon covers (0,13). Six metres of concrete between them, and the engine
 said they could see each other.
 
-6E1 p150: Line Of Sight means he perceives the target, or some part of it,
-directly with a Targeting Sense. APG p66, on breaking a
+6E1 p148: Line Of Sight means he perceives the target, or some part of it,
+directly with a Targeting Sense. APG p64, on breaking a
 mentalist's LOS: the victim need only get behind an obstacle such as a wall or
 a large object. A solid floor defeats direct perception the same way a wall
 does.
@@ -115,7 +115,7 @@ def test_a_degenerate_surface_never_blocks() -> None:
 
 
 def test_indirect_still_bypasses_everything() -> None:
-    """6E1 p339 Indirect aims around obstacles; that gate precedes this one."""
+    """6E1 p337 Indirect aims around obstacles; that gate precedes this one."""
     scene = _scene(_ground(), _roof())
     ground_observer = Position(x=0.0, y=13.0, z=0.0)
     rooftop_figure = Position(x=0.0, y=13.0, z=6.0)

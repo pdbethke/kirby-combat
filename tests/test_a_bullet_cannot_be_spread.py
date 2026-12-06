@@ -1,8 +1,8 @@
 """Beam — the limitation that says a bullet does not widen.
 
-Spreading trades damage dice for OCV or for area (6E2 p.51): the
+Spreading trades damage dice for OCV or for area (6E2 p.49): the
 character "widens" the attack. A bullet does not widen. The HERO System
-Equipment Guide p.69 lists the limitations every firearm is built with
+Equipment Guide p.68 lists the limitations every firearm is built with
 and states it outright:
 
     a bullet cannot be Spread; it only makes a small hole.

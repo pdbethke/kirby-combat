@@ -1,6 +1,6 @@
 """A characteristic bought in a Multipower slot adds what its split holds.
 
-6E1 p.404-406: a variable slot holds the points its split gave it and has as
+6E1 p.402-404: a variable slot holds the points its split gave it and has as
 many levels as fit them; a fixed slot is its full Active Points or nothing; a
 slot holding none is off. A +30 STR slot is a characteristic like any other
 purchase, so at 15 points it is +15 STR (priced by kirby-cost's

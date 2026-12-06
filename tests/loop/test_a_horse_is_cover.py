@@ -1,6 +1,6 @@
 """A standing horse is cover (`kirby_combat.bodies`), like a wagon its size.
 
-6E2 p.45 Behind Cover; the record has Tom McLaury behind a horse. RULING
+6E2 p.43 Behind Cover; the record has Tom McLaury behind a horse. RULING
 (Peter, 2026-11-27): a standing neutral body shelters a man from shooters on
 its far side, and when it bolts or falls the cover goes with it.
 
@@ -69,7 +69,7 @@ def test_a_man_is_not_a_horse():
 
 
 def test_a_shot_beside_the_horse_spooks_it_and_the_cover_goes():
-    """Western Hero p.113 and the ruling: his PRE Roll, Timid (Strong) -5.
+    """Western Hero p.106 and the ruling: his PRE Roll, Timid (Strong) -5.
     A 13 fails: it bolts, and Tom is in the open."""
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.bodies import sheltering_bodies

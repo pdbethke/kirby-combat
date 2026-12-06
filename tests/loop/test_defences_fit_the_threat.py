@@ -1,6 +1,6 @@
 """Which defences answer which threat, and no DCV defence against an area.
 
-6E1 p.321: an area is rolled against the target point (DCV 3), so the
+6E1 p.319: an area is rolled against the target point (DCV 3), so the
 defender's DCV, and anything that adds to it, plays no part.
 """
 from __future__ import annotations
@@ -114,7 +114,7 @@ def test_no_dodge_offered_against_an_area_attack():
     kinds = [a.kind for a in _menu(True)]
     assert "dodge" not in kinds and "block" not in kinds
     assert "roll_with_punch" not in kinds
-    # Dive for Cover is what answers it (6E2 p.87; tests/loop/test_dive_for_cover.py).
+    # Dive for Cover is what answers it (6E2 p.85; tests/loop/test_dive_for_cover.py).
     assert kinds == ["no_abort", "dive_for_cover"]
 
 
@@ -123,7 +123,7 @@ def _surface_view():
 
 
 def test_a_ranged_surface_is_answered_as_a_single_target_attack():
-    """6E1 p.323: a Surface laid on a man is rolled against his own DCV
+    """6E1 p.321: a Surface laid on a man is rolled against his own DCV
     (`standing_areas.resolve_surface_use`), not the point's DCV 3, so Dodge
     acts on it and the spacing answers of an area do not."""
     got = answers_to(_surface_view(), kind="attack")

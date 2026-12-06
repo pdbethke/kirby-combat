@@ -1,4 +1,4 @@
-"""A half die is a die, and it rounds up — 6E2 p.100.
+"""A half die is a die, and it rounds up — 6E2 p.98.
 
 A half die is rolled on its own; its STUN is the face value halved and rounded
 up, and it does 1 BODY on a 4, 5 or 6.
@@ -48,7 +48,7 @@ def _shoot(damage: list[int]):
         _attack_view=power,
     )
     # to-hit 3 (always hits), damage, hit location, STUN multiplier, and the
-    # Knockback roll a blow with BODY on it makes (6E2 p.116; 12 on 2d6
+    # Knockback roll a blow with BODY on it makes (6E2 p.114; 12 on 2d6
     # knocks nobody anywhere).
     roller = FakeRoller([[1, 1, 1], damage, [3, 3, 3], [1], [6, 6]])
     resolved = resolve_chosen(
@@ -76,7 +76,7 @@ def test_a_half_die_of_one_still_does_a_point():
 
 
 def test_a_half_die_of_four_does_a_body():
-    """1 BODY on a 4, 5 or 6 (6E2 p.100) -- the 4 did none."""
+    """1 BODY on a 4, 5 or 6 (6E2 p.98) -- the 4 did none."""
     result = _shoot([1, 1, 4])
     assert result.damage.stun == 4
     assert result.damage.body == 1

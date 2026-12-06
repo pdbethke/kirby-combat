@@ -2,9 +2,9 @@
 fix it"). They were recorded here as strict xfails by the money-gear final
 review; now they are ordinary tests of what is true:
 
-  (i)  6E1 p.403, p.409: a charged reserve's Charges are one supply for all
+  (i)  6E1 p.401, p.407: a charged reserve's Charges are one supply for all
        its slots. A slot that has left his build in play (out of the
-       identity it was bought for, 6E1 p.388, or Dispelled) keeps the uses
+       identity it was bought for, 6E1 p.386, or Dispelled) keeps the uses
        it fired on its reserve: `charges._pools_of` reads the build as
        bought, not the build in play.
   (ii) A Compound Power is one power: a part whose Charges are on the

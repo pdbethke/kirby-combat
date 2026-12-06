@@ -16,7 +16,7 @@ Corral board:
     0.82 — all three inside a wagon of any realistic width.
   * COVER IS A GUESS TOO. `cover_level` is authored by hand per wall
     because nothing knows what the thing is made of, while
-    `kirby_terrain.OBJECT_DURABILITY` — 6E2 p.173's own Objects Table —
+    `kirby_terrain.OBJECT_DURABILITY` — 6E2 p.171's own Objects Table —
     has been sitting there carrying DEF and BODY for eighteen materials.
 
 A footprint fixes all three from one fact, which is why it is one change
@@ -58,12 +58,12 @@ class TestTheGroundItStandsOn:
 
 class TestWhatItIsMadeOf:
     def test_durability_comes_from_the_objects_table(self):
-        """6E2 p.173, via `kirby_terrain.OBJECT_DURABILITY`. Nobody should
+        """6E2 p.171, via `kirby_terrain.OBJECT_DURABILITY`. Nobody should
         be typing a wagon's BODY into a scene file by hand."""
         assert (WAGON.pd_value, WAGON.ed_value, WAGON.body_value) == (4, 3, 3)
 
     def test_an_explicit_figure_beats_the_table(self):
-        """6E2 p.172 says the table is a baseline a GM should change to
+        """6E2 p.170 says the table is a baseline a GM should change to
         fit the adventure, so an override is the rule and not a hack."""
         armoured = Furnishing(
             id="w", name="Armoured wagon",
@@ -195,7 +195,7 @@ class TestYouCanShootIt:
 
         wagon = next(c for c in constructs_in(_lot([WAGON]))
                      if c.obj_id == "wagon")
-        assert wagon.body == 3       # wooden wall, 6E2 p173
+        assert wagon.body == 3       # wooden wall, 6E2 p171
 
 
 # ---------------------------------------------------------------------------

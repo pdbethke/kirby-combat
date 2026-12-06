@@ -1,17 +1,17 @@
 """What a man keeps up on the board lasts as long as the book says (`kept_up`).
 
-Darkness (6E1 p.188) and Images (p.238) are Constant powers that leave
+Darkness (6E1 p.186) and Images (p.236) are Constant powers that leave
 something in the scene. The pages:
 
-  * p.129-130: a Constant power's END is paid at the start of his Phase, before
+  * p.127-128: a Constant power's END is paid at the start of his Phase, before
     he does anything, and he must keep Line Of Sight to where the Power is.
-  * p.129 (the caster) and p.188: he may keep several up, each paying for
+  * p.127 (the caster) and p.186: he may keep several up, each paying for
     itself --- As long as he pays END for every field.
-  * p.369 / p.403: a Charge on a Constant power lasts one Phase.
-  * p.402: a Framework slot that loses the reserve stops working.
-  * p.347 / 6E2 p.107: off at the end of the Segment he is Stunned in.
-  * 6E2 p.131: a Recovery keeps no Constant power up.
-  * 6E2 p.20: turning one off is a Zero Phase Action.
+  * p.367 / p.401: a Charge on a Constant power lasts one Phase.
+  * p.400: a Framework slot that loses the reserve stops working.
+  * p.345 / 6E2 p.105: off at the end of the Segment he is Stunned in.
+  * 6E2 p.129: a Recovery keeps no Constant power up.
+  * 6E2 p.18: turning one off is a Zero Phase Action.
 
 Scene: the caster (villain, DEX 30) at the origin, the mark (hero) 20m out.
 """
@@ -44,7 +44,7 @@ from kirby_combat.upkeep import UpkeepEnd
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 POSITIONS = {"caster": (0, 0, 0), "mark": (20, 0, 0)}
-#: A campaign that counts END (6E2 p.133); the superheroic default does not.
+#: A campaign that counts END (6E2 p.131); the superheroic default does not.
 COUNTED = replace(TEMPLATE, manage_endurance=True, manage_endurance_npc=True)
 
 
@@ -155,7 +155,7 @@ def test_the_field_stays_up_while_he_pays():
 
 
 def test_casting_it_costs_its_end():
-    """6E1 p.188: Darkness "Costs END" --- the use, not only the upkeep."""
+    """6E1 p.186: Darkness "Costs END" --- the use, not only the upkeep."""
     enc = _cast(_fight(template=COUNTED), _then("darkness_zone"))
     assert _end(enc) < 40
 
@@ -172,7 +172,7 @@ def test_a_zero_end_field_costs_nothing():
 
 
 def test_it_goes_down_when_he_cannot_pay():
-    """6E1 p.188: it lasts as long as he pays. The cast takes his last END,
+    """6E1 p.186: it lasts as long as he pays. The cast takes his last END,
     and with no REC he has none at his next Phase."""
     enc = _fight(template=COUNTED, current_end=1, rec=0)
     chooser = _then("darkness_zone")
@@ -184,7 +184,7 @@ def test_it_goes_down_when_he_cannot_pay():
 
 @pytest.mark.state_set_by_hand("puts a wall up mid-fight by replacing the scene")
 def test_it_goes_down_when_he_loses_sight_of_it():
-    """6E1 p.129: keep Line Of Sight to where the Power is."""
+    """6E1 p.127: keep Line Of Sight to where the Power is."""
     from kirby_world.scene import Position, Wall
 
     enc = _fight()
@@ -202,7 +202,7 @@ def test_it_goes_down_when_he_loses_sight_of_it():
 # ------------------------------------------------------- several at once
 
 def test_he_keeps_two_fields_and_pays_for_each():
-    """6E1 p.188: he may keep several Darkness fields up together as long as he pays END for each; p.129, the caster
+    """6E1 p.186: he may keep several Darkness fields up together as long as he pays END for each; p.127, the caster
     pays END to keep each use going, 20 END a Phase in all."""
     power = _Power("DARKNESS", 4, id="src-DARKNESS")
     power.end_usage = 3
@@ -220,7 +220,7 @@ def test_he_keeps_two_fields_and_pays_for_each():
 
 
 def test_he_turns_off_the_one_he_chooses():
-    """6E2 p.20: one Zero Phase turn-off offer per field, naming it."""
+    """6E2 p.18: one Zero Phase turn-off offer per field, naming it."""
     chooser = _then("darkness_zone", "darkness_zone")
     enc = _cast(_fight(), chooser)
     enc = _cast(enc, chooser)
@@ -238,7 +238,7 @@ def test_he_turns_off_the_one_he_chooses():
 # ------------------------------------------------------ Stun, Recovery
 
 def test_it_goes_down_at_the_end_of_the_segment_he_is_stunned_in():
-    """6E2 p.107 / 6E1 p.347: off at the end of the Segment, so nobody else
+    """6E2 p.105 / 6E1 p.345: off at the end of the Segment, so nobody else
     acts behind a field whose caster is lying Stunned."""
     enc = _cast(_fight(), _then("darkness_zone"))
     s = kept_up_at_segment_end(_stun_him(enc.sessions[0]))
@@ -254,7 +254,7 @@ def test_a_caster_on_his_feet_keeps_it_through_the_segment_end():
 
 
 def test_a_recovery_lets_it_go():
-    """6E2 p.131: a man who Recovers cannot keep even a Constant Power going."""
+    """6E2 p.129: a man who Recovers cannot keep even a Constant Power going."""
     # Low END and no REC, so a Recovery is on his menu (`enumeration`: under
     # a third of his END).
     enc = _fight(current_end=6, rec=0)
@@ -286,7 +286,7 @@ def test_an_ended_field_stays_ended_on_a_replay():
 # ---------------------------------------------------------------- Charges
 
 def test_a_charged_field_runs_a_charge_a_phase_and_goes_down_when_empty():
-    """6E1 p.369: a Charge usually lasts one Phase; p.403:
+    """6E1 p.367: a Charge usually lasts one Phase; p.401:
     a Constant Power uses one Charge a Phase. Two Charges: one to
     cast, one to keep it up a Phase, and none for the Phase after."""
     power = _Power("DARKNESS", 4, id="src-DARKNESS")
@@ -303,8 +303,8 @@ def test_a_charged_field_runs_a_charge_a_phase_and_goes_down_when_empty():
 
 
 def test_continuing_uncontrolled_and_fuel_are_not_offered():
-    """6E1 p.402 names Uncontrolled and Continuing Charges as the exceptions
-    to the slot rule; with Fuel Charges (p.373) each ends a power in its own
+    """6E1 p.400 names Uncontrolled and Continuing Charges as the exceptions
+    to the slot rule; with Fuel Charges (p.371) each ends a power in its own
     way, which nothing here carries out --- so it is not offered rather
     than kept up by the wrong rule."""
     for mods in ([_charges(2, "CONTINUING")], [_charges(2, "FUEL")],
@@ -319,7 +319,7 @@ def test_continuing_uncontrolled_and_fuel_are_not_offered():
 # ---------------------------------------------------------- the reserve
 
 def test_switching_the_slot_off_takes_it_down():
-    """6E1 p.402: moving the reserve or Pool onto another slot while a Constant or Persistent Power runs stops that power at once."""
+    """6E1 p.400: moving the reserve or Pool onto another slot while a Constant or Persistent Power runs stops that power at once."""
     power = _Power("DARKNESS", 4, id="src-DARKNESS")
     power.framework_id, power.slot_id = "mp", "src-DARKNESS"
     enc = _cast(_fight(power), _then("darkness_zone"))
@@ -336,7 +336,7 @@ def test_switching_the_slot_off_takes_it_down():
 
 
 def test_a_slot_without_the_reserve_is_not_offered():
-    """p.402: allocating the reserve comes before turning the power on."""
+    """p.400: allocating the reserve comes before turning the power on."""
     from kirby_combat.framework import Allocation
     from kirby_combat.upkeep import slot_on
 
@@ -354,7 +354,7 @@ def test_a_slot_without_the_reserve_is_not_offered():
     assert not slot_on(caster, power, on_blast)
     assert slot_on(caster, power, on_dark)
     assert slot_on(caster, power, never), "not opened: as he brought it in"
-    # Opened with every slot at 0: all off (6E1 p.402, p.404-406).
+    # Opened with every slot at 0: all off (6E1 p.400, p.402-404).
     all_off = {"mp": Allocation(60, 0, set(), costs,
                                 {"blast": 0, "src-DARKNESS": 0})}
     assert not slot_on(caster, power, all_off)
@@ -367,7 +367,7 @@ def _images():
 
 
 def test_an_image_costs_end_and_is_kept_up_like_darkness():
-    """6E1 p.238: Images is "Duration: constant ... Costs END: yes"."""
+    """6E1 p.236: Images is "Duration: constant ... Costs END: yes"."""
     chooser = _then("image_decoy")
     enc = _cast(_fight(_images(), template=COUNTED, rec=0), chooser, "image_decoy")
     cast_cost = 40 - _end(enc)

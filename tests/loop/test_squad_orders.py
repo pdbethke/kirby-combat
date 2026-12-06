@@ -4,7 +4,7 @@ At the top of his own Phase the leader's seat is asked `give_orders(page)`;
 the engine validates what comes back, records it as `SquadOrdersGiven`, and
 every member reads his team's order off the log. `order_fit` says whether
 an offer carries it out. The order is a fact for him, never a cut of his
-menu, and giving it takes no time (a Zero Phase RULING on 6E2 p.25).
+menu, and giving it takes no time (a Zero Phase RULING on 6E2 p.23).
 """
 from __future__ import annotations
 
@@ -463,7 +463,7 @@ def test_every_offer_on_a_real_menu_gets_an_answer(team):
 
 
 def test_a_leader_who_hesitates_is_asked_once_when_his_phase_comes_back():
-    """Impressed (6E2 p.139), he steps back behind her; his Phase comes back
+    """Impressed (6E2 p.137), he steps back behind her; his Phase comes back
     having chosen nothing, and that is when he is asked: once."""
     from kirby_combat.encounter import Encounter
     from kirby_combat.pre_attacks.presence_effects import PresenceEffects

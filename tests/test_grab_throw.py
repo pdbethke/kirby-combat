@@ -30,7 +30,7 @@ def _session() -> CombatSession:
     ).start()
 
 
-# ---- Grab declare (per 6E2 p67: Attack Roll at -1 OCV / -2 DCV) ----
+# ---- Grab declare (per 6E2 p66: Attack Roll at -1 OCV / -2 DCV) ----
 
 
 def _grab(s, *, attacker_ocv=8, target_dcv=5, attack_roll=10,
@@ -47,8 +47,8 @@ def _grab(s, *, attacker_ocv=8, target_dcv=5, attack_roll=10,
     )
 
 
-def test_grab_succeeds_when_attack_roll_hits_per_6e2_p67():
-    """Per 6E2 p67: Grab requires a successful Attack Roll at -1 OCV.
+def test_grab_succeeds_when_attack_roll_hits_per_6e2_p66():
+    """Per 6E2 p66: Grab requires a successful Attack Roll at -1 OCV.
 
     Attacker OCV 8 → effective 7. Target DCV 5. Roll 11 → 7+11-11 = 7 >= 5 → hit.
     """
@@ -73,7 +73,7 @@ def test_grab_fails_when_attack_roll_misses_dcv():
 
 
 def test_grab_str_does_not_determine_initial_success():
-    """Per 6E2 p67: STR contest is for ESCAPE only, not initial grab.
+    """Per 6E2 p64: STR contest is for ESCAPE only, not initial grab.
 
     Even with target_str > attacker_str, the Grab can succeed on a hit.
     """
@@ -133,14 +133,14 @@ def test_is_grabbed_false_after_failed_grab():
     assert is_g is False
 
 
-# ---- Escape (STR contest, per 6E2 p67) ----
+# ---- Escape (STR contest, per 6E2 p64) ----
 
 def _escape_session(dice):
     """A grab in progress, with the escape contest's dice pre-loaded.
 
     THESE TWO TESTS USED TO ASSERT A COMPARISON. `Grab.escape` decided
     the struggle with `escaper_str > grabber_str`, so STR 40 always beat
-    STR 30 and STR 20 never did. 6E2 p.66 rolls it: both men roll 1d6 per 5 STR
+    STR 30 and STR 20 never did. 6E2 p.64 rolls it: both men roll 1d6 per 5 STR
     and count Normal Damage BODY, grabber winning ties. The dice are fixed here
     so the outcome is the RULE being asserted rather than the seed.
     """

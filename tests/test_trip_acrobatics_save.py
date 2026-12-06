@@ -1,6 +1,6 @@
 """A tripped man with Acrobatics may keep his feet.
 
-Trip itself is 6E2 p.67 (-1 OCV, no damage, target knocked prone). The SAVE
+Trip itself is 6E2 p.83 (-1 OCV, no damage, target knocked prone). The SAVE
 is not in the book: it is a house rule carried in from the consuming
 application's Spec C section 3, and it is labelled as one in the resolver so
 that deleting it is a one-line decision.

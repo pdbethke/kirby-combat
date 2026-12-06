@@ -1,4 +1,4 @@
-"""Tests for knockback calculation per 6E2 p116 and p118."""
+"""Tests for knockback calculation per 6E2 p114 and p116."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -20,7 +20,7 @@ def default_template() -> CombatTemplate:
 
 
 def test_basic_knockback_2d6_subtracted_from_body(default_template: CombatTemplate) -> None:
-    """Per 6E2 p116: attacker rolls 2d6, sum subtracted from BODY, result × 2m.
+    """Per 6E2 p114: attacker rolls 2d6, sum subtracted from BODY, result × 2m.
 
     BODY=12, KB-roll=[3,2]=5 → delta=7, distance=14m. Default ground impact: 14//4=3 dice.
     """
@@ -37,7 +37,7 @@ def test_basic_knockback_2d6_subtracted_from_body(default_template: CombatTempla
 
 
 def test_knockback_resistance_subtracted_from_final_meters(default_template: CombatTemplate) -> None:
-    """Per 6E2 p116: KB Resistance is meters subtracted from FINAL distance, not BODY.
+    """Per 6E2 p114: KB Resistance is meters subtracted from FINAL distance, not BODY.
 
     BODY=12, KB-roll=[3,2]=5 → 7×2 = 14m before resistance.
     KB resistance 6m → 14-6 = 8m.
@@ -78,7 +78,7 @@ def test_knockback_kb_roll_meets_or_exceeds_body(default_template: CombatTemplat
 
 
 def test_knockback_modifier_dice_killing_attack(default_template: CombatTemplate) -> None:
-    """Per 6E2 p117: Killing Attacks add +1d6 to the KB-roll (more dice = LESS distance).
+    """Per 6E2 p115: Killing Attacks add +1d6 to the KB-roll (more dice = LESS distance).
 
     BODY=15, KB-roll = [3,2,4] (3 dice = 2d6 base + 1d6 KA modifier) → 9; delta=6 → 12m.
     """
@@ -122,12 +122,12 @@ def test_knockback_doubled_house_rule(default_template: CombatTemplate) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Impact damage by surface (Fix 3) — 6E2 p118
+# Impact damage by surface (Fix 3) — 6E2 p116
 # ---------------------------------------------------------------------------
 
 
 def test_knockback_ground_impact_quarter_meters(default_template: CombatTemplate) -> None:
-    """Per 6E2 p118: open-ground impact = ¼ × meters in d6.
+    """Per 6E2 p116: open-ground impact = ¼ × meters in d6.
 
     BODY=15, KB-roll=[3,2]=5 → delta=10 → 20m. Ground impact: 20//4 = 5 dice.
     """
@@ -145,7 +145,7 @@ def test_knockback_ground_impact_quarter_meters(default_template: CombatTemplate
 
 
 def test_knockback_into_a_structure_is_half_meters_and_stops(default_template: CombatTemplate) -> None:
-    """6E2 p118: KB <= 2*(PD+BODY) -> 1d6 per full 2m, capped at PD+BODY; he stops.
+    """6E2 p116: KB <= 2*(PD+BODY) -> 1d6 per full 2m, capped at PD+BODY; he stops.
 
     BODY=15, KB-roll=[3,2]=5 -> delta=10 -> 20m. Wall PD 4 / BODY 8:
     2*(4+8) = 24m, and 20m does not exceed it. 20//2 = 10 dice (cap 12).
@@ -182,7 +182,7 @@ def test_knockback_into_an_unbreakable_structure_is_still_half_meters(default_te
 
 
 def test_knockback_overwhelming_a_structure_shatters_it(default_template: CombatTemplate) -> None:
-    """KB > 2*(PD+BODY): PD+BODY dice and he continues through (6E2 p118)."""
+    """KB > 2*(PD+BODY): PD+BODY dice and he continues through (6E2 p116)."""
     # BODY=30, KB-roll=[1,1]=2 → delta=28 → 56m. Wall 2/2: 2*4 = 8m < 56m.
     target = ImpactTarget(pd=2, body=2, breakable=True)
     result = compute_knockback(
@@ -197,7 +197,7 @@ def test_knockback_overwhelming_a_structure_shatters_it(default_template: Combat
 
 
 def test_the_books_wardrake_example():
-    """6E2 p118, verbatim numbers: Wardrake is Knocked Back 22m.
+    """6E2 p116, verbatim numbers: Wardrake is Knocked Back 22m.
 
     Into a 6 PD / 2 BODY wall: 22 > 16, so 8d6 and he blows through.
     Into a 6 PD / 6 BODY wall: 22 <= 24, so 11d6 and he stops.

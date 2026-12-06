@@ -104,7 +104,7 @@ def _rebuilt(combatants: list[HeroCombatant]) -> list[HeroCombatant]:
 
 def _fight(combatants: list[HeroCombatant], opens_on: dict[str, str]):
     """``opens_on``: the slot (by name) each man's Multipower opens on,
-    stated here (6E1 p.404-406); the loop picks none."""
+    stated here (6E1 p.402-404); the loop picks none."""
     session = terms_stated(CombatSession.create(
         id="s", combatants=combatants, scene=None,
         template=CombatTemplate.default_6e_superheroic(),

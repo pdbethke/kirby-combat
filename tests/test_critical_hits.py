@@ -1,9 +1,9 @@
-"""Critical Hits (6E2 p.120), the optional rule a Gritty campaign turns on.
+"""Critical Hits (6E2 p.118), the optional rule a Gritty campaign turns on.
 
 A critical hit does the most damage possible, and happens when the to-hit roll
 is under half of what was needed. The page's own examples: needing 12, he must
 roll 5 or less; needing 13 (half is 6.5), 6 or less. Only living targets take
-critical hits (6E2 p.120).
+critical hits (6E2 p.118).
 
 Example paraphrased; this project ships no rules text.
 """
@@ -31,7 +31,7 @@ def test_the_pages_two_examples():
 
 
 def test_a_critical_does_maximum_damage(blaster, brick, superhero_template):
-    """The Energy Blast is 10d6: maximum 60 STUN, 20 BODY (6E2 p.120's own
+    """The Energy Blast is 10d6: maximum 60 STUN, 20 BODY (6E2 p.118's own
     example of a Blast). Needed 11 here; a 3 is under half."""
     on = replace(superhero_template, use_critical_hits=True)
     result = resolve_attack(_attack(blaster, brick, [1, 1, 1]), on)
@@ -61,7 +61,7 @@ def test_a_miss_is_never_critical(blaster, brick, superhero_template):
 
 def test_a_killing_critical_maxes_body_and_multiplier(blaster, brick, superhero_template):
     """RKA 3d6+1: maximum BODY 19, and without Hit Locations the maximum
-    STUN Multiplier (6E2 p.120: "the maximum possible STUN")."""
+    STUN Multiplier (6E2 p.118: "the maximum possible STUN")."""
     on = replace(superhero_template, use_critical_hits=True)
     result = resolve_attack(_attack(blaster, brick, [1, 1, 1], power_index=1,
                                     damage=[1, 1, 1]), on)

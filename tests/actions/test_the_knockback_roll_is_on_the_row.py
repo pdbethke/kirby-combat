@@ -1,4 +1,4 @@
-"""The Knockback roll is on the row (6E2 p.116).
+"""The Knockback roll is on the row (6E2 p.114).
 
 Found in the arsenal fight (seed 5, 2026-12-05): a row recorded "3 dice,
 8 m" of Knockback while `dice_rolled["knockback"]` was empty, so the roll
@@ -32,14 +32,14 @@ def test_the_pool_the_door_rolled_is_recorded():
         # 10d6 of sixes: 20 BODY rolled. No Knockback pool: the door rolls it.
         dice=DiceValues(to_hit=[3, 3, 3], damage=[6] * 10))
     # The door's Knockback 2d6, then the ground's impact dice (no map:
-    # 6E2 p.118, 1d6 per full 4 m).
+    # 6E2 p.116, 1d6 per full 4 m).
     roller = FakeRoller([[1, 2], [1] * 8])
     session, result = resolve_attack_in_session(session, attack, session.template,
                                                 roller=roller)
     row = _row(session)
     assert row["dice_rolled"]["knockback"] == [1, 2]
     assert result.knockback.dice == 2
-    # (20 - 3) x 2 m (6E2 p.116), as the recorded dice say.
+    # (20 - 3) x 2 m (6E2 p.114), as the recorded dice say.
     assert result.knockback.distance_m == (20 - sum(row["dice_rolled"]["knockback"])) * 2
     assert divergence(session) == []
 

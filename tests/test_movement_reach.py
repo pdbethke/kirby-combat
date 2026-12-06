@@ -420,7 +420,7 @@ def test_climb_refused_when_from_pos_is_not_on_any_face():
     assert out.reachable is False
 
 
-# ---- NOTELEPORT barriers (6E1 p175): teleport may not pass them ----
+# ---- NOTELEPORT barriers (6E1 p173): teleport may not pass them ----
 
 def _arena_with_noteleport_wall(levels: int = 1) -> Scene:
     from kirby_combat.scene.construct import Construct
@@ -450,7 +450,7 @@ def test_teleport_armor_piercing_cancels_noteleport():
     out = movement_reach("teleportation", A_GROUND, B_GROUND_ACROSS_WALL, 20.0, scene,
                          teleport_ap_levels=1)
     assert out.reachable is True
-    # but two levels of NOTELEPORT outbid one AP (6E1 p175: levels stack)
+    # but two levels of NOTELEPORT outbid one AP (6E1 p173: levels stack)
     scene2 = _arena_with_noteleport_wall(2)
     out2 = movement_reach("teleportation", A_GROUND, B_GROUND_ACROSS_WALL, 20.0, scene2,
                           teleport_ap_levels=1)

@@ -45,7 +45,7 @@ def _ground_only_scene(combatants: dict[str, Position] | None = None) -> Scene:
 # ---------------------------------------------------------------------------
 
 def test_aoe_radius_excludes_targets_behind_wall_without_indirect():
-    """Per 6E1 p339: a wall blocks LoS for AoE attack unless Indirect is bought."""
+    """Per 6E1 p337: a wall blocks LoS for AoE attack unless Indirect is bought."""
     wall = Wall(
         id="w", name="Brick",
         segment=(Position(10, 0, 0), Position(10, 20, 0)),
@@ -173,7 +173,7 @@ def test_knockback_on_rooftop_triggers_falling_when_push_crosses_edge():
     target_pos = Position(12, 10, 12.0)
 
     # Set up a force enough KB roll: body_dealt high, kb_resistance 0.
-    # Per 6E2 p116: KB distance = (BODY - 2d6) * 2m.  With BODY=12 and a 2d6
+    # Per 6E2 p114: KB distance = (BODY - 2d6) * 2m.  With BODY=12 and a 2d6
     # roll of (1, 1) = 2, that's 10*2 = 20m of KB → off the roof.
     dice = DiceValues(knockback=[1, 1])
     res = resolve_knockback_movement(

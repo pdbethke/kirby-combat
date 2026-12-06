@@ -4,9 +4,9 @@
 taken zero times. Measured on the corral, six fights: **31 offers, 29
 bleeding ticks, and not one attempt to help.**
 
-The rule is not ambiguous about the stakes (6E2 p.109): a character at 0
+The rule is not ambiguous about the stakes (6E2 p.107): a character at 0
 or negative BODY is DYING, loses 1 BODY per Turn, and death is inevitable
-without intervention. 6E2 p.115 gives the attempt to anybody --- Even the
+without intervention. 6E2 p.113 gives the attempt to anybody --- Even the
 everyman 8- roll --- and Doc Holliday at this fight carries
 PARAMEDICS 11.
 
@@ -72,7 +72,7 @@ def _tactic():
 
 
 def test_a_dying_ally_makes_the_tactic_apply():
-    """0 BODY is DYING, not knocked out (6E2 p.105)."""
+    """0 BODY is DYING, not knocked out (6E2 p.103)."""
     assert _tactic().applicable(_situation([_Man("morgan_earp", body=0)]))
 
 
@@ -123,14 +123,14 @@ def test_it_is_registered_in_the_catalogue():
 
 
 def test_a_dead_ally_is_past_saving():
-    """6E2 p.109: at negative his starting BODY he is dead."""
+    """6E2 p.107: at negative his starting BODY he is dead."""
     assert not _tactic().applicable(_situation([_Man("wyatt_earp", body=-20)]))
 
 
 
 # ---- Only where it is safe to kneel (Peter, 2026-11-27) --------------------
 #
-# JUDGEMENT, not a rule: 6E2 p.109 says a dying man can be stabilized, not
+# JUDGEMENT, not a rule: 6E2 p.107 says a dying man can be stabilized, not
 # when. Peter chose: stop fighting to do it only when no enemy is standing,
 # or when you are in cover from every one of them, or when he dies at the
 # end of this Turn without help. At the corral, three Earps bandaged Wyatt
@@ -182,7 +182,7 @@ def test_behind_cover_from_every_enemy_he_can_kneel():
 
 
 def test_not_when_one_enemy_still_has_a_clear_shot():
-    """Cover is per shooter (6E2 p.45): covered from one is not covered."""
+    """Cover is per shooter (6E2 p.43): covered from one is not covered."""
     flanked = _on_the_lot(_scene(_wall(), doc_holliday=(2.0, 5.0), tom_mclaury=(8.0, 5.0),
                                  frank_mclaury=(2.0, 12.0)))
     assert not _tactic().applicable(_situation(
@@ -191,7 +191,7 @@ def test_not_when_one_enemy_still_has_a_clear_shot():
 
 
 def test_under_fire_when_he_dies_at_the_end_of_this_turn():
-    """1 BODY a Turn and dead at negative his starting BODY (6E2 p.109):
+    """1 BODY a Turn and dead at negative his starting BODY (6E2 p.107):
     at -19 of 20 the next bleed kills him, so it is now or never."""
     open_lot = _on_the_lot(_scene(doc_holliday=(2.0, 5.0), tom_mclaury=(8.0, 5.0)))
     situation = _situation([_Man("wyatt_earp", body=-19), _Man("morgan_earp", body=-2)],

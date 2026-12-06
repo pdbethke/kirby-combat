@@ -1,7 +1,7 @@
 """STR on a Killing attack adds Damage Classes, and a Killing DC is a pip.
 
-6E2 p.99: Killing Damage costs 15 Active Points a die, so a DC (5 points)
-is +1, two are 1/2d6, three are 1d6. 6E1 p.137: each 5 STR adds a DC to a
+6E2 p.97: Killing Damage costs 15 Active Points a die, so a DC (5 points)
+is +1, two are 1/2d6, three are 1d6. 6E1 p.135: each 5 STR adds a DC to a
 STR-using attack, no more than the attack's own DCs (the Doubling Rule).
 
 kirby-cost counted Killing damage in half-die steps until 0.8.0, so a 1d6
@@ -37,7 +37,7 @@ class _HKA:
 
 
 class _Bare:
-    """The build he fights from: no Stretching, so a 1m Reach (6E2 p.56).
+    """The build he fights from: no Stretching, so a 1m Reach (6E2 p.54).
     A melee view needs one (RULING R22, controller, 2026-12-04)."""
     powers: tuple = ()
 

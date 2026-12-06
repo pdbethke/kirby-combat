@@ -119,7 +119,7 @@ def test_a_squad_that_was_all_down_is_led_again_by_the_man_who_comes_to():
     s = name_leaders(_fight(_man("a", tactics=14), _man("b", tactics=12)))
     s = name_leaders(_knock_out(_knock_out(s, "a"), "b"))
     assert leader_of(s, "alpha", RED) is None
-    # Recovery (6E2 p.130) puts STUN back: the engine's own door for waking.
+    # Recovery (6E2 p.129) puts STUN back: the engine's own door for waking.
     s = apply_event(s, VitalsChanged(
         id=str(uuid.uuid4()), session_id=s.id, sequence=len(s.event_log) + 1,
         timestamp=datetime.now(timezone.utc), author=make_author_engine(),

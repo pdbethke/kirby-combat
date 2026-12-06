@@ -1,8 +1,8 @@
 """A ranged Aid, Drain or Healing reaches only a man he perceives.
 
 RULING F4 (controller, 2026-12-05): a Line Of Sight power reaches whom he
-perceives (6E1 p.346). RULING F11 (controller, 2026-12-05): a Standard Range
-power aimed at a FRIEND needs him perceived like any target (6E2 p.9: a
+perceives (6E1 p.344). RULING F11 (controller, 2026-12-05): a Standard Range
+power aimed at a FRIEND needs him perceived like any target (6E2 p.7: a
 character aims with a Targeting Sense); before, it was gated by metres alone.
 
 Both read the one door the menu's perception gate reads, `sight.Sight.of`
@@ -75,7 +75,7 @@ def test_a_standard_range_aid_behind_a_wall_is_not_offered():
 
 
 def test_a_touch_aid_is_not_gated_by_sight():
-    """6E2 p.9: HTH at a man he cannot perceive is penalised, not refused."""
+    """6E2 p.7: HTH at a man he cannot perceive is penalised, not refused."""
     session = _session(_aid(), apart_m=1.0)
     assert _aids(session, _sight(concealment={"brick": (True, False)}))
 
@@ -97,7 +97,7 @@ def test_the_phase_menu_carries_his_flash(mods):
                                             (((6, 6, 6),), False)])
 def test_an_invisible_friend_at_1_m_is_found_by_the_recorded_roll(rolled, offered):
     """1 m from an Invisible friend, perceiving him is a Fringe PER roll (6E1
-    p.242). The menu draws no dice: it replays the roll the loop recorded, and
+    p.240). The menu draws no dice: it replays the roll the loop recorded, and
     with none recorded he is not found."""
     session = _session(_aid("RANGED", "LOS"), apart_m=1.0)
     sight = _sight(concealment={"brick": (True, False)},

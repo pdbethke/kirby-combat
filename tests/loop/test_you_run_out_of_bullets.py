@@ -14,7 +14,7 @@ The counts were in the builds the whole time. HSEG's Colt Peacemaker is
 sixteen; Doc Holliday's coach gun has ONE, and he has been firing it four
 times a fight.
 
-6E1 p.334: each slot of a Charges power is that many uses a day. Charges are uses.
+6E1 p.332: each slot of a Charges power is that many uses a day. Charges are uses.
 
 COUNTED BY THE POWER'S OWN ID, not its xmlid. Doc carries a Shotgun and a
 Colt Peacemaker and BOTH are RKA --- counting by type would empty one gun

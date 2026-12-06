@@ -1,11 +1,11 @@
-"""Dispel turns a power off, and its owner turns it back on (6E1 p.195).
+"""Dispel turns a power off, and its owner turns it back on (6E1 p.193).
 
 origin/main rolled the Dispel dice, recorded the total and turned nothing
 off; its offer said "one of his defenses" and named none.
 
 Power Lad's "Body Like Iron" is a 69-Active-Point Force Field (25 rPD / 20
 rED) beside 20 points of Power Defense, which comes off a Dispel roll
-(p.195: less the target's Power Defense). A real build, because the
+(p.193: less the target's Power Defense). A real build, because the
 point is that every reader of his powers --- here the defences
 `combat_stats()` totals --- loses the dispelled one.
 """
@@ -90,7 +90,7 @@ def test_a_dispel_that_beats_the_active_points_turns_the_force_field_off():
 
 
 def test_a_tie_does_not_dispel():
-    """If what is left is MORE than the Active Points (6E1 p.195). The driver
+    """If what is left is MORE than the Active Points (6E1 p.193). The driver
     this replaces dispelled on a tie."""
     resolved = _dispel(_fight(), [HIT, [6] * 14 + [2, 3]])   # 89 - 20 = 69
     assert resolved.result["dispelled"] is False
@@ -112,10 +112,10 @@ class _Dodges:
 
 
 def test_he_turns_it_back_on_at_his_next_phase():
-    """6E2 p.20: activating a Power is a Zero Phase Action at the start of a
+    """6E2 p.18: activating a Power is a Zero Phase Action at the start of a
     Phase. `run_phase` makes it for him before he chooses."""
     dispelled = _dispel(_fight(), [HIT, [6] * 16]).session
-    # His Multipower opens on a stated slot (6E1 p.404-406); not the point here.
+    # His Multipower opens on a stated slot (6E1 p.402-404); not the point here.
     dispelled = open_on(dispelled, "lad", "Rending and Tearing")
     assert dispelled.combatants["lad"].combat_stats().rpd < 25
     enc = Encounter(id="e", turn=1, segment=12, sessions=[dispelled])
@@ -133,5 +133,5 @@ def test_a_dispel_naming_a_special_effect_group_is_not_offered():
 
 
 def test_a_characteristic_cannot_be_dispelled():
-    """6E1 p.195: "Dispel cannot affect Characteristics"."""
+    """6E1 p.193: "Dispel cannot affect Characteristics"."""
     assert _dispel_offer(_fight(input="STR")) == []

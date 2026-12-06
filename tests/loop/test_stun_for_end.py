@@ -1,4 +1,4 @@
-"""Out of END, he pays in STUN (6E2 p.133).
+"""Out of END, he pays in STUN (6E2 p.131).
 
 A man out of END who still wants to act may spend STUN as END: 1d6 STUN Only
 damage, with no defense, for every 2 END or part of 2; he can Knock himself Out
@@ -55,7 +55,7 @@ def test_at_zero_it_is_all_stun_and_end_never_goes_below_zero():
 
 
 def test_he_can_knock_himself_out():
-    """ A man can Knock himself Out this way (6E2 p.133). """
+    """ A man can Knock himself Out this way (6E2 p.131). """
     out = spend_end(_session(end=0, stun=4), "m", 4, roller=FakeRoller([[5, 5]]))
     assert out.combatants["m"].current_stun == -6
 

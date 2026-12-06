@@ -6,14 +6,14 @@ Stunned, recovering, held by a Presence Attack, lost in a Mental Illusion,
 surrendered, off the board, or skipped because he was down or had Aborted,
 spends his Phase before `read_the_fight` runs, so no `FightRead` is written
 and the roll he made Phases earlier went on counting: an attack two Phases
-later read it as his Surprise roll. 6E2 p.127 (paraphrased): finding him holds
+later read it as his Surprise roll. 6E2 p.125 (paraphrased): finding him holds
 only until the start of his next Phase.
 
 Every Phase of his ends with exactly one `PhaseSpent` (`loop/run._mark_acted`,
 the one door). A `PhaseSpent` with no `FightRead` of his since his previous
 one is a Phase that began without a read, so its start closed the window.
 
-Fixture: alice is Invisible, bob 1 m off (inside the Fringe, 6E1 p.242);
+Fixture: alice is Invisible, bob 1 m off (inside the Fringe, 6E1 p.240);
 seed 7 finds her (`test_a_found_man_stays_found_until_his_next_phase`).
 """
 from __future__ import annotations

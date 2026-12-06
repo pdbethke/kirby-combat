@@ -2,7 +2,7 @@
 
 The gate was `reachable or closer >= _SAME_SPACE_M`. `reachable` is true
 when he is already as close as a move can bring him, so a man standing next
-to his enemy was offered a Full Move (the whole Phase, no attack, 6E2 p.26)
+to his enemy was offered a Full Move (the whole Phase, no attack, 6E2 p.24)
 that covered no ground. Doctrine took it, and at the O.K. Corral a man with
 bought Running stood beside the Earps and "moved toward" Virgil 190 times in
 one fight, landing where he stood every time (2026-11-30). Progress is the

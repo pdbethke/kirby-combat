@@ -1,6 +1,7 @@
 """A multi-shot maneuver costs the attacker half their DCV.
 
-6E2 p.71 (Multiple Attack), p.73 (Rapid Fire), p.56 (Sweep): all three buy
+6E2 p.73 (Multiple Attack; the engine's Rapid Fire and Sweep kinds are
+Multiple Attacks in 6E, the same page): all three buy
 extra attacks with the actor's own defence. That ½ DCV is the PRICE of the
 extra shots.
 

@@ -2,7 +2,7 @@
 
 `Terrain.sightings` reported "BODY 8 to break through" and stopped. BODY
 is how MUCH there is to chew through; DEF is whether you can bite at all,
-and under 6E2 p.172 an object takes BODY damage reduced by its DEF, so an
+and under 6E2 p.170 an object takes BODY damage reduced by its DEF, so an
 attack that does not beat DEF does nothing to it forever.
 
 Without DEF on the page, a reader weighing "shoot the wall" against

@@ -1,8 +1,8 @@
 """The page a man reads outside his own Phase says why he is reading it.
 
 `loop/reactions.py` asks a chooser two questions out of turn: Abort to a
-defence against an incoming attack (6E2 p.23-24), or use a Held Action before
-somebody else's Phase (6E2 p.22). The Brief said neither: the defender saw a
+defence against an incoming attack (6E2 p.21-22), or use a Held Action before
+somebody else's Phase (6E2 p.20). The Brief said neither: the defender saw a
 Turn and Segment and a menu of Dodge and Block, with no attack, no attacker,
 and nothing to say an Abort costs his next Phase.
 
@@ -70,7 +70,7 @@ def test_the_abort_page_names_the_attack_the_attacker_and_the_cost():
     assert "OUT OF TURN: this is not your Phase. An attack is coming at you" in page
     assert "Incoming: a, Blast (attack, ranged, OCV 9)." in page
     assert "You can perceive a with a Targeting Sense." in page
-    assert "An Abort costs your next Phase (6E2 p.23-24)." in page
+    assert "An Abort costs your next Phase (6E2 p.21-22)." in page
 
 
 def test_the_abort_page_says_when_he_cannot_perceive_the_attacker():

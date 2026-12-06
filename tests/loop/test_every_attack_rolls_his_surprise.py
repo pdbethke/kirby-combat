@@ -1,7 +1,7 @@
 """Every attack on a man rolls whether he is Surprised, with the fight's dice.
 
 Batch D fix round 1 (review I1, I2, M1-M3). The first pass rolled the
-defender's Surprise PER roll (6E2 p.52; the Fringe, 6E1 p.242) only at the
+defender's Surprise PER roll (6E2 p.50; the Fringe, 6E1 p.240) only at the
 doors that resolve a damaging attack and at the announcement of a reactable
 one. A Drain, Aid or Dispel folds its Attack Roll through
 `actions/adjust.attack_roll`, which never rolled it, so 1 m from an
@@ -119,7 +119,7 @@ def test_a_door_read_with_no_roll_on_the_log_counts_it_lost():
 
 @pytest.mark.parametrize("dice,surprised", [([3, 3, 3], False), ([6, 6, 6], True)])
 def test_a_stat_block_defender_rolls_as_a_normal_human(dice, surprised):
-    """RULING 3: a flat stat block is 6E2 p.9's normal human (PER 12- at
+    """RULING 3: a flat stat block is 6E2 p.7's normal human (PER 12- at
     INT 15), with no Danger Sense, so an Invisible attacker 1 m away can
     Surprise him. Before batch D he never could be."""
     base = an_invisible_fighter_session(True)

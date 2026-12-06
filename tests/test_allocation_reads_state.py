@@ -1,7 +1,7 @@
 """Every reader of a Multipower allocation reads the split folded onto the
 combatant (`CombatantState.slot_points`), not the log.
 
-6E1 p.402 (a slot that loses the reserve stops working), p.404-406 (the
+6E1 p.400 (a slot that loses the reserve stops working), p.402-404 (the
 split is points per slot; a slot holding none is off).
 """
 from __future__ import annotations

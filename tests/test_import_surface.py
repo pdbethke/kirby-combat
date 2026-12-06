@@ -67,7 +67,7 @@ REQUIRED_BY_CONSUMERS = {
     "range_penalty",
     # Rules configuration
     "CombatTemplate", "RAW_SUPERHEROIC",
-    # Terrain durability, 6E2 p173 -- the importer and kirby-api both need it
+    # Terrain durability, 6E2 p171 -- the importer and kirby-api both need it
     "OBJECT_DURABILITY", "ObjectDurability",
     # The setting hierarchy
     "Campaign", "World", "Encounter",
@@ -222,12 +222,12 @@ UNDEMONSTRATED = {
     "closed_routes", "rulings_for", "state_rulings",
     # Added 0.44.0 (batch B item 6): a rule predicate re-exported so a seat,
     # which may not import `resolution`, asks the engine's own Reduced By
-    # Range test (6E1 p.390) instead of mirroring it. The engine's examples
+    # Range test (6E1 p.388) instead of mirroring it. The engine's examples
     # never need to ask it: `enumerate_actions` does, inside the menu.
     "range_is_known_for",
     # Added 0.44.0 (fix round 1, I1-I3): the one reading of ranged reach,
     # so a seat never gates on `range_m` (0.0 for Line Of Sight, 6E1
-    # p.346). The examples never ask: the engine's readers do.
+    # p.344). The examples never ask: the engine's readers do.
     "ranged_reach_m", "reaches_at_range",
 }
 
@@ -297,7 +297,7 @@ def test_the_event_registry_is_on_the_front_door():
 def test_range_is_known_for_is_on_the_surface():
     """A seat may not import `kirby_combat.resolution` (kirby-ai's
     `test_no_rules_here`), so the rule predicate it needs to tell whether
-    a Reduced By Range offer can be resolved (6E1 p.390) is re-exported,
+    a Reduced By Range offer can be resolved (6E1 p.388) is re-exported,
     the same function the engine itself asks."""
     import kirby_combat
     from kirby_combat.resolution.reduced_by_range import range_is_known_for

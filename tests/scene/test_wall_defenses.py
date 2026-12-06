@@ -1,4 +1,4 @@
-"""A wall resists a punch and a blast differently (6E2 p173).
+"""A wall resists a punch and a blast differently (6E2 p171).
 
 Brick is 5 PD and 10 ED. Until this change the engine held ONE def_value,
 so Harlow's fist and Tamsin's Energy Blast met the same number.

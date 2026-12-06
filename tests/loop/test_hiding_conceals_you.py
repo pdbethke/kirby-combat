@@ -10,7 +10,7 @@ So hiding was a Phase spent to produce a log entry. The enumeration
 perception gate takes a ``concealment`` map and `loop/run.py` never
 passed one; `is_surprised` took ``attacker_hidden`` and no caller
 supplied it. The information existed, was correct, and reached nobody ---
-which also meant 6E2 p.52's Surprised could never fire from the one
+which also meant 6E2 p.50's Surprised could never fire from the one
 manoeuvre in the game designed to cause it.
 
 Invisibility is read off the BUILD (`perception.invisibility_groups`) and
@@ -136,7 +136,7 @@ def test_the_driver_tells_enumeration_who_cannot_be_seen(hidden_session):
         # loop simply runs Phases until he has one; `actor_id is None`
         # means the fight is decided.
         # Until he is ASKED: a Phase of his spent recovering from a Stun
-        # (6E2 p.107) enumerates nothing and proves nothing.
+        # (6E2 p.105) enumerates nothing and proves nothing.
         for _ in range(16):
             result = run.run_phase(encounter, _First(),
                                    roller=RandomRoller(seed=5),
@@ -160,7 +160,7 @@ class _First:
     """Dodges where it can, else takes whatever is offered first; this test
     is about the menu, not the choice. Not shooting matters: a sneak who
     opens fire Stuns the watcher every Segment, and a Stunned man's Phase
-    is spent recovering (6E2 p.107) without a menu ever being built."""
+    is spent recovering (6E2 p.105) without a menu ever being built."""
 
     def give_orders(self, page):
         return KEEP_ORDERS

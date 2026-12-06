@@ -1,10 +1,10 @@
-"""Impairing and Disabling wounds, and Knockdown (6E2 p.113-115).
+"""Impairing and Disabling wounds, and Knockdown (6E2 p.111-113).
 
 BODY done to one area that is more than half his total BODY Impairs that area;
 more than his total BODY, Disabled. Effects in the fight from Western Hero's
 table (p.154): a head is Knocked Out (to -10 STUN), an arm -3 OCV with attacks
 using it, the torso no Post-Segment 12 Recovery, a leg -2 DCV. Knockdown
-(p.114): an Impairing wound is a DEX Roll or fall, a Disabling one puts him
+(6E2 p.112): an Impairing wound is a DEX Roll or fall, a Disabling one puts him
 down.
 
 RULINGS (Peter, 2026-11-27): head and torso effects only on a failed CON
@@ -104,7 +104,7 @@ def test_the_wounded_arm_spoils_the_gun_in_it_and_not_the_other():
 
 def test_a_leg_wound_is_minus_two_dcv():
     """Against the same shot with the rule off, so a Stun from the blow
-    (6E2 p.106, half DCV) is on both sides of the comparison."""
+    (6E2 p.104, half DCV) is on both sides of the comparison."""
     off = replace(RULES, use_impairing_disabling=False)
     plain, _, _ = _shoot(_fight(off), "Leg", [3, 3, 3, 3], [], rules=off)
     wounded, _, row = _shoot(_fight(), "Leg", [3, 3, 3, 3], [[2]])

@@ -1,7 +1,7 @@
 """A perception roll comes from the fight's dice and is on the log (RULING F10).
 
 Review I4: the menu's gate called `perceive` with no roller, so 1 m from an
-Invisible man (inside the 2 m Fringe, 6E1 p.242) the PER roll drew fresh,
+Invisible man (inside the 2 m Fringe, 6E1 p.240) the PER roll drew fresh,
 unseeded dice: 60 menus built from one session came out two ways (41/19), and
 the roll that decided the shot was on no row. A bare ``except Exception``
 around it read any fault as "he sees him".
@@ -131,7 +131,7 @@ def test_the_loop_rolls_it_before_his_menu():
 
 def test_an_unrolled_fringe_still_lets_his_other_senses_find_him():
     """Re-review N-M2 (fix round 2): a contest nobody rolled is lost by the
-    sense that needed the roll, not by every sense (6E1 p.242: the Fringe is
+    sense that needed the roll, not by every sense (6E1 p.240: the Fringe is
     a PER roll with the affected Sense). Radar, untouched by a Sight Group
     Invisibility, still finds him 1 m off, and a mind he finds is a mind he
     can target. Sight alone does not."""

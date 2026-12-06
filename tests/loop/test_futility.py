@@ -6,7 +6,7 @@ ever tried anything else. Nothing in twenty-two tactics says "that is not
 working".
 
 It is not a morale gap, though it looks like one. HERO has no morale stat
-for an individual: PRE is the stat, and 6E2 p.140's worked example makes
+for an individual: PRE is the stat, and 6E2 p.138's worked example makes
 that explicit --- Hollis's beaten henchmen are on the point of running and she
 fixes it with a Presence Attack. But terror scales with the terrifier's
 PRE, and Power Lad's is 10, so nothing he does will ever break them. What

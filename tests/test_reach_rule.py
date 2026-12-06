@@ -1,4 +1,4 @@
-"""The reach rule: HTH requires the target within Reach (6E2 p36, p56)."""
+"""The reach rule: HTH requires the target within Reach (6E2 p34, p54)."""
 import pytest
 
 from kirby_combat.actions.reach import ReachVerdict, within_reach
@@ -12,10 +12,10 @@ def test_target_inside_reach_is_in_reach():
 
 def test_target_exactly_at_reach_is_in_reach():
     # A target at exactly reach_m is within Reach: the reach band is
-    # inclusive and positions are floats (6E2 p40).
+    # inclusive and positions are floats (6E2 p38).
     v = within_reach(distance_m=1.0, reach_m=1.0)
     assert v.in_reach is True
-    # 6E2 p40's Range Modifier table gives reach its own row, distinct
+    # 6E2 p38's Range Modifier table gives reach its own row, distinct
     # from the next band up at 2m.
     assert within_reach(distance_m=2.0, reach_m=1.0).in_reach is False
 
@@ -33,7 +33,7 @@ def test_float_noise_does_not_push_a_target_out_of_reach():
 
 
 def test_beyond_reach_is_not_hand_to_hand():
-    # 6E2 p36 divides combat into two categories: hand-to-hand (within reach)
+    # 6E2 p34 divides combat into two categories: hand-to-hand (within reach)
     # and ranged (beyond it). A target beyond the reach distance is not HTH.
     assert within_reach(distance_m=1.5, reach_m=1.0).in_reach is False
 
@@ -59,7 +59,7 @@ def test_the_rule_is_on_the_import_surface():
 
 
 def test_a_bare_character_reaches_one_metre():
-    # 6E1 p231 (Growth): a character with no points in Growth can hit only
+    # 6E1 p229 (Growth): a character with no points in Growth can hit only
     # targets within his own Reach, one metre. The engine's old 2m was an
     # uncited inference from hex size.
     from kirby_combat.hero_view import _base_reach_m

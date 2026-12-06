@@ -1,4 +1,4 @@
-"""Weapon Familiarity for hand-built test fights (6E2 p.200, 6E1 p.96).
+"""Weapon Familiarity for hand-built test fights (6E2 p.198, 6E1 p.94).
 
 A MONEY fight refuses to step until every money weapon's WF group is stated
 (`kirby_combat.weapon_groups`; Peter's ruling, 2026-12-02), and a man with

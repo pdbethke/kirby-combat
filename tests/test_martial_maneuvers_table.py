@@ -1,4 +1,4 @@
-"""Martial Maneuvers data table — per 6E2 p93 §STANDARD MARTIAL MANEUVERS.
+"""Martial Maneuvers data table — per 6E2 p91 §STANDARD MARTIAL MANEUVERS.
 
 Verified against Codex (throwback tenant) on 2026-04-25.
 """
@@ -25,7 +25,7 @@ def test_all_maneuvers_have_non_null_name():
 
 
 def test_martial_strike_is_plus_2_dc_plus_2_dcv():
-    """Per 6E2 p93: Martial Strike = +0 OCV, +2 DCV, STR +2d6 (i.e. +2 DCs)."""
+    """Per 6E2 p91: Martial Strike = +0 OCV, +2 DCV, STR +2d6 (i.e. +2 DCs)."""
     m = MARTIAL_MANEUVERS["martial_strike"]
     assert m.ocv == 0
     assert m.dcv == 2
@@ -34,7 +34,7 @@ def test_martial_strike_is_plus_2_dc_plus_2_dcv():
 
 
 def test_maneuver_count_matches_6e_rulebook():
-    """6E2 p93 lists 14 standard maneuvers + 2 elements (+1 DC, Weapon Element).
+    """6E2 p91 lists 14 standard maneuvers + 2 elements (+1 DC, Weapon Element).
 
     Total = 16 entries. The earlier plan estimated 18; Codex confirms 14+2.
     """
@@ -42,7 +42,7 @@ def test_maneuver_count_matches_6e_rulebook():
 
 
 def test_martial_block_is_plus_2_ocv_plus_2_dcv():
-    """Spot check: Martial Block per 6E2 p93 (Block, Abort)."""
+    """Spot check: Martial Block per 6E2 p91 (Block, Abort)."""
     m = MARTIAL_MANEUVERS["martial_block"]
     assert m.ocv == 2
     assert m.dcv == 2
@@ -62,7 +62,7 @@ def test_killing_strike_marked_via_notes():
 
 
 def test_offensive_strike_is_plus_4_dc():
-    """Offensive Strike: -2 OCV, +1 DCV, STR +4d6 = +4 DCs per 6E2 p93."""
+    """Offensive Strike: -2 OCV, +1 DCV, STR +4d6 = +4 DCs per 6E2 p91."""
     m = MARTIAL_MANEUVERS["offensive_strike"]
     assert m.ocv == -2
     assert m.dcv == 1

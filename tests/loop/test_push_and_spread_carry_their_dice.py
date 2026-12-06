@@ -1,10 +1,10 @@
 """A Push and a Spread resolve the attack AS ROLLED, Damage Negation included.
 
 RULING R13 (controller, 2026-12-03): the pushed or spread count rides on the
-power (`damage_dice`), so Damage Negation (6E1 p.185: it reduces the attack
+power (`damage_dice`), so Damage Negation (6E1 p.183: it reduces the attack
 before the roll) trims the attack that is actually rolled. Before, a Push's
-extra Damage Class (6E2 p.135) was the first die Negation threw away, and a
-Spread's (6E2 p.52) trim was taken of the unspread count, so Negation
+extra Damage Class (6E2 p.133) was the first die Negation threw away, and a
+Spread's (6E2 p.50) trim was taken of the unspread count, so Negation
 missed it entirely. POINTS behaviour change for those two maneuvers against
 Damage Negation.
 """
@@ -24,7 +24,7 @@ _ED = 3
 
 
 def _through(kept):
-    """(STUN, BODY) the kept Normal dice put past ED (6E2 p.100, p.105)."""
+    """(STUN, BODY) the kept Normal dice put past ED (6E2 p.98, p.103)."""
     from kirby_combat.resolution.damage import _body_for_normal_die, stun_for_body_taken
 
     body = max(0, sum(_body_for_normal_die(v) for v in kept) - _ED)

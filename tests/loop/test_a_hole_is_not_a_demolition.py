@@ -11,9 +11,9 @@ nearby. A wall face and a building were the same object, so putting a
 hole through the west wall of the Harwood House levelled the Harwood
 House. Four pistol shots.
 
-THE BOOK ALREADY SAYS A WALL IS SMALL. 6E2 p.173's Objects Table: a
+THE BOOK ALREADY SAYS A WALL IS SMALL. 6E2 p.171's Objects Table: a
 Wooden wall is PD 4 / ED 3 / BODY 3, a Home outside wall PD 4 / ED 6 /
-BODY 3, a Brick wall PD 5 / ED 10 / BODY 3. Ours were BODY 8. And p.172's
+BODY 3, a Brick wall PD 5 / ED 10 / BODY 3. Ours were BODY 8. And p.170's
 own worked example says what that BODY buys --- the swordsman chops a 5 PD, 6
 BODY wall, takes 5 through, and it is damaged and still up, and one more good
 hit will break through it. Cutting through a wall is a HOLE. The book is not
@@ -36,10 +36,10 @@ A BULLET HOLE IS NOT A DOORWAY. A breached wall stops blocking line of
 sight and keeps blocking movement.
 
 AND YOU SHOOT THROUGH IT AT A PENALTY. PeterB: at a large OCV penalty for how
-small the hole is (Equipment Guide p.237). That is the cover rules, not a new
+small the hole is (Equipment Guide p.236). That is the cover rules, not a new
 number --- the breached wall still covers most of the man behind it, so
 it lands on cover level 3, which `cover_ocv_modifier` prices at -4 under
-6E2 p.45's Behind Cover Modifiers: "full cover except head/torso", which
+6E2 p.43's Behind Cover Modifiers: "full cover except head/torso", which
 is exactly what a man seen through a hole in a wall is.
 
 This is `smash_cover` made correct rather than absurd: shoot the cover to

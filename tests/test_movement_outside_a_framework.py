@@ -2,7 +2,7 @@
 slot of that framework left out, whatever its split.
 
 A seat weighing a Multipower split asks "can he close WITHOUT the split's
-help?" (6E1 p.404-406: a slot's movement is the split's to give or take).
+help?" (6E1 p.402-404: a slot's movement is the split's to give or take).
 Before the opening `movement_view` reads every slot as bought; this reads
 none of that framework's, opened or not, live or rebuilt from a snapshot.
 """

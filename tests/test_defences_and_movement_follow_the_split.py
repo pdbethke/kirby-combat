@@ -1,8 +1,8 @@
 """Defences and movement from a Multipower slot follow the split.
 
-6E1 p.404-406: a variable slot holds the points its split gave it and has as
+6E1 p.402-404: a variable slot holds the points its split gave it and has as
 many levels as fit them; a slot holding none is off. The book's own slots
-(6E1 p.406, Merrick): Resistant Protection 15 PD / 15 ED at 9 points is 3 PD /
+(6E1 p.404, Merrick): Resistant Protection 15 PD / 15 ED at 9 points is 3 PD /
 3 ED; Flight 60m at 20 points is 20m; Flight at 0 is no flight at all.
 
 The character is the corpus's Ravel with extra slots built by kirby-cost
@@ -95,7 +95,7 @@ def test_not_yet_opened_the_slot_reads_as_bought():
 def test_book_resistant_protection_at_nine_points_is_three_and_three():
     hero = _split(_merrick(), **{f"s{RP}": 9})
     [d] = _defence(hero, "Merrick RP")
-    assert (d.rpd, d.red) == (3, 3)                    # 6E1 p.406
+    assert (d.rpd, d.red) == (3, 3)                    # 6E1 p.404
 
 
 def test_a_defence_slot_holding_nothing_gives_no_defence():
@@ -127,7 +127,7 @@ def test_book_flight_at_twenty_points_is_twenty_metres():
     hero = _split(_merrick(), **{f"s{FLIGHT}": 20})
     assert _move(hero, "flight", 60.0) == []
     [m] = _move(hero, "flight", 20.0)
-    assert m.combat_m == 20.0                          # 6E1 p.406
+    assert m.combat_m == 20.0                          # 6E1 p.404
     assert m.vertical_m == 20.0 and m.active_cost == 20.0
 
 
@@ -197,7 +197,7 @@ def test_slot_contribution_agrees_with_the_views():
     assert [m for m in hero.movement_view() if m.combat_m == 20.0 and m.mode == "flight"] == want_m
 
 
-# ── a slot holding nothing is off, whatever its kind (6E1 p.404-405) ────────
+# ── a slot holding nothing is off, whatever its kind (6E1 p.402-403) ────────
 def test_a_naked_resistant_slot_at_nothing_adds_no_armour():
     off = _split(_merrick(), **{f"s{NAKED}": 0}).combat_stats()
     on = _split(_merrick(), **{f"s{NAKED}": 1}).combat_stats()

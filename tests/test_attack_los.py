@@ -1,4 +1,4 @@
-"""Line-of-sight gating for ranged attacks. Per 6E1 p339 §Indirect."""
+"""Line-of-sight gating for ranged attacks. Per 6E1 p337 §Indirect."""
 from __future__ import annotations
 
 from kirby_combat.resolution.line_of_sight import (
@@ -63,7 +63,7 @@ def test_ranged_attack_at_cover_applies_ocv_penalty_from_cover_level():
     target = Position(20, 5, 1.5)
     assert has_line_of_sight(scene, attacker, target) is True
 
-    # The standard 50% cover bucket → -2 OCV per 6E2 p45.
+    # The standard 50% cover bucket → -2 OCV per 6E2 p43.
     assert cover_ocv_modifier(50) == -2
 
 
@@ -79,7 +79,7 @@ def test_hth_attack_unaffected_by_los_when_adjacent():
 
 
 def test_indirect_power_advantage_bypasses_los_requirement():
-    """Per 6E1 p339, Indirect lets the attack work despite intervening walls."""
+    """Per 6E1 p337, Indirect lets the attack work despite intervening walls."""
     scene = _scene_with(walls=[_wall(x=10.0, height=10.0)])  # tall wall, total block
     attacker = Position(0, 5, 1.5)
     target = Position(20, 5, 1.5)

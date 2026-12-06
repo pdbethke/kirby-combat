@@ -3,7 +3,7 @@
 WHAT A PROD FIGHT SHOWED (session 33bf8bee, 2026-10-26). Mindwright, OMCV 8,
 used Mental Blast nine times and Mind Control once in a five-way fight:
 
-* every mental power hit --- there was no MCV Attack Roll (6E1 p.150);
+* every mental power hit --- there was no MCV Attack Roll (6E1 p.148);
 * his Mind Control landed, was recorded as a degree, and changed nothing:
   no order, no Breakout Roll, his victim fought on exactly as before;
 * he had line of sight to NOBODY and was offered mental attacks on all
@@ -202,7 +202,7 @@ def _targets(menu) -> set[str]:
 # ── §1 the MCV Attack Roll ──────────────────────────────────────────────────
 
 def test_a_mental_blast_that_misses_does_nothing_and_rolls_no_effect():
-    """6E1 p.151: the Effect Roll follows a hit with an MCV Attack Roll.
+    """6E1 p.149: the Effect Roll follows a hit with an MCV Attack Roll.
     An 18 misses 11 + 8 - 5 = 14; the target keeps every point of STUN."""
     psi, mark = _mindwright(), _person("mark", "gang", dex=30)
     session = _fight(psi, mark)
@@ -226,8 +226,8 @@ def test_a_mental_blast_that_hits_says_so():
 
 
 def test_a_stunned_mind_is_easier_to_hit():
-    """6E2 p.106: a Stunned man's DCV and DMCV fall at once to half.
-    DMCV 5 halves to 3 (6E2 p.39 rounds in the character's favour), so the
+    """6E2 p.104: a Stunned man's DCV and DMCV fall at once to half.
+    DMCV 5 halves to 3 (6E2 p.37 rounds in the character's favour), so the
     target number goes from 14 to 16."""
     psi, mark = _mindwright(), _person("mark", "gang", dex=30)
     session = _fight(psi, mark)
@@ -244,14 +244,14 @@ def test_a_stunned_mind_is_easier_to_hit():
 # ── §3 Mind Control: the order, the Breakout Roll, obedience ────────────────
 
 def test_an_order_is_in_force_but_not_obeyed_before_the_first_breakout_roll():
-    """6E1 p.258: he acts under the Mind Control only once he has tried and failed his first Breakout Roll."""
+    """6E1 p.256: he acts under the Mind Control only once he has tried and failed his first Breakout Roll."""
     session = _controlled("spare", extra=[_person("rando", "solo", dex=20)])
     assert [e.order for e in effects_on(session, "mark")] == ["spare"]
     assert mind_control_orders(session, "mark") == []
 
 
 def test_he_breaks_out_on_his_first_phase_and_acts_freely():
-    """The mentalist example (6E1 p.152): the Breakout Roll succeeds and
+    """The mentalist example (6E1 p.150): the Breakout Roll succeeds and
     keeps his whole Phase to act --- psi is a target again."""
     session = _controlled("spare", extra=[_person("rando", "solo", dex=20)])
     result, menu = _marks_phase(session, (1, 1, 1))
@@ -283,14 +283,14 @@ def test_run_phase_makes_the_breakout_roll_itself():
 
 
 def test_turn_sends_him_at_his_own_side():
-    """6E1 p.256: beyond EGO+20, attack a friend or teammate."""
+    """6E1 p.254: beyond EGO+20, attack a friend or teammate."""
     session = _controlled("turn", extra=[_person("pal", "gang", dex=20)])
     _, menu = _marks_phase(session, (6, 6, 6))
     assert _targets(menu) == {"pal"}
 
 
 def test_withdraw_leaves_him_no_attack_on_anybody():
-    """6E1 p.256: EGO+20 could be made to run from the fight."""
+    """6E1 p.254: EGO+20 could be made to run from the fight."""
     session = _controlled("withdraw")
     _, menu = _marks_phase(session, (6, 6, 6))
     assert menu and {a.kind for a in menu} <= WITHDRAW_KINDS
@@ -298,7 +298,7 @@ def test_withdraw_leaves_him_no_attack_on_anybody():
 
 def test_spare_is_not_offered_when_the_controller_is_his_only_enemy():
     """With nobody else to fight, "leave me alone" means "stop fighting",
-    which 6E1 p.256 puts beyond EGO+10 --- so `spare` is not on the menu,
+    which 6E1 p.254 puts beyond EGO+10 --- so `spare` is not on the menu,
     and `turn` is not either: he has no friends here to turn on."""
     psi, mark = _mindwright(), _person("mark", "gang", dex=30)
     menu = enumerate_actions(psi, [mark], sight=Sight.unobstructed())
@@ -307,7 +307,7 @@ def test_spare_is_not_offered_when_the_controller_is_his_only_enemy():
 
 
 def test_the_breakout_roll_follows_the_time_chart_not_every_phase():
-    """6E1 p.152: after the first, +1 after a Turn, +2 after a Minute, and so on; he does not roll every Phase, only when the Time Chart says"""
+    """6E1 p.150: after the first, +1 after a Turn, +2 after a Minute, and so on; he does not roll every Phase, only when the Time Chart says"""
     session = _controlled("withdraw")
     result, _ = _marks_phase(session, (6, 6, 6))
     session = result.session
@@ -320,7 +320,7 @@ def test_the_breakout_roll_follows_the_time_chart_not_every_phase():
 
 
 def test_an_order_given_with_room_to_spare_is_harder_to_break():
-    """6E1 p.152: -1 to the Breakout Roll per 5 points over the minimum.
+    """6E1 p.150: -1 to the Breakout Roll per 5 points over the minimum.
     12d6 of sixes is 72 against withdraw's 10 + 20 = 30: 42 over, -8."""
     session = _controlled("withdraw")
     assert effects_on(session, "mark")[0].breakout_modifier == -8
@@ -368,12 +368,12 @@ def test_a_lock_lets_mental_powers_through_the_wall_and_runs_both_ways():
     payload = session.event_log[-1].result_payload
     assert payload["established"] is True and payload["reached"] == "all_attacks"
     assert mind_scan_locks(session, "psi") == {"mark"}
-    assert mind_scan_locks(session, "mark") == {"psi"}     # 6E1 p.265's two-way circuit
+    assert mind_scan_locks(session, "mark") == {"psi"}     # 6E1 p.263's two-way circuit
     menu = enumerate_actions(psi, [mark], has_scene=True, scene=scene,
                              sight=Sight.for_session(session, "psi"))
     kinds = {a.kind for a in menu if a.target_id == "mark"}
     assert "mental_blast" in kinds and "mind_scan" not in kinds
-    # An order he cannot hear is not given (6E1 p.266): no TELEPATHIC, no
+    # An order he cannot hear is not given (6E1 p.264): no TELEPATHIC, no
     # Mind Control through the lock.
     assert "mind_control" not in kinds
 
@@ -400,7 +400,7 @@ def test_breaking_out_of_a_scan_ends_the_lock():
 
 
 def test_a_knocked_out_scanner_loses_his_lock():
-    """Mind Scan is a Constant Power (6E1 p.263); it does not stay on in an
+    """Mind Scan is a Constant Power (6E1 p.261); it does not stay on in an
     unconscious man."""
     psi, mark, session, scene = _behind_the_wall()
     session = _lock(session, psi)
@@ -412,5 +412,5 @@ def test_a_knocked_out_scanner_loses_his_lock():
 
 @pytest.mark.parametrize("minds,penalty", [(1, 0), (2, -2), (10, -2), (11, -4), (100, -4), (101, -6)])
 def test_the_mind_scan_table_reads_its_rows_as_upper_bounds(minds, penalty):
-    """6E1 p.263: 1 mind 0, 10 minds -2, 100 minds -4, "and so forth"."""
+    """6E1 p.261: 1 mind 0, 10 minds -2, 100 minds -4, "and so forth"."""
     assert mind_scan_omcv_modifier(minds) == penalty

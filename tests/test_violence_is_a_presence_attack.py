@@ -1,11 +1,11 @@
-"""Tearing a man in half is a Presence Attack --- 6E2 p.138.
+"""Tearing a man in half is a Presence Attack --- 6E2 p.136.
 
 Power Lad killed seven men in the O.K. Corral while seven more shot him
 for nothing, Phase after Phase, and not one of them flinched. They were
 brave in a way nobody is brave. PeterB: *"if powerlad literally ripped
 someone in half, thats a major PRE attack"*.
 
-It is not a house rule. 6E2 p.138's Presence Attack Modifiers Table
+It is not a house rule. 6E2 p.136's Presence Attack Modifiers Table
 prices exactly this:
 
     Violent action              +1d6
@@ -104,7 +104,7 @@ def test_a_miss_is_not_violence():
 
 
 def test_the_rungs_are_the_books_three_and_no_more():
-    """6E2 p.138 names three. Inventing a fourth would be inventing a
+    """6E2 p.136 names three. Inventing a fourth would be inventing a
     rule, and this is judgement sitting under a table that is not."""
     assert (VIOLENT, EXTREMELY_VIOLENT, INCREDIBLY_VIOLENT) == (1, 2, 3)
 
@@ -172,7 +172,7 @@ def test_bullets_that_do_nothing_frighten_nobody():
 
 
 def test_onlookers_take_it_one_level_lighter_than_the_victim_would():
-    """6E2 p.137: 'the effects of a Presence Attack are reduced by one
+    """6E2 p.135: 'the effects of a Presence Attack are reduced by one
     level when applied to anyone against whom the attack isn't
     specifically directed.' Nobody swung at the onlookers."""
     from kirby_combat.pre_attacks.violence import one_level_lighter

@@ -45,7 +45,7 @@ def test_acting_order_higher_dex_first():
 
 
 def test_acting_order_ties_broken_by_int():
-    """6E2 p.21: the GM's alternative to a DEX Roll is highest INT first.
+    """6E2 p.19: the GM's alternative to a DEX Roll is highest INT first.
     EGO is set INVERSELY to INT so a passing result cannot be EGO ordering
     in disguise -- which is what the previous version of this test was."""
     a = _c("alice", spd=4, dex=15, int_=10, ego=18)
@@ -55,7 +55,7 @@ def test_acting_order_ties_broken_by_int():
 
 
 def test_equal_int_falls_through_to_pre():
-    """6E2 p.21: then PRE if INT ties too."""
+    """6E2 p.19: then PRE if INT ties too."""
     a = _c("alice", spd=4, dex=15, int_=12, pre=10)
     b = _c("bob",   spd=4, dex=15, int_=12, pre=20)
     slots = build_acting_order_for_segment([a, b], segment=3)
@@ -148,7 +148,7 @@ def test_no_intents_resolve_matches_wrapper_with_ties_and_tie_rule():
 
 
 def test_mental_action_orders_on_ego_not_dex():
-    """APG p.50: mental combat and mental powers let EGO decide who goes first. The telepath has the lower DEX and the higher EGO."""
+    """APG p.48: mental combat and mental powers let EGO decide who goes first. The telepath has the lower DEX and the higher EGO."""
     brick    = _c("brick",   spd=4, dex=20, ego=8)
     telepath = _c("telepath", spd=4, dex=10, ego=25)
     prov = build_provisional_order_for_segment([brick, telepath], segment=3)
@@ -160,7 +160,7 @@ def test_mental_action_orders_on_ego_not_dex():
 
 
 def test_mental_ordering_is_scoped_to_the_declared_action_not_the_combatant():
-    """APG p.50's EGO ordering applies to the *action*, not the actor: a
+    """APG p.48's EGO ordering applies to the *action*, not the actor: a
     telepath who throws a punch (a non-mental intent) still orders on DEX,
     same as anyone else. Without scoping, this would regress to the old
     'sort everything on EGO' bug the engine used to have (spec history)."""
@@ -185,7 +185,7 @@ def test_no_declared_intent_orders_on_dex_as_before():
 
 
 def test_successful_block_acts_first_despite_lower_dex():
-    """6E2 p.60 ("ACTING FIRST"): a successful Block lets the blocker
+    """6E2 p.58 ("ACTING FIRST"): a successful Block lets the blocker
     acts first whatever the DEX. The blocker has the LOWER
     DEX here on purpose -- a passing result cannot be ordinary DEX
     ordering in disguise."""
@@ -198,7 +198,7 @@ def test_successful_block_acts_first_despite_lower_dex():
 
 
 def test_block_priority_holds_even_if_the_attacker_does_not_attack():
-    """6E2 p.60 applies the priority whether or not the attacker attacks
+    """6E2 p.58 applies the priority whether or not the attacker attacks
     again -- so it cannot be modelled as a reaction resolved at attack
     time. The blocker still goes first in a Phase where the attacker
     only moves."""
@@ -246,7 +246,7 @@ def test_block_priority_is_consumed_after_one_shared_segment():
 
 
 def test_block_priority_inert_when_named_attacker_has_no_phase_this_segment():
-    """6E2 p.60's priority only fires "if his next Phase and the
+    """6E2 p.58's priority only fires "if his next Phase and the
     attacker's next Phase fall in the same Segment". A blocker's entry
     naming an attacker who is not acting this Segment must NOT let the
     blocker jump a THIRD combatant who is acting -- the same-Segment
@@ -263,7 +263,7 @@ def test_block_priority_inert_when_named_attacker_has_no_phase_this_segment():
 
 def test_block_priority_not_yet_consumed_if_named_attacker_has_no_phase_this_segment():
     """An `acts_first` entry is only spent by a Segment where BOTH the
-    blocker and the named attacker have a Phase (6E2 p.60's "same
+    blocker and the named attacker have a Phase (6E2 p.58's "same
     Segment" condition) -- not merely by the blocker acting."""
     blocker = _c("blocker", spd=4, dex=10)   # acts 3, 6, 9, 12
     attacker = _c("attacker", spd=2, dex=25)  # acts 6, 12 only
@@ -285,7 +285,7 @@ def test_block_priority_not_yet_consumed_if_named_attacker_has_no_phase_this_seg
 
 
 def test_block_priority_leapfrogs_an_uninvolved_third_party():
-    """Pins this engine's chosen reading of 6E2 p.60, acts first whatever the DEX: ABSOLUTE, not pairwise. The book only
+    """Pins this engine's chosen reading of 6E2 p.58, acts first whatever the DEX: ABSOLUTE, not pairwise. The book only
     says the blocker beats the ATTACKER regardless of DEX -- it does not
     say anything about a third combatant who isn't part of the Block at
     all. A pairwise reading would leave the blocker below any higher-DEX

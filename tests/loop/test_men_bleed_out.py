@@ -1,11 +1,11 @@
 """A man shot through and left at 0 BODY has to get worse.
 
-6E2 p.109: a man at 0 BODY or below is dying and loses 1 BODY a Turn at the end
+6E2 p.107: a man at 0 BODY or below is dying and loses 1 BODY a Turn at the end
 of Segment 12; he dies when attacks or bleeding have taken twice his starting
 BODY.
 
 The end of Segment 12 is exactly where the engine already fires the free
-Post-Segment 12 Recovery (6E2 p.131) --- and that hook only ever handed
+Post-Segment 12 Recovery (6E2 p.129) --- and that hook only ever handed
 STUN back. So a dying man lay at -2 BODY for the whole fight, never got
 worse, never reached Death by attrition, and could not be saved either,
 because nothing could stabilize a condition that was not deteriorating.
@@ -55,7 +55,7 @@ def test_he_keeps_losing_it():
 
 
 def test_a_man_with_body_left_does_not_bleed_out():
-    """p.122, from the other side: a foe with BODY above 0 never bleeds, unless the optional Bleeding rules are used."""
+    """p.120, from the other side: a foe with BODY above 0 never bleeds, unless the optional Bleeding rules are used."""
     after = _turn_ending_with({"hurt": 2})
     assert after.combatants["hurt"].state.current_body == 2
 
@@ -69,7 +69,7 @@ def test_the_bleed_is_in_the_log():
 
 
 def test_a_corpse_stops_bleeding():
-    """Past -max BODY he is Dead (6E2 p.109) and there is nothing left to
+    """Past -max BODY he is Dead (6E2 p.107) and there is nothing left to
     lose; continuing to subtract is bookkeeping on a corpse -- and it
     would drive a replay's status card further and further negative
     forever.

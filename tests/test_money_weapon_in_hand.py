@@ -1,8 +1,8 @@
-"""In a money fight, a weapon in a man's hand is his (6E2 p.200).
+"""In a money fight, a weapon in a man's hand is his (6E2 p.198).
 
 In a Heroic campaign gear is bought with money: a gun is an object, not
 anyone's Power, so whoever holds it fights with it. Points-bought Foci keep
-the ruling in `kirby_combat.weapons` (6E1 p.382): useless in another man's
+the ruling in `kirby_combat.weapons` (6E1 p.380): useless in another man's
 hand. Nothing here changes a POINTS fight.
 
 The held weapon is a namespaced view of its owner's purchase
@@ -77,8 +77,8 @@ def _man(id_, side, *, strength=10, powers=(), equipment=()):
 
 #: Each test weapon's Weapon Familiarity group, stated in a MONEY fight
 #: (`weapon_groups`; a MONEY fight refuses to step without them). Nobody
-#: here buys a familiarity, so every shot is -3 OCV (6E2 p.200); the shots
-#: these tests take roll 3s, which always hit (6E2 p.37).
+#: here buys a familiarity, so every shot is -3 OCV (6E2 p.198); the shots
+#: these tests take roll 3s, which always hit (6E2 p.35).
 GROUPS = {"Pistol": "HANDGUNS", "Knife": "BLADES", "Gun Kit": "RIFLES",
           "Kit": "HANDGUNS", "Derringer": "HANDGUNS", "Rifle": "RIFLES"}
 
@@ -111,7 +111,7 @@ def _attack(combatant, source_id):
 
 
 class _AlwaysLow(RandomRoller):
-    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
@@ -122,7 +122,7 @@ class _AlwaysLow(RandomRoller):
 # ---------------------------------------------------------------------------
 
 def test_money_holder_fights_with_it():
-    """6E2 p.200: money gear is an object; in his hand it is his weapon."""
+    """6E2 p.198: money gear is an object; in his hand it is his weapon."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("own", "a", equipment=[PISTOL]), _man("hold", "b"))
     assert "990202" in _sources(session, "own")
@@ -136,7 +136,7 @@ def test_money_holder_fights_with_it():
 
 
 def test_points_holder_gains_nothing():
-    """6E1 p.382, the module's ruling: a POINTS fight is unchanged."""
+    """6E1 p.380, the module's ruling: a POINTS fight is unchanged."""
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
                      _man("own", "a", equipment=[PISTOL]), _man("hold", "b"))
     before = _sources(session, "hold")
@@ -147,7 +147,7 @@ def test_points_holder_gains_nothing():
 
 def test_points_focus_in_powers_stays_useless_in_money_fight():
     """A Focus bought with points (in Powers) is the owner's Power, money
-    fight or not (6E1 p.382 ruling)."""
+    fight or not (6E1 p.380 ruling)."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("own", "a", powers=[PISTOL]), _man("hold", "b"))
     before = _sources(session, "hold")
@@ -157,7 +157,7 @@ def test_points_focus_in_powers_stays_useless_in_money_fight():
 
 
 def test_holder_str_augments_a_held_knife():
-    """STR adds to an HKA (6E1 p.240) --- the STR of the man swinging it."""
+    """STR adds to an HKA (6E1 p.241) --- the STR of the man swinging it."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("own", "a", strength=10, equipment=[KNIFE]),
                      _man("hold", "b", strength=20))
@@ -220,7 +220,7 @@ def test_hands_twice_live_and_replayed():
 
 
 def test_multipower_of_guns_taken_whole():
-    """Review Focus 5: a Multipower bought OAF is one object (6E1 p.379); in
+    """Review Focus 5: a Multipower bought OAF is one object (6E1 p.377); in
     Equipment it is money gear, taken whole, every slot an attack for the
     holder, under the framework's namespaced id."""
     mp = {"id": "MP", "xmlid": "MULTIPOWER", "name": "Gun Kit", "base_cost": 30.0,
@@ -315,7 +315,7 @@ def test_offered_resolved_folded():
 
 
 # ---------------------------------------------------------------------------
-# A money weapon's Charges are the weapon's (6E2 p.200; 6E1 p.334, p.409)
+# A money weapon's Charges are the weapon's (6E2 p.198; 6E1 p.332, p.407)
 # ---------------------------------------------------------------------------
 
 CHARGES_SIX = {"xmlid": "CHARGES", "option_id": "SIX"}
@@ -387,7 +387,7 @@ def test_the_owner_gets_back_what_the_holder_left():
 
 
 def test_a_charged_multipower_taken_whole_is_one_supply():
-    """6E1 p.409: the reserve's Charges are one supply for every slot ---
+    """6E1 p.407: the reserve's Charges are one supply for every slot ---
     and in a money fight that supply is the weapon's, whoever fires it."""
     mp = {"id": "MP", "xmlid": "MULTIPOWER", "name": "Gun Kit", "base_cost": 30.0,
           "modifiers": [OAF, {"xmlid": "CHARGES", "option_id": "FOUR"}]}
@@ -444,7 +444,7 @@ SIX_IN_TWO_CLIPS = {"xmlid": "CHARGES", "option_id": "SIX",
 
 
 def test_the_clips_travel_with_the_gun():
-    """F5: a money weapon's Clips are part of the weapon (6E1 p.371). The
+    """F5: a money weapon's Clips are part of the weapon (6E1 p.369). The
     holder changes a clip; its owner takes it back with the fresh clip in
     and no spare left."""
     from kirby_combat.charges import clips_changed, clips_on

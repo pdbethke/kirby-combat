@@ -201,7 +201,7 @@ def test_unseen_ness_is_published_per_observer_and_never_flattened():
 def test_the_view_reads_the_recorded_roll_and_rolls_none(monkeypatch):
     """THE PLAYBACK PROPERTY, and the fog agreeing with the menu (fix round
     2). The view used to roll the two rolled pair kinds (a Fringe PER roll,
-    6E1 p.242; a Stealth contest) with a roller the caller handed in, apart
+    6E1 p.240; a Stealth contest) with a roller the caller handed in, apart
     from the roll the loop made and the menu used, so a player's fog board
     could show a man his character had not found. It now reads the same
     `sight.Sight` the menu reads: the roll recorded on the log

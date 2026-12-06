@@ -1,16 +1,16 @@
-"""Mental Paralysis binds (6E1 p.217-219), and so does a physical Entangle.
+"""Mental Paralysis binds (6E1 p.215-217), and so does a physical Entangle.
 
 Mental Entangle made its MCV Attack Roll, wrote `entangle_body` into the log
 and applied nothing: the victim acted as if free. RAW it is an Entangle
-(6E1 p.219: Entangle can be bought as a Mental Paralysis) with three differences, all on p.219:
+(6E1 p.217: Entangle can be bought as a Mental Paralysis) with three differences, all on p.217:
 
 * it has Resistant Mental Defense in place of PD and ED;
 * the victim breaks out with EGO instead of STR, at 1d6 per 5 EGO, and Mental
   Defense neither raises his EGO for breaking free nor protects him from Mental
   Paralysis in any other way;
-* attacks with a physical form cannot harm a Mental Paralysis (6E1 p.219) ---
+* attacks with a physical form cannot harm a Mental Paralysis (6E1 p.217) ---
   Mental Blasts can --- and Teleporting out leaves him still held by the Mental
-  Paralysis when he arrives (6E1 p.219).
+  Paralysis when he arrives (6E1 p.217).
 
 Building it on the physical Entangle found that the physical one was never
 wired into the loop either: `run_phase` passed no `physical_entangle`, so
@@ -36,7 +36,7 @@ from kirby_combat.actions.entangle import Transparency
 def _paralyst(levels: int = 4):
     psi = _mindwright()
     power = _Power("ENTANGLE", levels, mods=("VERSUSEGO", "ACV", "TAKESNODAMAGE"))
-    # 6E1 p.219: "Takes No Damage From Attacks (+3/4)"; HD names an option.
+    # 6E1 p.217: "Takes No Damage From Attacks (+3/4)"; HD names an option.
     power.assigned_modifiers[-1].option_id = "ALL"
     psi.hero.powers.append(power)
     return psi, power
@@ -64,7 +64,7 @@ def _menu_of_mark(session):
 # ── applying it ─────────────────────────────────────────────────────────────
 
 def test_mental_paralysis_is_a_real_entangle_with_mental_defense_not_pd_ed():
-    """6E1 p.217: he rolls the Entangle dice and counts their Normal Damage BODY --- four 4s are 4 BODY, not 16. p.219: Mental Defense gives no
+    """6E1 p.215: he rolls the Entangle dice and counts their Normal Damage BODY --- four 4s are 4 BODY, not 16. p.217: Mental Defense gives no
     other protection against it, so mark's MD 5 takes nothing off."""
     session = _paralysed()
     applied = [e for e in session.event_log if e.kind == "EntangleApplied"]
@@ -86,7 +86,7 @@ def test_a_missed_mcv_roll_binds_nobody():
 
 
 def test_a_mental_paralysis_is_not_a_physical_entangle():
-    """p.219: physical Entangles and Mental Paralysis do not add to each other --- the physical fold does not see it."""
+    """p.217: physical Entangles and Mental Paralysis do not add to each other --- the physical fold does not see it."""
     session = _paralysed()
     assert entangle_state(session, "mark").is_entangled is False
 
@@ -94,19 +94,19 @@ def test_a_mental_paralysis_is_not_a_physical_entangle():
 # ── what it does to him ─────────────────────────────────────────────────────
 
 def test_the_paralysed_man_is_at_dcv_zero():
-    """6E1 p.217: his limbs are bound and his DCV is 0."""
+    """6E1 p.215: his limbs are bound and his DCV is 0."""
     assert effective_dcv_for(_paralysed(), "mark") == 0
 
 
 def test_his_menu_is_the_ego_escape_and_nothing_else():
-    """p.217: a man in an Entangle must get out of it before he can attack anyone else. No STR escape (p.219: EGO, not STR), no
+    """p.215: a man in an Entangle must get out of it before he can attack anyone else. No STR escape (p.217: EGO, not STR), no
     Teleport out (he remains subject to it)."""
     menu = _menu_of_mark(_paralysed())
     assert {a.kind for a in menu} == {"escape_ego"}
 
 
 def test_a_mentalist_may_mental_blast_his_way_out_but_not_shoot():
-    """p.219: Mental Blasts can affect a Mental Paralysis; attacks with a physical form cannot harm it it."""
+    """p.217: Mental Blasts can affect a Mental Paralysis; attacks with a physical form cannot harm it it."""
     menu = _menu_of_mark(_paralysed(mark_is_mentalist=True))
     attacks = [a for a in menu if a.kind == "escape_attack"]
     assert [a.power_xmlid for a in attacks] == ["MENTALBLAST"]
@@ -132,7 +132,7 @@ def _menu_of_mark_offers(session):
 
 
 def test_ego_escape_rolls_ego_over_five_dice_against_its_mental_defense():
-    """EGO 10: 2d6. Two 6s are 4 BODY of Normal Damage (6E2 p.100: a 6 is 2 BODY),
+    """EGO 10: 2d6. Two 6s are 4 BODY of Normal Damage (6E2 p.98: a 6 is 2 BODY),
     less the paralysis's MD 4 --- nothing; it holds at 4 BODY."""
     session = _escape(_paralysed(), "escape_ego", effect=6)
     assert Entangle.is_entangled(session, "mark") == (True, 4)
@@ -140,7 +140,7 @@ def test_ego_escape_rolls_ego_over_five_dice_against_its_mental_defense():
 
 def test_a_strong_mind_breaks_it():
     """EGO 30: 6d6 of 6s, 12 BODY - MD 4 = 8, at least twice the 4 BODY left,
-    so he is free (6E2 p.126's breakout margin)."""
+    so he is free (6E2 p.124's breakout margin)."""
     session = _escape(_paralysed(ego=30), "escape_ego", effect=6)
     assert Entangle.is_entangled(session, "mark") == (False, None)
     escapes = [e for e in session.event_log if e.kind == "EntangleEscape"]
@@ -148,14 +148,14 @@ def test_a_strong_mind_breaks_it():
 
 
 def test_his_own_mental_defense_does_not_help_him_escape():
-    """p.219: MD does not add to EGO for breaking out. EGO 10 with MD 50 is
+    """p.217: MD does not add to EGO for breaking out. EGO 10 with MD 50 is
     still 2d6."""
     weak = _escape(_paralysed(md=50), "escape_ego", effect=6)
     assert Entangle.is_entangled(weak, "mark") == (True, 4)
 
 
 def test_a_mental_blast_counts_its_body_as_normal_damage():
-    """p.219: a STUN-only attack's BODY is counted as for Normal Damage. 6d6 of 6s = 12 BODY - MD 4 = 8: free."""
+    """p.217: a STUN-only attack's BODY is counted as for Normal Damage. 6d6 of 6s = 12 BODY - MD 4 = 8: free."""
     session = _escape(_paralysed(mark_is_mentalist=True), "escape_attack",
                       effect=6, power="MENTALBLAST")
     assert Entangle.is_entangled(session, "mark") == (False, None)
@@ -183,7 +183,7 @@ def test_a_physically_entangled_man_is_at_dcv_zero():
 
 
 def test_a_str_escape_counts_body_and_soaks_against_the_entangles_pd():
-    """6E1 p.218: escape BODY must get past the Entangle's defenses. STR 15 is
+    """6E1 p.216: escape BODY must get past the Entangle's defenses. STR 15 is
     3d6; three 6s are 6 BODY, less PD 5 = 1 off a 5 BODY Entangle."""
     session = _escape(_physically_entangled(), "escape_str", effect=6)
     assert Entangle.is_entangled(session, "mark") == (True, 4)

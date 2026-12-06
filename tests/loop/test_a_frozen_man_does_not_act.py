@@ -1,6 +1,6 @@
 """A Presence Attack that stops you stops you, and then wears off.
 
-6E2 p.139 stops the target outright from `awed` upward, and
+6E2 p.137 stops the target outright from `awed` upward, and
 `presence_effects.can_act` says so:
 
     def can_act(session, combatant_id) -> bool:
@@ -20,7 +20,7 @@ Nothing noticed, because the half that was live is a defensive penalty
 nobody was tracking across Segments.
 
 ONE PHASE, NOT FIVE MINUTES, and reading the citation is the whole of it.
-6E2 p.139 at PRE+20: "will not act for 1 Full Phase and is at half DCV;
+6E2 p.137 at PRE+20: "will not act for 1 Full Phase and is at half DCV;
 about 5 Minutes." Two clocks. The DCV penalty runs the tier's duration --
 `awed` is 5 minutes, `overwhelmed` an hour -- and the LOST ACTION is a
 single Phase. Gating every Phase while the tier is active would delete a
@@ -31,7 +31,7 @@ So the forfeit is its own clock, recorded by its own event, folded the
 same way everything else here is.
 
 WHERE THEY GO, and why it is not a new rule. `next_actor_id` already
-skips combatants who cannot use a Phase --- the unconscious (6E1 p.421)
+skips combatants who cannot use a Phase --- the unconscious (6E2 p.106)
 and those who have left the field --- consuming the slot silently,
 because "they had a Phase, and they are in no condition to use it". A man
 held rigid by terror is the same sentence. And the Segment advance is
@@ -129,7 +129,7 @@ def test_and_the_phase_after_is_his_again():
 
 
 def test_he_loses_ONE_phase_and_then_fights_on():
-    """6E2 p.139: does not act for one Full Phase and is at half DCV; about 5 Minutes. Two clocks. Freezing him for the whole five minutes would
+    """6E2 p.137: does not act for one Full Phase and is at half DCV; about 5 Minutes. Two clocks. Freezing him for the whole five minutes would
     delete him from the fight on one good shout."""
     session = _frozen(_started(), "tom")
     assert can_act(session, "tom") is False
@@ -152,7 +152,7 @@ def test_the_duration_still_counts_down():
 
 
 def test_a_lesser_result_still_lets_him_act():
-    """Only `awed` and up stop the target outright (6E2 p.139). A merely
+    """Only `awed` and up stop the target outright (6E2 p.137). A merely
     impressed man fights on at a penalty, and gating him would be a
     harsher rule than the book's."""
     session = _frozen(_started(), "tom", tier="impressed")

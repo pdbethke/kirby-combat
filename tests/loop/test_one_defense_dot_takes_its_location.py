@@ -1,8 +1,8 @@
 """A defense-applies-once Damage Over Time dose takes its location's
 multipliers.
 
-6E1 p.332: where the victim's defense applies only once, it is ONE pool
-spent across the doses. 6E2 p.110-111: with Hit Locations, a Killing
+6E1 p.330: where the victim's defense applies only once, it is ONE pool
+spent across the doses. 6E2 p.108-109: with Hit Locations, a Killing
 attack's STUN is its BODY times the location's STUNx BEFORE defenses (no
 STUN Multiplier roll); a Normal attack's STUN is multiplied by N STUNx AFTER
 defenses; BODY is multiplied by BODYx after defenses, for both. The
@@ -37,11 +37,11 @@ class _ByCount:
     the acting-order tie rolls, the Attack Roll and the landing's Hit
     Location roll. The LANDING (the attack door's `_attack_dice`) draws the
     attack's damage dice and a STUN Multiplier die before any dose, though
-    a Damage Over Time landing does no damage itself (6E1 p.331: the first
+    a Damage Over Time landing does no damage itself (6E1 p.329: the first
     increment comes one interval later): the first single (1d6 Killing) or
     the first pair (2d6 Normal), then a single. Each DOSE then draws its
     damage dice and a STUN Multiplier die, in that order (unused with Hit
-    Locations, whose STUNx replaces it, 6E2 p.110)."""
+    Locations, whose STUNx replaces it, 6E2 p.108)."""
 
     def __init__(self, singles, pairs=()):
         self.singles = list(singles)
@@ -114,7 +114,7 @@ def test_a_killing_dose_in_the_head_multiplies_stun_before_and_body_after():
 
 def test_a_normal_dose_in_the_head_multiplies_stun_and_body_after():
     """2d6 Normal, doses of (3,3), (6,6), (2,2): STUN 6, 12, 4 and BODY 2,
-    4, 2 (6E2 p.99: a 1 is 0 BODY, a 6 is 2, else 1).
+    4, 2 (6E2 p.98: a 1 is 0 BODY, a 6 is 2, else 1).
 
     STUN, pool PD 4: 6 - 4 = 2, then 12, then 4; each x N STUNx 2 after:
     4, 24, 8. BODY, pool PD 4 (a Normal attack's BODY meets the whole
@@ -134,7 +134,7 @@ def test_a_normal_dose_in_the_head_multiplies_stun_and_body_after():
 
 
 def test_without_hit_locations_a_dose_has_no_location():
-    """The rule is the campaign's (6E2 p.110): with Hit Locations off the
+    """The rule is the campaign's (6E2 p.108): with Hit Locations off the
     pool arithmetic is unchanged and the row names no location."""
     scene = scene_with({"a": (0, 0, 0), "b": (6, 0, 0)})
     enc = encounter_on(scene,
@@ -151,7 +151,7 @@ def test_without_hit_locations_a_dose_has_no_location():
 
 class _ToTheArm(_ByCount):
     """`_ByCount`, but the landing's Hit Location 3d6 shows 2, 2, 3: a 7,
-    the Arm (STUNx 2, BODYx 1/2; 6E2 p.111). It is the fifth 3d6 drawn (two
+    the Arm (STUNx 2, BODYx 1/2; 6E2 p.109). It is the fifth 3d6 drawn (two
     acting-order tie rolls, the fight's read, the Attack Roll, then the
     location), as traced; the asserts on ``location`` catch a shift."""
 
@@ -170,9 +170,9 @@ def test_reduced_penetration_into_a_half_body_location_truncates_per_packet():
     """PENDING A RULING FOR PETER: this pins CURRENT behaviour, it does not
     settle the rule (review M6 of batch A; the fight-review finding E).
 
-    2d6 Killing with Reduced Penetration (6E1 p.390: two packets of 1d6,
+    2d6 Killing with Reduced Penetration (6E1 p.388: two packets of 1d6,
     each meeting the defenses on its own), defense applied once (6E1
-    p.332), landing in the Arm (BODYx 1/2, 6E2 p.111), against PD 4 and no
+    p.330), landing in the Arm (BODYx 1/2, 6E2 p.109), against PD 4 and no
     resistant PD. Every packet rolls a 1: 1 BODY each. Each packet's BODY
     through the (empty) resistant pool is multiplied by 1/2 and truncated
     ON ITS OWN, as `damage_taken.through_defenses` does at the attack door:

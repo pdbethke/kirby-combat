@@ -1,4 +1,4 @@
-"""6E2 p.135: a Power on Charges cannot be Pushed.
+"""6E2 p.133: a Power on Charges cannot be Pushed.
 
     Usually only Powers that cost END can be Pushed; not ones that never cost
     END, are bought to 0 END or use Charges, though ones bought to 1/2 END can
@@ -9,7 +9,7 @@
 cannot be found it returns True unconditionally, and an AUTHORED attack
 -- every combatant in the publishable shootout, and most of this suite --
 has no source power at all. So a Colt Peacemaker with six charges was
-offered as a Push, and Pushing it charged 5 END (6E2 p.135) out of a
+offered as a Push, and Pushing it charged 5 END (6E2 p.133) out of a
 gunfighter who should never have been able to spend it.
 
 The fallback is not wrong to be permissive: the bare STR strike has no
@@ -25,7 +25,7 @@ from kirby_combat.enumeration import enumerate_actions
 
 
 def test_costs_end_is_the_books_own_test():
-    """The three cases p.135 names, and the one it allows."""
+    """The three cases p.133 names, and the one it allows."""
     from kirby_combat.models import AttackPower
 
     def gun(**kw):

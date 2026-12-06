@@ -38,8 +38,8 @@ class _StubPower:
     @property
     def range_value(self) -> int:
         """kirby-cost's maximum Range (0.44.0 reads it): -1 for a mental
-        power's Line Of Sight (6E1 p.346), 0 for No Range, else 10m a base
-        point (6E1 p.131)."""
+        power's Line Of Sight (6E1 p.344), 0 for No Range, else 10m a base
+        point (6E1 p.129)."""
         mods = {getattr(m, "xmlid", "") for m in self.assigned_modifiers}
         if self.xmlid in ("EGOATTACK", "MENTALBLAST", "MINDCONTROL",
                           "MENTALILLUSIONS", "TELEPATHY", "MINDSCAN"):
@@ -48,7 +48,7 @@ class _StubPower:
             return 0
         if (self.xmlid in ("HKA", "HA", "HANDTOHANDATTACK", "KILLINGATTACKHTH")
                 and "RANGED" not in mods):
-            return 0                           # a plain HTH kind (6E1 p.131)
+            return 0                           # a plain HTH kind (6E1 p.129)
         return 10 * int(self.active_cost or self.levels * 5)
 
 
@@ -411,7 +411,7 @@ def _map():
 class TestForceWallStackingGuard:
 
     def test_a_second_wall_is_offered_while_his_first_stands(self):
-        """6E1 p.172: a Barrier lasts until it is destroyed, and no
+        """6E1 p.170: a Barrier lasts until it is destroyed, and no
         page limits how many a man raises --- END, Charges and the reserve
         do. The one-wall guard this replaced was a menu ruling."""
         actor = _combatant(

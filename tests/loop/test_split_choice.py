@@ -1,4 +1,4 @@
-"""A split is stated in points and checked against the book (6E1 p.404-406).
+"""A split is stated in points and checked against the book (6E1 p.402-404).
 
 Merrick's Multipower: reserve 60, `wind` variable 60, `bolt` variable 60,
 `wall` fixed 45. The seat answers an offer's id plus

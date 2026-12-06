@@ -1,5 +1,5 @@
 """Weapon Familiarity in a money fight: groups are stated, and a man with no
-familiarity is -3 OCV with the weapon (6E2 p.200; the groups, 6E1 p.96).
+familiarity is -3 OCV with the weapon (6E2 p.198; the groups, 6E1 p.94).
 
 Rulings (Peter, 2026-12-02):
   1. Each money weapon's WF group is STATED at the start of the fight, per
@@ -118,7 +118,7 @@ def _weapon(session, owner_id, name):
 
 
 # ---------------------------------------------------------------------------
-# -3 OCV without familiarity (6E2 p.200)
+# -3 OCV without familiarity (6E2 p.198)
 # ---------------------------------------------------------------------------
 
 def test_no_wf_is_minus_three():
@@ -129,7 +129,7 @@ def test_no_wf_is_minus_three():
 
 
 def test_a_group_covers_its_kinds():
-    """6E1 p.96: WF Small Arms covers a HANDGUNS pistol."""
+    """6E1 p.94: WF Small Arms covers a HANDGUNS pistol."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("m", "a", skills=wf_group("SMALLARMS"), equipment=[PISTOL]),
                      _man("o", "b"), groups={"m": {"Pistol": "HANDGUNS"}})
@@ -137,7 +137,7 @@ def test_a_group_covers_its_kinds():
 
 
 def test_a_free_kind_needs_no_familiarity():
-    """6E1 p.96: Clubs are free to every character."""
+    """6E1 p.94: Clubs are free to every character."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("m", "a", equipment=[CLUB]), _man("o", "b"),
                      groups={"m": {"Club": "CLUBS"}})
@@ -349,7 +349,7 @@ def test_group_of_raises_when_unstated():
 # ---------------------------------------------------------------------------
 
 class _AlwaysLow(RandomRoller):
-    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
@@ -428,13 +428,13 @@ OIF = {"xmlid": "FOCUS", "option_id": "OIF", "base_cost": -0.5}
 #: Bought in Equipment, Accessible, but no attack: needs no WF group.
 BINOCULARS = {"id": "770409", "xmlid": "TELESCOPIC", "name": "Binoculars",
               "levels": 4, "modifiers": [OAF]}
-#: Bought in Equipment, Inaccessible (6E1 p.379): not takeable, still a gun.
+#: Bought in Equipment, Inaccessible (6E1 p.377): not takeable, still a gun.
 MOUNTED = {"id": "770410", "xmlid": "RKA", "name": "Mounted Gun", "levels": 1,
            "modifiers": [OIF]}
 
 
 def test_binoculars_need_no_group_and_the_fight_runs():
-    """F1: only Equipment that makes an attack needs a WF group (6E2 p.200
+    """F1: only Equipment that makes an attack needs a WF group (6E2 p.198
     is about using a weapon); binoculars are money gear, not a weapon."""
     from kirby_combat.loop.run import check_fight_ready
 
@@ -460,7 +460,7 @@ def test_a_group_for_binoculars_is_refused():
 
 
 def test_an_inaccessible_money_gun_needs_a_group():
-    """F1: 6E2 p.200 is not limited to Accessible Foci. An OIF gun bought
+    """F1: 6E2 p.198 is not limited to Accessible Foci. An OIF gun bought
     in Equipment needs its group stated, and its owner is -3 without WF."""
     from kirby_combat.weapon_groups import WeaponGroupMissing, check_weapon_groups
 

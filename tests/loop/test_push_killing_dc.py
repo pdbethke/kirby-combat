@@ -1,7 +1,7 @@
 """A Push adds Damage Classes, and a Killing die is three of them.
 
-A Push adds Active Points (6E2 p.135); a Damage Class is 5 Active Points,
-one Normal die or a third of a Killing die (6E2 p.99). The engine's Push
+A Push adds Active Points (6E2 p.133); a Damage Class is 5 Active Points,
+one Normal die or a third of a Killing die (6E2 p.97). The engine's Push
 added a whole die to the attack, which is one DC for Normal damage but
 three for Killing: 1d6 Killing pushed for 5 END came out 2d6 (6 DC), not
 1d6+1 (4 DC).

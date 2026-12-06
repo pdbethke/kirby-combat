@@ -135,7 +135,7 @@ def test_grab_resolves_a_contest():
 
 
 def test_block_raises_a_block_and_rolls_nothing_yet():
-    """6E2 p.59 rolls a Block against the attacker's OCV as his attack modifies it --- so the roll waits for the attack (see
+    """6E2 p.57 rolls a Block against the attacker's OCV as his attack modifies it --- so the roll waits for the attack (see
     `actions/reactive/blocking.py`). This used to assert a contest rolled
     here, in the blocker's own Phase, against nothing."""
     _, resolved = _resolve(_action("block"))
@@ -146,7 +146,7 @@ def test_block_raises_a_block_and_rolls_nothing_yet():
 
 
 def test_presence_attack_produces_an_effect_not_damage():
-    """6E2 p.129 -- a Presence Attack changes what a target is willing to
+    """6E2 p.127 -- a Presence Attack changes what a target is willing to
     do. No STUN or BODY moves."""
     before, resolved = _resolve(_action("presence_attack"))
     assert resolved.result.effect
@@ -159,10 +159,10 @@ def test_presence_attack_produces_an_effect_not_damage():
 # ---- The count, and what it does not claim ----
 
 def test_every_kind_is_wired():
-    """67 now: `change_identity` and `change_identity_instant` (6E1 p.389, p.272) joined `stand_up` (6E2 p.51)
-    (64 was `escape_ego`, which joined them with 6E1 p.219's Mental Paralysis
-    (63 was `mind_scan`, which joined them with 6E1 p.263's lock-on (62 was
-    `stabilize`, with 6E2 p.109's Paramedics roll)).
+    """67 now: `change_identity` and `change_identity_instant` (6E1 p.387, p.270) joined `stand_up` (6E2 p.49)
+    (64 was `escape_ego`, which joined them with 6E1 p.217's Mental Paralysis
+    (63 was `mind_scan`, which joined them with 6E1 p.261's lock-on (62 was
+    `stabilize`, with 6E2 p.107's Paramedics roll)).
 
     61, not 51, was the last count. Three offers build their kind from a
     variable, so an AST walk matching `kind="literal"` missed eight -- see
@@ -257,25 +257,25 @@ def test_move_by_reads_velocity_from_the_build():
     from kirby_combat.loop.resolvers import _velocity_mps
 
     fast = fighter("fast", side=Side.named("a"), dex=20)
-    assert _velocity_mps(fast) == 12.0, "6E1 p.36 base Running"
+    assert _velocity_mps(fast) == 12.0, "6E1 p.41 base Running"
 
 
 def test_rapid_fire_fires_the_number_of_shots_THE_OFFER_PROMISED():
-    """The offer's summary says three attacks (6E2 p.75) and its action_id
+    """The offer's summary says three attacks (6E2 p.73) and its action_id
     carries the number. The first version of this resolver hardcoded two,
     so the menu advertised one thing and the engine fired another -- the
     same class of disagreement Spread avoids by reading its `:N` tail.
     A Multiple Attack at one target (offer kind `rapid_fire`): every
-    attack at the same flat -4 (6E2 p.76's three-shot example), not the
+    attack at the same flat -4 (6E2 p.74's three-shot example), not the
     5E 0/-2/-4 ladder this asserted until fix round 1."""
     _, resolved = _resolve(_action("rapid_fire", action_id="rapid_fire:mark:eb:3"))
     ocvs = resolved.session.event_log[-1].result_payload["shot_ocvs"]
     assert len(ocvs) == 3
-    assert len(set(ocvs)) == 1, "6E2 p.76: every attack at the same OCV"
+    assert len(set(ocvs)) == 1, "6E2 p.74: every attack at the same OCV"
 
 
 def test_rapid_fire_falls_back_to_the_book_count():
-    """A hand-built action that names no count still gets 6E2 p.75's three
+    """A hand-built action that names no count still gets 6E2 p.73's three
     rather than an arbitrary number."""
     from kirby_combat.loop.resolvers import ONE_TARGET_ATTACKS
 
@@ -377,7 +377,7 @@ def _entangled_session():
 @pytest.mark.parametrize("kind", ["escape_str", "escape_attack"])
 def test_an_escape_attempt_is_resolved_against_the_entangle(kind):
     """The BODY an escape does soaks against the ENTANGLE's PD/ED, never
-    the victim's (6E1 p.218) -- `escape_attempt` takes it already applied."""
+    the victim's (6E1 p.216) -- `escape_attempt` takes it already applied."""
     from kirby_combat.loop.registry import resolve_chosen
 
     session = _entangled_session()
@@ -392,7 +392,7 @@ def test_an_escape_attempt_is_resolved_against_the_entangle(kind):
 
 
 def test_teleporting_out_does_no_body_to_the_entangle():
-    """6E1 p.218: no Attack Roll and no damage -- the victim is simply
+    """6E1 p.216: no Attack Roll and no damage -- the victim is simply
     elsewhere."""
     from kirby_combat.loop.registry import resolve_chosen
 
@@ -413,7 +413,7 @@ def test_attacking_a_construct_that_is_not_on_the_scene_refuses():
 
 
 def test_healing_does_not_fade_and_says_so_by_emitting_nothing():
-    """Healing has no fade (6E1 p.234: points restored by Healing do not fade). An AdjustmentApplied carrying fade_rate_per_turn=5 would
+    """Healing has no fade (6E1 p.232: points restored by Healing do not fade). An AdjustmentApplied carrying fade_rate_per_turn=5 would
     state the opposite of the rule, so none is emitted; what it restores is
     a `VitalsChanged` (tests/loop/test_adjustment_powers_bite.py)."""
     power = _Power("HEALING", levels=4)
@@ -424,7 +424,7 @@ def test_healing_does_not_fade_and_says_so_by_emitting_nothing():
 
 
 def test_a_dispel_that_names_no_power_of_the_target_refuses():
-    """6E1 p.195: he names the power or ability he means to Dispel. This test used to pass a Dispel naming nothing and
+    """6E1 p.193: he names the power or ability he means to Dispel. This test used to pass a Dispel naming nothing and
     assert the roll was recorded; that offer is not written any more, and
     the resolver refuses one. What a Dispel does is in
     tests/loop/test_dispel_turns_a_power_off.py."""
@@ -433,7 +433,7 @@ def test_a_dispel_that_names_no_power_of_the_target_refuses():
 
 
 def test_a_group_presence_attack_is_ONE_roll_judged_against_each_target():
-    """6E2 p.129 -- a Presence Attack is an effect on those who witness it,
+    """6E2 p.127 -- a Presence Attack is an effect on those who witness it,
     so the group version is the same terrifying moment measured against
     each PRE, not a fresh roll per victim."""
     session = CombatSession.create(
@@ -471,19 +471,19 @@ def test_a_group_presence_attack_with_nobody_to_frighten_refuses():
 
 
 def test_pushing_costs_five_end_ON_TOP_OF_the_attack_and_adds_a_damage_class():
-    """6E2 p.133's exchange rate, exactly as the offer promises it -- one
+    """6E2 p.131's exchange rate, exactly as the offer promises it -- one
     Damage Class for five END, neither re-derived here.
 
     PLUS WHAT THE ATTACK ITSELF COSTS, WHEN THE CAMPAIGN COUNTS IT. This
     asserted a flat 5, which was right only while attacks were free:
     nothing subtracted `end_spent`, so the Push was the only END anyone
-    ever paid. The power's own END (6E1 p.132) is now charged too --
+    ever paid. The power's own END (6E1 p.130) is now charged too --
     but only where `manage_endurance` says to, and these fixtures run
     `RAW_SUPERHEROIC`, which says not to.
 
     THE PUSH ITSELF IS ALWAYS PAID. `manage_endurance` governs the routine
     END cost of using a power; a Push is a deliberate purchase of extra
-    effect that 6E2 p.133 prices in END specifically, and a table that
+    effect that 6E2 p.131 prices in END specifically, and a table that
     hand-waves routine END would still make you pay for that. Stated here
     because it is a reading, not a quotation.
     """

@@ -21,7 +21,7 @@ different decision from -2 off a marginal 9-.
 
 **Hiding never mentions what hiding is FOR.** It read "enemies who can't
 perceive you can't target you", which is the small half. The large half
-is 6E2 p.52: an attacker they cannot perceive catches them Surprised, at
+is 6E2 p.50: an attacker they cannot perceive catches them Surprised, at
 half DCV -- and `hide` is the only manoeuvre in the game that produces
 it. Offered 89 times across six fights and taken zero times by either
 chooser, so the whole Surprised path is unreachable in this benchmark

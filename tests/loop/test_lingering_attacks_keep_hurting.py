@@ -1,10 +1,10 @@
 """Constant and Damage Over Time attacks go on hurting after they land.
 
-6E1 p.129, Constant: from then on the target is hurt in each Segment the
+6E1 p.127, Constant: from then on the target is hurt in each Segment the
 attacker has a Phase in, on his DEX, until the attacker turns the Power off,
 stops paying its END, or loses Line Of Sight to him.
 
-6E1 p.331-332, Damage Over Time: the first dose lands one interval after the
+6E1 p.329-330, Damage Over Time: the first dose lands one interval after the
 attack is used and needs no Action; it goes on as meant even if the caster is
 Stunned, Knocked Out or loses Line Of Sight.
 
@@ -65,7 +65,7 @@ def _phases(enc, chooser, n, dice):
 
 def _to_as_next_phase(enc, chooser, dice):
     """Step until a's next Phase has been run; return it and the fight. (b
-    may Abort to a Dodge out of turn on the way, 6E2 p.24, which costs him
+    may Abort to a Dodge out of turn on the way, 6E2 p.22, which costs him
     his own next Phase --- so "the third Phase" is not a fixed index.)"""
     for _ in range(12):
         r = run_phase(enc, chooser, roller=dice, on_unresolvable="raise")
@@ -90,7 +90,7 @@ def test_a_constant_blast_hurts_him_again_on_the_attackers_next_phase():
     enc, _ = _phases(enc, chooser, 1, Dice(face=2))
     enc, second = _to_as_next_phase(enc, chooser, Dice(face=2))
     assert second.kind == "dodge"
-    # The free Post-Segment 12 Recovery (6E2 p.131) falls between the two.
+    # The free Post-Segment 12 Recovery (6E2 p.129) falls between the two.
     assert _stun(enc, "b") == 40 - 4 - 4 + _recovered(enc.sessions[0], "b")
     doses = payloads(enc.sessions[0], lingering_mode="constant")
     assert len(doses) == 1 and doses[0]["target_id"] == "b"
@@ -98,7 +98,7 @@ def test_a_constant_blast_hurts_him_again_on_the_attackers_next_phase():
 
 
 def test_it_stops_when_the_attacker_is_stunned():
-    """6E1 p.347: a Constant power switches off at the end of the Segment whenever he is asleep, Stunned or Knocked Out."""
+    """6E1 p.345: a Constant power switches off at the end of the Segment whenever he is asleep, Stunned or Knocked Out."""
     enc = _fight(shaped_blast("a-beam", 4, constant=True))
     chooser = _attacks_once()
     enc, _ = _phases(enc, chooser, 1, Dice(face=2))
@@ -119,7 +119,7 @@ def test_it_stops_when_the_attacker_is_stunned():
 
 @pytest.mark.state_set_by_hand("puts a wall up mid-fight by replacing the scene")
 def test_it_stops_when_he_loses_line_of_sight():
-    """6E1 p.129: or loses Line Of Sight to him. A wall goes up between them."""
+    """6E1 p.127: or loses Line Of Sight to him. A wall goes up between them."""
     enc = _fight(shaped_blast("a-beam", 4, constant=True))
     chooser = _attacks_once()
     enc, _ = _phases(enc, chooser, 1, Dice(face=2))
@@ -183,7 +183,7 @@ def _recovered(session, who):
 
 
 def test_lock_out_takes_the_offer_away_while_it_runs():
-    """6E1 p.332: a Locked Out Damage Over Time cannot be used on that target
+    """6E1 p.330: a Locked Out Damage Over Time cannot be used on that target
     again until the earlier use stops affecting him."""
     enc = _fight(shaped_blast("a-venom", 4,
                               damage_over_time=_dot(increments=8, every=12,
@@ -200,7 +200,7 @@ def test_lock_out_takes_the_offer_away_while_it_runs():
 
 
 def test_a_defence_that_applies_once_is_spent_and_then_gone():
-    """6E1 p.332's acid on the armored man, as a Killing 1d6 against his rPD 2 (the
+    """6E1 p.330's acid on the armored man, as a Killing 1d6 against his rPD 2 (the
     fixture's): doses of 1, 3 and 2 BODY. The first is soaked (1 of the 2
     spent); the second takes the last point and lets 2 through; the third
     meets no defense and all 2 land."""
@@ -232,7 +232,7 @@ class _SingleDice(Dice):
 
 
 def test_a_second_use_is_a_second_maintained_attack():
-    """6E1 p.129: he could attack the same man again and so affect him twice, paying END to start and keep up each use --- the caster keeps two going at once. Batch C ended the
+    """6E1 p.127: he could attack the same man again and so affect him twice, paying END to start and keep up each use --- the caster keeps two going at once. Batch C ended the
     first use when the power was used again; the page keeps both."""
     enc = _fight(shaped_blast("a-beam", 4, constant=True))
     fired = []
@@ -252,7 +252,7 @@ def test_a_second_use_is_a_second_maintained_attack():
 
 def test_reduced_penetration_doses_share_one_defense():
     """RULING R14 (controller, 2026-12-03): defenses that apply once (6E1
-    p.332) are one pool for both Reduced Penetration packets (6E1 p.390).
+    p.330) are one pool for both Reduced Penetration packets (6E1 p.388).
     A 2d6 Killing acid with it is 1d6 + 1d6; every 2-die roll here shows
     3, 3, so each dose is packets (3, 3) against the fixture's rPD 2. The
     first dose's defense absorbs 2, not 2 per packet; the next absorbs none.

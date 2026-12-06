@@ -369,11 +369,11 @@ PRODUCED_BY = {
     STUNNED: "_is_stunned -- ActionResolved.result_payload['status_changes'] "
              "contains 'Stunned' (set), cleared by the first SegmentAdvanced "
              "afterward whose to_segment is a Phase for this combatant "
-             "(6E2 p.107)",
+             "(6E2 p.105)",
     DEAD: "_is_dead -- ActionResolved.result_payload['status_changes'] "
           "contains 'Dead' (never clears)",
     RECOVERING_FROM_STUNNED: "_is_recovering_from_stunned -- "
-          "stunned_or_recovering_for AND NOT _is_stunned (6E2 p.39's own "
+          "stunned_or_recovering_for AND NOT _is_stunned (6E2 p.37's own "
           "named row, distinct from Stunned)",
 }
 
@@ -416,7 +416,7 @@ def test_stunned_and_dead_are_not_derived_from_raw_combatant_state():
 # Stunned's clear edge, SegmentAdvanced (Encounter.advance_segment /
 # kirby_combat/session/events.py).
 #
-# 6E2 p.107, "RECOVERING FROM BEING STUNNED": recovering from Stunned takes a
+# 6E2 p.105, "RECOVERING FROM BEING STUNNED": recovering from Stunned takes a
 # Full Phase and is all he does in it -- the character is no longer Stunned when
 # his DEX comes up in the Segment of his next full Phase. So the SET edge is
 # an ActionResolved naming this combatant with "Stunned" in
@@ -470,7 +470,7 @@ def _hitting_attack_for_stun(attacker, target) -> AttackInput:
         dice=DiceValues(
             to_hit=[3, 3, 3],
             damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
-            # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.116).
+            # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.114).
             knockback=[6, 6],
         ), shots_fired=1
     )
@@ -508,9 +508,9 @@ def test_statuses_for_stunned_appears_after_qualifying_hit():
 
 def test_statuses_for_stunned_disappears_after_the_combatants_next_phase():
     """The clear edge: SPD 4 (Phases 3/6/9/12). Session starts on Segment
-    12 (CombatSession.create -- 6E2 p.20, combat begins Segment 12), so the
+    12 (CombatSession.create -- 6E2 p.18, combat begins Segment 12), so the
     hit lands on bob's own Phase. Advance 12->1 (Turn wrap, not a Phase for
-    SPD 4) then 1->2 (not a Phase) then 2->3 (a Phase) -- 6E2 p.107 says
+    SPD 4) then 1->2 (not a Phase) then 2->3 (a Phase) -- 6E2 p.105 says
     Stunned clears once a Segment that is a Phase for the combatant has
     elapsed after the hit, and this is the first one."""
     attacker, target = _attacker_for_stun(), _target_for_stun(spd=4)
@@ -530,7 +530,7 @@ def test_statuses_for_stunned_disappears_after_the_combatants_next_phase():
 def test_statuses_for_stunned_survives_a_segment_that_is_not_the_combatants_phase():
     """This is the test that must be able to fail: a Segment elapsing is
     NOT enough on its own -- it must be one of THIS combatant's Phase
-    segments (6E2 p.107). SPD 4's Phases are 3/6/9/12, so 12->1->2 must
+    segments (6E2 p.105). SPD 4's Phases are 3/6/9/12, so 12->1->2 must
     leave Stunned still set."""
     attacker, target = _attacker_for_stun(), _target_for_stun(spd=4)
     session = _session(attacker, target)
@@ -571,7 +571,7 @@ def test_statuses_for_dead_appears_and_persists():
 
 def test_statuses_for_dead_does_not_also_read_as_recovering_from_stunned():
     """Review finding (LOW, ``2026-08-28-conditions-must-bite`` final-fix
-    pass): a corpse cannot "recover" from anything -- 6E2 p.107,
+    pass): a corpse cannot "recover" from anything -- 6E2 p.105,
     recovering is all he does that Phase, names an
     active process. A lethal hit (Stunned + Dead together, same fixture
     as ``test_statuses_for_dead_appears_and_persists``) followed by one
@@ -644,7 +644,7 @@ def _recover(
 ) -> CombatSession:
     """Append one RecoveryTaken (session/events.py:84) to `session`'s own
     log -- the event `_apply_post_12_recovery` (encounter.py) emits for
-    6E2 p.131's Post-Segment 12 Recovery, driven here directly so a
+    6E2 p.129's Post-Segment 12 Recovery, driven here directly so a
     fixture doesn't need a full Encounter."""
     evt = RecoveryTaken(
         id=str(uuid.uuid4()),
@@ -704,7 +704,7 @@ def test_statuses_for_knocked_out_from_payload_alone_when_vitals_never_move():
 def test_statuses_for_knocked_out_payload_clears_on_recovery_taken():
     """The clear edge this fold was given, asserted rather than
     incidental: _is_knocked_out_from_payload clears on the very next
-    RecoveryTaken for this combatant (6E2 p.131), a deliberately
+    RecoveryTaken for this combatant (6E2 p.129), a deliberately
     conservative choice over never clearing (see that function's
     docstring)."""
     attacker, target = _attacker_for_stun(), _target_for_stun()
@@ -742,7 +742,7 @@ def test_statuses_for_knocked_out_payload_unaffected_by_unrelated_recovery():
 # ---------------------------------------------------------------------------
 # Review finding #1 (CRITICAL): `dead` without `knockedOut` returns one Turn
 # later. `_apply_post_12_recovery` (encounter.py) emits a `RecoveryTaken`
-# for EVERY combatant unconditionally on every Turn wrap (6E2 p.131, "even
+# for EVERY combatant unconditionally on every Turn wrap (6E2 p.129, "even
 # Stunned ones" -- corpses included), which is exactly the clear edge
 # `_is_knocked_out_from_payload` listens for. So a lethal hit's KNOCKED_OUT
 # (sourced only from the payload fold, since `resolve_attack_in_session`

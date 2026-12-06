@@ -1,4 +1,4 @@
-"""A Flashed man's page sees whom his menu sees (6E1 p.226-228, 6E2 p.9).
+"""A Flashed man's page sees whom his menu sees (6E1 p.226-228, 6E2 p.7).
 
 Found in batch B (fix round 2, not fixed there): `brief_detail.sightings`
 asked `perception.perceive` with the concealment map and the Mind Scan

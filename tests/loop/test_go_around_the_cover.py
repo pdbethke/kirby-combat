@@ -150,7 +150,7 @@ def test_a_man_with_no_damaging_attack_behind_a_wall_still_gets_a_menu():
     the strike offer's attack name was read before the strike loop checked
     there was a damaging attack: a man whose only attack does no damage
     dice (an NND powder, say) with a wall in front of him crashed the menu. Surfaced when a Multipower opened on a slot
-    that is not a damaging attack (6E1 p.404-406)."""
+    that is not a damaging attack (6E1 p.402-404)."""
     from kirby_combat.loop.run import _situation_for
 
     scene = _scene([_studio()], tom=(2.0, 5.0), virgil=(9.0, 5.0))
@@ -168,7 +168,7 @@ def test_a_man_with_no_damaging_attack_behind_a_wall_still_gets_a_menu():
 def test_a_flier_with_no_damaging_attack_behind_a_wall_still_gets_a_menu():
     """The same man with a PUSHABLE mode (Flight, a power with an Active
     Point cost): the pushed-vantage offer carries the attack it keeps, so a
-    man with no damaging attack is offered no push (6E2 p.135) --- and the
+    man with no damaging attack is offered no push (6E2 p.133) --- and the
     menu does not crash building one."""
     import dataclasses
 

@@ -11,9 +11,9 @@ additions read naturally alongside what is already here.
 Task 2: Stunned degrades CV (``kirby_combat/cv_modifiers.py``)
 ------------------------------------------------------------------------
 
-> 6E2 p.106, "Stunning": a Stunned man's DCV and DMCV fall at once to half, and
+> 6E2 p.104, "Stunning": a Stunned man's DCV and DMCV fall at once to half, and
 so do the Placed Shot modifiers against him.
-> 6E2 p.39 (condition modifier table): Stunned -> DCV 1/2, hit locations
+> 6E2 p.37 (condition modifier table): Stunned -> DCV 1/2, hit locations
 > 1/2; Recovering from being Stunned -> DCV 1/2, hit locations 1/2 (the
 > SAME penalty -- it does not lift the instant the ``stunned`` status id
 > clears; see ``cv_modifiers.py::_stunned_or_recovering``).
@@ -116,7 +116,7 @@ def _hitting_attack_for_stun(attacker, target) -> AttackInput:
         dice=DiceValues(
             to_hit=[3, 3, 3],
             damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
-            # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.116).
+            # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.114).
             knockback=[6, 6],
         ), shots_fired=1
     )
@@ -145,8 +145,8 @@ def test_unstunned_combatant_cv_is_unchanged():
     assert effective_ocv_for(session, "bob") == 8
 
 
-def test_apply_cv_factor_matches_6e2_p39_negative_worked_examples():
-    """6E2 p.39's own two worked examples, pinned directly: 'if a
+def test_apply_cv_factor_matches_6e2_p37_negative_worked_examples():
+    """6E2 p.37's own two worked examples, pinned directly: 'if a
     character has OCV -4, halving reduces it to -6 (-4 plus half of -4,
     or -2). If he has OCV -3, halving reduces it to -4.' Halving a
     negative CV makes it WORSE, not better."""
@@ -162,7 +162,7 @@ def test_apply_cv_factor_positive_cv_still_shrinks_toward_zero():
 
 
 def test_apply_cv_factor_rejects_an_ungrounded_factor():
-    """6E2 p.39 only grounds 1.0 (no-op), 0.5 (halving), and 0.0
+    """6E2 p.37 only grounds 1.0 (no-op), 0.5 (halving), and 0.0
     (override to zero) -- anything else has no page to ground its
     negative-CV arithmetic in, so this function refuses rather than
     inventing one (this task's explicit brief)."""
@@ -173,18 +173,18 @@ def test_apply_cv_factor_rejects_an_ungrounded_factor():
 
 def test_apply_hit_location_factor_matches_apply_cv_factor_on_positives():
     """The two functions agree when the base value is positive/zero --
-    they only diverge on a negative input, which is where p.39's
-    stacking clause (apply_cv_factor) and p.106's plain halving
+    they only diverge on a negative input, which is where p.37's
+    stacking clause (apply_cv_factor) and p.104's plain halving
     (apply_hit_location_factor) actually differ."""
     assert apply_hit_location_factor(8, 0.5) == apply_cv_factor(8, 0.5) == 4
 
 
 def test_apply_cv_factor_and_apply_hit_location_factor_disagree_on_a_penalty():
     """The bug this task fixed, pinned so it cannot silently come back:
-    apply_cv_factor is for a combatant's OWN CV (p.39's 'further penalty
+    apply_cv_factor is for a combatant's OWN CV (p.37's 'further penalty
     on an already-negative CV' stacking rule -- makes -8 WORSE, -12).
     apply_hit_location_factor is for the Placed-Shot table constant
-    (p.106's plain 'the modifiers... drop to half' -- makes -8 a SMALLER
+    (p.104's plain 'the modifiers... drop to half' -- makes -8 a SMALLER
     penalty, -4). Same input, opposite direction, because they ground
     two different rules."""
     assert apply_cv_factor(-8, 0.5) == -12
@@ -197,7 +197,7 @@ def test_apply_cv_factor_is_a_noop_at_factor_one():
 
 
 # --------------------------------------------------------------------- #
-# Stunned halves DCV and DMCV (6E2 p.106)
+# Stunned halves DCV and DMCV (6E2 p.104)
 # --------------------------------------------------------------------- #
 
 def test_stunned_combatant_dcv_is_halved():
@@ -214,7 +214,7 @@ def test_stunned_combatant_dcv_is_halved():
 
 
 def test_stunned_combatant_dmcv_is_halved():
-    """6E2 p.106 names DMCV explicitly ('DCV and DMCV instantly drop to
+    """6E2 p.104 names DMCV explicitly ('DCV and DMCV instantly drop to
     1/2'), so a mental attacker sees the same halving a physical one does."""
     attacker, target = _attacker_for_stun(), _target_for_stun(spd=4, dcv=9, dmcv=7)
     session = _session(attacker, target)
@@ -228,7 +228,7 @@ def test_stunned_combatant_dmcv_is_halved():
 
 
 def test_stunned_does_not_touch_ocv():
-    """6E2 p.106/p.39 halve DCV/DMCV/hit-location -- OCV is untouched."""
+    """6E2 p.104/p.37 halve DCV/DMCV/hit-location -- OCV is untouched."""
     attacker, target = _attacker_for_stun(), _target_for_stun(spd=4)
     session = _session(attacker, target)
     session = _stun(session, attacker, target)
@@ -239,7 +239,7 @@ def test_stunned_does_not_touch_ocv():
 
 
 def test_stunned_halves_the_placed_shot_hit_location_modifier():
-    """6E2 p.106: 'as do the modifiers for making Placed Shots against
+    """6E2 p.104: 'as do the modifiers for making Placed Shots against
     him' -- the OCV penalty an ATTACKER suffers for a Placed Shot against
     a Stunned target is itself halved (easier to aim precisely)."""
     attacker, target = _attacker_for_stun(), _target_for_stun(spd=4)
@@ -250,9 +250,9 @@ def test_stunned_halves_the_placed_shot_hit_location_modifier():
     assert mods.hit_location_factor == 0.5
 
     # Head shot ocvMod is -8 (tables.py::HIT_LOCATIONS); halved -> -4.
-    # Uses apply_hit_location_factor, NOT apply_cv_factor -- 6E2 p.106
+    # Uses apply_hit_location_factor, NOT apply_cv_factor -- 6E2 p.104
     # halves the modifier's magnitude unconditionally (a smaller
-    # penalty), unlike p.39's sign-aware "further penalty on an
+    # penalty), unlike p.37's sign-aware "further penalty on an
     # already-negative CV" rule apply_cv_factor implements. See
     # test_apply_cv_factor_and_apply_hit_location_factor_disagree_on_a_penalty
     # below for the two functions' diverging answer on the same input.
@@ -260,18 +260,18 @@ def test_stunned_halves_the_placed_shot_hit_location_modifier():
 
 
 # --------------------------------------------------------------------- #
-# The penalty survives into the recovery Phase (6E2 p.39) even though the
+# The penalty survives into the recovery Phase (6E2 p.37) even though the
 # `stunned` status id itself clears at the START of that Phase
 # (statuses.py::_is_stunned's documented early-clear behaviour).
 # --------------------------------------------------------------------- #
 
 def test_stunned_cv_penalty_still_applies_during_recovery_phase():
     """SPD 4 -> Phases at segments 3, 6, 9, 12 (tables.py
-    SPEED_TO_SEGMENTS). Session starts on Segment 12 (6E2 p.20, combat
+    SPEED_TO_SEGMENTS). Session starts on Segment 12 (6E2 p.18, combat
     begins Segment 12), so the hit lands on bob's own Phase. Advancing to
-    Segment 3 is bob's NEXT full Phase -- his recovery Phase (6E2 p.107).
+    Segment 3 is bob's NEXT full Phase -- his recovery Phase (6E2 p.105).
     The `stunned` status id clears there (see test_statuses.py's own
-    coverage of that edge), but the CV penalty must not: p.39 gives
+    coverage of that edge), but the CV penalty must not: p.37 gives
     Recovering-from-being-Stunned the SAME DCV 1/2 penalty."""
     from kirby_combat.statuses import STUNNED, statuses_for
 
@@ -296,7 +296,7 @@ def test_stunned_cv_penalty_still_applies_during_recovery_phase():
 def test_stunned_cv_penalty_clears_right_after_the_recovery_segment_ends():
     """The penalty clears from the very next Segment after the recovery
     Phase's own Segment (Segment 3) -- Segment 4 here -- NOT at bob's
-    NEXT full Phase (Segment 6). 6E2 p.107's own the hero example is what
+    NEXT full Phase (Segment 6). 6E2 p.105's own the hero example is what
     pins this: she is restored to full DCV in Segments 9, 10, AND 11,
     the whole stretch up to (but not including) her next Phase at
     Segment 12 -- not merely at Segment 12 itself. (An earlier version of
@@ -336,7 +336,7 @@ def test_stunned_cv_penalty_clears_right_after_the_recovery_segment_ends():
 # ``kirby_combat/pre_attacks/presence.py``)
 # ----------------------------------------------------------------------- #
 #
-# > 6E2 p.106, "Stunning": he stays Stunned and does nothing until his next
+# > 6E2 p.104, "Stunning": he stays Stunned and does nothing until his next
 # Phase, not even an Abort to a defensive Action; a man Stunned or recovering
 # from it takes no Actions and no Recoveries (bar the free Post-Segment 12 one),
 # cannot move, and is not affected by Presence Attacks; a Stunned man usually
@@ -387,7 +387,7 @@ def test_stunned_combatant_cannot_abort_to_dodge():
 
 
 def test_stunned_combatant_cannot_abort_to_block():
-    """6E2 p.106's parenthetical names Block explicitly by naming ANY
+    """6E2 p.104's parenthetical names Block explicitly by naming ANY
     'defensive Action' -- test the second reactive destination too, not
     just Dodge, so a narrower fix (e.g. gating only ``Dodge.declare``)
     cannot pass."""
@@ -404,15 +404,15 @@ def test_stunned_combatant_cannot_abort_to_block():
 
 # --------------------------------------------------------------------- #
 # The merge-blocker fix: the recovery window must not run one full Phase
-# too long. 6E2 p.107 hands over its own worked example -- run it
+# too long. 6E2 p.105 hands over its own worked example -- run it
 # verbatim rather than inventing a fixture that might accidentally avoid
 # the bug. See ``statuses.py::stunned_or_recovering_for``'s CORRECTED
 # WINDOW section and ``examples/raw_recover_from_stunned.py`` for the same example
 # driven end-to-end with printed output.
 # --------------------------------------------------------------------- #
 
-def test_ardwin_recovers_from_being_stunned_verbatim_6e2_p107():
-    """6E2 p.107: worked example, paraphrased: a DEX 20, SPD 3 hero Stunned in Segment 6 spends her Segment 8 Phase recovering, on DEX 20 (so a DEX 15 attacker in Segment 8 faces her full DCV); she can do nothing else until her Segment 12 Phase, but may Abort that Phase in Segments 8 (after her DEX), 9, 10 or 11.
+def test_ardwin_recovers_from_being_stunned_verbatim_6e2_p105():
+    """6E2 p.105: worked example, paraphrased: a DEX 20, SPD 3 hero Stunned in Segment 6 spends her Segment 8 Phase recovering, on DEX 20 (so a DEX 15 attacker in Segment 8 faces her full DCV); she can do nothing else until her Segment 12 Phase, but may Abort that Phase in Segments 8 (after her DEX), 9, 10 or 11.
 
     Asserted here: full DCV and Abort ALLOWED in Segments 9, 10, and 11
     -- the book is unambiguous there (no intra-Segment DEX-order
@@ -423,7 +423,7 @@ def test_ardwin_recovers_from_being_stunned_verbatim_6e2_p107():
     pins shut.
 
     Each Segment gets its OWN fresh session: the Segment 9 Abort gives up
-    her Segment 12 Phase and locks her out until it has passed (6E2 p.24,
+    her Segment 12 Phase and locks her out until it has passed (6E2 p.22,
     see ``tests/session/test_abort_expiry.py``), so reusing one session
     would make Segment 10's ``Dodge.declare`` fail on the WRONG
     precondition ("already aborted") instead of proving the
@@ -479,7 +479,7 @@ def test_unstunned_combatant_can_still_abort_to_dodge_and_block():
 
 
 def test_stunned_combatant_cannot_move():
-    """6E2 p.106: 'cannot move'. ``movement_reach`` stays a pure resolver
+    """6E2 p.104: 'cannot move'. ``movement_reach`` stays a pure resolver
     of Scene + Positions when ``session`` isn't passed (see its own
     docstring) -- this test is the one exercising the new, OPTIONAL
     session-aware path."""
@@ -638,7 +638,7 @@ def _pre_target(pre: int = 10):
 
 
 def test_stunned_target_is_unaffected_by_a_presence_attack():
-    """6E2 p.106: 'cannot be affected by Presence Attacks'. A roll that
+    """6E2 p.104: 'cannot be affected by Presence Attacks'. A roll that
     would ordinarily blow well past every tier on the table (PRE 25 ->
     5 dice, all 6s -> roll_total=30, target PRE=10 -> margin=20 ->
     'awed') is forced to 'no_effect' when `target_stunned=True`."""
@@ -683,8 +683,8 @@ def test_presence_attack_default_target_stunned_false_is_unaffected():
 # --------------------------------------------------------------------- #
 
 def test_stunned_combatant_still_receives_the_free_post_12_recovery():
-    """6E2 p.106: 'take no Recoveries (except his free Post-Segment 12
-    Recovery)'. 6E2 p.131: 'After Segment 12 each Turn, all characters
+    """6E2 p.104: 'take no Recoveries (except his free Post-Segment 12
+    Recovery)'. 6E2 p.129: 'After Segment 12 each Turn, all characters
     (even Stunned ones) get a free Post-Segment 12 Recovery.' MEASURED:
     this engine has no voluntary Recovery action at all
     (`encounter.py::_apply_post_12_recovery` applies to every combatant
@@ -724,7 +724,7 @@ def test_stunned_combatant_still_receives_the_free_post_12_recovery():
 
 
 def test_stunned_combatant_retains_grip_on_held_objects():
-    """6E2 p.106: 'Stunned characters typically retain their grip on
+    """6E2 p.104: 'Stunned characters typically retain their grip on
     objects they are holding.' MEASURED: already the default behaviour --
     this engine has no equipment/inventory model that anything could
     strip on a status change (no field on `HeroCombatant`/`HeroCombatState`
@@ -782,10 +782,10 @@ def test_stunned_combatant_retains_grip_on_held_objects():
 # halved and `Dodge.declare` was still refused -- the wider
 # `stunned_or_recovering_for` window (which both of those already read)
 # had NO status id of its own, so a status-panel consumer would show an
-# apparently-unconditioned fighter who inexplicably can't act. 6E2 p.39
+# apparently-unconditioned fighter who inexplicably can't act. 6E2 p.37
 # gives "Recovering from being Stunned" its own named condition-table row
 # (DCV 1/2, hit locations 1/2 -- same penalty as Stunned outright); 6E2
-# p.107 narrates the same window (recovering is all he does that Phase).
+# p.105 narrates the same window (recovering is all he does that Phase).
 # `RECOVERING_FROM_STUNNED` surfaces it.
 
 

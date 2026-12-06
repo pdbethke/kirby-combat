@@ -1,4 +1,4 @@
-"""TDD tests for AVAD / NND all-or-nothing defense resolution (6E1 p328)."""
+"""TDD tests for AVAD / NND all-or-nothing defense resolution (6E1 p326)."""
 from __future__ import annotations
 
 import pytest
@@ -142,7 +142,7 @@ def test_avad_tag_lacks_in_defense_tags():
 
 
 # ---------------------------------------------------------------------------
-# AVAD does STUN only (6E1 p328) unless it bought Does BODY (+1)
+# AVAD does STUN only (6E1 p326) unless it bought Does BODY (+1)
 # ---------------------------------------------------------------------------
 import dataclasses
 from kirby_combat.actions import resolve_attack

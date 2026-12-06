@@ -3,8 +3,8 @@
 The attack doors used to floor every attack at one whole die. A 1/2d6
 attack then drew a whole die AND its half die, and `compute_damage` read
 them as 1 1/2d6; a 0d6+1 attack drew a whole die it does not have and did
-1d6+1. Dice are written as whole dice, a half die and pips (6E2 p.99,
-the Damage Class table; the half die, p.100); an attack of 1/2d6 rolls
+1d6+1. Dice are written as whole dice, a half die and pips (6E2 p.97,
+the Damage Class table; the half die, p.98); an attack of 1/2d6 rolls
 one die and counts it as the half die, and an attack of +1 rolls nothing
 and does its pip.
 """
@@ -65,7 +65,7 @@ def test_whole_dice_are_unchanged():
 
 
 def test_a_half_die_killing_attack_does_at_most_three_body():
-    """1/2d6 Killing: a 6 on the one die is 3 BODY (6E2 p.100)."""
+    """1/2d6 Killing: a 6 on the one die is 3 BODY (6E2 p.98)."""
     taken = damage_taken(_bite(0, half=True), _bare(),
                          DiceValues(damage=[6], stun_multiplier=[1]),
                          _template(), distance_m=None)

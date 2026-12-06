@@ -1,4 +1,4 @@
-"""Lightning Reflexes (6E1 p.116) tests.
+"""Lightning Reflexes (6E1 p.114) tests.
 
 Fixtures build the Talent to the OBSERVED shape from real character files
 (project rule: characters come from the corpus, HDC is import-only -- so
@@ -67,7 +67,7 @@ def _c_with_hero(hero, *, dex: int) -> "HeroCombatant":
 
 
 def test_all_actions_bonus_applies_to_any_action():
-    """6E1 p.116: bought for all Actions, a group, or a single Action.
+    """6E1 p.114: bought for all Actions, a group, or a single Action.
     OPTIONID="ALL" is 52 of the 76 real instances."""
     hero = _hero_with_talent(optionid="ALL", levels=6,
                               option_alias="All Actions")
@@ -122,7 +122,7 @@ def test_allranged_scope_does_not_apply_to_hth():
 
 
 def test_bonus_applies_only_when_elected():
-    """6E1 p.116(c): taking the bonus forfeits the rest of the Phase, so it
+    """6E1 p.114(c): taking the bonus forfeits the rest of the Phase, so it
     is a choice, never applied silently. Exercised through
     `timeline.ordering_value` -- the function production actually calls to
     decide acting order -- rather than a since-deleted stand-in
@@ -140,7 +140,7 @@ def test_bonus_applies_only_when_elected():
 
 
 def test_effective_dex_beats_higher_printed_dex():
-    """6E1 p.116, verbatim example: DEX 16 with +6 Lightning Reflexes acts on 22, ahead of a man with DEX 20."""
+    """6E1 p.114, verbatim example: DEX 16 with +6 Lightning Reflexes acts on 22, ahead of a man with DEX 20."""
     quick = _c_with_hero(_hero_with_talent(optionid="ALL", levels=6), dex=16)
     rival = _c("rival", spd=4, dex=20)
     prov = build_provisional_order_for_segment([quick, rival], segment=3)
@@ -152,13 +152,13 @@ def test_effective_dex_beats_higher_printed_dex():
 
 
 def test_dex_roll_tie_break_uses_printed_dex_not_effective():
-    """THE guard for 6E1 p.116(a): his Agility Skill Rolls stay at 12- --
+    """THE guard for 6E1 p.114(a): his Agility Skill Rolls stay at 12- --
     a combatant who elects Lightning Reflexes still rolls its DEX-tie roll
     on PRINTED DEX, never the boosted effective DEX. Run through the real
     ordering path (not by calling `dex_roll_target` directly, which would
     only restate the contract, not exercise it): electing Lightning
     Reflexes can make two combatants' EFFECTIVE DEX tie (14+6 == 20) even
-    though their printed DEX differs. 6E1 p.116(a) says the DEX Roll must
+    though their printed DEX differs. 6E1 p.114(a) says the DEX Roll must
     still target printed DEX, so the tie-break margin must come out
     exactly as if no bonus had ever been added -- proving `resolve_acting_
     order` never lets `ordering_value`'s boosted number reach
@@ -187,7 +187,7 @@ def test_dex_roll_tie_break_uses_printed_dex_not_effective():
 
 
 def test_electing_lightning_reflexes_forbids_other_actions():
-    """6E1 p.116: nothing else: no movement, no acrobatics, no other Action in a Phase
+    """6E1 p.114: nothing else: no movement, no acrobatics, no other Action in a Phase
     where the character uses the bonus."""
     intent = ActionIntent("Shuriken", elect_lightning_reflexes=True)
     assert phase_restricted_to(intent) == "Shuriken"
@@ -217,7 +217,7 @@ def test_restriction_for_slot_matches_phase_restricted_to_for_single_scope():
 
 def test_restriction_for_slot_does_not_narrow_an_all_scope_elector():
     """An ALL-scope grant covers every Action -- electing it forfeits
-    nothing extra, so the Phase is not restricted (6E1 p.116(c))."""
+    nothing extra, so the Phase is not restricted (6E1 p.114(c))."""
     grant = LightningReflexesGrant(levels=6, option_id="ALL",
                                     option_alias="All Actions")
     slot = _slot(
@@ -245,8 +245,8 @@ def test_restriction_for_slot_is_none_when_not_electing():
 
 
 def test_restriction_for_slot_is_none_for_a_mental_intent():
-    """6E1 p.116(c) forfeits the Phase for a character who raises his DEX with Lightning Reflexes. A mental intent orders on EGO
-    (APG p.50, timeline.ordering_value) and never applies the bonus, even
+    """6E1 p.114(c) forfeits the Phase for a character who raises his DEX with Lightning Reflexes. A mental intent orders on EGO
+    (APG p.48, timeline.ordering_value) and never applies the bonus, even
     when a covering SINGLE grant exists and the intent elects it -- so
     nothing was increased, and nothing should be forfeited. Reproduces the
     telepath DEX 10 / EGO 30 scenario: `ordering_value` returns 30 (bonus

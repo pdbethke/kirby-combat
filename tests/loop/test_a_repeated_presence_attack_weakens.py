@@ -1,4 +1,4 @@
-"""Shouting at the same man again is worth less each time --- 6E2 p.140.
+"""Shouting at the same man again is worth less each time --- 6E2 p.138.
 
 Presence Attacks wear thin when repeated on the same people: each repeat is 1d6
 weaker (-1d6 the second time, -2d6 the third, and so on).
@@ -10,7 +10,7 @@ short of Dravik's PRE 20, so "no effect" was right each time; the dice were
 what was wrong.
 
 And when the dice are gone the shout is gone from the menu: a 0d6 Presence
-Attack can do nothing to anybody (6E2 p.139 needs a total of at least the
+Attack can do nothing to anybody (6E2 p.137 needs a total of at least the
 target's PRE), so offering it is a free action that buys nothing, which a
 chooser can take every Phase for ever.
 """
@@ -92,7 +92,7 @@ def _run(enc, chooser, phases):
 
 
 def test_each_repeat_at_the_same_man_rolls_a_die_fewer():
-    """PRE 30: 6d6, -1d6 in combat = 5d6; then 4d6, then 3d6 (6E2 p.140)."""
+    """PRE 30: 6d6, -1d6 in combat = 5d6; then 4d6, then 3d6 (6E2 p.138)."""
     enc = _encounter(_man("tom", "a", pre=30, dex=30), _man("virgil", "b", pre=15))
     enc = _run(enc, Shouts(), 12)
     dice = [p["dice"] for p in _presence_results(enc)]
@@ -134,7 +134,7 @@ def test_a_shout_with_no_dice_left_is_not_offered():
 
 
 def test_shouting_never_takes_the_whole_phase():
-    """6E2 p.25: a Presence Attack takes No Time, and is IN ADDITION to his
+    """6E2 p.23: a Presence Attack takes No Time, and is IN ADDITION to his
     action. A chooser that shouts whenever it may still spends every Phase
     on something else: one Presence Attack, then a real action, every
     Phase, until the shout runs out of dice."""

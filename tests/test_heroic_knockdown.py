@@ -1,16 +1,16 @@
-"""The Heroic template knocks men DOWN, not back (RULING F5, 6E2 p.114, p.116).
+"""The Heroic template knocks men DOWN, not back (RULING F5, 6E2 p.112, p.114).
 
-RULING F5 (controller, 2026-12-05): 6E2 p.116 has Heroic campaigns generally
-use Knockdown instead of Knockback, and p.114 recommends Knockdown only for
+RULING F5 (controller, 2026-12-05): 6E2 p.114 has Heroic campaigns generally
+use Knockdown instead of Knockback, and p.112 recommends Knockdown only for
 Heroic play. `RAW_HEROIC` had Knockback on and Knockdown off; the arsenal
 fight (seed 5) threw a man 8 m with one rifle hit.
 
-Knockdown (6E2 p.114) is an optional rule used with Hit Locations: a hit
+Knockdown (6E2 p.112) is an optional rule used with Hit Locations: a hit
 whose BODY at its location is an Impairing wound (over half his starting
-BODY, 6E2 p.113) makes him retreat and roll DEX or fall; a Disabling one
+BODY, 6E2 p.111) makes him retreat and roll DEX or fall; a Disabling one
 (over all of it) puts him down. RULING (implementer, batch C item 2): the
 Impairing and Disabling THRESHOLDS decide Knockdown whether or not the
-campaign applies the Impairing/Disabling EFFECTS (6E2 p.113-114 are separate
+campaign applies the Impairing/Disabling EFFECTS (6E2 p.111-112 are separate
 optional rules; Knockdown names only Hit Locations). With the effects off the
 row carries `knockdown` and no `wound`.
 
@@ -57,7 +57,7 @@ def test_the_heroic_template_uses_knockdown_not_knockback():
     assert RAW_HEROIC.use_knockback is False
     assert RAW_HEROIC.use_knockdown is True
     assert CombatTemplate.by_name("6e-heroic") is RAW_HEROIC
-    # The superheroic template keeps Knockback (6E2 p.114: superheroic
+    # The superheroic template keeps Knockback (6E2 p.112: superheroic
     # campaigns should use Knockback).
     assert CombatTemplate.by_name("6e-superheroic").use_knockback is True
 
@@ -80,7 +80,7 @@ def test_a_disabling_hit_puts_him_down_by_knockdown_not_knockback():
 
 
 def test_an_impairing_hit_is_a_dex_roll_or_fall():
-    """12 BODY x 1/2 = 6, over half his 10: Impairing, DEX Roll (6E2 p.114)."""
+    """12 BODY x 1/2 = 6, over half his 10: Impairing, DEX Roll (6E2 p.112)."""
     kept, _, row = _shoot(_fight(), "Leg", [3, 3, 3, 3], [[1, 2, 3]])
     assert row[KNOCKDOWN]["fell"] is False and row[KNOCKDOWN]["roll"] == 6
     assert PRONE not in statuses_for(kept, "hit")

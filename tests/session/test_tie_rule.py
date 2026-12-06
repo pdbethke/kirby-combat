@@ -1,4 +1,4 @@
-"""TieRule tests: campaign-selectable DEX-tie resolution (6E2 p.21)."""
+"""TieRule tests: campaign-selectable DEX-tie resolution (6E2 p.19)."""
 from fixtures.synthetic_hero import synthetic_combatant
 
 from kirby_combat.session.tie_rule import TieRule, dex_roll_target
@@ -20,7 +20,7 @@ def _c(
 
 
 def test_dex_roll_winner_is_the_one_who_makes_it_by_most():
-    """6E2 p.21: whoever makes his DEX Roll by more goes first."""
+    """6E2 p.19: whoever makes his DEX Roll by more goes first."""
     a = _c("alice", spd=4, dex=20, int_=10)   # target 13-
     b = _c("bob",   spd=4, dex=20, int_=10)
     rolls = iter([[3, 3, 3], [5, 5, 5]])      # alice makes by 4, bob by 0
@@ -59,7 +59,7 @@ def test_dex_roll_target_comes_from_the_canon_primitive():
 
 
 def test_int_then_pre_is_selectable():
-    """The GM's opt-out from 6E2 p.21, now an explicit campaign setting."""
+    """The GM's opt-out from 6E2 p.19, now an explicit campaign setting."""
     a = _c("alice", spd=4, dex=15, int_=10, ego=18)
     b = _c("bob",   spd=4, dex=15, int_=18, ego=10)
     slots = build_acting_order_for_segment(
@@ -68,7 +68,7 @@ def test_int_then_pre_is_selectable():
 
 
 def test_the_raw_templates_tie_rule_is_the_dex_roll():
-    """6E2 p.21's rule is the contested roll; INT->PRE is the opt-out."""
+    """6E2 p.19's rule is the contested roll; INT->PRE is the opt-out."""
     assert RAW_SUPERHEROIC.tie_rule is TieRule.DEX_ROLL
     assert RAW_HEROIC.tie_rule is TieRule.DEX_ROLL
 
@@ -87,7 +87,7 @@ def test_random_is_not_a_book_rule_but_still_deterministic_under_test():
 
 
 def test_dex_roll_target_takes_printed_dex_as_a_bare_int():
-    """6E1 p.116: his Agility Skill Rolls stay at 12- -- Lightning
+    """6E1 p.114: his Agility Skill Rolls stay at 12- -- Lightning
     Reflexes' effective-DEX boost must never reach this function, only
     the plain characteristic. `dex_roll_target` takes printed DEX as a
     bare int (not a combatant) precisely so there is no field on a

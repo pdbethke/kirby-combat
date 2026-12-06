@@ -1,6 +1,6 @@
 """BODY that gets through costs STUN, whatever the defenses did to the STUN.
 
-6E2 p.105: Normal or Killing, every point of BODY that gets through his
+6E2 p.103: Normal or Killing, every point of BODY that gets through his
 defenses also costs him 1 STUN. The book's own example is the brick, PD
 40 with 5 of it Resistant, shot for 10 BODY / 30 STUN: he would take 5 BODY and
 no STUN, but since BODY got through he takes at least 1 STUN per BODY, so 5
@@ -29,7 +29,7 @@ from kirby_combat.template import CombatTemplate
 
 
 class Ones:
-    """Every die a one: the to-hit is a 3 (always hits, 6E2 p.37), each
+    """Every die a one: the to-hit is a 3 (always hits, 6E2 p.35), each
     killing die is 1 BODY and the STUN Multiplier's half die is 1."""
 
     def roll_dice(self, n: int, sides) -> list[int]:
@@ -91,7 +91,7 @@ def test_body_through_no_resistant_defense_costs_that_much_stun():
     none of the BODY. He takes 4 BODY, so he takes 4 STUN."""
     result, vitals, payload = _shot(pd=35, rpd=0)
     assert payload["body_dealt"] == 4
-    assert payload["stun_dealt"] == 4, "6E2 p.105: 1 STUN per BODY taken"
+    assert payload["stun_dealt"] == 4, "6E2 p.103: 1 STUN per BODY taken"
     assert [(e.stun, e.body) for e in vitals] == [(-4, -4)]
     assert result.session.combatants["harlow"].current_stun == 56
 
@@ -103,7 +103,7 @@ def test_the_floor_never_lowers_stun_that_got_through_anyway():
 
 
 def test_no_body_through_is_no_floor():
-    """Resistant 10 stops every BODY, so nothing is owed (6E2 p.105 is
+    """Resistant 10 stops every BODY, so nothing is owed (6E2 p.103 is
     BODY "that gets through")."""
     _, vitals, payload = _shot(pd=35, rpd=10)
     assert (payload["stun_dealt"], payload["body_dealt"]) == (0, 0)

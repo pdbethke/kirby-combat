@@ -13,7 +13,7 @@ from tests.fixtures.synthetic_hero import synthetic_combatant
 def _scripted_roller():
     """A DEX_ROLL roller that returns a fixed, non-tie-breaking result.
 
-    RAW_SUPERHEROIC.tie_rule is TieRule.DEX_ROLL (6E2 p.21's default), so
+    RAW_SUPERHEROIC.tie_rule is TieRule.DEX_ROLL (6E2 p.19's default), so
     `resolve_acting_order` calls `roller` once per combatant regardless of
     whether any DEX tie actually exists. None of these tests' fixtures
     share a DEX value, so the actual roll never decides anything -- a
@@ -62,7 +62,7 @@ def _scene_order_ids(encounter):
 
 def _encounter(*, acts_first, segment):
     """Blocker DEX 10, attacker DEX 25 -- deliberately the LOWER DEX, so a
-    pass proves Block priority (6E2 p.60) and cannot be ordinary DEX
+    pass proves Block priority (6E2 p.58) and cannot be ordinary DEX
     ordering in disguise."""
     return Encounter(
         id="e1", segment=segment, acts_first=acts_first,
@@ -76,14 +76,14 @@ def test_advancing_within_a_turn_increments_the_segment():
 
 
 def test_segment_12_wraps_to_segment_1_of_the_next_turn():
-    """6E2 p.18: a Turn consists of 12 Segments."""
+    """6E2 p.16: a Turn consists of 12 Segments."""
     e = Encounter(id="e1", turn=1, segment=12)
     nxt = e.advance_segment(roller=None)
     assert (nxt.turn, nxt.segment) == (2, 1)
 
 
 def test_a_new_encounter_starts_on_segment_12():
-    """6E2 p.20: combat always begins on Segment 12."""
+    """6E2 p.18: combat always begins on Segment 12."""
     assert Encounter(id="e1").segment == 12
 
 
@@ -94,7 +94,7 @@ def test_advance_returns_a_new_encounter_and_does_not_mutate():
 
 
 def test_an_encounter_can_exist_with_no_sessions():
-    """6E2 p.8 allows a precisely-timed sequence that is not a fight
+    """6E2 p.6 allows a precisely-timed sequence that is not a fight
     (or another sequence that must be run step by step)."""
     assert Encounter(id="e1").sessions == []
 
@@ -130,7 +130,7 @@ def test_the_campaigns_tie_rule_reaches_the_sort():
 
 def test_a_different_tie_rule_produces_a_different_order():
     """Proves the template is actually consulted: swapping the campaign's
-    tie_rule to TieRule.DEX_ROLL (6E2 p.21's book default) for the same
+    tie_rule to TieRule.DEX_ROLL (6E2 p.19's book default) for the same
     tied combatants flips the order relative to the INT_THEN_PRE test
     above -- if `acting_order` ignored the template and always used
     whatever `build_acting_order_for_segment`'s own default is, this
@@ -212,7 +212,7 @@ def test_run_segment_writes_the_resolved_order_onto_each_session():
 
 
 def test_the_order_is_scene_wide_across_two_sessions():
-    """6E2 p.18 counts DEX among the characters with a Phase in the
+    """6E2 p.16 counts DEX among the characters with a Phase in the
     Segment; it does not partition by fight. DEX values interleave
     across the two sessions, so a fight-partitioned order would group
     them and fail."""
@@ -248,7 +248,7 @@ def test_run_segment_honors_the_campaigns_tie_rule():
     accident via EGO ordering.
 
     The campaign's template sets TieRule.INT_THEN_PRE ("highest INT acts
-    first", 6E2 p.21) -> bob first. If `run_segment` ignored `campaign`
+    first", 6E2 p.19) -> bob first. If `run_segment` ignored `campaign`
     and fell back to `self.template or RAW_SUPERHEROIC`
     (RAW_SUPERHEROIC.tie_rule is TieRule.DEX_ROLL), the scripted roller
     below returns an identical roll for every combatant, so DEX_ROLL ties
@@ -283,7 +283,7 @@ def test_run_segment_honors_the_campaigns_tie_rule():
 
 
 def test_a_recorded_block_priority_orders_the_blocker_first():
-    """6E2 p.60, "ACTING FIRST": a successful Block lets the blocker act
+    """6E2 p.58, "ACTING FIRST": a successful Block lets the blocker act
     first "regardless of relative DEX". Blocker is DEX 10, attacker DEX
     25 -- the LOWER DEX -- so a pass cannot be ordinary DEX ordering."""
     enc = _encounter(acts_first={"blocker": "attacker"}, segment=3)
@@ -292,7 +292,7 @@ def test_a_recorded_block_priority_orders_the_blocker_first():
 
 
 def test_the_priority_is_consumed_after_the_shared_segment():
-    """6E2 p.60: the priority buys the ONE shared Segment, not a standing
+    """6E2 p.58: the priority buys the ONE shared Segment, not a standing
     advantage -- `consume_block_priority` must spend it."""
     enc = _encounter(acts_first={"blocker": "attacker"}, segment=3)
     after = enc.run_segment(roller=_scripted_roller())
@@ -340,7 +340,7 @@ def _only_combatant(encounter):
 
 
 def test_leaving_segment_12_gives_every_combatant_a_recovery():
-    """6E2 p.131: all characters get a free Post-Segment 12 Recovery."""
+    """6E2 p.129: all characters get a free Post-Segment 12 Recovery."""
     session = _session_with_vitals("s", current_stun=10, current_end=10)
     enc = Encounter(id="e1", segment=12, sessions=[session])
 
@@ -352,7 +352,7 @@ def test_leaving_segment_12_gives_every_combatant_a_recovery():
 
 
 def test_a_ko_d_combatant_still_recovers():
-    """6E2 p.131 says "even Stunned ones" explicitly, so do not filter on
+    """6E2 p.129 says "even Stunned ones" explicitly, so do not filter on
     consciousness. The engine DOES compute a Stunned condition distinct
     from KO (`resolution/status.py`'s `determine_status_changes`:
     `stun_dealt > con`, independent of the `stun_after <= 0` Knocked Out
@@ -401,7 +401,7 @@ def test_post_12_recovery_emits_a_recovery_taken_event_per_combatant():
     out = enc.advance_segment(roller=None)
 
     events = out.sessions[0].event_log
-    # 6E2 p.131's Post-Segment 12 Recovery is emitted first (it belongs
+    # 6E2 p.129's Post-Segment 12 Recovery is emitted first (it belongs
     # to Segment 12 finishing), THEN the SegmentAdvanced that moves the
     # clock onto the new Turn's Segment 1 -- see
     # `test_segment_advanced_is_recorded_after_post_12_recovery` for the
@@ -428,7 +428,7 @@ def test_advancing_a_segment_is_recorded_on_each_session():
 
 
 def test_the_segment_12_wrap_is_recorded_with_the_new_turn():
-    """6E2 p.18: a Turn is 12 Segments, so advancing past 12 wraps."""
+    """6E2 p.16: a Turn is 12 Segments, so advancing past 12 wraps."""
     enc = _encounter_with_two_sessions(segment=12, turn=1)
     out = enc.advance_segment(roller=None)
     evt = [e for e in out.sessions[0].event_log
@@ -451,7 +451,7 @@ def test_segment_advanced_is_recorded_after_post_12_recovery():
     """Ordering decision (deliberate, pinned): on the Segment-12 wrap,
     RecoveryTaken is logged BEFORE SegmentAdvanced.
 
-    6E2 p.131 names it "POST-Segment 12 Recovery": the free Recovery is a
+    6E2 p.129 names it "POST-Segment 12 Recovery": the free Recovery is a
     consequence of Segment 12 finishing, so it belongs to the segment
     that is ENDING, not the Turn/Segment 1 that is beginning. Recording
     RecoveryTaken first keeps a replayer's "what segment was this
@@ -487,7 +487,7 @@ def test_post_12_recovery_uses_the_campaigns_resolved_template():
 
 def _encounter_for_block_chain(segment=3):
     """Blocker DEX 10, attacker DEX 25 -- deliberately the LOWER DEX, so
-    the blocker acting first proves 6E2 p.60's "regardless of relative
+    the blocker acting first proves 6E2 p.58's "regardless of relative
     DEX" priority and cannot be ordinary DEX ordering in disguise."""
     return Encounter(
         id="e1", segment=segment,
@@ -512,7 +512,7 @@ def test_a_recorded_block_reaches_encounter_acts_first_and_blocker_acts_first():
     Block via `resolve_block_in_session`, merge its returned priority
     into `Encounter.acts_first`, run a real Segment, and assert the
     blocker -- DEX 10 against the attacker's DEX 25 -- acts first. 6E2
-    p.60, "ACTING FIRST": a character who Blocks goes first whatever the DEX
+    p.58, "ACTING FIRST": a character who Blocks goes first whatever the DEX
     when he and the attacker share a Segment. A test that only asserted the
     dict merged would pass even if `run_segment` never consumed it -- this
     asserts on the acting
@@ -542,7 +542,7 @@ def test_a_recorded_block_reaches_encounter_acts_first_and_blocker_acts_first():
 
 
 def test_block_priority_holds_even_if_the_attacker_declares_no_attack():
-    """6E2 p.60 (paraphrased): the priority holds whether or not the
+    """6E2 p.58 (paraphrased): the priority holds whether or not the
     attacker attacks him again -- so it must survive into a Segment where the
     attacker's declared intent (if any) is not an attack on the blocker
     at all. `intents={}` here means NEITHER combatant has declared
@@ -572,7 +572,7 @@ def test_block_priority_holds_even_if_the_attacker_declares_no_attack():
 def test_record_block_priority_merges_onto_carried_state():
     """Unlike `run_segment(acts_first=...)` (explicit argument overrides),
     `record_block_priority` MERGES: a Block just recorded is additive to
-    whatever priority the Encounter already carries (6E2 p.60 -- the
+    whatever priority the Encounter already carries (6E2 p.58 -- the
     benefit is carried state, not a per-call snapshot)."""
     enc = Encounter(id="e1", acts_first={"other_blocker": "other_attacker"})
     out = enc.record_block_priority({"blocker": "attacker"})
@@ -592,7 +592,7 @@ def test_record_block_priority_is_a_noop_for_a_failed_block():
 
 
 # ---------------------------------------------------------------------------
-# 6E2 p.60's priority survives a rehydration
+# 6E2 p.58's priority survives a rehydration
 # ---------------------------------------------------------------------------
 
 def _rebuilt_from_the_log(session):
@@ -624,7 +624,7 @@ def _blocked(session):
 
 def test_a_successful_block_puts_its_priority_in_the_log():
     """THE DEFECT. `Encounter.acts_first` was a field and nothing else, so
-    the one piece of fight state 6E2 p.60 creates was carried by no event.
+    the one piece of fight state 6E2 p.58 creates was carried by no event.
     A consumer that rebuilds the Encounter from a session's own timeline
     between steps held an empty mapping."""
     session = _blocked(_session("s", [("blocker", 10), ("attacker", 25)]))
@@ -651,7 +651,7 @@ def test_a_failed_block_earns_nothing_and_says_nothing():
 
 def test_a_fight_rebuilt_from_its_log_resolves_the_same_order():
     """The claim that matters. The blocker is DEX 10 against the
-    attacker's DEX 25 and acts first anyway (6E2 p.60) --- in the fight
+    attacker's DEX 25 and acts first anyway (6E2 p.58) --- in the fight
     that ran AND in the fight rebuilt from nothing but its rows.
 
     The rebuilt Encounter is constructed the way a consumer constructs
@@ -674,7 +674,7 @@ def test_a_fight_rebuilt_from_its_log_resolves_the_same_order():
 
 
 def test_the_priority_is_spent_by_the_shared_segment_in_the_replay_too():
-    """6E2 p.60 gives ONE shared Segment, not a standing advantage --- and
+    """6E2 p.58 gives ONE shared Segment, not a standing advantage --- and
     the spend has to be in the replay as well, or the rebuilt fight keeps
     an advantage the live one used up. `ActingOrderResolved` IS the
     spend: no second event states the same rule."""

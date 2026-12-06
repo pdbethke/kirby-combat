@@ -1,12 +1,12 @@
 """Two men do not end a move on one spot.
 
 The book has no general rule against sharing a space, but it never puts
-two bodies at one point. 6E2 p.56: Hand-To-Hand Combat is a fight between two
+two bodies at one point. 6E2 p.54: Hand-To-Hand Combat is a fight between two
 men within Reach of each other, and Reach is "1 meter around himself"; so men
-in contact, grappling included, stand up to a metre apart. 6E2 p.31:
+in contact, grappling included, stand up to a metre apart. 6E2 p.29:
 Teleporting onto an occupied point is a mishap, and into a solid object he is
 moved, as a safety rule, to the nearest space to the target point he fits into.
-Running into a man on purpose is a Move Through (p.72), an attack.
+Running into a man on purpose is a Move Through (p.70), an attack.
 
 The engine set a man's own position as the destination of a move toward
 him, so a closing fighter finished standing on the man he closed on, and
@@ -16,7 +16,7 @@ PETER'S RULING (2026-10-31), from those pages:
 1. A move toward a man stops within the mover's Reach of him.
 2. No move ends within `placement.PERSONAL_SPACE_M` (1m, base Reach) of
    another combatant: it ends at the nearest free spot short of it, as
-   p.31's safety system does, without the damage.
+   p.29's safety system does, without the damage.
 """
 from __future__ import annotations
 

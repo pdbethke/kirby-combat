@@ -24,7 +24,7 @@ def test_pushing_nothing_contributes_nothing():
 
 
 def test_the_books_worked_example_push_costs_one_end_per_point():
-    # 6E2 p136 works a Push of STR 30 up to STR 40 and prices the whole use
+    # 6E2 p134 works a Push of STR 30 up to STR 40 and prices the whole use
     # at 13 END: 3 for using STR 30 normally, plus 10 for the 10 points
     # Pushed. Only the second half is this module's to answer -- the base
     # END for an ability's normal use is not Pushing's rule -- so that is

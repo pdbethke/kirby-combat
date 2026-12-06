@@ -2,7 +2,7 @@
 
 The engine recomputed an attack's END from its Active Points and knew
 Reduced Endurance only as "on", so every ½ END power cost NOTHING: 186 of
-the 2,585 attacks in the local character library. 6E1 p.347: "½ END
+the 2,585 attacks in the local character library. 6E1 p.345: "½ END
 Reduced Endurance ... costs 1 END per 20 Active Points", the Advantage
 itself excluded. Two more kinds disagreed with Hero Designer: Charges that
 also Cost Endurance (they pay END too) and the slots of a Multipower whose
@@ -86,7 +86,7 @@ def test_a_hand_stated_attack_still_prices_from_its_points():
 
 def _rifle():
     """The dodger's rifle in small: a Multipower whose reserve carries the
-    Charges, two blast slots under it (6E1 p.409)."""
+    Charges, two blast slots under it (6E1 p.407)."""
     from kirby_cost.io.build_json import build_from_json
 
     return build_from_json({
@@ -106,7 +106,7 @@ def _rifle():
 
 
 def test_the_slots_of_a_charged_multipower_share_its_charges_and_pay_no_end():
-    """6E1 p.409: a Multipower's Charges belong to the reserve, shared by all the slots together, not that many for each slot; p.403: the slots cost no END. The slots had no Charges at all here, so they
+    """6E1 p.407: a Multipower's Charges belong to the reserve, shared by all the slots together, not that many for each slot; p.401: the slots cost no END. The slots had no Charges at all here, so they
     fired without limit, and paid full END."""
     from kirby_combat.charges import charge_pool
 

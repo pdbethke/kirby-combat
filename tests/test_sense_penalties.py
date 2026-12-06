@@ -1,11 +1,11 @@
-"""The "inability to sense an opponent" CV penalties — 6E2 p.9 / p.127.
+"""The "inability to sense an opponent" CV penalties — 6E2 p.7 / p.125.
 
 These tests pin the rule that governs the whole sense-affecting family
 (Flash, Darkness, Invisibility): a character who cannot perceive an
 opponent with a Targeting Sense fights at reduced CV, and a Nontargeting
 PER Roll mitigates that **against one opponent only**.
 
-The blind man example (6E2 p.9) is the case that forces the design. Its
+The blind man example (6E2 p.7) is the case that forces the design. Its
 numbers are asserted end-to-end in ``examples/raw_blinded_per_opponent.py``; what is
 pinned here is the seam those numbers come out of.
 """
@@ -71,18 +71,18 @@ def test_omitting_against_keeps_todays_behaviour():
 
 
 # ---------------------------------------------------------------------------
-# 6E2 p.9 — the standard "lack of Targeting Sense" modifiers
+# 6E2 p.7 — the standard "lack of Targeting Sense" modifiers
 # ---------------------------------------------------------------------------
 
 def test_unperceiving_combatant_is_half_ocv_half_dcv_in_hth():
-    """6E2 p.9 halves both OCV and DCV in hand-to-hand combat."""
+    """6E2 p.7 halves both OCV and DCV in hand-to-hand combat."""
     s = _blind(_session())
     assert effective_ocv_for(s, "blind", against="heard", combat_type="hth") == 4
     assert effective_dcv_for(s, "blind", against="heard", combat_type="hth") == 4
 
 
 def test_unperceiving_combatant_is_zero_ocv_half_dcv_at_range():
-    """6E2 p.9 drops OCV to zero and halves DCV at Range.
+    """6E2 p.7 drops OCV to zero and halves DCV at Range.
 
     This is the first source in the engine to produce a 0.0 CV factor --
     the branch ``fold_cv`` applies last of all.
@@ -93,7 +93,7 @@ def test_unperceiving_combatant_is_zero_ocv_half_dcv_at_range():
 
 
 def test_zero_ocv_wins_over_a_simultaneous_halving():
-    """6E2 p.39 applies a reduction of OCV to 0 as the very last step.
+    """6E2 p.37 applies a reduction of OCV to 0 as the very last step.
 
     Composed with any other active factor the answer is still 0, never a
     halved 0 or a 0 that a later halving turns into something else.
@@ -105,11 +105,11 @@ def test_zero_ocv_wins_over_a_simultaneous_halving():
 
 
 # ---------------------------------------------------------------------------
-# Only a TARGETING Sense counts (6E2 p.9)
+# Only a TARGETING Sense counts (6E2 p.7)
 # ---------------------------------------------------------------------------
 
 def test_flash_to_a_nontargeting_sense_costs_no_cv():
-    """6E2 p.9 attaches the penalty to having NO Targeting Sense that
+    """6E2 p.7 attaches the penalty to having NO Targeting Sense that
     reaches the opponent. It names Hearing as Nontargeting for a normal
     human, so a Hearing Flash blinds nothing that aims.
     """
@@ -131,7 +131,7 @@ def test_penalty_lifts_when_the_flash_recovers():
 
 
 # ---------------------------------------------------------------------------
-# THE BLIND CASE (6E2 p.9) — mitigation is per-opponent, and a FLAT -1 DCV
+# THE BLIND CASE (6E2 p.7) — mitigation is per-opponent, and a FLAT -1 DCV
 # ---------------------------------------------------------------------------
 
 def _corvin_hears_dunmar(session):
@@ -146,7 +146,7 @@ def _corvin_hears_dunmar(session):
 
 
 def test_corvin_against_dunmar_is_minus_one_dcv_half_ocv_in_hth():
-    """Against the one opponent he heard, 6E2 p.9 puts him at -1 DCV and
+    """Against the one opponent he heard, 6E2 p.7 puts him at -1 DCV and
     half OCV hand-to-hand. -1 is a FLAT modifier, not a second halving:
     8 DCV becomes 7, not 4 and not 2.
     """
@@ -156,7 +156,7 @@ def test_corvin_against_dunmar_is_minus_one_dcv_half_ocv_in_hth():
 
 
 def test_corvin_against_dunmar_is_full_dcv_half_ocv_at_range():
-    """At Range against that same opponent, 6E2 p.9 gives him FULL DCV and
+    """At Range against that same opponent, 6E2 p.7 gives him FULL DCV and
     half OCV. Full -- the halving is gone, not softened."""
     s = _corvin_hears_dunmar(_blind(_session()))
     assert effective_dcv_for(s, "blind", against="heard", combat_type="ranged") == 8
@@ -164,7 +164,7 @@ def test_corvin_against_dunmar_is_full_dcv_half_ocv_at_range():
 
 
 def test_corvin_against_everyone_else_is_still_a_sitting_duck():
-    """6E2 p.9 leaves the unmitigated penalties in force against everyone
+    """6E2 p.7 leaves the unmitigated penalties in force against everyone
     he did not hear. The same combatant, the same Segment, different CVs
     per opponent -- the constraint that forces the seam to be
     per-opponent at all.
@@ -187,7 +187,7 @@ def test_a_failed_per_roll_mitigates_nothing():
 
 
 def test_mitigation_expires_at_the_start_of_the_observers_next_phase():
-    """6E2 p.9 ends the benefit at the start of the character's next
+    """6E2 p.7 ends the benefit at the start of the character's next
     Phase; keeping it costs another Half Phase Action and another
     successful roll.
     """
@@ -215,7 +215,7 @@ def test_mitigation_does_not_leak_between_observers():
 # ---------------------------------------------------------------------------
 
 def test_stunned_and_unperceiving_halve_once():
-    """RULING F14 (6E2 p.37, codex p.39): halved ONCE however many halving
+    """RULING F14 (6E2 p.37): halved ONCE however many halving
     modifiers apply: 8 -> 4. This asserted 8 -> 4 -> 2, the sequential
     composition F14 supersedes."""
     from kirby_combat.cv_modifiers import CombatValue, fold_cv
@@ -223,7 +223,7 @@ def test_stunned_and_unperceiving_halve_once():
 
 
 def test_the_half_phase_action_is_recorded_on_the_log():
-    """6E2 p.9 makes the PER Roll a Half Phase Action; the log has to show
+    """6E2 p.7 makes the PER Roll a Half Phase Action; the log has to show
     it was spent, or a driver cannot charge for it."""
     s = _corvin_hears_dunmar(_blind(_session()))
     declared = [e for e in s.event_log
@@ -264,7 +264,7 @@ def test_a_stat_block_combatant_is_blinded_too():
     """Only a build-backed combatant has ``senses()``. Treating the absence
     as "nothing blocks him" made the whole rule a no-op for stat blocks --
     every example script, much of this suite, and any driver working from a
-    flat stat block. The fallback is 6E2 p.9's normal human: Sight is the
+    flat stat block. The fallback is 6E2 p.7's normal human: Sight is the
     only Targeting Sense.
     """
     s = _statblock_session()

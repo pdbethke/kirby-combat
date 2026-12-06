@@ -2,7 +2,7 @@
 
 Stretching factor verified against Main6E.hdt: LVLCOST="1" LVLVAL="1"
 → 1 CP per 1 metre of Stretching → LEVELS = metres of stretch.
-Total combat reach = BASE_REACH_M (1m, 6E2 p56 / 6E2 p40 / 6E1 p231)
+Total combat reach = BASE_REACH_M (1m, 6E2 p54 / 6E2 p38 / 6E1 p229)
 + LEVELS * 1.0 m/level.
 Evidence: Ravel.hdc LEVELS="8" → 8m stretch + 1m base = 9m total reach.
 """
@@ -25,8 +25,8 @@ class _Pow:
     @property
     def range_value(self) -> int:
         """kirby-cost's maximum Range (0.44.0 reads it): -1 for a mental
-        power's Line Of Sight (6E1 p.346), 0 for No Range, else 10m a base
-        point (6E1 p.131)."""
+        power's Line Of Sight (6E1 p.344), 0 for No Range, else 10m a base
+        point (6E1 p.129)."""
         mods = {getattr(m, "xmlid", "") for m in self.assigned_modifiers}
         if self.xmlid in ("EGOATTACK", "MENTALBLAST", "MINDCONTROL",
                           "MENTALILLUSIONS", "TELEPATHY", "MINDSCAN"):
@@ -35,7 +35,7 @@ class _Pow:
             return 0
         if (self.xmlid in ("HKA", "HA", "HANDTOHANDATTACK", "KILLINGATTACKHTH")
                 and "RANGED" not in mods):
-            return 0                           # a plain HTH kind (6E1 p.131)
+            return 0                           # a plain HTH kind (6E1 p.129)
         return 10 * int(self.active_cost or self.levels * 5)
 
 
@@ -71,7 +71,7 @@ def _combatant(*, powers=None, cv=None):
 
 
 def test_melee_attack_is_not_ranged_and_reach_is_base_1m():
-    # 6E2 p56 sets a character's base Reach at one metre; 6E1 p231 agrees
+    # 6E2 p54 sets a character's base Reach at one metre; 6E1 p229 agrees
     # for the no-Growth case.
     # Was 2.0, an uncited hex-adjacency inference.
     c = _combatant(powers=[_Pow("HANDTOHANDATTACK", "Punch", levels=8)])
@@ -88,7 +88,7 @@ def test_ranged_attack_is_ranged():
 
 def test_stretching_extends_reach():
     # LVLCOST="1" LVLVAL="1" in Main6E.hdt → 1 CP per 1m → _STRETCH_M_PER_LEVEL = 1.0
-    # 3 levels → reach = 1 (base Reach, 6E2 p56) + 3*1.0 = 4.0 m
+    # 3 levels → reach = 1 (base Reach, 6E2 p54) + 3*1.0 = 4.0 m
     c = _combatant(powers=[
         _Pow("HANDTOHANDATTACK", "Punch", levels=8),
         _Pow("STRETCHING", "Stretch", levels=3),
@@ -98,7 +98,7 @@ def test_stretching_extends_reach():
 
 
 def test_combat_stats_carries_base_reach():
-    # 6E2 p56 sets base Reach at one metre (6E2 p40, 6E1 p231 agree), so 3 levels of
+    # 6E2 p54 sets base Reach at one metre (6E2 p38, 6E1 p229 agree), so 3 levels of
     # Stretching give 4.0m and a bare character 1.0m.
     c_stretch = _combatant(powers=[_Pow("STRETCHING", "Stretch", levels=3)])
     assert c_stretch.combat_stats().reach_m == 4.0

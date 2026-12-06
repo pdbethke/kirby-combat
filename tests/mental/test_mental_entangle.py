@@ -1,4 +1,4 @@
-"""Mental Entangle is 6E1 p.219's Mental Paralysis: counted BODY, MD per die."""
+"""Mental Entangle is 6E1 p.217's Mental Paralysis: counted BODY, MD per die."""
 import pytest
 
 from kirby_combat.mental.mental_entangle import roll_mental_paralysis
@@ -27,13 +27,13 @@ def _target(md: int = 0):
 
 
 def test_body_is_the_normal_damage_count_not_the_pips():
-    """6E1 p.217 + 6E2 p.100: 1 -> 0, 2-5 -> 1, 6 -> 2."""
+    """6E1 p.215 + 6E2 p.98: 1 -> 0, 2-5 -> 1, 6 -> 2."""
     r = roll_mental_paralysis(_mentalist(), _target(), [1, 4, 6, 6])
     assert r.body == 5
 
 
 def test_the_targets_mental_defense_does_not_reduce_it():
-    """6E1 p.219: MD "offers no other protection against" Mental Paralysis."""
+    """6E1 p.217: MD "offers no other protection against" Mental Paralysis."""
     assert roll_mental_paralysis(_mentalist(), _target(md=20), [4, 4, 4]).body == 3
 
 

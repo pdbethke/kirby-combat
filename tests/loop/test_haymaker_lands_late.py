@@ -1,4 +1,4 @@
-"""A Haymaker lands at the very end of the next Segment, +4 DC (6E2 p.70, p.73).
+"""A Haymaker lands at the very end of the next Segment, +4 DC (6E2 p.68, p.69).
 
 Before this, Haymaker was a declaration whose +4 DC and -5 DCV nothing read
 (`modifiers_for_pending_attack` had no caller outside its tests): it cost a
@@ -21,7 +21,7 @@ X, Y = Side.named("x"), Side.named("y")
 
 
 class Ones(RandomRoller):
-    """Every die shows 1: every Attack Roll hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
@@ -116,7 +116,7 @@ def test_he_is_at_minus_five_dcv_while_he_winds_up():
 
 
 def test_aborting_to_a_defence_ruins_it():
-    """6E2 p.70: he may Abort in the Segment it goes off, which spoils the Haymaker."""
+    """6E2 p.68: he may Abort in the Segment it goes off, which spoils the Haymaker."""
     events = _run(Script(own={("a", 2): "haymaker:strike:b", ("b", 3): "strike:a"},
                          react={("a", 3): "dodge"}))
     assert not _attacks_by_a(events)

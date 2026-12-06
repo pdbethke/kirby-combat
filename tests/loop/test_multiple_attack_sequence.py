@@ -28,13 +28,13 @@ class _Rigged(RandomRoller):
 
     "A 3d6 request is a to-hit roll" WAS the rule here, and it stopped
     being true the day `resolvers._attack_dice` began rolling a Hit
-    Location --- also 3d6, also once per attack (6E2 p.110 step 1). The
+    Location --- also 3d6, also once per attack (6E2 p.108 step 1). The
     queue was then consumed twice per shot, so a sequence dictated to
     hit, hit, hit spent its second total on a location roll and missed.
 
     So the double now tracks the attack, not the die count. One attack
     draws to-hit 3d6, damage, location 3d6, then the STUN Multiplier
-    1/2d6 (6E2 p.100). The single-die draw is the boundary: it re-arms
+    1/2d6 (6E2 p.98). The single-die draw is the boundary: it re-arms
     the queue for the next shot, and only the first 3d6 after it is
     treated as the to-hit.
     """
@@ -61,7 +61,7 @@ def _sequence(to_hit_totals, enemies: int = 3):
         id="s", scene=None, template=template, dice_roller=RandomRoller(seed=8),
         # TWO DICE, so no shot gets BODY through ED 4 (at most 2 BODY a
         # die). A blow that does is violence the other marks witness (6E2
-        # p.138), and their Presence reaction now rolls on the caller's
+        # p.136), and their Presence reaction now rolls on the caller's
         # roller: its 3d6 would land where `_Rigged` expects the next
         # shot's to-hit and spend it. Not one die: `_Rigged` reads any
         # 1-die draw as the STUN Multiplier that ends an attack.

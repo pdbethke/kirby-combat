@@ -1,4 +1,4 @@
-"""Which attacks a Combat Skill Level reaches is kirby-cost's rule (6E1 72).
+"""Which attacks a Combat Skill Level reaches is kirby-cost's rule (6E1 70).
 
 kirby-cost's workshop limits and this engine's to-hit roll must read one rule,
 so the rule lives in `kirby_cost.engine.csl` (lifted from here, kirby-cost

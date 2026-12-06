@@ -2,7 +2,7 @@
 
 Covers the gap this task closes: `Block.resolve` (`actions/reactive/block.py`)
 is a pure calculator with no session, so a Block's outcome never reaches the
-event log, and `Block.acts_first_priority` (6E2 p.60, "ACTING FIRST") has no
+event log, and `Block.acts_first_priority` (6E2 p.58, "ACTING FIRST") has no
 live caller anywhere. This wraps the pure resolver the same way
 `resolve_attack_in_session` wraps `resolve_attack` (see
 `kirby_combat/actions/recording.py`): run the pure calculation unchanged,
@@ -112,7 +112,7 @@ class TestPayloadCarriesKindDiscriminator:
 
 
 class TestActsFirstPriorityHasLiveCaller:
-    """`Block.acts_first_priority` (6E2 p.60) previously had no live caller
+    """`Block.acts_first_priority` (6E2 p.58) previously had no live caller
     anywhere in kirby_combat. `resolve_block_in_session` is that caller: it
     computes the priority mapping from the just-resolved `BlockResult` and
     hands it back to its caller as the third return value, so a driver that
@@ -189,7 +189,7 @@ class TestDeclarationEventIdWiring:
         )
 
         # This Block SUCCEEDS (3,3,3 against OCV 8), so a
-        # `BlockPriorityGained` follows the resolution -- 6E2 p.60's
+        # `BlockPriorityGained` follows the resolution -- 6E2 p.58's
         # "acts first", which used to be returned to the caller and
         # recorded nowhere. The declaration/resolution pair is asserted
         # by position from the resolution rather than from the end of the

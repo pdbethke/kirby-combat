@@ -49,7 +49,7 @@ def _fight():
 
 def _adjust(session, target: str, stat: str, delta: int):
     """``delta`` POINTS of ``stat``, recorded as the book records them: the
-    Character Points that buy that many points (6E1 p.137), with the
+    Character Points that buy that many points (6E1 p.135), with the
     target's cost per point on the row."""
     from kirby_combat.adjustments import cost_per_point
 
@@ -101,7 +101,7 @@ def test_draining_the_attackers_ocv_lowers_what_he_rolls_with():
 
 def test_aiding_the_attackers_ocv_raises_it():
     """The same seam, signed the other way -- an Aid is not a special case
-    (6E1 p.133)."""
+    (6E1 p.131)."""
     session = _fight()
     base = int(session.combatants["brute"].ocv)
     session = _adjust(session, "brute", "OCV", +3)

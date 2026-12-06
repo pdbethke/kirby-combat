@@ -11,7 +11,7 @@ real reason rather than an oversight: `Images.place` needs a POSITION, and
 the loop did not read `CombatSession.scene` at all. Plumbing the scene
 through unblocked it.
 
-WHAT IS RAW AND WHAT IS JUDGEMENT, kept separate on purpose. 6E1 p.238
+WHAT IS RAW AND WHAT IS JUDGEMENT, kept separate on purpose. 6E1 p.236
 governs whether an Image is CREATED (an Attack Roll against DCV 3) and
 whether it is BELIEVED (a PER Roll to disbelieve) -- all of that is
 `Images.place`, untouched. It says nothing about WHERE a caster puts one,
@@ -42,7 +42,7 @@ class _ImagesPower:
     levels = 5
     option_id = None
     assigned_adders: list = []
-    range_value = 250               # kirby-cost's: 10m a base point (6E1 p.131)
+    range_value = 250               # kirby-cost's: 10m a base point (6E1 p.129)
 
 
 def _caster(id: str, side: str):

@@ -1,6 +1,6 @@
 """The tactics read a Line Of Sight attack as ranged (fix round 1, I3).
 
-6E1 p.346: a Line Of Sight attack reaches whom he perceives, without
+6E1 p.344: a Line Of Sight attack reaches whom he perceives, without
 metres. Item 8 made its ``range_m`` 0.0, and every tactics reader that
 decided "ranged" by ``range_m > 0`` read a man with an LOS Blast as a
 brawler (`_is_melee`: close_and_strike, grab_and_throw, abort_to_block) and

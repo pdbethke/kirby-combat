@@ -16,7 +16,7 @@ Two defects stacked, and the second ate the first.
 2. Then `final_rpd = min(rpd + naked_resistant["PD"], base_pd)` threw the
    guess away, because `base_pd` is his characteristic PD of 2.
 
-THE BOOK, 6E2 p.105: his natural PD and ED are his main Normal Defense, which
+THE BOOK, 6E2 p.103: his natural PD and ED are his main Normal Defense, which
 bought defenses (Limited PD and ED, Resistant Protection) can ADD TO. The
 worked example adds leather armor PD 3 on top of natural PD 4 for 7 — the
 armor is not capped at 4.
@@ -81,7 +81,7 @@ def test_the_split_comes_from_the_build_not_from_a_guess():
 
 
 def test_bought_protection_adds_to_total_defense_too():
-    """6E2 p.105, the swordsman: natural PD 4 plus leather armor PD 3 is 7, and
+    """6E2 p.103, the swordsman: natural PD 4 plus leather armor PD 3 is 7, and
     the armor is not capped at 4. Resistant defense protects against
     Normal Damage as well, so it must reach the PD column, not only rPD."""
     stats = _stats(PROTECTION)
@@ -96,7 +96,7 @@ def test_a_character_with_no_protection_is_unchanged():
 
 
 def test_a_protection_with_no_declared_split_is_refused_by_name():
-    """6E1 p.277: the buyer says which defenses Resistant Protection gives
+    """6E1 p.275: the buyer says which defenses Resistant Protection gives
     when he buys it. HD keeps no other record: its `ForceField.getLevels()`
     IS the sum of PDLEVELS/EDLEVELS/MDLEVELS/POWDLEVELS, and every save
     writes all four (`getSaveXML`), so a protection with levels and no split

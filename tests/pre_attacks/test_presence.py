@@ -40,8 +40,8 @@ def test_pre_defense_raises_the_pre_the_roll_is_judged_against():
     """PRE Defense is PRE the target resists with, not dice off the roll.
 
     This test used to assert the 1-for-1 dice subtraction, which is not a
-    6E rule: 6E2 p.137 compares the total against the defender's PRE, and 6E1
-    p.180's example Presence Defense is "+20 PRE; Only To Protect Against
+    6E rule: 6E2 p.135 compares the total against the defender's PRE, and 6E1
+    p.178's example Presence Defense is "+20 PRE; Only To Protect Against
     Presence Attacks". So every die is rolled, and the bar goes up.
     """
     a = _attacker(pre=25)   # 5 dice
@@ -56,9 +56,9 @@ def test_pre_defense_raises_the_pre_the_roll_is_judged_against():
 
 
 def test_presence_effect_ladder_thresholds():
-    """The 6E2 p138 Presence Attack Table, keyed on (roll - target PRE).
+    """The 6E2 p136 Presence Attack Table, keyed on (roll - target PRE).
 
-    6E2 p139, "attack equal to presence": a Presence Attack total of AT LEAST
+    6E2 p137, "attack equal to presence": a Presence Attack total of AT LEAST
     the target's PRE impresses him. A margin of 0 is a LANDED attack, not a
     miss — this file previously asserted `no_effect` there, which put every
     tier 10 points too high and meant an attacker needed PRE+10 to buy the
@@ -100,7 +100,7 @@ def test_presence_attack_no_direct_damage():
 
 def test_targets_cower_result_cannot_act_this_turn():
     # NOTE: this preserves the pre-existing MEANING (only the worst tier
-    # stops the target acting) under the corrected names. RAW 6E2 p139 is
+    # stops the target acting) under the corrected names. RAW 6E2 p137 is
     # stricter — at PRE+20 "awed" the target does not act for one Full Phase —
     # but wiring the table's mechanical consequences is a separate
     # piece of work from correcting the table itself.

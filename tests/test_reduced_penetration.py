@@ -1,15 +1,15 @@
-"""Reduced Penetration: the BODY comes in two packets (6E1 p.390).
+"""Reduced Penetration: the BODY comes in two packets (6E1 p.388).
 
-6E1 p.390: a power bought with Reduced Penetration (-1/4) splits its damage
+6E1 p.388: a power bought with Reduced Penetration (-1/4) splits its damage
 into two equal halves, and each half's BODY is applied against the target's
 defenses on its own. The STUN is figured from the whole roll, with one STUN
 Multiplier, and Knockback from the higher of the two BODY rolls. STR (and
 any other Damage Classes) added to the attack goes in before the split.
 
-RULING (controller, 2026-12-03), on 6E1 p.390: an odd number of Damage
+RULING (controller, 2026-12-03), on 6E1 p.388: an odd number of Damage
 Classes splits ceil/floor, the larger half first. With Hit Locations each
 packet goes through the location's BODY step on its own, and the STUN is the
-summed BODY times the location's STUNx (6E2 p.110). It is the power's own
+summed BODY times the location's STUNx (6E2 p.108). It is the power's own
 construction, so it applies in any fight.
 
 Hand-built purchases only; no book items.
@@ -83,7 +83,7 @@ def test_stun_from_the_sum():
 
 
 def test_normal_damage_splits_its_body_too():
-    """A Normal attack (6E1 p.390): BODY per packet against PD, STUN whole.
+    """A Normal attack (6E1 p.388): BODY per packet against PD, STUN whole.
 
     6d6 is 3d6 + 3d6. 6,6,2 is 14 STUN / 5 BODY; 1,1,3 is 5 STUN / 1 BODY.
     Against PD 3: BODY 2 + 0, STUN 19 - 3.
@@ -99,7 +99,7 @@ def test_normal_damage_splits_its_body_too():
 
 def test_hit_location_per_packet():
     """Each packet through the location's BODY step; STUN is the summed
-    BODY times the location's STUNx, then defenses (6E2 p.110)."""
+    BODY times the location's STUNx, then defenses (6E2 p.108)."""
     vitals = LocationEffect(name="Vitals", stun_x=4.0, normal_stun_x=1.5,
                             body_x=2.0, ocv_mod=-8)
     taken = damage_taken(_claws(4), _target(pd=4, rpd=4), _FOUR_D6, _template(),
@@ -113,7 +113,7 @@ def test_hit_location_per_packet():
 
 
 def test_knockback_from_the_larger_packet():
-    """6E1 p.390: Knockback from the higher BODY roll, 9 here and not 14."""
+    """6E1 p.388: Knockback from the higher BODY roll, 9 here and not 14."""
     damage = compute_damage(_claws(4), _FOUR_D6, _template())
     assert knockback_body_rolled(damage) == 9
     plain = compute_damage(_claws(4, split=False), _FOUR_D6, _template())
@@ -152,7 +152,7 @@ def test_odd_dc_split():
     # 1 1/2d6 Killing is 5 DC: 1d6 then 1/2d6.
     assert packets_of(_claws(1, half=True), 1) == (
         Dice(1, False, False, False), Dice(0, True, False, False))
-    # Normal: whole dice ceil/floor; the 1/2d6 (not a DC, 6E2 p.101) goes
+    # Normal: whole dice ceil/floor; the 1/2d6 (not a DC, 6E2 p.99) goes
     # with the first, larger packet (RULING R15, controller 2026-12-03).
     assert packets_of(_claws(7, killing=False), 7) == (
         Dice(4, False, False, False), Dice(3, False, False, False))
@@ -168,7 +168,7 @@ def test_odd_dc_split():
     damage = compute_damage(_claws(2, plus_one=True),
                             DiceValues(damage=[3, 4], stun_multiplier=[1]), _template())
     assert damage.packets == (4, 4)
-    # A half die rolled inside a packet is that packet's own (6E2 p.100).
+    # A half die rolled inside a packet is that packet's own (6E2 p.98).
     damage = compute_damage(_claws(1, plus_one=True),
                             DiceValues(damage=[6, 1], stun_multiplier=[1]), _template())
     assert damage.packets == (3, 1)
@@ -296,7 +296,7 @@ def test_a_split_that_needs_more_dice_draws_them():
         raise AssertionError("no seed hit in 39 tries")
     rolled = row.result_payload["dice_rolled"]["damage"]
     assert len(rolled) == 2
-    halves = tuple((v + 1) // 2 for v in rolled)       # 1/2d6 each (6E2 p.100)
+    halves = tuple((v + 1) // 2 for v in rolled)       # 1/2d6 each (6E2 p.98)
     assert tuple(row.result_payload["body_packets"]) == halves
     assert divergence(step.session) == []
 
@@ -326,7 +326,7 @@ def test_odds_price_the_split_as_the_door_does():
 
 
 def test_a_half_die_bite_is_two_pips_and_rolls_nothing():
-    """1/2d6 Killing is 2 DC: +1 and +1 (6E1 p.390, ceil/floor RULING). A
+    """1/2d6 Killing is 2 DC: +1 and +1 (6E1 p.388, ceil/floor RULING). A
     split attack is rolled as its own packets (`whole_dice_rolled`), so it
     draws no damage die and does 1 BODY per packet."""
     from kirby_dice import RandomRoller
@@ -376,7 +376,7 @@ def test_a_half_die_bite_is_two_pips_and_rolls_nothing():
 
 
 def test_odds_price_a_pip_only_split_as_the_door_resolves_it():
-    """0d6+1 Killing with Reduced Penetration is +1 and nothing (6E1 p.390):
+    """0d6+1 Killing with Reduced Penetration is +1 and nothing (6E1 p.388):
     the door draws no die and does 1 BODY. `odds` priced it at zero."""
     from kirby_combat.odds import average_through
 
@@ -395,7 +395,7 @@ def test_odds_price_a_pip_only_split_as_the_door_resolves_it():
 def test_str_goes_in_before_the_split_on_a_real_build():
     """A built 1d6 HKA with Reduced Penetration, STR 25: STR adds 3 DC (the
     doubling cap, 6E2 p.99) to make 2d6, THEN it halves into 1d6 + 1d6
-    (6E1 p.390). Halving first would give 1/2d6 and +1, then STR."""
+    (6E1 p.388). Halving first would give 1/2d6 and +1, then STR."""
     from kirby_cost.io.build_json import build_from_json
 
     from kirby_combat.hero_view import HeroCombatant
@@ -426,9 +426,9 @@ def test_str_goes_in_before_the_split_on_a_real_build():
 
 
 def test_a_pushed_dc_goes_in_before_the_split():
-    """A Push's added Damage Class goes in BEFORE the halving (6E1 p.390;
+    """A Push's added Damage Class goes in BEFORE the halving (6E1 p.388;
     RULING R13, controller 2026-12-03: the power carries the pushed count).
-    2d6 Killing pushed is 2d6+1 (7 DC: a Killing die is 3 DC, 6E2 p.99),
+    2d6 Killing pushed is 2d6+1 (7 DC: a Killing die is 3 DC, 6E2 p.97),
     split 4 and 3, that is 1d6+1 then 1d6, two dice drawn."""
     from kirby_dice import RandomRoller
 

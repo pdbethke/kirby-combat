@@ -1,13 +1,13 @@
-"""Reduced By Range: the damage thins with distance (6E1 p.390).
+"""Reduced By Range: the damage thins with distance (6E1 p.388).
 
-6E1 p.390: a power bought with Reduced By Range (-1/4) does full damage out to
+6E1 p.388: a power bought with Reduced By Range (-1/4) does full damage out to
 8m, then loses 2 DC for every doubling of the range beyond that (9-16m -2,
 17-32m -4, 33-64m -6). It is the power's own construction, so it applies in
 any fight. It comes off before the dice are rolled, the way Damage
-Negation's does (6E1 p.185), and before Reduced Penetration splits what is
-left (6E1 p.390): the book's shotgun.
+Negation's does (6E1 p.183), and before Reduced Penetration splits what is
+left (6E1 p.388): the book's shotgun.
 
-RULING (controller, 2026-12-03), on 6E1 p.390 and p.321: an Area's victim
+RULING (controller, 2026-12-03), on 6E1 p.388 and p.319: an Area's victim
 is at his own distance FROM THE SHOOTER, not from the area's centre (the
 Explosion falloff, `explosion_dice_lost`, is the separate rule measured from
 the centre).
@@ -43,14 +43,14 @@ def _gun(dice: int, *, rbr: bool = True, split: bool = False, name="gun"):
 
 
 def test_dc_loss_by_band():
-    """6E1 p.390: nothing to 8m, then 2 DC per doubling."""
+    """6E1 p.388: nothing to 8m, then 2 DC per doubling."""
     assert [reduced_by_range_dc_loss(d) for d in (0, 1, 8, 9, 16, 17, 32, 33, 64)
             ] == [0, 0, 0, 2, 2, 4, 4, 6, 6]
     assert reduced_by_range_dc_loss(65) == 8
 
 
 def test_no_distance_on_a_reduced_by_range_power_raises():
-    """No default: a missing distance is a missing decision (6E1 p.390 needs
+    """No default: a missing distance is a missing decision (6E1 p.388 needs
     the range). A power without it does not ask."""
     from fixtures.synthetic_hero import synthetic_combatant
 
@@ -64,7 +64,7 @@ def test_no_distance_on_a_reduced_by_range_power_raises():
 
 
 def test_the_loss_comes_off_before_the_roll_and_before_the_split():
-    """8d6 Normal at 12m loses 2 DC (6E1 p.390): 6d6 rolled, STUN 18 where
+    """8d6 Normal at 12m loses 2 DC (6E1 p.388): 6d6 rolled, STUN 18 where
     8d6 is 24. With Reduced Penetration too, the 6 DC left split 3 + 3 (the
     shotgun): two packets, the STUN still from the whole roll."""
     from fixtures.synthetic_hero import synthetic_combatant
@@ -84,7 +84,7 @@ def test_the_loss_comes_off_before_the_roll_and_before_the_split():
 
 
 def test_it_thins_alongside_damage_negation():
-    """Both are DCs off before the roll: they add (6E1 p.185, p.390)."""
+    """Both are DCs off before the roll: they add (6E1 p.183, p.388)."""
     from fixtures.synthetic_hero import synthetic_combatant
 
     from kirby_combat.models import DefenseItem
@@ -185,8 +185,8 @@ def test_odds_price_the_thinning_at_the_range_he_would_shoot_from():
 
 def test_a_killing_attack_loses_damage_classes_not_half_dice():
     """An RKA 2d6+1 (7 DC) at 12m loses 2 DC to range and rolls 1 1/2d6
-    (5 DC), not the 1d6+1 a half-die-step count gave (RULING R16, 6E2 p.99;
-    6E1 p.390). Two dice are drawn, and a max roll (6 and 6, the second
+    (5 DC), not the 1d6+1 a half-die-step count gave (RULING R16, 6E2 p.97;
+    6E1 p.388). Two dice are drawn, and a max roll (6 and 6, the second
     the half die, worth 3) is 9 BODY."""
     from fixtures.synthetic_hero import synthetic_combatant
 
@@ -243,7 +243,7 @@ def test_reduced_by_range_on_a_real_purchase_reaches_the_attack():
 def test_one_predicate_decides_both_the_offer_and_the_thinning():
     """`range_is_known_for` is the test `dc_loss_for` raises on, and the one
     enumeration withholds an offer on: a Reduced By Range power needs the
-    distance (6E1 p.390), any other power does not."""
+    distance (6E1 p.388), any other power does not."""
     from kirby_combat.resolution.reduced_by_range import (
         dc_loss_for,
         range_is_known_for,
@@ -264,7 +264,7 @@ def _rbr_offers_at(menus, target_id):
 
 
 def test_with_no_map_the_shot_is_not_offered_and_the_phase_runs():
-    """No Scene, so no range to thin by (6E1 p.390): the Reduced By Range
+    """No Scene, so no range to thin by (6E1 p.388): the Reduced By Range
     gun is not offered (the menu withholds what the map cannot price, as a
     Barrier with no place is withheld), and `run_phase` steps without
     raising. A plain gun beside it still is offered."""
@@ -294,8 +294,8 @@ def test_a_target_off_the_map_is_not_offered_the_shot():
 
 @pytest.mark.parametrize("lingers", ["constant", "damage_over_time"])
 def test_a_lingering_reduced_by_range_power_is_refused_at_the_start(lingers):
-    """A Constant (6E1 p.129) or Damage Over Time (6E1 p.331) attack doses
-    again with no new range, and Reduced By Range (6E1 p.390) has none to
+    """A Constant (6E1 p.127) or Damage Over Time (6E1 p.329) attack doses
+    again with no new range, and Reduced By Range (6E1 p.388) has none to
     thin by: not built, so the fight is refused before it steps, naming the
     man and the power, rather than raising at the second dose."""
     from kirby_combat.power_modifiers import DamageOverTimeSpec
@@ -316,7 +316,7 @@ def test_a_lingering_reduced_by_range_power_is_refused_at_the_start(lingers):
 
 
 def test_a_lone_half_die_is_labelled_as_the_book_writes_it():
-    """A 1/2d6 attack (6E2 p.101) reads "½d6", not "0½d6", with its pips."""
+    """A 1/2d6 attack (6E2 p.99) reads "½d6", not "0½d6", with its pips."""
     from kirby_combat.resolution.damage_taken import dice_label
 
     half = replace(_gun(0, name="sting"), half_die=True)

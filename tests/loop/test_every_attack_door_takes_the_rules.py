@@ -1,6 +1,6 @@
 """Every door into `resolve_attack_in_session` gets the same rules.
 
-THE DEFECT THIS GUARDS. 6E2 p.127's blind penalty, p.55's Dodge, p.52's
+THE DEFECT THIS GUARDS. 6E2 p.125's blind penalty, p.61's Dodge, p.50's
 Surprised and 6E1 p.139's Drained CV were applied by the plain-attack
 resolver and by NONE of the other six callers that reach
 `resolve_attack_in_session`: `_reposition(then_attack=True)` (move-strike),
@@ -44,7 +44,7 @@ THERE = Position(23.0, 20.0, 1.5)
 
 
 def _darkness() -> Construct:
-    """A Sight-Group Darkness field covering the whole fight (6E1 p.188)."""
+    """A Sight-Group Darkness field covering the whole fight (6E1 p.186)."""
     return Construct(
         obj_id="dz1", kind="darkness_zone",
         polygon_xy=[(0.0, 0.0), (40.0, 0.0), (40.0, 40.0), (0.0, 40.0)],
@@ -84,7 +84,7 @@ def captured(monkeypatch):
     `ocv_modifier` / `dcv_modifier` deltas, or a `Surprise` that
     `resolution/to_hit.py` applies itself. Asserting on the modifier alone
     would have called a correctly halved DCV a failure the moment the
-    halving came in as p.52 rather than p.9 -- which is exactly what the
+    halving came in as p.50 rather than p.7 -- which is exactly what the
     halve-once JUDGEMENT arranges. `ToHitResult` is where the two meet.
     """
     seen: list = []
@@ -117,7 +117,7 @@ def _action(kind: str, **kw) -> LegalAction:
 #: function does rather than on who called it.
 DOORS = [
     ("attack", lambda: _action("attack")),
-    # A move-and-strike closes to Hand-To-Hand (6E2 p.56), so it carries a
+    # A move-and-strike closes to Hand-To-Hand (6E2 p.54), so it carries a
     # melee attack: a ranged one has no Reach to close to (RULING R22,
     # controller, 2026-12-04; `actions.reach.RangedAttackHasNoReach`).
     ("move_strike", lambda: _action(
@@ -132,12 +132,12 @@ DOORS = [
 
 @pytest.mark.parametrize("kind,make", DOORS, ids=[d[0] for d in DOORS])
 def test_every_door_folds_the_blind_penalty(kind, make, captured):
-    """6E2 p.127 reaches the roll through whichever resolver was chosen.
+    """6E2 p.125 reaches the roll through whichever resolver was chosen.
 
     Both men are in the dark, so neither can perceive the other: the
     attacker's OCV is reduced and the target's DCV is halved. The exact
     OCV row differs by door (a maneuver is hand-to-hand, a blast is at
-    Range, and p.9 gives them different rows), so this asserts that the
+    Range, and p.7 gives them different rows), so this asserts that the
     penalty is THERE rather than pinning a number -- the numbers are pinned
     per row in `test_blind_attacks.py` and `test_blind_maneuvers.py`.
     """
@@ -160,7 +160,7 @@ def test_every_door_folds_the_blind_penalty(kind, make, captured):
 
 @pytest.mark.parametrize("kind,make", DOORS, ids=[d[0] for d in DOORS])
 def test_every_door_halves_the_blind_targets_dcv_exactly_once(kind, make, captured):
-    """The JUDGEMENT in `_fold_session_cvs`: p.52's Surprised and p.9's
+    """The JUDGEMENT in `_fold_session_cvs`: p.50's Surprised and p.7's
     inability to sense share a cause here, and the defender is halved once.
     DCV 5 -> 3, never 5 -> 3 -> 2."""
     session = _fight()

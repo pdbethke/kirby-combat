@@ -44,8 +44,8 @@ class _StubPower:
     @property
     def range_value(self) -> int:
         """kirby-cost's maximum Range (0.44.0 reads it): -1 for a mental
-        power's Line Of Sight (6E1 p.346), 0 for No Range, else 10m a base
-        point (6E1 p.131)."""
+        power's Line Of Sight (6E1 p.344), 0 for No Range, else 10m a base
+        point (6E1 p.129)."""
         mods = {getattr(m, "xmlid", "") for m in self.assigned_modifiers}
         if self.xmlid in ("EGOATTACK", "MENTALBLAST", "MINDCONTROL",
                           "MENTALILLUSIONS", "TELEPATHY", "MINDSCAN"):
@@ -54,7 +54,7 @@ class _StubPower:
             return 0
         if (self.xmlid in ("HKA", "HA", "HANDTOHANDATTACK", "KILLINGATTACKHTH")
                 and "RANGED" not in mods):
-            return 0                           # a plain HTH kind (6E1 p.131)
+            return 0                           # a plain HTH kind (6E1 p.129)
         return 10 * int(self.active_cost or self.levels * 5)
 
 
@@ -163,7 +163,7 @@ def test_enumerate_actions_includes_dodge_with_no_enemies() -> None:
     """A healthy actor with no enemies still gets Dodge.
 
     Dodge is self-targeted, so it needs nobody. This test also used to
-    assert `set`, and that was asserting a defect: 6E2 p.81 says Set must be on
+    assert `set`, and that was asserting a defect: 6E2 p.79 says Set must be on
     a named target, a man or an object, not one that has yet to appear, and the
     offer carried `target_id=None`. Set is now per-target and gated on
     having a Ranged attack, so an actor alone in an empty fight is

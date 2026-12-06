@@ -81,7 +81,7 @@ def test_the_kind_is_declared_and_registered():
 
 
 def test_cover_within_a_half_move_is_offered():
-    """6E2 p.42: a Half Move leaves the actor an attack, which is why the
+    """6E2 p.40: a Half Move leaves the actor an attack, which is why the
     offer says so."""
     offers = [a for a in _menu(_session(_scene())) if a.kind == "move_to_cover"]
     assert len(offers) == 1
@@ -93,7 +93,7 @@ def test_the_offer_quotes_the_penalty_attackers_will_take():
     """A number, not a rule -- the same lesson the OCV ladder taught."""
     offer = [a for a in _menu(_session(_scene())) if a.kind == "move_to_cover"][0]
     assert "OCV against you" in offer.summary
-    # cover 3/4 is 75% covered, which 6E2 p.45 puts at -4.
+    # cover 3/4 is 75% covered, which 6E2 p.43 puts at -4.
     assert "-4 OCV" in offer.summary
 
 

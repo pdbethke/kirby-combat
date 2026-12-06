@@ -150,7 +150,7 @@ def test_the_sweep_offer_names_only_the_enemies_in_reach():
 
 
 def test_a_sweep_strikes_only_the_enemies_it_offered(rolled):
-    """6E2 p.56: every blow of a Sweep is hand-to-hand, so it cannot reach
+    """6E2 p.54: every blow of a Sweep is hand-to-hand, so it cannot reach
     the man 64 metres off, and the offer did not name him."""
     session, offer = _sweep_fight()
     resolve_chosen(session, session.combatants["brawler"], offer,

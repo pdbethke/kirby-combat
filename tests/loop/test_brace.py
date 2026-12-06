@@ -1,14 +1,14 @@
-"""Brace: a Zero Phase steadying of a Ranged attack (6E2 p.62, p.25).
+"""Brace: a Zero Phase steadying of a Ranged attack (6E2 p.60, p.23).
 
-6E2 p.62: a braced shooter gets +2 OCV good only against Range penalties
-(up to 0 and no further) and is at 1/2 DCV (DCV table, 6E2 p.39); being
-Stunned ends it. 6E2 p.25 prices Brace as a Zero Phase Action, so his Attack
+6E2 p.60: a braced shooter gets +2 OCV good only against Range penalties
+(up to 0 and no further) and is at 1/2 DCV (DCV table, 6E2 p.37); being
+Stunned ends it. 6E2 p.23 prices Brace as a Zero Phase Action, so his Attack
 Action follows in the same Phase.
 
 RULING (controller, 2026-12-03): the Brace holds until he moves or is
-Stunned (p.62 names Stunned; moving ends it on our reading of p.62 that
-bracing means keeping still), so Set and Brace combine as p.62 allows.
-6E2 p.62: a Brace lowers a Ranged weapon's STR Minimum by 5 (with p.201);
+Stunned (p.60 names Stunned; moving ends it on our reading of p.60 that
+bracing means keeping still), so Set and Brace combine as p.60 allows.
+6E2 p.60: a Brace lowers a Ranged weapon's STR Minimum by 5 (with p.199);
 MONEY-only scope RULING (Peter, 2026-12-03). The range offset and
 the 1/2 DCV apply in any fight.
 
@@ -154,7 +154,7 @@ def _built(id_, powers):
     {"id": "990202", "xmlid": "ENTANGLE", "name": "Web", "levels": 2},
 ])
 def test_brace_offered_for_any_ranged_attack(power):
-    """6E2 p.62 steadies any Ranged attack: a man whose only one is a Flash
+    """6E2 p.60 steadies any Ranged attack: a man whose only one is a Flash
     or an Entangle (a build power, not an `AttackPower`) is offered Brace,
     ranged by the cost engine's own range (`actions.adjust.range_m`)."""
     shooter = _built("ravel", [power])
@@ -173,7 +173,7 @@ def test_brace_offered_for_any_ranged_attack(power):
       "modifiers": [{"xmlid": "RANGED"}]}, "heal"),
 ])
 def test_no_brace_for_a_ranged_power_that_attacks_nobody(power, kind):
-    """RULING (Peter, 2026-12-04), on 6E2 p.62: Brace steadies an ATTACK,
+    """RULING (Peter, 2026-12-04), on 6E2 p.60: Brace steadies an ATTACK,
     a power that hurts or hampers a target. Raising a Barrier, or a Ranged
     Aid or Healing, is rolled at range but attacks nobody: no Brace."""
     shooter = _built("ravel", [power])
@@ -185,7 +185,7 @@ def test_no_brace_for_a_ranged_power_that_attacks_nobody(power, kind):
 def test_a_ranged_offer_that_threatens_nobody_is_no_steady_shot(kind):
     """The rule itself, on an offer the cost engine gives a range: a kind
     `defences` files as no threat to a man is not steadied (RULING, Peter,
-    2026-12-04, 6E2 p.62). A Flash so ranged is."""
+    2026-12-04, 6E2 p.60). A Flash so ranged is."""
     from types import SimpleNamespace
 
     from kirby_combat.actions.brace import _a_steady_shot
@@ -217,7 +217,7 @@ def test_brace_is_a_zero_phase_action():
 def test_brace_offsets_range_only():
     assert apply_brace_to_range_modifier(-3) == -1
     assert apply_brace_to_range_modifier(0) == 0
-    # At the attack door: 20m is -4 (6E2 p.40); braced it is -2.
+    # At the attack door: 20m is -4 (6E2 p.38); braced it is -2.
     far = _session(20)
     plain = _fold_session_cvs(far, _shot(far, distance_m=20)).ocv_modifier
     steady = _fold_session_cvs(_brace(far), _shot(_brace(far), distance_m=20)).ocv_modifier
@@ -253,7 +253,7 @@ def test_moving_or_being_stunned_ends_the_brace():
 
 def test_the_brace_holds_across_phases_until_it_ends():
     """RULING (controller, 2026-12-03): it holds past his attack and into
-    his next Phase, so a Set after it combines with it (6E2 p.62)."""
+    his next Phase, so a Set after it combines with it (6E2 p.60)."""
     from kirby_combat.actions.set_action import Set
 
     session = Set.declare(_brace(_session(20)), "ravel", target_id="bokor")[0]
@@ -308,7 +308,7 @@ def test_brace_offered_resolved_folded_and_replayed():
     assert first.actor_id == "ravel" and first.kind == BRACE
     assert [e.kind for e in first.events if e.kind == "Braced"] == ["Braced"]
     assert not [e for e in first.events if e.kind == "PhaseSpent"], (
-        "a Zero Phase Action leaves the Phase his (6E2 p.25)")
+        "a Zero Phase Action leaves the Phase his (6E2 p.23)")
     assert braced(first.session, "ravel")
     assert divergence(first.session) == []
 
@@ -317,7 +317,7 @@ def test_brace_offered_resolved_folded_and_replayed():
     assert second.actor_id == "ravel" and second.kind == "attack"
     assert BRACE not in chooser.menus[-1][1]
     # Folded: the shot he actually fired carried the braced Range Modifier
-    # (-4 -> -2 at 20m, 6E2 p.40), against the same shot fired unbraced.
+    # (-4 -> -2 at 20m, 6E2 p.38), against the same shot fired unbraced.
     control = run_phase(_encounter(_session(20)), _ShootsOnly(),
                         roller=RandomRoller(seed=4), on_unresolvable="raise")
     assert control.actor_id == "ravel" and control.kind == "attack"
@@ -423,7 +423,7 @@ def test_points_fight_brace_has_no_str_effect(_money):
 
 
 # ---------------------------------------------------------------------------
-# A Stun ends it for good, record or no record (6E2 p.62, p.107)
+# A Stun ends it for good, record or no record (6E2 p.60, p.105)
 # ---------------------------------------------------------------------------
 
 class _BracesOnceThenDodges(_BracesThenShoots):
@@ -456,7 +456,7 @@ def test_a_stun_ends_the_brace_past_his_recovery_in_the_loop():
         enc = r.encounter
         seen_recovered |= not stunned_or_recovering_for(r.session, "ravel")
         assert not braced(r.session, "ravel")
-    assert seen_recovered, "the test must reach past his recovery (6E2 p.107)"
+    assert seen_recovered, "the test must reach past his recovery (6E2 p.105)"
     assert _lost(r.session) == [("ravel", "stunned")]
     assert divergence(r.session) == []
 
@@ -506,12 +506,12 @@ def test_no_brace_when_every_ranged_offer_moves_him():
 
 @pytest.mark.parametrize("mods,offered", [
     ((), True),                            # Standard Range: +2 vs the Range Modifier
-    (("LOS",), False),                     # 6E1 p.346: no Range Modifier to cancel
+    (("LOS",), False),                     # 6E1 p.344: no Range Modifier to cancel
     (("NORANGEMODIFIER",), False),
 ])
 def test_no_brace_for_an_attack_with_no_range_modifier(mods, offered):
     """RULING F8 (controller, 2026-12-05): Brace's +2 cancels only the Range
-    Modifier (6E2 p.62); an attack that takes none steadies nothing, and
+    Modifier (6E2 p.60); an attack that takes none steadies nothing, and
     he would pay 1/2 DCV for it. (Unless a STR Minimum bites: the MONEY
     case, `money_gear.str_minimum_deltas`; a power has none.)"""
     shooter = _built("ravel", [{"id": "990206", "xmlid": "ENERGYBLAST",
@@ -526,7 +526,7 @@ def test_a_str_minimum_makes_a_no_range_modifier_attack_worth_bracing(
         monkeypatch, deltas, steady):
     """RULING F8's exception: when a STR Minimum bites on the attack now
     (MONEY gear he is short of STR for), the Brace's -5 STR Minimum (6E2
-    p.62, p.201) is its gain, so it is offered though there is no Range
+    p.60, p.199) is its gain, so it is offered though there is no Range
     Modifier to cancel."""
     from shaped import shaped_blast
 
@@ -552,7 +552,7 @@ def test_a_str_minimum_makes_a_no_range_modifier_attack_worth_bracing(
 def test_the_str_minimum_is_asked_for_the_offers_own_shots(monkeypatch, kind,
                                                            action_id, shots):
     """Re-review M4 gap. The listed STR Minimum includes Autofire's +5 and a
-    single shot takes it back off (6E2 p.201; Peter's ruling 2026-12-03), so
+    single shot takes it back off (6E2 p.199; Peter's ruling 2026-12-03), so
     a man able to fire one shot can be short for the burst. F8's exception
     asked `shots=1` for every offer; it asks the offer's own shot count, as
     the attack door does (`attack.shots_fired`)."""

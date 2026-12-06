@@ -1,8 +1,8 @@
-"""The row says which damage dice counted (6E2 p.201; 6E1 p.185).
+"""The row says which damage dice counted (6E2 p.199; 6E1 p.183).
 
 Found in the arsenal fight (2026-12-05): the Clubber's row listed 6 damage
 dice (the bat's and his STR's) where 3 counted, because STR Minimum took
-DCs off (6E2 p.201: -1 DC per 5 STR short, and a melee weapon adds only
+DCs off (6E2 p.199: -1 DC per 5 STR short, and a melee weapon adds only
 the STR over the minimum). The book takes those DCs off the ATTACK, so the
 trimmed attack is what is rolled; the engine draws the untrimmed pool (one
 dice sequence per seed, as the location and STUN Multiplier dice are drawn
@@ -10,8 +10,8 @@ whether or not they count, tests/test_the_log_shows_the_dice.py) and the
 trimmed attack rolls its leading dice (`damage_taken`), which are as random
 as a fresh draw of that many. The row now names them: `damage_counted`.
 
-The same door trims Damage Negation (6E1 p.185), a climb's -2 DCs (6E2
-p.49) and Reduced By Range (6E1 p.390); this test uses a stated DC penalty.
+The same door trims Damage Negation (6E1 p.183), a climb's -2 DCs (6E2
+p.47) and Reduced By Range (6E1 p.388); this test uses a stated DC penalty.
 
 Hand-built fighters (Peter's own kind of thing).
 """
@@ -69,7 +69,7 @@ def test_a_miss_counts_none():
 
 
 def test_a_trim_that_leaves_a_half_die_says_so():
-    """Review M6: 3d6 Killing less 1 DC is 2 1/2d6 (6E2 p.201; 6E2 p.99's
+    """Review M6: 3d6 Killing less 1 DC is 2 1/2d6 (6E2 p.199; 6E2 p.97's
     DC steps): three dice drawn, the last read as a 1/2d6. The row names it,
     so a reader summing `damage_counted` halves that one."""
     attacker, target = _attacker(), _target()

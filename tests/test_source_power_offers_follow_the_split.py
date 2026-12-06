@@ -1,11 +1,11 @@
-"""Every offer read off a source power follows the split (6E1 p.404-406).
+"""Every offer read off a source power follows the split (6E1 p.402-404).
 
 Mind Control, Mind Scan, Flash, Entangle, Mental Illusions, Telepathy, Aid,
 Drain, Healing and Dispel are not damage-shaped, so their offers are built
 by walking the build's powers rather than from `attacks`. They walked the
 build AS BOUGHT: Bokor's Multipower opened with only his Ranged Killing
 Attack on still offered two Flashes, two Mental Entangles, Aid, Drain and
-Mind Control out of slots holding 0 points. 6E1 p.405: a 6d6 STR Drain that has
+Mind Control out of slots holding 0 points. 6E1 p.403: a 6d6 STR Drain that has
 taken 40 points leaves him only 4d6; a slot holding nothing is off.
 
 One door now (`HeroCombatant.powers_at_split`): a slot holding nothing is

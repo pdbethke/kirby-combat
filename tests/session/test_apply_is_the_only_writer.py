@@ -416,7 +416,7 @@ def test_the_deltas_are_deltas_and_they_accumulate():
 
 
 def test_nothing_is_clamped_in_either_direction():
-    """6E1 p.421 reads HOW FAR below zero a man fell. A clamp here would
+    """6E2 p.106-107 reads HOW FAR below zero a man fell. A clamp here would
     destroy the number the rule needs --- `vitals.py` says so, and this is
     the dispatcher honouring it."""
     session = _session()
@@ -430,7 +430,7 @@ def test_nothing_is_clamped_in_either_direction():
 
 
 def test_recovery_taken_gives_the_stun_and_end_back():
-    """6E2 p.130 / p.131. The event has carried both numbers in typed
+    """6E2 p.129 / p.129. The event has carried both numbers in typed
     fields since it was written; nothing applied them."""
     session = _session()
     session = apply_event(session, _event(
@@ -447,7 +447,7 @@ def test_recovery_taken_gives_the_stun_and_end_back():
 
 
 def test_bleeding_suffered_takes_what_it_says_it_took():
-    """6E2 p.109 and p.115. Both fields are stated as LOSSES and the fold
+    """6E2 p.107 and p.113. Both fields are stated as LOSSES and the fold
     negates them, so the row stays readable as "he lost 1 BODY"."""
     session = _session()
 

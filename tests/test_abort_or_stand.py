@@ -1,6 +1,6 @@
 """The Abort question has doctrine, and a man's complications answer it.
 
-See `tactics/catalog/abort_or_stand.py`. 6E2 p.23-24: an Abort costs his
+See `tactics/catalog/abort_or_stand.py`. 6E2 p.21-22: an Abort costs his
 next Phase. A model seat at the Corral aborted every shot and two Cowboys
 the record has fighting to the end never fired (2026-11-27).
 """

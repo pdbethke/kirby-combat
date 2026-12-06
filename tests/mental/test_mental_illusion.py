@@ -84,7 +84,7 @@ def test_mental_illusion_does_not_directly_damage():
 
 
 def test_mental_defense_comes_off_the_effect_roll():
-    """6E1 p.151. 30 on the dice is EGO+20 (elaborate) undefended, EGO+12
+    """6E1 p.149. 30 on the dice is EGO+20 (elaborate) undefended, EGO+12
     (moderate) behind Mental Defense 8."""
     r = resolve_mental_illusion(_mentalist(), _target(ego=10, md=8), [3] * 10, **_VANISH)
     assert (r.effect_total, r.degree) == (22, "moderate")

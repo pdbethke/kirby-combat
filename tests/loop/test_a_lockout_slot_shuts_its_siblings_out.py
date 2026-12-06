@@ -1,4 +1,4 @@
-"""A Lockout slot in use shuts its framework siblings out — 6E1 p.388.
+"""A Lockout slot in use shuts its framework siblings out — 6E1 p.386.
 
 This Limitation stops him using some or all of his other powers while it is in
 use, most often a Framework slot that bars the other slots.
@@ -8,7 +8,7 @@ the kirby-api driver's PR-96, and `run_phase` never passed the set: a Lockout
 limitation bought points off a power and cost nothing. These run the Phase,
 so they fail on origin/main.
 
-The case is p.388's own: a Mind Control "Lockout (cannot cast this spell or
+The case is p.386's own: a Mind Control "Lockout (cannot cast this spell or
 other spells while maintaining Mind Control)". While psi's Mind Control
 holds, the Mental Blast in the same Multipower is not on his menu.
 """
@@ -49,7 +49,7 @@ class _WithFramework(_SyntheticCombatant):
         return self._framework
 
     def priced_framework(self, framework_id):
-        """Fixed slots: each ladder is off or as bought (6E1 p.404-405)."""
+        """Fixed slots: each ladder is off or as bought (6E1 p.402-403)."""
         from kirby_combat.hero_view import SlotEffect, SlotStep
         from kirby_combat.models import PricedSlotView
 
@@ -98,7 +98,7 @@ def _psi(*, lockout: bool):
         _Power("MINDCONTROL", 12, mods=("LOCKOUT",) if lockout else ()))
     multipower = FrameworkView(
         framework_id="mp", xmlid="MULTIPOWER", name="Psionics",
-        # 120, so BOTH slots can be on at once (6E1 p.404): the Lockout,
+        # 120, so BOTH slots can be on at once (6E1 p.402): the Lockout,
         # not the reserve, is what must shut the Mind Blast out.
         kind="multipower", reserve_or_pool=120,
         slots=[
@@ -140,7 +140,7 @@ def _session(*, lockout: bool, maintaining: bool) -> CombatSession:
         id="s", combatants=[_psi(lockout=lockout), _mark()], scene=None,
         template=TEMPLATE, dice_roller=RandomRoller(seed=3),
     ).start())
-    # Both slots on, stated (6E1 p.404-406): the fight starts opened.
+    # Both slots on, stated (6E1 p.402-404): the fight starts opened.
     session = open_with(session, "psi", "mp",
                         {"src-MINDCONTROL": 60, "src-MENTALBLAST": 60})
     return _maintaining_mind_control(session) if maintaining else session

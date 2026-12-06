@@ -1,22 +1,22 @@
-"""Bleeding — 6E2 p.109's bleed-out, and p.115's optional wound rules.
+"""Bleeding — 6E2 p.107's bleed-out, and p.113's optional wound rules.
 
 TWO SEPARATE SYSTEMS, and the engine had neither.
 
-**Bleeding to death (p.109, not optional).** a man at 0 BODY or less is dying
+**Bleeding to death (p.107, not optional).** a man at 0 BODY or less is dying
 and loses 1 BODY every Turn at the end of Segment 12. That is the same hook the
-free Post-Segment 12 Recovery already fires on (6E2 p.131), which only ever
+free Post-Segment 12 Recovery already fires on (6E2 p.129), which only ever
 handed STUN back. So a dying man lay at -2 BODY for the rest of the fight and
 never reached Death by attrition.
 
-**The optional Bleeding rules (p.115).** any man who loses BODY bleeds, losing
+**The optional Bleeding rules (p.113).** any man who loses BODY bleeds, losing
 STUN and now and then more BODY. Dice per Turn come from the BODY he has lost,
 rolled on Segment 1; each six rolled costs him another BODY, but bleeding never
 takes more than 1 BODY a Turn however many sixes come up. Blunt or Normal
-Damage counts one level down on the Bleeding table (6E2 p.115). Bleeding can
+Damage counts one level down on the Bleeding table (6E2 p.113). Bleeding can
 stop of its own accord if the character rests a full Turn and rolls within the
 Stop Bleeding range.
 
-THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (p.115): worked example,
+THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (p.113): worked example,
 paraphrased: a hero who has lost 6 BODY bleeds 2d6 STUN a Turn; she rests,
 rolls 3 STUN on Segment 1, and having rested and rolled inside the Stop
 Bleeding column, she stops bleeding.
@@ -65,7 +65,7 @@ def test_no_wound_means_no_bleeding():
 
 
 def test_normal_damage_is_one_level_down_the_table():
-    """p.115: blunt weapons and Normal Damage count one level down on the Bleeding table, so up to 5 BODY of Normal Damage alone does not bleed, and 6 to 10 BODY bleeds 1d6 a Phase."""
+    """p.113: blunt weapons and Normal Damage count one level down on the Bleeding table, so up to 5 BODY of Normal Damage alone does not bleed, and 6 to 10 BODY bleeds 1d6 a Phase."""
     assert bleeding_dice(5, killing=False) == 0
     assert bleeding_dice(6, killing=False) == 1
     assert bleeding_dice(11, killing=False) == 2
@@ -78,13 +78,13 @@ def test_a_six_costs_an_extra_body():
 
 
 def test_several_sixes_still_cost_only_one_body():
-    """p.115: bleeding never takes more than 1 BODY a Turn however many sixes come up."""
+    """p.113: bleeding never takes more than 1 BODY a Turn however many sixes come up."""
     out = bleeding_result([6, 6, 6, 6])
     assert out.body_lost == 1
     assert out.stun_lost == 24
 
 
-# ---- Bleeding to death (p.109) ------------------------------------------
+# ---- Bleeding to death (p.107) ------------------------------------------
 
 def test_a_dying_man_loses_one_body_a_turn():
     assert bleed_out_body(current_body=0) == 1
@@ -92,7 +92,7 @@ def test_a_dying_man_loses_one_body_a_turn():
 
 
 def test_a_man_above_zero_body_does_not_bleed_out():
-    """p.109's bleed-out is for the DYING. Bleeding from an ordinary wound
+    """p.107's bleed-out is for the DYING. Bleeding from an ordinary wound
     is the separate optional rule above."""
     assert bleed_out_body(current_body=1) == 0
 
@@ -103,17 +103,17 @@ def test_the_stop_ranges_are_the_books():
     assert BLEEDING_TABLE[5].stop_range == (6, 21)
 
 
-# ---- Paramedics (6E2 p.109 stabilize, p.115 stop) ------------------------
+# ---- Paramedics (6E2 p.107 stabilize, p.113 stop) ------------------------
 
 def test_everyman_paramedics_is_eight():
-    """p.115: even the everyman 8- roll."""
+    """p.113: even the everyman 8- roll."""
     from kirby_combat.resolution.bleeding import EVERYMAN_PARAMEDICS
 
     assert EVERYMAN_PARAMEDICS == 8
 
 
 def test_stabilizing_gets_harder_the_further_below_zero_he_is():
-    """p.109: at -1 for each 2 BODY below 0. A dentist with an 11-
+    """p.107: at -1 for each 2 BODY below 0. A dentist with an 11-
     Paramedics roll makes it on 11 at 0 BODY and on 8 at -6."""
     from kirby_combat.resolution.bleeding import stabilize_target
 
@@ -124,7 +124,7 @@ def test_stabilizing_gets_harder_the_further_below_zero_he_is():
 
 
 def test_good_care_helps_and_dirt_hurts():
-    """p.109's +1 to +3 and -1 to -3, which are judgements, not a table."""
+    """p.107's +1 to +3 and -1 to -3, which are judgements, not a table."""
     from kirby_combat.resolution.bleeding import stabilize_target
 
     # -4 BODY is -2 on the roll, so 11 becomes 9 before circumstances.
@@ -135,7 +135,7 @@ def test_good_care_helps_and_dirt_hurts():
 
 
 def test_tools_are_capped_at_the_books_three():
-    """p.115 says "up to +3"; a caller asking for +9 does not get it."""
+    """p.113 says "up to +3"; a caller asking for +9 does not get it."""
     from kirby_combat.resolution.bleeding import stop_bleeding_target
 
     assert stop_bleeding_target(paramedics_roll=11, tools=3) == 14
@@ -144,7 +144,7 @@ def test_tools_are_capped_at_the_books_three():
 
 
 def test_ardwins_wound_reopens_below_eleven():
-    """p.115's second example: 2 Bleeding dice, so the wound reopens on
+    """p.113's second example: 2 Bleeding dice, so the wound reopens on
     less than 9 + 2 = 11. She rolled 13 and it held."""
     from kirby_combat.resolution.bleeding import reopen_target
 

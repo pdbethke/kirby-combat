@@ -1,14 +1,14 @@
 """Every Multipower opens the fight with a stated split (spec §5.2, decision 7).
 
-6E1 p.404-406: a Multipower's reserve is divided among its slots, a fixed
+6E1 p.402-404: a Multipower's reserve is divided among its slots, a fixed
 slot whole or not at all, a variable one in any share. Before Segment 12,
 `run_phase` asks each combatant's seat for the split each of his
 Multipowers starts with, in roster order and then framework order, one per
 call. The fight does not start until every one is on the log, and none is
 chosen for anybody. An opening is not a re-split, so it does not spend
-p.410's once-a-Phase allowance.
+p.408's once-a-Phase allowance.
 
-Merrick's Magic (6E1 p.406, as a stub with stand-in rungs): reserve 60;
+Merrick's Magic (6E1 p.404, as a stub with stand-in rungs): reserve 60;
 `wind` variable 60, `bolt` variable 60, `wall` fixed 45. Synthetic, so the
 loop's mechanics run everywhere without a licensed template.
 """
@@ -148,7 +148,7 @@ def test_the_first_phase_is_kerendors_opening():
     assert alloc.opening is True
     assert first.session.combatants["merrick"].state.slot_points["kmp"] == {
         "wind": 15, "bolt": 0, "wall": 45}
-    # 6E1 p.410: the opening is not the Phase's one re-split
+    # 6E1 p.408: the opening is not the Phase's one re-split
     assert not reallocated_this_phase(first.session, "merrick")
 
 
@@ -264,7 +264,7 @@ def test_no_standard_set_means_none():
 
 
 def test_a_fixed_only_multipower_opens_on_the_same_shape():
-    """Its presets are the whole sets the reserve can carry (6E1 p.404-405)."""
+    """Its presets are the whole sets the reserve can carry (6E1 p.402-403)."""
     enc = _encounter(_carrying("foe", "villains", _fixed_only()), fighter("hero", side=Side.named("heroes")))
     seat = _States({("foe", "fmp"): "legs@30"})
     phase = run_phase(enc, seat, roller=_roller())
@@ -395,13 +395,13 @@ def _opening_situation(*standing):
 
 
 def test_a_standing_split_that_no_longer_fits_is_named_at_the_opening():
-    """Left off the chips with its reason, never trimmed (6E1 p.404: 45 + 30
+    """Left off the chips with its reason, never trimmed (6E1 p.402: 45 + 30
     draws 75 from a 60-point reserve), and said where the player opens."""
     situation = _opening_situation(PATROL, TOO_BIG)
     (offer,) = situation.menu
     assert "Old Habit" not in [p.name for p in offer.choice.presets]
     assert ("standing split 'Old Habit' no longer fits: it draws 75 Active "
-            "Points from a 60-point reserve (6E1 p.404)") in offer.summary
+            "Points from a 60-point reserve (6E1 p.402)") in offer.summary
 
 
 def test_the_opening_brief_says_why_a_standing_split_is_missing():
@@ -409,7 +409,7 @@ def test_the_opening_brief_says_why_a_standing_split_is_missing():
 
     lines = framework_lines(_opening_situation(PATROL, TOO_BIG))
     assert ("  standing split 'Old Habit' no longer fits: it draws 75 Active "
-            "Points from a 60-point reserve (6E1 p.404)") in lines
+            "Points from a 60-point reserve (6E1 p.402)") in lines
 
 
 def test_an_opening_with_every_standing_split_fitting_names_no_refusal():

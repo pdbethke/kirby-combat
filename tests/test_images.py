@@ -1,4 +1,4 @@
-"""Images — a perceivable thing that is not a combatant (6E1 p.238-239).
+"""Images — a perceivable thing that is not a combatant (6E1 p.236-237).
 
 The rule has three moving parts and the engine owns all three:
 
@@ -66,7 +66,7 @@ def _place(session, *, roller=None, **kw):
 
 
 # ---------------------------------------------------------------------------
-# Placement — an Attack Roll against DCV 3 (6E1 p.238)
+# Placement — an Attack Roll against DCV 3 (6E1 p.236)
 # ---------------------------------------------------------------------------
 
 def test_placing_an_image_rolls_against_dcv_3():
@@ -106,7 +106,7 @@ def test_placement_is_recorded_on_the_log():
 
 
 def test_an_image_can_be_given_a_dcv_of_the_casters_choosing():
-    """6E1 p.238: an Image of something that should have a DCV has whatever
+    """6E1 p.236: an Image of something that should have a DCV has whatever
     DCV its creator wants. The engine records it; it does not invent one."""
     s = _session()
     s, result = _place(s, apparent_dcv=6)
@@ -122,7 +122,7 @@ def test_an_image_ends_when_the_caster_stops_paying():
 
 
 # ---------------------------------------------------------------------------
-# Perception — Line Of Sight, and nothing else (6E1 p.238)
+# Perception — Line Of Sight, and nothing else (6E1 p.236)
 # ---------------------------------------------------------------------------
 
 def test_everyone_with_line_of_sight_perceives_the_image():
@@ -133,7 +133,7 @@ def test_everyone_with_line_of_sight_perceives_the_image():
 
 
 def test_distance_alone_does_not_prevent_perception():
-    """6E1 p.238 is explicit: observers need not be within Reach of the
+    """6E1 p.236 is explicit: observers need not be within Reach of the
     Image, nor inside its area of effect. A ball of light might be seen
     miles off."""
     s = _session()
@@ -200,7 +200,7 @@ def test_a_flashed_observer_does_not_perceive_a_sight_image():
 
 
 def test_a_sight_image_is_not_perceived_through_a_sight_darkness():
-    """6E1 p.188 says so directly: light created by Sight Group Images has
+    """6E1 p.186 says so directly: light created by Sight Group Images has
     no effect in a Darkness to Sight Group field. Falls out of routing
     Image perception through the same occlusion gate as everything else --
     which is the point of routing it there.
@@ -218,7 +218,7 @@ def test_a_sight_image_is_not_perceived_through_a_sight_darkness():
 
 
 # ---------------------------------------------------------------------------
-# Disbelief — PER OBSERVER (6E1 p.239)
+# Disbelief — PER OBSERVER (6E1 p.237)
 # ---------------------------------------------------------------------------
 
 def test_a_successful_per_roll_lets_one_observer_see_through_it():
@@ -251,7 +251,7 @@ def test_a_failed_roll_leaves_the_observer_believing():
 
 
 def test_a_spotted_image_does_not_disappear():
-    """6E1 p.239: Images spotted as fake do NOT vanish -- the observer can
+    """6E1 p.237: Images spotted as fake do NOT vanish -- the observer can
     tell it is fake and acts accordingly. So it is still perceived, and it
     is still there for everyone else."""
     s = _session()
@@ -265,7 +265,7 @@ def test_a_spotted_image_does_not_disappear():
 
 
 def test_realism_bought_for_the_image_penalises_the_per_roll():
-    """6E1 p.238: +3 Character Points buys -1 to observers' PER Rolls.
+    """6E1 p.236: +3 Character Points buys -1 to observers' PER Rolls.
     INT 15 rolls 12-; at -3 the roll is 9-, so a 10 that would have made
     the unmodified roll now fails."""
     s = _session()
@@ -277,7 +277,7 @@ def test_realism_bought_for_the_image_penalises_the_per_roll():
 
 
 def test_complexity_can_help_the_observer_instead():
-    """6E1 p.239 modifies the roll by penalties paid for AND bonuses for
+    """6E1 p.237 modifies the roll by penalties paid for AND bonuses for
     complexity -- the net modifier runs in both directions, so a positive
     one has to work too."""
     s = _session()
@@ -289,7 +289,7 @@ def test_complexity_can_help_the_observer_instead():
 
 
 def test_an_observer_who_cannot_perceive_the_image_cannot_disbelieve_it():
-    """6E1 p.239 gives the roll to characters WHO PERCEIVE the Image."""
+    """6E1 p.237 gives the roll to characters WHO PERCEIVE the Image."""
     from kirby_combat.scene.scene import Wall
 
     wall = Wall(id="w1", name="wall", height_m=5.0,

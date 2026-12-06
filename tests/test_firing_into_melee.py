@@ -1,6 +1,6 @@
 """Shoot at a man who is holding somebody, and you may hit the hostage.
 
-Asked directly, and 6E2 p.45 has it:
+Asked directly, and 6E2 p.43 has it:
 
     the GM may treat a Ranged attack at a man in a HTH fight with others
     (firing into melee) under the Behind Cover rules: the attacker rolls
@@ -13,13 +13,13 @@ Asked directly, and 6E2 p.45 has it:
 THREE THINGS THE PAGE INSISTS ON, and each is a test here:
 
   * the near-miss band is CLOSED --- Missing by no more than the penalty (6E2
-    p.45). A shot that misses by more than the penalty missed on its
+    p.43). A shot that misses by more than the penalty missed on its
     own merits and endangers nobody.
   * the second roll uses BASE OCV ONLY. No Combat Skill Levels, no
     maneuver bonus, no Set. A marksman gets no help hitting the man he
     was trying not to hit.
   * it is OPTIONAL --- At the GM's option --- so it is
-    template-gated like 6E2 p.115's Bleeding, and OFF unless a campaign
+    template-gated like 6E2 p.113's Bleeding, and OFF unless a campaign
     asks for it.
 
 -2 OCV IS A JUDGEMENT, and a grounded one. The page leaves the figure to
@@ -81,7 +81,7 @@ def test_the_victim_shooting_his_grabber_likewise():
 # ---- the near-miss band ----
 
 def test_a_miss_inside_the_penalty_may_have_hit_the_other_man():
-    """Missing by no more than the penalty (6E2 p.45)."""
+    """Missing by no more than the penalty (6E2 p.43)."""
     cover = MeleeCover(other_body="frank", ocv_penalty=-2)
     assert cover.strays(missed_by=1) is True
     assert cover.strays(missed_by=2) is True
@@ -155,7 +155,7 @@ def _shoot(session, template, roll_seed: int):
 
 def test_the_rule_is_off_unless_the_campaign_asks():
     """At the GM's option --- template-gated like 6E2
-    p.115's Bleeding, and OFF by default."""
+    p.113's Bleeding, and OFF by default."""
     from kirby_combat.template import CombatTemplate
 
     assert CombatTemplate.default_6e_superheroic().use_firing_into_melee is False
@@ -183,7 +183,7 @@ def test_the_penalty_actually_lowers_the_OCV():
 # ---- the stray shot itself ----
 
 def test_a_near_miss_is_re_rolled_against_the_other_man():
-    """May have struck the cover, here another man in the melee, and the attacker rolls again against him with his base OCV only (6E2 p.45).
+    """May have struck the cover, here another man in the melee, and the attacker rolls again against him with his base OCV only (6E2 p.43).
 
     Driven through the real resolver over many seeds: with the rule on,
     at least one shot must be recorded as straying, or the branch is
@@ -207,7 +207,7 @@ def test_no_shot_strays_while_the_rule_is_off():
 
 
 def test_the_second_roll_uses_base_OCV_only():
-    """With his base OCV only, without Skill Levels, maneuvers or other bonuses (6E2 p.45). Asserted on the helper so the
+    """With his base OCV only, without Skill Levels, maneuvers or other bonuses (6E2 p.43). Asserted on the helper so the
     claim does not depend on finding a straying seed."""
     from kirby_combat.grappling import stray_ocv
 
@@ -218,7 +218,7 @@ def test_the_second_roll_uses_base_OCV_only():
 # ---- the stray shot that never went off ----
 
 def _activation_gun(activation: int):
-    """The Colt above, bought with 6E1 p.375's Activation Roll."""
+    """The Colt above, bought with 6E1 p.392's Activation Roll."""
     from kirby_combat.models import AttackPower
 
     return AttackPower(
@@ -247,11 +247,11 @@ def _scripted_stray(first_roll, *, stray_activation, stray_knockback=()):
         first_roll, [3, 3], [3, 3, 3], [1], [3, 3, 3],          # the shot
         [3, 3, 3], [3, 3], [3, 3, 3], [1], stray_activation,    # the stray
         # The stray that goes off and lands rolls its Knockback (6E2
-        # p.116-117: 2d6 +1d6 for a Killing attack). 18 against 6 BODY:
+        # p.114-115: 2d6 +1d6 for a Killing attack). 18 against 6 BODY:
         # frank stays where he is.
         *([list(stray_knockback)] if stray_knockback else []),
         # A stray that goes off and draws BODY from frank is violence doc
-        # witnesses, and his Presence reaction (6E2 p.138) rolls on this
+        # witnesses, and his Presence reaction (6E2 p.136) rolls on this
         # same roller now rather than the session's. Low, so it frightens
         # nobody and the test reads only the stray.
         [1, 1, 1],
@@ -265,8 +265,8 @@ def _scripted_stray(first_roll, *, stray_activation, stray_knockback=()):
 
 
 def test_a_stray_whose_weapon_does_not_go_off_does_not_crash():
-    """6E2 p.45's stray goes through `resolve_attack_in_session` like any
-    other shot -- which means it makes its own Activation Roll (6E1 p.375),
+    """6E2 p.43's stray goes through `resolve_attack_in_session` like any
+    other shot -- which means it makes its own Activation Roll (6E1 p.392),
     and a power that does not fire comes back with `to_hit=None`.
 
     `_maybe_stray` guards `to_hit is None` on the INCOMING result and

@@ -1,8 +1,8 @@
 """Out of costume he does not have what he bought for the costume.
 
-6E1 p.388: a power bought Only In Alternate Identity works only while he is in
-that identity. p.389: the change takes a Full Phase or more, and he does
-nothing else meanwhile. p.272: Instant Change makes a change of form "a Zero
+6E1 p.386: a power bought Only In Alternate Identity works only while he is in
+that identity. p.387: the change takes a Full Phase or more, and he does
+nothing else meanwhile. p.270: Instant Change makes a change of form "a Zero
 Phase Action".
 
 THE DEFECT. `state.in_hero_id` gated Ravel's characteristics and nothing
@@ -76,7 +76,7 @@ def _storms(menu) -> list:
 def _until_ravel_acts(encounter, chooser, roller):
     """His next PHASE. Changing into costume brings his Multipower (Only In
     Alternate Identity) into the fight, and `run_phase` then asks him for
-    its opening split first (6E1 p.404-406); that is not a Phase."""
+    its opening split first (6E1 p.402-404); that is not a Phase."""
     while True:
         r = run_phase(encounter, chooser, roller=roller, on_unresolvable="raise")
         encounter = r.encounter
@@ -106,7 +106,7 @@ def test_a_civilian_cannot_fire_the_costumed_blast_and_can_after_the_change():
     changed = [e for e in first.events if e.kind == "IdentityChanged"]
     assert len(changed) == 1 and changed[0].in_hero_id is True
     assert not changed[0].zero_phase
-    # A Full Phase: the change is all he did (6E1 p.389).
+    # A Full Phase: the change is all he did (6E1 p.387).
     assert [e.reason for e in first.events
             if e.kind == "PhaseSpent" and e.combatant_id == "ravel"] == ["acted"]
     assert first.session.combatants["ravel"].state.in_hero_id is True

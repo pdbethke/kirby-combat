@@ -1,6 +1,6 @@
 """The split's words reach the combat log (`SlotsAllocated.effect_text`).
 
-Merrick's Magical Powers (6E1 p.406) as `test_split_offer` builds it; the
+Merrick's Magical Powers (6E1 p.404) as `test_split_offer` builds it; the
 opening is driven through `run_phase`, so the event is the resolver's own.
 Needs the licensed template (skips without KIRBY_COST_HDT).
 """

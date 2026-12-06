@@ -1,4 +1,4 @@
-"""Darkness — a scene occluder, not a PER penalty (6E1 p.188).
+"""Darkness — a scene occluder, not a PER penalty (6E1 p.186).
 
 The page is emphatic that Darkness does not make PER Rolls with the
 affected Senses harder, it makes them IMPOSSIBLE, and that the covered
@@ -7,9 +7,9 @@ It also states the occlusion three ways -- a Sense cannot reach INTO the
 field, OUT OF it, or THROUGH it -- and the easy half-implementation is to
 do one of the three. All three are pinned here.
 
-The convergence tests at the bottom are the point of the file: 6E1 p.188
+The convergence tests at the bottom are the point of the file: 6E1 p.186
 sends a character who cannot perceive an opponent from inside a Darkness
-field to the same DCV/OCV penalties 6E2 p.9 gives a Flashed one. Two
+field to the same DCV/OCV penalties 6E2 p.7 gives a Flashed one. Two
 implementations of one rule would drift, so Darkness reaches the CV seam
 through `sense_penalties`, exactly as Flash does.
 """
@@ -80,7 +80,7 @@ def _blocked(session, observer="ana", opponent="boz") -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Into, out of, and through — 6E1 p.188 states all three
+# Into, out of, and through — 6E1 p.186 states all three
 # ---------------------------------------------------------------------------
 #
 # Measured rather than assumed: of these four, only the both-inside case
@@ -129,7 +129,7 @@ def test_darkness_against_another_sense_group_does_not_blind_sight():
 
 
 def test_nightvision_does_not_help():
-    """6E1 p.188 says so by name: Darkness versus the Sight Group is
+    """6E1 p.186 says so by name: Darkness versus the Sight Group is
     impenetrable by Sight Group Senses, even for someone with Nightvision.
     Natural darkness is the thing Nightvision counteracts; this is not
     natural darkness.
@@ -141,7 +141,7 @@ def test_nightvision_does_not_help():
 
 
 def test_the_creator_is_blind_in_his_own_field_without_personal_immunity():
-    """6E1 p.188: creating the field does not let you perceive through it."""
+    """6E1 p.186: creating the field does not let you perceive through it."""
     s = _session(WEST, EAST, [_zone(source="ana", creator_immune=False)])
     assert _blocked(s) is True
 
@@ -152,12 +152,12 @@ def test_the_creator_with_personal_immunity_sees_through():
 
 
 # ---------------------------------------------------------------------------
-# Convergence — the same code path as Flash (6E1 p.188 -> 6E2 p.9)
+# Convergence — the same code path as Flash (6E1 p.186 -> 6E2 p.7)
 # ---------------------------------------------------------------------------
 
 def test_darkness_blinding_costs_the_same_cv_as_flash_blinding():
-    """6E1 p.188 hands a character who cannot perceive his opponent from
-    inside a Darkness field straight to 6E2 p.9's DCV/OCV penalties. Same
+    """6E1 p.186 hands a character who cannot perceive his opponent from
+    inside a Darkness field straight to 6E2 p.7's DCV/OCV penalties. Same
     rule, so it must be the same code path -- two implementations drift.
     """
     s = _session(WEST, EAST, [_zone()])
@@ -190,13 +190,13 @@ def test_darkness_blinds_the_pair_symmetrically():
 
 
 # ---------------------------------------------------------------------------
-# Placing the field — 6E1 p.188 makes it an Attack Roll against an Area
+# Placing the field — 6E1 p.186 makes it an Attack Roll against an Area
 # ---------------------------------------------------------------------------
 
 def test_placing_darkness_hits_an_area_at_dcv_3():
-    """6E1 p.188 requires an Attack Roll against a target Area to place the
-    field. 6E2 p.45 names Darkness while stating that an area-effecting
-    attack rolls against DCV 3, and 6E2 p.63 gives the same number for the
+    """6E1 p.186 requires an Attack Roll against a target Area to place the
+    field. 6E2 p.43 names Darkness while stating that an area-effecting
+    attack rolls against DCV 3, and 6E2 p.61 gives the same number for the
     target point of an Area Of Effect attack.
 
     OCV 8 vs DCV 3 needs 3d6 <= 8 + 11 - 3 = 16. A 9 makes it comfortably.

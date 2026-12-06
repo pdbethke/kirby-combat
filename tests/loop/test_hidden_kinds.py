@@ -2,7 +2,7 @@
 
 `enumerate_actions` builds three of its offers with a COMPUTED kind:
 
-    kind = "sweep" if is_hth else "multiple_attack"     # 6E2 p.56 / p.71
+    kind = "sweep" if is_hth else "multiple_attack"     # 6E2 p.54 / p.69
     for kind, label in _INTERACTION_SKILL_XMLIDS...     # charm, persuasion, ...
     for kind, rate, extra in (("climb", ...), ("climb_fast", ...))
 
@@ -134,7 +134,7 @@ def test_sweep_and_multiple_attack_share_their_arithmetic():
 
 @pytest.mark.parametrize("kind", ["climb", "climb_fast"])
 def test_climbing_off_the_map_refuses(kind):
-    """A climb is a move up a wall on a Scene (6E1 p.70); with no Scene and
+    """A climb is a move up a wall on a Scene (6E1 p.68); with no Scene and
     no destination there is nothing to climb, and it says so rather than
     recording a status nothing reads. The climb itself is in
     tests/loop/test_bodies_moving.py."""
@@ -157,7 +157,7 @@ def test_an_interaction_skill_is_a_contested_roll(kind):
     these four offers from a loop variable."""
     resolved = _resolve(_act(kind))
     payload = resolved.session.event_log[-1].result_payload
-    assert payload["skill_target"] == 9 + 15 // 5      # 6E1 p.58, PRE-based
+    assert payload["skill_target"] == 9 + 15 // 5      # 6E1 p.56, PRE-based
     assert payload["resistance"] == 9 + 15 // 5        # the target's EGO
     assert 3 <= payload["roll"] <= 18
     assert "margin" in payload, "the margin is the outcome, not a bare bool"

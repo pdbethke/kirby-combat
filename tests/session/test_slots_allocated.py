@@ -1,4 +1,4 @@
-"""A Multipower split is an event, folded onto the combatant (6E1 p.404-406).
+"""A Multipower split is an event, folded onto the combatant (6E1 p.402-404).
 
 `SlotsAllocated.slot_points` is ABSOLUTE and names every slot of the
 framework (0 = off): folding replaces that framework's entry whole, and

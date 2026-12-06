@@ -6,8 +6,8 @@ Multipower; recorded 2026-11-15 against Bokor with the slot EMPTY, Bokor
 could perceive him only at arm's length and was offered nothing but Grab and
 Trip --- no Mojo Hand, no powder, no Presence Attack --- for the whole fight.
 
-6E2 p.20: turning a power on is a Zero Phase Action, once a Phase; 6E1
-p.129-130: a Constant power is kept up on END each Phase (`kept_up`).
+6E2 p.18: turning a power on is a Zero Phase Action, once a Phase; 6E1
+p.127-128: a Constant power is kept up on END each Phase (`kept_up`).
 """
 from __future__ import annotations
 

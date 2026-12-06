@@ -7,7 +7,7 @@ route (breath, skin, ingestion). A ruling about a power names the routes it
 travels by. An attack whose every route is closed on a target is not
 offered against him, and the page says why.
 
-Life Support's Self-Contained Breathing closes breath too (6E1 p.247;
+Life Support's Self-Contained Breathing closes breath too (6E1 p.245;
 paraphrased, this project ships no rules text), read off the build in play,
 so Ravel's, bought Only In Hero ID, does nothing for Teddy.
 
@@ -145,7 +145,7 @@ def test_one_open_route_keeps_the_offer():
 
 
 def test_self_contained_breathing_closes_breath_in_hero_id_only():
-    """Ravel's Life Support is bought Only In Hero ID (6E1 p.247 for the
+    """Ravel's Life Support is bought Only In Hero ID (6E1 p.245 for the
     Adder; the identity rule is `identity.build_in_play`)."""
     flash = f"flash:ravel:{SCORPION}"
 
@@ -234,7 +234,7 @@ def test_rulings_are_fixed_once_the_fight_has_moved():
     s = _session()
     ravel = s.combatants["ravel"]
     # Ravel's frameworks split ahead (all off), so first-legal is not asked
-    # for an opening split it will not choose (6E1 p.404-406).
+    # for an opening split it will not choose (6E1 p.402-404).
     split = {f.framework_id: {sl.slot_id: 0 for sl in f.slots}
              for f in ravel.framework_view()}
     s = replace(s, combatants={**s.combatants, "ravel": replace(

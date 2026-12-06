@@ -1,11 +1,11 @@
 """A Constant attack lands in one place, and every later dose hurts there.
 
-6E1 p.129: a Constant attack that hits keeps affecting the target in each of
+6E1 p.127: a Constant attack that hits keeps affecting the target in each of
 the attacker's Phases with no further Attack Roll; the page says nothing of
 where each later application lands. RULING F2 (controller, 2026-12-05),
 matching Peter's 2026-12-05 Damage Over Time ruling and R19 (armor judged
 once, where it lands): the Hit Location is the landing's, rolled or aimed
-(6E2 p.110-111), and no later dose rolls one of its own. Each dose rolled a
+(6E2 p.108-109), and no later dose rolls one of its own. Each dose rolled a
 fresh 3d6 location, so a beam that landed on the leg could burn the head on
 the next Phase while its armor stayed judged at the leg.
 """

@@ -1,6 +1,6 @@
 """An Area Of Effect attack hits everyone in the area, from one roll.
 
-6E1 p.321: aimed at a target point at the area's center (DCV 3) with an Attack
+6E1 p.319: aimed at a target point at the area's center (DCV 3) with an Attack
 Roll; it hits everyone in the area, and damage is rolled once and taken by each
 of them. The engine read none of it: an AOE Blast hit the one man the menu
 named, at his own DCV, like any other Blast. The deleted api driver hit every
@@ -106,8 +106,8 @@ def test_one_use_spends_one_charge():
 
 
 def test_a_miss_lands_somewhere_else_and_may_still_catch_him():
-    """6E2 p.42: 2m per point missed, at most half the distance, d6 for the
-    direction. 3d6 = 18 always misses (6E2 p.37), here by 1, so the point
+    """6E2 p.40: 2m per point missed, at most half the distance, d6 for the
+    direction. 3d6 = 18 always misses (6E2 p.35), here by 1, so the point
     moves 2m; the d6 = 1 sends it long, past him (the labelled ruling), to
     (10, 0). b (2m), c (1m) and e (1.4m) are all still in the 7m Radius."""
     enc, power = _fight(area())
@@ -136,7 +136,7 @@ def test_the_miss_direction_can_take_it_off_him():
 
 
 def test_an_explosion_loses_the_biggest_die_per_two_metres():
-    """6E1 p.325: full effect to 2m, then one DC per 2m, the largest die first. c is 3m from the point: loses the 6, so 5+4+3 = 12 STUN
+    """6E1 p.323: full effect to 2m, then one DC per 2m, the largest die first. c is 3m from the point: loses the 6, so 5+4+3 = 12 STUN
     less ED 4 = 8; b at the point takes all 18, less 4 = 14."""
     enc, power = _fight(area(explosion=True))
     s = enc.sessions[0]
@@ -148,7 +148,7 @@ def test_an_explosion_loses_the_biggest_die_per_two_metres():
 
 
 def test_a_no_range_area_is_centred_on_the_attacker_and_hits_him_too():
-    """6E1 p.321: when he is himself the center of the area he takes full effect unless something like Personal Immunity protects him."""
+    """6E1 p.319: when he is himself the center of the area he takes full effect unless something like Personal Immunity protects him."""
     near = {"a": (0, 0, 0), "b": (1, 0, 0), "d": (20, 0, 0)}
     enc, power = _fight(area(size=4.0), positions=near, ranged=False)
     s = enc.sessions[0]
@@ -166,7 +166,7 @@ def test_a_no_range_area_is_centred_on_the_attacker_and_hits_him_too():
 
 
 def test_selective_spares_his_friends():
-    """6E1 p.326: Selective may leave friends in the area unaffected."""
+    """6E1 p.324: Selective may leave friends in the area unaffected."""
     enc, power = _fight(area(targeting=AreaTargeting.SELECTIVE))
     s = enc.sessions[0]
     resolved = resolve_chosen(s, s.combatants["a"], _offer(power),
@@ -176,7 +176,7 @@ def test_selective_spares_his_friends():
 
 
 def test_a_cone_opens_away_from_the_attacker():
-    """6E1 p.322: a Cone's point is at the tip of the angle that points at the attacker. A man behind the attacker is not in it."""
+    """6E1 p.320: a Cone's point is at the tip of the angle that points at the attacker. A man behind the attacker is not in it."""
     positions = {"a": (0, 0, 0), "b": (8, 0, 0), "c": (14, 2, 0),
                  "d": (-6, 0, 0)}
     enc, power = _fight(area(size=10.0, shape=AreaShape.CONE), positions=positions)
@@ -189,7 +189,7 @@ def test_a_cone_opens_away_from_the_attacker():
 
 def test_an_area_the_engine_cannot_resolve_is_not_offered():
     """An Area part `power_modifiers` cannot build (here Any Area, 6E1
-    p.323: the attacker arranges its 2m Areas "as desired" each use, which
+    p.321: the attacker arranges its 2m Areas "as desired" each use, which
     no offer says) keeps the power off the menu. (This used to be Surface,
     which `standing_areas.py` builds now.)"""
     spec = area(shape=AreaShape.ANY, unbuilt=("Area Of Effect (Any Area)",))
@@ -203,9 +203,9 @@ def test_an_area_the_engine_cannot_resolve_is_not_offered():
 
 
 def test_an_area_power_can_be_a_rapid_fire_but_not_a_spread():
-    """6E2 p.76 lists among the Multiple Attacks a character may make use a Blast and an Area Of Effect RKA on one target or on several --- so a burst of Area shots is built: each shot goes to the
+    """6E2 p.74 lists among the Multiple Attacks a character may make use a Blast and an Area Of Effect RKA on one target or on several --- so a burst of Area shots is built: each shot goes to the
     attack door, which lays its own Area. Batch C refused it, reading 6E1
-    p.321's price for Autofire on an Area as a ban; the page bans Spread
+    p.319's price for Autofire on an Area as a ban; the page bans Spread
     instead: an Area Of Effect attack cannot be Spread."""
     enc, power = _fight(area())
     burst = LegalAction(action_id="rapid_fire:b:a-storm:2", kind="rapid_fire",

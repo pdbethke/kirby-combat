@@ -1,9 +1,9 @@
 """RULING F14, round 4: ONE fold, and every reader of a combat value uses it.
 
-6E2 p.36-37 (codex p.38-39), paraphrased: every additive modifier (a
+6E2 p.36-37, paraphrased: every additive modifier (a
 maneuver's own OCV among them), then one halving however many sources ask
 for it, then the cut to 0. And a DCV is never reduced below 0, whatever
-modifiers apply (codex p.39); only an OCV may go negative.
+modifiers apply (6E2 p.37); only an OCV may go negative.
 
 Round 3 put the two attack doors on `cv_modifiers.fold_cv`. These are the
 readers that still folded their own way (size-rereview3.md B1-B4, B7): the
@@ -11,7 +11,7 @@ Block roll, Rolling With A Punch, the priced Block odds, the Grab's own
 Attack Roll and the menu's "OCV X vs DCV Y, needs N-". Each test is a case
 where the old number differs, driven offer -> resolved -> folded, with
 replay parity. Fighters are OCV 9 / DCV 5 (tests/loop/conftest.py); the
-Grab's numbers are 6E2 p.66 (codex p.68): a man in a hold is at 1/2 OCV
+Grab's numbers are 6E2 p.66: a man in a hold is at 1/2 OCV
 against anyone but the man holding him, and both men are at 1/2 DCV.
 """
 from __future__ import annotations
@@ -95,7 +95,7 @@ def _offer(session, actor, kind, target):
                 if o.kind == kind and o.target_id == target)
 
 
-# -- DCV is never below 0 (codex p.39) ---------------------------------------
+# -- DCV is never below 0 (6E2 p.37) ---------------------------------------
 
 def test_dcv_is_never_below_0_but_ocv_may_be():
     from kirby_combat.cv_modifiers import CombatValue, fold_cv
@@ -118,7 +118,7 @@ def test_the_fold_must_be_told_which_value_it_folds():
 
 
 def test_a_dcv_3_man_under_minus_5_is_hit_on_ocv_plus_11():
-    """The attacker's target number against DCV 0 is OCV + 11 (codex p.39).
+    """The attacker's target number against DCV 0 is OCV + 11 (6E2 p.37).
     It was 9 + 11 + 2 = 22: a DCV of -2 gave every attacker +2."""
     target = synthetic_combatant(
         id="d", name="d", ocv=9, dcv=3, omcv=5, dmcv=5, spd=4, dex=20, ego=15,
@@ -162,7 +162,7 @@ def _block_against_the_punch(session):
 
 def test_a_held_martial_blocker_folds_his_maneuver_before_the_halving():
     """d is held by g and Blocks a's punch with a Martial Block (+2 OCV,
-    6E2 p.93). (9 + 2) / 2 = 6 (rounded his way): the maneuver is an
+    6E2 p.91). (9 + 2) / 2 = 6 (rounded his way): the maneuver is an
     addition, the Grab's 1/2 OCV against anyone but his grabber the one
     halving. It was 9 + 2 = 11: no Grab read at all."""
     session = _hold(_fight(mark=_martial_block(fighter("d", side=HEROES)),
@@ -178,7 +178,7 @@ def test_a_held_martial_blocker_folds_his_maneuver_before_the_halving():
 # -- B2: Rolling With A Punch -------------------------------------------------
 
 def test_a_held_man_rolling_with_a_punch_folds_the_minus_2_before_the_halving():
-    """6E2 p.90's -2 OCV is an addition: (9 - 2) / 2 = 4 (rounded his way).
+    """6E2 p.88's -2 OCV is an addition: (9 - 2) / 2 = 4 (rounded his way).
     It was 9 - 2 = 7, with no Grab read."""
     from kirby_combat.actions.reactive.roll_with_punch import declare_ready
 
@@ -216,7 +216,7 @@ def _grab_row(session):
 
 
 def test_a_grab_at_a_stunned_man_reads_his_half_dcv():
-    """6E2 p.106: Stunned is 1/2 DCV, 5 -> 3. The Grab rolled against the
+    """6E2 p.104: Stunned is 1/2 DCV, 5 -> 3. The Grab rolled against the
     sheet's 5."""
     session = _stunned(_fight(), "d")
     out = resolve_chosen(session, session.combatants["a"],
@@ -230,7 +230,7 @@ def test_a_grab_at_a_stunned_man_reads_his_half_dcv():
 def test_a_held_man_grabbing_a_third_folds_the_minus_1_before_the_halving():
     """a is held by g; his Grab at d would be (9 - 1) / 2 = 4 OCV (6E2 p.66)
     against d's full 5 -- the fold the Grab's door makes (it was 9 - 1 = 8).
-    By default a Grabbed man may not Grab at all (RULING F16, codex p.68):
+    By default a Grabbed man may not Grab at all (RULING F16, 6E2 p.66):
     it is neither offered nor resolvable, so the fold is asked directly."""
     from kirby_combat.actions.grab import GRAB_OCV_MODIFIER
     from kirby_combat.actions.recording import _fold_session_cvs

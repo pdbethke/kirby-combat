@@ -1,5 +1,5 @@
 """A split names every slot of its Multipower, by an id that outlives the
-process (6E1 p.404-406; spec §5.2).
+process (6E1 p.402-404; spec §5.2).
 
 `SlotsAllocated` names every slot of its framework, off at 0. So for an
 OPENED framework a slot the split does not name is not "off": the split and
@@ -177,4 +177,4 @@ def test_an_idless_variable_slots_attack_keeps_the_framework_views_slot_id():
     cut = _opened(hero, {**_every_slot_off(hero), sid: 20})
     [bolt] = [a for a in cut.attacks if a.name == "Nameless Bolt"]
     assert bolt.slot_id == sid
-    assert bolt.damage_dice == 4               # 12d6 at 20 points (6E1 p.406)
+    assert bolt.damage_dice == 4               # 12d6 at 20 points (6E1 p.404)

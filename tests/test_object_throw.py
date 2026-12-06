@@ -1,4 +1,4 @@
-"""Thrown-object damage = min(thrower STR dice, object PD+BODY); blunt/sharp (spec §4, 6E2 p82)."""
+"""Thrown-object damage = min(thrower STR dice, object PD+BODY); blunt/sharp (spec §4, 6E2 p80)."""
 from kirby_combat.actions.throw import resolve_object_throw
 
 

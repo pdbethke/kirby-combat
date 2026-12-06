@@ -19,7 +19,7 @@ guessed the field name wrong before I listed the object: the text of a
 Psychological Complication is in **`input`** ("Code vs Killing",
 "Overconfidence"), not `input_value` or `name`, both of which are empty.
 The severity is in the adders --- HD writes "Intensity Is Total,
-Situation Is (Common)" --- which is what 6E2 p.138's table prices at
+Situation Is (Common)" --- which is what 6E2 p.136's table prices at
 Moderate +1d6 / Strong +2d6 / Total +3d6.
 """
 from __future__ import annotations
@@ -72,7 +72,7 @@ def test_the_text_becomes_searchable_keywords():
 
 
 def test_the_intensity_survives_as_an_adder():
-    """6E2 p.138 prices a psych comp by how strongly it holds ---
+    """6E2 p.136 prices a psych comp by how strongly it holds ---
     Moderate, Strong, Total. HD writes that in the adder string."""
     got = complications_of(_with(
         _Raw("PSYCHOLOGICALLIMITATION", input_text="Overconfidence",

@@ -3,10 +3,10 @@
 Each reader below asked for a field with a fallback (`getattr(..., default)`
 or a `range_m > 0` stand-in) though the field is required on `AttackPower`
 (`is_ranged`, `damage_type`, `half_die`) or is the rule's own (a man's Reach,
-6E2 p.56). A fallback that is never taken hides nothing; one that is taken
+6E2 p.54). A fallback that is never taken hides nothing; one that is taken
 answers for a field the caller forgot. Melee or ranged is `is_ranged`, the
-one field `actions.reach.attack_reach_m` asks (6E2 p.36, p.56): a Line Of
-Sight attack (6E1 p.132, range -1, no metres) is ranged, and a reader that
+one field `actions.reach.attack_reach_m` asks (6E2 p.34, p.54): a Line Of
+Sight attack (6E1 p.130, range -1, no metres) is ranged, and a reader that
 asked `range_m > 0` called it melee.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ def test_a_ranged_attack_with_no_metres_is_ranged_to_the_construct_offers():
 
 def test_build_attack_power_needs_the_wielders_str():
     """`_build_attack_power`'s STR had a default of 0: a caller that forgot
-    it got a STR-using attack with none of his STR added (6E2 p.99: STR
+    it got a STR-using attack with none of his STR added (6E2 p.97: STR
     adds to the damage of an attack that uses it). It is required, by
     keyword."""
     import inspect
@@ -52,7 +52,7 @@ def test_build_attack_power_needs_the_wielders_str():
 
 
 def test_a_stat_block_states_its_reach():
-    """A stat block (no build, so no Stretching) reaches the 6E2 p.56 base,
+    """A stat block (no build, so no Stretching) reaches the 6E2 p.54 base,
     the same figure its own Strike carries; the menu read it through a
     `getattr(..., 1.0)`."""
     from kirby_combat.models import StatBlockCombatant

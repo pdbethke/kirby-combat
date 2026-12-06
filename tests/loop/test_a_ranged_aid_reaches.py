@@ -1,13 +1,13 @@
-"""A Ranged Aid reaches; a plain one is touch (6E1 p.169, p.233, p.132).
+"""A Ranged Aid reaches; a plain one is touch (6E1 p.167, p.232, p.130).
 
-Aid (6E1 p.169) and Healing (6E1 p.233) are No Range powers; bought with the
-Ranged Advantage (6E1 p.132, p.344) they work at Standard Range. HD's
+Aid (6E1 p.167) and Healing (6E1 p.232) are No Range powers; bought with the
+Ranged Advantage (6E1 p.130, p.344) they work at Standard Range. HD's
 ``range`` field says only whether a power is ranged BY DEFAULT and stays
 "No" on a Ranged Aid; kirby-cost's `is_ranged` and `range_value` (0.13.1)
 carry the Advantage. The menu decided reach by ``range == "yes"``, so a
 Ranged Aid was offered only at touch.
 
-RULING F4 (controller, 2026-12-05): a Line Of Sight power (6E1 p.346: no
+RULING F4 (controller, 2026-12-05): a Line Of Sight power (6E1 p.344: no
 Range limit, no Range Modifier, it needs actual line of sight; kirby-cost's
 ``range_value`` -1) reaches any distance at which he can see the target,
 gated by perception and line of sight as other such powers are, not by
@@ -16,7 +16,7 @@ metres.
 Aid is no attack, so Brace stays out of it (RULING, Peter 2026-12-04).
 
 Hand-built Aid STR 2d6 (12 Active Points): plain, Ranged (range 120m, 10m x
-the 12 base points, 6E1 p.131), or Ranged + Line Of Sight.
+the 12 base points, 6E1 p.129), or Ranged + Line Of Sight.
 """
 from __future__ import annotations
 from kirby_combat.sight import Sight
@@ -109,7 +109,7 @@ def test_a_ranged_aid_is_offered_at_ten_metres_and_resolves():
 
 
 def test_a_ranged_aid_is_not_offered_past_its_range():
-    """Standard Range: 10m x the 12 base points, 120m (6E1 p.131)."""
+    """Standard Range: 10m x the 12 base points, 120m (6E1 p.129)."""
     assert _aids_on_brick(_session(_aid("RANGED"), apart_m=125.0)) == []
 
 

@@ -1,11 +1,11 @@
 """Dive for Cover: the Abort everyone inside an Area Of Effect is offered.
 
-6E2 p.87: he moves up to half his maximum movement, with the mode he is
+6E2 p.85: he moves up to half his maximum movement, with the mode he is
 using, and makes a DEX Roll at -1 per 2m moved. Success puts him at the
 point, prone, at half DCV until his next Phase. Failure leaves him "in the
 air" where he started: his DCV does not change, Knockback against him is
 rolled with 1d6 less, and he lands prone at his next Phase. It is an Abort
-(6E2 p.23, p.25), so it costs his next Phase.
+(6E2 p.21, p.23), so it costs his next Phase.
 
 The old code got the failure wrong (half DCV and +2 OCV to the attacker,
 which the book does not say), and only the named man was ever asked.
@@ -99,7 +99,7 @@ def test_dive_destination_is_outside_and_within_half_move():
     # Outside the 4m Radius on b's spot, and no further than he has to go
     # (the search steps a quarter metre at a time).
     assert 4.0 < _dist(_xyz(dest), start) <= 4.25 + 1e-9
-    # Half of Running 12 (6E2 p.87).
+    # Half of Running 12 (6E2 p.85).
     assert _dist(_xyz(dest), start) <= 6.0
     assert not aimed.holds(_xyz(dest))
 
@@ -123,12 +123,12 @@ def test_a_dive_is_offered_with_its_destination_when_there_is_one():
     dive = menu[1]
     assert dive.mode == "running"
     assert dive.reposition_dest is not None
-    assert "6E2 p.87" in dive.summary
+    assert "6E2 p.85" in dive.summary
 
 
 def test_flyer_dives_by_flight():
     """In the air, he dives with the mode he is using: Flight (RULING on
-    6E2 p.87, by the movement mode he was using). An 8m Radius: half of his
+    6E2 p.85, by the movement mode he was using). An 8m Radius: half of his
     Running 12 would not get him out; half of Flight 20 does."""
     enc, power = _fight(8.0, {"a": (0, 0, 0), "b": (10, 0, 5), "d": (30, 0, 0)})
     s = enc.sessions[0]
@@ -177,7 +177,7 @@ def test_successful_dive_moves_him_prone_out_of_the_area():
     assert result.actor_id == "a" and result.kind == "attack"
     [dive] = _dived(s, "b")
     assert dive.success and dive.against_id == "a"
-    assert dive.roll == 6 and dive.target == 13 - 3   # 4.25m: -3 (6E2 p.87)
+    assert dive.roll == 6 and dive.target == 13 - 3   # 4.25m: -3 (6E2 p.85)
     moves = [e for e in s.event_log
              if e.kind == "MovementResolved" and e.combatant_id == "b"]
     assert moves and moves[-1].to_pos["x"] == dive.destination["x"]
@@ -193,7 +193,7 @@ def test_failed_dive_leaves_him_in_the_air_dcv_unchanged():
     """Dice of 6s on the DEX Roll: he fails. He is still where he was, so the
     area catches him; his DCV is unchanged and the attacker gets no bonus;
     Knockback against him is rolled with 1d6 less; and he lands prone at his
-    next Phase. 6E2 p.87, replacing the old half DCV and +2 OCV."""
+    next Phase. 6E2 p.85, replacing the old half DCV and +2 OCV."""
     from kirby_combat.cv_modifiers import _ground_cv_modifiers, cv_modifiers_for
     from kirby_combat.impact import knockback_dice_for
     from kirby_combat.statuses import IN_THE_AIR, PRONE, statuses_for
@@ -207,7 +207,7 @@ def test_failed_dive_leaves_him_in_the_air_dcv_unchanged():
                                 rolled_with_punch=False)
     # The Segment's acting order rolls one 3d6 tie-break per man first
     # (`resolve_acting_order`), then the attacker's read of the fight (6E1
-    # p.93, `fight_reading`); the sixth roll is the dive's DEX Roll.
+    # p.91, `fight_reading`); the sixth roll is the dive's DEX Roll.
     ties = [[3, 3, 3]] * 4
     result = run_phase(enc, Picks(_b_dives),
                        roller=Dice(face=3, queue=ties + [[3, 3, 3], [6, 6, 6]]),

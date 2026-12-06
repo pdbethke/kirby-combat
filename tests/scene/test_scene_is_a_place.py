@@ -2,7 +2,7 @@
 
 Per Task 2 of the setting-hierarchy work: `Scene.encounter` inverts the old
 containment (CombatSession.scene) so a place is constructible without any
-fight owning it. 6E2 p.8, "COMBAT AND NONCOMBAT TIME": precise Segment-level
+fight owning it. 6E2 p.6, "COMBAT AND NONCOMBAT TIME": precise Segment-level
 time is only tracked when a sequence needs it, so `encounter is None` is the
 normal resting state of a place, not an omission.
 """
@@ -29,7 +29,7 @@ def _a_house() -> Scene:
 
 def test_a_house_with_occupants_and_no_encounter_is_a_valid_scene():
     """PeterB's case: a house, five occupants doing chores, no combat.
-    6E2 p.8: precise time is only counted when a sequence needs it, so a
+    6E2 p.6: precise time is only counted when a sequence needs it, so a
     place at rest has no clock at all."""
     house = _a_house()
     for i, who in enumerate(["ana", "ben", "cal", "dee", "eve"]):

@@ -1,16 +1,16 @@
 """RULING F14: a combat value is folded in the book's order.
 
-6E2 p.36-37 (codex p.38-39), paraphrased: OCV is the base, plus Skill
+6E2 p.36-37, paraphrased: OCV is the base, plus Skill
 Levels, weapon, maneuver, Combat Modifiers, the Range Modifier and any other
 modifier; THEN any modifier that halves it, and it is halved only once
 however many halving modifiers apply; the same for DCV. A cut to 0 is a
-percentage reduction and comes last of all (codex p.39). OCV may be negative
+percentage reduction and comes last of all (6E2 p.37). OCV may be negative
 before the halving, and halving a negative makes it worse.
 
 So every additive modifier first, then at most one halving, then the cut to
 0 -- at the person door and the object door alike. Each test is one of the
 book's numbers, on OCV 9 / DCV 5 fighters (tests/loop/conftest.py).
-The Grab's penalties are 6E2 p.66 (codex p.68): a man in a hold is at 1/2
+The Grab's penalties are 6E2 p.66: a man in a hold is at 1/2
 OCV against anyone but the man holding him, and both are at 1/2 DCV.
 """
 from __future__ import annotations
@@ -109,7 +109,7 @@ FIST = blast("shooter-fist", 4, range_m=0)
 # -- OCV at a man ------------------------------------------------------------
 
 def test_held_at_20m_is_half_of_ocv_less_range():
-    """1/2 (9 - 4) = 3 (rounded his way, 6E1 p.14). It was 1: the range was
+    """1/2 (9 - 4) = 3 (rounded his way, 6E1 p.12). It was 1: the range was
     added after the Grab's halving."""
     roll = _at_a_man(_held(_fight(20.0)), distance_m=20.0, power=BLAST,
                      combat_type=RANGED)
@@ -118,7 +118,7 @@ def test_held_at_20m_is_half_of_ocv_less_range():
 
 
 def test_flashed_and_held_in_hth_is_halved_once():
-    """Two halving sources (6E2 p.9's 1/2 OCV hand-to-hand; the Grab's 1/2
+    """Two halving sources (6E2 p.7's 1/2 OCV hand-to-hand; the Grab's 1/2
     against a third man): halved once, 9 -> 5. It was 3, halved twice."""
     roll = _at_a_man(_flashed(_held(_fight(1.0))), distance_m=1.0, power=FIST,
                      combat_type=HTH)
@@ -126,8 +126,8 @@ def test_flashed_and_held_in_hth_is_halved_once():
 
 
 def test_flashed_at_range_past_8m_is_0_not_less():
-    """6E2 p.9: 0 OCV at Range, a cut to 0 applied last of all (codex
-    p.39), so the Range Modifier cannot take him below it. It was -4."""
+    """6E2 p.7: 0 OCV at Range, a cut to 0 applied last of all (codex
+    p.37), so the Range Modifier cannot take him below it. It was -4."""
     roll = _at_a_man(_flashed(_fight(20.0)), distance_m=20.0, power=BLAST,
                      combat_type=RANGED)
     assert roll.effective_ocv == 0
@@ -136,7 +136,7 @@ def test_flashed_at_range_past_8m_is_0_not_less():
 # -- DCV ---------------------------------------------------------------------
 
 def test_stunned_and_surprised_is_half_dcv_not_a_quarter():
-    """Stunned (1/2 DCV, 6E2 p.106) and Surprised (1/2 DCV, 6E2 p.52):
+    """Stunned (1/2 DCV, 6E2 p.104) and Surprised (1/2 DCV, 6E2 p.50):
     halved once, 5 -> 3. It was 2, halved twice."""
     session = _stunned(_fight(4.0), "mark")
     roll = _at_a_man(session, distance_m=4.0, power=BLAST, combat_type=RANGED,

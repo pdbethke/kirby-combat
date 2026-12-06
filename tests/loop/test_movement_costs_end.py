@@ -1,11 +1,11 @@
-"""Moving costs END (6E1 p.158).
+"""Moving costs END (6E1 p.156).
 
 Nothing in the loop charged it. Every move a fighter chose --- closing,
 repositioning, the Half Move, the move before a strike, a Move By --- goes
 through `placement.move_toward`, which recorded the move and took no END.
-The only movement END the engine ever charged was a Push's extra (6E2 p.135).
+The only movement END the engine ever charged was a Push's extra (6E2 p.133).
 
-THE RULE. 6E1 p.158: movement costs 1 END per 10 Active Points of the Movement
+THE RULE. 6E1 p.156: movement costs 1 END per 10 Active Points of the Movement
 Power, the free Running 12m included, and moving less than his full meters
 usually costs in proportion, so a Half Move costs half.
 
@@ -16,10 +16,10 @@ usually costs in proportion, so a Half Move costs half.
   Designer; the book's rule is applied to the template's rate (Running 1
   point per metre, Leaping 1 per 2m). The book's own sheets agree:
   "Running +2m (14m total)" costs 1 END, "Leaping +4m (8m forward)" 1 END
-  (6E2 p.180).
+  (6E2 p.178).
 - Climbing is a Skill, and Skills cost no END (RULING: no END is printed
   for it anywhere).
-- Every cost rounds as 6E1 p.132 rounds END (a half rounds down) and is at
+- Every cost rounds as 6E1 p.130 rounds END (a half rounds down) and is at
   least 1 when anything at all is owed.
 - END is charged only where the campaign counts it (`manage_endurance`),
   exactly as an attack's is.
@@ -84,7 +84,7 @@ def test_the_free_running_still_costs_end():
 
 
 def test_the_books_own_sheets():
-    """6E2 p.180: Running 14m is 1 END, Leaping 8m (4 points) is 1 END."""
+    """6E2 p.178: Running 14m is 1 END, Leaping 8m (4 points) is 1 END."""
     modes = _modes(_Hero({"RUNNING": 14, "LEAPING": 8}, []))
     assert (modes["running"], modes["leaping"]) == (1, 1)
 
@@ -111,7 +111,7 @@ def test_climbing_costs_nothing():
 
 
 def test_end_rounds_as_the_book_rounds_it():
-    """6E1 p.132: 15 Active Points pays 1 END, 46 pays 5; never under 1."""
+    """6E1 p.130: 15 Active Points pays 1 END, 46 pays 5; never under 1."""
     assert [end_for_points(p) for p in (15, 46, 2, 25, 26)] == [1, 5, 1, 2, 3]
 
 
@@ -120,7 +120,7 @@ def test_end_rounds_as_the_book_rounds_it():
 # ---------------------------------------------------------------------------
 
 def test_a_part_move_pays_its_share():
-    """6E1 p.158: half the power's END for a Half Move. Flight 4 END a full 20m: 10m is 2, 5m is 1, 20m is 4."""
+    """6E1 p.156: half the power's END for a Half Move. Flight 4 END a full 20m: 10m is 2, 5m is 1, 20m is 4."""
     assert [movement_end(4, used_m=m, combat_m=20) for m in (20, 10, 5)] == [4, 2, 1]
 
 
@@ -136,7 +136,7 @@ def test_free_movement_and_no_movement_cost_nothing():
 
 def test_a_pushed_move_pays_the_full_move_and_no_more_here():
     """Metres past his movement are a Push, and a Push is paid for by
-    its own +END (6E2 p.135, `reposition_push`); the move itself costs
+    its own +END (6E2 p.133, `reposition_push`); the move itself costs
     its full END and not a share above it."""
     assert movement_end(4, used_m=28, combat_m=20) == 4
 
@@ -198,7 +198,7 @@ def test_a_campaign_that_does_not_count_end_charges_none():
 
 
 def test_superheroic_counts_it():
-    """Peter's ruling, 2026-10-29 (6E2 p.133: END "is very important")."""
+    """Peter's ruling, 2026-10-29 (6E2 p.131: END "is very important")."""
     session = _session(RAW_SUPERHEROIC)
     out = resolve_chosen(session, session.combatants["r"], _move_at_e(),
                          template=RAW_SUPERHEROIC, roller=FakeRoller([]))

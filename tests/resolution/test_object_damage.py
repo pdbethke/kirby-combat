@@ -73,7 +73,7 @@ def test_autofire_chips_steel_over_multiple_shots():
 
 
 def _brick() -> Construct:
-    """6E2 p173: brick wall, 5 PD / 10 ED / 3 BODY."""
+    """6E2 p171: brick wall, 5 PD / 10 ED / 3 BODY."""
     return Construct(obj_id="brick", kind="wall", def_value=5, ed_value=10, body=3)
 
 
@@ -105,7 +105,7 @@ def test_an_energy_attack_meets_ed():
 
 
 def test_killing_damage_ignores_a_non_resistant_defense():
-    """6E2 p173's parenthesised defenses are Normal Defense. Glass is
+    """6E2 p171's parenthesised defenses are Normal Defense. Glass is
     (1)/(1)/1 -- a knife goes straight through."""
     glass = Construct(obj_id="pane", kind="wall", def_value=1, ed_value=1,
                       body=1, resistant=False)

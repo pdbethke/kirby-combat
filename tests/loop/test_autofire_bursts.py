@@ -1,11 +1,11 @@
 """Autofire: one roll, several hits; END and Charges per shot; Knockback once.
 
-6E2 p.44 (one target): a hit lands once, plus once more for each full 2 points
+6E2 p.42 (one target): a hit lands once, plus once more for each full 2 points
 of margin on the Attack Roll; each Autofire shot counts as its own attack when
-deciding whether he is Stunned. 6E2 p.44 (several): -1 OCV per 2m of the line,
-one Attack Roll for each target, and at most one hit on each. 6E1 p.329: END
+deciding whether he is Stunned. 6E2 p.42 (several): -1 OCV per 2m of the line,
+one Attack Roll for each target, and at most one hit on each. 6E1 p.327: END
 "for each shot"; each hit counts against his defenses by itself; Knockback from
-the BODY of the biggest hit, +1 BODY for each further hit. 6E2 p.45: an
+the BODY of the biggest hit, +1 BODY for each further hit. 6E2 p.43: an
 Autofire Area at one point lands as many times as the roll allows.
 
 The fighters are `shaped.armed`: OCV 9, DCV 5, ED 4, CON 18, 40 STUN.
@@ -30,7 +30,7 @@ from kirby_combat.power_modifiers import (
 from kirby_combat.side import Side
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
-#: END is counted (the superheroic default does not, 6E1 p.132's option).
+#: END is counted (the superheroic default does not, 6E1 p.130's option).
 COUNTED = replace(TEMPLATE, manage_endurance=True, manage_endurance_npc=True)
 
 
@@ -63,8 +63,8 @@ def _fire(enc, offer, roller):
 # ── the menu ─────────────────────────────────────────────────────────────────
 
 def test_an_autofire_power_is_offered_as_a_burst_and_as_one_shot():
-    """6E1 p.329: he may always fire fewer shots, down to one --- the plain attack stays; the burst is its own offer at the
-    power's five shots. And 6E2 p.77 bars it from Rapid Fire and Multiple
+    """6E1 p.327: he may always fire fewer shots, down to one --- the plain attack stays; the burst is its own offer at the
+    power's five shots. And 6E2 p.75 bars it from Rapid Fire and Multiple
     Attack (no Rapid Autofire Skill), which offered it until now."""
     enc = _fight(_gun(), {"a": (0, 0, 0), "b": (6, 0, 0), "c": (8, 0, 0)},
                  targets=("b", "c"))
@@ -76,7 +76,7 @@ def test_an_autofire_power_is_offered_as_a_burst_and_as_one_shot():
 
 
 def test_the_burst_is_cut_to_the_charges_left():
-    """6E1 p.329: Charges "for each shot". 3 Charges, one spent: two shots."""
+    """6E1 p.327: Charges "for each shot". 3 Charges, one spent: two shots."""
 
     enc = _fight(_gun(charges=3))
     single = next(a for a in _menu(enc) if a.kind == "attack")
@@ -89,7 +89,7 @@ def test_the_burst_is_cut_to_the_charges_left():
 # ── one target ───────────────────────────────────────────────────────────────
 
 def test_a_burst_hits_once_plus_once_per_two_points():
-    """The hero's arithmetic (6E2 p.44) on OCV 9 v DCV 5: a 10 makes it by 5
+    """The hero's arithmetic (6E2 p.42) on OCV 9 v DCV 5: a 10 makes it by 5
     -> 3 hits of 5 shots. 8d6 of 2s is 16 STUN, 12 through ED 4, three
     times: 36 off his 40. Each shot is a separate attack for Stunned (6E2
     p.44): 12 < CON 18, so he is NOT Stunned, though 36 in one blow would
@@ -107,7 +107,7 @@ def test_a_burst_hits_once_plus_once_per_two_points():
 
 
 def test_a_burst_pays_end_and_charges_for_every_shot_fired():
-    """6E1 p.329: END (or a Charge) is paid for every shot --- five shots fired, three hit, five paid."""
+    """6E1 p.327: END (or a Charge) is paid for every shot --- five shots fired, three hit, five paid."""
     gun = _gun()
     enc = _fight(gun)
     out = _fire(enc, _burst(enc), Dice(face=2, queue=[[4, 3, 3]])).session
@@ -128,7 +128,7 @@ def test_a_missed_burst_hits_nothing_and_still_costs_every_shot():
 
 
 def test_a_burst_knocks_back_once_from_its_largest_hit():
-    """6E1 p.329: Knockback from the BODY of the biggest hit, +1 BODY for each further hit --- one roll, on one row. Three hits of
+    """6E1 p.327: Knockback from the BODY of the biggest hit, +1 BODY for each further hit --- one roll, on one row. Three hits of
     8 BODY: 8 + 2 = 10 BODY against 2d6 of 2s (4) = 6 -> 12m."""
     enc = _fight(_gun())
     out = _fire(enc, _burst(enc), Dice(face=2, queue=[[4, 3, 3]])).session
@@ -167,7 +167,7 @@ def test_a_spray_rolls_once_per_man_at_the_whole_lines_penalty():
 
 
 def test_a_spray_reaches_only_as_far_as_its_shots():
-    """6E2 p.44: a 5-shot weapon could cover at most 10m. b to c is
+    """6E2 p.42: a 5-shot weapon could cover at most 10m. b to c is
     8m (four 2m areas); d, 4m more, would make it 12m: left out."""
     enc = _fight(_gun(), {"a": (0, 0, 0), "b": (4, 0, 0), "c": (12, 0, 0),
                           "d": (16, 0, 0)}, targets=("b", "c", "d"))
@@ -193,7 +193,7 @@ def _area(size=2.0):
 
 
 def test_an_autofire_area_lands_as_often_as_the_roll_allows():
-    """6E2 p.45: the Attack Roll decides how many shots hit, and the rest miss. OCV 9 against the point's DCV 3: a 10
+    """6E2 p.43: the Attack Roll decides how many shots hit, and the rest miss. OCV 9 against the point's DCV 3: a 10
     makes it by 7 -> 4 landings of 5; each a 4d6 Area use (8 STUN, 4
     through) on b and on c beside him. Five shots paid."""
     gun = _gun(dice=4, area=_area())
@@ -211,7 +211,7 @@ def test_an_autofire_area_lands_as_often_as_the_roll_allows():
 
 
 def test_an_autofire_constant_attack_is_not_offered():
-    """6E2 p.44: a Constant Autofire keeps hitting with as many shots as hit him the first time; nothing here maintains a count."""
+    """6E2 p.42: a Constant Autofire keeps hitting with as many shots as hit him the first time; nothing here maintains a count."""
     gun = _gun(constant=True)
     assert unbuilt_reasons(gun)
     enc = _fight(gun)
@@ -222,7 +222,7 @@ def test_an_autofire_constant_attack_is_not_offered():
 
 def test_the_build_reads_the_shot_count():
     """HD's TWO / THREE / FIVE, and FIVE's DOUBLE adder (LVLPOWER 2): x2 per
-    level (6E1 p.329: each further +1/2 Advantage may double the 5-shot limit)."""
+    level (6E1 p.327: each further +1/2 Advantage may double the 5-shot limit)."""
     from dataclasses import dataclass, field
 
     from kirby_combat.power_modifiers import autofire_of

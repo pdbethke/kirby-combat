@@ -1,7 +1,7 @@
-"""A maneuver thrown at a man you cannot perceive — 6E2 p.127.
+"""A maneuver thrown at a man you cannot perceive — 6E2 p.125.
 
-"Inability To Sense An Opponent" (6E2 p.127, and the same rule with its
-worked example on 6E2 p.9): a character who cannot perceive his opponent
+"Inability To Sense An Opponent" (6E2 p.125, and the same rule with its
+worked example on 6E2 p.7): a character who cannot perceive his opponent
 with any Targeting Sense fights hand-to-hand at half OCV, and the man who
 cannot perceive HIM defends at half DCV. Trip and Disarm are hand-to-hand
 maneuvers, so the page's hand-to-hand row is the one that applies to them.
@@ -39,7 +39,7 @@ TEMPLATE = CombatTemplate.default_6e_superheroic()
 
 OCV = 9
 DCV = 5
-TRIP_OCV_MODIFIER = -1          # 6E2 p.67
+TRIP_OCV_MODIFIER = -1          # 6E2 p.83
 
 #: `resolvers._attack_dice` draws to-hit 3d6, then damage (none, for a
 #: maneuver that does none), then Hit Location 3d6 and the STUN Multiplier.
@@ -77,7 +77,7 @@ def _man(id: str, *, side):
 
 
 def _darkness() -> Construct:
-    """A Sight-Group Darkness field, x 8..12 by y 0..10 (6E1 p.188)."""
+    """A Sight-Group Darkness field, x 8..12 by y 0..10 (6E1 p.186)."""
     return Construct(
         obj_id="dz1", kind="darkness_zone",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
@@ -153,7 +153,7 @@ def _resolve(session, to_hit: list[int]):
 
 
 def _half(cv: int) -> int:
-    """The engine's own halving (6E2 p.39), never a second copy of it."""
+    """The engine's own halving (6E2 p.37), never a second copy of it."""
     return apply_cv_factor(cv, 0.5)
 
 
@@ -176,7 +176,7 @@ def test_a_trip_in_the_dark_is_thrown_at_half_ocv():
 
 
 def test_a_flashed_attacker_is_halved_and_the_man_who_sees_him_is_not():
-    """6E2 p.127 asks TWO questions. A Flashed attacker cannot perceive his
+    """6E2 p.125 asks TWO questions. A Flashed attacker cannot perceive his
     target, so his OCV is halved; the target can see him perfectly well and
     keeps his full DCV."""
     session = _fight(_scene({"brute": OPEN, "mark": OPEN_2}))
@@ -210,7 +210,7 @@ def test_a_flashed_stat_block_is_halved_too():
     absence as "he can see" made the rule a silent no-op for every flat
     stat block -- which is most of the drivers that will ever use it, and
     which no test in this suite would have caught, because they all build
-    heroes. 6E2 p.9's normal human (Sight, and only Sight, aims) is the
+    heroes. 6E2 p.7's normal human (Sight, and only Sight, aims) is the
     fallback, shared with `sense_penalties`.
     """
     session = _statblock_fight()
@@ -228,7 +228,7 @@ def test_a_flashed_stat_block_is_halved_too():
 def test_a_stat_block_flashed_in_a_nontargeting_group_still_aims():
     """The fallback has to be the whole rule, not just its punishing half:
     Hearing is Nontargeting for a normal human, so a Hearing Flash costs
-    him no CV at all (6E2 p.9)."""
+    him no CV at all (6E2 p.7)."""
     session = _statblock_fight()
     session, _ = Flash.apply(
         session, attacker_id="mark", target_id="brute",

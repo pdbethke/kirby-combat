@@ -1,6 +1,6 @@
 """A man on his own cannot Coordinate an attack.
 
-6E2 p.46 states the requirements, and the first is flat:
+6E2 p.44 states the requirements, and the first is flat:
 
     a man cannot Coordinate with himself.
 

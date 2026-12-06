@@ -237,11 +237,11 @@ def test_prone_alone_no_walls_returns_zero():
     assert level == 0
 
 
-# ---- cover_ocv_modifier — RAW table per 6E2 p45 -----
+# ---- cover_ocv_modifier — RAW table per 6E2 p43 -----
 
 
-def test_cover_ocv_modifier_matches_6e2_p45_table():
-    """Per 6E2 p45 §BEHIND COVER MODIFIERS — six discrete percent buckets."""
+def test_cover_ocv_modifier_matches_6e2_p43_table():
+    """Per 6E2 p43 §BEHIND COVER MODIFIERS — six discrete percent buckets."""
     # 0-10% bucket: no penalty.
     assert cover_ocv_modifier(0) == 0
     assert cover_ocv_modifier(1) == 0

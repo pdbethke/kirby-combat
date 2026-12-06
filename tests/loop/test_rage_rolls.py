@@ -1,4 +1,4 @@
-"""Enraged and Berserk roll, bite and recover (6E1 p.424-425).
+"""Enraged and Berserk roll, bite and recover (6E1 p.422-423).
 
 On origin/main a character's Enraged/Berserk complication was read only by
 tactics (`bait_enraged`); it never rolled and never changed what he could
@@ -145,7 +145,7 @@ def test_berserk_is_read_from_its_adder():
 # ---- going -----------------------------------------------------------------------
 
 def test_berserk_in_combat_goes_and_attacks_the_nearest_friend_or_foe():
-    """6E1 p.425: Berserk cannot tell friend from enemy and attacks whoever
+    """6E1 p.423: Berserk cannot tell friend from enemy and attacks whoever
     is nearest. With no map to measure, the roster's order decides (ruling):
     his own teammate stands first."""
     brute = _man("brute", "v", dex=30, complications=[
@@ -164,7 +164,7 @@ def test_berserk_in_combat_goes_and_attacks_the_nearest_friend_or_foe():
 
 
 def test_he_rolls_every_phase_until_he_goes():
-    """6E1 p.424: each Phase he is in a situation that could Enrage him, he rolls for it; a miss leaves him in control."""
+    """6E1 p.422: each Phase he is in a situation that could Enrage him, he rolls for it; a miss leaves him in control."""
     brute = _man("brute", "v", dex=30, complications=[_enraged("in combat", go="8-")])
     enc = _encounter(brute, _man("hero", "h"))
     chooser = Picks("dodge")
@@ -224,7 +224,7 @@ def _raging(session, who, target, *, berserk=False):
 
 
 def test_he_rolls_to_recover_when_his_target_is_down():
-    """6E1 p.424: once an Enraged man is done with his target he rolls to come out of it. A made roll ends it."""
+    """6E1 p.422: once an Enraged man is done with his target he rolls to come out of it. A made roll ends it."""
     brute = _man("brute", "v", dex=30, complications=[_enraged("in combat", recover="8-")])
     enc = _encounter(brute, _man("down", "h", stun=0), _man("hero", "h"))
     enc = Encounter(id="e", turn=1, segment=12,
@@ -271,7 +271,7 @@ def test_he_does_not_roll_to_recover_every_phase():
 
 
 def test_post_segment_12_gives_him_a_free_attempt():
-    """6E1 p.424: tries once more to come out of a rage, free, in Post-Segment 12, if he has not tried that Turn."""
+    """6E1 p.422: tries once more to come out of a rage, free, in Post-Segment 12, if he has not tried that Turn."""
     brute = _man("brute", "v", dex=30, complications=[_enraged("in combat", recover="8-")])
     enc = _encounter(brute, _man("hero", "h"))
     enc = Encounter(id="e", turn=1, segment=12,

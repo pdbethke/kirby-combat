@@ -1,9 +1,9 @@
 """One reading decides whether an attack reaches at range (fix round 1, I1-I3).
 
-6E1 p.131: a Standard Range attack reaches 10m a base point (`range_m`).
-6E1 p.346: a Line Of Sight attack has no metres; it reaches whom he can
+6E1 p.129: a Standard Range attack reaches 10m a base point (`range_m`).
+6E1 p.344: a Line Of Sight attack has no metres; it reaches whom he can
 perceive (RULING F4, controller 2026-12-05), with mental perception for a
-mental power (6E1 p.104-105, Mental Powers are LOS). Item 8 made an LOS
+mental power (6E1 p.148-149, Mental Powers are LOS). Item 8 made an LOS
 attack's ``range_m`` 0.0 and every reader that gated on ``range_m > 0``
 read it as reaching nobody (threat picture, Entangle offers) or as melee
 (the tactics). `actions.reach.reaches_at_range` and `ranged_reach_m` are

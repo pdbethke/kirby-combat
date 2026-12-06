@@ -149,7 +149,7 @@ def test_a_wall_your_gun_cannot_dent_is_not_worth_shooting():
     """THE ARITHMETIC, not a judgement call.
 
     A 1d6-1 killing attack averages 2.5 BODY. A resistant DEF 4 wall takes
-    none of it (6E2 p.172), so the shot is not slow, it is futile -- only a
+    none of it (6E2 p.170), so the shot is not slow, it is futile -- only a
     natural 6 does anything at all, 1 BODY, which against 8 is 48 shots.
 
     NOT THE CORRAL'S COLT. The Colt Peacemaker is RKA `LEVELS=1 +
@@ -182,7 +182,7 @@ def test_a_wall_your_gun_can_chew_through_is():
 
 
 def test_a_killing_attack_ignores_NON_resistant_defense():
-    """6E2 p.173: a defense the Objects Table prints in parentheses is
+    """6E2 p.171: a defense the Objects Table prints in parentheses is
     Normal Defense and does not apply against Killing damage. Glass is
     (1)/(1)/1. The weak gun that cannot scratch a resistant wall goes
     straight through a window."""

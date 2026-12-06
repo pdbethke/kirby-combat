@@ -51,7 +51,7 @@ def test_sweep_same_math_as_multiple_attack():
 
     NOTE: 6E has no Sweep maneuver --- it folded into Multiple Attack ---
     so `sweep` is a 5E name kept as a hand-to-hand framing. The engine's
-    "6E2 p.56" citation for it does not hold up; the arithmetic is
+    "6E2 p.54" citation for it does not hold up; the arithmetic is
     p.73's.
     """
     a = MultipleAttack.compute(base_ocv=8, num_targets=3)
@@ -64,22 +64,22 @@ def test_sweep_name_is_sweep():
     assert Sweep.name == "sweep"
 
 
-# ---- Multiple Attack at one target (6E2 p.75-76; offer kind `rapid_fire`) ----
+# ---- Multiple Attack at one target (6E2 p.73-74; offer kind `rapid_fire`) ----
 # The 5E "Rapid Fire" ladder (0/-2/-4) is gone: 6E has Multiple Attack, which
-# p.75 allows at a single target with a single attack, at its flat penalty.
+# p.73 allows at a single target with a single attack, at its flat penalty.
 
 def test_three_attacks_at_one_target_are_each_at_minus_4():
-    """6E2 p.76's example: three shots at one man, each at -4."""
+    """6E2 p.74's example: three shots at one man, each at -4."""
     out = MultipleAttack.compute(base_ocv=10, num_targets=3)
     assert out.per_shot_ocv == [6, 6, 6]
     assert out.dcv_factor == 0.5
 
 
-# ---- Autofire (6E2 p44) ----
+# ---- Autofire (6E2 p42) ----
 
 
 def test_autofire_single_target_one_roll_margin_2_means_2_hits():
-    """Per 6E2 p44: single-target Autofire is ONE roll; hits 1 + (margin/2) times.
+    """Per 6E2 p42: single-target Autofire is ONE roll; hits 1 + (margin/2) times.
 
     OCV 10, DCV 5, roll 11 → margin = (10+11-11) - 5 = 5; hits 1 + 5//2 = 3.
     """
@@ -151,7 +151,7 @@ def test_autofire_multi_target_first_target_no_penalty():
 
 
 def test_autofire_multi_target_line_penalty_minus_1_per_2m():
-    """Per 6E2 p44: counts the meters of the line joining the targets, at -1 OCV per 2m of it --- the WHOLE line,
+    """Per 6E2 p42: counts the meters of the line joining the targets, at -1 OCV per 2m of it --- the WHOLE line,
     on every roll. 4m + 6m = 10m: -5 OCV on all three (this used to charge
     each man only the line up to him: 0, -2, -5)."""
     from kirby_combat.actions.autofire import (
@@ -170,7 +170,7 @@ def test_autofire_multi_target_line_penalty_minus_1_per_2m():
 
 
 def test_autofire_multi_target_needs_a_shot_per_2m_of_line():
-    """6E2 p44: at least one shot goes into every 2m of the line, so a 5-shot Autofire weapon covers 10m at most. Two men 12m apart need six shots."""
+    """6E2 p42: at least one shot goes into every 2m of the line, so a 5-shot Autofire weapon covers 10m at most. Two men 12m apart need six shots."""
     from kirby_combat.actions.autofire import (
         resolve_autofire_multi_target, MultiTargetSpec, shots_for_line,
     )

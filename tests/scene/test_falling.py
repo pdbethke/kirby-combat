@@ -55,7 +55,7 @@ def test_falling_damage_formula_6e_one_d6_per_2m():
 
 
 def test_long_falls_take_velocity_at_impact_to_30d6():
-    # 6E2 p.142 (kirby-world 0.1.1): a Long Fall is 1d6 per 2m/Segment of
+    # 6E2 p.140 (kirby-world 0.1.1): a Long Fall is 1d6 per 2m/Segment of
     # velocity at impact, to 60m/Segment.
     assert compute_falling_damage(fall_distance_m=100) == 20
     assert compute_falling_damage(fall_distance_m=150) == 25

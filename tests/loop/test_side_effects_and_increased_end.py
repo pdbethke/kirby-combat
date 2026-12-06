@@ -1,12 +1,12 @@
 """Side Effects bite the attacker; Increased Endurance Cost charges more.
 
-6E1 p.395: whenever an attempt to turn on or use the power fails, the Side
-Effect happens, or every use if bought each time he uses the power. p.397:
-needs no Attack Roll, and no defense stops the Side Effect. p.396 sizes it:
+6E1 p.393: whenever an attempt to turn on or use the power fails, the Side
+Effect happens, or every use if bought each time he uses the power. p.395:
+needs no Attack Roll, and no defense stops the Side Effect. p.394 sizes it:
 Minor 15 Active Points or a quarter of the power's, Major 30 or half, Extreme
 60 or all.
 
-6E1 p.376: Increased Endurance Cost multiplies the END ("x2 END" ... "x10").
+6E1 p.374: Increased Endurance Cost multiplies the END ("x2 END" ... "x10").
 
 The deleted api driver surfaced Side Effects as a flag and charged x2 END
 whatever the build said; the engine did neither.
@@ -82,7 +82,7 @@ def test_an_always_side_effect_lands_on_every_use_sized_to_the_power():
 
 
 def test_increased_endurance_cost_multiplies_the_rounded_end():
-    """6E1 p.368's Pellam: 4d6 (20 Active Points, 2 END) at x3 END costs 6."""
+    """6E1 p.366's Pellam: 4d6 (20 Active Points, 2 END) at x3 END costs 6."""
     base = shaped_blast("a-bolt", 4, active_points=20)
     tripled = shaped_blast("a-bolt", 4, active_points=20,
                            increased_end=IncreasedEnd(multiplier=3, unbuilt=()))
@@ -105,7 +105,7 @@ def test_the_attacker_pays_it_in_a_fight():
 
 
 def test_a_circumstantial_increase_is_not_offered():
-    """6E1 p.376's "Only In Certain Circumstances" names the circumstance in
+    """6E1 p.374's "Only In Certain Circumstances" names the circumstance in
     words; the engine cannot judge it, so the power is not on the menu."""
     odd = shaped_blast("a-bolt", 4, increased_end=IncreasedEnd(
         multiplier=2, unbuilt=("Increased Endurance Cost only in certain circumstances",)))
@@ -117,7 +117,7 @@ def test_a_circumstantial_increase_is_not_offered():
 
 
 def test_an_environment_only_side_effect_happens_and_hurts_nobody():
-    """6E1 p.396: a Side Effect on the surroundings instead of the character should "rarely, if ever" damage others
+    """6E1 p.394: a Side Effect on the surroundings instead of the character should "rarely, if ever" damage others
     or give any combat advantage. It was not offered at all; now the power is
     offered, the Side Effect is recorded on its occasion (here: always), and
     nobody's STUN moves but the target's from the Blast itself."""

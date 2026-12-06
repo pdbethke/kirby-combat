@@ -1,10 +1,10 @@
 """Somebody can kneel down and stop a man dying.
 
-6E2 p.109: this end can be avoided: a successful Paramedics roll by someone
+6E2 p.107: this end can be avoided: a successful Paramedics roll by someone
 else (at -1 for each 2 BODY below 0) stabilizes a man at 0 BODY or below; it
 restores no BODY, it only stops him losing more.
 
-6E2 p.115 adds that the roll is available to anyone: anyone with Paramedics,
+6E2 p.113 adds that the roll is available to anyone: anyone with Paramedics,
 the everyman 8- included, may try to stop the bleeding.
 
 Until the bleed-out existed there was nothing to stabilize, so this is
@@ -88,7 +88,7 @@ def test_the_offer_says_what_the_roll_is():
 
 
 def test_everyman_paramedics_is_enough_to_try():
-    """p.115: even the everyman 8- roll."""
+    """p.113: even the everyman 8- roll."""
     assert _offers(_fight(wounded_body=-2, paramedics=None))
 
 
@@ -108,7 +108,7 @@ def test_a_made_roll_stops_the_bleeding():
     ended = Encounter(id="e", turn=1, segment=12, sessions=[after],
                       template=RAW_HEROIC).advance_segment(roller=None).sessions[0]
     assert ended.combatants["hurt"].state.current_body == -2, (
-        "a stabilized man stops losing BODY (6E2 p109)")
+        "a stabilized man stops losing BODY (6E2 p107)")
 
 
 def test_a_missed_roll_leaves_him_bleeding():
@@ -122,7 +122,7 @@ def test_a_missed_roll_leaves_him_bleeding():
 
 
 def test_stabilizing_gives_back_no_body():
-    """p.109 is explicit: it restores no BODY."""
+    """p.107 is explicit: it restores no BODY."""
     session = _fight(wounded_body=-4)
     after = _stabilize(session, [1, 1, 1]).session
     assert after.combatants["hurt"].state.current_body == -4
@@ -185,10 +185,10 @@ def test_a_fallen_ally_is_still_an_ally():
     assert [c.id for c in roster.fallen_allies_of(doc)] == ["hurt"]
 
 
-# ---- Once he is stable (6E2 p.109) ----------------------------------------
+# ---- Once he is stable (6E2 p.107) ----------------------------------------
 
 def test_a_missed_roll_after_a_made_one_leaves_him_stable():
-    """p.109: a made roll stabilizes only stops him losing more BODY. A second man fumbling a roll he did not need changes no
+    """p.107: a made roll stabilizes only stops him losing more BODY. A second man fumbling a roll he did not need changes no
     wound; only a new one does."""
     session = _fight(wounded_body=-2)
     made = _stabilize(session, [1, 1, 1]).session
@@ -258,13 +258,13 @@ def test_the_driver_tells_enumeration_who_is_already_stable():
 # ---- The dead, and the 3 and the 18 ---------------------------------------
 
 def test_nobody_offers_to_stabilize_the_dead():
-    """6E2 p.109: at negative his starting BODY he is dead, and no roll
+    """6E2 p.107: at negative his starting BODY he is dead, and no roll
     brings that back. Three men knelt over a corpse for 340 Phases."""
     assert _offers(_fight(wounded_body=-10)) == []
 
 
 def test_a_three_always_stops_the_bleeding():
-    """6E1 57: a roll of 3 always succeeds. Paramedics 5- at -8 BODY is
+    """6E1 55: a roll of 3 always succeeds. Paramedics 5- at -8 BODY is
     1-, and a 3 still makes it."""
     session = _fight(wounded_body=-8, paramedics=5)
     assert _offers(session)[0].summary.count("1-") == 1
@@ -272,6 +272,6 @@ def test_a_three_always_stops_the_bleeding():
 
 
 def test_an_eighteen_always_misses():
-    """6E1 57: a roll of 18 always fails, however good the medic."""
+    """6E1 55: a roll of 18 always fails, however good the medic."""
     session = _fight(wounded_body=-2, paramedics=20)
     assert _stabilize(session, [6, 6, 6]).session.event_log[-1].result_payload["stabilized"] is False

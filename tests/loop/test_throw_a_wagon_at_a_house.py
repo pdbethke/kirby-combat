@@ -9,7 +9,7 @@ scenery was never aimable, even after walls became destructible.
 
 Everything else was already here by the time this was written: walls
 project into constructs (`constructs_in`), constructs take BODY and break
-(`apply_attack_to_construct`, 6E2 p.172), and the damage a thrown object
+(`apply_attack_to_construct`, 6E2 p.170), and the damage a thrown object
 does is `resolve_object_throw` --- min(STR dice, the object's own PD+BODY),
 which is the rule that stops a man throwing a pillow through a wall.
 
@@ -119,7 +119,7 @@ def test_the_house_takes_body():
 
 
 def test_a_shack_can_be_brought_down():
-    """The whole point. 6E2 p.172: objects take BODY and break."""
+    """The whole point. 6E2 p.170: objects take BODY and break."""
     session = _session(body=1, def_value=0)
     offer = next(a for a in _menu(session)
                  if a.kind == "throw_object" and a.target_id == "shack")

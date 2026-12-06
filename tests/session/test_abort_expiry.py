@@ -1,6 +1,6 @@
 """An Abort spends ONE Phase, and its bonus lasts one Phase past that.
 
-6E2 p.24, "HOW TO ABORT AN ACTION", sets two different windows, and the
+6E2 p.22, "HOW TO ABORT AN ACTION", sets two different windows, and the
 engine used to honour neither: `aborted_this_phase` was a one-way latch, so
 a man who dodged once was "aborting" for the rest of the fight. He kept
 his +3 DCV forever, he could never abort again, and the Phase he gave up
@@ -97,7 +97,7 @@ def _spend(session: CombatSession, combatant_id: str) -> CombatSession:
 
 
 def test_the_lockout_ends_when_the_aborted_phase_has_passed():
-    """6E2 p.24: SPD 4 (Phases 3, 6, 9, 12) aborts his Segment 6 Phase in
+    """6E2 p.22: SPD 4 (Phases 3, 6, 9, 12) aborts his Segment 6 Phase in
     Segment 4. Locked in Segments 4, 5 and 6; free to abort again in 7."""
     session = _to(_session(_man("hero", spd=4)), 4)
     session, _ = Dodge.declare(session, "hero")
@@ -112,13 +112,13 @@ def test_the_lockout_ends_when_the_aborted_phase_has_passed():
     session = _to(session, 7)
     assert not is_aborting(session, "hero")
     assert ABORTED not in statuses_for(session, "hero")
-    # In Segment 7 or 8 he could Abort the Phase he has in Segment 9 (6E2 p.24)
+    # In Segment 7 or 8 he could Abort the Phase he has in Segment 9 (6E2 p.22)
     session, evt = Dodge.declare(session, "hero")
     assert (evt.aborted_turn, evt.aborted_segment) == (2, 9)
 
 
 def test_the_dodge_lasts_until_the_next_phase_after_the_one_given_up():
-    """6E2 p.24: SPD 3 (Phases 4, 8, 12) in Segment 2 aborts his Segment 4
+    """6E2 p.22: SPD 3 (Phases 4, 8, 12) in Segment 2 aborts his Segment 4
     Phase to Dodge; the +3 DCV lasts until his next Phase, Segment 8."""
     session = _to(_session(_man("hero", spd=3)), 2)
     session, evt = Dodge.declare(session, "hero")
@@ -148,7 +148,7 @@ def test_the_dodge_ends_at_the_next_segment_if_his_phase_was_never_spent():
 
 
 def test_larkin_loses_his_segment_8_phase_but_keeps_the_dodge():
-    """6E2 p.24, the dodger (SPD 5: Phases 3, 5, 8, 10, 12) aborts to Dodge in
+    """6E2 p.22, the dodger (SPD 5: Phases 3, 5, 8, 10, 12) aborts to Dodge in
     Segment 6. When Segment 8 comes he can do nothing but still has the
     Dodge's DCV; he acts again in Segment 10."""
     session = _to(_session(_man("dodger", spd=5)), 6)
@@ -166,7 +166,7 @@ def test_larkin_loses_his_segment_8_phase_but_keeps_the_dodge():
 
 
 def test_aborting_before_his_dex_comes_up_spends_this_segments_phase():
-    """6E2 p.24: attacked in Segment 5 before his DEX came up, the dodger
+    """6E2 p.22: attacked in Segment 5 before his DEX came up, the dodger
     loses the Segment 5 Phase, not the next one."""
     session = _to(_session(_man("dodger", spd=5)), 5)
     session = _order(session, "dodger")

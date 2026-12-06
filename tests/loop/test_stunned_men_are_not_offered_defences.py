@@ -1,4 +1,4 @@
-"""6E2 p.106: a Stunned character cannot Abort to a defensive Action.
+"""6E2 p.104: a Stunned character cannot Abort to a defensive Action.
 
 `mark_aborting` enforces it and raises. It refuses for TWO reasons ---
 already aborted this Phase, and Stunned --- and enumeration gated only
@@ -13,7 +13,7 @@ The same sentence, the same page, the other reason. It killed a
 model-driven street fight on the second seed:
 
     ValueError: combatant 'deputy' is Stunned (or recovering from being
-    Stunned) and cannot Abort to a defensive Action (6E2 p.106)
+    Stunned) and cannot Abort to a defensive Action (6E2 p.104)
 
 FOUND ONLY BY A MODEL. `TacticChooser` picks `dodge` zero times in 362
 Phases, so doctrine can run this scene forever without meeting it. A
@@ -63,7 +63,7 @@ def test_a_stunned_man_is_offered_no_defensive_abort():
 
 def test_and_is_still_offered_something():
     """Refusing the defences must not empty the menu --- a Phase with no
-    legal action is its own defect, and 6E2 p.106 stops him ABORTING, not
+    legal action is its own defect, and 6E2 p.104 stops him ABORTING, not
     acting."""
     assert _menu(can_abort=False)
 
@@ -83,7 +83,7 @@ def test_the_driver_asks_the_engine_whether_he_may_abort():
     from kirby_combat.loop import run
 
     # The menu is built by `_situation_for` since a man can be offered one
-    # outside his own Phase (a Held Action, 6E2 p.22); `run_phase` calls it.
+    # outside his own Phase (a Held Action, 6E2 p.20); `run_phase` calls it.
     source = inspect.getsource(run._situation_for)
     assert "_situation_for(" in inspect.getsource(run.run_phase)
     assert "can_abort=" in source, "the driver does not answer the gate"

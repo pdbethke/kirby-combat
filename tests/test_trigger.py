@@ -1,6 +1,6 @@
 """Trigger power activation — match conditions against events, decrement charges.
 
-Per 6E1 p366-368 §Trigger.
+Per 6E1 p349-352 §Trigger.
 """
 from __future__ import annotations
 

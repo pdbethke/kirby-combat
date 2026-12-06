@@ -1,4 +1,4 @@
-"""A power bought with an Activation Roll can fail to go off — 6E1 p.375.
+"""A power bought with an Activation Roll can fail to go off — 6E1 p.392.
 
 Activation Roll is a Limitation: the power works only when its owner makes
 a 3d6 roll against the number he bought (8- for -2, 11- for -1, 14- for
@@ -122,7 +122,7 @@ def test_a_failed_activation_means_the_power_does_not_go_off():
 
 
 def test_the_roll_is_made_against_the_number_on_the_power():
-    """Exactly the number: 6E1 p.375's options are "8-", "11-", "14-",
+    """Exactly the number: 6E1 p.392's options are "8-", "11-", "14-",
     "15-", so an 11 makes an 11- and fails a 10-."""
     made = _payload(_fire(_fight(), _blast(11), [5, 3, 3]))
     assert made["activated"] is True

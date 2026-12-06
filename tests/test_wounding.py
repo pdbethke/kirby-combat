@@ -1,4 +1,4 @@
-"""Wounding (6E2 p.110), one of the lethality options a Gritty campaign turns on.
+"""Wounding (6E2 p.108), one of the lethality options a Gritty campaign turns on.
 
 Any BODY damage calls for an EGO Roll at -1 per full 2 BODY taken; made,
 nothing beyond the wound; failed, no offensive action in his next Phase (no
@@ -7,7 +7,7 @@ cover, Dodge or use any neutral or defensive maneuver.
 
 RULING (Peter, 2026-11-27): "every full 2 BODY" is THIS hit's BODY, not
 the running total --- each wound is its own flinch, as Western Hero p.154
-frames it. A 3 always makes the roll and an 18 always fails it (6E1 p.57).
+frames it. A 3 always makes the roll and an 18 always fails it (6E1 p.55).
 
 Example paraphrased; this project ships no rules text.
 """

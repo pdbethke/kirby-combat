@@ -84,7 +84,7 @@ def test_block_declare_flags_combatant_aborted():
 
 
 def test_block_succeeds_when_blocker_roll_meets_attacker_ocv():
-    """Per 6E2 p59: blocker succeeds iff (blocker_OCV + 11 - roll) >= attacker_OCV.
+    """Per 6E2 p57: blocker succeeds iff (blocker_OCV + 11 - roll) >= attacker_OCV.
 
     Blocker OCV 10, rolls [3,3,3]=9 → 10+11-9 = 12 >= 8 (attacker OCV) → success.
     """
@@ -112,7 +112,7 @@ def test_block_fails_when_blocker_roll_misses_attacker_ocv():
 
 
 def test_block_succeeds_on_exact_match():
-    """Per 6E2 p59 (and HERO Attack Roll convention): meeting the target succeeds."""
+    """Per 6E2 p57 (and HERO Attack Roll convention): meeting the target succeeds."""
     # Blocker OCV 10, rolls [4,4,3]=11 → 10+11-11=10 >= 10 → success.
     result = Block.resolve(
         blocker_ocv=10, blocker_dice=[4, 4, 3],
@@ -123,7 +123,7 @@ def test_block_succeeds_on_exact_match():
 
 
 def test_block_does_not_depend_on_attacker_roll():
-    """Per 6E2 p59: only the blocker's roll matters; attacker's to-hit is irrelevant.
+    """Per 6E2 p57: only the blocker's roll matters; attacker's to-hit is irrelevant.
 
     Two block resolutions with the same blocker stats but different attacker
     contexts must produce the same result (signature no longer takes attacker dice).
@@ -135,7 +135,7 @@ def test_block_does_not_depend_on_attacker_roll():
 
 
 def test_successful_block_records_acts_first_priority():
-    """6E2 p.60 ("ACTING FIRST"): a successful Block earns the blocker
+    """6E2 p.58 ("ACTING FIRST"): a successful Block earns the blocker
     priority to act first against that attacker in their next shared
     Segment. This is the recording point session state consumes via
     `session.timeline.resolve_acting_order`'s `acts_first` mapping."""

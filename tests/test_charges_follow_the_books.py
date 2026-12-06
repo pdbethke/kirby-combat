@@ -3,13 +3,13 @@
 Peter's ruling, 2026-12-02 ("yes fix it"):
 
 - A Power Framework's Charges (Multipower reserve, VPP pool, Elemental
-  Control) are ONE supply for every slot (6E1 p.403; p.373 on a
-  Multipower's overall Charges; Hero Designer's manual p.29 names Charges as
+  Control) are ONE supply for every slot (6E1 p.401; p.371 on a
+  Multipower's overall Charges; Hero Designer's manual p.25 names Charges as
   the exception to its "the item's own modifier wins" rule).
 - A List is Hero Designer's grouping of powers that share common modifiers
-  (HD manual p.29). A common Charges modifier on a List applies to EACH item:
+  (HD manual p.25). A common Charges modifier on a List applies to EACH item:
   every item has its own supply. Powers meant to share fuel buy an Endurance
-  Reserve instead (6E1 p.373).
+  Reserve instead (6E1 p.371).
 - A Compound Power is one power: its Charges are spent per use of the whole,
   so its parts draw on the Compound's supply.
 
@@ -252,7 +252,7 @@ def test_every_use_is_counted_under_the_key_that_is_checked():
 
 
 def test_a_list_items_clips_are_the_lists():
-    """6E1 p.371: the Clips adder rides on the Charges modifier, which the
+    """6E1 p.369: the Clips adder rides on the Charges modifier, which the
     List carries; each item's supply comes in those clips."""
     from kirby_combat.charges import charge_carrier, clips_on
 

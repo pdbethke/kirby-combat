@@ -15,7 +15,7 @@ Both surfaced the same afternoon the walls were finally projected in ---
 `skipped: {'attack_construct': 2}` --- which is the argument for making
 dead code reachable rather than leaving it to rot: it looked finished.
 
-6E2 p.172: objects take BODY and break, and have no STUN behaviour at
+6E2 p.170: objects take BODY and break, and have no STUN behaviour at
 all.
 """
 from __future__ import annotations

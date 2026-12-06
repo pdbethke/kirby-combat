@@ -2,7 +2,7 @@
 
 Eleven readers asked `getattr(power, "is_ranged", False)`: a power that
 did not say read as No Range, so a Ranged Surface became a Damage Shield on
-his own skin (6E1 p.323), a ranged standing zone followed its owner, a burst
+his own skin (6E1 p.321), a ranged standing zone followed its owner, a burst
 power was no burst. Every view these readers get says it (`AttackPower.
 is_ranged`, or kirby-cost's `is_ranged`, HD's `range_value != 0`), so a
 thing that does not is refused by its missing attribute, not read as touch.

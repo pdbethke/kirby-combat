@@ -101,7 +101,7 @@ class TestKillingDamage:
     def test_killing_damage_3d6(self):
         """dice [4,3,5], stun_mult [4] → BODY=12, ½d6 mult=2, STUN=24
 
-        Per 6E2 p100: STUN multiplier is ½d6 (range 1-3). Raw d6=4 → half_die=2.
+        Per 6E2 p98: STUN multiplier is ½d6 (range 1-3). Raw d6=4 → half_die=2.
         """
         power = make_power(damage_type="killing")
         dice = make_dice([4, 3, 5], stun_multiplier=[4])
@@ -127,7 +127,7 @@ class TestKillingDamage:
         assert result.stun == 27
 
     def test_killing_damage_increased_stun_mult(self):
-        """increased_stun_mult=1 adds to the computed multiplier (per 6E1 p244).
+        """increased_stun_mult=1 adds to the computed multiplier (per 6E1 p242).
 
         Raw d6=2 → half_die = (2+1)//2 = 1. base 1 + (1-1) + 1 increased = 2.
         """
@@ -154,8 +154,8 @@ class TestKillingDamage:
 
         assert result.stun_multiplier >= 1
 
-    def test_killing_stun_mult_is_half_die_round_up_per_6e2_p100(self):
-        """Per 6E2 p100: STUN multiplier is ½d6, range 1-3.
+    def test_killing_stun_mult_is_half_die_round_up_per_6e2_p98(self):
+        """Per 6E2 p98: STUN multiplier is ½d6, range 1-3.
 
         Raw d6 → half_die mapping: 1→1, 2→1, 3→2, 4→2, 5→3, 6→3.
         With base=1, multiplier = base + (half_die - 1) → 1, 1, 2, 2, 3, 3.
@@ -182,7 +182,7 @@ class TestHalfDieAndPlusOne:
         """2d6+½d6 normal, dice [4,3,5] → STUN=10 (4+3+3), BODY=3 (1+1+1)
 
         First two values are the full d6s, third is the half-die value.
-        6E2 p.100: half-die STUN is the face halved ROUNDED UP, 5 → 3; it
+        6E2 p.98: half-die STUN is the face halved ROUNDED UP, 5 → 3; it
         does 1 BODY on a 4, 5 or 6.
         """
         power = make_power(damage_type="normal", half_die=True)

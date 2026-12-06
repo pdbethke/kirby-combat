@@ -86,7 +86,7 @@ class TestKillingAttack:
         # To-hit: roll 9, OCV 8, range -2 (10m), target number = (8-2)+11-4 = 13. 9<=13 -> hit
         assert result.hit is True
 
-        # Damage: killing 3d6+1 -> BODY = 4+5+3+1 = 13. Per 6E2 p100, STUN mult is ½d6:
+        # Damage: killing 3d6+1 -> BODY = 4+5+3+1 = 13. Per 6E2 p98, STUN mult is ½d6:
         # raw d6=4 → half_die=2; multiplier = 1+(2-1) = 2. STUN = 13*2 = 26.
         assert result.damage.body == 13
         assert result.damage.stun == 26

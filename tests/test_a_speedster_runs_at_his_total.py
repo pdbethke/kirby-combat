@@ -1,6 +1,6 @@
 """A speedster runs at his Running TOTAL, powers included.
 
-6E buys more Running as a Movement Power (6E1 p.160: the Running power adds
+6E buys more Running as a Movement Power (6E1 p.277: the Running power adds
 meters to the character's Running), and HD records whether a purchase counts
 toward the characteristic's total (AFFECTS_PRIMARY / AFFECTS_TOTAL). The
 stat block already reads that through the cost engine's activation wheel

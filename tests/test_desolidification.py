@@ -8,19 +8,19 @@ comment and in Dispel.
 THE RULES (6E1 unless marked; paraphrased, this project ships no rules text):
 
   * Turning a power on or off is a Zero Phase Action, and turning a given
-    power on can be done once in a Phase (6E2 p.20).
-  * It is a Constant power: END every Phase it stays up (p.129-130), down
-    when he is Stunned or Knocked Out as a Segment ends (p.347), when he
-    Recovers (6E2 p.131), or when its Multipower slot loses the reserve
-    (p.402) --- the upkeep every kept-up power shares (`kept_up`).
+    power on can be done once in a Phase (6E2 p.18).
+  * It is a Constant power: END every Phase it stays up (p.127-128), down
+    when he is Stunned or Knocked Out as a Segment ends (p.345), when he
+    Recovers (6E2 p.129), or when its Multipower slot loses the reserve
+    (p.400) --- the upkeep every kept-up power shares (`kept_up`).
   * While desolid he is immune to most physical and energy attacks,
     Drains and AVADs included. What still reaches him: Mental Powers,
     Sense-Affecting Powers, Presence Attacks, attacks through his
     breathing, Adjustment Powers bought against Desolidification, and
-    anything bought with Affects Desolidified (p.192).
+    anything bought with Affects Desolidified (p.190).
   * While desolid he cannot affect the solid world: his attacks on solid
     targets do nothing, Mental and Sense-Affecting Powers included, unless
-    bought with Affects Physical World (p.193).
+    bought with Affects Physical World (p.191).
 
 RULINGS, labelled where they are made in `kirby_combat/desolidification.py`:
 a Presence Attack is not an attack through the physical world, so a desolid
@@ -112,7 +112,7 @@ class TestSwitchingItOn:
         assert DESOLIDIFY not in kinds
 
     def test_turning_it_on_is_once_a_phase(self, dissapate_on):
-        """6E2 p.20: off again, but not back on in the same Phase."""
+        """6E2 p.18: off again, but not back on in the same Phase."""
         s, template = dissapate_on
         s = _take(s, template, "ravel", DESOLIDIFY)
         s = _take(s, template, "ravel", DROP_DESOLID)

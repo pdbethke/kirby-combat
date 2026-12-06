@@ -11,7 +11,7 @@ was given still passed. Codex's review of 2026-09-23 found both:
   override applied to a plain attack and not to them. With a killing STUN
   multiplier of 5 passed in, a plain attack did 28 STUN and the first
   Multiple Attack shot did 4.
-- The Presence Attack a violent blow provokes (6E2 p.138) rolled with
+- The Presence Attack a violent blow provokes (6E2 p.136) rolled with
   `session.dice_roller`, so a seeded fight stopped being seeded, and a
   session with no roller raised.
 

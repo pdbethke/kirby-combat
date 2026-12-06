@@ -1,6 +1,6 @@
 """Test helpers for Multipower splits.
 
-Every Multipower opens a fight with a split its seat STATES (6E1 p.404-406;
+Every Multipower opens a fight with a split its seat STATES (6E1 p.402-404;
 spec §5.2, decision 7): `run_phase` poses the opening before Segment 12 and
 no combatant ever gets a split chosen for him. A test that is about
 something else, and whose fighters happen to carry a Multipower, states the
@@ -25,7 +25,7 @@ def open_with(session: CombatSession, combatant_id: str, framework_id: str,
     at ``points`` (slot id -> points; a slot not named is off).
 
     Held to the same rule as an answered opening (`validate_split` against
-    the PRICED view, 6E1 p.404-406), and recorded as the same event
+    the PRICED view, 6E1 p.402-404), and recorded as the same event
     (`SlotsAllocated(opening=True)`), naming every slot as the event
     requires.
     """
@@ -69,7 +69,7 @@ class Opens:
     Multipower it is asked about: ``splits`` maps a combatant id to the
     name of the slot he opens with, alone, at its full Active Points. Every other
     question goes to ``seat``. For a Multipower that appears MID-fight (a
-    change into costume, 6E1 p.388), which `open_on` cannot reach before
+    change into costume, 6E1 p.386), which `open_on` cannot reach before
     the fight starts. An opening it was not told about raises: it never
     picks one.
     """

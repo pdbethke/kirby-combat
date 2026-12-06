@@ -146,6 +146,6 @@ def test_a_mutual_knockout_is_over_with_no_winner():
 
 
 def test_body_at_zero_counts_as_down():
-    """6E1 p.421 — dying at BODY <= 0, not only KO'd at STUN <= 0."""
+    """6E2 p.106-107 — dying at BODY <= 0, not only KO'd at STUN <= 0."""
     s = _session(_c("a", side=Side.named("heroes")), _c("b", side=Side.named("villains"), body=0))
     assert Roster(s).decide(LastSideStanding()).winner == Side.named("heroes")

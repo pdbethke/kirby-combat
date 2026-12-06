@@ -1,4 +1,4 @@
-"""One reading of a cover level as an OCV penalty (6E2 p.45), shared by the
+"""One reading of a cover level as an OCV penalty (6E2 p.43), shared by the
 attack door, the menu, the Brief and the seats."""
 from __future__ import annotations
 

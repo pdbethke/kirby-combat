@@ -20,7 +20,7 @@ Found by sweeping every dataclass field for reads: `DiceValues
 `CombatTemplate.auto_roll_hit_location_npc` were all written and never
 read.
 
-THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (6E2 p.110): a wizard's 3d6 RKA
+THE BOOK'S WORKED EXAMPLE IS THE FIRST TEST (6E2 p.108): a wizard's 3d6 RKA
 spell hits a foe with PD 3, ED 5, BODY 15: the location roll of 8 is the Arms,
 the BODY roll is 13, the Arms' STUNx of 2 makes 26 STUN, of which 18 gets past
 defenses; 3 PD off the BODY leaves 10, halved by the Arms' BODYx to 5 BODY.
@@ -42,7 +42,7 @@ from kirby_combat.template import RAW_HEROIC
 # ---- The book's example ----
 
 def test_the_goblins_arm():
-    """6E2 p.110, quoted above: 18 STUN and 5 BODY."""
+    """6E2 p.108, quoted above: 18 STUN and 5 BODY."""
     stun, body = killing_damage(
         13, total_defense=8, resistant_defense=3, effect=effect_for("Arm", template=RAW_HEROIC),
     )
@@ -57,7 +57,7 @@ def test_the_roll_that_found_the_arm():
 # ---- The asymmetry, which is the whole point ----
 
 def test_killing_stun_multiplies_BEFORE_defenses():
-    """6E2 p.110: multiply the BODY rolled by the STUNx; that is the STUN BEFORE defenses.
+    """6E2 p.108: multiply the BODY rolled by the STUNx; that is the STUN BEFORE defenses.
 
     Head is STUNx 5. Ten BODY against 10 defense: 50 - 10 = 40, not
     (10 - 10) x 5 = 0. Getting this backwards makes a head shot harmless.
@@ -69,7 +69,7 @@ def test_killing_stun_multiplies_BEFORE_defenses():
 
 
 def test_normal_stun_multiplies_AFTER_defenses():
-    """6E2 p.111: multiply what gets past his defenses (AFTER defenses) by the location's N STUN modifier.
+    """6E2 p.109: multiply what gets past his defenses (AFTER defenses) by the location's N STUN modifier.
 
     Head is N STUN x2. Thirty STUN against 10 defense: (30 - 10) x 2 = 40,
     not (30 x 2) - 10 = 50.
@@ -93,7 +93,7 @@ def test_body_always_multiplies_after_defenses():
 
 @pytest.mark.parametrize("location,stun_x,body_x", [
     ("Head", 5, 2.0),
-    ("Vitals", 4, 2.0),                 # 6E2 p.111
+    ("Vitals", 4, 2.0),                 # 6E2 p.109
     ("Chest", 3, 1.0),
     ("Hand", 1, 0.5),
     ("Foot", 1, 0.5),
@@ -211,7 +211,7 @@ def test_a_superheroic_campaign_ignores_the_location_entirely():
 # ---- Rolling for a location when nobody aimed ----
 
 def test_an_unaimed_shot_rolls_for_a_location():
-    """6E2 p.110 step 1: roll 3d6 and read the first two columns of the Hit Location Table to see where the attack struck.
+    """6E2 p.108 step 1: roll 3d6 and read the first two columns of the Hit Location Table to see where the attack struck.
 
     `DiceValues.hit_location` exists for exactly this and was written by
     nothing and read by nothing. Without it a heroic campaign got hit
@@ -240,7 +240,7 @@ def test_an_unaimed_shot_rolls_for_a_location():
 
 
 def test_an_aimed_shot_beats_the_roll():
-    """6E2 p.111's Placed Shot: the character chose, so the dice do not.
+    """6E2 p.109's Placed Shot: the character chose, so the dice do not.
     Aiming at the Hand and rolling a 3 (Head) must hit the Hand."""
     from kirby_combat.actions import resolve_attack
     from kirby_combat.models import AttackInput, DiceValues
@@ -319,12 +319,12 @@ def test_no_template_is_no_answer():
         effect_for("Head")  # type: ignore[call-arg]
 
 def test_the_rock_takes_the_low_shots():
-    """6E2 p.45: only head, arms, shoulders and chest show above the rock, so
+    """6E2 p.43: only head, arms, shoulders and chest show above the rock, so
     a Hit Location roll of 12 or more strikes the rock and does no harm.
 
     The roll table runs head-first: 3-5 Head, 6 Hand, 7-8 Arm, 9 Shoulder,
     10-11 Chest, 12 Stomach, 13 Vitals, 14 Thigh, 15-16 Leg, 17-18 Foot
-    (6E2 p.111).
+    (6E2 p.109).
     So a man crouched behind something is exposed on the LOW rolls and
     covered on the high ones, and the book's 12-or-more is a threshold on
     that ordering.
@@ -352,7 +352,7 @@ def test_deeper_cover_leaves_less_of_you():
 
 
 def test_a_shot_into_the_cover_does_nothing_to_the_man():
-    """Strikes the rock and does her no harm (6E2 p.45). """
+    """Strikes the rock and does her no harm (6E2 p.43). """
     from kirby_combat.actions import resolve_attack
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.template import RAW_HEROIC

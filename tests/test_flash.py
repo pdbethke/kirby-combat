@@ -180,7 +180,7 @@ def test_recover_specific_sense_does_not_clear_others():
 # ---- modifiers ----
 
 def test_flash_hth_modifiers_half_ocv_half_dcv():
-    """Per 6E2 p127: HTH attacks vs flashed target → ½ OCV / ½ DCV."""
+    """Per 6E2 p125: HTH attacks vs flashed target → ½ OCV / ½ DCV."""
     s = _session()
     s2, _ = Flash.apply(
         s, attacker_id="alice", target_id="bob",
@@ -194,8 +194,8 @@ def test_flash_hth_modifiers_half_ocv_half_dcv():
     assert mods_hth == {"ocv_factor": 0.5, "dcv_factor": 0.5}
 
 
-def test_flash_ranged_modifiers_zero_ocv_half_dcv_per_6e2_p127():
-    """Per 6E2 p127 §Inability To Sense An Opponent:
+def test_flash_ranged_modifiers_zero_ocv_half_dcv_per_6e2_p125():
+    """Per 6E2 p125 §Inability To Sense An Opponent:
     Ranged attacks vs flashed target → 0 OCV / ½ DCV (cannot meaningfully aim).
     """
     s = _session()

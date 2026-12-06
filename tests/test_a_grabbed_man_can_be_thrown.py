@@ -18,7 +18,7 @@ recorded, was readable, and led to nothing.
 STILL NOT FIXED HERE, and recorded in docs/gaps.md: a GRABBED man is
 never offered an escape. `Grab.escape` exists; the escape ladder in
 `enumerate_actions` is keyed to `physical_entangle` only, so it answers
-6E1 p.217's Entangle and not 6E2 p.67's Grab. That is a second offer and
+6E1 p.215's Entangle and not 6E2 p.62's Grab. That is a second offer and
 a second resolver route, not a wiring fix.
 """
 from __future__ import annotations

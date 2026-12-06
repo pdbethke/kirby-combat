@@ -83,7 +83,7 @@ def test_telepathy_does_not_cause_stun_or_body_damage():
 
 
 def test_mental_defense_comes_off_the_effect_roll():
-    """6E1 p.151: roll and total these dice, less any Mental Defense. 20 on the dice against EGO 10 is EGO+10 with no
+    """6E1 p.149: roll and total these dice, less any Mental Defense. 20 on the dice against EGO 10 is EGO+10 with no
     Mental Defense and only EGO+5 behind MD 5."""
     a = _mentalist()
     r = resolve_telepathy(a, _target(ego=10, md=5), [2] * 10)

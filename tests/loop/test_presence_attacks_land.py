@@ -4,12 +4,12 @@ Ported from the parked consumer's driver (deleted in kirby-api 70ad60f).
 On origin/main every behaviour pinned here was missing:
 
 * the resolvers rolled the attack and logged the tier, and never applied it
-  (6E2 p.139), so `can_act`, the DCV seam and the hesitation saw nothing;
-* the attack spent the Phase, though 6E2 p.25 rates it No Time;
+  (6E2 p.137), so `can_act`, the DCV seam and the hesitation saw nothing;
+* the attack spent the Phase, though 6E2 p.23 rates it No Time;
 * `yields_to_id` (impressed, the attacker may act before him) and
   `PresenceTier.half_phase` (very impressed, "only a Half Phase Action")
   were folded and never read;
-* PRE Defense was taken off the dice, which 6E does not do (6E1 p.180).
+* PRE Defense was taken off the dice, which 6E does not do (6E1 p.178).
 
 Every seam test drives `run_phase(on_unresolvable="raise")` or
 `resolve_chosen`, the doors a consumer uses.
@@ -99,7 +99,7 @@ def _kinds(events):
 # ---- it lands ---------------------------------------------------------------
 
 def test_a_chosen_presence_attack_is_applied_to_its_target():
-    """PRE 60 rolls 12d6, -1d6 in combat (6E2 p.138): eleven sixes are 66
+    """PRE 60 rolls 12d6, -1d6 in combat (6E2 p.136): eleven sixes are 66
     against PRE 10, which is PRE+56 --- overwhelmed. On origin/main nothing
     was applied and Virgil could act."""
     enc = _encounter(_man("tom", "a", pre=60, dex=30), _man("virgil", "b", pre=10))
@@ -123,12 +123,12 @@ def test_a_group_presence_attack_lands_on_every_enemy():
                        on_unresolvable="raise")
     assert result.kind == "presence_attack_group"
     tiers = {e.target_id: e.tier for e in result.events if e.kind == "PresenceApplied"}
-    # One roll, 66, judged against each PRE (6E2 p.137): +56 and +26.
+    # One roll, 66, judged against each PRE (6E2 p.135): +56 and +26.
     assert tiers == {"virgil": "overwhelmed", "wyatt": "awed"}
 
 
 def test_a_stunned_target_is_immune():
-    """6E2 p.106. The resolver never passed `target_stunned`."""
+    """6E2 p.104. The resolver never passed `target_stunned`."""
     from kirby_combat.enumeration import LegalAction
     import kirby_combat.statuses as statuses
 
@@ -161,7 +161,7 @@ def _stun(session, combatant_id):
 # ---- No Time ----------------------------------------------------------------
 
 def test_a_presence_attack_does_not_spend_the_phase():
-    """6E2 p.25: "Make a Presence Attack --- No Time". Then he acts."""
+    """6E2 p.23: "Make a Presence Attack --- No Time". Then he acts."""
     enc = _encounter(_man("tom", "a", pre=20, dex=30), _man("virgil", "b", pre=30))
     chooser = Picks("presence_attack", "attack")
     first = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise")
@@ -191,7 +191,7 @@ def _shouted_at(enc, tier):
 
 
 def test_an_impressed_man_lets_the_attacker_act_first():
-    """6E2 p.139. Virgil (DEX 30) would act before Tom (DEX 10)."""
+    """6E2 p.137. Virgil (DEX 30) would act before Tom (DEX 10)."""
     enc = _shouted_at(_encounter(_man("tom", "a", dex=10), _man("virgil", "b", dex=30)),
                       "impressed")
     chooser = Picks("attack")
@@ -214,7 +214,7 @@ def test_without_the_hesitation_he_goes_first():
 
 
 def test_a_very_impressed_man_takes_only_a_half_phase_action():
-    """6E2 p.139, PRE+10. Set and Rapid Fire are Full Phase; an attack is not."""
+    """6E2 p.137, PRE+10. Set and Rapid Fire are Full Phase; an attack is not."""
     enc = _shouted_at(_encounter(_man("tom", "a", dex=10), _man("virgil", "b", dex=30)),
                       "very_impressed")
     chooser = Picks("attack")
@@ -237,7 +237,7 @@ def test_the_half_phase_limit_lasts_one_phase():
     virgil_menus = [{a.kind for a in m} for actor, m in chooser.menus if actor == "virgil"]
     assert len(virgil_menus) >= 2
     assert "set" not in virgil_menus[0]
-    assert "set" in virgil_menus[1], "his NEXT Phase only (6E2 p.139)"
+    assert "set" in virgil_menus[1], "his NEXT Phase only (6E2 p.137)"
 
 
 # ---- PRE Defense --------------------------------------------------------------
@@ -251,7 +251,7 @@ def _limited_pre(levels: int, *, counted: bool):
 
 
 def test_pre_defense_raises_the_bar_and_takes_no_dice():
-    """6E1 p.180's Presence Defense is "+20 PRE; Only To Protect Against
+    """6E1 p.178's Presence Defense is "+20 PRE; Only To Protect Against
     Presence Attacks". Bought outside the total, it adds when resisting."""
     from kirby_combat.enumeration import LegalAction
 

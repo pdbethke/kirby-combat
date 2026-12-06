@@ -1,7 +1,7 @@
 """A Compound Power bought as a Multipower slot follows the split.
 
-6E1 p.404-406: a Multipower slot holds the points its split gives it, and a
-slot holding none is off. 6E1 p.121: a Compound Power is two or more powers
+6E1 p.402-404: a Multipower slot holds the points its split gives it, and a
+slot holding none is off. 6E1 p.119: a Compound Power is two or more powers
 bought as one. kirby-cost prices a Compound slot only as bought: it has no
 ladder (`kirby_cost.engine.allocation.shares`: "A slot with no steps (Skill
 Levels, a Compound Power) is on as bought"), so like any slot kirby-cost
@@ -102,7 +102,7 @@ def test_the_compound_slot_is_on_or_off_with_its_parts(
 
 
 def test_a_compound_slot_takes_no_share_between_off_and_full():
-    """No ladder, so no part-share (6E1 p.404-406, ruling R9): the split
+    """No ladder, so no part-share (6E1 p.402-404, ruling R9): the split
     is refused by name rather than read as on or off."""
     from kirby_combat.framework import validate_split
 
@@ -131,7 +131,7 @@ def test_a_compound_parts_attack_is_in_its_slot():
 def test_the_framework_view_shows_a_compound_slot_whole():
     """Re-review N2. After M8 every attack part of a Compound slot carries
     the slot's id, and the framework view kept one attack per slot id, so a
-    slot with two attack parts showed only the last (6E1 p.121: a Compound
+    slot with two attack parts showed only the last (6E1 p.119: a Compound
     Power is all its powers at once). The view carries every attack part,
     in the order they are written, live and rebuilt, and the page's slot
     line names each."""

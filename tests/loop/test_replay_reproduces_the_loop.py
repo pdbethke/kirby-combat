@@ -174,7 +174,7 @@ def test_a_spent_phase_is_spent_in_the_replay_too():
 def _knocked_out(session: CombatSession, combatant_id: str) -> CombatSession:
     """Put a man on the ground the way a resolver's damage would.
 
-    STUN at 0 is 6E1 p.421's "knocked out", which is what `is_down` reads.
+    STUN at 0 is 6E2 p.106-107's "knocked out", which is what `is_down` reads.
     """
     session.combatants[combatant_id].state.current_stun = 0
     return session

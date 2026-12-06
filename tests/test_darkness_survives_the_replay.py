@@ -1,4 +1,4 @@
-"""A Darkness field is in the record, so a fight rebuilt from it keeps it (6E1 p.188).
+"""A Darkness field is in the record, so a fight rebuilt from it keeps it (6E1 p.186).
 
 `Darkness.place` put the zone on `session.scene.constructs` IN PLACE and
 logged a `ConstructSpawned` beside it, which `apply_event` treats as

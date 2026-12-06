@@ -108,7 +108,7 @@ def test_attack_view_returns_attack_power():
     assert atk.damage_dice >= 1
     assert atk.damage_type == "normal"
     assert atk.defense_type == "ed"
-    # String Storm is a No Range Radius (HD's NORANGE): 6E1 p.131, need only be
+    # String Storm is a No Range Radius (HD's NORANGE): 6E1 p.129, need only be
     # in HTH range to use it. This asserted a range above
     # zero, which was the view ignoring the Limitation.
     assert atk.name == "String Storm"

@@ -1,4 +1,4 @@
-"""climb_difficulty: the ordinary/difficult split from 6E1 p70."""
+"""climb_difficulty: the ordinary/difficult split from 6E1 p68."""
 from kirby_combat.scene.scene import Position, Surface, Wall, is_climbable
 
 

@@ -1,9 +1,9 @@
 """A Damage Over Time attack lands in one place, and every dose hurts there.
 
 The book says no more than that the attack hits once and then keeps
-working (6E1 p.331-332: one Attack Roll, then the increments). RULING
+working (6E1 p.329-330: one Attack Roll, then the increments). RULING
 (Peter, 2026-12-05), in line with R19 (armor judged once, where it lands):
-the Hit Location is the landing's, rolled or aimed (6E2 p.110-111), and no
+the Hit Location is the landing's, rolled or aimed (6E2 p.108-109), and no
 dose rolls one of its own. Every dose rolled a fresh 3d6 location, so a
 dart in the leg could burn the head on the next increment, while the armor
 went on being judged at the leg.

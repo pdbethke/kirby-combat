@@ -90,7 +90,7 @@ def test_every_wall_is_destructible():
 
 
 def test_climb_difficulty_follows_from_height():
-    """6E1 p.70. Rolled independently it produced 0.9m parapets needing
+    """6E1 p.68. Rolled independently it produced 0.9m parapets needing
     trained climbing and 9m sheer faces you could scramble untrained."""
     for w in (w for seed in range(20) for w in _arena(seed).scene.walls):
         if w.height_m <= 1.5:

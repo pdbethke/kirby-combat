@@ -1,6 +1,6 @@
 """Damage Reduction and Damage Negation stop the class they were bought for.
 
-6E1 p.185: Damage Reduction is bought for each kind of attack apart (Physical,
+6E1 p.183: Damage Reduction is bought for each kind of attack apart (Physical,
 Energy or Mental) (Main6E.hdt's own definition text), and Damage
 Negation's DCs are bought per class on its PHYSICAL / ENERGY / MENTAL Adders.
 

@@ -1,9 +1,9 @@
-"""A Phase in halves (6E2 p.20-26), and the rules that hang off it.
+"""A Phase in halves (6E2 p.18-24), and the rules that hang off it.
 
 On origin/main the loop gave a man ONE action a Phase: standing up took the
 Phase, nobody could step up and then choose his blow, a Casual STR roll cost
 as much as a punch, and a break-out that the book says costs no time
-(6E2 p.126) ended the Phase. Every test here drives `run_phase` with
+(6E2 p.124) ended the Phase. Every test here drives `run_phase` with
 ``on_unresolvable="raise"``.
 """
 from __future__ import annotations
@@ -97,9 +97,9 @@ def test_every_kind_has_a_time():
 # ---------------------------------------------------------------------------
 
 def test_standing_up_is_a_half_phase_and_he_can_still_attack():
-    """6E2 p.25: "Get to one's feet: 1/2 Phase". He stands, and the same
+    """6E2 p.23: "Get to one's feet: 1/2 Phase". He stands, and the same
     Phase comes back to him with an attack on offer and no Full Phase
-    Action (a Recovery, 6E2 p.25)."""
+    Action (a Recovery, 6E2 p.23)."""
     enc = _knocked_down(_two_men(), "a")
     chooser = Wants("stand_up", "attack")
     first = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
@@ -113,7 +113,7 @@ def test_standing_up_is_a_half_phase_and_he_can_still_attack():
 
 
 def test_a_half_move_then_the_blow_he_chooses():
-    """6E2 p.26: a Half Move leaves another Half Phase Action that Phase. He walks up, and then the strike is on his menu from where he
+    """6E2 p.24: a Half Move leaves another Half Phase Action that Phase. He walks up, and then the strike is on his menu from where he
     now stands."""
     scene_enc = _two_men(distance=6.0)
     chooser = Wants("half_move", "strike")
@@ -142,7 +142,7 @@ def test_an_attack_ends_the_phase():
 
 
 def test_a_very_impressed_man_gets_one_half_phase():
-    """6E2 p.139 (PRE+10): he acts for only a Half Phase in his next Phase --- the same fold that gives everyone else two."""
+    """6E2 p.137 (PRE+10): he acts for only a Half Phase in his next Phase --- the same fold that gives everyone else two."""
     from kirby_combat.session.events import PresenceApplied
 
     # Shouted at by a man no longer here, so there is nobody to hesitate
@@ -156,7 +156,7 @@ def test_a_very_impressed_man_gets_one_half_phase():
 
 
 def test_a_held_half_phase_is_used_as_one():
-    """6E2 p.22: he may take a Half Phase Action and Hold the other Half Phase. Released before b's Phase, its menu has no Full Phase
+    """6E2 p.20: he may take a Half Phase Action and Hold the other Half Phase. Released before b's Phase, its menu has no Full Phase
     Action."""
     enc = _two_men(distance=30.0)
     chooser = Wants("half_move", "hold")
@@ -193,7 +193,7 @@ def _entangled(enc, *, body=4, pd=0, transparency=Transparency.NONE):
 
 
 def test_casual_str_takes_no_time_once_a_segment():
-    """6E2 p.25: "Use STR or a power Casually: 0 Phase"; 6E1 p.134: once per
+    """6E2 p.23: "Use STR or a power Casually: 0 Phase"; 6E1 p.132: once per
     Segment. Shrugging fails (1s), the Phase is still his, and the Casual
     offer is gone."""
     enc = _entangled(_two_men(), body=8)
@@ -212,7 +212,7 @@ def test_casual_str_takes_no_time_once_a_segment():
     (6, 7, 1, None),    # 6 < 7: still held, no more Actions that Phase
 ])
 def test_the_break_out_tiers(face, body, spent, left):
-    """6E2 p.126, for an Entangle with no DEF."""
+    """6E2 p.124, for an Entangle with no DEF."""
     from kirby_combat.action_time import halves_left
 
     enc = _entangled(_two_men(), body=body)
@@ -228,7 +228,7 @@ def test_the_break_out_tiers(face, body, spent, left):
 
 
 def test_escaping_costs_the_end_of_the_str_used():
-    """6E1 p.43: 1 END per 10 STR used; a heroic template counts END."""
+    """6E1 p.41: 1 END per 10 STR used; a heroic template counts END."""
     from kirby_combat.template import RAW_HEROIC
 
     scene = scene_with({"a": (0, 0, 0), "b": (1, 0, 0)})
@@ -243,7 +243,7 @@ def test_escaping_costs_the_end_of_the_str_used():
 
 
 def test_str_only_entangle_cannot_be_blasted_from_inside():
-    """6E1 p.221, Takes No Damage +1: he may use only his STR."""
+    """6E1 p.219, Takes No Damage +1: he may use only his STR."""
     from kirby_combat.loop.run import _situation_for
 
     open_ = _entangled(_two_men())
@@ -256,7 +256,7 @@ def test_str_only_entangle_cannot_be_blasted_from_inside():
 
 
 def test_a_friend_can_shoot_the_entangle_off_him():
-    """6E1 p.218: target the Entangle "at -3 OCV", "DCV 0", without
+    """6E1 p.216: target the Entangle "at -3 OCV", "DCV 0", without
     damaging the man inside. OCV 9 - 3 against DCV 0 needs 17-; 4d6 of 5s
     is 4 BODY, 2 through its DEF 2, enough for a 2 BODY Entangle."""
     scene = scene_with({"a": (0, 0, 0), "c": (5, 0, 0), "b": (20, 0, 0)})
@@ -282,7 +282,7 @@ def test_a_friend_can_shoot_the_entangle_off_him():
 
 def test_no_outside_attack_on_a_transparent_entangle():
     """+1/4, +1/2: the overflow onto the man inside is not built; +1: no
-    outside attack at all (6E1 p.221)."""
+    outside attack at all (6E1 p.219)."""
     from kirby_combat.loop.run import _situation_for
 
     for t in (Transparency.LIMITED, Transparency.ALL, Transparency.STR_ONLY):
@@ -297,7 +297,7 @@ def test_no_outside_attack_on_a_transparent_entangle():
 
 
 def test_a_mental_paralysis_shields_his_mind():
-    """6E1 p.219: its Mental Defense also guards the man held in it against mental attack. A 6d6 Mental Blast of 5s = 30
+    """6E1 p.217: its Mental Defense also guards the man held in it against mental attack. A 6d6 Mental Blast of 5s = 30
     STUN, less his MD 3 and the paralysis's MD 5."""
     from test_mental_combat_bites import _mental_blast
 
@@ -314,7 +314,7 @@ def test_a_mental_paralysis_shields_his_mind():
 
 
 # ---------------------------------------------------------------------------
-# Concentration (6E1 p.374-375)
+# Concentration (6E1 p.372-373)
 # ---------------------------------------------------------------------------
 
 def _concentrating_blast(dcv=ConcentrationDCV.HALF):
@@ -336,7 +336,7 @@ def test_concentration_halves_his_dcv_until_his_next_phase():
 
 
 def test_a_concentrating_man_cannot_abort():
-    """"nor may he Dodge" (6E1 p.374): b's attack in the same Segment finds
+    """"nor may he Dodge" (6E1 p.372): b's attack in the same Segment finds
     nobody to ask."""
     from kirby_combat.loop.reactions import may_abort
 
@@ -360,7 +360,7 @@ def test_damage_breaks_concentration():
 
 
 def test_no_concentration_after_a_half_move():
-    """He may move no more than 2m a Phase (6E1 p.374)."""
+    """He may move no more than 2m a Phase (6E1 p.372)."""
     chooser = Wants("half_move", lambda a: True)
     enc = _two_men(_concentrating_blast(), distance=10.0)
     first = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
@@ -370,7 +370,7 @@ def test_no_concentration_after_a_half_move():
 
 
 # ---------------------------------------------------------------------------
-# Rage (6E1 p.424-425)
+# Rage (6E1 p.422-423)
 # ---------------------------------------------------------------------------
 
 def _enraged():
@@ -398,7 +398,7 @@ def test_a_raging_man_neither_holds_nor_concentrates():
 
 
 def test_a_friend_can_snap_him_out_of_it():
-    """6E1 p.424: when someone tries to bring him round. The friend
+    """6E1 p.422: when someone tries to bring him round. The friend
     spends a Half Phase; the raging man rolls 8- to recover (three 1s)."""
     from kirby_combat.rage import rage_state
 
@@ -416,11 +416,11 @@ def test_a_friend_can_snap_him_out_of_it():
 
 
 # ---------------------------------------------------------------------------
-# Prone (6E2 p.129): already applied at the attack door
+# Prone (6E2 p.127): already applied at the attack door
 # ---------------------------------------------------------------------------
 
 def test_a_prone_target_is_easier_to_hit():
-    """6E2 p.129: at half DCV against attackers who are not prone. At
+    """6E2 p.127: at half DCV against attackers who are not prone. At
     OCV 8 a roll of 15 misses a standing DCV 5 (11+8-5 = 14-) and hits a
     prone one (DCV 3: 16-)."""
     def landed(prone: bool):
@@ -436,8 +436,8 @@ def test_a_prone_target_is_easier_to_hit():
 @pytest.mark.parametrize("los,offered", [(False, False), (True, True)])
 def test_a_line_of_sight_blast_shoots_an_entangle_off_past_any_metres(los, offered):
     """Fix round 1, I2. The ally is 30m off; the Blast's Standard Range is
-    20m (6E1 p.131), so plain it does not reach. Bought Line Of Sight (6E1
-    p.346, RULING F4) it reaches whom he sees: item 8 made its range_m 0.0
+    20m (6E1 p.129), so plain it does not reach. Bought Line Of Sight (6E1
+    p.344, RULING F4) it reaches whom he sees: item 8 made its range_m 0.0
     and the offer read it as reaching nobody."""
     from kirby_combat.loop.run import _situation_for
 

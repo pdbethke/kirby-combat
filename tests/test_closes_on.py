@@ -1,10 +1,10 @@
 """`reach.closes_on`: can a man, on this movement, END within reach of that
 enemy this Phase?
 
-6E2 p.56 sets the reach a hand-to-hand attack needs; the place says where a
+6E2 p.54 sets the reach a hand-to-hand attack needs; the place says where a
 move lands (`movement_reach`), and the landing is held to the reach
 (`within_reach`) --- the question the Move By / Move Through gate asks of
-Running (6E2 p.56 + p.72), asked for any mode. With no geometry to judge it
+Running (6E2 p.54 + p.70), asked for any mode. With no geometry to judge it
 does not guess: it raises `NoGeometry`.
 """
 from __future__ import annotations

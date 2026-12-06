@@ -40,7 +40,7 @@ def test_haymaker_declare_names_the_attack_and_the_segment_it_lands():
     assert evt.combatant_id == "alice" and evt.action_type == "haymaker"
     assert evt.targets == ["bob"]
     assert evt.parameters["attack_action_id"] == "strike:bob"
-    # 6E2 p.70: the end of the NEXT Segment.
+    # 6E2 p.68: the end of the NEXT Segment.
     nxt = (s.timeline.turn, s.timeline.segment + 1) if s.timeline.segment < 12 \
         else (s.timeline.turn + 1, 1)
     assert (evt.parameters["lands_turn"], evt.parameters["lands_segment"]) == nxt
@@ -79,8 +79,8 @@ def test_set_no_bonus_without_declaration():
 
 # ---- Brace -----
 
-def test_brace_grants_half_dcv_per_6e2_p62():
-    """Per 6E2 p62 §BRACE: ½ DCV while braced (the +2 OCV against the Range
+def test_brace_grants_half_dcv_per_6e2_p60():
+    """Per 6E2 p60 §BRACE: ½ DCV while braced (the +2 OCV against the Range
     Modifier is `apply_brace_to_range_modifier`, folded at the attack door;
     tests/loop/test_brace.py)."""
     from kirby_combat.cv_modifiers import effective_dcv_for
@@ -92,7 +92,7 @@ def test_brace_grants_half_dcv_per_6e2_p62():
 
 
 def test_brace_offsets_range_modifier_by_2_capped_at_zero():
-    """Per 6E2 p62 §BRACE: the +2 OCV ONLY offsets the Range Modifier — it
+    """Per 6E2 p60 §BRACE: the +2 OCV ONLY offsets the Range Modifier — it
     cannot produce a positive net OCV contribution from the range axis."""
     # Range -3 → effective -1 (offset by +2)
     assert apply_brace_to_range_modifier(-3) == -1
@@ -118,7 +118,7 @@ def test_brace_declare_emits_braced():
     assert evt in s2.event_log
 
 
-# ---- Dive for Cover (per 6E2 p87) -----
+# ---- Dive for Cover (per 6E2 p85) -----
 
 def test_dive_for_cover_marks_aborting():
     s = _session()
@@ -129,7 +129,7 @@ def test_dive_for_cover_marks_aborting():
 
 
 def test_dive_for_cover_success_prone_half_dcv_no_attacker_bonus():
-    """Per 6E2 p87: successful Dive → prone at destination, ½ DCV, no attacker bonus."""
+    """Per 6E2 p85: successful Dive → prone at destination, ½ DCV, no attacker bonus."""
     # DEX=18 → target = 9 + round(18/5) = 13 (canon Characteristic Roll). Roll 9 → success.
     result = DiveForCover.resolve_dex_roll(
         combatant_dex=18, dice=[3, 3, 3],
@@ -144,7 +144,7 @@ def test_dive_for_cover_success_prone_half_dcv_no_attacker_bonus():
 
 
 def test_dive_for_cover_failure_in_the_air_dcv_unchanged_no_movement():
-    """Per 6E2 p87: a failed Dive leaves him "in the air" where he started,
+    """Per 6E2 p85: a failed Dive leaves him "in the air" where he started,
     DCV unchanged, not yet prone (he lands at his next Phase). The old
     "half DCV and +2 OCV to the attacker" is not in the book."""
     # DEX=18 → target = 9 + round(18/5) = 13 (canon Characteristic Roll). Roll 18 → fail.
@@ -166,8 +166,8 @@ def test_dive_for_cover_dex_roll_succeeds_on_equal():
     assert result.success is True
 
 
-def test_dive_for_cover_distance_penalty_applies_per_2m_per_6e2_p87():
-    """Per 6E2 p87: -1 to DEX Roll per 2m moved (or fraction)."""
+def test_dive_for_cover_distance_penalty_applies_per_2m_per_6e2_p85():
+    """Per 6E2 p85: -1 to DEX Roll per 2m moved (or fraction)."""
     # DEX=18 → base target = 9 + round(18/5) = 13 (canon Characteristic Roll).
     # Move 6m → -3 penalty → effective target 10. Roll 9 → success.
     result = DiveForCover.resolve_dex_roll(
@@ -183,8 +183,8 @@ def test_dive_for_cover_distance_penalty_applies_per_2m_per_6e2_p87():
     assert result_fail.target == 8
 
 
-def test_dive_for_cover_distance_penalty_rounds_up_per_6e2_p87():
-    """Per 6E2 p87: distance penalty applies for every 2m moved 'or fraction thereof'."""
+def test_dive_for_cover_distance_penalty_rounds_up_per_6e2_p85():
+    """Per 6E2 p85: distance penalty applies for every 2m moved 'or fraction thereof'."""
     # 1m moved → ceil(1/2) = 1m penalty step; 3m moved → ceil(3/2) = 2 steps.
     # DEX=18 → base target 13 (canon Characteristic Roll). With 3m move → effective target 11.
     result = DiveForCover.resolve_dex_roll(
@@ -193,8 +193,8 @@ def test_dive_for_cover_distance_penalty_rounds_up_per_6e2_p87():
     assert result.target == 11
 
 
-def test_dive_for_cover_underwater_penalty_doubled_per_6e2_p170():
-    """Per 6E2 p170: underwater the distance penalty doubles to -1 per 1m moved."""
+def test_dive_for_cover_underwater_penalty_doubled_per_6e2_p168():
+    """Per 6E2 p168: underwater the distance penalty doubles to -1 per 1m moved."""
     # DEX=18, 6m underwater → -6 penalty. Base target 13 (canon Characteristic Roll) → effective 7.
     result = DiveForCover.resolve_dex_roll(
         combatant_dex=18, dice=[3, 3, 3], distance_m=6.0, underwater=True,
@@ -203,7 +203,7 @@ def test_dive_for_cover_underwater_penalty_doubled_per_6e2_p170():
 
 
 def test_dive_for_cover_avoids_aoe_when_destination_outside_radius():
-    """Per 6E2 p87: AoE attack misses iff diver's destination is outside the AoE radius."""
+    """Per 6E2 p85: AoE attack misses iff diver's destination is outside the AoE radius."""
     # DEX=18 → target = 9 + round(18/5) = 13. Roll 9 → success. Destination (20, 0, 0)
     # is 20m from origin (0, 0, 0) — outside a 10m AoE.
     result = DiveForCover.resolve_dex_roll(
@@ -240,11 +240,11 @@ def test_dive_for_cover_target_rounds_like_canon():
     assert result.success is True   # 12 <= 12; truncation would give 11- and fail
 
 
-# ---- Pulling Punch (per 6E2 p89) -----
+# ---- Pulling Punch (per 6E2 p87) -----
 
 
 def test_pull_one_5dc_increment_costs_neg_1_ocv():
-    """Per 6E2 p89: -1 OCV per 5 DCs pulled. 5 DCs pulled → -1 OCV."""
+    """Per 6E2 p87: -1 OCV per 5 DCs pulled. 5 DCs pulled → -1 OCV."""
     out = resolve_pulled_punch(base_dcs=12, dcs_pulled=5)
     assert isinstance(out, PulledPunchOutcome)
     assert out.ocv_modifier == -1
@@ -259,22 +259,22 @@ def test_pull_3_increments_costs_neg_3_ocv():
 
 
 def test_pulling_halves_body_only_not_stun():
-    """Per 6E2 p89: pulling halves BODY (full STUN)."""
+    """Per 6E2 p87: pulling halves BODY (full STUN)."""
     out = resolve_pulled_punch(base_dcs=10, dcs_pulled=4)
     assert out.body_multiplier == 0.5
     assert out.stun_multiplier == 1.0
 
 
 def test_pulling_capped_at_half_attack_dcs():
-    """Per 6E2 p89: max DCs pulled = base_dcs // 2."""
+    """Per 6E2 p87: max DCs pulled = base_dcs // 2."""
     out = resolve_pulled_punch(base_dcs=10, dcs_pulled=99)
     assert out.dcs_pulled == 5   # 10 // 2 = 5
     # 5 // 5 = 1 → -1 OCV
     assert out.ocv_modifier == -1
 
 
-def test_pulling_overridden_when_attack_rolled_exactly_per_6e2_p89():
-    """Per 6E2 p89: if Attack Roll exactly meets DCV (margin==0), the pull
+def test_pulling_overridden_when_attack_rolled_exactly_per_6e2_p87():
+    """Per 6E2 p87: if Attack Roll exactly meets DCV (margin==0), the pull
     is forfeited and full damage applies. OCV cost still stands."""
     out = resolve_pulled_punch(
         base_dcs=20, dcs_pulled=10, rolled_exactly=True,

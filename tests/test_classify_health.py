@@ -43,7 +43,7 @@ class _Body:
     # this arithmetic gets wrong.
     (10, 40, 12, 12, "critical"),
     (11, 40, 12, 12, "wounded"),
-    # BODY at zero is critical however much STUN is left (6E1 p.421 --
+    # BODY at zero is critical however much STUN is left (6E2 p.107 --
     # dying is not a matter of degree).
     (40, 40, 0, 12, "critical"),
     (40, 40, -3, 12, "critical"),
@@ -162,7 +162,7 @@ def test_a_man_at_full_stun_and_no_body_is_not_offered_a_recovery():
     whatever the STUN is --- rightly, for a tactic deciding whether to
     break off. Gating the Recover offer on it would offer a Recovery to a
     man at full STUN and 0 BODY who was never offered one before, and
-    6E2 p.130 prices a Recovery in STUN and END. A rule change with no
+    6E2 p.129 prices a Recovery in STUN and END. A rule change with no
     page behind it is a rule invented, so the offer stays on the rung it
     was always on.
     """
@@ -182,7 +182,7 @@ def test_a_man_at_full_stun_and_no_body_is_not_offered_a_recovery():
     # SAID HONESTLY: the widened gate could not actually have been
     # OBSERVED through this door. `classify_health` only reaches
     # "critical" on BODY at or below zero, and `enumerate_actions` returns
-    # an empty menu for such a man anyway (`is_down`, 6E1 p.421) --- so
+    # an empty menu for such a man anyway (`is_down`, 6E2 p.106-107) --- so
     # the extra arm changed the predicate and could change no menu. It is
     # reverted because a rule with no citation should not be in the code,
     # not because a fight was observed going wrong.
@@ -214,7 +214,7 @@ def test_a_healthy_man_low_on_end_is_still_offered_a_recovery():
 
     `classify_health` knows nothing about END on purpose. A fresh fighter
     who has spent his END is not wounded by any reading, and must still
-    be able to sit down and get his wind back (6E2 p.130).
+    be able to sit down and get his wind back (6E2 p.129).
     """
     actor = _fighter(stun=40, max_stun=40, end=3)
 

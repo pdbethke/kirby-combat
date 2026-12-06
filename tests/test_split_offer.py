@@ -1,15 +1,15 @@
 """The menu: one re-split offer per Multipower, with neutral presets.
 
-6E1 p.404-406: a Multipower's reserve is divided among its slots, a fixed
+6E1 p.402-404: a Multipower's reserve is divided among its slots, a fixed
 slot whole or not at all, a variable one in any share up to its Active
-Points; p.410: re-dividing it is a Zero Phase Action, once a Phase. A
+Points; p.408: re-dividing it is a Zero Phase Action, once a Phase. A
 variable share is unbounded, so the menu makes ONE offer per Multipower
 (`SplitChoice`) that a seat completes with the points, and a short list of
 presets a person at the table can read: the player's own standing splits
 first, then "All in <slot>", "Even" and "<fixed slot> + remainder". None of
 them reads the board.
 
-Merrick's Magical Powers (6E1 p.406): reserve 60; Lightning Bolt, Blast
+Merrick's Magical Powers (6E1 p.404): reserve 60; Lightning Bolt, Blast
 12d6, variable; Wind Riding, Flight 60m, variable; Wall of Wind, Resistant
 Protection 15 PD/15 ED, fixed (45). Built on the corpus's Ravel (his own
 Multipower emptied and refilled) so every effect is priced by kirby-cost.
@@ -216,7 +216,7 @@ def test_the_brief_explains_the_framework_and_lists_the_presets():
     lines = framework_lines(PhaseSituation(actor=hero, menu=[offer], session=None))
     text = "\n".join(lines)
     assert "60 of 60 points in use, 0 free" in text
-    assert "6E1 p.404-405" in text
+    assert "6E1 p.402-403" in text
     assert "Lightning Bolt: 60 AP, variable" in text and "now Blast 12d6" in text
     assert "Wall of Wind: 45 AP, fixed" in text and "off" in text
     assert "All in Wind Riding → Wind Riding: Flight 60m" in text
@@ -261,7 +261,7 @@ def test_answer_of_reads_back_what_complete_choice_wrote():
         answer_of(offer, offer.action_id + "=bolt@999")
 
 
-# ── once a Phase (6E1 p.410) ───────────────────────────────────────────────
+# ── once a Phase (6E1 p.408) ───────────────────────────────────────────────
 
 class _ResplitsFirst:
     """Takes the first preset of a split offer; otherwise the first offer."""
@@ -348,7 +348,7 @@ def test_a_fixed_only_multipower_offers_no_set_over_the_reserve():
 
 
 def test_a_multipower_with_one_variable_slot_is_still_offered_a_resplit():
-    """6E1 p.405: a lone variable slot can be dialled anywhere from 0 to its
+    """6E1 p.403: a lone variable slot can be dialled anywhere from 0 to its
     Active Points, so it is a split to state even with nothing to share."""
     from kirby_combat.hero_view import SlotEffect, SlotStep
     from kirby_combat.models import FrameworkView, PricedSlotView, SlotView

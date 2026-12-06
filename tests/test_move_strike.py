@@ -131,7 +131,7 @@ def _session_with_a_stunned_combatant() -> CombatSession:
         dice=DiceValues(
             to_hit=[3, 3, 3],
             damage=[5, 4, 3, 6, 2, 4, 6, 3, 1, 2],
-            # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.116).
+            # 2d6 Knockback of 12 against 11 BODY: no Knockback (6E2 p.114).
             knockback=[6, 6],
         ), shots_fired=1
     )
@@ -228,7 +228,7 @@ def test_reach_is_judged_before_perception():
 
 
 def test_closing_on_an_unperceivable_target_strikes_blind():
-    """6E2 p9 (restated p127): the close does not confer perception. An attacker who
+    """6E2 p7 (restated p125): the close does not confer perception. An attacker who
     arrives beside an enemy it still cannot sense may swing, but at half CV --
     it does not get a clean full-CV blow out of walking into the dark."""
     scene = _rooftop_arena()
@@ -330,7 +330,7 @@ def test_swimming_on_dry_land_gives_an_adjacent_actor_no_free_strike():
 
 
 def test_a_stunned_actor_gets_no_move_strike_even_standing_adjacent():
-    """6E2 p106: a Stunned character cannot move. `movement_reach` reports
+    """6E2 p104: a Stunned character cannot move. `movement_reach` reports
     that refusal the same way it reports any other -- unreachable, landing
     unchanged -- so an adjacent Stunned combatant would otherwise collect a
     free close-and-strike out of not moving at all."""

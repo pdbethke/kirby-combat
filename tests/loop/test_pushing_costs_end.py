@@ -7,7 +7,7 @@ that cost. Enumeration sets it (`enumeration.py`, beside
 NOTHING ELSE, so the actor got the extra metres for free in every fight
 this engine has run.
 
-6E2 p.135 is the rule this engine already cites for Pushing --- END is
+6E2 p.133 is the rule this engine already cites for Pushing --- END is
 what a Push is bought with, which is why `actions/push.py` names
 `PUSH_END_PER_POINT = 1` and enumeration prices the movement Push at
 `PUSH_END = 10`. The number was computed, printed on the offer, and never
@@ -39,7 +39,7 @@ from kirby_dice import RandomRoller
 
 #: Routine END NOT counted, so what is measured is the Push alone: a Push
 #: is paid whatever the campaign says about routine END (see
-#: `test_newly_wired_kinds.py`), and the move's own END (6E1 p.158) is
+#: `test_newly_wired_kinds.py`), and the move's own END (6E1 p.156) is
 #: `test_movement_costs_end.py`'s business.
 TEMPLATE = replace(CombatTemplate.default_6e_superheroic(),
                    manage_endurance=False, manage_endurance_npc=False)

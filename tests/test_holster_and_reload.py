@@ -1,7 +1,7 @@
 """Draw, holster, drop (`holster`), and change Clips (`reload`).
 
 6E1 p.76: drawing is a Half Phase, a Zero Phase with Fast Draw; a Fast Draw
-roll changes Clips as a Half Phase. 6E1 p.371: changing Clips is a Full
+roll changes Clips as a Half Phase. 6E1 p.369: changing Clips is a Full
 Phase; a power whose Charges have no Clips holds one and cannot reload in
 the fight. Rulings (Peter, 2026-11-27): dropping is a Zero Phase Action,
 holstering a Half Phase like drawing, Fast Draw needs no roll to draw, and
@@ -180,7 +180,7 @@ def test_doctrine_drops_the_empty_shotgun_and_draws():
 
 
 def test_a_fast_draw_reload_is_a_half_phase_on_a_made_roll(monkeypatch):
-    """6E1 p.76: a successful Fast Draw roll also changes clips as a Half Phase Action; a miss takes the Full Phase (6E1 p.371)."""
+    """6E1 p.76: a successful Fast Draw roll also changes clips as a Half Phase Action; a miss takes the Full Phase (6E1 p.369)."""
     import kirby_combat.holster as holster
     from kirby_combat.action_time import rolled_time
     from kirby_combat.reload import FAST_RELOAD

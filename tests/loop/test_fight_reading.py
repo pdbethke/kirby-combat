@@ -1,4 +1,4 @@
-"""The engine rolls his read of the fight once a Phase (6E1 p.93).
+"""The engine rolls his read of the fight once a Phase (6E1 p.91).
 
 A seat used to roll it itself (kirby-ai's notice roll and Set check), on the
 session's dice and outside the log. The loop rolls it now, records

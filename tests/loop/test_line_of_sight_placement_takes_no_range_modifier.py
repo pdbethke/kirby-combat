@@ -1,9 +1,9 @@
 """A Line Of Sight area is placed with no Range Modifier (fix round 1, M3).
 
-6E1 p.346: a Line Of Sight power is not subject to the Range Modifier.
+6E1 p.344: a Line Of Sight power is not subject to the Range Modifier.
 `loop.resolvers._placement_range_modifier` (Darkness, Images, Barrier
 placement) excused only No Range Modifier, so an LOS Darkness placed 30m
-off took 6E2 p.40's -4. Hand-built Darkness on a synthetic man.
+off took 6E2 p.38's -4. Hand-built Darkness on a synthetic man.
 """
 from __future__ import annotations
 

@@ -246,7 +246,7 @@ def test_modifiers_clear_after_escape():
     assert Entangle.modifiers(s3, "bob") == {}
 
 
-# ---- Cannot Be Escaped With Teleportation (NOTELEPORT, 6E1 p220) ----
+# ---- Cannot Be Escaped With Teleportation (NOTELEPORT, 6E1 p218) ----
 
 class _Stub:
     def __init__(self, **kw):
@@ -276,10 +276,10 @@ def test_can_teleport_escape_ap_cancels_level_for_level():
     plain_tp = _power("TELEPORTATION")
     ap1_tp = _power("TELEPORTATION", [("ARMORPIERCING", 1)])
     ap2_tp = _power("TELEPORTATION", [("ARMORPIERCING", 2)])
-    # 6E1 p218: teleport escape works normally
+    # 6E1 p216: teleport escape works normally
     assert can_teleport_escape(plain_ent, plain_tp)
     assert can_teleport_escape(plain_ent, None)
-    # 6E1 p220: NOTELEPORT blocks; AP cancels level for level
+    # 6E1 p218: NOTELEPORT blocks; AP cancels level for level
     assert not can_teleport_escape(locked_ent, plain_tp)
     assert not can_teleport_escape(locked_ent, ap1_tp)
     assert can_teleport_escape(locked_ent, ap2_tp)
@@ -326,13 +326,13 @@ def test_teleport_escape_armor_piercing_cancels():
     # AP 1 < NOTELEPORT 2 → still trapped
     _s, res = Entangle.teleport_escape(s2, target_id="bob", teleport_ap_levels=1)
     assert res.escaped is False
-    # AP 2 meets NOTELEPORT 2 → free (6E1 p220: AP cancels the advantage)
+    # AP 2 meets NOTELEPORT 2 → free (6E1 p218: AP cancels the advantage)
     s3, res = Entangle.teleport_escape(s2, target_id="bob", teleport_ap_levels=2)
     assert res.escaped is True
     assert Entangle.is_entangled(s3, "bob") == (False, None)
 
 
-# ---- breakout margins (6E2 p126) ----
+# ---- breakout margins (6E2 p124) ----
 
 def test_breakout_margin_tiers():
     from kirby_combat.actions.entangle import breakout
@@ -352,7 +352,7 @@ def test_breakout_margin_tiers():
 
 def test_stacked_entangle_highest_plus_one():
     from kirby_combat.actions.entangle import stacked_entangle
-    # 6E1 p217: highest BODY +1 for the additional Entangle; highest PD/ED
+    # 6E1 p215: highest BODY +1 for the additional Entangle; highest PD/ED
     assert stacked_entangle(6, 4, 4, 3, 2, 5) == (7, 4, 5)
     assert stacked_entangle(3, 2, 2, 6, 5, 3) == (7, 5, 3)
     # no existing entangle -> the new one, unmodified
@@ -362,7 +362,7 @@ def test_stacked_entangle_highest_plus_one():
 def test_str_escape_dice():
     from kirby_combat.actions.entangle import str_escape_dice
     assert str_escape_dice(30) == 6                 # full STR: STR//5 dice
-    assert str_escape_dice(30, casual=True) == 3    # casual = half STR (6E1 p134)
+    assert str_escape_dice(30, casual=True) == 3    # casual = half STR (6E1 p132)
     assert str_escape_dice(43) == 8
     assert str_escape_dice(43, casual=True) == 4    # (43//2)//5
     assert str_escape_dice(4) == 0
@@ -390,8 +390,8 @@ def test_escape_attempt_takes_rolled_body():
 
 def test_str_escape_end_cost():
     from kirby_combat.actions.entangle import str_escape_end_cost
-    assert str_escape_end_cost(30) == 3          # 1 per 10 STR used (6E2 p41)
-    assert str_escape_end_cost(30, casual=True) == 1   # half used (6E1 p134)
+    assert str_escape_end_cost(30) == 3          # 1 per 10 STR used (6E2 p39)
+    assert str_escape_end_cost(30, casual=True) == 1   # half used (6E1 p132)
     assert str_escape_end_cost(60, casual=True) == 3
     assert str_escape_end_cost(5) == 0
 

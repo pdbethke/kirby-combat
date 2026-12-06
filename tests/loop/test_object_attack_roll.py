@@ -1,13 +1,13 @@
-"""An Attack Roll at an object (6E2 p.172), with its size (6E2 p.51).
+"""An Attack Roll at an object (6E2 p.170), with its size (6E2 p.51).
 
-6E2 p.172: how easy an object is to hit depends on its size. A human-sized
+6E2 p.170: how easy an object is to hit depends on its size. A human-sized
 inanimate object typically has DCV 3; a larger or smaller one applies the
 Target Size modifiers (6E2 p.51: +2 to the attacker's OCV per doubling past
 2m human size, -2 per halving below it) to the attacker's OCV, on the scale
-6E2 p.189's Vehicle Size Table uses between the rows (RULING F13). Until
+6E2 p.187's Vehicle Size Table uses between the rows (RULING F13). Until
 0.45.0 both object doors hit automatically.
 
-Brace (6E2 p.62): +2 OCV good only against the Range Modifier. RULING F1
+Brace (6E2 p.60): +2 OCV good only against the Range Modifier. RULING F1
 (controller, 2026-12-05): Brace works when the shot is at an object too, and
 is offered when an object is all he has to shoot.
 
@@ -83,7 +83,7 @@ def _body(session, obj_id):
 
 def test_a_shot_at_a_human_sized_door_rolls_against_dcv_3():
     """Offered -> resolved -> folded -> parity. At 10m the Range Modifier is
-    -2 (6E2 p.40); a human-sized door adds nothing (6E2 p.51)."""
+    -2 (6E2 p.38); a human-sized door adds nothing (6E2 p.51)."""
     session = _fight(constructs=[_door()])
     roller = Dice(face=6, queue=[HIT])
     after, row = _resolve(session, _offer(session, "attack_construct", "door"), roller)
@@ -118,7 +118,7 @@ def test_a_miss_leaves_the_object_whole():
 
 def test_a_small_object_is_harder_to_hit():
     """A barrel 0.6m across and 1m high is Small (1/2 human size): -2 OCV
-    (6E2 p.51). Shot from 4m, inside the 8m with no Range Modifier."""
+    (6E2 p.49). Shot from 4m, inside the 8m with no Range Modifier."""
     barrel = Furnishing(id="barrel", name="barrel",
                         polygon_xy=[(4, -0.3), (4.6, -0.3), (4.6, 0.3), (4, 0.3)],
                         height_m=1.0, pd=2, ed=2, body=4)
@@ -132,7 +132,7 @@ def test_a_small_object_is_harder_to_hit():
 
 
 def test_a_large_object_is_easier_to_hit():
-    """A 10m wall face is as long as 6E2 p.189's school bus: +4 OCV. Its
+    """A 10m wall face is as long as 6E2 p.187's school bus: +4 OCV. Its
     nearest point is 6m off, so no Range Modifier."""
     face = Wall(id="face", name="boarding house",
                 segment=(Position(6, -5, 0), Position(6, 5, 0)),
@@ -198,8 +198,8 @@ def test_a_shot_at_an_object_is_a_shot_brace_steadies():
 
 
 def test_brace_cancels_the_range_modifier_at_an_object():
-    """At 20m the Range Modifier is -4 (6E2 p.40); braced it is -2 (6E2
-    p.62's +2, good only against Range penalties)."""
+    """At 20m the Range Modifier is -4 (6E2 p.38); braced it is -2 (6E2
+    p.60's +2, good only against Range penalties)."""
     plain = _walled_off()
     _, row = _resolve(plain, _offer(plain, "attack_construct", "face"),
                       Dice(face=6, queue=[HIT]))
@@ -222,7 +222,7 @@ def test_brace_offsets_only_the_range_modifier():
 
 
 # ---------------------------------------------------------------------------
-# A Multiple Attack at an object (offer kind `rapid_fire`; 6E2 p.75-76)
+# A Multiple Attack at an object (offer kind `rapid_fire`; 6E2 p.73-74)
 # ---------------------------------------------------------------------------
 
 def _shed(body: int = 40, def_value: int = 0):
@@ -232,7 +232,7 @@ def _shed(body: int = 40, def_value: int = 0):
 
 
 def test_every_attack_takes_the_flat_penalty():
-    """6E2 p.76: three attacks at one target are each at -4 (no 0/-2/-4
+    """6E2 p.74: three attacks at one target are each at -4 (no 0/-2/-4
     ladder). Three hits, three rolls at the same OCV."""
     session = _fight(walls=[_shed()])
     roller = Dice(face=1, queue=[HIT, [1] * 8, HIT, [1] * 8, HIT, [1] * 8])
@@ -245,7 +245,7 @@ def test_every_attack_takes_the_flat_penalty():
 
 
 def test_a_miss_makes_every_remaining_attack_miss():
-    """6E2 p.75: once one attack misses, the rest automatically miss. The
+    """6E2 p.73: once one attack misses, the rest automatically miss. The
     second roll misses, so the third is never rolled and draws no dice."""
     session = _fight(walls=[_shed()])
     roller = Dice(face=2, queue=[HIT, [6] * 8, MISS, HIT, [6] * 8])
@@ -260,7 +260,7 @@ def test_a_miss_makes_every_remaining_attack_miss():
 
 
 def test_the_sequence_stops_once_the_object_falls():
-    """Review M8 (6E2 p.75: he may stop after any success): a 1-BODY crate
+    """Review M8 (6E2 p.73: he may stop after any success): a 1-BODY crate
     falls to the first hit, and no more dice are drawn for it.
     DICE-ORDER CHANGE: 0.45.0's first cut drew all three shots' dice."""
     session = _fight(walls=[_shed(body=1)])
@@ -275,7 +275,7 @@ def test_the_sequence_stops_once_the_object_falls():
 
 
 def test_a_multiple_attack_at_a_man_stops_at_a_miss_too():
-    """The person door (6E2 p.75): three attacks at one man, each at -4,
+    """The person door (6E2 p.73): three attacks at one man, each at -4,
     and a miss ends it."""
     class ToHit(Dice):
         """Three-dice rolls come from ``rolls`` in order; others are 2s.
@@ -323,7 +323,7 @@ def _flashed(session, who: str):
 
 
 def test_a_flashed_man_shoots_a_wall_as_blind_as_he_shoots_a_man():
-    """6E2 p.9: Flashed in Sight, none of his Targeting Senses reaches
+    """6E2 p.7: Flashed in Sight, none of his Targeting Senses reaches
     anything, and at Range his OCV goes to 0 -- at a man and at a wall."""
     from kirby_combat.cv_modifiers import effective_ocv_for
     from kirby_combat.sense_penalties import RANGED
@@ -341,7 +341,7 @@ def test_a_flashed_man_shoots_a_wall_as_blind_as_he_shoots_a_man():
 
 
 def test_a_man_in_a_grab_is_half_ocv_at_an_object():
-    """6E2 p.66 (codex p.68), as at the person door: a man in a hold is at 1/2
+    """6E2 p.66, as at the person door: a man in a hold is at 1/2
     OCV against anything but the man holding him; a door is never that man."""
     from kirby_combat.actions.grab import Grab
 
@@ -354,7 +354,7 @@ def test_a_man_in_a_grab_is_half_ocv_at_an_object():
     assert Grab.is_grabbed(held, "shooter")[0]
     after, row = _resolve(held, action, Dice(face=6, queue=[HIT]))
     assert plain["effective_ocv"] == OCV
-    assert row["effective_ocv"] == 5             # 1/2 of 9, rounded as 6E2 p.39
+    assert row["effective_ocv"] == 5             # 1/2 of 9, rounded as 6E2 p.37
     assert divergence(after) == []
 
 
@@ -453,8 +453,8 @@ def _fight3(*, constructs=()):
 
 
 def test_flashed_and_held_is_ocv_0_at_an_object_not_minus_4():
-    """N5, object door: 6E2 p.9 takes his OCV to 0 at Range, and the Grab's
-    1/2 (6E2 p.66, codex p.68) halves that number: 0, not 1/2 of 9 less 9."""
+    """N5, object door: 6E2 p.7 takes his OCV to 0 at Range, and the Grab's
+    1/2 (6E2 p.66) halves that number: 0, not 1/2 of 9 less 9."""
     from kirby_combat.actions.grab import Grab
 
     session = _flashed(_fight3(constructs=[_door(x=4.0)]), "shooter")

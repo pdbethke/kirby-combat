@@ -1,12 +1,12 @@
 """A martial maneuver made with a weapon adds its DCs to the weapon's.
 
-6E2 p.94: a style used with weapons (Fencing) can't be used barehanded; any
+6E2 p.92: a style used with weapons (Fencing) can't be used barehanded; any
 other style needs a Weapon Element to be used with a weapon, and stays usable
 barehanded. HD records "used with a weapon" per maneuver (USEWEAPON) and the
 Element as a WEAPON_ELEMENT purchase; PeterB's ruling (2026-11-13) is to
 trust HD's flag as stated.
 
-6E2 p.101: a maneuver adds one DC for each DC it grants, whatever kind of
+6E2 p.99: a maneuver adds one DC for each DC it grants, whatever kind of
 damage it does: a Martial Strike (+2 DC) takes a 3d6 club to 5d6 and a 1d6 HKA
 sword to 1 1/2d6. A maneuver that adds no dice (a Killing Strike, an NND
 Strike) adds nothing to a weapon.
@@ -42,7 +42,7 @@ OAF = {"xmlid": "FOCUS", "option_id": "OAF", "base_cost": -1.0}
 
 
 class _AlwaysLow(RandomRoller):
-    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
@@ -118,7 +118,7 @@ def _template_needed():
     require_template()
 
 
-# ── 6E2 p.101's worked example ──────────────────────────────────────────────
+# ── 6E2 p.99's worked example ──────────────────────────────────────────────
 
 def test_a_martial_strike_takes_the_club_to_5d6_and_the_sword_to_one_and_a_half():
     student = _fighter(strength=0, weapons=[CLUB, SWORD],
@@ -155,7 +155,7 @@ def test_str_counts_on_the_weapon_then_the_maneuver_adds():
     assert "HKA 2½d6 with his Sword" in forms["Sword"].summary
 
 
-# ── who may use it with what (6E2 p.94) ─────────────────────────────────────
+# ── who may use it with what (6E2 p.92) ─────────────────────────────────────
 
 def test_without_a_weapon_element_it_is_a_weapon_style_and_not_barehanded():
     student = _fighter(strength=0, weapons=[CLUB], maneuvers=[_strike(True)])
@@ -174,7 +174,7 @@ def test_a_maneuver_not_marked_for_weapons_stays_barehanded():
 
 
 def test_a_killing_strike_adds_nothing_to_a_weapon():
-    """6E2 p.101: it is there to tell things apart, not to add. It is
+    """6E2 p.99: it is there to tell things apart, not to add. It is
     offered as it stands, never as a weapon form."""
     student = _fighter(strength=0, weapons=[SWORD], maneuvers=[_killing(True)],
                        element=True)

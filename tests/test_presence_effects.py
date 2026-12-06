@@ -1,4 +1,4 @@
-"""What a landed Presence Attack COSTS the target — 6E2 p.138-139.
+"""What a landed Presence Attack COSTS the target — 6E2 p.136-137.
 
 `pre_attacks/presence.py` has always resolved the roll and named the tier.
 Its `can_act_after` said the rest out loud: *"RAW is stricter — at 'awed'
@@ -17,7 +17,7 @@ Adjustment, Entangle and Flash all do the same thing and their machinery is
   * `presence_state()` folds them forward in `effects.py`.
   * The decrement is caller-driven, like `Flash.recover()`.
 
-Durations are DERIVED, not invented. 6E2 p.18: a Turn is 12 seconds and 12
+Durations are DERIVED, not invented. 6E2 p.16: a Turn is 12 seconds and 12
 Segments, each 1 second, so the book's wall-clock figures convert exactly.
 """
 
@@ -55,7 +55,7 @@ def _land(session, tier, target="bob", attacker="alice"):
 
 
 # ---------------------------------------------------------------------------
-# The table — verified against 6E2 p.139, not transcribed from elsewhere
+# The table — verified against 6E2 p.137, not transcribed from elsewhere
 # ---------------------------------------------------------------------------
 
 def test_every_tier_the_resolver_can_produce_has_a_rule():
@@ -65,7 +65,7 @@ def test_every_tier_the_resolver_can_produce_has_a_rule():
 
 
 def test_impressed_lets_the_attacker_act_first_and_nothing_else():
-    """6E2 p.139: at PRE the target hesitates enough that the attacker may
+    """6E2 p.137: at PRE the target hesitates enough that the attacker may
     act before him that Phase. No DCV penalty, no lost action."""
     r = PRESENCE_TIERS["impressed"]
     assert r.yields is True
@@ -74,7 +74,7 @@ def test_impressed_lets_the_attacker_act_first_and_nothing_else():
 
 
 def test_very_impressed_costs_half_a_phase():
-    """6E2 p.139: at PRE+10 he hesitates as above AND performs only a Half
+    """6E2 p.137: at PRE+10 he hesitates as above AND performs only a Half
     Phase Action during his next Phase."""
     r = PRESENCE_TIERS["very_impressed"]
     assert r.yields is True and r.half_phase is True
@@ -82,18 +82,18 @@ def test_very_impressed_costs_half_a_phase():
 
 
 def test_awed_costs_a_full_phase_and_half_dcv():
-    """6E2 p.139: at PRE+20 he will not act for 1 Full Phase, at 1/2 DCV."""
+    """6E2 p.137: at PRE+20 he will not act for 1 Full Phase, at 1/2 DCV."""
     r = PRESENCE_TIERS["awed"]
     assert r.no_action is True and r.dcv_factor == 0.5
 
 
 def test_cowed_is_zero_dcv():
-    """6E2 p.139: at PRE+30 he may surrender, run away or faint; 0 DCV."""
+    """6E2 p.137: at PRE+30 he may surrender, run away or faint; 0 DCV."""
     assert PRESENCE_TIERS["cowed"].dcv_factor == 0.0
 
 
 def test_overwhelmed_has_the_same_COMBAT_effects_as_cowed():
-    """6E2 p.139 is explicit that PRE+40 produces the SAME combat effects as
+    """6E2 p.137 is explicit that PRE+40 produces the SAME combat effects as
     PRE+30 — the difference is mental severity, which this engine does not
     model. Matching fields exactly, rather than inventing a distinction the
     book does not draw."""
@@ -104,13 +104,13 @@ def test_overwhelmed_has_the_same_COMBAT_effects_as_cowed():
 
 def test_only_grounded_dcv_factors_are_used():
     """`apply_cv_factor` accepts 1.0/0.5/0.0 and refuses the rest, because
-    6E2 p.39 grounds only those. A tier inventing 0.75 would raise in
+    6E2 p.37 grounds only those. A tier inventing 0.75 would raise in
     combat."""
     assert {r.dcv_factor for r in PRESENCE_TIERS.values()} <= {1.0, 0.5, 0.0}
 
 
 def test_durations_convert_the_books_wall_clock_exactly():
-    """6E2 p.18: a Turn is 12 seconds and 12 Segments, each 1 second, so:
+    """6E2 p.16: a Turn is 12 seconds and 12 Segments, each 1 second, so:
     1 Turn = 12, 1 Minute = 60, 5 Minutes = 300, 20 Minutes = 1200,
     1 Hour = 3600. Any other scale is a house rule wearing a citation."""
     assert PRESENCE_TIERS["impressed"].duration_segments == 12
@@ -142,7 +142,7 @@ def test_a_landed_tier_is_recorded_and_folds_back():
 
 
 def test_impressed_records_who_the_target_yields_to():
-    """6E2 p.139, the attacker may act before him is per-attacker: the
+    """6E2 p.137, the attacker may act before him is per-attacker: the
     target yields to THAT character, not to everyone."""
     s, _ = _land(_session(), "impressed")
     assert presence_state(s, "bob").yields_to_id == "alice"
@@ -256,8 +256,8 @@ def test_awed_halves_dcv_through_the_existing_seam():
 
 
 def test_cowed_drops_dcv_to_zero():
-    """6E2 p.39's "a reduction to 0 is applied as the very last step" gets its
-    second real producer — 6E2 p.9's Ranged OCV was the first."""
+    """6E2 p.37's "a reduction to 0 is applied as the very last step" gets its
+    second real producer — 6E2 p.7's Ranged OCV was the first."""
     from kirby_combat.cv_modifiers import effective_dcv_for
 
     s, _ = _land(_session(), "cowed")
@@ -281,7 +281,7 @@ def test_an_expired_effect_restores_dcv():
 
 
 def test_presence_and_stunned_halve_once():
-    """RULING F14 (6E2 p.37, codex p.39): a CV is halved ONCE however many
+    """RULING F14 (6E2 p.37): a CV is halved ONCE however many
     halving modifiers apply: 8 -> 4. This asserted 8 -> 4 -> 2, the
     sequential composition F14 supersedes."""
     from kirby_combat.cv_modifiers import CombatValue, fold_cv

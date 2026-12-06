@@ -371,7 +371,7 @@ def test_bare_hands_reach_an_enemy_beside_him_and_no_farther():
 def _ravel_and_bokor(apart_m: float, *, wall: bool = False):
     """Peter's Ravel and Bokor as written, ``apart_m`` apart. Each has a
     Line Of Sight mental power (Ravel's Brain Poke, Bokor's Tetrodotoxin
-    Powder: 6E1 p.346, range_value -1) and a Standard Range one."""
+    Powder: 6E1 p.344, range_value -1) and a Standard Range one."""
     from dataclasses import replace
 
     import pytest
@@ -398,7 +398,7 @@ def _ravel_and_bokor(apart_m: float, *, wall: bool = False):
 
 
 def test_a_line_of_sight_power_reaches_past_every_standard_range():
-    """70m: past Bokor's Digitalis dust (50m, 6E1 p.131), so only his Line Of
+    """70m: past Bokor's Digitalis dust (50m, 6E1 p.129), so only his Line Of
     Sight Tetrodotoxin Powder reaches. Item 8 made its range_m 0.0 and the
     picture read it as reaching nobody."""
     s = _ravel_and_bokor(70.0)

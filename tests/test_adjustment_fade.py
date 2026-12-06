@@ -4,7 +4,7 @@
 was written. `apply_event` passes it through. `session/effects.py` folds it.
 And a grep for `AdjustmentFaded(` found ONLY the class definition -- nothing
 ever constructed one, so an Aid or a Drain applied in this engine lasted
-forever, where 6E1 p.133 and p.139 say both fade at Active Points per Turn.
+forever, where 6E1 p.131 and p.137 say both fade at Active Points per Turn.
 
 The same "class + reducer exist, emitter does not" shape as the Krackle
 `RecoveryTaken` finding, and the same reason it went unnoticed: a fold with
@@ -67,7 +67,7 @@ def _wrap_turn(session, turns: int = 1):
 # ---- It fades at all ----
 
 def test_an_aid_fades_by_its_rate_each_turn():
-    """6E1 p.133 -- 5 Active Points per Turn by default."""
+    """6E1 p.131 -- 5 Active Points per Turn by default."""
     session = _apply(_session(), "alice", +12)
     assert adjustment_delta(session, "alice", "STUN") == 12
 
@@ -105,7 +105,7 @@ def test_a_bought_up_fade_rate_is_honoured():
 
 
 def test_a_zero_rate_never_fades():
-    """Healing shares Aid's arithmetic but does not fade (6E1 p.150); a
+    """Healing shares Aid's arithmetic but does not fade (6E1 p.148); a
     zero rate is how a non-fading adjustment says so."""
     session = _wrap_turn(_apply(_session(), "alice", +12, rate=0), turns=3)
     assert adjustment_delta(session, "alice", "STUN") == 12
@@ -139,7 +139,7 @@ def test_adjustments_do_not_bleed_between_combatants():
 
 
 def test_two_aids_on_one_stat_fade_separately():
-    """CORRECTED (K2b). This asserted the two fade as their sum. 6E1 p.139:
+    """CORRECTED (K2b). This asserted the two fade as their sum. 6E1 p.137:
     each use returns on its own clock rather than being pooled, and he recovers 5 points a Turn from each Drain on its own, and positive Adjustment Powers work the same way. +6 and +6 each lose 5: 1 + 1."""
     session = _apply(_apply(_session(), "alice", +6), "alice", +6)
     assert adjustment_delta(session, "alice", "STUN") == 12

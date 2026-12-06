@@ -12,9 +12,9 @@ taken from `enumerate_actions`, and reads the result where a FIGHT reads it
 --- `combat_stats()`, the vitals, the attacks --- not the fold.
 
 The numbers are the book's own where it has them:
-6E1 p.137: a DEX Drain rolling 15 points takes 7 DEX (15 halved); p.143: half
-effect against CON, BODY, STUN and the other defences; p.169: an Aid's maximum
-effect is the most its dice can roll; p.234: a 2d6 Healing BODY spell (12
+6E1 p.135: a DEX Drain rolling 15 points takes 7 DEX (15 halved); p.141: half
+effect against CON, BODY, STUN and the other defences; p.167: an Aid's maximum
+effect is the most its dice can roll; p.232: a 2d6 Healing BODY spell (12
 points at most, so 6 BODY).
 """
 from __future__ import annotations
@@ -94,7 +94,7 @@ def _use(session, actor_id, kind, target_id, dice):
                           template=TEMPLATE, roller=FakeRoller(dice))
 
 
-HIT = [1, 1, 1]          # 3 on 3d6: always hits (6E2 p.37)
+HIT = [1, 1, 1]          # 3 on 3d6: always hits (6E2 p.35)
 MISS = [6, 6, 6]         # 18: always misses
 
 
@@ -106,14 +106,14 @@ def _drainer(stat: str, levels: int = 3, **kw):
 
 
 def test_a_drain_dex_drains_dex_by_its_cost_per_point():
-    """p.137's own example: 15 points of effect is 7 DEX."""
+    """p.135's own example: 15 points of effect is 7 DEX."""
     session = _session(_drainer("DEX"), fighter("chiron", side=HEROES, dex=20))
     after = _use(session, "drainer", "drain", "chiron", [HIT, [5, 5, 5]]).session
     assert after.combatants["chiron"].combat_stats().dex == 13
 
 
 def test_a_drain_spd_costs_him_a_speed():
-    """SPD is 10 points a point (6E1 p.140: it takes 10 Character Points of Drain to remove one point of SPD)."""
+    """SPD is 10 points a point (6E1 p.138: it takes 10 Character Points of Drain to remove one point of SPD)."""
     session = _session(_drainer("SPD"), fighter("chiron", side=HEROES, spd=4))
     after = _use(session, "drainer", "drain", "chiron", [HIT, [6, 6, 2]]).session
     assert after.combatants["chiron"].combat_stats().spd == 3
@@ -122,7 +122,7 @@ def test_a_drain_spd_costs_him_a_speed():
 
 
 def test_a_drain_con_is_half_effect_and_makes_the_next_blow_stun():
-    """6E1 p.143 halves it against CON; 6E2 p.106 Stuns on STUN over CON."""
+    """6E1 p.141 halves it against CON; 6E2 p.104 Stuns on STUN over CON."""
     from kirby_combat.enumeration import LegalAction
     from conftest import blast
 
@@ -147,7 +147,7 @@ def test_a_drain_that_misses_drains_nothing():
 
 
 def test_power_defense_comes_off_the_drain():
-    """6E1 p.197: less the target's Power Defense."""
+    """6E1 p.195: less the target's Power Defense."""
     from fixtures.synthetic_hero import synthetic_combatant
 
     shielded = synthetic_combatant(
@@ -161,7 +161,7 @@ def test_power_defense_comes_off_the_drain():
 
 
 def test_a_drain_stun_takes_current_stun_too_and_gives_it_back():
-    """6E1 p.138: a Drain on an expendable changes both the Characteristic's current value and its maximum, and the returning points
+    """6E1 p.136: a Drain on an expendable changes both the Characteristic's current value and its maximum, and the returning points
     "increase both"."""
     session = _session(_drainer("STUN"), fighter("chiron", side=HEROES, stun=40))
     after = _use(session, "drainer", "drain", "chiron", [HIT, [4, 4, 4]]).session
@@ -178,7 +178,7 @@ def test_a_drain_stun_takes_current_stun_too_and_gives_it_back():
 
 
 def test_a_drain_on_a_power_takes_its_dice():
-    """6E1 p.139: it takes the power's own Active Points per die to remove
+    """6E1 p.137: it takes the power's own Active Points per die to remove
     one --- 15 for a plain HKA."""
     hka = AttackPower(
         xmlid="HKA", name="Claws", damage_dice=2, half_die=False, plus_one=False,
@@ -210,7 +210,7 @@ def _aider(stat: str, levels: int = 3):
 
 def test_an_aid_str_hits_harder():
     """STR 15 + 12 is 27: the bare-handed Strike's dice come off it (6E2
-    p.99), and every reader of STR sees the Aid."""
+    p.97), and every reader of STR sees the Aid."""
     session = _session(_aider("STR"), fighter("brick", side=HEROES),
                        fighter("foe", side=VILLAINS))
     before = session.combatants["brick"].str_strike_view().damage_dice
@@ -232,7 +232,7 @@ def test_an_aid_is_offered_on_an_ally_by_name_and_on_yourself():
 
 
 def test_an_aid_stops_at_its_maximum_effect():
-    """6E1 p.169: the highest the dice can roll. 3d6 is 18
+    """6E1 p.167: the highest the dice can roll. 3d6 is 18
     points of STR however many times it is used."""
     session = _session(_aider("STR"), fighter("brick", side=HEROES),
                        fighter("foe", side=VILLAINS))
@@ -242,7 +242,7 @@ def test_an_aid_stops_at_its_maximum_effect():
 
 
 def test_an_aid_needs_no_attack_roll_on_a_willing_target():
-    """6E1 p.169: the roll "succeeds automatically" --- so no 3d6 is drawn."""
+    """6E1 p.167: the roll "succeeds automatically" --- so no 3d6 is drawn."""
     session = _session(_aider("STR"), fighter("brick", side=HEROES),
                        fighter("foe", side=VILLAINS))
     resolved = _use(session, "medic", "aid", "brick", [[1, 1, 1]])
@@ -264,7 +264,7 @@ def _hurt(session, who: str, *, body: int = 0, stun: int = 0):
 
 
 def test_healing_body_heals_half_its_roll_and_stops_at_full():
-    """6E1 p.234's example: Healing BODY 2d6 is 12 points at most, so 6 BODY --- half effect (p.143)."""
+    """6E1 p.232's example: Healing BODY 2d6 is 12 points at most, so 6 BODY --- half effect (p.141)."""
     session = _hurt(_session(_healer(), fighter("patient", side=HEROES),
                              fighter("foe", side=VILLAINS)), "patient", body=8)
     after = _use(session, "doc", "heal", "patient", [[3, 3, 3, 3]]).session
@@ -272,7 +272,7 @@ def test_healing_body_heals_half_its_roll_and_stops_at_full():
 
 
 def test_healing_again_heals_only_what_beats_the_last_roll():
-    """6E1 p.234: Willem must roll more than 4, and heals only by the amount he beats 4 by."""
+    """6E1 p.232: Willem must roll more than 4, and heals only by the amount he beats 4 by."""
     session = _hurt(_session(_healer(), fighter("patient", side=HEROES),
                              fighter("foe", side=VILLAINS)), "patient", body=10)
     once = _use(session, "doc", "heal", "patient", [[2, 2, 2, 2]]).session   # 8 -> 4 BODY
@@ -282,7 +282,7 @@ def test_healing_again_heals_only_what_beats_the_last_roll():
 
 
 def test_simplified_healing_heals_the_total_as_stun_and_the_body_it_counts():
-    """6E1 p.236: a roll of 20 heals 20 STUN and 6 BODY."""
+    """6E1 p.234: a roll of 20 heals 20 STUN and 6 BODY."""
     session = _hurt(_session(_healer("SIMPLIFIED"), fighter("patient", side=HEROES),
                              fighter("foe", side=VILLAINS)),
                     "patient", body=6, stun=30)
@@ -293,7 +293,7 @@ def test_simplified_healing_heals_the_total_as_stun_and_the_body_it_counts():
 
 
 def test_healing_is_not_offered_on_a_man_who_has_lost_nothing():
-    """6E1 p.234: Healing only restores Characteristics or Powers that were lost or lowered."""
+    """6E1 p.232: Healing only restores Characteristics or Powers that were lost or lowered."""
     session = _session(_healer(), fighter("patient", side=HEROES),
                        fighter("foe", side=VILLAINS))
     doc = session.combatants["doc"]
@@ -303,7 +303,7 @@ def test_healing_is_not_offered_on_a_man_who_has_lost_nothing():
 
 
 def test_healing_body_stops_bleeding():
-    """6E1 p.234: any Healing BODY that works stops Bleeding."""
+    """6E1 p.232: any Healing BODY that works stops Bleeding."""
     from kirby_combat.encounter import is_stabilized
 
     session = _hurt(_session(_healer(), fighter("patient", side=HEROES),

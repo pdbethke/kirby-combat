@@ -67,9 +67,9 @@ def test_mind_control_resolves_full_action_with_effect_and_degree():
 
 @pytest.mark.parametrize("order,level", [("spare", 10), ("withdraw", 20), ("turn", 30)])
 def test_each_order_needs_the_level_the_book_gives_its_combat_example(order, level):
-    """6E1 p.256: a poor choice of target at EGO+10, fleeing the combat at
+    """6E1 p.254: a poor choice of target at EGO+10, fleeing the combat at
     EGO+20, attacking an ally beyond that. One short of the total is no
-    effect at all (p.255)."""
+    effect at all (p.253)."""
     from kirby_combat.mental.mind_control import ORDERS
 
     assert ORDERS[order] == level
@@ -82,7 +82,7 @@ def test_each_order_needs_the_level_the_book_gives_its_combat_example(order, lev
 
 
 def test_the_breakout_roll_takes_minus_one_per_five_over_the_minimum():
-    """6E1 p.152's own example: aiming for EGO+20 and rolling EGO+30 puts
+    """6E1 p.150's own example: aiming for EGO+20 and rolling EGO+30 puts
     the Breakout Roll at -2."""
     from kirby_combat.mental.mind_control import breakout_modifier
 

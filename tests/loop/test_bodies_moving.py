@@ -77,7 +77,7 @@ def _attacker(*, str_=15, attacks=None, skills=None):
 
 def _target(*, con=35, skills=None, dex=20):
     """CON 35, so the 32 STUN a 6d6 Blast of sixes gets through does not
-    Stun him -- the saves below need a man who is not Stunned (6E2 p.119)."""
+    Stun him -- the saves below need a man who is not Stunned (6E2 p.117)."""
     return synthetic_combatant(
         id="t", name="t", ocv=9, dcv=5, spd=4, dex=dex, str_=15, con=con,
         pd=4, ed=4, max_stun=60, max_body=15, max_end=40,
@@ -120,13 +120,13 @@ def _attack_row(resolved):
 
 
 # ---------------------------------------------------------------------------
-# Knockback (6E2 p.116-119)
+# Knockback (6E2 p.114-117)
 # ---------------------------------------------------------------------------
 
 def test_knockback_moves_him_hurts_him_and_puts_him_down():
-    """12 BODY rolled, 2d6 Knockback of 2: (12 - 2) x 2m = 20m (6E2 p.116),
+    """12 BODY rolled, 2d6 Knockback of 2: (12 - 2) x 2m = 20m (6E2 p.114),
     straight away from the attacker. Open ground: 1d6 per 4m, 5d6 of ones
-    against PD 4 is 1 STUN (6E2 p.118). He ends on the ground."""
+    against PD 4 is 1 STUN (6E2 p.116). He ends on the ground."""
     session = _session(_scene())
     out = _resolve(session, _blast_at_t(),
                    [HIT, [6] * 6, LOCATION, STUN_X, [1, 1], [1] * 5])
@@ -144,7 +144,7 @@ def test_knockback_moves_him_hurts_him_and_puts_him_down():
 
 
 def test_knockback_uses_body_rolled_not_body_dealt():
-    """6E2 p.116: count the BODY the attack dice rolled, whatever his defenses. Behind ED 20 the Blast does no
+    """6E2 p.114: count the BODY the attack dice rolled, whatever his defenses. Behind ED 20 the Blast does no
     damage at all and he still flies 20m."""
     target = synthetic_combatant(
         id="t", name="t", ocv=9, dcv=5, spd=4, dex=20, str_=15, con=35,
@@ -159,7 +159,7 @@ def test_knockback_uses_body_rolled_not_body_dealt():
 
 
 def test_into_a_wall_he_stops_and_takes_half_metres_of_the_whole_knockback():
-    """6E2 p.118: 1d6 per 2m of the WHOLE 20m (10d6), at most the wall's
+    """6E2 p.116: 1d6 per 2m of the WHOLE 20m (10d6), at most the wall's
     PD + BODY (5 + 5 = 10d6); 20m is not MORE than 2 x 10, so the wall
     holds and he stops where he hit it. Breakfall cannot help against a
     wall, so his skill rolls nothing."""
@@ -180,8 +180,8 @@ def test_into_a_wall_he_stops_and_takes_half_metres_of_the_whole_knockback():
 
 def test_knocked_off_a_roof_he_falls_instead_of_hitting_the_ground():
     """The roof ends at x=15 and he is driven to x=32, 10m up: he falls
-    10m, 1d6 per full 2m = 5d6 (6E2 p.142), and takes that INSTEAD of the
-    ground impact (RULING on 6E2 p.118's "apply falling damage instead"; the
+    10m, 1d6 per full 2m = 5d6 (6E2 p.140), and takes that INSTEAD of the
+    ground impact (RULING on 6E2 p.116's "apply falling damage instead"; the
     driver charged both)."""
     roof = _ground(0, 15, 10.0, sid="roof")
     scene = _scene(surfaces=[_ground(), roof], a=Position(10, 10, 10),
@@ -199,7 +199,7 @@ def test_knocked_off_a_roof_he_falls_instead_of_hitting_the_ground():
 
 
 def test_breakfall_lands_him_on_his_feet_on_open_ground():
-    """6E2 p.119: Breakfall at -1 per 4m (20m: -5) -- 14 less 5 is 9, and a
+    """6E2 p.117: Breakfall at -1 per 4m (20m: -5) -- 14 less 5 is 9, and a
     roll of 3 makes it. No damage, and he is not Prone."""
     session = _session(_scene(), target=_target(skills={"BREAKFALL": 14}))
     out = _resolve(session, _blast_at_t(),
@@ -213,7 +213,7 @@ def test_breakfall_lands_him_on_his_feet_on_open_ground():
 
 
 def test_a_zero_result_knocks_him_down_where_he_stands():
-    """6E2 p.116: a result of 0 knocks the defender down. 12
+    """6E2 p.114: a result of 0 knocks the defender down. 12
     BODY against a roll of 12: no distance, no damage, on the ground."""
     session = _session(_scene())
     out = _resolve(session, _blast_at_t(),
@@ -225,7 +225,7 @@ def test_a_zero_result_knocks_him_down_where_he_stands():
 
 
 def test_a_killing_attack_rolls_another_knockback_die():
-    """6E2 p.117's table: "Attack was a Killing Damage attack: +1d6". The
+    """6E2 p.115's table: "Attack was a Killing Damage attack: +1d6". The
     scripted pool is three dice; a pool of two would fail the roller."""
     rka = AttackPower(xmlid="RKA", name="Gun", damage_dice=2, half_die=False,
                       plus_one=False, damage_type="killing", defense_type="pd",
@@ -240,7 +240,7 @@ def test_a_killing_attack_rolls_another_knockback_die():
 
 
 def test_no_knockback_rolls_nothing_and_moves_nobody():
-    """6E1 p.147: No Knockback "never does Knockback". The pool is the
+    """6E1 p.145: No Knockback "never does Knockback". The pool is the
     attack's own four rolls -- one more draw would exhaust it."""
     from dataclasses import replace
 
@@ -252,8 +252,8 @@ def test_no_knockback_rolls_nothing_and_moves_nobody():
 
 
 def test_a_man_in_the_air_flies_back_and_takes_nothing():
-    """In the air: -1d6 Knockback (6E2 p.117), so one die; hitting nothing
-    he takes no damage (p.118). He stays at his height and is not
+    """In the air: -1d6 Knockback (6E2 p.115), so one die; hitting nothing
+    he takes no damage (p.116). He stays at his height and is not
     lying on anything, so he is not Prone (RULING)."""
     scene = _scene(t=Position(12, 10, 5))
     out = _resolve(_session(scene), _blast_at_t(),
@@ -280,8 +280,8 @@ def test_knockback_runs_through_run_phase():
     engine moves him, and the Phase's events say so."""
     session = _session(_scene(), rolls=[])
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    roller = FakeRoller([[3, 3, 3], [3, 3, 3],          # 6E2 p.21 DEX tie-break
-                         [3, 3, 3],   # his read of the fight (6E1 p.93, `fight_reading`)
+    roller = FakeRoller([[3, 3, 3], [3, 3, 3],          # 6E2 p.19 DEX tie-break
+                         [3, 3, 3],   # his read of the fight (6E1 p.91, `fight_reading`)
                          HIT, [6] * 6, LOCATION, STUN_X, [1, 1], [1] * 5])
     enc = enc.run_segment(roller=lambda: roller.roll_dice(3, 6))
 
@@ -305,7 +305,7 @@ def test_knockback_runs_through_run_phase():
 
 
 # ---------------------------------------------------------------------------
-# Prone: what it costs, and getting up (6E2 p.51, p.129, 6E1 p.68)
+# Prone: what it costs, and getting up (6E2 p.49, p.127, 6E1 p.66)
 # ---------------------------------------------------------------------------
 
 def _knocked_down():
@@ -315,7 +315,7 @@ def _knocked_down():
 
 
 def test_prone_halves_his_dcv_and_costs_him_two_ocv():
-    """6E2 p.129: half DCV when attacked by men who are not prone, and
+    """6E2 p.127: half DCV when attacked by men who are not prone, and
     attacking from the ground costs -2 OCV."""
     from kirby_combat.cv_modifiers import effective_dcv_for, effective_ocv_for
 
@@ -339,7 +339,7 @@ def test_stand_up_is_offered_and_clears_prone():
 
 
 def test_breakfall_stands_him_up_for_nothing_at_the_top_of_his_phase():
-    """6E1 p.68: on a success he stands as a Zero Phase Action -- and still has his Phase."""
+    """6E1 p.66: on a success he stands as a Zero Phase Action -- and still has his Phase."""
     from kirby_combat.standing import breakfall_to_feet
 
     session = _session(_scene(), target=_target(skills={"BREAKFALL": 14}))
@@ -363,7 +363,7 @@ def _on_a_ledge(**kw):
 
 
 def test_a_ledge_costs_two_dcv():
-    """6E2 p.39: on a narrow footing (a tightrope, a ledge) DCV -2. The
+    """6E2 p.37: on a narrow footing (a tightrope, a ledge) DCV -2. The
     same perch, flagged and not: the difference is the -2."""
     from kirby_combat.cv_modifiers import effective_dcv_for
 
@@ -378,7 +378,7 @@ def test_a_ledge_costs_two_dcv():
 
 def test_hit_on_a_ledge_he_can_lose_his_footing_and_fall():
     """A Blast of ones (no BODY, so no Knockback is owed) lands; his DEX
-    Roll (9 + 20/5 = 13) fails on 18 and he falls 5m: 2d6 (6E2 p.142)."""
+    Roll (9 + 20/5 = 13) fails on 18 and he falls 5m: 2d6 (6E2 p.140)."""
     s = _session(_on_a_ledge())
     out = _resolve(s, _blast_at_t(),
                    [HIT, [1] * 6, LOCATION, STUN_X, [6, 6, 6], [3, 3]])
@@ -389,7 +389,7 @@ def test_hit_on_a_ledge_he_can_lose_his_footing_and_fall():
 
 
 def test_acrobatics_keeps_him_on_the_ledge():
-    """6E1 p.65: Acrobatics can keep his footing on narrow or awkward ground. The better of it and the DEX Roll is rolled."""
+    """6E1 p.63: Acrobatics can keep his footing on narrow or awkward ground. The better of it and the DEX Roll is rolled."""
     s = _session(_on_a_ledge(), target=_target(skills={"ACROBATICS": 16}))
     out = _resolve(s, _blast_at_t(), [HIT, [1] * 6, LOCATION, STUN_X, [5, 5, 5]])
     row = _attack_row(out)
@@ -398,11 +398,11 @@ def test_acrobatics_keeps_him_on_the_ledge():
 
 
 # ---------------------------------------------------------------------------
-# Throwing the man you are holding (6E2 p.64, p.83-85)
+# Throwing the man you are holding (6E2 p.62, p.81-83)
 # ---------------------------------------------------------------------------
 
 def _close(**kw):
-    """A grabber has his man within Reach (1m, 6E2 p.56)."""
+    """A grabber has his man within Reach (1m, 6E2 p.54)."""
     return _scene(t=Position(11, 10, kw.pop("z", 0.0)), **kw)
 
 
@@ -423,8 +423,8 @@ _THROW = LegalAction(action_id="throw:t", kind="throw", target_id="t",
 
 
 def test_a_throw_hurts_him_moves_him_puts_him_down_and_ends_the_hold():
-    """STR 15: 3d6 Normal (the bare Strike, p.64), thrown a Standing Throw's
-    distance for 5 extra STR -- 4m (p.83) -- landing prone (p.84). The hold
+    """STR 15: 3d6 Normal (the bare Strike, p.62), thrown a Standing Throw's
+    distance for 5 extra STR -- 4m (p.81) -- landing prone (p.82). The hold
     ends."""
     from kirby_combat.actions.grab import Grab
 
@@ -440,7 +440,7 @@ def test_a_throw_hurts_him_moves_him_puts_him_down_and_ends_the_hold():
 
 
 def test_breakfall_halves_a_throw():
-    """6E2 p.85: a Breakfall roll at -1 per 2d6 halves the damage of a Throw -- 3d6 is -1."""
+    """6E2 p.83: a Breakfall roll at -1 per 2d6 halves the damage of a Throw -- 3d6 is -1."""
     s = _held(_close(), target=_target(skills={"BREAKFALL": 14}))
     out = _resolve(s, _THROW, [[1, 1, 1], HIT, [6, 6, 6], LOCATION, STUN_X])
     assert out.result.stun_dealt == (18 - 4) // 2
@@ -448,7 +448,7 @@ def test_breakfall_halves_a_throw():
 
 
 def test_a_missed_throw_lets_go_and_moves_nobody():
-    """6E2 p.84: a failed Throw does nothing to him; RULING, he slipped the thrower's hold and is still within Reach."""
+    """6E2 p.82: a failed Throw does nothing to him; RULING, he slipped the thrower's hold and is still within Reach."""
     from kirby_combat.actions.grab import Grab
 
     s = _held(_close())
@@ -469,7 +469,7 @@ def test_thrown_off_a_roof_he_falls():
 
 
 def test_a_throw_into_a_wall_is_capped_at_its_pd_plus_body():
-    """p.84: at most the PD plus BODY of what he is thrown into -- a 1 PD / 1 BODY board caps 3d6 at 2d6."""
+    """p.82: at most the PD plus BODY of what he is thrown into -- a 1 PD / 1 BODY board caps 3d6 at 2d6."""
     wall = Wall(id="w", name="board", segment=(Position(14, 0, 0), Position(14, 100, 0)),
                 height_m=3.0, body=1, def_value=1)
     out = _resolve(_held(_close(walls=[wall])), _THROW, [HIT, [6, 6], LOCATION, STUN_X])
@@ -487,7 +487,7 @@ def test_throw_offer_names_an_attack_roll_not_an_auto_hit():
 
 
 # ---------------------------------------------------------------------------
-# Climbing (6E1 p.70)
+# Climbing (6E1 p.68)
 # ---------------------------------------------------------------------------
 
 def _cliff(difficulty: int) -> Wall:
@@ -510,7 +510,7 @@ def _climber(at=Position(13, 10, 0), difficulty=2, skill=12):
 def test_a_climb_rolls_and_goes_up():
     """A difficult face is a Climbing roll at minus its difficulty (12-2:
     10); a 9 makes it and he is 2m up the face. (The 18 after it is his
-    separate roll to shed the climbing penalties, 6E2 p.49, which fails.)"""
+    separate roll to shed the climbing penalties, 6E2 p.47, which fails.)"""
     s = _climber()
     out = _resolve(s, _climb_offer(s), [[3, 3, 3], [6, 6, 6]])
     assert out.session.scene.combatant_positions["a"].z == pytest.approx(2.0)
@@ -524,8 +524,8 @@ def test_a_failed_climb_goes_nowhere():
 
 
 def test_a_spectacular_miss_off_the_ground_is_a_fall():
-    """Missing by 5 or more (RULING on 6E1 p.70's "spectacularly bad") from
-    4m up: he falls 4m, 2d6 (6E2 p.142), and lands prone."""
+    """Missing by 5 or more (RULING on 6E1 p.68's "spectacularly bad") from
+    4m up: he falls 4m, 2d6 (6E2 p.140), and lands prone."""
     s = _climber(at=Position(13, 10, 4), difficulty=6)
     out = _resolve(s, _climb_offer(s), [[5, 5, 5], [2, 2]])   # 15 against 6
     assert out.session.scene.combatant_positions["a"].z == 0.0
@@ -534,7 +534,7 @@ def test_a_spectacular_miss_off_the_ground_is_a_fall():
 
 
 def test_an_ordinary_face_needs_no_roll():
-    """6E1 p.70: most people climb ordinary things like ladders with no Skill. Only his separate roll to shed the -1 DCV (6E2 p.49) is
+    """6E1 p.68: most people climb ordinary things like ladders with no Skill. Only his separate roll to shed the -1 DCV (6E2 p.47) is
     scripted, so a climbing roll would fail the test -- and that holds for a
     man who HAS the Skill too (the driver made him roll)."""
     s = _climber(difficulty=0)
@@ -544,7 +544,7 @@ def test_an_ordinary_face_needs_no_roll():
 
 
 def test_hurrying_needs_the_skill():
-    """6E1 p.70's +2m is for each -3 taken on the Climbing roll: nobody
+    """6E1 p.68's +2m is for each -3 taken on the Climbing roll: nobody
     without the roll is offered it."""
     s = _climber(difficulty=0, skill=None)
     a = s.combatants["a"]

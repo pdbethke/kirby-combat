@@ -1,6 +1,6 @@
 """Reallocating a Multipower is a Zero Phase Action, once a Phase.
 
-6E1 p.410: redistributing a Multipower's reserve is a Zero Phase Action, but
+6E1 p.408: redistributing a Multipower's reserve is a Zero Phase Action, but
 unless the GM allows otherwise only once a Phase.
 
 The loop spent the whole Phase on it, so a man who switched slots never

@@ -67,7 +67,7 @@ def test_it_resolves_the_order_when_the_fight_is_carrying_none():
 
 def test_it_does_not_resolve_a_second_order_over_one_already_standing():
     """A rehydrated fight mid-Segment carries the order its log recorded.
-    Resolving another would re-roll 6E2 p.21's tie-break and draw dice the
+    Resolving another would re-roll 6E2 p.19's tie-break and draw dice the
     fight that ran never drew."""
     roller = RandomRoller(seed=3)
     encounter = _pair().run_segment(roller=lambda: roller.roll_dice(3, 6))
@@ -98,7 +98,7 @@ def test_a_spent_segment_is_advanced_rather_than_refused():
 
 
 def test_the_turn_wrap_and_its_free_recovery_fire_through_this_door():
-    """6E2 p.131. The Post-Segment 12 Recovery lives in `advance_segment`,
+    """6E2 p.129. The Post-Segment 12 Recovery lives in `advance_segment`,
     and the whole point of the advance living in `run_phase` is that a
     consumer stepping by Phase gets it without knowing it exists."""
     roller = RandomRoller(seed=3)
@@ -147,7 +147,7 @@ def test_a_fight_nobody_can_act_in_says_so_rather_than_spinning():
     """The honest answer when a whole Turn passes with no actor and the
     fight is still not decided. A quiet `actor_id=None` here is what would
     let a consumer loop for ever."""
-    # REC of zero, deliberately: 6E2 p.131's free Post-Segment 12 Recovery
+    # REC of zero, deliberately: 6E2 p.129's free Post-Segment 12 Recovery
     # fires inside the advance and would otherwise put one of them back on
     # his feet before the Turn was out -- which is the right rule and
     # would make this a test of the Recovery instead.

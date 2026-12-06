@@ -1,7 +1,7 @@
 """Holding a man costs you, and being held costs him more.
 
 The engine could Grab, and a Grab changed nothing about anyone's combat
-ability afterwards. Western Hero p.104 -- the genre book for this
+ability afterwards. Western Hero p.97 -- the genre book for this
 benchmark -- prices the hold precisely:
 
     while the hold lasts both men are at 1/2 DCV; the grabber keeps full OCV
@@ -22,7 +22,7 @@ FOUR SEPARATE EFFECTS, and they are not the same shape:
   * full OCV grabber -> victim -- no change, stated so it is not halved
   * -3 OCV victim -> grabber   -- a DELTA
 
-`apply_cv_factor` is 6E2 p.39's halving and accepts 1.0/0.5/0.0 only, so
+`apply_cv_factor` is 6E2 p.37's halving and accepts 1.0/0.5/0.0 only, so
 the factors go through it rather than a bare multiply --- the same seam
 Surprise already uses in `resolve_to_hit`.
 """
@@ -61,7 +61,7 @@ def test_a_bystander_is_unaffected():
 
 
 def test_the_grabber_keeps_full_OCV_against_his_victim():
-    """The grabber keeps full OCV against the victim (Western Hero p.104) --- stated in the
+    """The grabber keeps full OCV against the victim (Western Hero p.97) --- stated in the
     book and therefore stated here, so no later halving creeps in."""
     cv = grab_cv(S, attacker="doc", target="frank")
     assert cv.ocv_factor == 1.0

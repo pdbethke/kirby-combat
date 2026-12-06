@@ -1,6 +1,6 @@
 """Martial Arts action — declare + modifier projection.
 
-Per 6E2 p90-93 §MARTIAL MANEUVERS, verified via Codex (throwback) on 2026-04-25.
+Per 6E2 p88-91 §MARTIAL MANEUVERS, verified via Codex (throwback) on 2026-04-25.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _session() -> CombatSession:
 
 
 def test_declare_martial_strike_applies_ocv_dcv_and_dc_modifiers():
-    """Martial Strike per 6E2 p93: +0 OCV, +2 DCV, STR +2d6."""
+    """Martial Strike per 6E2 p91: +0 OCV, +2 DCV, STR +2d6."""
     s = _session()
     s, _ = MartialArts.declare(s, "fighter", maneuver_id="martial_strike")
     mods = MartialArts.modifiers_for_pending_attack(s, "fighter")
@@ -40,7 +40,7 @@ def test_declare_martial_strike_applies_ocv_dcv_and_dc_modifiers():
 
 
 def test_martial_throw_puts_target_prone():
-    """Martial Throw per 6E2 p93 — 'STR +v/5; Target Falls'.
+    """Martial Throw per 6E2 p91 — 'STR +v/5; Target Falls'.
 
     The target_falls flag tells the resolver to apply the Prone status to the
     target after a successful Throw.
@@ -52,7 +52,7 @@ def test_martial_throw_puts_target_prone():
 
 
 def test_martial_block_declared_as_abort_gets_plus_ocv_for_opposed_roll():
-    """Martial Block per 6E2 p93: +2 OCV, +2 DCV, Block + Abort.
+    """Martial Block per 6E2 p91: +2 OCV, +2 DCV, Block + Abort.
 
     The block flag tells the reactive layer to wire this through Block.resolve
     rather than through the standard attack pipeline; +2 OCV is bonus over
@@ -67,7 +67,7 @@ def test_martial_block_declared_as_abort_gets_plus_ocv_for_opposed_roll():
 
 
 def test_martial_killing_strike_changes_damage_type_to_killing():
-    """Killing Strike per 6E2 p93: -2 OCV, +0 DCV, HKA 1/2d6 (killing damage)."""
+    """Killing Strike per 6E2 p91: -2 OCV, +0 DCV, HKA 1/2d6 (killing damage)."""
     s = _session()
     s, _ = MartialArts.declare(s, "fighter", maneuver_id="killing_strike")
     mods = MartialArts.modifiers_for_pending_attack(s, "fighter")

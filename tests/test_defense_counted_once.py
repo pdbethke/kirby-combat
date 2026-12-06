@@ -1,4 +1,4 @@
-"""Every point of defense is counted once (6E1 p.277, 6E1 p.17).
+"""Every point of defense is counted once (6E1 p.275, 6E1 p.15).
 
 A built character's defense Powers (Resistant Protection, and Mental, Power
 and Flash Defense) are on his stat block: `combat_stats` composes them with
@@ -11,8 +11,8 @@ item carries no non-resistant PD, but the resistant half was doubled and
 then clamped to the total, so natural PD stopped Killing BODY; and Mental
 Defense bought as a Power counted twice in full.
 
-6E1 p.277: Resistant Protection gives resistant defense on top of the
-character's PD and ED, split as he declares when he buys it. 6E1 p.17:
+6E1 p.275: Resistant Protection gives resistant defense on top of the
+character's PD and ED, split as he declares when he buys it. 6E1 p.15:
 Normal defenses do not stop the BODY of Killing Damage; resistant ones do
 (6E2 p.103-104).
 
@@ -105,7 +105,7 @@ def test_natural_pd_alone_stops_no_killing_body():
 
 def test_resistant_protection_split_as_bought():
     """The item and the sheet read the one split the build declares
-    (6E1 p.277): 6 PD and 4 ED, not half and half."""
+    (6E1 p.275): 6 PD and 4 ED, not half and half."""
     man = _built([_rp("990304", "Hide", pd=6, ed=4)])
     (item,) = man.defense_view()
     assert (item.rpd, item.red) == (6, 4)
@@ -128,7 +128,7 @@ def test_a_defense_power_counts_once(xmlid, defense):
 
 
 def test_hardened_resistant_protection_still_resists_armor_piercing():
-    """6E1 p.149: AP halves only what is not Hardened. Natural PD 2 halves
+    """6E1 p.147: AP halves only what is not Hardened. Natural PD 2 halves
     to 1; Hardened Resistant Protection 6 PD stays 6."""
     man = _built([_rp("990306", "Shell", pd=6,
                       modifiers=[{"xmlid": "HARDENED"}])])
@@ -155,7 +155,7 @@ def test_a_recorded_defense_states_whether_it_is_on_the_sheet():
 # RULING R24 (controller, 2026-12-04): the stat block and `defense_view`
 # read ONE walk of his purchases (`hero_view.defence_purchases`), into
 # Compound Powers, Lists and framework slots alike, so what the sheet totals
-# and what is marked `on_sheet` cannot disagree. 6E1 p.277 for the points.
+# and what is marked `on_sheet` cannot disagree. 6E1 p.275 for the points.
 
 def _compound(*parts):
     return {"id": "990401", "xmlid": "COMPOUNDPOWER", "name": "Shell",
@@ -271,7 +271,7 @@ def test_every_on_sheet_point_is_on_the_sheet_across_the_library():
 # (the sheet) owns PD/ED points. It already counts a PD or ED Power HD adds
 # to the total (AFFECTS_TOTAL), anywhere in his powers; the defense walk adds
 # only what the sheet does not hold (the Resistant share, Hardened, Resistant
-# Protection). 6E2 p.105: defenses bought as Powers add to natural PD/ED,
+# Protection). 6E2 p.103: defenses bought as Powers add to natural PD/ED,
 # once.
 
 def _pd_power(id_, levels, *, resistant=False, xmlid="PD"):
@@ -328,7 +328,7 @@ def test_a_pd_power_hd_leaves_off_the_total_counts_nowhere():
 
 
 def test_a_hardened_pd_power_resists_armor_piercing():
-    """6E1 p.327: Armor Piercing acts against half the defense; 6E1 p.149:
+    """6E1 p.325: Armor Piercing acts against half the defense; 6E1 p.147:
     not against a Hardened one. Resistant, Hardened PD 6 over natural PD 2,
     hit with AP: natural 2 halves to 1, the 6 stays: 7, 6 resistant (it
     read 4 and 3: Hardened was read only off items, and a PD Power made
@@ -379,7 +379,7 @@ def _rebuilt(man):
 
 @pytest.mark.parametrize("held", ["full", "none"])
 def test_a_resistant_pd_slot_reads_the_same_live_and_rebuilt(held):
-    """6E1 p.404-406: the slot gives what the split holds. Live and rebuilt
+    """6E1 p.402-404: the slot gives what the split holds. Live and rebuilt
     (once and twice) read the same PD and rPD: 12 and 10 at full, 2 and 0
     at none (the rebuilt man read 12/0 and 2/-10)."""
     man = _shell_slot_man()
@@ -398,7 +398,7 @@ def test_a_resistant_pd_slot_reads_the_same_live_and_rebuilt(held):
 # ---- A Hardened PD Multipower slot, live and rebuilt -------------------
 
 def _hardened_shell_man(counted: bool, neighbours: bool = False):
-    """The Resistant PD 10 slot above, Hardened too (6E1 p.149), marked
+    """The Resistant PD 10 slot above, Hardened too (6E1 p.147), marked
     AFFECTS_TOTAL "No" (HD's usual marking) or, ``counted``, "Yes".
     ``neighbours``: with a Flash Defense bought before the Multipower and a
     Resistant Protection after it, so the slot's item has a place between
@@ -436,8 +436,8 @@ def _hardened_shell_man(counted: bool, neighbours: bool = False):
 @pytest.mark.parametrize("held", ["full", "none"])
 def test_a_hardened_pd_slot_reads_the_same_live_and_rebuilt(
         held, counted, neighbours):
-    """6E1 p.404-406: the slot gives what the split holds; 6E1 p.149 and
-    p.327: Armor Piercing acts against half a defense that is not Hardened.
+    """6E1 p.402-404: the slot gives what the split holds; 6E1 p.147 and
+    p.325: Armor Piercing acts against half a defense that is not Hardened.
     Held in full, Resistant Hardened PD 10 over natural PD 2, hit with AP:
     natural 2 halves to 1, the 10 stays: 11, 10 resistant. Held at none:
     natural PD 2 halves to 1, none resistant. Live, rebuilt and rebuilt
@@ -480,7 +480,7 @@ def test_a_hardened_pd_slot_reads_the_same_live_and_rebuilt(
 @pytest.mark.parametrize("key", ["slot_defence_terms", "slot_defenses"])
 def test_another_identity_recorded_without_a_slot_key_is_refused_by_name(key):
     """A two-identity man's snapshot records the same views for the
-    identity he is not in (6E1 p.388; `IdentityRecord`). One recorded before
+    identity he is not in (6E1 p.386; `IdentityRecord`). One recorded before
     those views held each slot's written share is refused by name, as the
     combatant's own views are; it raised a bare KeyError."""
     import json

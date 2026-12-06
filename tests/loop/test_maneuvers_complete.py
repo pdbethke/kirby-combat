@@ -8,19 +8,19 @@ so most of them are buildable: each test here takes the offer from the menu
 `run_phase(on_unresolvable="raise")` or `resolve_chosen`, and asserts the rule
 it carries, with the page:
 
-* WEAPONS (`kirby_combat.weapons`): an Accessible Focus (6E1 p.379) is a thing
-  in a hand; a Disarm knocks it 1d6+1m after a STR contest (6E2 p.62), a
-  Takeaway wrenches it away (6E2 p.69), and anybody can pick it up (6E2 p.25,
-  p.62). Every move is a `WeaponMoved` row, so a replay keeps it.
+* WEAPONS (`kirby_combat.weapons`): an Accessible Focus (6E1 p.377) is a thing
+  in a hand; a Disarm knocks it 1d6+1m after a STR contest (6E2 p.60), a
+  Takeaway wrenches it away (6E2 p.67), and anybody can pick it up (6E2 p.23,
+  p.60). Every move is a `WeaponMoved` row, so a replay keeps it.
 * Must Follow Block (Counterstrike): only after a Block of THAT attacker
-  succeeded, in his next Phase (6E2 p.59-60).
+  succeeded, in his next Phase (6E2 p.57-58).
 * Must Follow Grab: Crush is a later-Phase Squeeze and Grappling Throw a
-  Throw of the man he holds (6E2 p.64).
-* FMove: the charge of a Move By / Move Through (6E2 p.72) with the maneuver's
-  own blow and velocity DCs (6E2 p.101).
-* Shove (6E2 p.81), Martial Flash (6E1 p.228), a Grab with its free Squeeze
-  (6E2 p.64), Choke Hold's Life Support defence (6E2 p.86), Martial Escape
-  (6E2 p.94).
+  Throw of the man he holds (6E2 p.62).
+* FMove: the charge of a Move By / Move Through (6E2 p.70) with the maneuver's
+  own blow and velocity DCs (6E2 p.99).
+* Shove (6E2 p.79), Martial Flash (6E1 p.226), a Grab with its free Squeeze
+  (6E2 p.62), Choke Hold's Life Support defence (6E2 p.84), Martial Escape
+  (6E2 p.92).
 
 The corpus martial artist is Ravel; the armed man is Bokor, whose Mojo Hand is
 an Obvious Accessible Focus. Maneuvers she has not bought are added to her
@@ -67,14 +67,14 @@ TEMPLATE = CombatTemplate.default_6e_superheroic()
 
 
 class _AlwaysLow(RandomRoller):
-    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
 
 
 class _AlwaysHigh(RandomRoller):
-    """Every die shows 6: every Attack Roll is an 18 and misses (6E2 p.37)."""
+    """Every die shows 6: every Attack Roll is an 18 and misses (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [6] * n
@@ -166,7 +166,7 @@ def _doc_with(name: str, maneuvers: list[dict], *, runs: bool,
     doc = copy.deepcopy(require_authored_doc(name))
     doc["martial_arts"] = list(doc["martial_arts"]) + maneuvers
     if not stretches:
-        # Her Stretching gives her many metres of reach (6E2 p.56); a charge
+        # Her Stretching gives her many metres of reach (6E2 p.54); a charge
         # is about closing, so the charging student has an arm's length.
         doc["powers"] = [p for p in doc["powers"] if p.get("xmlid") != "STRETCHING"]
     if runs:
@@ -204,7 +204,7 @@ def _ravel() -> HeroCombatant:
 
 def _bokor(id_: str = "mark") -> HeroCombatant:
     """Bokor, as imported: Mojo Hand (an HA) is an OAF, Transform an OAF and
-    his Resistant Protection an IAF (6E1 p.379: all three can be taken)."""
+    his Resistant Protection an IAF (6E1 p.377: all three can be taken)."""
     return replace(HeroCombatant.from_build(require_authored("Bokor"), id=id_),
                    side=Side.named("b"))
 
@@ -310,7 +310,7 @@ class _Script:
 
 
 #: The slot each corpus Multipower opens the fight on, STATED here (6E1
-#: p.404-406; `run_phase` poses the opening and picks none). These tests are
+#: p.402-404; `run_phase` poses the opening and picks none). These tests are
 #: about maneuvers, not the split.
 OPENS_ON = {"Maleable Sting Body": "String Storm",
             "Vodou Powers - gris gris bag powders": "Digitalis dust"}
@@ -352,7 +352,7 @@ def _kind(kind, **attrs):
 # ===========================================================================
 
 def test_an_accessible_focus_is_a_weapon_and_an_inaccessible_one_is_not():
-    """6E1 p.379: an Accessible Focus can be struck by a Grab or another non-ranged attack; an Inaccessible one cannot be, while he is fighting."""
+    """6E1 p.377: an Accessible Focus can be struck by a Grab or another non-ranged attack; an Inaccessible one cannot be, while he is fighting."""
     owned = {(w.name, w.focus) for w in W.accessible_foci(_bokor())}
     assert owned == {("Mojo Hand", "OAF"), ("Create Zombi", "OAF"),
                      ("Resistant Protection", "IAF")}
@@ -361,7 +361,7 @@ def test_an_accessible_focus_is_a_weapon_and_an_inaccessible_one_is_not():
 
 
 def test_a_disarm_is_offered_per_weapon_in_his_hand_and_only_in_reach():
-    """6E2 p.62: a Disarm knocks the target's weapon or the thing he holds away, so a
+    """6E2 p.60: a Disarm knocks the target's weapon or the thing he holds away, so a
     man holding nothing is not offered one; and it is hand-to-hand."""
     near = _session(_ravel(), _bokor())
     offered = {a._weapon.name for a in _menu(near) if a.kind == "disarm"}
@@ -374,7 +374,7 @@ def test_a_disarm_is_offered_per_weapon_in_his_hand_and_only_in_reach():
 
 
 def test_a_landed_disarm_knocks_the_weapon_off_his_sheet_through_run_phase():
-    """6E2 p.62: the Attack Roll, the STR contest (ties to the attacker), and
+    """6E2 p.60: the Attack Roll, the STR contest (ties to the attacker), and
     the weapon flies 1d6+1 meters the way the blow went.
     Off his sheet for every reader: his Mojo Hand attack is gone, and his
     menu no longer offers it."""
@@ -414,15 +414,15 @@ def test_a_replay_from_the_log_has_him_disarmed_too():
 
 
 def test_the_two_contests_and_their_tie_rules():
-    """6E2 p.62: a higher attacker total or a tie means the Disarm works; a higher defender total means he keeps hold; 6E1 p.379's wrench needs "more BODY"."""
+    """6E2 p.60: a higher attacker total or a tie means the Disarm works; a higher defender total means he keeps hold; 6E1 p.377's wrench needs "more BODY"."""
     win = W.disarm_contest(_Faces(6), attacker_str=10, defender_str=10)
     assert win["won"] is True
     lose = W.disarm_contest(_TwoThenThree(), attacker_str=10, defender_str=15)
     assert (lose["attacker_body"], lose["defender_body"], lose["won"]) == (0, 6, False)
     tie = W.disarm_contest(_AlwaysLow(seed=1), attacker_str=10, defender_str=15)
-    assert tie["won"] is True, "6E2 p.62: 'or the rolls tie'"
+    assert tie["won"] is True, "6E2 p.60: 'or the rolls tie'"
     wrench_tie = W.wrench_contest(_AlwaysLow(seed=1), attacker_str=10, defender_str=15)
-    assert wrench_tie["won"] is False, "6E1 p.379: 'more BODY'"
+    assert wrench_tie["won"] is False, "6E1 p.377: 'more BODY'"
 
 
 class _TwoThenThree(RandomRoller):
@@ -465,7 +465,7 @@ class _ContestLoser(RandomRoller):
 
 
 def test_he_moves_to_his_weapon_and_picks_it_up():
-    """6E2 p.62: a Half Phase to reach the weapon and another Half Phase to pick it up (6E2 p.25). Back in his hand, back on
+    """6E2 p.60: a Half Phase to reach the weapon and another Half Phase to pick it up (6E2 p.23). Back in his hand, back on
     his sheet."""
     session = _session(_ravel(), _bokor())
     mojo = _mojo(session)
@@ -483,7 +483,7 @@ def test_he_moves_to_his_weapon_and_picks_it_up():
 
 
 def test_an_enemy_who_picks_it_up_denies_it_and_gains_nothing():
-    """RULING (6E1 p.382, a Focus's applicability is the player's choice and
+    """RULING (6E1 p.380, a Focus's applicability is the player's choice and
     HD records none): in another man's hand it is lost to its owner and no
     use to the holder."""
     session = _session(_ravel(), _bokor())
@@ -500,7 +500,7 @@ def test_an_enemy_who_picks_it_up_denies_it_and_gains_nothing():
 
 
 def test_takeaway_wrenches_it_into_his_hand_and_he_can_be_disarmed_of_it():
-    """6E2 p.69: Grab the target's weapon and try to wrest it from him; 6E1 p.379: it comes free if the attack rolls more BODY.
+    """6E2 p.67: Grab the target's weapon and try to wrest it from him; 6E1 p.377: it comes free if the attack rolls more BODY.
     Takeaway's [STRDC] is +10 STR for the wrench. Its owner takes it back
     the way it went: a Disarm of the man holding it."""
     session = _session(_student(), _bokor())
@@ -532,8 +532,8 @@ def test_a_tied_wrench_leaves_the_weapon_where_it_was():
 # ---------------------------------------------------------------------------
 # What he wrenches away goes into his hands. RULING R6 (controller,
 # 2026-12-03, on Peter's 2026-11-27 pickup ruling extended to any holder):
-# a Take (6E2 p.69) puts it in the hands it needs (Required Hands, 6E2
-# p.202; `grips.hand_to_take`); with them full there is no Take.
+# a Take (6E2 p.67) puts it in the hands it needs (Required Hands, 6E2
+# p.200; `grips.hand_to_take`); with them full there is no Take.
 # ---------------------------------------------------------------------------
 
 def _takeable(session, name):
@@ -583,10 +583,10 @@ def test_with_his_hands_full_no_take_is_offered_or_resolved():
 
 
 def test_with_his_hands_full_no_disarming_throw_is_offered_or_resolved():
-    """A Disarming Throw takes the weapon too (6E2 p.69's Take, with the
+    """A Disarming Throw takes the weapon too (6E2 p.67's Take, with the
     throw), so the same rule holds: with both hands full it is not offered,
     and one played anyway is refused (RULING R6, controller, 2026-12-03;
-    6E2 p.202)."""
+    6E2 p.200)."""
     from kirby_combat.grips import free_hands
 
     session = _session(_student(), _bokor())
@@ -628,7 +628,7 @@ def test_disarming_throw_takes_it_and_puts_him_down(monkeypatch):
 
 
 def test_martial_disarm_through_run_phase_uses_its_str_bonus():
-    """6E2 p.94: Martial Disarm's STR bonus is only in the STR against STR contest that settles the Disarm."""
+    """6E2 p.92: Martial Disarm's STR bonus is only in the STR against STR contest that settles the Disarm."""
     session = _session(_student(), _bokor())
     chooser = _Script(ravel=[lambda a: (a.kind == "maneuver"
                                         and a.power_name == "Martial Disarm"
@@ -641,7 +641,7 @@ def test_martial_disarm_through_run_phase_uses_its_str_bonus():
 
 def test_disarm_reports_the_same_three_facts():
     """Moved from `test_blind_maneuvers`: the report belongs to the maneuver
-    path, and Disarm is -2 OCV (6E2 p.58) and carries the same keys."""
+    path, and Disarm is -2 OCV (6E2 p.56) and carries the same keys."""
     session = _session(_ravel(), _bokor())
     offer = next(a for a in _menu(session) if a.kind == "disarm")
     resolved = _resolve(session, offer, _AlwaysLow(seed=1))
@@ -654,7 +654,7 @@ def test_disarm_reports_the_same_three_facts():
 
 def test_a_man_with_no_attack_powers_disarms_with_his_hands():
     """Moved from `test_subproject_b_maneuvers`: Disarm is a STR maneuver
-    (6E2 p.58, p.62) and rolls the bare-handed Strike, whoever is holding
+    (6E2 p.56, p.60) and rolls the bare-handed Strike, whoever is holding
     what --- and it rolls with the caller's roller, never the session's."""
     session = _session(_ravel(), _bokor())
     offer = next(a for a in _menu(session) if a.kind == "disarm")
@@ -692,7 +692,7 @@ def test_a_slot_with_its_own_focus_is_its_own_weapon():
 
 def test_counterstrike_follows_only_a_block_of_that_attacker():
     """Counterstrike ("[NORMALDC] Strike, Must Follow Block") is offered only
-    in his Phase after a successful Block of THAT attacker (6E2 p.59-60:
+    in his Phase after a successful Block of THAT attacker (6E2 p.57-58:
     the Block, and its reward of acting first), and is gone after it."""
     session = _session(_student(), _mark())
     assert not _offers(session, "Counterstrike"), "no Block, no Counterstrike"
@@ -721,7 +721,7 @@ def test_a_counterstrike_not_earned_is_refused():
 
 
 def _with_block(session):
-    """Ravel Blocks; the mark's punch meets it (6E2 p.59)."""
+    """Ravel Blocks; the mark's punch meets it (6E2 p.57)."""
     from kirby_combat.actions.reactive.block import Block
 
     session, _ = Block.declare(session, "ravel")
@@ -731,13 +731,13 @@ def _with_block(session):
 
 
 # ===========================================================================
-# Must Follow Grab: Crush and Grappling Throw (6E2 p.64)
+# Must Follow Grab: Crush and Grappling Throw (6E2 p.62)
 # ===========================================================================
 
 def test_crush_squeezes_the_held_man_and_keeps_the_hold(monkeypatch):
-    """6E2 p.64: a later Squeeze is an Attack Action that needs an Attack Roll; it ordinary STR damage, and he keeps his hold.
+    """6E2 p.62: a later Squeeze is an Attack Action that needs an Attack Roll; it ordinary STR damage, and he keeps his hold.
     Crush adds its 4 DC. The Grab's CV applies: the held man is at 1/2 DCV
-    (6E2 p.64-66)."""
+    (6E2 p.62-64)."""
     session = _session(_student(), _mark())
     assert not _offers(session, "Crush"), "nobody held, nothing to Crush"
     seen = []
@@ -751,7 +751,7 @@ def test_crush_squeezes_the_held_man_and_keeps_the_hold(monkeypatch):
     row = _row(after, maneuver_id=_mv_id(session, '[NORMALDC] Crush, Must Follow Grab'))
     assert row["hit"] is True and row["squeeze"] is True
     crush = seen[-1]
-    # STR 10's 2d6 + 4 DC (6E2 p.93; p.101).
+    # STR 10's 2d6 + 4 DC (6E2 p.91; p.99).
     assert crush.power.damage_dice == 6
     assert crush.grab_dcv_factor == 0.5
 
@@ -765,7 +765,7 @@ def test_a_missed_crush_does_nothing_and_he_is_still_held():
 
 
 def test_grappling_throw_puts_the_held_man_down_and_lets_him_go():
-    """A Throw means letting go of the victim (6E2 p.64); the
+    """A Throw means letting go of the victim (6E2 p.62); the
     maneuver's Target Falls puts him down."""
     session = _session(_student(), _mark())
     chooser = _Script(ravel=[_maneuver_named("Martial Grab"),
@@ -777,12 +777,12 @@ def test_grappling_throw_puts_the_held_man_down_and_lets_him_go():
 
 
 # ===========================================================================
-# FMove (6E2 p.72, p.101)
+# FMove (6E2 p.70, p.99)
 # ===========================================================================
 
 def test_passing_strike_charges_hits_with_velocity_and_runs_on():
     """A Move By's charge, the maneuver's blow: STR 10's 2d6 + 1d6 for 12m of
-    velocity (+v/10, 6E2 p.101), and whether he hits or not, he ends at the end of his path (6E2 p.72)."""
+    velocity (+v/10, 6E2 p.99), and whether he hits or not, he ends at the end of his path (6E2 p.70)."""
     far = Position(18.0, 10.0, 0.0)
     session = _session(_charger(), _mark(), mark_at=far)
     assert not [a for a in _menu(session) if a.kind == "maneuver"
@@ -837,7 +837,7 @@ def test_no_fmove_where_the_charge_cannot_end_in_contact():
 
 
 # ===========================================================================
-# Shove (6E2 p.81)
+# Shove (6E2 p.79)
 # ===========================================================================
 
 def test_a_shove_moves_him_back_a_metre_per_five_str_and_hurts_nobody():
@@ -863,12 +863,12 @@ def test_a_shove_into_a_wall_does_str_damage():
 
 
 # ===========================================================================
-# Martial Flash (6E1 p.228), a Grab's free Squeeze (6E2 p.64), free-text STR
+# Martial Flash (6E1 p.226), a Grab's free Squeeze (6E2 p.62), free-text STR
 # ===========================================================================
 
 def test_martial_flash_blinds_the_sense_it_was_bought_against():
     """4 DC is 4d6 of Flash (kirby-cost `Maneuver.flash_dc`); BODY counted as
-    Normal Damage, less Flash Defense, is Segments (6E1 p.228). Sixes: 8."""
+    Normal Damage, less Flash Defense, is Segments (6E1 p.226). Sixes: 8."""
     from kirby_combat.actions.flash import Flash
 
     session = _session(_student(), _mark())
@@ -880,7 +880,7 @@ def test_martial_flash_blinds_the_sense_it_was_bought_against():
 
 
 def test_a_grab_that_does_damage_squeezes_as_it_takes_hold():
-    """6E2 p.64: a Squeeze made in the very Segment the Grab succeeded needs no Attack Roll."""
+    """6E2 p.62: a Squeeze made in the very Segment the Grab succeeded needs no Attack Roll."""
     session = _session(_student(), _mark())
     (slam,) = _by_effect(session, "[DAMAGE] Strike; Grab Two Limbs; Target Falls")
     after = _resolve(session, slam, _Faces(6)).session
@@ -898,7 +898,7 @@ def test_a_free_text_str_that_matches_its_dcs_is_the_holding_bonus():
 
 
 # ===========================================================================
-# Choke Hold's Life Support defence (6E2 p.86)
+# Choke Hold's Life Support defence (6E2 p.84)
 # ===========================================================================
 
 def _breather(*, breathes: bool) -> HeroCombatant:
@@ -918,7 +918,7 @@ def _breather(*, breathes: bool) -> HeroCombatant:
 
 @pytest.mark.parametrize("breathes", [True, False])
 def test_choke_hold_is_stopped_by_self_contained_breathing(breathes):
-    """6E2 p.86: this NND is stopped by rigid armor or Resistant Protection PD on the neck, or by Life Support: Self-Contained Breathing. A Nerve Strike's is not (6E2 p.94)."""
+    """6E2 p.84: this NND is stopped by rigid armor or Resistant Protection PD on the neck, or by Life Support: Self-Contained Breathing. A Nerve Strike's is not (6E2 p.92)."""
     target = _breather(breathes=breathes)
     assert target.has_self_contained_breathing() is breathes
     session = _session(_student(), target)
@@ -930,7 +930,7 @@ def test_choke_hold_is_stopped_by_self_contained_breathing(breathes):
 
 
 # ===========================================================================
-# Martial Escape (6E2 p.94)
+# Martial Escape (6E2 p.92)
 # ===========================================================================
 
 def test_martial_escape_adds_its_str_to_a_full_break_out():
@@ -1027,7 +1027,7 @@ def test_every_hd_library_maneuver_is_built_or_refused_by_name(effect, built):
 def test_ravels_grappling_block_takes_hold_of_the_man_it_stops():
     """Ravel's own Grappling Block ("Grab One Limb, Block", as imported): her
     Block is rolled at its +1 OCV (`reactive.martial`), and when it stops
-    the blow she has hold of him (a Grab, 6E2 p.67). Through run_phase."""
+    the blow she has hold of him (a Grab, 6E2 p.62). Through run_phase."""
     session = _session(_ravel(), _mark())
     chooser = _Script(ravel=[_kind("block")],
                       mark=[_kind("strike", target_id="ravel")])

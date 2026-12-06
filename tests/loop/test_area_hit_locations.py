@@ -1,8 +1,8 @@
 """An Area's victims each roll their own Hit Location.
 
-6E1 p.321: an Area Of Effect attack's damage is rolled once and each victim
+6E1 p.319: an Area Of Effect attack's damage is rolled once and each victim
 takes that damage. Where it lands on each man is another matter: Western
-Hero p.159 gives the GM two choices for an Area with Hit Locations --- roll
+Hero p.152 gives the GM two choices for an Area with Hit Locations --- roll
 Hit Locations as normal, or ignore them --- and RULING (Peter, 2026-11-27):
 roll them as normal, for each victim. Before this every victim took the one
 location rolled for the attack: one shotgun blast hit eight men in the
@@ -22,7 +22,7 @@ POSITIONS = {"a": (0, 0, 0), "b": (8, 0, 0), "c": (11, 0, 0), "e": (9, 1, 0)}
 
 
 class _Turning:
-    """The first 3d6 is a 3 (the Area's one Attack Roll hits, 6E2 p.37).
+    """The first 3d6 is a 3 (the Area's one Attack Roll hits, 6E2 p.35).
     After it every die of a roll shows the same face, and the face moves on
     one each roll, so no two consecutive location rolls agree."""
 

@@ -52,7 +52,7 @@ def _session(*combatants):
 
 def _adjust(session, target: str, stat: str, delta: int):
     """``delta`` POINTS of ``stat``, recorded as the book records them: the
-    Character Points that buy that many points (6E1 p.137), with the
+    Character Points that buy that many points (6E1 p.135), with the
     target's cost per point on the row."""
     from kirby_combat.adjustments import cost_per_point
 
@@ -75,7 +75,7 @@ def test_an_aid_raises_and_a_drain_lowers():
 
 
 def test_a_characteristic_never_goes_negative():
-    """6E1 p.139 -- a Drained DEX of -3 is not a thing the rules describe,
+    """6E1 p.135 -- a Drained DEX of -3 is not a thing the rules describe,
     and a negative would poison every roll derived from it. `compute_drain`
     caps a single Drain by the current value; this floor is what holds when
     two of them stack."""
@@ -104,7 +104,7 @@ def test_aiding_ocv_raises_the_effective_ocv():
 
 
 def test_the_adjustment_applies_BEFORE_a_halving_not_after():
-    """An Adjustment changes the CHARACTERISTIC (6E1 p.133/p.139), so a
+    """An Adjustment changes the CHARACTERISTIC (6E1 p.131/p.139), so a
     Stunned character with a Drained DCV is halved on the already-lowered
     value. 8 -> 4 Drained -> 2 Stunned; halving first would give 4 -> 1."""
     from kirby_combat.actions.recording import resolve_attack_in_session
@@ -142,7 +142,7 @@ def test_an_unadjusted_combatant_reads_exactly_as_before():
 # ---- The Stunning check: the sharpest thing a Drain does ----
 
 def test_draining_con_makes_a_blow_stun_that_otherwise_would_not():
-    """6E2 p.106 -- Stunning is the STUN from one attack is more than his CON. Lowering CON is the whole point of Draining it, and it was inert.
+    """6E2 p.104 -- Stunning is the STUN from one attack is more than his CON. Lowering CON is the whole point of Draining it, and it was inert.
     """
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.models import AttackInput, AttackPower, DiceValues
@@ -209,7 +209,7 @@ def test_aiding_con_makes_a_blow_fail_to_stun():
 def test_a_faded_adjustment_stops_affecting_the_stat():
     """The two halves must meet: as the Drain returns, the CV comes back.
 
-    5 CHARACTER POINTS a Turn, not 5 points of DCV (6E1 p.141: 5 points of DEX
+    5 CHARACTER POINTS a Turn, not 5 points of DCV (6E1 p.139: 5 points of DEX
     return, which is 2 of the DEX he lost). DCV costs 5 per point, so -3 DCV is
     15 Character Points and comes back a point a Turn. This test said the first
     wrap returned all three, which was the fade running in the wrong unit.

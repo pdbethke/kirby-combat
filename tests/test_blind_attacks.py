@@ -1,6 +1,6 @@
-"""An ATTACK thrown at a man you cannot perceive — 6E2 p.127.
+"""An ATTACK thrown at a man you cannot perceive — 6E2 p.125.
 
-A2 wired 6E2 p.127 into the three maneuvers that had no engine rule at all
+A2 wired 6E2 p.125 into the three maneuvers that had no engine rule at all
 (Trip, Disarm, Sweep) and left the door it came in by open: a plain attack
 --- the action nine fights out of ten consist of --- still rolled at full
 OCV against full DCV in a Darkness field, and a Flashed gunman shot as
@@ -8,7 +8,7 @@ straight as a sighted one. `_cannot_perceive` and `sense_penalties`' table
 were both already there; nothing on the attack path asked them.
 
 THE TWO ROWS ARE DIFFERENT, and this is where the difference first
-matters. 6E2 p.9 gives hand-to-hand and Ranged separate rows: HTH is half
+matters. 6E2 p.7 gives hand-to-hand and Ranged separate rows: HTH is half
 OCV, Ranged is **zero** OCV. The maneuvers A2 wired are all hand-to-hand,
 so its helper could hard-code the HTH row; an attack cannot, because the
 same resolver fires a revolver and throws a punch.
@@ -52,7 +52,7 @@ OPEN_2 = Position(31.0, 5.0, 1.5)
 
 
 def _blast(source_id: str) -> AttackPower:
-    """A ranged Blast — 6E2 p.9's Ranged row applies to it."""
+    """A ranged Blast — 6E2 p.7's Ranged row applies to it."""
     return AttackPower(
         xmlid="ENERGYBLAST", name="Blast", damage_dice=DICE,
         half_die=False, plus_one=False,
@@ -64,7 +64,7 @@ def _blast(source_id: str) -> AttackPower:
 
 
 def _fist(source_id: str) -> AttackPower:
-    """A hand-to-hand attack — 6E2 p.9's HTH row applies to it."""
+    """A hand-to-hand attack — 6E2 p.7's HTH row applies to it."""
     return AttackPower(
         xmlid="HANDTOHANDATTACK", name="Fist", damage_dice=DICE,
         half_die=False, plus_one=False,
@@ -86,7 +86,7 @@ def _man(id: str, *, side, power):
 
 
 def _darkness() -> Construct:
-    """A Sight-Group Darkness field, x 8..12 by y 0..10 (6E1 p.188)."""
+    """A Sight-Group Darkness field, x 8..12 by y 0..10 (6E1 p.186)."""
     return Construct(
         obj_id="dz1", kind="darkness_zone",
         polygon_xy=[(8.0, 0.0), (12.0, 0.0), (12.0, 10.0), (8.0, 10.0)],
@@ -143,7 +143,7 @@ def _payload(resolved):
 
 
 def _half(cv: int) -> int:
-    """The engine's own halving (6E2 p.39), never a second copy of it."""
+    """The engine's own halving (6E2 p.37), never a second copy of it."""
     return apply_cv_factor(cv, 0.5)
 
 
@@ -171,7 +171,7 @@ def test_an_ordinary_attack_reports_what_it_rolled_against():
 # ---------------------------------------------------------------------------
 
 def test_a_punch_in_the_dark_is_thrown_at_half_ocv():
-    """Both men inside one Darkness field, swinging fists. 6E2 p.9's
+    """Both men inside one Darkness field, swinging fists. 6E2 p.7's
     hand-to-hand row: half OCV for the man who cannot see, half DCV for the
     man who cannot see his attacker."""
     power = _fist("brute-w")
@@ -189,7 +189,7 @@ def test_a_punch_in_the_dark_is_thrown_at_half_ocv():
 # ---------------------------------------------------------------------------
 
 def test_a_shot_at_a_man_you_cannot_see_is_fired_at_zero_ocv():
-    """6E2 p.9's Ranged row is harsher than the hand-to-hand one: OCV drops
+    """6E2 p.7's Ranged row is harsher than the hand-to-hand one: OCV drops
     to ZERO, not to half. A helper that hard-codes the HTH row --- which is
     all a hand-to-hand maneuver ever needed --- gets this wrong by five."""
     power = _blast("brute-w")
@@ -201,7 +201,7 @@ def test_a_shot_at_a_man_you_cannot_see_is_fired_at_zero_ocv():
 
 
 def test_a_flashed_gunman_is_blind_and_his_target_is_not():
-    """6E2 p.127 asks TWO questions of two different men. The Flashed
+    """6E2 p.125 asks TWO questions of two different men. The Flashed
     attacker cannot perceive his target; the target sees him perfectly well
     and keeps every point of his DCV."""
     power = _blast("brute-w")

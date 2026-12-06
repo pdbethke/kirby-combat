@@ -71,7 +71,7 @@ def _target(stun: int = 40, body: int = 15):
 def _no_knockback():
     """The superheroic template with Knockback off: these tests are about
     where damage goes, and a blow with BODY on it now knocks a man back
-    (6E2 p.116) and rolls for it -- see ``tests/loop/test_bodies_moving.py``."""
+    (6E2 p.114) and rolls for it -- see ``tests/loop/test_bodies_moving.py``."""
     from dataclasses import replace
 
     return replace(CombatTemplate.default_6e_superheroic(), use_knockback=False)
@@ -135,7 +135,7 @@ def test_an_attacker_takes_no_damage_from_their_own_attack():
     This used to assert END was untouched too, with the docstring "END
     cost for an attack is a separate rule and not this change's business"
     -- it was scoping the damage-application change and deferring END, not
-    claiming attacks are free. END is now charged (6E1 p.132), so the
+    claiming attacks are free. END is now charged (6E1 p.130), so the
     assertion is split: no DAMAGE to the attacker, and exactly the END the
     result priced. Strictly stronger than what it replaced.
     """
@@ -269,7 +269,7 @@ def test_mental_blast_applies_stun_and_no_body():
     s2, result = resolve_mental_blast_in_session(s, a, t, [4, 4, 4, 4], to_hit=_HIT)
     assert result.stun_dealt == 16
     assert s2.combatants["target"].current_stun == 40 - 16
-    assert s2.combatants["target"].current_body == 15, "6E1 p.249: STUN only"
+    assert s2.combatants["target"].current_body == 15, "6E1 p.247: STUN only"
 
 
 def test_mental_blast_target_absent_from_session_raises():

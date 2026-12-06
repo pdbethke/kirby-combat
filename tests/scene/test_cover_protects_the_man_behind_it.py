@@ -1,6 +1,6 @@
 """Cover belongs to whoever is behind it.
 
-6E2 p.45: a target partly Behind Cover is harder to hit, and the less of him
+6E2 p.43: a target partly Behind Cover is harder to hit, and the less of him
 can be perceived and aimed at, the bigger the attacker's OCV penalty. It is a
 statement about how much of the TARGET the shooter can see.
 
@@ -20,7 +20,7 @@ So taking cover was strictly harmful --- it cost you two OCV and bought
 you nothing --- and every tactic that valued cover valued it backwards.
 The book's own example is the other way round: The hero ducks behind a rock
 before firing, and with about half of her covered the soldiers shooting back
-take -2 OCV (6E2 p.45).
+take -2 OCV (6E2 p.43).
 
 Example paraphrased; this project ships no rules text.
 """

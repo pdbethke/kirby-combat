@@ -1,4 +1,4 @@
-"""Combat Skill Levels reach the Attack Roll from the build — 6E1 p.72.
+"""Combat Skill Levels reach the Attack Roll from the build — 6E1 p.70.
 
 `resolution/to_hit.py` has summed `attack.attacker.csls` since to-hit
 resolution was written. `HeroCombatant.csls` returned `[]` --- the property
@@ -8,7 +8,7 @@ resolved from a BUILD, the sum was over an empty list. A gunfighter with
 +3 CSLs with Ranged Combat shot exactly as well as one with none, and the
 only CSLs that ever reached a roll were the ones a test handed in by hand.
 
-THE BREADTH IS PART OF THE RULE. 6E1 p.72 prices a level by how much it
+THE BREADTH IS PART OF THE RULE. 6E1 p.70 prices a level by how much it
 covers: with a single attack, with a small or large group, with HTH
 Combat, with Ranged Combat, or with All Attacks --- eight points for the
 Ranged one against two for the single. A model that carried only the
@@ -17,7 +17,7 @@ both wrong and the cheap end of the price list applied at the dear end.
 So `CombatSkillLevel` carries its breadth, and the roll asks whether this
 level reaches THIS attack.
 
-THE ALLOCATION IS A JUDGEMENT, and is labelled one. p.72: a Combat Skill Level
+THE ALLOCATION IS A JUDGEMENT, and is labelled one. p.70: a Combat Skill Level
 serves one thing at a time, and moving it to another is a Zero Phase Action.
 Which of OCV, DCV or damage a level is assigned to is therefore a choice made
 each Phase, and this engine has no seat to ask. Build-derived levels default to
@@ -111,7 +111,7 @@ def test_a_man_with_no_levels_is_unchanged():
 # ---------------------------------------------------------------------------
 
 def test_ranged_levels_do_not_sharpen_a_punch():
-    """8 points buys "with Ranged Combat" (6E1 p.72). It does not buy a
+    """8 points buys "with Ranged Combat" (6E1 p.70). It does not buy a
     better fist, and a model that counted levels without their breadth
     would have spent the cheap price at the dear end."""
     man = _man(combat_levels=[(LEVELS, "RANGED", "")])
@@ -147,7 +147,7 @@ def test_a_level_that_names_no_attack_reaches_none():
 # ---------------------------------------------------------------------------
 
 def test_levels_assigned_elsewhere_do_not_reach_the_ocv():
-    """A caller that has made p.72's Zero-Phase assignment itself wins:
+    """A caller that has made p.70's Zero-Phase assignment itself wins:
     the explicit list is used and the build is not re-read."""
     man = _man(csls=[CombatSkillLevel(levels=LEVELS, applies_to="dcv")])
     assert _roll(man, _blast()).effective_ocv == OCV
@@ -199,7 +199,7 @@ def test_a_real_build_has_its_combat_levels_found_at_all():
 def test_a_real_build_names_its_attacks_where_hd_actually_writes_them():
     """PowerLad's level carries NAME="+1 With Punch, Haymaker, and Throw"
     and an empty INPUT. The named text has to come off NAME; the
-    OPTION_ALIAS beside it is the template's own with a small set of attacks (6E1 p.72) boilerplate and names nothing."""
+    OPTION_ALIAS beside it is the template's own with a small set of attacks (6E1 p.70) boilerplate and names nothing."""
     from kirby_combat.hero_view import HeroCombatant
     from corpus import require_authored, require_template
 
@@ -321,7 +321,7 @@ def test_a_broad_level_bought_across_a_framework_reaches_its_slots():
 
 
 def test_the_templates_own_boilerplate_names_no_attack():
-    """PowerLad's OPTION_ALIAS is with a small set of attacks (6E1 p.72) -- the
+    """PowerLad's OPTION_ALIAS is with a small set of attacks (6E1 p.70) -- the
     template's DISPLAY string for TIGHT, copied in by HD. Treating it as a
     list of attacks would make a power called "Attack" match and everything
     else miss, on a coincidence of wording."""

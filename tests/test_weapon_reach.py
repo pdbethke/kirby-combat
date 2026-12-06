@@ -1,15 +1,15 @@
-"""A weapon's own Reach (6E2 p.203; 6E1 p.286).
+"""A weapon's own Reach (6E2 p.201; 6E1 p.284).
 
 A weapon longer than Small reaches further than his arm: Medium +1m, Long
-+2m, Extra Long +3m (6E2 p.203), bought as Stretching limited to the weapon
-(6E1 p.286). Gear is built the way kirby-arsenal builds it: one Compound
-Power (6E1 p.121) holding the attack and a STRETCHING part. These tests buy
++2m, Extra Long +3m (6E2 p.201), bought as Stretching limited to the weapon
+(6E1 p.284). Gear is built the way kirby-arsenal builds it: one Compound
+Power (6E1 p.119) holding the attack and a STRETCHING part. These tests buy
 that Compound with kirby-cost's builder directly (kirby-combat does not
 depend on kirby-arsenal).
 
 RULING (controller, 2026-12-03): the Reach is the weapon's construction, so
 it applies in ANY fight. Stretching inside a Compound is the weapon's, not
-the man's: his own Reach (`combat_stats().reach_m`, 6E2 p.56) is unchanged.
+the man's: his own Reach (`combat_stats().reach_m`, 6E2 p.54) is unchanged.
 
 Every weapon and man here is hand-built; no book item.
 """
@@ -51,7 +51,7 @@ from kirby_combat.template import CombatTemplate
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
-#: How kirby-arsenal limits a weapon's Reach (6E1 p.286): no END, the
+#: How kirby-arsenal limits a weapon's Reach (6E1 p.284): no END, the
 #: weapon's Focus, always direct, not noncombat, only to cause damage.
 _REACH_MODS = (("REDUCEDEND", "ZERO"), ("FOCUS", "OAF"), ("ALWAYSDIRECT", None),
                ("NONONCOMBAT", None), ("ONLYTOCAUSEDAMAGE", None))
@@ -65,7 +65,7 @@ def _template_needed():
 
 def _pole(name: str, reach: int, *, dice: int):
     """A hand-built pole weapon: a ``dice``d6 HKA and ``reach`` metres of
-    Stretching, one Compound Power (6E1 p.121), bought as equipment."""
+    Stretching, one Compound Power (6E1 p.119), bought as equipment."""
     from kirby_cost.builder import CompoundPurchase, Kind, Pick, Purchase
 
     attack = Purchase(Kind.EQUIPMENT, "HKA", dice, name, None, (),
@@ -123,7 +123,7 @@ def _fight(terms, *combatants, scene=None, groups=None):
 
 
 class _AlwaysLow(RandomRoller):
-    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
@@ -134,7 +134,7 @@ class _AlwaysLow(RandomRoller):
 # ---------------------------------------------------------------------------
 
 def test_spear_reaches_three_metres():
-    """6E2 p.56 base 1m plus a Long weapon's +2m (6E2 p.203)."""
+    """6E2 p.54 base 1m plus a Long weapon's +2m (6E2 p.201)."""
     man = _man("spear", "a", gear=[_pole("Pole", 2, dice=1)])
     pole = _named(man, "Pole")
     assert pole.reach_m == 3.0
@@ -160,7 +160,7 @@ def test_weapon_reach_is_zero_without_a_compound_or_stretching():
 
 def test_fist_still_one_metre_beside_the_spear():
     """Stretching inside the Compound is the weapon's (RULING, controller,
-    2026-12-03; 6E1 p.286): his own Reach and his bare hands stay 1m."""
+    2026-12-03; 6E1 p.284): his own Reach and his bare hands stay 1m."""
     man = _man("spear", "a", gear=[_pole("Pole", 2, dice=1)])
     assert man.combat_stats().reach_m == 1.0
     assert man.str_strike_view().reach_m == 1.0
@@ -176,7 +176,7 @@ class _Stats:
 
 
 class _ReachNow:
-    """A man whose own Reach (6E2 p.56) is whatever it is this Phase."""
+    """A man whose own Reach (6E2 p.54) is whatever it is this Phase."""
 
     def __init__(self, reach_m: float):
         self.reach_m = reach_m
@@ -186,7 +186,7 @@ class _ReachNow:
 
 
 def test_weapon_reach_follows_his_own_reach_mid_fight():
-    """RULING R22 (controller, 2026-12-04), on 6E2 p.56 and p.203: an
+    """RULING R22 (controller, 2026-12-04), on 6E2 p.54 and p.201: an
     attack reaches his own Reach NOW plus its weapon's. When his own Reach
     grows mid-fight (more Stretching), the pole reaches that much further;
     the view recorded at the start does not pin it."""
@@ -200,7 +200,7 @@ def test_weapon_reach_follows_his_own_reach_mid_fight():
 
 
 def test_view_carries_the_weapons_own_metres():
-    """`AttackPower.weapon_reach_m` is the weapon's own Reach (6E2 p.203),
+    """`AttackPower.weapon_reach_m` is the weapon's own Reach (6E2 p.201),
     0.0 for a fist and for a ranged attack (RULING R22)."""
     man = _man("spear", "a", gear=[_pole("Pole", 2, dice=1)], guns=[_gun("Gun")])
     assert _named(man, "Pole").weapon_reach_m == 2.0
@@ -209,8 +209,8 @@ def test_view_carries_the_weapons_own_metres():
 
 
 def test_a_ranged_attack_has_no_reach():
-    """Reach is the Hand-To-Hand boundary (6E2 p.56); a ranged attack is
-    governed by its range (6E2 p.36), so asking its Reach is refused by
+    """Reach is the Hand-To-Hand boundary (6E2 p.54); a ranged attack is
+    governed by its range (6E2 p.34), so asking its Reach is refused by
     name rather than answered with his own (RULING R22)."""
     man = _man("shooter", "a", guns=[_gun("Gun")])
     gun = _named(man, "Gun")
@@ -220,7 +220,7 @@ def test_a_ranged_attack_has_no_reach():
 
 
 def test_a_view_built_without_the_build_is_refused():
-    """A melee attack's Reach needs his build (6E2 p.56): one built without
+    """A melee attack's Reach needs his build (6E2 p.54): one built without
     it raises instead of carrying a silent 0.0 (RULING R22)."""
     from kirby_combat.hero_view import MeleeViewNeedsTheBuild, _build_attack_power
 
@@ -261,7 +261,7 @@ def _str_strikes(session, who):
 
 
 def test_spear_offered_at_three_not_four():
-    """An HTH attack is offered where THAT attack reaches (6E2 p.56, p.203):
+    """An HTH attack is offered where THAT attack reaches (6E2 p.54, p.201):
     the pole at 3m, not at 4m; his fist not at 3m. Any fight (RULING,
     controller, 2026-12-03): a POINTS fight is the case here."""
     def session_at(gap):
@@ -284,8 +284,8 @@ def _offered(session, who, kind):
 
 @pytest.mark.parametrize("kind", ["push", "spread"])
 def test_push_and_spread_offered_at_the_weapons_reach(kind):
-    """A Push (6E2 p.135) and a Spread (6E2 p.52) of a melee attack are
-    offered where THAT attack reaches (6E2 p.56 plus its weapon's, p.203):
+    """A Push (6E2 p.133) and a Spread (6E2 p.50) of a melee attack are
+    offered where THAT attack reaches (6E2 p.54 plus its weapon's, p.201):
     the pole's at 3m, not at 4m. A 3d6 pole, so a Spread has dice to give."""
     def session_at(gap):
         return _fight(POINTS_LAST_SIDE_STANDING_AUTO,
@@ -298,7 +298,7 @@ def test_push_and_spread_offered_at_the_weapons_reach(kind):
 
 def test_a_wall_is_struck_at_the_weapons_reach():
     """A melee attack on a construct needs it inside THAT attack's reach
-    (6E2 p.56, p.203): the pole strikes a wall 3m off, not one 4m off."""
+    (6E2 p.54, p.201): the pole strikes a wall 3m off, not one 4m off."""
     from kirby_combat.enumeration import enumerate_actions
     from kirby_combat.scene import Construct
 
@@ -321,7 +321,7 @@ def test_a_wall_is_struck_at_the_weapons_reach():
 
 def test_the_wall_gate_asks_the_attack_whether_it_is_ranged():
     """The wall gate and `attack_reach_m` read one field, `is_ranged`
-    (6E2 p.36 a range, 6E2 p.56 a Reach): a ranged attack whose view has no
+    (6E2 p.34 a range, 6E2 p.54 a Reach): a ranged attack whose view has no
     range figure is not taken for a melee one and asked its Reach (which
     raises); it is offered at the wall, ranged attacks being gated by line
     of sight, not distance."""
@@ -344,7 +344,7 @@ def test_the_wall_gate_asks_the_attack_whether_it_is_ranged():
 
 def test_close_and_strike_closes_each_attack_to_its_own_reach():
     """The move-and-strike lands each attack at its own Reach: the pole
-    stops 3m short of him, the fist 1m (6E2 p.56, p.203)."""
+    stops 3m short of him, the fist 1m (6E2 p.54, p.201)."""
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
                      _man("spear", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("foe", "b"), scene=_scene(6.0))
@@ -358,7 +358,7 @@ def test_close_and_strike_closes_each_attack_to_its_own_reach():
 
 
 def test_threat_picture_sees_the_spear_reach():
-    """`can_reach_me` reads the weapon's Reach (6E2 p.203): a man with a
+    """`can_reach_me` reads the weapon's Reach (6E2 p.201): a man with a
     pole 3m off can reach me; with bare hands he cannot."""
     from kirby_combat.threat_picture import _can_reach
 
@@ -382,8 +382,8 @@ GROUPS = {"Pole": "POLEARMS"}
 
 
 def test_picked_up_spear_reaches_for_the_holder():
-    """A money pole in another man's hand reaches 3m for him (6E2 p.200,
-    p.203): the Reach is the weapon's, the 1m base his own (6E2 p.56)."""
+    """A money pole in another man's hand reaches 3m for him (6E2 p.198,
+    p.201): the Reach is the weapon's, the 1m base his own (6E2 p.54)."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("own", "a", gear=[_pole("Pole", 2, dice=1)]),
                      _man("hold", "b"), groups=GROUPS)
@@ -464,7 +464,7 @@ def test_offered_resolved_folded_and_replayed():
 
 def test_corpus_compounds_with_stretching_counted():
     """How many corpus characters' attacks gain Reach from a Compound's
-    STRETCHING (6E1 p.286, p.121). Counted twice, from the build and from
+    STRETCHING (6E1 p.284, p.119). Counted twice, from the build and from
     the view, and the two must agree. Skips without KIRBY_COMBAT_BUILDS."""
     from kirby_combat.hero_view import _ATTACK_XMLIDS
     from kirby_combat.parts import parts_of
@@ -497,12 +497,12 @@ def test_corpus_compounds_with_stretching_counted():
 
 
 # ---------------------------------------------------------------------------
-# A maneuver made with the weapon (6E2 p.94, p.101) reaches as the weapon does
+# A maneuver made with the weapon (6E2 p.92, p.99) reaches as the weapon does
 # ---------------------------------------------------------------------------
 
 def _martial_strike():
-    """A +2 DC Martial Strike HD marks "used with a weapon" (6E2 p.94,
-    p.101), stated as `tests/loop/test_maneuvers_with_weapons.py` states it."""
+    """A +2 DC Martial Strike HD marks "used with a weapon" (6E2 p.92,
+    p.99), stated as `tests/loop/test_maneuvers_with_weapons.py` states it."""
     return {
         "id": "mv-strike", "xmlid": "MANEUVER", "base_cost": 4.0,
         "alias": "Martial Strike", "maneuver": True, "category": "Hand To Hand",
@@ -515,7 +515,7 @@ def _martial_strike():
 
 def _artist(id_, side, *, gear=()):
     """`_man` who also knows a Martial Strike and has a Weapon Element
-    (6E2 p.94), so he can make it barehanded or with his weapon."""
+    (6E2 p.92), so he can make it barehanded or with his weapon."""
     from kirby_cost.builder import Template, apply, buy_compound, new_build
     from kirby_cost.io.build_json import build_from_json
     from kirby_cost.template.hdt_provider import HDTTemplateProvider
@@ -541,8 +541,8 @@ def _strike_forms(session, who):
 
 
 def test_pole_maneuver_offered_at_three_not_four():
-    """A maneuver made with the pole (6E2 p.101) is offered where the pole
-    reaches (6E2 p.56 plus its +2m, 6E2 p.203; 6E1 p.286): at 3m, not at
+    """A maneuver made with the pole (6E2 p.99) is offered where the pole
+    reaches (6E2 p.54 plus its +2m, 6E2 p.201; 6E1 p.284): at 3m, not at
     4m. Barehanded, the same maneuver needs him within his own 1m."""
     def session_at(gap):
         return _fight(POINTS_LAST_SIDE_STANDING_AUTO,
@@ -556,7 +556,7 @@ def test_pole_maneuver_offered_at_three_not_four():
 
 def test_a_barehanded_maneuver_is_unchanged():
     """POINTS fight, no weapon: the maneuver is offered at his own Reach
-    (6E2 p.56), 1m, as before, and not at 2m."""
+    (6E2 p.54), 1m, as before, and not at 2m."""
     def session_at(gap):
         return _fight(POINTS_LAST_SIDE_STANDING_AUTO, _artist("spear", "a"),
                       _man("foe", "b"), scene=_scene(gap))
@@ -615,8 +615,8 @@ def test_pole_maneuver_offered_resolved_folded_and_replayed():
 
 
 def _flying_tackle():
-    """A hand-built FMove maneuver (a Full Move ending in the blow, 6E2 p.72,
-    p.101) that stops where it hits, marked usable with a weapon (6E2 p.94),
+    """A hand-built FMove maneuver (a Full Move ending in the blow, 6E2 p.70,
+    p.99) that stops where it hits, marked usable with a weapon (6E2 p.92),
     in the build-doc shape `_martial_strike` uses."""
     return {
         "id": "mv-tackle", "xmlid": "MANEUVER", "base_cost": 4.0,
@@ -648,9 +648,9 @@ def _charger(id_, side, *, gear):
 
 def test_pole_fmove_charge_stops_where_the_pole_reaches():
     """An FMove made with the pole is offered at the pole's reach and its
-    charge ends there: 3m from him (6E2 p.56 plus the Long pole's +2m, 6E2
-    p.203; 6E1 p.286), not 1m as barehanded. 8m apart, so the charge runs 5m
-    with the pole; the tackle stops where it hits (6E2 p.73)."""
+    charge ends there: 3m from him (6E2 p.54 plus the Long pole's +2m, 6E2
+    p.201; 6E1 p.284), not 1m as barehanded. 8m apart, so the charge runs 5m
+    with the pole; the tackle stops where it hits (6E2 p.71)."""
     from kirby_world.occupancy import position_of
 
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,

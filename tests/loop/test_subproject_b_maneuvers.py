@@ -8,9 +8,9 @@ the summary, to choosers that could never execute them.
 Each citation comes from enumeration's own offer text, which carried the
 page reference all along:
 
-  Trip    6E2 p.67 -- -1 OCV, no damage, target knocked prone
-  Disarm  6E2 p.65 -- -2 OCV, knock a weapon from the target's hand
-  Spread  6E2 p.52 -- sacrifice N damage dice for +N OCV
+  Trip    6E2 p.83 -- -1 OCV, no damage, target knocked prone
+  Disarm  6E2 p.60 -- -2 OCV, knock a weapon from the target's hand
+  Spread  6E2 p.50 -- sacrifice N damage dice for +N OCV
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def _act(kind: str, *, action_id: str | None = None, power=None) -> LegalAction:
 
 
 #: `resolvers._attack_dice` draws in this order: to-hit 3d6, damage, Hit
-#: Location 3d6 (6E2 p.110 step 1), STUN Multiplier 1/2d6 (6E2 p.100).
+#: Location 3d6 (6E2 p.108 step 1), STUN Multiplier 1/2d6 (6E2 p.98).
 #: The last two are rolled whether or not the template wants them, so a
 #: FakeRoller pool must carry them even for a maneuver that does no
 #: damage -- otherwise the pool runs dry mid-attack.
@@ -67,7 +67,7 @@ def _hits(damage_dice: int = 0) -> FakeRoller:
 
 def _hits_and_stays_put(damage_dice: int) -> FakeRoller:
     """`_hits`, then the 2d6 Knockback roll the door makes for a blow with
-    BODY on it (6E2 p.116): 12, more than these dice can roll, so nobody
+    BODY on it (6E2 p.114): 12, more than these dice can roll, so nobody
     moves and the test reads only the maneuver."""
     return FakeRoller([[1, 1, 1], [3] * damage_dice, _LOCATION, _STUN_MULT,
                        [6, 6]])
@@ -104,7 +104,7 @@ def test_a_missed_trip_leaves_them_standing():
 
 
 def test_a_trip_does_no_damage():
-    """6E2 p.67 -- the Attack Roll decides whether they go down, and that is
+    """6E2 p.83 -- the Attack Roll decides whether they go down, and that is
     the whole effect."""
     before, resolved = _resolve(_act("trip"), roller=_hits())
     assert (
@@ -157,7 +157,7 @@ def test_being_prone_does_not_hide_being_stunned():
 # ---- Disarm takes a weapon now ----
 
 def test_a_disarm_that_names_no_weapon_is_refused():
-    """A Disarm knocks the target's weapon or the thing he holds flying (6E2 p.62),
+    """A Disarm knocks the target's weapon or the thing he holds flying (6E2 p.60),
     and the offer names which (`kirby_combat.weapons`). One that names
     nothing is refused rather than rolled against nothing. The weapon
     itself going: `tests/loop/test_maneuvers_complete.py`."""
@@ -167,7 +167,7 @@ def test_a_disarm_that_names_no_weapon_is_refused():
 
 # ---- Trip and Disarm roll with the bare-handed Strike ----
 #
-# Both are STR maneuvers (6E2 p.58's table; p.62: Disarm needs an Attack Roll),
+# Both are STR maneuvers (6E2 p.56's table; p.60: Disarm needs an Attack Roll),
 # offered to anyone with STR >= 5 and no attack power named on the offer. The
 # Attack Roll is the character's own hand-to-hand Strike. Before 0.20.2 the
 # resolver borrowed the first entry of `actor.attacks` -- so a man with no attack
@@ -217,7 +217,7 @@ def test_a_blaster_disarms_with_his_hands_not_his_blast(kind):
 # ---- Spread: a symmetrical trade ----
 
 def test_spread_trades_dice_for_ocv_one_for_one():
-    """6E2 p.52. The count rides on the action_id's trailing `:N`, where
+    """6E2 p.50. The count rides on the action_id's trailing `:N`, where
     enumeration put it, so menu and resolution cannot disagree."""
     _, resolved = _resolve(
         _act("spread", action_id="spread:mark:eb:2", power=blast("eb", dice=8)),

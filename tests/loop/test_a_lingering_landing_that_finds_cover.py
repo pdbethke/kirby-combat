@@ -1,16 +1,16 @@
 """A lingering attack whose landing finds the cover hit the cover, not him.
 
-6E2 p.45: with Hit Locations, a shot at a man Behind Cover whose Hit
+6E2 p.43: with Hit Locations, a shot at a man Behind Cover whose Hit
 Location roll lands on a covered location hits the cover and does him no
 damage. RULING F6 (controller, 2026-12-05, review M2 of batch A): a Constant
-(6E1 p.129) or Damage Over Time (6E1 p.331-332) attack whose landing roll
+(6E1 p.127) or Damage Over Time (6E1 p.329-330) attack whose landing roll
 finds the cover therefore starts NO lingering effect, so no dose ever
 follows. Each later dose resolves where the attack landed (RULING F2 and
 Peter's 2026-12-05 Damage Over Time ruling); it landed on the cover, so the
 doses had a location the landing said it never touched (location 14, the
 thigh behind the barrel, at full damage, no cover level).
 
-Hand-built: a barrel (cover 2/4: 6E2 p.45's example, a roll of 12 or more
+Hand-built: a barrel (cover 2/4: 6E2 p.43's example, a roll of 12 or more
 hits the rock) between a shooter and his mark, Hit Locations on, every die
 scripted: the to-hit 3d6 are 3, 3, 3 (a 9 hits), the location 3d6 6, 4, 4
 (14: behind the barrel) or 3, 3, 3 (9: the shoulder, exposed).

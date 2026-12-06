@@ -12,7 +12,7 @@ The offer named EVERY slot of the framework at once:
 
 Power Lad's Brick Tricks reserve is 45 Active Points and each of its five
 slots draws 44-45, so that set draws 224 against 45. `validate_split`
-raises `ReserveExceeded`, correctly --- 6E1 p.404 makes the reserve the
+raises `ReserveExceeded`, correctly --- 6E1 p.402 makes the reserve the
 total a Multipower's slots may draw AT ONCE, and it is the whole reason a
 framework costs less than buying the powers outright.
 
@@ -325,7 +325,7 @@ def test_the_offer_names_its_slots_and_what_it_switches_off():
 
 
 def test_a_switch_that_ends_a_kept_up_field_says_so():
-    """6E1 p.402: the Constant power on a slot that loses the reserve stops."""
+    """6E1 p.400: the Constant power on a slot that loses the reserve stops."""
     from kirby_combat.enumeration import _reallocate_summary
 
     text = _reallocate_summary(
@@ -336,12 +336,12 @@ def test_a_switch_that_ends_a_kept_up_field_says_so():
         kept_on={"dark": ["a Darkness field"]},
     )
     assert "switches off Pall" in text
-    assert "ends a Darkness field (Pall)" in text and "6E1 p.402" in text
+    assert "ends a Darkness field (Pall)" in text and "6E1 p.400" in text
 
 
 def test_the_brief_shows_the_reserve_in_use_and_what_fixed_means():
     """The juggling is the chooser's: it must see what is drawn and what is
-    free, and what a fixed and a variable slot are (6E1 p.404-405)."""
+    free, and what a fixed and a variable slot are (6E1 p.402-403)."""
     import uuid
     from datetime import UTC, datetime
 
@@ -386,6 +386,6 @@ def test_the_brief_shows_the_reserve_in_use_and_what_fixed_means():
     s.combatants["lad"].priced_framework = lambda fid: priced  # type: ignore[method-assign]
     lines = framework_lines(PhaseSituation(actor=s.combatants["lad"], menu=[], session=s))
     assert "  45 of 60 points in use, 15 free" in lines
-    assert any("fixed slot draws its full Active Points" in ln and "6E1 p.404-405" in ln
+    assert any("fixed slot draws its full Active Points" in ln and "6E1 p.402-403" in ln
                for ln in lines)
     assert "  Wall Of Wind: 45 AP, fixed, now Wall Of Wind up (45 pts)" in lines

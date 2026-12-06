@@ -1,7 +1,7 @@
 """Nerve: the PRE Roll when a man's side is breaking (`kirby_combat.nerve`).
 
-Western Hero p.128: a PRE roll may decide whether someone hopelessly
-outnumbered stands or flees; 6E2 p.139: he may give up, flee or faint. Rulings
+Western Hero p.121: a PRE roll may decide whether someone hopelessly
+outnumbered stands or flees; 6E2 p.137: he may give up, flee or faint. Rulings
 (Peter, 2026-11-27) in the module docstring.
 
 The side here is three men, one of them down: a third of it, SHAKEN
@@ -139,7 +139,7 @@ def test_through_the_loop_a_surrendered_man_spends_his_phase_on_nothing(monkeypa
 
     class _Sixes:
         """Every die a 6: the PRE Roll is an 18, which always fails (6E1
-        p.57), and every shot misses, so nothing else changes the side."""
+        p.55), and every shot misses, so nothing else changes the side."""
 
         def roll_dice(self, count, sides):
             return [6] * count

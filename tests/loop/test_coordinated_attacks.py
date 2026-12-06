@@ -1,20 +1,20 @@
-"""A coordinated strike is made WITH an attack (6E2 p.46-47, p.51).
+"""A coordinated strike is made WITH an attack (6E2 p.44-45, p.49).
 
 Coordinated attackers strike on the same DEX in the same Phase, and their
 attacks count as happening together. The join was an Attack Action, which ends
-the Phase (6E2 p.20), so a man who joined never made the attack he joined with:
+the Phase (6E2 p.18), so a man who joined never made the attack he joined with:
 the pool `coordination.pooled_stun` sums was always empty, and the offer was a
 Teamwork roll for nothing. On prod the model seat never chose it (fight
 a7efcb02, 2026-10-31: 0 of 71).
 
 RULING, stated: the Teamwork roll is a Skill Roll, and "making most ... Skill
-Rolls" is a Half Phase Action (6E2 p.20), so joining leaves him the attack.
+Rolls" is a Half Phase Action (6E2 p.18), so joining leaves him the attack.
 
-THE MULTIPLE ATTACKER BONUS (6E2 p.51, optional, a template switch): when
+THE MULTIPLE ATTACKER BONUS (6E2 p.49, optional, a template switch): when
 attackers Coordinate, the defender is at -1 DCV for each attacker after the
 first, never below half DCV, and only against the men who Coordinated.
 Defense Maneuver II takes away Multiple Attacker Bonuses for attackers he can
-perceive, III to all of them (6E1 p.76).
+perceive, III to all of them (6E1 p.74).
 
 RULING, stated: the book's attacks are simultaneous and this loop's are
 not, so the bonus counts the attackers who have joined SO FAR this Segment.
@@ -148,7 +148,7 @@ def test_only_against_those_who_coordinate():
 
 def test_never_below_half_dcv():
     """Never below half DCV: four men, DCV 5, half is 3 (6E1
-    p.14 rounds in the defender's favour), so -2 and not -3."""
+    p.12 rounds in the defender's favour), so -2 and not -3."""
     session = _joined(_session(), "m0", "m1", "m2", "m3")
     assert multiple_attacker_dcv_delta(session, "m3", "mark", dcv=5) == -2
 

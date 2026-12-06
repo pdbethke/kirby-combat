@@ -1,4 +1,4 @@
-"""`is_mentalist` derives from owning a Mental Power (6E1 p150).
+"""`is_mentalist` derives from owning a Mental Power (6E1 p148).
 
 It was hardcoded ``return False`` from faa9c65 ("hero_view: step 6 partial"),
 a placeholder in an unfinished migration that never got finished. Unlike the
@@ -41,14 +41,14 @@ def _hero(*xmlids, nested=()):
 def _combatant(hero):
     c = HeroCombatant.__new__(HeroCombatant)
     object.__setattr__(c, "hero", hero)
-    # In his Hero identity: which purchases he owns depends on it (6E1 p.388).
+    # In his Hero identity: which purchases he owns depends on it (6E1 p.386).
     object.__setattr__(c, "state", HeroCombatState(
         current_stun=0, current_body=0, current_end=0))
     return c
 
 
 def test_the_six_mental_powers_are_the_books_six() -> None:
-    """6E1 p150 MENTAL POWERS lists exactly: Mental Blast, Mental Illusions,
+    """6E1 p148 MENTAL POWERS lists exactly: Mental Blast, Mental Illusions,
     Mind Control, Mind Link, Mind Scan, Telepathy."""
     assert MENTAL_POWER_XMLIDS == frozenset({
         "EGOATTACK",        # Mental Blast
@@ -71,7 +71,7 @@ def test_a_brick_with_no_mental_powers_is_not_a_mentalist() -> None:
 
 def test_mental_DEFENCE_alone_does_not_make_a_mentalist() -> None:
     """MENTALDEFENSE is a Defence Power and MENTALAWARENESS a Sense — neither
-    is on 6E1 p150's list. Resisting mental attack is not the same as making
+    is on 6E1 p148's list. Resisting mental attack is not the same as making
     one, and MENTALDEFENSE is the most common 'mental' xmlid in the corpus
     (230 instances), so getting this wrong would make half the roster
     mentalists."""

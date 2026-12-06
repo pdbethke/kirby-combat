@@ -3,7 +3,7 @@ review M2).
 
 `entangle_offers._in_reach` read the actor's perception of the held man
 through the no-dice door (`concealment.perception_of` with `NoDice`), so
-within 2 m of an Invisible man (a Fringe PER roll, 6E1 p.242) it said "does
+within 2 m of an Invisible man (a Fringe PER roll, 6E1 p.240) it said "does
 not reach" even when the roll at the top of his Phase had found him, and the
 offer to free him with a Mental Blast was never made. It now reads his own
 `sight.Sight`, as the menu's gate does: the recorded roll decides, and no

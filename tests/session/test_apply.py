@@ -115,7 +115,7 @@ def _declare(s: CombatSession, action_type: str) -> ActionDeclared:
 
 
 def test_electing_lightning_reflexes_forbids_a_different_declared_action():
-    """6E1 p.116(c): nothing else: no movement, no acrobatics, no other Action in the
+    """6E1 p.114(c): nothing else: no movement, no acrobatics, no other Action in the
     Phase where the elected bonus is used. Integration-level: this goes
     through apply_event, not phase_restricted_to directly, so it proves
     the restriction is actually enforced and not merely advisory."""
@@ -132,7 +132,7 @@ def test_electing_lightning_reflexes_permits_the_elected_action():
 
 def test_all_scope_election_does_not_restrict_the_phase():
     """An ALL-scope grant covers every Action, so electing it is not
-    meaningfully restricted (6E1 p.116(c)) -- a different declared action
+    meaningfully restricted (6E1 p.114(c)) -- a different declared action
     must go through."""
     s = _session_with_lightning_reflexes_slot(
         option_id="ALL", option_alias="All Actions")
@@ -202,7 +202,7 @@ def _driven_encounter_session():
 
 
 def test_lightning_reflexes_restriction_fires_through_driver_built_session():
-    """6E1 p.116(c): electing Lightning Reflexes for "strike" forfeits the
+    """6E1 p.114(c): electing Lightning Reflexes for "strike" forfeits the
     rest of the Phase. Unlike
     `test_electing_lightning_reflexes_forbids_a_different_declared_action`
     (which hand-builds a timeline already carrying a resolved
@@ -220,7 +220,7 @@ def test_lightning_reflexes_restriction_fires_at_a_non_segment_12_phase():
     """Regression for a Critical bug the coordinator caught: `run_segment`
     used to write ONLY `acting_order`/`current_slot_index` onto a
     session's Timeline, never `segment`/`turn` -- and `CombatSession.
-    create()` hardcodes `Timeline(turn=1, segment=12, ...)` (6E2 p.20's
+    create()` hardcodes `Timeline(turn=1, segment=12, ...)` (6E2 p.18's
     combat-start default). `apply.py`'s guard matches a resolved
     `ActingSlot` against `session.timeline.segment`, so before the fix
     that guard only ever fired when the Encounter itself happened to be
@@ -470,7 +470,7 @@ def _replayed(session: CombatSession) -> CombatSession:
 
 
 def test_the_replayed_fight_refuses_the_declaration_the_live_one_refused():
-    """6E1 p.116(c), enforced at BOTH doors.
+    """6E1 p.114(c), enforced at BOTH doors.
 
     The election is not derivable from the acting order's ids: a man who
     elected Lightning Reflexes for "strike" may not then dodge, and that

@@ -96,7 +96,7 @@ def test_zero_delta_is_a_no_op_value(make):
 
 @pytest.mark.parametrize("make", [_hero, _statblock], ids=["hero", "statblock"])
 def test_stun_goes_negative_rather_than_clamping(make):
-    """6E2 p.106: how far below 0 STUN a character is drives how long they
+    """6E2 p.104: how far below 0 STUN a character is drives how long they
     stay out. Clamping at 0 would destroy that, the same way clamping END
     on spend destroyed the amount really taken."""
     c = apply_vitals_delta(make(stun=10), stun=-25)

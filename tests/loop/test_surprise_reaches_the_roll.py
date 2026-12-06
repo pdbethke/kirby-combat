@@ -4,7 +4,7 @@ Everything this needs already existed and none of it was joined up.
 `_resolve_hide` recorded who lost track of whom; `perception.is_surprised`
 could say whether a target perceives its attacker, and its own docstring
 noted that the rest "is applied by the driver, which knows the combat
-clock"; `resolution/surprise.py` now reads 6E2 p.52 off that answer. This
+clock"; `resolution/surprise.py` now reads 6E2 p.50 off that answer. This
 is the test that the DRIVER asks.
 
 Before it, `is_surprised` had zero production callers in the engine.
@@ -80,7 +80,7 @@ def _hid_from_the_mark(session) -> bool:
 def test_a_hidden_attacker_surprises_his_target():
     """The whole chain: Hide contests Stealth vs PER, the log remembers
     who lost him, `concealment` reads it back, `is_surprised` agrees, and
-    6E2 p.52 halves the DCV that gets rolled against."""
+    6E2 p.50 halves the DCV that gets rolled against."""
     hidden = _hide(_session())
     if not _hid_from_the_mark(hidden):
         import pytest
@@ -103,7 +103,7 @@ def test_hiding_halves_the_dcv_that_is_rolled_against():
 
     sneaky = _shoot(hidden).result.to_hit
     open_ = _shoot(_session()).result.to_hit
-    # 6E2 p.39's halving, not a bare division: a DCV of 5 goes to 3,
+    # 6E2 p.37's halving, not a bare division: a DCV of 5 goes to 3,
     # rounded in the defender's favour.
     assert sneaky.effective_dcv == apply_cv_factor(open_.effective_dcv, 0.5)
     assert sneaky.effective_dcv < open_.effective_dcv

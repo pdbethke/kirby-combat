@@ -1,4 +1,4 @@
-"""The man he found stays found until his next Phase begins (6E2 p.127).
+"""The man he found stays found until his next Phase begins (6E2 p.125).
 
 Re-review NEW-1 (fix round 2): `sight.rolled_perception` read the log after
 his last `PhaseSpent`, so the roll stopped counting the moment his Phase was
@@ -8,13 +8,13 @@ Action used out of turn, `loop/reactions.ask_holders`; the Haymaker landing,
 Invisible man he had found was gone, and the Haymaker never landed ("the
 attack was no longer there to make").
 
-6E2 p.127 (paraphrased): the benefit of finding him lasts until the beginning
+6E2 p.125 (paraphrased): the benefit of finding him lasts until the beginning
 of the character's next Phase. The window now runs from the top of the Phase
 the roll was made in (his `FightRead`, rolled there every Phase) to the top of
 his next one.
 
 Fixture: alice is Invisible (Sight Group, Persistent), bob 1 m off, inside the
-Fringe (6E1 p.242); carol, alice's friend, 10 m off. Seed 7 finds her.
+Fringe (6E1 p.240); carol, alice's friend, 10 m off. Seed 7 finds her.
 """
 from __future__ import annotations
 

@@ -1,9 +1,9 @@
 """A friend's Entangle can be shot off him though he cannot be seen
-(fix round 3, re-review R2-1; 6E1 p.218, p.242; RULING F9).
+(fix round 3, re-review R2-1; 6E1 p.216, p.240; RULING F9).
 
 The freeing shot is at the ENTANGLE, which is targeted on its own at DCV 0
-(6E1 p.218). An Invisible man caught in an Entangle is given away by it
-(6E1 p.242), and RULING F9 (controller, 2026-12-05) reads a Hidden man's
+(6E1 p.216). An Invisible man caught in an Entangle is given away by it
+(6E1 p.240), and RULING F9 (controller, 2026-12-05) reads a Hidden man's
 Entangle the same way: it is in plain view. Fix round 2 asked whether the
 shooter perceived the MAN, through his concealment, so a friend with his
 Invisibility on was never offered the shot that frees him.

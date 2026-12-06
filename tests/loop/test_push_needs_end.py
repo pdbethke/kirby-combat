@@ -1,4 +1,4 @@
-"""Pushing needs something to spend --- 6E2 p.135.
+"""Pushing needs something to spend --- 6E2 p.133.
 
 Found at the O.K. Corral, by a model reading the Brief and answering
 "I will use a PUSH Shotgun attack to maximize damage while I have the END
@@ -6,7 +6,7 @@ reserves". Doc Holliday's coach gun is HSEG equipment: RKA with CHARGES,
 FOCUS and REAL WEAPON. It costs him no END at all, so there is nothing to
 Push it with, and the menu offered it anyway.
 
-6E2 p.135 is explicit about which abilities can be Pushed: generally only
+6E2 p.133 is explicit about which abilities can be Pushed: generally only
 Powers that cost END. Powers that never cost END, that are bought to 0
 END, or that have CHARGES cannot be --- though a Power bought to 1/2 END
 still can, which is why the gate cannot simply be "has a Reduced

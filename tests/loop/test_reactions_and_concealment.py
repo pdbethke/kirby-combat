@@ -108,7 +108,7 @@ def _duel(attacker=None, defender=None, *, melee=False):
     return encounter_of(a, d)
 
 
-# ── the out-of-turn Abort (6E2 p.24) ─────────────────────────────────────────
+# ── the out-of-turn Abort (6E2 p.22) ─────────────────────────────────────────
 
 def test_the_target_is_asked_and_his_dodge_meets_the_shot():
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
@@ -120,11 +120,11 @@ def test_the_target_is_asked_and_his_dodge_meets_the_shot():
     assert [(e.combatant_id, e.to_action) for e in aborts] == [("d", "dodge")]
     shot = _attacks_on(result.events, "d")[-1]
     assert result.events.index(aborts[0]) < result.events.index(shot)
-    assert shot.result_payload["target_dcv"] == 5 + 3          # 6E2 p.55
+    assert shot.result_payload["target_dcv"] == 5 + 3          # 6E2 p.61
 
 
 def test_the_abort_costs_him_the_phase_he_had_not_yet_used():
-    """6E2 p.24: attacked in Segment 5 before his DEX came up, the dodger would have lost his Segment 5 Action instead."""
+    """6E2 p.22: attacked in Segment 5 before his DEX came up, the dodger would have lost his Segment 5 Action instead."""
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
     first = run_phase(_duel(), chooser, roller=RandomRoller(seed=3),
                       on_unresolvable="raise")
@@ -144,7 +144,7 @@ def test_declining_keeps_his_phase_and_his_dcv():
 
 
 def test_no_block_is_offered_against_a_bullet():
-    """6E2 p.59: Blocks affect Ranged attacks only with the GM's permission."""
+    """6E2 p.57: Blocks affect Ranged attacks only with the GM's permission."""
     seen = {}
 
     class Peek(Script):
@@ -163,7 +163,7 @@ def test_no_block_is_offered_against_a_bullet():
 
 
 def test_a_stunned_man_is_not_asked():
-    """6E2 p.106: he may not even Abort to a defensive Action."""
+    """6E2 p.104: he may not even Abort to a defensive Action."""
     from kirby_combat.session.events import ActionDeclared
 
     enc = _duel()
@@ -186,7 +186,7 @@ def test_a_stunned_man_is_not_asked():
     assert ("d", "abort") not in chooser.asked
 
 
-# ── Martial Dodge feeds the plain Dodge (6E2 p.93) ──────────────────────────
+# ── Martial Dodge feeds the plain Dodge (6E2 p.91) ──────────────────────────
 
 def test_a_martial_dodge_is_worth_five():
     d = _martial(fighter("d", side=VILLAINS, dex=40), MARTIAL_DODGE)
@@ -199,7 +199,7 @@ def test_a_martial_dodge_is_worth_five():
     assert _attacks_on(second.events, "d")[-1].result_payload["target_dcv"] == 5 + 5
 
 
-# ── a Block stops the blow (6E2 p.59-60) ────────────────────────────────────
+# ── a Block stops the blow (6E2 p.57-58) ────────────────────────────────────
 
 def test_a_block_stops_the_punch():
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "block"})
@@ -214,8 +214,8 @@ def test_a_block_stops_the_punch():
 
 
 def test_a_missed_block_lets_the_attack_roll_and_ends_the_blocking():
-    """6E2 p.59: a missed Block does not mean the attack hits him; the attacker must still make his own Attack Roll;
-    p.60: once he misses a Block he can Block nothing further."""
+    """6E2 p.57: a missed Block does not mean the attack hits him; the attacker must still make his own Attack Roll;
+    p.58: once he misses a Block he can Block nothing further."""
     from kirby_combat.synthetic import synthetic_combatant
 
     brute = synthetic_combatant(
@@ -240,7 +240,7 @@ def test_a_missed_block_lets_the_attack_roll_and_ends_the_blocking():
 
 
 def test_each_further_block_is_at_minus_two_and_a_martial_block_adds_its_ocv():
-    """6E2 p.60's cumulative -2; 6E2 p.93's Martial Block OCV +2, DCV +2."""
+    """6E2 p.58's cumulative -2; 6E2 p.91's Martial Block OCV +2, DCV +2."""
     from kirby_combat.actions.reactive.block import Block
 
     enc = _duel(defender=_martial(fighter("d", side=VILLAINS, dex=10), MARTIAL_BLOCK),
@@ -271,7 +271,7 @@ def test_a_block_on_his_own_phase_is_rolled_when_the_blow_comes():
     assert _attacks_on(second.events, "d")[-1].result_payload["stun_dealt"] == 0
 
 
-# ── Held Actions (6E2 p.22) ─────────────────────────────────────────────────
+# ── Held Actions (6E2 p.20) ─────────────────────────────────────────────────
 
 def _holding_encounter():
     h = fighter("h", side=HEROES, dex=30)
@@ -297,7 +297,7 @@ def test_a_held_action_is_used_before_the_next_mans_phase():
 
 
 def test_a_held_action_lapses_when_his_next_phase_segment_begins():
-    """6E2 p.22: his Held Action is lost when the next Segment that holds a Phase of his starts."""
+    """6E2 p.20: his Held Action is lost when the next Segment that holds a Phase of his starts."""
     enc = _holding_encounter()
     chooser = Script()
     lapsed = []
@@ -340,7 +340,7 @@ def test_setting_does_not_give_him_away():
     assert hidden_from(result.session, "d") == {"a"}
 
 
-# ── Image decoys draw fire (6E1 p.238-239) ──────────────────────────────────
+# ── Image decoys draw fire (6E1 p.236-237) ──────────────────────────────────
 
 def test_an_image_draws_the_shot_and_the_shooter_sees_through_it():
     c = fighter("c", side=VILLAINS, dex=10)
@@ -360,7 +360,7 @@ def test_an_image_draws_the_shot_and_the_shooter_sees_through_it():
     assert Images.get(result.session, placed.image_id) is not None
 
 
-# ── with Presence and Rage (6E2 p.25, p.139; 6E1 p.424-425) ─────────────────
+# ── with Presence and Rage (6E2 p.23, p.137; 6E1 p.422-423) ─────────────────
 
 def _rage(session, who, target):
     from kirby_combat.session.events import RageRolled, make_author_engine
@@ -403,8 +403,8 @@ def _three_with_a_holder():
 
 
 def test_a_raging_man_is_not_asked_to_abort():
-    """6E1 p.424-425: he does not defend himself; an Abort is only ever to a
-    defensive Action (6E2 p.23)."""
+    """6E1 p.422-423: he does not defend himself; an Abort is only ever to a
+    defensive Action (6E2 p.21)."""
     enc = _duel()
     s = _rage(enc.sessions[0], "d", "a")
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
@@ -427,7 +427,7 @@ def test_a_raging_holder_is_offered_only_his_target_and_no_defence():
 
 
 def test_a_very_impressed_holder_has_only_half_phase_actions():
-    """6E2 p.139: PRE+10 leaves him a Half Phase Action --- from a Hold too."""
+    """6E2 p.137: PRE+10 leaves him a Half Phase Action --- from a Hold too."""
     from kirby_combat.action_time import FULL_PHASE_KINDS
     from kirby_combat.pre_attacks.presence_effects import PresenceEffects
 
@@ -443,7 +443,7 @@ def test_a_very_impressed_holder_has_only_half_phase_actions():
 
 
 def test_a_presence_attack_from_a_hold_does_not_use_it():
-    """6E2 p.25: a Presence Attack takes No Time. He makes it out of turn and
+    """6E2 p.23: a Presence Attack takes No Time. He makes it out of turn and
     is still Holding --- once a Phase --- and the free attack does not leak
     into his own next Phase."""
     from kirby_combat.loop.reactions import usable_hold
@@ -484,7 +484,7 @@ def test_a_presence_attack_from_a_hold_does_not_use_it():
 
 
 def test_a_holder_who_is_attacked_aborts_with_his_hold_to_dodge():
-    """6E2 p.24: having Held, he could give up his Held Half Phase to Abort to a Dodge. He keeps holding when asked on x's Phase; x then shoots him,
+    """6E2 p.22: having Held, he could give up his Held Half Phase to Abort to a Dodge. He keeps holding when asked on x's Phase; x then shoots him,
     he is asked to Abort and Dodges, and it is the hold that pays for it.
     This is why a seat need not Dodge pre-emptively from a hold (kirby-ai's
     EV seat never does)."""

@@ -1,15 +1,15 @@
-"""A Barrier, as 6E1 p.171-173 has it.
+"""A Barrier, as 6E1 p.169-171 has it.
 
-  * p.172: placing a Barrier at range takes an Attack Roll against DCV 3 --- with the Range
-    Modifier (6E2 p.40).
-  * p.172: a Barrier is Instant, so END is paid only when it is made, and once
+  * p.170: placing a Barrier at range takes an Attack Roll against DCV 3 --- with the Range
+    Modifier (6E2 p.38).
+  * p.170: a Barrier is Instant, so END is paid only when it is made, and once
     made it is a physical object that lasts until destroyed.
   * Nothing limits how many he raises; the one-wall guard this replaced had
     no page behind it (and looked for walls among the constructs, where a
     raised wall never is).
 
 Scene: the caster (DEX 30, OCV 9) at the origin, the mark 20m out; the wall
-goes 2m short of the mark, 18m away: -4 (6E2 p.40), so 9 + 11 - 3 - 4 = 13-.
+goes 2m short of the mark, 18m away: -4 (6E2 p.38), so 9 + 11 - 3 - 4 = 13-.
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def test_charges_run_out():
 
 
 def test_one_bought_to_be_maintained_is_not_offered():
-    """p.172 / p.376: Costs Endurance (to maintain) makes it a thing kept up
+    """p.170 / p.374: Costs Endurance (to maintain) makes it a thing kept up
     by END and lost to a Stun --- not built, so not offered."""
     power = _wall(assigned_modifiers=[NS(xmlid="COSTSEND", option_id=None,
                                          assigned_adders=[], private=False)])

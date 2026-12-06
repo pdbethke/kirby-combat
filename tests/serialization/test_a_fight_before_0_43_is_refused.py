@@ -1,7 +1,7 @@
 """A snapshot recorded before 0.43.0 is refused by name, not upgraded.
 
 Peter, 2026-12-03 ("you can nuke the old fights"): an AttackPower row with no
-``reduced_penetration`` predates Reduced Penetration's split (6E1 p.390) and
+``reduced_penetration`` predates Reduced Penetration's split (6E1 p.388) and
 the fight must be re-recorded. Same precedent as a framework slot recorded
 without its ``steps`` (`serialization.from_dict._snapshot_from_dict`). No
 key-absence fallback.
@@ -40,7 +40,7 @@ def test_an_attack_recorded_before_0_43_is_refused_by_name():
 
 
 def test_an_attack_recorded_without_reduced_by_range_is_refused_by_name():
-    """Reduced By Range (6E1 p.390) is read off the build too; a row without
+    """Reduced By Range (6E1 p.388) is read off the build too; a row without
     it is as old as one without Reduced Penetration, and says which is missing."""
     old = _without_the_key(to_dict(session_of(fighter("a"), fighter("b"))),
                            "reduced_by_range")
@@ -50,7 +50,7 @@ def test_an_attack_recorded_without_reduced_by_range_is_refused_by_name():
 
 
 def test_an_attack_recorded_before_0_44_is_refused_by_name():
-    """0.44.0: the attack states `line_of_sight` (6E1 p.346, batch B item 8);
+    """0.44.0: the attack states `line_of_sight` (6E1 p.344, batch B item 8);
     a row without it held Active Points as its range and is refused."""
     from kirby_combat.serialization.from_dict import FightPredates044
 

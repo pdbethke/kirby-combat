@@ -1,4 +1,4 @@
-"""The seat is told how much of the Phase is left (6E2 p.20).
+"""The seat is told how much of the Phase is left (6E2 p.18).
 
 Since the Half Phase economy (#24) a Phase can come back to the same man
 after a Half Phase Action, and the menu is cut to what fits in the second
@@ -8,11 +8,11 @@ with nothing saying why. `PhaseSituation.halves_left` says it, read from
 `action_time` (one source, nothing stored), and the Brief says it in words.
 
 * his own Phase: 2 at the start, 1 after a first Half Phase Action
-  (1 all along for a very impressed man, 6E2 p.139);
-* a Held Action question: 1 when he Held only the second half (6E2 p.22),
+  (1 all along for a very impressed man, 6E2 p.137);
+* a Held Action question: 1 when he Held only the second half (6E2 p.20),
   else 2;
 * an Abort question: None. An Abort is not taken out of a Phase in hand;
-  it costs his NEXT Phase (6E2 p.24).
+  it costs his NEXT Phase (6E2 p.22).
 """
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def test_an_abort_question_is_not_taken_out_of_a_phase():
 
 
 def test_a_held_half_says_one_half():
-    """6E2 p.22: a Half Phase Action, then Hold the other half."""
+    """6E2 p.20: a Half Phase Action, then Hold the other half."""
     chooser = Seen("half_move", "hold")
     first = run_phase(_two_men(30.0), chooser, roller=Dice(face=3), on_unresolvable="raise")
     second = run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")

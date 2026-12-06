@@ -1,6 +1,6 @@
 """Block is a HTH maneuver, and a gunfight is not HTH.
 
-6E2 p.59 is explicit twice over:
+6E2 p.57 is explicit twice over:
 
     a Block works against Ranged attacks only if the GM allows it, under special rules.
 

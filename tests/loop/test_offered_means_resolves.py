@@ -7,8 +7,8 @@ fight, on kirby-api a /run 500:
 * `force_wall` was offered on `has_scene` alone and WITHOUT its power on the
   offer, so its resolver refused every one (99 of 99 in a 20-fight sweep).
 * `rapid_fire` / `attack_construct` held at a wall that fell before the Held
-  Action went off (6E2 p.22) looked the wall up, found rubble, and raised.
-* a one-target Flash and Entangle made no Attack Roll (6E1 p.228, p.217),
+  Action went off (6E2 p.20) looked the wall up, found rubble, and raised.
+* a one-target Flash and Entangle made no Attack Roll (6E1 p.226, p.215),
   and the Flash summed its pips for BODY.
 """
 from __future__ import annotations
@@ -113,7 +113,7 @@ def _wall_fight():
 
 
 def test_a_burst_at_a_fallen_wall_is_fired_into_the_rubble():
-    """The Held Action case (6E2 p.22): the menu offered `rapid_fire` at the
+    """The Held Action case (6E2 p.20): the menu offered `rapid_fire` at the
     shed, somebody else's attack brings it down, then his burst goes off.
     It resolves --- shots at where it stood, no damage --- instead of
     raising."""
@@ -123,7 +123,7 @@ def test_a_burst_at_a_fallen_wall_is_fired_into_the_rubble():
     menu = _situation_for(session, "caster").menu
     burst = next(a for a in menu if a.kind == "rapid_fire" and a.target_id == "shed")
     smash = next(a for a in menu if a.kind == "attack_construct" and a.target_id == "shed")
-    # The smash rolls to hit first (6E2 p.172; 0.45.0): a 3 on 3d6 hits,
+    # The smash rolls to hit first (6E2 p.170; 0.45.0): a 3 on 3d6 hits,
     # then every damage die shows 6.
     down = resolve_chosen(session, session.combatants["caster"], smash,
                           template=TEMPLATE,
@@ -171,8 +171,8 @@ def _run(enc, kind, face):
 
 
 def test_a_flash_that_misses_blinds_nobody():
-    """6E1 p.228: needs an Attack Roll. 3d6 of 6s is 18,
-    which always misses (6E2 p.37); no Flash dice are rolled for it."""
+    """6E1 p.226: needs an Attack Roll. 3d6 of 6s is 18,
+    which always misses (6E2 p.35); no Flash dice are rolled for it."""
     from kirby_combat.actions.flash import Flash
 
     result = _run(_effect_fight("FLASH", 6), "flash", 6)
@@ -184,7 +184,7 @@ def test_a_flash_that_misses_blinds_nobody():
 
 
 def test_a_flash_counts_body_not_pips():
-    """6E1 p.228: rolls the Flash dice and counts their Normal Damage BODY.
+    """6E1 p.226: rolls the Flash dice and counts their Normal Damage BODY.
     6d6 of 2s is 6 BODY (12 pips): 6 Segments against Flash Defense 0. The
     roll (6) hit OCV 9 against DCV 5 and is on the row."""
     from kirby_combat.actions.flash import Flash
@@ -201,7 +201,7 @@ def test_a_flash_counts_body_not_pips():
 
 
 def test_an_entangle_that_misses_binds_nobody():
-    """6E1 p.217: Entangle needs an Attack Roll."""
+    """6E1 p.215: Entangle needs an Attack Roll."""
     from kirby_combat.session.effects import entangle_state
 
     result = _run(_effect_fight("ENTANGLE", 4), "entangle", 6)

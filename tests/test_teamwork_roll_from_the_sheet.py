@@ -6,10 +6,10 @@ all. The cost engine already computes every skill's roll
 (`HeroCombatant.skill_roll_value`, the door perception, Paramedics and
 Acrobatics go through), and the hand-rolled one disagreed with it twice:
 
-- A Familiarity is "an 8- roll" (6E1 p.62), not the full skill. The Cloned
+- A Familiarity is "an 8- roll" (6E1 p.60), not the full skill. The Cloned
   Soldier's sheet carries Teamwork as a Familiarity, and he coordinated at
   12- (prod, 2026-11-01).
-- Levels bought in the skill (+1 for 2 Character Points, 6E1 p.63) never
+- Levels bought in the skill (+1 for 2 Character Points, 6E1 p.61) never
   reached the roll.
 """
 from __future__ import annotations

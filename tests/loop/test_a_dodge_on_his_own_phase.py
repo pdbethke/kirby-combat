@@ -7,17 +7,17 @@ Presence Attack and then Dodged; the log carries an `AbortDeclared`
 Segment 3). Both are the book:
 
 * A Presence Attack takes No Time and is in addition to his action (6E2
-  p.20, p.25), so the Phase is still his to spend --- here, on a Dodge.
+  p.18, p.23), so the Phase is still his to spend --- here, on a Dodge.
 * A Dodge is a Combat Maneuver he may take on his own Phase: a SPD 3 man who
   Dodges on his Phase in Segment 4 keeps the +3 DCV until his next Phase starts
-  in Segment 8 (6E2 p.56). It is not an Abort and does not cost the next Phase.
+  in Segment 8 (6E2 p.54). It is not an Abort and does not cost the next Phase.
 
 The engine records every Dodge through the one Abort door
 (`actions/reactive/abort.mark_aborting`), which is why the row is named
 `AbortDeclared`. For an own-Phase Dodge the Phase it records as given up
 is THIS one (`abort_windows`: he has not spent this Segment's slot yet),
 so his next Phase is untouched. An Abort proper --- out of turn, asked only
-when an attack is coming at him (6E2 p.23-24, `loop/reactions.py`) --- is
+when an attack is coming at him (6E2 p.21-22, `loop/reactions.py`) --- is
 pinned in `test_reactions_and_concealment.py` and
 `session/test_abort_expiry.py`.
 """
@@ -111,7 +111,7 @@ def test_a_shout_then_a_dodge_uses_this_phase_and_keeps_the_next():
     aborts = [e for e in session.event_log if e.kind == "AbortDeclared"]
     assert [(a.aborted_turn, a.aborted_segment) for a in aborts] == [(1, 12)], (
         "the Phase a Dodge on his own Phase uses is that Phase")
-    # +3 DCV until the start of his next Phase, Turn 2 Segment 3 (6E2 p.56).
+    # +3 DCV until the start of his next Phase, Turn 2 Segment 3 (6E2 p.54).
     assert [(a.bonus_until_turn, a.bonus_until_segment) for a in aborts] == [(2, 3)]
     assert Dodge.dcv_bonus(session, "harlow") == 3
 
@@ -130,7 +130,7 @@ def test_a_shout_then_a_dodge_uses_this_phase_and_keeps_the_next():
 
 
 def test_only_the_man_being_attacked_is_asked_to_abort():
-    """An Abort is to protect himself from an attack (6E2 p.23-24). Dravik
+    """An Abort is to protect himself from an attack (6E2 p.21-22). Dravik
     only holds, so Harlow is never asked the Abort question; Dravik is asked
     it only when Harlow's attack is coming at him."""
     enc, chooser = _fight(), GorgonPlays()

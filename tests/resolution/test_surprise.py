@@ -1,4 +1,4 @@
-"""Surprised — 6E2 p.52, the rule the engine could answer and never asked.
+"""Surprised — 6E2 p.50, the rule the engine could answer and never asked.
 
     Surprised out of combat: half DCV, double STUN, and Placed Shot penalties
     halved, the STUN doubled BEFORE defenses (and before the location's STUN
@@ -11,14 +11,14 @@ by the driver, which knows the combat clock". The driver never applied
 it: NOTHING outside `perception.py` mentions surprise at all, so neither
 the halved DCV nor the doubled STUN has ever reached a resolver.
 
-Two other clauses of p.52 that are easy to lose:
+Two other clauses of p.50 that are easy to lose:
 
   * Defense Maneuver. With Defense Maneuver it does not matter whether he
     expects a surprise attack; he is always ready for one. It is a SKILL in the
     build engine (`DEFENSE_MANEUVER`), not a Talent, so the Danger Sense scan
     next door would not have found it.
   * The unconscious. A man who is unconscious (Knocked Out) or asleep takes
-    double STUN (6E2 p.52) — out of combat by definition, however busy the fight
+    double STUN (6E2 p.50) — out of combat by definition, however busy the fight
     around him.
 
 Example paraphrased; this project ships no rules text.
@@ -67,7 +67,7 @@ def test_not_surprised_changes_nothing():
 # ---- the decision --------------------------------------------------------
 
 def test_defense_maneuver_is_never_surprised():
-    """p.52: he is ready for them as a matter of course."""
+    """p.50: he is ready for them as a matter of course."""
     target = _Stub(skills=["DEFENSE_MANEUVER"])
     assert surprise_for(target=target, perceives_attacker=False).applies is False
 
@@ -81,7 +81,7 @@ def test_a_target_who_sees_it_coming_is_not():
 
 
 def test_an_unconscious_character_is_out_of_combat():
-    """p.52 names them explicitly, and a fight raging around a man who
+    """p.50 names them explicitly, and a fight raging around a man who
     cannot see it does not make him a participant."""
     out = surprise_for(target=_Stub(stun=-3), perceives_attacker=False)
     assert out.applies is True
@@ -90,7 +90,7 @@ def test_an_unconscious_character_is_out_of_combat():
 
 
 def test_a_conscious_fighter_is_in_combat_by_default():
-    """Everyone in a CombatSession expects to be attacked -- p.52 says so
+    """Everyone in a CombatSession expects to be attacked -- p.50 says so
     in as many words -- so the doubled STUN is the exception, not the
     default a driver falls into."""
     out = surprise_for(target=_Stub(), perceives_attacker=False)
@@ -99,7 +99,7 @@ def test_a_conscious_fighter_is_in_combat_by_default():
 
 
 def test_the_gm_can_say_out_of_combat():
-    """p.52 leaves 'expecting any attacks' to common sense, so the
+    """p.50 leaves 'expecting any attacks' to common sense, so the
     caller must be able to overrule the default without editing it."""
     out = surprise_for(target=_Stub(), perceives_attacker=False,
                        out_of_combat=True)

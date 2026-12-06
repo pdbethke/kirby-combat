@@ -3,14 +3,14 @@
 Every rule here is 6E2's, read in the codex (page_start, as this file's
 neighbours cite it):
 
-* firing into melee is a RANGED attack's penalty (codex p.45): a punch or a
+* firing into melee is a RANGED attack's penalty (6E2 p.43): a punch or a
   Grab at a man in a hold pays no Behind Cover penalty;
-* a man attempting a Grab is at -2 DCV (codex p.58's table); if he misses he
+* a man attempting a Grab is at -2 DCV (6E2 p.56's table); if he misses he
   stays there until his next Phase, and if he takes hold the hold's 1/2 DCV
-  REPLACES the -2 rather than adding to it (codex p.68's worked example);
+  REPLACES the -2 rather than adding to it (6E2 p.66's worked example);
 * a Grabbed man, by default, uses no Combat or Martial Maneuver other than
-  Strike (codex p.68);
-* a Block works against Grabs (codex p.59).
+  Strike (6E2 p.66);
+* a Block works against Grabs (6E2 p.57).
 
 Fighters are OCV 9 / DCV 5 (tests/loop/conftest.py). Each is driven offer ->
 resolved -> folded, with replay parity.
@@ -56,7 +56,7 @@ def _resolve(session, actor, offer, template, face):
                           template=template, roller=Dice(face=face))
 
 
-# -- firing into melee is a Ranged attack's (codex p.45) ----------------------
+# -- firing into melee is a Ranged attack's (6E2 p.43) ----------------------
 
 def _into_a_hold(*, armed_with):
     """g holds d; a, beside d, with firing into melee ON."""
@@ -88,7 +88,7 @@ def test_the_menu_shows_a_punch_into_a_hold_without_the_penalty():
 
 
 def test_a_punch_that_misses_into_a_hold_strikes_no_one_else():
-    """The stray half of the same Ranged rule (codex p.45): an 18 misses d by
+    """The stray half of the same Ranged rule (6E2 p.43): an 18 misses d by
     1, inside the -2 band, but a fist does not stray onto g."""
     session = _into_a_hold(armed_with=_fist)
     out = _resolve(session, "a", _offer(session, "a", "attack", "d"), MELEE, 6)
@@ -105,7 +105,7 @@ def test_a_shot_into_a_hold_still_pays_it():
     assert _attack_row(out.session, "d")["effective_ocv"] == 7
 
 
-# -- the grabber's -2 DCV (codex p.58, p.68) ---------------------------------
+# -- the grabber's -2 DCV (6E2 p.56, p.66) ---------------------------------
 
 def test_a_missed_grab_leaves_him_at_minus_2_dcv():
     """a misses his Grab (an 18) and stays at DCV 5 - 2 = 3 until his next
@@ -120,7 +120,7 @@ def test_a_missed_grab_leaves_him_at_minus_2_dcv():
 
 
 def test_a_grab_that_takes_hold_is_half_dcv_not_half_of_minus_2():
-    """He hits: the hold's 1/2 DCV replaces the -2 (codex p.68: DCV 8 -> 4,
+    """He hits: the hold's 1/2 DCV replaces the -2 (6E2 p.66: DCV 8 -> 4,
     not 3). 5 -> 3 here, not (5 - 2) / 2 = 2."""
     session = _fight(mark=_fist(fighter("d", side=HEROES)))
     took = _resolve(session, "a", _offer(session, "a", "grab", "d"), TEMPLATE, 3)
@@ -138,7 +138,7 @@ def test_the_grab_offer_says_what_the_grab_costs_him():
     assert "1/2 DCV" in offer.summary
 
 
-# -- a held man uses Strike, no other maneuver (codex p.68) -------------------
+# -- a held man uses Strike, no other maneuver (6E2 p.66) -------------------
 
 def test_a_held_man_is_offered_no_maneuver_but_strike():
     session = _hold(_fight(attacker=_fist(fighter("a", side=VILLAINS, dex=30))),
@@ -151,7 +151,7 @@ def test_a_held_man_is_offered_no_maneuver_but_strike():
                         "rapid_fire"}
 
 
-# -- a Block works against a Grab (codex p.59) -------------------------------
+# -- a Block works against a Grab (6E2 p.57) -------------------------------
 
 def test_a_standing_block_stops_a_grab():
     session, _ = Block.declare(_fight(), "d")
@@ -177,8 +177,8 @@ def test_he_may_abort_to_block_a_grab():
     assert divergence(result.encounter.sessions[0]) == []
 
 
-# -- F16: a held man uses NO Combat Maneuver but Strike (codex p.68, p.58) ---
-# -- F17: and cannot move (codex p.65) --------------------------------------
+# -- F16: a held man uses NO Combat Maneuver but Strike (6E2 p.66, p.56) ---
+# -- F17: and cannot move (6E2 p.63) --------------------------------------
 
 def _free_and_held(*, mark_at):
     """a free, and the same a held by g; both menus, whole."""
@@ -194,9 +194,9 @@ def _free_and_held(*, mark_at):
     ("move", 4.0), ("half_move", 4.0), ("disengage", 4.0),
 ])
 def test_a_held_man_is_not_offered(kind, mark_at):
-    """F16: Dodge, Block, Set and Brace are Combat Maneuvers (codex p.58's
-    table), and by default he uses none but Strike (codex p.68). F17: he
-    cannot use any form of movement (codex p.65). Each is offered to the
+    """F16: Dodge, Block, Set and Brace are Combat Maneuvers (6E2 p.56's
+    table), and by default he uses none but Strike (6E2 p.66). F17: he
+    cannot use any form of movement (6E2 p.63). Each is offered to the
     same man free, so its absence is the hold's doing."""
     free, held = _free_and_held(mark_at=mark_at)
     assert kind in free

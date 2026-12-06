@@ -6,12 +6,12 @@ Damage Over Time one --- 89 attack views in the corpus --- because nothing
 could keep a zone. These are the zone, through `run_phase`.
 
 The pages:
-  * 6E1 p.129: a Constant Area stays in effect between the attacker's Phases; a
+  * 6E1 p.127: a Constant Area stays in effect between the attacker's Phases; a
     man entering it is affected that Segment and at each of the attacker's Phases
     while he stays --- once per Phase at most.
-  * 6E1 p.332: a Damage Over Time Area stays in effect every Segment of its
+  * 6E1 p.330: a Damage Over Time Area stays in effect every Segment of its
     duration; a man entering is affected that Segment and after each interval.
-  * 6E1 p.323-324: a Damage Shield, a Constant personal Surface, hurts
+  * 6E1 p.321-322: a Damage Shield, a Constant personal Surface, hurts
     whoever hits or Grabs its wearer and whoever he hits or Grabs.
 
 Scene: a (villain, DEX 30) at the origin; b (hero, DEX 10) 8m out, the
@@ -62,7 +62,7 @@ def _people(power, *, positions=POSITIONS, c_power=None, **a_stats):
     return [p for p in people if p.id in positions]
 
 
-#: A campaign that counts END (6E2 p.133); the superheroic default does not.
+#: A campaign that counts END (6E2 p.131); the superheroic default does not.
 COUNTED = replace(TEMPLATE, manage_endurance=True, manage_endurance_npc=True)
 
 
@@ -169,7 +169,7 @@ def test_the_use_leaves_a_zone_that_hurts_on_the_owners_next_phase():
     phase = _doses(enc, Dose.PHASE, "b")
     assert len(phase) == 1 and phase[0]["power_source_id"] is None
     assert _stun(enc, "b") == 40 - 8 - 8 + _recovered(enc, "b")
-    # He paid to keep it up (20 Active Points = 2 END, 6E1 p.130).
+    # He paid to keep it up (20 Active Points = 2 END, 6E1 p.128).
     end_after = enc.sessions[0].combatants["a"].state.current_end
     assert end_before + _recovered_end(enc, "a") - end_after == 2
 
@@ -182,7 +182,7 @@ def _recovered_end(enc, who):
 def test_a_man_who_walks_in_is_hurt_in_the_segment_he_enters():
     """c, 20m out, closes on a: the straight line runs through the zone
     around b (5m to 11m). He takes the zone's dose in his own Phase, the
-    Segment he entered (6E1 p.129), with no Attack Roll."""
+    Segment he entered (6E1 p.127), with no Attack Roll."""
     power = shaped_blast("a-storm", 4, area=area(), constant=True)
     enc = _fight(power)
     chooser = _chooser(c_moves=True)
@@ -194,7 +194,7 @@ def test_a_man_who_walks_in_is_hurt_in_the_segment_he_enters():
 
 
 def test_entering_twice_before_his_next_phase_hurts_once():
-    """6E1 p.129: entering more than once in a Phase does not affect him more than once. The same entering, offered to the fold again, is
+    """6E1 p.127: entering more than once in a Phase does not affect him more than once. The same entering, offered to the fold again, is
     refused: the dose is keyed to the window between a's Phases."""
     from kirby_combat.standing_areas import entries_since
 
@@ -214,7 +214,7 @@ def test_entering_twice_before_his_next_phase_hurts_once():
 
 
 def test_it_stops_when_he_cannot_pay():
-    """6E1 p.129: stops keeping it up (stops paying its END). He
+    """6E1 p.127: stops keeping it up (stops paying its END). He
     starts with 2 END and REC 0, spends both on the use, and has none at his
     next Phase."""
     power = shaped_blast("a-storm", 4, area=area(), constant=True, active_points=20)
@@ -229,7 +229,7 @@ def test_it_stops_when_he_cannot_pay():
 
 @pytest.mark.state_set_by_hand("puts a wall up mid-fight by replacing the scene")
 def test_it_stops_when_he_loses_sight_of_the_spot():
-    """6E1 p.129: keep Line Of Sight to where the Power is."""
+    """6E1 p.127: keep Line Of Sight to where the Power is."""
     from kirby_world.scene import Position, Wall
 
     power = shaped_blast("a-storm", 4, area=area(), constant=True)
@@ -248,7 +248,7 @@ def test_it_stops_when_he_loses_sight_of_the_spot():
 
 
 def test_a_recovery_lets_it_go():
-    """6E2 p.131: a man who Recovers cannot keep even a Constant Power going."""
+    """6E2 p.129: a man who Recovers cannot keep even a Constant Power going."""
     power = shaped_blast("a-storm", 4, area=area(), constant=True)
     enc = _fight(power, current_end=4)    # low enough, after REC, to be offered one
     taken = []
@@ -285,7 +285,7 @@ def test_the_zone_survives_a_replay():
 
 
 def test_two_uses_are_two_zones_both_paid():
-    """6E1 p.129: a Constant power used again affects its target twice, and
+    """6E1 p.127: a Constant power used again affects its target twice, and
     he pays END to keep up each use."""
     power = shaped_blast("a-storm", 4, area=area(), constant=True)
     enc = _fight(power)
@@ -298,7 +298,7 @@ def test_two_uses_are_two_zones_both_paid():
 # --- Selective and Nonselective -------------------------------------------
 
 def test_a_selective_zone_rolls_for_a_newcomer_and_spares_a_friend():
-    """6E1 p.326: a man entering a Selective Constant area later needs an
+    """6E1 p.324: a man entering a Selective Constant area later needs an
     Attack Roll, which "takes no time". c is an enemy, so a rolls (3d6 of 3s
     = 9 against his DCV 5: hits)."""
     power = shaped_blast("a-storm", 4, area=area(targeting=AreaTargeting.SELECTIVE),
@@ -312,8 +312,8 @@ def test_a_selective_zone_rolls_for_a_newcomer_and_spares_a_friend():
 
 
 def test_a_nonselective_zone_rolls_against_everyone_every_phase():
-    """6E1 p.326: the attacker makes an Attack Roll each Phase against everyone in the area. 3d6 of 6s = 18 always misses
-    (6E2 p.37): b is in it and takes nothing at a's next Phase."""
+    """6E1 p.324: the attacker makes an Attack Roll each Phase against everyone in the area. 3d6 of 6s = 18 always misses
+    (6E2 p.35): b is in it and takes nothing at a's next Phase."""
     power = shaped_blast("a-storm", 4, area=area(targeting=AreaTargeting.NONSELECTIVE),
                          constant=True)
     enc = _fight(power)
@@ -329,10 +329,10 @@ def test_a_nonselective_zone_rolls_against_everyone_every_phase():
 # --- No Range: it goes where he goes ---------------------------------------
 
 def test_a_no_range_zone_moves_with_him_and_catches_what_it_sweeps():
-    """6E1 p.326: a No Range Constant area clings to its maker and moves with him, and as it passes over ground
+    """6E1 p.324: a No Range Constant area clings to its maker and moves with him, and as it passes over ground
     the Constant rules apply. a's 3m aura (Personal Immunity) is offered
     against b, 2m off --- inside it, though out of arm's reach --- and is
-    rolled against DCV 0 (6E1 p.322). Then a closes on c and the aura comes
+    rolled against DCV 0 (6E1 p.320). Then a closes on c and the aura comes
     onto c, who takes the entering dose; a never takes his own."""
     aura = replace(shaped_blast("a-aura", 4, area=area(personal_immunity=True),
                                 constant=True), range_m=0, is_ranged=False)
@@ -363,7 +363,7 @@ def test_a_no_range_zone_moves_with_him_and_catches_what_it_sweeps():
 
 
 def test_a_persistent_aura_is_on_from_the_start_and_never_offered():
-    """6E1 p.130: a Persistent power is taken to be always on.
+    """6E1 p.128: a Persistent power is taken to be always on.
     A monster's Deadly Smell is a Persistent No Range Radius: it is no attack
     on the menu, has no establishing event, and b, standing in it, takes it
     on a's Phase."""
@@ -385,7 +385,7 @@ def test_a_persistent_aura_is_on_from_the_start_and_never_offered():
 # --- Damage Over Time zones ------------------------------------------------
 
 def test_a_damage_over_time_zone_does_nothing_on_the_use_then_doses_on_its_clock():
-    """Seam (6E1 p.331-332): the use in Segment 12 does no damage; every 2
+    """Seam (6E1 p.329-330): the use in Segment 12 does no damage; every 2
     Segments b, still in it, takes 4d6 of 3s less ED 4 = 8; three
     increments, and the zone is gone after Turn 2 Segment 6."""
     power = shaped_blast("a-cloud", 4, area=area(), damage_over_time=_dot())
@@ -408,7 +408,7 @@ def test_a_damage_over_time_zone_does_nothing_on_the_use_then_doses_on_its_clock
 
 
 def test_a_damage_over_time_zone_holds_back_its_stun_from_recovery():
-    """6E1 p.333: the victim recovers none of its damage until the Damage Over Time has finished. b, dosed in
+    """6E1 p.331: the victim recovers none of its damage until the Damage Over Time has finished. b, dosed in
     Turn 2, gets none of that STUN back at the Post-Segment 12 Recovery
     while the zone (12 increments, a Turn apart) is still running."""
     from kirby_combat.recovery_limits import stun_held_by_damage_over_time
@@ -444,7 +444,7 @@ def _punch(source="x-fist"):
 
 
 def test_a_damage_shield_is_raised_with_a_zero_phase_action():
-    """6E1 p.323: turning it on is only a Zero Phase Action. It
+    """6E1 p.321: turning it on is only a Zero Phase Action. It
     is offered as `raise_damage_shield`, never as an attack; after it the
     same Phase comes back to him without the offer."""
     enc = _fight(_shield(), positions={"a": (0, 0, 0), "b": (1, 0, 0)})
@@ -460,7 +460,7 @@ def test_a_damage_shield_is_raised_with_a_zero_phase_action():
 
 
 def test_whoever_punches_a_shielded_man_takes_the_shield():
-    """6E1 p.323: anyone who lands a HTH attack on a man with a Damage Shield takes its damage. b punches a,
+    """6E1 p.321: anyone who lands a HTH attack on a man with a Damage Shield takes its damage. b punches a,
     who wears a Persistent 2d6 RKA shield: b takes 2d6 of 3s = 6 BODY less
     rPD 2 = 4 BODY, against his own defenses, with no Attack Roll."""
     positions = {"a": (0, 0, 0), "b": (1, 0, 0)}
@@ -477,7 +477,7 @@ def test_whoever_punches_a_shielded_man_takes_the_shield():
 
 
 def test_a_shielded_man_s_own_punch_carries_it():
-    """6E1 p.323: (b) when he touches the target, for instance with a punch. a raises his shield (a Zero Phase Action), then
+    """6E1 p.321: (b) when he touches the target, for instance with a punch. a raises his shield (a Zero Phase Action), then
     punches b with the same Phase; b takes the punch and the shield."""
     positions = {"a": (0, 0, 0), "b": (1, 0, 0)}
     a = armed("a", _shield(), side=VILLAINS, dex=30, also=[_punch("a-fist")])
@@ -500,7 +500,7 @@ def test_a_shielded_man_s_own_punch_carries_it():
 
 
 def test_a_held_man_takes_the_shield_every_phase():
-    """6E1 p.324: a man Grabbed by him takes the Shield's damage at each of the attacker's Phases. a, shield up from the start (Persistent),
+    """6E1 p.322: a man Grabbed by him takes the Shield's damage at each of the attacker's Phases. a, shield up from the start (Persistent),
     Grabs b (the Grab itself is contact), and at a's next Phase b, still
     held, takes it again."""
     positions = {"a": (0, 0, 0), "b": (1, 0, 0)}
@@ -524,7 +524,7 @@ def test_a_held_man_takes_the_shield_every_phase():
 
 
 def test_a_ranged_surface_on_another_man_burns_whoever_touches_him():
-    """6E1 p.323: a Surface on another character is rolled against "his
+    """6E1 p.321: a Surface on another character is rolled against "his
     standard DCV"; covered, he suffers it now and, Constant, every Phase;
     and anyone who touches that Surface takes the Power's effect at once ---
     here c, b's own friend, who punches
@@ -557,7 +557,7 @@ def test_a_ranged_surface_on_another_man_burns_whoever_touches_him():
 # --- Explosion on a Killing attack ----------------------------------------
 
 def test_a_killing_explosion_loses_a_die_per_6m():
-    """6E1 p.325: for Killing Attacks one die off, largest first, for each 6m of expansion: full dice inside 6m, one fewer over the next 6m, and so on --- the first of the
+    """6E1 p.323: for Killing Attacks one die off, largest first, for each 6m of expansion: full dice inside 6m, one fewer over the next 6m, and so on --- the first of the
     two methods the page gives (RULING)."""
     from kirby_combat.actions.area_attack import explosion_dice_lost
 
@@ -572,7 +572,7 @@ def test_a_killing_explosion_loses_a_die_per_6m():
 # --- What stays unoffered --------------------------------------------------
 
 def test_uncontrolled_is_not_offered():
-    """6E1 p.354: Uncontrolled runs on an END pool its user chooses and stops
+    """6E1 p.352: Uncontrolled runs on an END pool its user chooses and stops
     on words the build carries; neither is anything an offer can say."""
     power = shaped_blast("a-ignite", 4, area=area(), constant=True, uncontrolled=True)
-    assert "Uncontrolled (6E1 p.354)" in unbuilt_reasons(power)
+    assert "Uncontrolled (6E1 p.352)" in unbuilt_reasons(power)

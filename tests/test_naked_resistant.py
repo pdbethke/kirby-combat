@@ -205,7 +205,7 @@ def test_aid_on_rpd_persists_through_compute() -> None:
 def test_aid_on_pd_widens_the_rpd_cap_up_to_the_naked_modifier() -> None:
     """The cap is against the CURRENT PD, not the pre-adjustment PD.
 
-    6E1 p149: an Advantage bought for a character's PD or ED applies to that
+    6E1 p147: an Advantage bought for a character's PD or ED applies to that
     PD or ED — it tracks the characteristic, not a frozen quantity of points.
     So the resistant slice is measured against whatever PD the character has
     right now.
@@ -234,7 +234,7 @@ def test_the_naked_modifier_still_bounds_an_aided_pd() -> None:
     """Aid PD past what the naked modifier bought and the excess is not
     resistant: PD 50, but only the 45 promoted points are rPD.
 
-    The other side of 6E1 p149: the Advantage follows the PD, but only as far
+    The other side of 6E1 p147: the Advantage follows the PD, but only as far
     as it was bought — 45 points' worth here, so the 5 Aided points beyond
     that are ordinary PD.
     """
@@ -263,7 +263,7 @@ def test_drain_on_pd_shrinks_rpd_even_when_an_aid_on_rpd_skips_the_cap() -> None
     characteristic.
 
     With the Drain folded into the characteristic the promoted slice is
-    derived from the PD the character currently has (6E1 p149 — the Advantage
+    derived from the PD the character currently has (6E1 p147 — the Advantage
     applies to the PD, so it moves with it), which bounds it at 5 before the
     external +5 is added. PD 5 / rPD 10.
     """

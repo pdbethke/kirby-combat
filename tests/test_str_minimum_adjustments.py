@@ -1,4 +1,4 @@
-"""STR Minimum follows the hands on the weapon (6E2 p.201-202), money fights.
+"""STR Minimum follows the hands on the weapon (6E2 p.199-200), money fights.
 
 Two hands on a One-Handed weapon lower its STR Minimum by 3; one hand on a
 One-and-a-Half-Handed weapon that adds STR to damage raises it by 2; where
@@ -99,7 +99,7 @@ def test_a_plain_one_handed_weapon_costs_nothing_for_one_hand():
 
 
 def test_the_adjusted_minimum_never_goes_below_nothing():
-    """RULING (controller, 2026-12-04), on 6E2 p.62 and p.201-202: the
+    """RULING (controller, 2026-12-04), on 6E2 p.60 and p.199-200: the
     adjustments lower a STR Minimum to 0 and no further, so they never add
     STR he does not have. A knife listed at 2 in both hands (-3) asks 0, and
     a man of STR 9 adds his 9 to its damage, not 10. A pistol listed at 5,
@@ -142,7 +142,7 @@ class _ShootsOnce:
 
 
 def test_offered_resolved_folded():
-    """Seam (6E2 p.201): `run_phase` offers the One-and-a-Half-Handed pistol,
+    """Seam (6E2 p.199): `run_phase` offers the One-and-a-Half-Handed pistol,
     resolves it, and the row it folds is 1 OCV lower held in one hand than in
     both; a rebuild from the log agrees."""
     from kirby_dice import RandomRoller
@@ -206,7 +206,7 @@ def test_a_held_weapon_reads_the_hands_of_the_man_holding_it():
 
 
 # ---------------------------------------------------------------------------
-# Single shots from an Autofire weapon (6E2 p.201)
+# Single shots from an Autofire weapon (6E2 p.199)
 # ---------------------------------------------------------------------------
 AUTO = {"xmlid": "AUTOFIRE", "option_id": "THREE", "base_cost": 0.25}
 
@@ -229,7 +229,7 @@ def _door(session, shots):
 
 
 def test_single_shot_from_an_autofire_weapon_is_five_lower():
-    """RULING (Peter, 2026-12-03), 6E2 p.201: the listed 12 includes
+    """RULING (Peter, 2026-12-03), 6E2 p.199: the listed 12 includes
     Autofire's +5; one shot asks 5 less: 7, which STR 10 meets."""
     session = _auto_session()
     assert _door(session, 1) - _door(session, 3) == 1   # no -1 OCV short

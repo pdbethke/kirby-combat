@@ -48,7 +48,7 @@ class _StubMartialHero:
 def _view_of(*maneuvers) -> list[MartialManeuverView]:
     hc = HeroCombatant.__new__(HeroCombatant)
     object.__setattr__(hc, "hero", _StubMartialHero(*maneuvers))
-    # In his Hero identity: what he owns depends on it (6E1 p.388).
+    # In his Hero identity: what he owns depends on it (6E1 p.386).
     object.__setattr__(hc, "state", HeroCombatState(
         current_stun=0, current_body=0, current_end=0))
     return hc.maneuver_view()
@@ -116,7 +116,7 @@ def test_ranged_maneuvers_have_no_reach_and_hth_maneuvers_do():
     assert ranged.category_is_ranged is True and ranged.reach_m == 0.0
     # A HTH maneuver carries its wielder's Reach; a ranged one carries none.
     # This holder has no Stretching, so the base is exact — `>=` could no
-    # longer tell the 6E2 p56 base from any larger value, which is the only
+    # longer tell the 6E2 p54 base from any larger value, which is the only
     # thing this line is here to check. Was 2.0 under the old base.
     assert hth.category_is_ranged is False and hth.reach_m == 1.0
 
@@ -139,7 +139,7 @@ def test_hero_with_no_maneuvers_returns_empty_list():
 
     hc = HeroCombatant.__new__(HeroCombatant)
     object.__setattr__(hc, "hero", _Bare())
-    # In his Hero identity: what he owns depends on it (6E1 p.388).
+    # In his Hero identity: what he owns depends on it (6E1 p.386).
     object.__setattr__(hc, "state", HeroCombatState(
         current_stun=0, current_body=0, current_end=0))
     assert hc.maneuver_view() == []

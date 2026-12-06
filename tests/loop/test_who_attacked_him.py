@@ -89,7 +89,7 @@ class _Invisibility:
     id = "inv"
     option_id = None
     assigned_adders: list = []
-    #: Persistent (6E1 p.130: "on at all times"), so it is on without being
+    #: Persistent (6E1 p.128: "on at all times"), so it is on without being
     #: switched on: `switched_powers.is_on`. An unswitched, non-Persistent
     #: Invisibility hides nobody since 2026-11-15.
     assigned_modifiers: list = [type("_Persistent", (), {"xmlid": "PERSISTENT"})()]
@@ -167,7 +167,7 @@ def test_no_fallback_to_an_earlier_attacker_he_did_see():
 # of its own, so a standing order re-rolled the Fringe PER roll his Phase had
 # already made: one question, two answers in one Phase, and an unrecorded draw
 # on the fight's dice. It now reads `sight.Sight`, the menu's own answer:
-# the roll made at the top of his Phase (6E2 p.127), recorded as
+# the roll made at the top of his Phase (6E2 p.125), recorded as
 # `PerceptionRolled`, replayed, never re-rolled.
 
 class _Counting:
@@ -213,7 +213,7 @@ class _AskAtHisPhase(ShootAt):
 
 def _fringe_field(dice):
     """The Invisible brute, with h 1 m from him: inside the Fringe, so h's
-    perception of him is a PER roll (6E1 p.242)."""
+    perception of him is a PER roll (6E1 p.240)."""
     people = [_ogre(True), fighter("blue", side=HEROES, dex=10),
               fighter("h", side=HEROES, dex=5)]
     spots = {"blue": (0, 0, 0), "h": (19, 0, 0), "brute": (20, 0, 0)}

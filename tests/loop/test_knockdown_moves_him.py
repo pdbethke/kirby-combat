@@ -1,6 +1,6 @@
-"""Knockdown moves him (6E2 p.114; RULING F12, controller 2026-12-05).
+"""Knockdown moves him (6E2 p.112; RULING F12, controller 2026-12-05).
 
-6E2 p.114, paraphrased: an Impairing wound makes him give 2 m of ground and
+6E2 p.112, paraphrased: an Impairing wound makes him give 2 m of ground and
 then make a DEX Roll or fall; a Disabling wound knocks him down outright and
 throws him back 1 m for each BODY rolled on the dice over his starting BODY.
 The book's own example: a 3d6 killing blaster rolls 14 BODY against a man
@@ -9,7 +9,7 @@ with 10 BODY, who goes down 4 m back.
 Built on the forced-movement door Knockback uses (`impact.knockdown_movement`,
 straight away from the attacker): a wall stops him, an edge drops him.
 RULING (fix round 1): the book gives Knockdown no impact damage, so a wall
-that stops him does him no damage (6E2 p.118's impact is Knockback's).
+that stops him does him no damage (6E2 p.116's impact is Knockback's).
 
 Hand-built fighters (Peter's own kind of thing) on RAW_HEROIC.
 """

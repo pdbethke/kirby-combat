@@ -1,9 +1,9 @@
-"""A target may Abort against Autofire, Flash and Entangle (6E2 p.24).
+"""A target may Abort against Autofire, Flash and Entangle (6E2 p.22).
 
 `REACTABLE_KINDS` lists the kinds whose resolution reaches a roll the
 Dodge's DCV is read at. Since kirby-combat #22 an Autofire burst and spray
 roll at the attack door, and a one-target Flash or Entangle rolls to hit
-(6E1 p.228, p.217) through `_fold_session_cvs`, where a Dodge is folded
+(6E1 p.226, p.215) through `_fold_session_cvs`, where a Dodge is folded
 (`test_offered_means_resolves.test_a_dodge_reaches_the_flash_roll`). So
 they are attacks a man may Abort against, and until now he was never asked.
 
@@ -76,7 +76,7 @@ def test_the_target_is_asked_and_his_abort_is_taken(kind):
 
 
 def test_the_dodge_reaches_the_burst():
-    """+3 DCV on the burst's own roll (6E2 p.55)."""
+    """+3 DCV on the burst's own roll (6E2 p.61)."""
     from shaped import payloads
 
     enc, _ = _autofire_fight(False)

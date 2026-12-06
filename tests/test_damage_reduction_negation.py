@@ -1,10 +1,10 @@
-"""Tests for Damage Reduction + Damage Negation per HERO 6E1 p185.
+"""Tests for Damage Reduction + Damage Negation per HERO 6E1 p183.
 
 DR rules:
   - % cut applied AFTER subtractive defenses
   - Class-split (Physical / Energy / Mental)
   - Resistant DR works on Killing too; Normal DR doesn't
-  - Multiple DR don't stack — pick max (6E1 p185)
+  - Multiple DR don't stack — pick max (6E1 p183)
 
 DN rules:
   - DC subtraction applied BEFORE the damage roll
@@ -117,7 +117,7 @@ def test_dr_50_normal_does_not_apply_to_killing() -> None:
     # Killing vs PD 10/rPD 0: total_def=10 stops STUN, rPD 0 stops BODY.
     # STUN 8 - 10 = 0 (clamp), BODY 4 - 0 = 4. DR doesn't apply.
     assert r.body_dealt == 4
-    # ...and the 4 BODY that got through costs 4 STUN (6E2 p.105: 1 STUN for each
+    # ...and the 4 BODY that got through costs 4 STUN (6E2 p.103: 1 STUN for each
     # point of BODY that gets through his defenses). This asserted 0, which was
     # the defect.
     assert r.stun_dealt == 4
@@ -158,7 +158,7 @@ def test_dr_class_mismatch_does_not_apply() -> None:
 
 def test_dr_does_not_stack_picks_max() -> None:
     """Two Resistant DR powers (25% + 50%, same class) → engine picks
-    max(50%) per 6E1 p185 — no stacking."""
+    max(50%) per 6E1 p183 — no stacking."""
     dr1 = DefenseItem(
         name="DR-A", damage_reduction_pct=25,
         damage_class="energy", dr_resistant=True, on_sheet=False,
@@ -218,7 +218,7 @@ def test_dn_class_mismatch_does_not_apply() -> None:
 
 
 def test_dn_stacks_additively() -> None:
-    """Two DN powers, same class — sum the DCs (DN stacks per 6E1 p185
+    """Two DN powers, same class — sum the DCs (DN stacks per 6E1 p183
     where DR doesn't). 1+2 = 3 DCs subtracted."""
     dn1 = DefenseItem(name="A", damage_negation=1, damage_class="energy", on_sheet=False)
     dn2 = DefenseItem(name="B", damage_negation=2, damage_class="energy", on_sheet=False)
@@ -231,7 +231,7 @@ def test_dn_stacks_additively() -> None:
 
 # ── Rule-order regression gate ────────────────────────────────────────────
 def test_rule_order_defenses_subtract_FIRST_then_dr_multiplies() -> None:
-    """Rule order is explicit per HERO 6E1 p185 (USING DAMAGE NEGATION):
+    """Rule order is explicit per HERO 6E1 p183 (USING DAMAGE NEGATION):
 
         the attack's effect is rolled as usual and he applies his normal
         defenses, his Damage Reduction and anything else that defends him.
@@ -247,7 +247,7 @@ def test_rule_order_defenses_subtract_FIRST_then_dr_multiplies() -> None:
     BODY in HERO 6E normal-damage tables). Defender has 16 ED + 50%
     Resistant Energy DR.
 
-    DEFENSES FIRST (correct, 6E1 p185):
+    DEFENSES FIRST (correct, 6E1 p183):
         STUN: 30 − 16 = 14, then × 0.5 = 7 → stun_dealt = 7
         BODY:  6 − 16 = 0 (clamped), then × 0.5 = 0 → body_dealt = 0
 
@@ -270,7 +270,7 @@ def test_rule_order_defenses_subtract_FIRST_then_dr_multiplies() -> None:
         f"Rule order broken: expected 7 STUN (defenses-first: 30-16=14, "
         f"14*0.5=7); got {r.stun_dealt}. If DR fires before defense "
         f"subtraction, the result would be 0 STUN (30*0.5=15, 15-16=0 "
-        f"clamped). 6E1 p185 explicitly says defenses FIRST, then DR."
+        f"clamped). 6E1 p183 explicitly says defenses FIRST, then DR."
     )
     assert r.body_dealt == 0
 
@@ -290,9 +290,9 @@ def test_dn_and_dr_compose_dn_first_then_dr() -> None:
     assert r.body_dealt == 0
 
 
-# ── The trim counts Damage Classes (RULING R16, 6E2 p.99) ───────────
+# ── The trim counts Damage Classes (RULING R16, 6E2 p.97) ───────────
 def test_the_trim_is_in_damage_classes_for_killing_attacks() -> None:
-    """A Killing die is 3 DC, a half die 2, a +1 pip 1 (6E2 p.99). The trim
+    """A Killing die is 3 DC, a half die 2, a +1 pip 1 (6E2 p.97). The trim
     read them as half-die steps, 2 per d6, and dropped the pips:
     2d6+1 (7 DC) less 2 is 1 1/2d6 (5 DC), 3d6 less 2 is 2d6+1, 1 1/2d6 less
     2 is 1d6, 1d6 less 3 is nothing."""

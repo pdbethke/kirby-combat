@@ -72,7 +72,7 @@ def test_average_through_is_the_resolvers_average(power, target):
 
 
 def test_a_penetrating_blast_always_gets_stun_through():
-    """6E1 p.344: one STUN per Normal BODY on the dice, whatever the ED ---
+    """6E1 p.342: one STUN per Normal BODY on the dice, whatever the ED ---
     on average 1 a die (4 faces of 6 give 1, a 6 gives 2)."""
     through = odds.average_through(_gun(4, pen=1), _man(ed=200), TEMPLATE, distance_m=None)
     assert through.stun == pytest.approx(4.0)
@@ -113,7 +113,7 @@ def test_one_hit_stuns_when_what_gets_through_beats_his_con():
 
 
 def test_penetrating_blasts_pooled_in_a_coordinated_strike_stun_a_hard_man():
-    """6E2 p.46 with 6E1 p.344: a 12d6 Penetrating Blast against ED 200
+    """6E2 p.44 with 6E1 p.342: a 12d6 Penetrating Blast against ED 200
     puts only its minimum through (about 12 STUN), never past CON 25 alone;
     joined to a window that has already pooled 20, it nearly always does."""
     me, him, blast = _man(), _man(ed=200, dcv=0), _gun(12, pen=1)
@@ -128,7 +128,7 @@ def test_penetrating_blasts_pooled_in_a_coordinated_strike_stun_a_hard_man():
 
 def test_a_coordinated_burst_pools_every_hit():
     """Coordinated, a burst's hits add up; alone, each hit is checked on its
-    own (6E2 p.44, p.46)."""
+    own (6E2 p.42, p.44)."""
     me, him, gun = _man(), _man(ed=10, dcv=0), _gun(6)
     alone = odds.chance_to_stun(me, him, gun, con=20, shots=5, distance_m=2.0,
                                 template=TEMPLATE)

@@ -1,13 +1,13 @@
-"""An attack's maximum Range is the book's (6E1 p.131), read off kirby-cost.
+"""An attack's maximum Range is the book's (6E1 p.129), read off kirby-cost.
 
-6E1 p.131: Standard Range is 10m times the Character Points of the BASE
+6E1 p.129: Standard Range is 10m times the Character Points of the BASE
 power (Adders and Advantages not counted): a Blast 8d6 (40 points) reaches
 400m, and with Armor Piercing still 400m. `hero_view._build_attack_power`
 set it to the Active Points in metres (a tenth of the book, and growing with
 Advantages), falling back to ``levels`` and 0.0. It now reads kirby-cost's
-`range_value` (HD's getRangeValue, oracle-validated). 6E1 p.346: a Line Of
+`range_value` (HD's getRangeValue, oracle-validated). 6E1 p.344: a Line Of
 Sight power has no Range in metres and no Range Modifier, and needs line of
-sight (`AttackPower.line_of_sight`). No Range (6E1 p.131) and the
+sight (`AttackPower.line_of_sight`). No Range (6E1 p.129) and the
 Hand-To-Hand kinds are 0.
 
 Hand-built Blasts, no book items.
@@ -85,7 +85,7 @@ def _hka(*mods: str):
     (("RANGED", "LOS"), 0.0, True, True),
 ])
 def test_a_hand_to_hand_kind_bought_ranged_reaches_as_bought(mods, metres, ranged, los):
-    """RULING F7 (controller, 2026-12-05; 6E1 p.132, p.344, p.346): an HKA
+    """RULING F7 (controller, 2026-12-05; 6E1 p.130, p.344): an HKA
     bought Ranged or Line Of Sight reaches as the Advantage says; only the
     plain one stays at 0m. kirby-cost's `range_value` knows which."""
     a = _hka(*mods)

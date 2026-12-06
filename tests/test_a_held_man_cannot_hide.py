@@ -6,7 +6,7 @@ while Ravel had hold of him. The Hide gate asked only whether there was
 cover in reach.
 
 RULING: a Grab pins two of the target's limbs and holds him
-against the grabber (6E2 p.67-68), and Hide is breaking line of sight
+against the grabber (6E2 p.65-66), and Hide is breaking line of sight
 behind cover. Nobody breaks line of sight from the man whose hands are on
 him, so while Grabbed he is not offered Hide. The page does not name Hide;
 the ruling is labelled where it is made.

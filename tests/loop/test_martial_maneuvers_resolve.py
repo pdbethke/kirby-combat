@@ -16,15 +16,15 @@ through ``resolve_chosen`` or ``run_phase(on_unresolvable="raise")``, and
 asserts the rule it is supposed to carry:
 
 - the maneuver's OCV on its own Attack Roll and its DCV until the actor's
-  next Phase (6E2 p.68: the -2 DCV of a missed Grab lasts until his next
+  next Phase (6E2 p.66: the -2 DCV of a missed Grab lasts until his next
   Phase), read through the one CV door every attack takes;
 - its damage: STR + the maneuver's DCs + Extra DCs as Normal Damage (6E2
-  p.92, p.94, p.101), Killing Damage at 3 DC per d6 with STR added as to an
-  HKA (6E2 p.93, p.99; 6E1 p.244), NND at 1/2d6 per DC without STR (6E2
-  p.94, p.99, p.101);
-- its effect class: Target Falls (6E2 p.94), You Fall (Sacrifice Throw,
-  p.94), Grab and its holding STR (Martial Grab, p.94; Choke Hold, p.86/93),
-  Disarm (Martial Disarm, p.94).
+  p.90, p.92, p.99), Killing Damage at 3 DC per d6 with STR added as to an
+  HKA (6E2 p.91, p.97; 6E1 p.242), NND at 1/2d6 per DC without STR (6E2
+  p.92, p.97, p.99);
+- its effect class: Target Falls (6E2 p.92), You Fall (Sacrifice Throw,
+  p.92), Grab and its holding STR (Martial Grab, p.92; Choke Hold, p.84/91),
+  Disarm (Martial Disarm, p.92).
 
 A maneuver whose effect the engine cannot build faithfully is NOT OFFERED:
 an offered-but-unresolvable kind is the defect, never the price of honesty.
@@ -65,14 +65,14 @@ TEMPLATE = CombatTemplate.default_6e_superheroic()
 
 
 class _AlwaysLow(RandomRoller):
-    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.37)."""
+    """Every die shows 1: every Attack Roll is a 3 and hits (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [1] * n
 
 
 class _AlwaysHigh(RandomRoller):
-    """Every die shows 6: every Attack Roll is an 18 and misses (6E2 p.37)."""
+    """Every die shows 6: every Attack Roll is an 18 and misses (6E2 p.35)."""
 
     def roll_dice(self, n, sides):
         return [6] * n
@@ -83,7 +83,7 @@ def _maneuver(id_: str, display: str, effect: str, *, ocv: str, dcv: str,
     """One bought maneuver in the build-doc shape HD's own files produce.
 
     The values are Main6E.hdt's definitions of the 6E2 Martial Maneuvers
-    Table (6E2 p.93) --- the template is what HD writes into every file
+    Table (6E2 p.91) --- the template is what HD writes into every file
     that buys one, so this is the corpus shape, not an invention.
     """
     return {
@@ -96,7 +96,7 @@ def _maneuver(id_: str, display: str, effect: str, *, ocv: str, dcv: str,
     }
 
 
-#: The 6E2 p.93 table, as Main6E.hdt defines each row.
+#: The 6E2 p.91 table, as Main6E.hdt defines each row.
 BUILT = [
     _maneuver("m-strike", "Martial Strike", "[NORMALDC] Strike",
               ocv="+0", dcv="+2", dc=2, add_str=True),
@@ -129,7 +129,7 @@ NOT_BUILT = [
     # Bind: a HERO System Martial Arts element with no 6E core mechanic.
     _maneuver("x-bind", "Weapon Bind", "Bind, [STRDC]",
               ocv="+1", dcv="+0", dc=2, add_str=True),
-    # Disable: 6E2 p.111-113's optional Impairing/Disabling over Hit Locations.
+    # Disable: 6E2 p.109-111's optional Impairing/Disabling over Hit Locations.
     _maneuver("x-break", "Joint Break", "Grab One Limb; [KILLINGDC], Disable",
               ocv="-1", dcv="-2", dc=4, add_str=True),
     # HD's own output for a custom "Strike" with damage type NONE is the
@@ -147,7 +147,7 @@ NOT_BUILT = [
 #: The maneuvers whose offer names a weapon in the target's hand.
 ARMED = {"Martial Disarm"}
 
-#: One Extra Damage Class (6E2 p.94): +1 DC to every maneuver, +5 STR to a
+#: One Extra Damage Class (6E2 p.92): +1 DC to every maneuver, +5 STR to a
 #: maneuver that grants STR for a limited purpose.
 EXTRA_DC = {
     "id": "x-dc", "xmlid": "EXTRADC", "levels": 1, "base_cost": 0.0,
@@ -187,7 +187,7 @@ def _mark():
 
 def _armed_mark():
     """Bokor, as imported: his Mojo Hand is an Obvious Accessible Focus
-    (6E1 p.379), the thing a Disarm takes."""
+    (6E1 p.377), the thing a Disarm takes."""
     return replace(HeroCombatant.from_build(require_authored("Bokor"), id="mark"),
                    side=Side.named("b"))
 
@@ -288,7 +288,7 @@ def test_ravels_joint_lock_is_offered_and_resolves_through_run_phase():
     from kirby_combat.encounter import Encounter
     from kirby_combat.loop import run_phase
 
-    # Her Multipower opens on a stated slot (6E1 p.404-406); not the point.
+    # Her Multipower opens on a stated slot (6E1 p.402-404); not the point.
     session = open_on(_session(_ravel()), "ravel", "String Storm")
     offers = _maneuvers(session)
     assert set(offers) == {"Joint Lock/Throw"}, (
@@ -316,11 +316,11 @@ def test_ravels_joint_lock_is_offered_and_resolves_through_run_phase():
         pytest.fail("Ravel never got a Phase")
     after = encounter.sessions[0]
 
-    # Grab One Limb: he is held, by her (6E2 p.67 / p.86).
+    # Grab One Limb: he is held, by her (6E2 p.65 / p.84).
     assert Grab.is_grabbed(after, "mark") == (True, "ravel")
-    # Target Falls (6E2 p.94).
+    # Target Falls (6E2 p.92).
     assert PRONE in statuses_for(after, "mark")
-    # [NNDDC] at DC 2 is 1d6 NND (6E2 p.99: each DC of an NND is 1/2d6),
+    # [NNDDC] at DC 2 is 1d6 NND (6E2 p.97: each DC of an NND is 1/2d6),
     # STUN only, and it ignores his PD 4 (he has no rigid armour).
     payload = next(
         e.result_payload for e in reversed(after.event_log)
@@ -402,7 +402,7 @@ def test_the_maneuvers_ocv_reaches_its_attack_roll(name, ocv, rolled):
     ("Nerve Strike", 1), ("Martial Disarm", 1),
 ])
 def test_the_maneuvers_dcv_lasts_until_his_next_phase(name, dcv):
-    """6E2 p.68: a maneuver's DCV modifier stays with him "until his next
+    """6E2 p.66: a maneuver's DCV modifier stays with him "until his next
     Phase". Read through the same door every attack on him takes."""
     session = _session_for(name)
     assert _attack_on(session, "ravel").dcv_modifier == 0
@@ -413,7 +413,7 @@ def test_the_maneuvers_dcv_lasts_until_his_next_phase(name, dcv):
 
 
 def test_a_grab_that_lands_replaces_its_dcv_penalty():
-    """6E2 p.68: a successful Grab puts the grabber at half DCV, which takes the place of the -2 DCV penalty; a missed
+    """6E2 p.66: a successful Grab puts the grabber at half DCV, which takes the place of the -2 DCV penalty; a missed
     Grab leaves him at the maneuver's DCV until his next Phase."""
     session = _session(_student())
     missed = _resolve(session, _maneuvers(session)["Martial Grab"],
@@ -430,19 +430,19 @@ def test_a_grab_that_lands_replaces_its_dcv_penalty():
 # Ravel: STR 10 (2 DC), plus the one Extra DC every maneuver here receives.
 
 @pytest.mark.parametrize("name, dice, half, plus_one, kind, nnd", [
-    # STR 2d6 + 2 DC + 1 Extra DC (6E2 p.93 "STR +2d6 Strike"; p.94 Extra DC).
+    # STR 2d6 + 2 DC + 1 Extra DC (6E2 p.91 "STR +2d6 Strike"; p.92 Extra DC).
     ("Martial Strike", 5, False, False, "normal", False),
     ("Offensive Strike", 7, False, False, "normal", False),
-    # Legsweep "STR +1d6" (6E2 p.93): 2 + 1 + 1.
+    # Legsweep "STR +1d6" (6E2 p.91): 2 + 1 + 1.
     ("Legsweep", 4, False, False, "normal", False),
     # Martial Throw from a standstill: STR, +v/10 from no velocity adds
-    # nothing (6E2 p.101), + the Extra DC.
+    # nothing (6E2 p.99), + the Extra DC.
     ("Martial Throw", 3, False, False, "normal", False),
     # Killing Strike: 2 DC + 1 Extra DC + STR 10's 2 DC = 5 DC = 1 1/2d6
-    # HKA (6E2 p.99 Damage Class Table; STR added as to an HKA, p.93).
+    # HKA (6E2 p.97 Damage Class Table; STR added as to an HKA, p.91).
     ("Killing Strike", 1, True, False, "killing", False),
     # Nerve Strike: 4 DC + 1 Extra = 5 DC of NND = 2 1/2d6, no STR
-    # (6E2 p.99: an NND DC is 1/2d6; p.101: NND strikes add no damage).
+    # (6E2 p.99: an NND DC is 1/2d6; p.99: NND strikes add no damage).
     ("Nerve Strike", 2, True, False, "normal", True),
     ("Choke Hold", 2, True, False, "normal", True),
 ])
@@ -463,20 +463,20 @@ def test_an_nnd_maneuver_does_stun_only_through_no_defense():
                         _AlwaysLow(seed=1))
     payload = resolved.session.event_log[-1].result_payload
     # Every point of STUN rolled gets through: his PD 4 is not the defense
-    # (6E2 p.94), and an NND does no BODY (6E1 p.328).
+    # (6E2 p.92), and an NND does no BODY (6E1 p.326).
     assert payload["stun_dealt"] == resolved.result.damage.stun > 0
     assert payload["body_dealt"] == 0
 
 
 def test_a_martial_maneuver_costs_only_the_end_of_its_str():
-    """6E2 p.93: they cost no END themselves, but he pays END for any STR he puts behind them."""
+    """6E2 p.91: they cost no END themselves, but he pays END for any STR he puts behind them."""
     session = _session(_student())
     # What the attack costs, whether or not this campaign counts END
     # (RAW_SUPERHEROIC does not: `recording._tracks_endurance`).
     nerve = _resolve(session, _maneuvers(session)["Nerve Strike"], _AlwaysLow(seed=1))
     assert nerve.result.end_spent == 0
     strike = _resolve(session, _maneuvers(session)["Martial Strike"], _AlwaysLow(seed=1))
-    # STR 10 is 1 END (6E1 p.132).
+    # STR 10 is 1 END (6E1 p.130).
     assert strike.result.end_spent == 1
 
 
@@ -494,7 +494,7 @@ def test_target_falls_when_it_lands(name):
 
 
 def test_a_sacrifice_throw_puts_the_thrower_down_too():
-    """6E2 p.94: the thrower goes prone too, where he stood."""
+    """6E2 p.92: the thrower goes prone too, where he stood."""
     session = _session(_student())
     landed = _resolve(session, _maneuvers(session)["Sacrifice Throw"],
                       _AlwaysLow(seed=1)).session
@@ -514,7 +514,7 @@ def test_a_grab_maneuver_takes_hold(name):
 
 
 def test_martial_grabs_holding_str_resists_the_escape():
-    """6E2 p.94, Martial Grab: the STR bonus only helps him keep his hold. [STRDC] at DC 2 + 1 Extra DC is +15 STR (p.94: an Extra DC
+    """6E2 p.92, Martial Grab: the STR bonus only helps him keep his hold. [STRDC] at DC 2 + 1 Extra DC is +15 STR (p.92: an Extra DC
     is +5 STR to a maneuver that grants STR for a limited purpose)."""
     session = _session(_student())
     held = _resolve(session, _maneuvers(session)["Martial Grab"],

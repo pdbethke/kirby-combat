@@ -1,4 +1,4 @@
-"""A declared Dodge is worth +3 DCV to the man who declared it — 6E2 p.55.
+"""A declared Dodge is worth +3 DCV to the man who declared it — 6E2 p.61.
 
 `Dodge.dcv_bonus` has been correct since the reactive line shipped and had
 NO production caller: a grep for it outside `actions/reactive/dodge.py`
@@ -31,7 +31,7 @@ from kirby_combat.template import CombatTemplate
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
-DODGE_DCV_BONUS = 3                 # 6E2 p.55
+DODGE_DCV_BONUS = 3                 # 6E2 p.61
 DICE = 2
 
 
@@ -107,7 +107,7 @@ def test_an_abort_to_something_other_than_a_dodge_buys_no_dcv():
 
 
 def test_a_maneuver_meets_the_dodge_too():
-    """6E2 p.55 says "all attacks", so a Trip at a dodging man meets the
+    """6E2 p.61 says "all attacks", so a Trip at a dodging man meets the
     same +3. Read through the SAME helper the attack path uses -- a second
     copy at the maneuver door is how this engine grows a rule it enforces
     in one place and not the next."""

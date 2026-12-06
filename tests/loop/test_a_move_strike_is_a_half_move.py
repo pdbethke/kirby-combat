@@ -1,6 +1,6 @@
 """Close and strike, and you only get HALF your movement to do it.
 
-6E2 p.26 draws the line by distance, not by intent: a Full Move is more than
+6E2 p.24 draws the line by distance, not by intent: a Full Move is more than
 half his movement in one mode and takes a Full Phase, after which he does
 nothing else that Phase; a Half Move is up to half, and leaves him another Half
 Phase Action.
@@ -85,7 +85,7 @@ def test_closing_and_striking_never_costs_more_than_half_a_move():
 
     assert covered <= _half_move_of(actor) + 1e-6, (
         f"closed {covered:.2f}m to strike, which is more than the "
-        f"{_half_move_of(actor):.1f}m a Half Move allows (6E2 p.26)"
+        f"{_half_move_of(actor):.1f}m a Half Move allows (6E2 p.24)"
     )
 
 

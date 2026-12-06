@@ -16,7 +16,7 @@ Found by sweeping every dataclass field in the engine for reads.
 
     reduced_end = _has_modifier(power, "REDUCEDEND")  # noqa: F841 (END calc TBD)
 
-THE RULE, 6E1 p.132: each Phase such a Power is on it costs 1 END per 10 Active
+THE RULE, 6E1 p.130: each Phase such a Power is on it costs 1 END per 10 Active
 Points used, and never less than 1 END a Phase however few points he uses. And:
 END costs round in the usual way: 15 Active Points cost 1 END, 46 cost 5.
 
@@ -51,8 +51,8 @@ def _power(active_points, *, dice=8, charges=None, reduced_end=False):
 # ---- The book's own two examples ----
 
 @pytest.mark.parametrize("active_points,expected", [
-    (15, 1),    # 6E1 p.132, quoted: 15 Active Points cost 1 END
-    (46, 5),    # 6E1 p.132, quoted: 46 Active Points cost 5 END
+    (15, 1),    # 6E1 p.130, quoted: 15 Active Points cost 1 END
+    (46, 5),    # 6E1 p.130, quoted: 46 Active Points cost 5 END
 ])
 def test_the_books_worked_examples(active_points, expected):
     assert end_cost(_power(active_points)) == expected
@@ -64,7 +64,7 @@ def test_one_end_per_ten_active_points():
 
 
 def test_the_minimum_is_one():
-    """A power that costs END costs at least 1 END a Phase, however few Active Points he uses (6E1 p.132). """
+    """A power that costs END costs at least 1 END a Phase, however few Active Points he uses (6E1 p.130). """
     assert end_cost(_power(5)) == 1
     assert end_cost(_power(1)) == 1
 
@@ -213,7 +213,7 @@ def test_a_superheroic_campaign_counts_it_too():
     """`RAW Superheroic` counts END (Peter's ruling, 2026-10-29).
 
     It shipped `manage_endurance=False` as "END optional", and every fight
-    the product ran used it, so nobody ever paid. 6E2 p.133: in Superheroic
+    the product ran used it, so nobody ever paid. 6E2 p.131: in Superheroic
     games many characters pay END just to keep their Powers up, so END matters
     a great deal.
     """

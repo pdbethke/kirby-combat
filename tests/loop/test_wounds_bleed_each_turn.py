@@ -1,4 +1,4 @@
-"""6E2 p.115's optional Bleeding, on the Segment it belongs to.
+"""6E2 p.113's optional Bleeding, on the Segment it belongs to.
 
     Any man who loses BODY bleeds, losing STUN and now and then more BODY, and
     a wounded man rolls on Segment 1 of each Turn.
@@ -8,7 +8,7 @@ straight away the Bleeding rules need not be used -- so the template gates it
 and a superheroic game that never wanted it is untouched. A gunfight is the
 case it was written for.
 
-Distinct from p.109's bleeding to DEATH, which is not optional, applies
+Distinct from p.107's bleeding to DEATH, which is not optional, applies
 only at or below 0 BODY, takes BODY rather than STUN, and fires at the
 END of Segment 12. Both can hit the same man in the same Turn, which is
 why `BleedingSuffered` carries which rule fired.
@@ -51,7 +51,7 @@ def _wound_bleeds(session):
 
 def test_a_wounded_man_bleeds_stun_when_the_rules_are_on():
     bleeds = _wound_bleeds(_turn(BLEEDING, body_lost=6, roller=RandomRoller(seed=4)))
-    assert bleeds, "6 BODY lost is 2d6 of STUN a Turn (6E2 p115)"
+    assert bleeds, "6 BODY lost is 2d6 of STUN a Turn (6E2 p113)"
     assert bleeds[0].stun_lost > 0
     assert bleeds[0].combatant_id == "hurt"
 
@@ -73,7 +73,7 @@ def test_the_dice_are_recorded():
 
 
 def test_a_dying_man_takes_both_rules_in_one_turn():
-    """p.109 takes his BODY at the end of Segment 12; p.115 takes his
+    """p.107 takes his BODY at the end of Segment 12; p.113 takes his
     STUN on Segment 1. They are different rules and both apply."""
     # Just past 0 BODY -- dying, but not yet Dead. Wound him harder than
     # -max BODY and the bleed-out correctly stops, because a corpse has

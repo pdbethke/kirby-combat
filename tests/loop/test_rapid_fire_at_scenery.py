@@ -1,12 +1,12 @@
 """Rapid Fire at a wall was offered and could not be fired.
 
 The construct block of `enumerate_actions` offers `rapid_fire:<wall>:...:3`
-(6E2 p.75, Multiple Attack at one target), and `_resolve_rapid_fire` looked
+(6E2 p.73, Multiple Attack at one target), and `_resolve_rapid_fire` looked
 the target up in `session.combatants` --- where no wall lives --- and raised
 `UnresolvableAction`. A 20-fight random-chooser sweep skipped 34--46 of them.
 
 The seam: every rapid_fire offer at a construct must resolve, through the
-same object-damage rule a single shot at that construct uses (6E2 p.172:
+same object-damage rule a single shot at that construct uses (6E2 p.170:
 subtract the object's defense from each attack's BODY, per attack), and the
 damage must stay on the wall for the next shot.
 """
@@ -84,7 +84,7 @@ def test_rapid_fire_offered_at_a_wall_resolves_and_the_wall_keeps_the_damage():
         payload = resolved[0].result_payload
         assert payload["target_id"] == "shed"
         assert payload["targets_construct"] is True
-        # One BODY roll per shot, the wall's defense off EACH (6E2 p.172).
+        # One BODY roll per shot, the wall's defense off EACH (6E2 p.170).
         assert len(payload["shots"]) == 3
         assert all(s["body_through"] == max(0, s["body_rolled"] - 2)
                    for s in payload["shots"])

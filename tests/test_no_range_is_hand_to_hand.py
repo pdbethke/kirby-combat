@@ -1,6 +1,6 @@
 """No Range means hand to hand.
 
-6E1 p.131: a No Range Power need only be used within HTH range. HD writes the
+6E1 p.129: a No Range Power need only be used within HTH range. HD writes the
 Limitation NORANGE, and `hero_view` never read it: every No Range power --- 197
 of the corpus's shaped attack views, every Damage Shield among them --- was
 fired from across the map at its Active Points in metres. NORANGEMODIFIER is a

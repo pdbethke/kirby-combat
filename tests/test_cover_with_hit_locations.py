@@ -1,4 +1,4 @@
-"""Behind Cover with Hit Locations costs no OCV (6E2 p.45).
+"""Behind Cover with Hit Locations costs no OCV (6E2 p.43).
 
 With the optional Hit Location Table Behind Cover works another way: once the
 GM settles what the cover hides, the fight runs as usual, and when an attack

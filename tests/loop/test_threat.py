@@ -15,7 +15,7 @@ TWO HALVES, WEIGHTED, because a fighter knows two different things.
 WHAT HE CAN SEE STANDING THERE --- the menace floor. A seven-foot horror
 with claws IS visibly dangerous before it does anything, and pretending
 otherwise would make every fight start stupid. Read as damage classes
-(6E1 p.97: a Killing die is worth three DCs against a Normal die's one)
+(6E2 p.97: a Killing die is worth three DCs against a Normal die's one)
 plus PRE, which is the characteristic for exactly this and nothing else.
 
 WHAT HE HAS WATCHED HIM DO --- observed harm, folded from the session's
@@ -89,7 +89,7 @@ def test_an_unarmed_man_is_the_least_dangerous_thing_in_the_lot():
 
 
 def test_a_killing_attack_outweighs_a_normal_one_of_the_same_dice():
-    """6E1 p.97: a Killing die is three damage classes, a Normal die one.
+    """6E2 p.97: a Killing die is three damage classes, a Normal die one.
     Counting dice alone would call a 6d6 blast and 6d6 of claws equal."""
     killer = fighter("killer", side=Side.named("x"), armed=False)
     killer.attacks.append(_claws(3))
@@ -125,7 +125,7 @@ def test_a_man_who_has_killed_someone_reads_as_worse_than_one_who_has_not():
 
 
 def test_a_landed_presence_attack_counts_as_harm_witnessed():
-    """PeterB: PRE attacks draw attention. 6E2 p.137 makes one an attack
+    """PeterB: PRE attacks draw attention. 6E2 p.135 makes one an attack
     on everybody who can hear it, and the engine already records it."""
     from kirby_combat.session.events import PresenceApplied
 

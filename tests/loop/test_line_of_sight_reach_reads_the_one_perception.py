@@ -1,11 +1,11 @@
 """A Line Of Sight power reaches whom he perceives, read through the engine's
 one perception door (fix round 2, N1).
 
-6E1 p.346: a Line Of Sight power has no metres; it reaches whom he can
+6E1 p.344: a Line Of Sight power has no metres; it reaches whom he can
 perceive (RULING F4, controller 2026-12-05). Fix round 1 asked a bare
 `perception.perceive`, which knows nothing of the fight: not that the man
-switched his Invisibility on (6E2 p.20), not a Hide, not a Flash, not a Mind
-Scan lock (6E1 p.263-265). `concealment.perception_of` is the read that
+switched his Invisibility on (6E2 p.18), not a Hide, not a Flash, not a Mind
+Scan lock (6E1 p.261-263). `concealment.perception_of` is the read that
 carries all of them, the same inputs the menu's gate is handed.
 
 A read of reach is a READ: it never rolls. Where perceiving him would take a
@@ -97,7 +97,7 @@ def test_ravels_picture_agrees(invisible, reaches):
 
 def test_a_read_of_reach_never_rolls(monkeypatch):
     """1 m from an Invisible man, perceiving him is a Fringe PER roll (6E1
-    p.242 / 6E2 p.13): a read does not make it, so he is not reached yet."""
+    p.240 / 6E2 p.11): a read does not make it, so he is not reached yet."""
     import kirby_dice
 
     def no_fresh_dice():
@@ -117,7 +117,7 @@ def _mentalist_behind_the_wall(locked: bool):
     psi, _mark, s, _scene = _behind_the_wall()
     if locked:
         s = _lock(s, psi)
-    # As `hero_view` writes a Mental Blast off its build (6E1 p.104-105:
+    # As `hero_view` writes a Mental Blast off its build (6E1 p.148-149:
     # Mental Powers are Line Of Sight, against Mental Defense).
     blast = replace(psi.attacks[0], is_ranged=True, line_of_sight=True,
                     range_m=0.0, no_range_modifier=True,
@@ -127,7 +127,7 @@ def _mentalist_behind_the_wall(locked: bool):
 
 @pytest.mark.parametrize("locked", [False, True])
 def test_a_mind_scan_lock_carries_a_mental_power_through_the_wall(locked):
-    """6E1 p.266: through a lock he may use all his Mental Powers on the mind."""
+    """6E1 p.264: through a lock he may use all his Mental Powers on the mind."""
     s, blast = _mentalist_behind_the_wall(locked)
     assert blast.xmlid == "MENTALBLAST"
     assert reaches_at_range(s, s.combatants["psi"], s.combatants["mark"], blast,
@@ -187,7 +187,7 @@ class _Seen:
 
 def test_his_own_line_of_sight_reach_reads_the_menus_answer(monkeypatch):
     """Re-review 2, M-a. Finding a Hidden man is a Stealth contest (6E2
-    p.13) the loop rolls with the Phase's dice and records (`sight.
+    p.11) the loop rolls with the Phase's dice and records (`sight.
     roll_perception`); the menu and the page replay it (`brief_detail.
     sightings`). His own Line Of Sight reach in
     the picture read the no-dice perception instead, which cannot decide a

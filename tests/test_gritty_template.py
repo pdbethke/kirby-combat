@@ -3,9 +3,9 @@
 Western Hero's Gritty Campaign (book p.168), whose Historical variant names
 Tombstone, tells the GM to turn on every optional rule that makes combat
 dangerous: Impairing and Disabling Wounds, Bleeding, Hit Locations. 6E2
-supplies each as its own optional rule --- Wounding p.110, Impairing and
-Disabling p.113-114, Knockdown p.114-115, Bleeding p.115, Critical Hits
-p.120 --- and Western Hero p.112 says Knockback not a good fit for most Western
+supplies each as its own optional rule --- Wounding p.108, Impairing and
+Disabling p.111-112, Knockdown p.112-113, Bleeding p.113, Critical Hits
+p.118 --- and Western Hero p.105 says Knockback not a good fit for most Western
 games. Peter, 2026-11-27: all of them on for the Corral.
 
 Each is its own switch because the book offers each separately, and no
@@ -33,14 +33,14 @@ def test_gritty_turns_every_lethality_option_on():
 
 
 def test_gritty_uses_knockdown_not_knockback():
-    """Western Hero p.112."""
+    """Western Hero p.105."""
     assert GRITTY_HEROIC.use_knockback is False
 
 
 def test_gritty_is_heroic_otherwise():
     """Only the lethality switches differ from RAW Heroic. Knockdown instead
     of Knockback is no longer one of them: RAW Heroic has it too since 0.44.0
-    (RULING F5, 6E2 p.114, p.116; tests/test_heroic_knockdown.py)."""
+    (RULING F5, 6E2 p.112, p.114; tests/test_heroic_knockdown.py)."""
     changed = {f.name for f in fields(CombatTemplate)
                if getattr(GRITTY_HEROIC, f.name) != getattr(RAW_HEROIC, f.name)}
     assert changed == {"name", "use_bleeding_rules",
@@ -52,8 +52,8 @@ def test_gritty_is_named_in_the_registry():
 
 
 def test_every_other_named_template_leaves_them_off():
-    """Knockdown aside: every Heroic template has it (RULING F5, 6E2 p.116),
-    every Superheroic one Knockback (6E2 p.114)."""
+    """Knockdown aside: every Heroic template has it (RULING F5, 6E2 p.114),
+    every Superheroic one Knockback (6E2 p.112)."""
     for key, template in TEMPLATES_BY_NAME.items():
         if template is GRITTY_HEROIC:
             continue

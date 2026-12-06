@@ -8,7 +8,7 @@ from kirby_combat.actions.move_through import MoveThrough, MoveThroughOutcome
 # ---- Move-By ----
 
 def test_move_by_dc_str_plus_velocity_over_10():
-    # Per 6E2 p72: damage = (STR/2) + (vel/10)d6.
+    # Per 6E2 p70: damage = (STR/2) + (vel/10)d6.
     # STR=50 → STR/2=25 → str_dc=5; velocity=20m → vel_dc=2; total 7.
     out = MoveBy.compute(attacker_str=50, velocity_mps=20.0)
     assert out.damage_dc == 7
@@ -26,8 +26,8 @@ def test_move_by_dc_zero_velocity_uses_str_only():
     assert out.damage_dc == 3
 
 
-def test_move_by_damage_per_6e2_p72():
-    """Per 6E2 p72: damage = (STR/2) + (vel/10)d6 — STR halved BEFORE conversion."""
+def test_move_by_damage_per_6e2_p70():
+    """Per 6E2 p70: damage = (STR/2) + (vel/10)d6 — STR halved BEFORE conversion."""
     # STR=60 (a typical mid-tier brick) → STR/2=30 → str_dc=6
     # vel=30m → vel_dc=3
     # Total: 9 DCs
@@ -56,7 +56,7 @@ def test_move_by_distance_past_target_is_half_remaining_movement():
 
 
 def test_move_by_attacker_takes_one_third_self_damage():
-    """Per 6E2 p72: Move-By attacker takes 1/3 of damage done to target."""
+    """Per 6E2 p70: Move-By attacker takes 1/3 of damage done to target."""
     out = MoveBy.compute(attacker_str=30, velocity_mps=20.0)
     assert out.attacker_self_damage_fraction == pytest.approx(1.0 / 3.0)
 
@@ -82,7 +82,7 @@ def test_move_through_attacker_takes_same_dc_self_damage():
 
 
 def test_move_through_attacker_takes_half_self_damage_normally_full_when_no_kb():
-    """Per 6E2 p72: Move-Through attacker takes 1/2 of damage done normally.
+    """Per 6E2 p70: Move-Through attacker takes 1/2 of damage done normally.
 
     If the target resisted Knockback (immovable wall, KB-resistance ≥ KB
     distance, or attacker opts in), the attacker takes the FULL damage instead.

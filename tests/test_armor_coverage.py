@@ -1,6 +1,6 @@
-"""Armor covers what it covers (6E1 p.394, 6E2 p.110), MONEY fights.
+"""Armor covers what it covers (6E1 p.392, 6E2 p.110), MONEY fights.
 
-Partial armor is bought as Requires A Roll (6E1 p.394): with Hit Locations
+Partial armor is bought as Requires A Roll (6E1 p.392): with Hit Locations
 off, the roll is made against every attack, and a failed roll means the
 armor gives no defense against that attack. With Hit Locations on, the
 location decides it instead (sectional defenses, 6E2 p.110).
@@ -8,7 +8,7 @@ location decides it instead (sectional defenses, 6E2 p.110).
 RULING (Peter, 2026-12-03): coverage is STATED at fight start, per fighter,
 by location name (`ArmorCoverageStated`); kirby-arsenal's armor covers
 Chest, Stomach and Vitals. RULING (controller, 2026-12-03): a placed shot's
-location counts the same as a rolled one (6E2 p.111). MONEY fights only:
+location counts the same as a rolled one (6E2 p.109). MONEY fights only:
 a POINTS fight's Requires A Roll defense is read as it always was.
 
 Every character is builder-built (`build_from_json`); the gear is hand-built
@@ -46,13 +46,13 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import RAW_HEROIC, CombatTemplate
 
-#: Hit Locations on (6E2 p.110) and off.
+#: Hit Locations on (6E2 p.108) and off.
 HEROIC = RAW_HEROIC
 SUPERHEROIC = CombatTemplate.default_6e_superheroic()
 
 OAF = {"xmlid": "FOCUS", "option_id": "OAF", "base_cost": -1.0}
 OIF = {"xmlid": "FOCUS", "option_id": "OIF", "base_cost": -0.5}
-#: Requires A Roll, 10- (6E1 p.394): the option IS the number.
+#: Requires A Roll, 10- (6E1 p.392): the option IS the number.
 ROLL_10 = {"xmlid": "REQUIRESASKILLROLL", "option_id": "10", "base_cost": -0.75}
 _CHARS = [{"xmlid": x, "levels": 0} for x in (
     "DEX", "CON", "BODY", "STUN", "END", "SPD", "PD", "ED", "REC", "OCV", "DCV")]
@@ -140,16 +140,16 @@ def _row(session):
     return rows[-1]
 
 
-#: The to-hit 3 (6E2 p.37: always hits), a 6 on the damage die, the Hit
+#: The to-hit 3 (6E2 p.35: always hits), a 6 on the damage die, the Hit
 #: Location 3d6, and the STUN Multiplier d6 (`loop.resolvers._attack_dice`);
-#: then the armor's 3d6, if it rolls; then the Knockback 2d6 (6E2 p.116),
+#: then the armor's 3d6, if it rolls; then the Knockback 2d6 (6E2 p.114),
 #: drawn when the BODY rolled could move him, here 12 so he stays put.
 def _dice(location, *, armor=()):
     return [[1, 1, 1], [6], list(location), [1], *([list(a) for a in armor]),
             [6, 6]]
 
 
-CHEST = (3, 3, 4)   # 10, 6E2 p.111
+CHEST = (3, 3, 4)   # 10, 6E2 p.109
 HEAD = (1, 1, 1)    # 3
 
 
@@ -159,7 +159,7 @@ HEAD = (1, 1, 1)    # 3
 
 def test_vest_stops_a_chest_hit_not_a_head_hit():
     """6 BODY into the Chest meets rPD 6 and stops; into the Head the vest
-    is not there, and the 6 doubles to 12 (BODYx 2, 6E2 p.110)."""
+    is not there, and the 6 doubles to 12 (BODYx 2, 6E2 p.108)."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, HEROIC)
     chest = _row(_fire(session, HEROIC, _dice(CHEST)))
     head = _row(_fire(session, HEROIC, _dice(HEAD)))
@@ -173,7 +173,7 @@ def test_vest_stops_a_chest_hit_not_a_head_hit():
 
 
 def test_placed_head_shot_bypasses_the_vest():
-    """A placed shot (6E2 p.111) at the Head finds no vest, whatever the
+    """A placed shot (6E2 p.109) at the Head finds no vest, whatever the
     location dice show. RULING (controller, 2026-12-03)."""
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.models import AttackInput, DiceValues
@@ -193,7 +193,7 @@ def test_placed_head_shot_bypasses_the_vest():
 
 
 # ---------------------------------------------------------------------------
-# Hit Locations off: the roll is made against every attack (6E1 p.394)
+# Hit Locations off: the roll is made against every attack (6E1 p.392)
 # ---------------------------------------------------------------------------
 
 def test_no_hit_locations_rolls_ten_or_less_each_attack():
@@ -213,7 +213,7 @@ def test_no_hit_locations_rolls_ten_or_less_each_attack():
 
 
 def test_no_roll_is_drawn_on_a_miss():
-    """The roll is made against an attack that HIT (6E1 p.394); a miss
+    """The roll is made against an attack that HIT (6E1 p.392); a miss
     draws no die for it."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO, SUPERHEROIC)
     missed = _row(_fire(session, SUPERHEROIC,
@@ -298,7 +298,7 @@ def test_points_fight_unchanged():
 
 
 def test_an_unreadable_roll_refuses_a_money_fight():
-    """Requires A Roll's number is its option (6E1 p.394); a Skill-roll
+    """Requires A Roll's number is its option (6E1 p.392); a Skill-roll
     option is not a number, and a MONEY fight refuses at the start rather
     than guess."""
     from kirby_combat.armor_coverage import ArmorRollUnreadable, check_armor_coverage
@@ -382,7 +382,7 @@ def test_replay_folds_same_coverage_dice():
 # ---------------------------------------------------------------------------
 
 def test_held_money_shield_protects_its_holder():
-    """0.42.0: a money shield is an object (6E2 p.200). It is among what a
+    """0.42.0: a money shield is an object (6E2 p.198). It is among what a
     Disarm, a Take or a pickup can move, and in another man's hand it
     protects him, not its owner. (The Disarm itself is played end to end in
     `test_a_held_rolled_shield_is_judged_by_its_owners_statement`.)"""
@@ -427,7 +427,7 @@ OWN_PISTOL = {**PISTOL, "id": "880204"}
 
 @dataclass
 class _Npc(HeroCombatant):
-    """A man the template auto-rolls Hit Locations for (6E2 p.110;
+    """A man the template auto-rolls Hit Locations for (6E2 p.108;
     `uses_hit_locations`'s NPC half), which `HeroCombatant` does not yet
     carry."""
 
@@ -467,7 +467,7 @@ def test_a_held_rolled_shield_is_judged_by_its_owners_statement():
     """RULING R18 (controller, 2026-12-03): coverage is a fact about the
     object. The shield's owner is off Hit Locations, the man who may take it
     is on them, so its coverage must be stated at the start. Disarmed off
-    its owner and picked up (6E2 p.62), it is judged on its new holder by
+    its owner and picked up (6E2 p.60), it is judged on its new holder by
     its owner's statement: a Hand hit is covered, a Chest hit is not."""
     from kirby_combat.armor_coverage import (
         ArmorCoverageMissing,
@@ -525,7 +525,7 @@ def test_a_location_the_campaign_leaves_out_still_finds_the_armor():
 
 
 def test_a_grouped_shot_at_rolled_armor_is_refused_before_it_is_rolled():
-    """A Head Shot (6E2 p.111) names no one location. Refused at the door,
+    """A Head Shot (6E2 p.109) names no one location. Refused at the door,
     before the resolver, not after the hit; the sub-roll is not built."""
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.armor_coverage import GroupedShotAgainstArmor
@@ -557,7 +557,7 @@ def test_two_rolled_defenses_roll_in_source_id_order():
 
 
 #: A Killing 1d6 acid, three doses a Segment apart, whose target's defense
-#: is spent across them (6E1 p.331-332: his defense applies once against the whole attack).
+#: is spent across them (6E1 p.329-330: his defense applies once against the whole attack).
 ACID = {"id": "880203", "xmlid": "RKA", "name": "Acid", "levels": 1,
         "modifiers": [OAF, {"xmlid": "DAMAGEOVERTIME", "option_id": "",
                             "base_cost": 1.0,
@@ -619,9 +619,9 @@ def _doses(session):
 
 def test_a_dose_keeps_the_armor_judged_where_it_landed(monkeypatch):
     """RULING R19 (controller, 2026-12-03): the vest is judged once, where
-    the acid landed (6E1 p.394), and every dose keeps that answer with no
+    the acid landed (6E1 p.392), and every dose keeps that answer with no
     roll of its own. Made (10): the vest's defense is the one pool the doses
-    spend (6E1 p.332, `_absorbed_so_far`). Missed (11): the vest is no part
+    spend (6E1 p.330, `_absorbed_so_far`). Missed (11): the vest is no part
     of that pool at any dose. Replay folds the same."""
     made = _acid_fight((3, 3, 4), monkeypatch)
     missed = _acid_fight((4, 4, 3), monkeypatch)
@@ -644,7 +644,7 @@ def test_a_dose_keeps_the_armor_judged_where_it_landed(monkeypatch):
     assert made_landing["armor"][0]["counts"] is True
     assert all(d["armor"] == made_landing["armor"] for d in made_doses)
     # The pool is his resistant defense with the vest on, spent once across
-    # the doses and never refilled (6E1 p.332). The vest's own share is
+    # the doses and never refilled (6E1 p.330). The vest's own share is
     # pinned apart from it: with it on less with it off (`as_struck`).
     from kirby_combat.armor_coverage import as_struck
     from kirby_combat.resolution.defense import compute_defense
@@ -663,7 +663,7 @@ def test_a_dose_keeps_the_armor_judged_where_it_landed(monkeypatch):
     assert parity.divergence(made) == []
 
 
-#: A Killing 1d6 kept on him (Constant, HD's CONTINUOUS, 6E1 p.129, p.336).
+#: A Killing 1d6 kept on him (Constant, HD's CONTINUOUS, 6E1 p.127, p.334).
 BLASTER = {"id": "880205", "xmlid": "RKA", "name": "Blaster", "levels": 1,
            "modifiers": [OAF, {"xmlid": "CONTINUOUS", "option_id": "",
                                "base_cost": 0.5}]}
@@ -714,7 +714,7 @@ def test_a_constant_dose_through_the_door_keeps_the_landing_judgement(
     """RULING R19 (controller, 2026-12-03), the door's dose path
     (`armor_on_hit` -> `landing_rows` -> `_kept_from_landing`): a Constant
     attack's later dose keeps the armor answer made where it landed (6E1
-    p.394; a dose is not a new use, 6E1 p.129) and draws no armor dice."""
+    p.392; a dose is not a new use, 6E1 p.127) and draws no armor dice."""
     session = _constant_fight(roll, monkeypatch)
     landing = next(e.result_payload for e in session.event_log
                    if e.kind == "ActionResolved"

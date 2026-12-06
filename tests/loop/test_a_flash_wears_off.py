@@ -1,6 +1,6 @@
 """A Flash blinds for its Segments, narrows the menu, and then ends.
 
-6E1 p.228: the BODY rolled, less any Flash Defense, is how many Segments the
+6E1 p.226: the BODY rolled, less any Flash Defense, is how many Segments the
 Sense or Senses stay out, counted from the Segment the Flash is used. And: a
 man under a Flash takes no more effect from another Flash of the same Sense
 Group until the first one ends.

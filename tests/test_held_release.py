@@ -1,6 +1,6 @@
 """Held Action release polish — match-on-event + release-with-resolution + expiry.
 
-Per 6E2 p61 §HOLD AN ACTION.
+Per 6E2 p59 §HOLD AN ACTION.
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def test_released_held_action_resolves_like_normal_action():
 
 
 def test_held_action_expires_when_combatant_next_phase_comes():
-    """Per 6E2 p61, the held action is lost when the holder's next phase begins."""
+    """Per 6E2 p59, the held action is lost when the holder's next phase begins."""
     s = _session()
     s, declared = HeldAction.declare(
         s, "alice", trigger_condition="when bob attacks",

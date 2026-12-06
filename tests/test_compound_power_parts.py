@@ -103,7 +103,7 @@ def test_find_power_finds_a_compound_part() -> None:
 def test_defenses_include_armor_inside_a_compound_power() -> None:
     """The same armour reports the same defence whether or not it is wrapped."""
     def vest():
-        # 6E1 p.277: Resistant Protection states its split (rPD 3 / rED 3).
+        # 6E1 p.275: Resistant Protection states its split (rPD 3 / rED 3).
         v = StubPower(xmlid="FORCEFIELD", name="Vest", levels=6)
         v.pd_levels, v.ed_levels, v.md_levels, v.powd_levels = 3, 3, 0, 0
         return v

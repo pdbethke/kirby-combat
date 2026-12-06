@@ -216,7 +216,7 @@ def test_a_failed_roll_does_not_join_the_window():
 
 
 def test_the_window_is_scoped_to_its_segment():
-    """6E2 p.46's premise is that the blows land TOGETHER, so a join from
+    """6E2 p.44's premise is that the blows land TOGETHER, so a join from
     an earlier Segment is not part of this strike."""
     session = _join(_session(), "alice", roll=[1, 1, 1])
     assert window_for(session, "mark", 12) == ("alice",)
@@ -254,7 +254,7 @@ def test_an_unidentifiable_framework_refuses():
 def test_reallocating_records_the_whole_split():
     """The LATEST split wins, and each states the whole split rather than a
     change to it -- the same absolute-value discipline every other
-    state-changing event in this engine uses (6E1 p.404-406). A delta would
+    state-changing event in this engine uses (6E1 p.402-404). A delta would
     be unrecoverable the moment one was missed."""
     session = _session()
     alice = _with_frameworks(
@@ -314,7 +314,7 @@ def test_reconfiguring_a_vpp_records_the_intent_and_builds_nothing():
 
 # ---------------------------------------------------------------------------
 # THE POOL RESTRICTION. The reserve is the entire reason a Multipower is
-# cheaper than buying its powers outright (6E1 p.404): it caps the Active
+# cheaper than buying its powers outright (6E1 p.402): it caps the Active
 # Points the slots may draw AT ONCE.
 # ---------------------------------------------------------------------------
 
@@ -366,7 +366,7 @@ def test_an_unknown_slot_is_refused():
         )
 
 
-# ---- Fixed vs variable (6E1 p.404-406) ----
+# ---- Fixed vs variable (6E1 p.402-404) ----
 
 def test_a_variable_slot_takes_what_is_left():
     """A variable slot may run at ANY share of its Active Points -- it costs
@@ -437,7 +437,7 @@ def test_no_frameworks_means_no_gate():
 
 
 # ---------------------------------------------------------------------------
-# THE POOL. 6E2 p.46 + p.106: a coordinated strike's STUN pools against CON,
+# THE POOL. 6E2 p.44 + p.104: a coordinated strike's STUN pools against CON,
 # so two blows that each fall short can together Stun. That is the entire
 # reason to coordinate, and it is what this section pins.
 # ---------------------------------------------------------------------------
@@ -542,7 +542,7 @@ def test_the_join_itself_contributes_no_stun():
 
 
 def test_exceeds_not_meets_or_exceeds():
-    """6E2 p.106 says "exceeds", matching `determine_status_changes`."""
+    """6E2 p.104 says "exceeds", matching `determine_status_changes`."""
     from kirby_combat.coordination import pools_into_a_stun
 
     session = _coordinated_pair()

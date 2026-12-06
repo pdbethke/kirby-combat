@@ -1,4 +1,4 @@
-"""A Force Wall is in the record, so a replay has it (6E1 p.167).
+"""A Force Wall is in the record, so a replay has it (6E1 p.169).
 
 `_resolve_force_wall` appended the `Wall` to `session.scene.walls` IN PLACE
 and logged an `ActionResolved` beside it. A fight rebuilt from its rows ---
@@ -30,7 +30,7 @@ class _Barrier:
     name = "Force Wall"
     levels = 6
     id = "fw-1"
-    range_value = 300               # kirby-cost's: 10m a base point (6E1 p.131)
+    range_value = 300               # kirby-cost's: 10m a base point (6E1 p.129)
 
 
 def _raised():

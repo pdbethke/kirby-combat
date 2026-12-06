@@ -142,7 +142,7 @@ def _wall(obj_id: str, *, pd: int, body: int, resistant: bool = True):
 
 
 def test_a_revolver_against_a_stone_wall_is_futile():
-    """A construct's BODY is reduced by its DEF (6E2 p.173). 2d6 killing
+    """A construct's BODY is reduced by its DEF (6E2 p.171). 2d6 killing
     maxes at 12 BODY; against DEF 12 nothing ever gets through, so the
     wall can be shot all day and never mark.
 
@@ -167,7 +167,7 @@ def test_a_revolver_against_a_plank_wall_is_not_futile():
 
 
 def test_a_killing_attack_ignores_a_NON_resistant_construct_defense():
-    """6E2 p.173: a defense printed in parentheses is Normal Defense and
+    """6E2 p.171: a defense printed in parentheses is Normal Defense and
     does not apply against Killing damage at all. Glass is (1)/(1)/1."""
     glass = _wall("shop-window", pd=20, body=2, resistant=False)
     a = _attack("shop-window", _power(1, killing=True), construct=True)
@@ -241,7 +241,7 @@ def test_shooting_the_man_is_never_scenery():
 # ---- wasted Phase ---------------------------------------------------
 
 def test_recovering_at_full_health_wastes_the_phase():
-    """A Recover takes the whole Phase (6E2 p.58) and a man at 20/20/20
+    """A Recover takes the whole Phase (6E2 p.56) and a man at 20/20/20
     buys nothing with it."""
     rec = LegalAction(action_id="recover", kind="recover", target_id=None,
                       power_xmlid=None, power_name=None, summary="Recover")

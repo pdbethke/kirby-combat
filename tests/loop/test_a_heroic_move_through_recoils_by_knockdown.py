@@ -1,6 +1,6 @@
-"""A Move Through's recoil under Knockdown (6E2 p.72, p.114; review I2).
+"""A Move Through's recoil under Knockdown (6E2 p.70, p.112; review I2).
 
-6E2 p.72: the attacker takes half the damage he did if the blow did
+6E2 p.70: the attacker takes half the damage he did if the blow did
 Knockdown or Knockback, the full damage if it did neither. The recoil read
 Knockback alone and gave half whenever the template had Knockback off, so
 under the Heroic templates (Knockdown, RULING F5) a Move Through that knocked
@@ -47,7 +47,7 @@ def _through(session, dice):
 def test_an_impairing_blow_he_keeps_his_feet_against_costs_it_all():
     """STR 20, 12 m: 6d6 of 6s = 36 STUN, 12 BODY. Shoulder x1, PD 4: 8
     BODY, over half his 12, Impairing; DEX Roll 9 against 11-: he stands. Full
-    recoil (6E2 p.72): the 36 / 12 rolled."""
+    recoil (6E2 p.70): the 36 / 12 rolled."""
     s = _through(_fight(20), Dice(face=3, queue=[[3, 3, 3], [6] * 6, [3, 3, 3], [3], [3, 3, 3]]))
     hit = payloads(s, maneuver="move_through")[0]
     assert hit[KNOCKDOWN]["severity"] == "impaired" and hit[KNOCKDOWN]["fell"] is False

@@ -1,10 +1,10 @@
 """A Damage Over Time Drain drains on its clock, increment by increment.
 
-6E1 p.330: Damage Over Time is meant mainly for Instant attacks such as Blast,
-Drain and RKA. p.331: the first dose lands one interval after the attack is
-used; p.331's options: the target's defenses count only once, and a Lock Out
-that bars a second use on the same victim until the first has run (p.332).
-p.332: the standard defense still applies, such as Power Defense against a STUN Drain.
+6E1 p.328: Damage Over Time is meant mainly for Instant attacks such as Blast,
+Drain and RKA. p.329: the first dose lands one interval after the attack is
+used; p.329's options: the target's defenses count only once, and a Lock Out
+that bars a second use on the same victim until the first has run (p.330).
+p.330: the standard defense still applies, such as Power Defense against a STUN Drain.
 
 FOUND 2026-11-10: every Damage Over Time Drain was refused as unbuilt
 (`attack_shapes.offer_is_buildable`), so Blight's Acute Disease (Drain 1d6,
@@ -119,7 +119,7 @@ def test_a_damage_over_time_drain_is_offered() -> None:
 
 
 def test_the_use_drains_nothing_yet() -> None:
-    """p.331: the first increment lands one interval after the use."""
+    """p.329: the first increment lands one interval after the use."""
     session = _use(_session(_blight(), fighter("agent", side=HEROES, dex=20)), [HIT])
     assert _dex(session) == 20
     [effect] = active_lingering(session)
@@ -127,9 +127,9 @@ def test_the_use_drains_nothing_yet() -> None:
 
 
 def test_each_increment_drains_on_its_clock_and_it_runs_its_course() -> None:
-    """Six 1d6 increments of 4: DEX costs 2 a point (6E1 p.137), so each
+    """Six 1d6 increments of 4: DEX costs 2 a point (6E1 p.135), so each
     takes 2 DEX; nothing has returned inside 12 Segments (5 a Turn,
-    p.141) beyond one Turn's 5 points."""
+    p.139) beyond one Turn's 5 points."""
     session = _use(_session(_blight(one_defense=False),
                             fighter("agent", side=HEROES, dex=20)), [HIT])
     session = fire_due_doses(_at(session, 2), template=TEMPLATE, roller=FakeRoller([[4]]))
@@ -145,7 +145,7 @@ def test_each_increment_drains_on_its_clock_and_it_runs_its_course() -> None:
 
 
 def test_power_defense_applies_to_each_increment() -> None:
-    """p.332: Power Defense applies against a Drain's increments."""
+    """p.330: Power Defense applies against a Drain's increments."""
     session = _session(_blight(one_defense=False), _agent_with_power_defense(3))
     session = _use(session, [HIT])
     session = fire_due_doses(_at(session, 4), template=TEMPLATE,
@@ -156,7 +156,7 @@ def test_power_defense_applies_to_each_increment() -> None:
 
 
 def test_defenses_only_once_spends_power_defense_across_the_increments() -> None:
-    """p.331, the target's defenses count only once: PD 3 against 2 then 5 is
+    """p.329, the target's defenses count only once: PD 3 against 2 then 5 is
     2 soaked, then the last 1, then nothing."""
     session = _session(_blight(one_defense=True), _agent_with_power_defense(3))
     session = _use(session, [HIT])
@@ -173,7 +173,7 @@ def test_lock_out_bars_a_second_use_on_him_until_the_first_has_run() -> None:
 
 
 def test_a_variable_effect_disease_drains_what_he_named_every_increment() -> None:
-    """Blight's own power: the choice is made at the use (p.144) and every
+    """Blight's own power: the choice is made at the use (p.142) and every
     increment drains both."""
     session = _session(_blight(input="any two characteristics at once", variable=True,
                                one_defense=False),

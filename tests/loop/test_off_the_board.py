@@ -12,21 +12,21 @@ how he travels. So:
 
 - Beyond the edge the ground goes on at the height where he crossed it.
 - He comes back to the point where he crossed, along the line he flew.
-- At COMBAT speed (6E2 p.25-26: a Full Move is his combat movement; a move
+- At COMBAT speed (6E2 p.23-24: a Full Move is his combat movement; a move
   of half or less is a Half Phase Action). Noncombat speed was rejected:
-  its 1/2 DCV, 0 OCV and the p.27 acceleration limit are state the engine
+  its 1/2 DCV, 0 OCV and the p.25 acceleration limit are state the engine
   does not carry.
 - By the mode that gets him back in the FEWEST Phases, of running, leaping,
   flight and teleportation; a tie goes to the cheaper trip in END, then
   running, leaping, flight, teleportation in that order. A man in the air
   can only fly or teleport.
 - His first Phase starts with the Half Phase it takes to get up, if he is
-  on the ground (6E2 p.116: needs a Half Phase to get up).
+  on the ground (6E2 p.114: needs a Half Phase to get up).
 - While he is off the board nobody can target him, he is not gone, and the
   loop spends his Phases moving him back --- he gets no menu, because every
   offer is worked out from a position on the board.
 - If the move that brings him back uses half his movement or less, he has a
-  Half Phase left and gets the menu from the edge (6E2 p.26).
+  Half Phase left and gets the menu from the edge (6E2 p.24).
 - A man with no way back at all has left. Walking off is still leaving.
 """
 from __future__ import annotations
@@ -64,7 +64,7 @@ TEMPLATE = CombatTemplate.default_6e_superheroic()
 HIT = [1, 1, 1]
 LOCATION = [3, 3, 3]
 STUN_X = [1]
-#: 6E2 p.21's DEX Roll, made for every slot when the order is resolved.
+#: 6E2 p.19's DEX Roll, made for every slot when the order is resolved.
 TIE = [3, 3, 3]
 #: 6d6 of sixes is 12 BODY; a Knockback roll of 2 sends him (12-2) x 2 = 20m.
 KNOCKED_20M = [HIT, [6] * 6, LOCATION, STUN_X, [1, 1], [1] * 5]
@@ -97,7 +97,7 @@ def test_getting_up_costs_him_half_of_his_first_phase():
 
 def test_a_tie_goes_to_the_cheaper_mode_then_to_the_fixed_order():
     """10m back, one Phase either way. Teleportation 20m at 4 END a full
-    move costs 2 for the trip, Running 12m at 1 END costs 1 (6E1 p.158), so
+    move costs 2 for the trip, Running 12m at 1 END costs 1 (6E1 p.156), so
     he runs. Flight and running cost the same, so the order decides."""
     tp = way_back([_cap("teleportation", 20, end=4), _cap("running", 12)],
                   distance_m=10.0, prone=False, airborne=False)
@@ -175,7 +175,7 @@ def _where(session, cid="t"):
 def test_beyond_the_edge_the_ground_goes_on():
     """He flies from x=12 to x=32, past the edge at x=25. He lands on the
     ground there, at the height he crossed at --- not 5m down on the map's
-    floor --- and takes the open-ground 1d6 per 4m (6E2 p.118)."""
+    floor --- and takes the open-ground 1d6 per 4m (6E2 p.116)."""
     session = _session()
     out = resolve_chosen(session, session.combatants["a"], _blast_at_t(),
                          template=TEMPLATE, roller=FakeRoller(list(KNOCKED_20M)))
@@ -217,7 +217,7 @@ class _BlastHim:
     def choose(self, situation):
         no_abort = [x for x in situation.menu if x.kind == "no_abort"]
         if no_abort:
-            # Asked whether to Abort against the blast (6E2 p.24), while he
+            # Asked whether to Abort against the blast (6E2 p.22), while he
             # is still on the board: he takes it.
             return no_abort[0].action_id
         assert situation.actor.id == "a", (
@@ -236,7 +236,7 @@ class _ThenAnything:
 
 def _knocked_off_in_segment_12():
     enc = Encounter(id="e", turn=1, segment=12, sessions=[_session()])
-    # Two DEX tie-breaks, then his read of the fight (6E1 p.93, `fight_reading`).
+    # Two DEX tie-breaks, then his read of the fight (6E1 p.91, `fight_reading`).
     roller = FakeRoller([TIE, TIE, TIE] + list(KNOCKED_20M))
     enc = enc.run_segment(roller=lambda: roller.roll_dice(3, 6))
     phase = run_phase(enc, _BlastHim(), roller=roller, on_unresolvable="raise")
@@ -300,9 +300,9 @@ def test_his_phases_bring_him_back_and_then_he_fights():
 
 
 def test_the_trip_back_costs_end():
-    """Moving costs END (6E1 p.158), and the trip back is a move. Running
+    """Moving costs END (6E1 p.156), and the trip back is a move. Running
     12m is 1 END a full move: 6m after getting up is half of it, the last
-    1m a twelfth --- each at least 1 (6E1 p.132)."""
+    1m a twelfth --- each at least 1 (6E1 p.130)."""
     phase = _knocked_off_in_segment_12()
     roller = FakeRoller([TIE] * 16)   # tie-breaks and each Phase's read of the fight
     spent = []

@@ -1,6 +1,6 @@
 """Minor NPCs: the book's three rules for making them fall like extras.
 
-6E2 p.121-122, optional rules to make the game play more like a story or a
+6E2 p.119-120, optional rules to make the game play more like a story or a
 film, which is for minor NPCs only; important foes fight just as player
 characters do:
 
@@ -8,7 +8,7 @@ characters do:
 2. Whenever a Normal or Killing Damage attack would Stun a minor NPC, he is dead instead.
 3. Counting hits: the GM decide how many hits will drop him: the weakest go
    down to one successful Attack Roll, and a two-hit foe needs two, or one made by
-   2 or more (6E2 p.122).
+   2 or more (6E2 p.120).
 
 Who is a minor NPC is the GM's call per combatant (`minor_hits`: how many
 hits kill him; None for everybody else). Which rules a table plays is the
@@ -168,7 +168,7 @@ def test_through_the_loop_a_one_hit_wonder_falls_and_stays_down():
 
 def test_the_cinematic_templates_are_the_raw_ones_with_the_mook_rules_on():
     """Peter, 2026-10-31: a table turns the minor-NPC rules on by naming a
-    cinematic template (6E2 p.121: rules to make the game play more like a story or a film)."""
+    cinematic template (6E2 p.119: rules to make the game play more like a story or a film)."""
     for name, raw in (("6e-superheroic-cinematic", RAW_SUPERHEROIC),
                       ("6e-heroic-cinematic", RAW_HEROIC)):
         t = CombatTemplate.by_name(name)

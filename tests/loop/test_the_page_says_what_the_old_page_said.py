@@ -141,7 +141,7 @@ def _block(page: str, name: str) -> str:
 
 def test_every_perceived_combatant_carries_the_numbers_the_rules_use():
     """SPD, both defenses with their resistant halves, PRE (the number a
-    Presence Attack is measured against, 6E2 p.138), EGO / OMCV / DMCV / MD
+    Presence Attack is measured against, 6E2 p.136), EGO / OMCV / DMCV / MD
     and INT --- for the actor and for the enemy he is looking at."""
     page = _page(_fight(*_two()), "hero").page
     for who in ("hero", "goon"):
@@ -174,21 +174,21 @@ def test_the_powers_are_on_the_page_by_their_authored_names():
     ravel = HeroCombatant.from_build(require_authored("Ravel"), id="ravel")
     ravel.side = Side.named("x")
     goon = fighter("goon", side=Side.named("y"), dex=1)
-    # His Multipower opens on a stated slot (6E1 p.404-406).
+    # His Multipower opens on a stated slot (6E1 p.402-404).
     page = _page(open_on(_fight(ravel, goon), "ravel", "String Storm"), "ravel").page
     assert "powers: " in page and "Floating String Form" in page
 
 
 def test_a_character_with_identity_bound_purchases_says_which_identity_he_is_in():
-    """Ravel's Multipower is Only In Alternate Identity (6E1 p.388), and
+    """Ravel's Multipower is Only In Alternate Identity (6E1 p.386), and
     `combat_stats` reads such purchases through `state.in_hero_id`."""
     ravel = HeroCombatant.from_build(require_authored("Ravel"), id="ravel")
     ravel.side = Side.named("x")
     goon = fighter("goon", side=Side.named("y"), dex=1)
-    # His Multipower opens on a stated slot (6E1 p.404-406).
+    # His Multipower opens on a stated slot (6E1 p.402-404).
     page = _page(open_on(_fight(ravel, goon), "ravel", "String Storm"), "ravel").page
     assert "in his Hero identity; " in page
-    assert "work only in it (Only In Alternate Identity, 6E1 p.388)" in page
+    assert "work only in it (Only In Alternate Identity, 6E1 p.386)" in page
     assert "Hero identity" not in _block(page, "goon")
 
 
@@ -240,7 +240,7 @@ class _Invisibility:
     name = "Invisibility"
     adders: list = []
     sub_powers: list = []
-    #: Persistent (6E1 p.130: "on at all times"), so it is on without being
+    #: Persistent (6E1 p.128: "on at all times"), so it is on without being
     #: switched on: `switched_powers.is_on`. An unswitched, non-Persistent
     #: Invisibility hides nobody since 2026-11-15.
     assigned_modifiers: list = [type("_Persistent", (), {"xmlid": "PERSISTENT"})()]
@@ -272,7 +272,7 @@ def _mentalist(id_: str, side: str, dex: int):
 
 
 def test_a_mind_behind_a_wall_is_in_reach_through_a_mind_scan_lock():
-    """6E1 p.265: the lock is mental line of sight. The old page's
+    """6E1 p.263: the lock is mental line of sight. The old page's
     "Mind Scan locked" line, now from the same fold the gate reads."""
     psi = _mentalist("psi", "psi", dex=30)
     mark = fighter("mark", side=Side.named("gang"), dex=10)
@@ -295,7 +295,7 @@ def test_a_flashed_actor_is_told_so():
     session = _log(_fight(*_two()), FlashApplied, target_id="hero",
                    sense_group="sight", segments=3)
     page = _page(session, "hero").page
-    assert "You are Flashed in the Sight Group for 3 more Segments (6E1 p.228)" in page
+    assert "You are Flashed in the Sight Group for 3 more Segments (6E1 p.226)" in page
 
 
 def test_a_man_who_cannot_swim_is_told_about_the_water_he_stands_in():
@@ -343,7 +343,7 @@ class _Dice(RandomRoller):
 
 def _controlled(order: str):
     """psi Mind Controls mark with ``order``; mark then FAILS his first
-    Breakout Roll (6E1 p.258), so the order is obeyed."""
+    Breakout Roll (6E1 p.256), so the order is obeyed."""
     psi = _mentalist("psi", "psi", dex=10)
     psi.hero.powers.append(_MindControl())
     mark = fighter("mark", side=Side.named("gang"), dex=30)
@@ -367,12 +367,12 @@ def _controlled(order: str):
 def test_the_victim_is_told_the_order_that_narrowed_his_menu(order, says):
     """`obey` bends his Phase to the order; the page says which and why."""
     page = _page(_controlled(order), "mark").page
-    assert "You are under orders (Mind Control, 6E1 p.256)" in page
+    assert "You are under orders (Mind Control, 6E1 p.254)" in page
     assert says in page
 
 
 def test_the_controller_sees_his_order_on_the_victims_line_and_nobody_else_does():
-    """Mental Powers are invisible by default (6E1 p.151)."""
+    """Mental Powers are invisible by default (6E1 p.149)."""
     session = _controlled("spare")
     from kirby_combat.brief import Brief
     from kirby_combat.loop.chooser import PhaseSituation
@@ -423,7 +423,7 @@ def test_each_enemy_says_how_far_how_high_and_what_movement_reaches_him():
 
 def test_a_mode_that_arrives_out_of_reach_is_not_said_to_reach_him(monkeypatch):
     """The page asks `reach.closes_on`, so a move the place calls reachable
-    but that lands out of his reach is not named (6E2 p.56)."""
+    but that lands out of his reach is not named (6E2 p.54)."""
     from kirby_combat import reach
     from kirby_world.movement_legality import MovementOutcome
 
@@ -477,7 +477,7 @@ def test_the_frameworks_block_names_slots_dice_and_the_nnd_defense():
     bokor = HeroCombatant.from_build(require_authored("Bokor"), id="bokor")
     bokor.side = Side.named("x")
     goon = fighter("goon", side=Side.named("y"), dex=1)
-    # His Multipower opens on a stated slot (6E1 p.404-406).
+    # His Multipower opens on a stated slot (6E1 p.402-404).
     page = _page(open_on(_fight(bokor, goon), "bokor", "Digitalis dust"), "bokor").page
     assert "Frameworks:" in page
     assert "Vodou Powers - gris gris bag powders (Multipower, 41-point reserve):" in page

@@ -35,8 +35,8 @@ class StubPower:
     @property
     def range_value(self) -> int:
         """kirby-cost's maximum Range (0.44.0 reads it): -1 for a mental
-        power's Line Of Sight (6E1 p.346), 0 for No Range, else 10m a base
-        point (6E1 p.131)."""
+        power's Line Of Sight (6E1 p.344), 0 for No Range, else 10m a base
+        point (6E1 p.129)."""
         mods = {getattr(m, "xmlid", "") for m in self.assigned_modifiers}
         if self.xmlid in ("EGOATTACK", "MENTALBLAST", "MINDCONTROL",
                           "MENTALILLUSIONS", "TELEPATHY", "MINDSCAN"):
@@ -45,7 +45,7 @@ class StubPower:
             return 0
         if (self.xmlid in ("HKA", "HA", "HANDTOHANDATTACK", "KILLINGATTACKHTH")
                 and "RANGED" not in mods):
-            return 0                           # a plain HTH kind (6E1 p.131)
+            return 0                           # a plain HTH kind (6E1 p.129)
         return 10 * int(self.active_cost or self.levels * 5)
 
 
@@ -201,7 +201,7 @@ def test_hka_str_augmentation_doubling_rule() -> None:
     to pass ``level_value=1/3, base_cost=15`` and assert 4d6, which described
     the old half-die-step implementation rather than the rule: measured over
     the whole corpus, all 1,037 killing attacks (575 HKA + 462 RKA) carry
-    level_cost=15.0 / level_value=1.0 / base_cost=0, matching 6E1 p243
+    level_cost=15.0 / level_value=1.0 / base_cost=0, matching 6E1 p241
     (15 Character Points for each 1d6 of killing attack).
     """
     powers = [StubPower(xmlid="HKA", name="Claws", levels=1,
