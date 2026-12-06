@@ -54,7 +54,7 @@ def _fight(mark_at: float, *, walls=()):
 def _held(session):
     held, _ = Grab.declare_and_resolve(
         session, attacker_id="grabber", target_id="shooter", attacker_str=20,
-        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3, blocked=False)
     assert Grab.is_grabbed(held, "shooter")[1] == "grabber"
     return held
 

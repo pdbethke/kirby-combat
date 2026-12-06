@@ -960,6 +960,43 @@ ALL_ACTION_KINDS = frozenset({
     "half_move", "snap_out_of_rage", "attack_entangle",
 })
 
+#: What a Grabbed man may NOT do (6E2 codex p.68's default): he uses no
+#: Combat or Martial Maneuver other than Strike unless the GM permits, since
+#: they need a freedom of movement the hold takes away. His own attacks
+#: (`attack`) and Strike stay; so do breaking out (`escape_*`) and the
+#: defensive Dodge and Block, which are not attacks on anybody. A bought
+#: martial maneuver is refused too unless it is a plain Strike
+#: (`_a_plain_strike`). RULING (fix round 5): the page's other default --
+#: against third parties only attacks the hold leaves free -- is not gated,
+#: since the engine does not know which limbs a power uses; his 1/2 OCV
+#: against them stands (`grappling.grab_cv`).
+HELD_MAN_REFUSED_KINDS = frozenset({
+    "grab", "trip", "disarm", "haymaker", "move_by", "move_through",
+    "move_strike", "reposition_strike", "multiple_attack", "rapid_fire",
+    "sweep", "throw", "push",
+})
+
+
+def _a_plain_strike(offer: "LegalAction") -> bool:
+    """A martial maneuver whose only effect is damage: a Strike (codex p.68)."""
+    from kirby_combat.actions.maneuver_effects import decode_maneuver
+
+    mv = offer._maneuver_view
+    if mv is None:
+        return False
+    e = decode_maneuver(mv)
+    return not (e.grab or e.disarm or e.grab_weapon or e.shove or e.crush
+                or e.fmove or e.target_falls or e.actor_falls
+                or e.flash_sense or e.must_follow)
+
+
+def held_man_menu(menu: list["LegalAction"]) -> list["LegalAction"]:
+    """``menu`` as a Grabbed man may use it (`HELD_MAN_REFUSED_KINDS`)."""
+    return [o for o in menu
+            if o.kind not in HELD_MAN_REFUSED_KINDS
+            and (o.kind != "maneuver" or _a_plain_strike(o))]
+
+
 #: Kinds that mean "this offer hits somebody". Used to tell a fighter who
 #: has no way to fight from one who simply has not been offered his best
 #: option yet.
@@ -2604,10 +2641,12 @@ def enumerate_actions(
                     ),
                     _attack_view=ap,
                 ))
-    # PR-22: Grab — physical hold on a single target. -1 OCV to hit
-    # (6E2 p67), -2 DCV to the grabber while held. Target loses
-    # actions until they break free (STR contest) or the grabber
-    # releases. v1: declare+resolve in one phase, set is_held flag.
+    # PR-22: Grab — physical hold on a single target. -1 OCV to hit and
+    # -2 DCV while attempting it (6E2 p67; codex p.58's table): a miss leaves
+    # him at -2 DCV until his next Phase, a hold puts him at 1/2 DCV in its
+    # place until it ends (codex p.68). The summary said "-2 DCV until
+    # released", which was wrong both ways. Target loses actions until they
+    # break free (STR contest) or the grabber releases.
     if s.str_ >= 5:
         for enemy in alive_enemies:
             # Reach spec §2 (extended): Grab is a pure STR melee maneuver —
@@ -2622,8 +2661,9 @@ def enumerate_actions(
                 target_id=enemy.id,
                 power_xmlid="GRAB", power_name=GRAB_NAME,
                 summary=(
-                    f"Grab {_friendly(enemy)} (-1 OCV to hit, "
-                    f"-2 DCV until released)"
+                    f"Grab {_friendly(enemy)} (-1 OCV to hit; -2 DCV until "
+                    f"your next Phase if it misses, 1/2 DCV while you hold "
+                    f"him)"
                 ),
             ))
     # PR-32: Throw — only available when an enemy is currently held

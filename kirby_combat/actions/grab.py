@@ -70,6 +70,11 @@ def _body_of(roller, dice: int) -> int:
 #: 6E2 p.66 (the maneuver table, p.62): a Grab is an Attack Roll at -1 OCV.
 #: An ADDITION, folded before any halving (RULING F14).
 GRAB_OCV_MODIFIER = -1
+#: The same table: the man attempting a Grab is at -2 DCV. If he misses he
+#: stays there until his next Phase; if he takes hold, the hold's 1/2 DCV
+#: REPLACES it (6E2 codex p.68's worked example: DCV 8 -> 6 on a miss, 4 on
+#: a hit, not 3).
+GRAB_DCV_MODIFIER = -2
 
 
 class Grab:
@@ -87,6 +92,7 @@ class Grab:
         effective_ocv: int,
         effective_dcv: int,
         attack_roll: int,
+        blocked: bool,
     ) -> tuple[CombatSession, GrabResult]:
         """Apply a grab attempt. Emits ActionDeclared + ActionResolved events.
 
@@ -103,16 +109,21 @@ class Grab:
                 -1 here, after any halving, and with no condition at all: a
                 Stunned man was grabbed at his full DCV (size-rereview3.md B4).
             attack_roll: Sum of the attacker's 3d6 to-hit roll.
+            blocked: the target's standing Block stopped it (6E2 codex p.59:
+                a Block works against Grabs). A blocked Grab takes no hold
+                whatever the roll; required, since only the caller rolled
+                the Block.
             attacker_str / target_str: STR values stored on the result for
                 later escape resolution. They do NOT determine grab success.
 
         Returns (new_session, result). The grab succeeds iff
         (effective_OCV + 11 - attack_roll) >= effective_DCV.
         """
+        from kirby_combat.actions.martial_arts import MANEUVER_DCV_DELTA
         from kirby_combat.session.apply import apply_event
 
         margin = (effective_ocv + 11 - attack_roll) - effective_dcv
-        hit = margin >= 0
+        hit = (not blocked) and margin >= 0
         success = hit  # Grab succeeds on a successful Attack Roll.
 
         result = GrabResult(
@@ -163,6 +174,12 @@ class Grab:
                 "effective_dcv": effective_dcv,
                 "attack_roll": attack_roll,
                 "hit": hit,
+                "blocked": bool(blocked),
+                # THE GRABBER'S -2 DCV (6E2 codex p.58, p.68): on a miss it
+                # stands until his next Phase, folded at every attack on him
+                # by `martial_arts.maneuver_dcv_delta`; on a hold the hold's
+                # 1/2 DCV (`grappling.grab_cv`) replaces it, so 0 here.
+                MANEUVER_DCV_DELTA: 0 if success else GRAB_DCV_MODIFIER,
             },
         )
         s = apply_event(s, resolved)

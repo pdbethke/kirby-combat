@@ -205,7 +205,7 @@ def main() -> None:
     session, grab = Grab.declare_and_resolve(
         session, attacker_id="weaver", target_id="vanguard",
         attacker_str=20, target_str=15,
-        effective_ocv=8, effective_dcv=5, attack_roll=10,
+        effective_ocv=8, effective_dcv=5, attack_roll=10, blocked=False
     )
     show_step(f"Grab attack roll 10 vs effective DCV -> hit={grab.hit}",
                before, session)

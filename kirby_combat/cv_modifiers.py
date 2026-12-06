@@ -600,10 +600,11 @@ class CombatValue(StrEnum):
     def floored_at_zero(self) -> bool:
         """6E2 p.37 (codex p.39): a DCV never goes below 0.
 
-        RULING (round 4, 2026-12-06): DMCV is floored the same way. The core
-        books state the floor for DCV only; DMCV stands where DCV stands in
-        the mental Attack Roll (6E1 p.150), and no page gives a negative DMCV
-        a meaning. Cost if wrong: a mentalist driven below DMCV 0 would be
+        DMCV is floored the same way. 6E2 (codex p.41) says Mental Combat
+        works just as normal combat does with MCV in place of CV, which
+        carries the DCV floor across; 6E1 p.150 puts an unconscious mind at
+        DMCV 0 and names no lower value. RULING (round 4, 2026-12-06): no
+        negative DMCV, as the book states it for DCV only. Cost if wrong: a mentalist driven below DMCV 0 would be
         hit a point or two more easily than the engine says. (Mental rolls
         are still outside F14's one fold, a Known limit, so today only
         `effective_dmcv_for` reads this.)"""

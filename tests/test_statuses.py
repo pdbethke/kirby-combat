@@ -255,7 +255,7 @@ def test_statuses_for_grabbed():
     s2, _ = Grab.declare_and_resolve(
         s, attacker_id="alice", target_id="bob",
         attacker_str=20, target_str=15,
-        effective_ocv=8, effective_dcv=5, attack_roll=10,
+        effective_ocv=8, effective_dcv=5, attack_roll=10, blocked=False
     )
     assert GRAB in statuses_for(s2, "bob")
     assert GRAB not in statuses_for(s2, "alice")
@@ -331,7 +331,7 @@ def test_statuses_for_folds_several_simultaneous_conditions():
     s5, _ = Grab.declare_and_resolve(
         s4, attacker_id="alice", target_id="bob",
         attacker_str=20, target_str=15,
-        effective_ocv=8, effective_dcv=5, attack_roll=10,
+        effective_ocv=8, effective_dcv=5, attack_roll=10, blocked=False
     )
 
     result = statuses_for(s5, "bob")

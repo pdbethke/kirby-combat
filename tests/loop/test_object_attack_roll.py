@@ -350,7 +350,7 @@ def test_a_man_in_a_grab_is_half_ocv_at_an_object():
     _, plain = _resolve(session, action, Dice(face=6, queue=[HIT]))
     held, _ = Grab.declare_and_resolve(
         session, attacker_id="mark", target_id="shooter", attacker_str=20,
-        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3, blocked=False)
     assert Grab.is_grabbed(held, "shooter")[0]
     after, row = _resolve(held, action, Dice(face=6, queue=[HIT]))
     assert plain["effective_ocv"] == OCV
@@ -461,7 +461,7 @@ def test_flashed_and_held_is_ocv_0_at_an_object_not_minus_4():
     action = _offer(session, "attack_construct", "door")
     held, _ = Grab.declare_and_resolve(
         session, attacker_id="grabber", target_id="shooter", attacker_str=20,
-        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3, blocked=False)
     assert Grab.is_grabbed(held, "shooter")[1] == "grabber"
     after, row = _resolve(held, action, Dice(face=6, queue=[MISS]))
     assert row["range_penalty"] == 0 and row["size_ocv"] == 0
@@ -480,7 +480,7 @@ def test_flashed_and_held_is_ocv_0_at_a_man_not_minus_4():
     session = _flashed(_fight3(), "shooter")
     held, _ = Grab.declare_and_resolve(
         session, attacker_id="grabber", target_id="shooter", attacker_str=20,
-        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3, blocked=False)
     shooter = held.combatants["shooter"]
     attack = AttackInput(
         attacker=shooter, target=held.combatants["mark"],

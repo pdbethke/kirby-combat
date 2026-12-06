@@ -47,7 +47,8 @@ def _fist(c):
     return c
 
 
-def _fight(*, mark_at: float = 1.0, mark=None, attacker=None):
+def _fight(*, mark_at: float = 1.0, mark=None, attacker=None,
+           template=TEMPLATE):
     """``a`` at the origin, ``d`` ``mark_at`` metres off, and ``g`` beside
     ``d``, who can take hold of either of them."""
     scene = scene_with({"a": (0.0, 0.0, 0.0), "d": (mark_at, 0.0, 0.0),
@@ -56,7 +57,7 @@ def _fight(*, mark_at: float = 1.0, mark=None, attacker=None):
         id="s", combatants=[attacker or fighter("a", side=VILLAINS, dex=30),
                             mark or fighter("d", side=HEROES),
                             fighter("g", side=VILLAINS)],
-        scene=scene, template=TEMPLATE, dice_roller=Dice(face=3),
+        scene=scene, template=template, dice_roller=Dice(face=3),
     ).start())
 
 
@@ -228,10 +229,18 @@ def test_a_grab_at_a_stunned_man_reads_his_half_dcv():
 
 def test_a_held_man_grabbing_a_third_folds_the_minus_1_before_the_halving():
     """a is held by g and grabs d: (9 - 1) / 2 = 4 OCV (6E2 p.66), against
-    d's full 5. It was 9 - 1 = 8."""
+    d's full 5. It was 9 - 1 = 8. By default a Grabbed man may not Grab at
+    all (codex p.68) and is not offered it (tests/loop/
+    test_grappling_by_the_book.py); this is the GM-permitted case, resolved
+    from a hand-built offer."""
+    from kirby_combat.enumeration import LegalAction
+
     session = _hold(_fight(), grabber="g", held="a")
-    out = resolve_chosen(session, session.combatants["a"],
-                         _offer(session, "a", "grab", "d"),
+    assert not [o for o in _situation_for(session, "a").menu if o.kind == "grab"]
+    grab = LegalAction(action_id="grab:d", kind="grab", target_id="d",
+                       power_xmlid="GRAB", power_name="Grab",
+                       summary="GM-permitted Grab")
+    out = resolve_chosen(session, session.combatants["a"], grab,
                          template=TEMPLATE, roller=Dice(face=3))
     row = _grab_row(out.session)
     assert (row["effective_ocv"], row["effective_dcv"]) == (4, 5)

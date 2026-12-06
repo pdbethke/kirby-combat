@@ -766,6 +766,11 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     from kirby_combat.loop.resolvers import menu_to_hit
 
     menu = menu_to_hit(session, actor, menu)
+    # A GRABBED MAN uses no maneuver but Strike (6E2 codex p.68's default).
+    if Grab.is_grabbed(session, actor_id)[0]:
+        from kirby_combat.enumeration import held_man_menu
+
+        menu = held_man_menu(menu)
     if partners:
         partner_ids = {c.id for c in partners}
         aimed = [a for a in menu if a.target_id in partner_ids]

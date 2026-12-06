@@ -77,7 +77,7 @@ def _knock_out(session, cid):
 def _grabbed(session):
     s, _ = Grab.declare_and_resolve(
         session, attacker_id="mark", target_id="bot", attacker_str=20,
-        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3, blocked=False)
     assert Grab.is_grabbed(s, "bot")[0]
     return s
 

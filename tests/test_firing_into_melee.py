@@ -129,7 +129,7 @@ def _fight(*, firing_into_melee: bool):
         template=template, dice_roller=RandomRoller(seed=2)).start()
     s, _ = Grab.declare_and_resolve(
         s, attacker_id="doc", target_id="frank", attacker_str=20,
-        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3, blocked=False)
     return s, template
 
 

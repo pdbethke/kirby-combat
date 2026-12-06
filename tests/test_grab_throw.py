@@ -43,7 +43,7 @@ def _grab(s, *, attacker_ocv=8, target_dcv=5, attack_roll=10,
         # other addition (RULING F14, `resolvers._resolve_grab`); this
         # helper keeps the sheet-number arithmetic its tests are written in.
         effective_ocv=attacker_ocv + GRAB_OCV_MODIFIER, effective_dcv=target_dcv,
-        attack_roll=attack_roll,
+        attack_roll=attack_roll, blocked=False
     )
 
 
@@ -95,7 +95,7 @@ def test_grab_applies_minus_1_ocv_penalty():
     # inside would make no difference here, so also check a roll on the line.
     _, result = Grab.declare_and_resolve(
         _session(), attacker_id="alice", target_id="bob", attacker_str=30,
-        target_str=15, effective_ocv=7, effective_dcv=7, attack_roll=11)
+        target_str=15, effective_ocv=7, effective_dcv=7, attack_roll=11, blocked=False)
     assert (result.effective_ocv, result.hit) == (7, True)   # 7+11-11 = 7
 
 

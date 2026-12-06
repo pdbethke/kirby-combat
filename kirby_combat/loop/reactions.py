@@ -81,6 +81,8 @@ REACTABLE_KINDS = frozenset({
     "throw_object", "move_strike", "reposition_strike",
     "rapid_fire", "multiple_attack", "sweep",
     "autofire", "autofire_spray", "flash", "entangle",
+    # A Grab is an Attack Roll a Block works against (6E2 codex p.59).
+    "grab",
 })
 
 

@@ -152,6 +152,12 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
     """
     if result is None or getattr(result, "to_hit", None) is None:
         return session, result
+    # A RANGED attack's rule (6E2 codex p.45), as its penalty is
+    # (`person_attack_input`): a fist that misses does not strike the man
+    # in the hold beside his target.
+    power = getattr(action, "_attack_view", None)
+    if power is None or not power.is_ranged:
+        return session, result
     cover = _melee_cover(session, actor, session.combatants.get(
         action.target_id), template)
     if not cover.applies or cover.other_body not in session.combatants:
@@ -285,7 +291,11 @@ def person_attack_input(session, actor, target, power, *, template, dice,
         # man you could simply shoot. 6E2 p.66 (codex p.68) prices it.
         grab_ocv_factor=grab.ocv_factor,
         grab_dcv_factor=grab.dcv_factor,
-        melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty,
+        # FIRING into melee: a RANGED attack's Behind Cover penalty (6E2
+        # codex p.45). A punch or a Grab at a man in a hold pays none; this
+        # charged a fist and a Grab the -2 (size-rereview4.md I-B).
+        melee_cover_ocv=(_melee_cover(session, actor, target, template).ocv_penalty
+                         if power.is_ranged else 0),
         shots_fired=1,
     )
 
@@ -1149,6 +1159,12 @@ def _resolve_grab(
         session, actor, target, actor.str_strike_view(), template=template,
         dice=DiceValues(to_hit=rolled), ocv_modifier=GRAB_OCV_MODIFIER)
     session_after, folded = fold_with_surprise(session, attack, HTH, roller)
+    # A BLOCK WORKS AGAINST A GRAB (6E2 codex p.59), rolled against the
+    # grabber's OCV as his Grab modifies it, as at the attack door.
+    from kirby_combat.actions.reactive.blocking import try_block
+
+    session_after, block = try_block(session_after, folded, template,
+                                     combat_type=HTH, roller=roller)
     to_hit = resolve_to_hit(folded, template)
 
     new_session, result = Grab.declare_and_resolve(
@@ -1159,6 +1175,7 @@ def _resolve_grab(
         effective_ocv=int(to_hit.effective_ocv),
         effective_dcv=int(to_hit.effective_dcv),
         attack_roll=sum(rolled),
+        blocked=block is not None and block.success,
     )
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,

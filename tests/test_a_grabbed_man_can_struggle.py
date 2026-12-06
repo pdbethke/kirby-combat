@@ -98,7 +98,7 @@ def _fight():
     s, _ = Grab.declare_and_resolve(
         s, attacker_id="doc", target_id="frank",
         attacker_str=10, target_str=20, effective_ocv=8, effective_dcv=0,
-        attack_roll=3)
+        attack_roll=3, blocked=False)
     return s
 
 
