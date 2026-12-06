@@ -192,7 +192,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     if kind == "RecoveryTaken":
         assert isinstance(event, RecoveryTaken)
-        # 6E2 p.129's Recovery and p.129's free Post-Segment 12 Recovery,
+        # 6E2 p.129's Recovery and its free Post-Segment 12 Recovery,
         # both of them. The event has carried the two numbers in typed
         # fields since it was written and the STUN and END were put back
         # on the combatant BESIDE it, by `Encounter.advance_segment` and

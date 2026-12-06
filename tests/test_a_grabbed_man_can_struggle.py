@@ -42,7 +42,7 @@ def test_a_grabbed_man_may_struggle():
 
 
 def test_both_the_casual_and_the_full_attempt_are_offered():
-    """6E2 p.62 gives the victim a Casual STR roll immediately, and a
+    """6E2 p.64 gives the victim a Casual STR roll immediately, and a
     full-STR attempt costs the Phase. They are different prices and the
     chooser must be able to pick either."""
     ids = {a.action_id for a in _escapes("doc")}

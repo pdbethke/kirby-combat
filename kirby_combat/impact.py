@@ -166,7 +166,7 @@ def impact_damage(session, target_id: str, dice: int, *, roller, template,
 
     Returns the session and a payload, which carries `stunned` when this
     damage on its own beat his CON (each instance of damage is checked on
-    its own, 6E2 p.103). ``halved`` is a save that halves the damage TAKEN
+    its own, 6E2 p.104). ``halved`` is a save that halves the damage TAKEN
     (6E1 p.66's Breakfall against a fall), applied after defenses.
     """
     from kirby_combat.adjustments import adjusted_con

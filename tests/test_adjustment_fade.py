@@ -4,7 +4,7 @@
 was written. `apply_event` passes it through. `session/effects.py` folds it.
 And a grep for `AdjustmentFaded(` found ONLY the class definition -- nothing
 ever constructed one, so an Aid or a Drain applied in this engine lasted
-forever, where 6E1 p.131 and p.137 say both fade at Active Points per Turn.
+forever, where 6E1 p.168 and p.195 say both fade at Active Points per Turn.
 
 The same "class + reducer exist, emitter does not" shape as the Krackle
 `RecoveryTaken` finding, and the same reason it went unnoticed: a fold with
@@ -67,7 +67,7 @@ def _wrap_turn(session, turns: int = 1):
 # ---- It fades at all ----
 
 def test_an_aid_fades_by_its_rate_each_turn():
-    """6E1 p.131 -- 5 Active Points per Turn by default."""
+    """6E1 p.168 -- 5 Active Points per Turn by default."""
     session = _apply(_session(), "alice", +12)
     assert adjustment_delta(session, "alice", "STUN") == 12
 

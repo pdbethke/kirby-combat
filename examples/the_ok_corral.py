@@ -220,7 +220,7 @@ def state_the_weapon_groups(session):
     return session
 
 
-#: WHAT EACH MAN'S ARMOR COVERS, by Hit Location name (6E2 p.108; RULING,
+#: WHAT EACH MAN'S ARMOR COVERS, by Hit Location name (6E2 p.110; RULING,
 #: Peter, 2026-12-03). Money armor bought with Requires A Roll (6E1 p.392)
 #: counts only on a hit to a covered location, and a MONEY fight using Hit
 #: Locations refuses to step until it is stated. Nobody at the corral wears

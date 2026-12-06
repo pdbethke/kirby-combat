@@ -127,7 +127,7 @@ def _dice_rolled(attack: AttackInput) -> dict[str, list[int]]:
 def _impact_stunned(landed: dict) -> bool:
     """Did a Knockback impact or a fall, on its own, beat his CON?
 
-    Every impact is its own instance of damage (6E2 p.103), so each wall he
+    Every impact is its own instance of damage (6E2 p.104), so each wall he
     went through counts, not only the one that stopped him or the ground."""
     kb = landed.get("knockback") or {}
     footing = landed.get("footing") or {}
@@ -893,7 +893,7 @@ def resolve_attack_in_session(
     check_aim(session, attack, template)
     result = resolve_attack(attack, template)
 
-    # ARMOR COVERS WHAT IT COVERS (6E1 p.392, 6E2 p.108), MONEY fights: once
+    # ARMOR COVERS WHAT IT COVERS (6E1 p.392, 6E2 p.110), MONEY fights: once
     # the attack has hit, and where, each rolled money defense he has on
     # counts or is off for this hit (by its stated coverage, or a 3d6 drawn
     # here when Hit Locations are off), and the pure resolver is asked again
@@ -1046,7 +1046,7 @@ def resolve_attack_in_session(
         wounded = {**wounded, _FELL: sorted(set(wounded[_FELL]) | set(landed[_FELL]))}
     landed.update(wounded)
     # A Knockback impact or a fall is damage of its own, checked against
-    # CON on its own (6E2 p.103): it can Stun a man the blow did not.
+    # CON on its own (6E2 p.104): it can Stun a man the blow did not.
     if (_impact_stunned(landed) and "Stunned" not in status_changes):
         status_changes = [*status_changes, "Stunned"]
         result = _replace(result, status_changes=status_changes)
@@ -1174,7 +1174,7 @@ def resolve_attack_in_session(
         # must halve these (fix round 1, review M6).
         "damage_counted_half_dice": (list(result.damage.half_dice_at)
                                      if result.damage is not None else []),
-        # WHAT EACH ROLLED MONEY DEFENSE DID (6E1 p.392, 6E2 p.108): its id,
+        # WHAT EACH ROLLED MONEY DEFENSE DID (6E1 p.392, 6E2 p.110): its id,
         # the location or the 3d6 total and the roll it needed, and whether
         # it counted. Empty when none was judged (`armor_coverage`).
         "armor": armor_rows,

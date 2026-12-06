@@ -146,7 +146,7 @@ def test_block_raises_a_block_and_rolls_nothing_yet():
 
 
 def test_presence_attack_produces_an_effect_not_damage():
-    """6E2 p.127 -- a Presence Attack changes what a target is willing to
+    """6E2 p.135 -- a Presence Attack changes what a target is willing to
     do. No STUN or BODY moves."""
     before, resolved = _resolve(_action("presence_attack"))
     assert resolved.result.effect
@@ -433,7 +433,7 @@ def test_a_dispel_that_names_no_power_of_the_target_refuses():
 
 
 def test_a_group_presence_attack_is_ONE_roll_judged_against_each_target():
-    """6E2 p.127 -- a Presence Attack is an effect on those who witness it,
+    """6E2 p.135 -- a Presence Attack is an effect on those who witness it,
     so the group version is the same terrifying moment measured against
     each PRE, not a fresh roll per victim."""
     session = CombatSession.create(

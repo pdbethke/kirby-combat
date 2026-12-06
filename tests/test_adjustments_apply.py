@@ -104,7 +104,7 @@ def test_aiding_ocv_raises_the_effective_ocv():
 
 
 def test_the_adjustment_applies_BEFORE_a_halving_not_after():
-    """An Adjustment changes the CHARACTERISTIC (6E1 p.131/p.139), so a
+    """An Adjustment changes the CHARACTERISTIC (6E1 p.135), so a
     Stunned character with a Drained DCV is halved on the already-lowered
     value. 8 -> 4 Drained -> 2 Stunned; halving first would give 4 -> 1."""
     from kirby_combat.actions.recording import resolve_attack_in_session

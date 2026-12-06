@@ -1,7 +1,7 @@
 """Mental combat pipeline — OMCV vs DMCV to-hit.
 
 Parallel to kirby_combat.resolution.to_hit but uses OMCV/DMCV and does not
-apply range penalties or line-of-sight gating by default (6E1 pg 105).
+apply range penalties or line-of-sight gating by default (6E1 p.148).
 Specific limitations (e.g., "Requires LoS") are applied by the caller.
 """
 from __future__ import annotations

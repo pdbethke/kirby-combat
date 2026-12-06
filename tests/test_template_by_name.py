@@ -21,7 +21,7 @@ def test_the_superheroic_name_is_the_default_template():
 
 
 def test_the_heroic_name_is_the_heroic_template():
-    """Not the same fight: hit locations on, END tracked (6E2 p.98/p.131)."""
+    """Not the same fight: hit locations on, END tracked (6E2 p.108/p.131)."""
     heroic = CombatTemplate.by_name("6e-heroic")
     assert heroic is RAW_HEROIC
     assert heroic.use_hit_locations and heroic.manage_endurance

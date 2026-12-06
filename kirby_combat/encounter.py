@@ -313,7 +313,7 @@ def _apply_adjustment_fade(session: "CombatSession") -> "CombatSession":
     forever. Exactly the "class + reducer exist, emitter does not" shape as
     the Krackle ``RecoveryTaken`` finding.
 
-    6E1 p.131 (Aid) and p.137 (Drain): the effect fades at a rate of Active
+    6E1 p.168 (Aid) and p.195 (Drain): the effect fades at a rate of Active
     Points per Turn --- 5 by default, carried on the ``AdjustmentApplied``
     that started it, so a power with a bought-up fade rate keeps its own.
 
@@ -751,7 +751,7 @@ class Encounter:
 
             # ORDERING: Recovery, then the Adjustment fade, then the
             # SegmentAdvanced that closes the Turn. Both belong to the Turn
-            # that is ENDING -- 6E1 p.131's fade is "per Turn", and logging
+            # that is ENDING -- 6E1 p.139's fade is "per Turn", and logging
             # them before the advance keeps a replayer's "what Turn did this
             # happen in" answer on the Turn they happened in, exactly as the
             # RecoveryTaken ordering note above requires.

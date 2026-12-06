@@ -101,7 +101,7 @@ def test_draining_the_attackers_ocv_lowers_what_he_rolls_with():
 
 def test_aiding_the_attackers_ocv_raises_it():
     """The same seam, signed the other way -- an Aid is not a special case
-    (6E1 p.131)."""
+    (6E1 p.135)."""
     session = _fight()
     base = int(session.combatants["brute"].ocv)
     session = _adjust(session, "brute", "OCV", +3)
@@ -140,7 +140,7 @@ def test_a_drain_cannot_take_a_cv_below_zero():
 def test_a_drain_is_applied_exactly_once():
     """ONE FOLD. For a week there were two: `cv_modifiers.effective_ocv_for`
     (which applies the Adjustment to the BASE, before any factor, per 6E1
-    p.133/p.139) and a second `resolvers._adjustment_cv_delta` added on top.
+    p.135) and a second `resolvers._adjustment_cv_delta` added on top.
     Only one of them was ever called, so the double never fired -- but two
     folds for one rule is how it fires later. `_adjustment_cv_delta` is
     deleted and the attack path reads `effective_*_for`.

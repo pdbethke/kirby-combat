@@ -1583,7 +1583,7 @@ def _throw_grabbed(session, actor, action: LegalAction, *, template, roller):
     - ACROBATICS at -3 keeps his feet (p.83), rolled as the Throw is made,
       like Breakfall; it does not stop the damage, and a fall off an edge
       still lands him prone.
-    - A FALL OFF AN EDGE is checked against CON on its own (6E2 p.103), on
+    - A FALL OFF AN EDGE is checked against CON on its own (6E2 p.104), on
       a row of its own (`throw_effects.record_landing`).
     """
     from dataclasses import replace as _replace
@@ -1937,7 +1937,7 @@ def _resolve_release_held(
     )
 
 
-#: Half-width of a placed Darkness field, in metres. A JUDGEMENT: 6E1 p.138
+#: Half-width of a placed Darkness field, in metres. A JUDGEMENT: 6E1 p.186
 #: sizes the field from the power's Area Of Effect, which a synthetic offer
 #: does not carry, and this is the smallest square that meaningfully occludes.
 DARKNESS_HALF_WIDTH_M = 2.0
@@ -2016,7 +2016,7 @@ def _resolve_turn_invisible(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Invisibility on (6E1 p.241)."""
+    """Invisibility on (6E1 p.239)."""
     from kirby_combat.switched_powers import Switched
 
     return _turn_on(session, actor, action, Switched.INVISIBLE, template, roller=roller)
@@ -2037,7 +2037,7 @@ def _resolve_darkness_zone(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Darkness (6E1 p.138): put a field on the scene that blocks a Sense Group.
+    """Darkness (6E1 p.186): put a field on the scene that blocks a Sense Group.
 
     ``Darkness.place`` owns the Attack Roll and the construct, including the
     one-zone-per-Sense-Group rule its docstring insists on. This contributes
@@ -2099,7 +2099,7 @@ def _resolve_grab_escape(
     never been called by anything --- the escape ladder was keyed to
     Entangle, so a grabbed man was offered no escape at all.
 
-    A CASUAL attempt is half STR (6E2 p.62 gives the victim one
+    A CASUAL attempt is half STR (6E2 p.64 gives the victim one
     immediately, at no cost to his action); a full attempt spends the
     Phase and uses all of it.
     """
@@ -3006,7 +3006,7 @@ def _maneuver_attack(
         session, attack, template, action_type=action_type,
         roller=roller,
         # HAND-TO-HAND, and said so rather than derived. Trip (6E2 p.83)
-        # and Disarm (p.63) are hand-to-hand maneuvers; the power on the
+        # and Disarm (p.60) are hand-to-hand maneuvers; the power on the
         # offer is only a damage handle and may well be a ranged one, which
         # would put them on p.7's Ranged row -- OCV to ZERO rather than
         # halved. A2's helper hard-coded the HTH row for exactly this
@@ -3590,7 +3590,7 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
 
 
 def _multi_attack(session, actor, action, *, template, roller, sweep: bool):
-    """Sweep (6E2 p.54) and Multiple Attack (6E2 p.69): several targets in
+    """Sweep and Multiple Attack (6E2 p.73-74, both Multiple Attacks in 6E): several targets in
     one Phase at a widening OCV penalty, and half DCV for the whole Phase.
 
     Identical arithmetic --- `Sweep.compute` delegates to
@@ -3650,7 +3650,7 @@ def _resolve_sweep(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Sweep --- a hand-to-hand Multiple Attack (6E2 p.54)."""
+    """Sweep --- a hand-to-hand Multiple Attack (6E2 p.73)."""
     return _multi_attack(session, actor, action, template=template, roller=roller, sweep=True)
 
 
@@ -3659,7 +3659,7 @@ def _resolve_multiple_attack(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Multiple Attack --- the ranged form (6E2 p.69)."""
+    """Multiple Attack --- the ranged form (6E2 p.73)."""
     return _multi_attack(session, actor, action, template=template, roller=roller, sweep=False)
 
 
@@ -3775,7 +3775,7 @@ def _climb(session, actor, action: LegalAction, *, fast: bool, roller, template)
                                template=template, caused_by=actor.id)
     payload.update({"fall": landed, FELL: [actor.id],
                     # The fall's damage is checked against CON like any
-                    # other (6E2 p.103); the row names him so the Stun fold
+                    # other (6E2 p.104); the row names him so the Stun fold
                     # can read it.
                     "target_id": actor.id,
                     "status_changes": ["Stunned"] if landed.get("stunned") else []})

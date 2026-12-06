@@ -51,7 +51,7 @@ def test_sweep_same_math_as_multiple_attack():
 
     NOTE: 6E has no Sweep maneuver --- it folded into Multiple Attack ---
     so `sweep` is a 5E name kept as a hand-to-hand framing. The engine's
-    "6E2 p.54" citation for it does not hold up; the arithmetic is
+    "6E2 p.56" citation for it does not hold up; the arithmetic is
     p.73's.
     """
     a = MultipleAttack.compute(base_ocv=8, num_targets=3)

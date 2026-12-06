@@ -177,7 +177,7 @@ MARTIAL_MANEUVERS: dict[str, MartialManeuver] = {
 
 # ---------------------------------------------------------------------------
 # Mental Power degree ladders — margin (effect_roll - target.EGO) thresholds.
-# 6E1 pg 101 (Mind Control), pg 116 (Telepathy), pg 109 (Mental Illusion).
+# 6E1 p.253 (Mind Control), p.297 (Telepathy), p.248 (Mental Illusion).
 # Each ladder maps margin -> tier name. Higher tiers strictly imply lower
 # tiers reached.
 # ---------------------------------------------------------------------------
@@ -201,7 +201,7 @@ def mind_control_degree(effect_roll_total: int, target_ego: int) -> str:
     return reached
 
 
-#: 6E1 p114 Telepathy degrees.
+#: 6E1 p297 Telepathy degrees.
 TELEPATHY_DEGREES: list[tuple[int, str]] = [
     (0, "surface_thoughts"),     # EGO+0:  current surface thoughts
     (10, "specific_memories"),   # EGO+10: specific memories on request

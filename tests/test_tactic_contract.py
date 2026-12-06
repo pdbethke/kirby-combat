@@ -16,7 +16,7 @@ def test_basis_distinguishes_advised_from_merely_permitted():
     # against a big incoming hit is judgement.
     block = Basis(mechanism="6E2 p57", judgement="a stopped hit beats a phase")
     assert block.is_raw is False
-    # Pushing is both defined and advised -- 6E2 p37 names it first of five.
+    # Pushing is both defined and advised -- 6E2 p39 names it first of five.
     push = Basis(mechanism="6E2 p133", doctrine="6E2 p39")
     assert push.is_raw is True
 

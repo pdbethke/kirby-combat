@@ -199,7 +199,7 @@ class VitalsChanged(BaseEvent):
 
     `reason` is for the reader, not the fold: "damage", "end_spent",
     "collapse". The rules-bearing losses have their own typed events and
-    keep them --- `RecoveryTaken` (6E2 p.129/p.129) and
+    keep them --- `RecoveryTaken` (6E2 p.129) and
     `BleedingSuffered` (6E2 p.107/p.113) both already carried their
     numbers in typed fields and both now fold through the same one door.
     """

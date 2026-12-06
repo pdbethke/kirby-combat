@@ -1,8 +1,8 @@
 """Telepathy — degree ladder, mental awareness gating.
 
-6E1 pg 116: Telepathy reads thoughts. Effect roll vs target's EGO determines
+6E1 p.297: Telepathy reads thoughts. Effect roll vs target's EGO determines
 how deep the reader can go. Target is unaware unless they have Mental
-Awareness (or are themselves a mentalist) per 6E1 p114.
+Awareness (or are themselves a mentalist) per 6E1 p151.
 
 Telepathy does not damage STUN/BODY.
 """
@@ -44,7 +44,7 @@ def resolve_telepathy(
     degree = telepathy_degree(total, target.ego)
 
     # Target only knows the telepath is poking around if they themselves are
-    # a mentalist or have explicit Mental Awareness (6E1 p114).
+    # a mentalist or have explicit Mental Awareness (6E1 p151).
     target_is_aware = bool(target.is_mentalist or target_has_mental_awareness)
 
     audit = [

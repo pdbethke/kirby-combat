@@ -118,7 +118,7 @@ def test_a_miss_leaves_the_object_whole():
 
 def test_a_small_object_is_harder_to_hit():
     """A barrel 0.6m across and 1m high is Small (1/2 human size): -2 OCV
-    (6E2 p.49). Shot from 4m, inside the 8m with no Range Modifier."""
+    (6E2 p.51). Shot from 4m, inside the 8m with no Range Modifier."""
     barrel = Furnishing(id="barrel", name="barrel",
                         polygon_xy=[(4, -0.3), (4.6, -0.3), (4.6, 0.3), (4, 0.3)],
                         height_m=1.0, pd=2, ed=2, body=4)

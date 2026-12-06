@@ -301,7 +301,7 @@ def darkness_personal_immunity(power) -> bool:
     """True if a DARKNESS power carries the Personal Immunity adder (XMLID
     ``PERSONALIMMUNITY`` on ``assigned_adders``; falls back to ``adders`` /
     free-text for synthetic stubs). Personal Immunity lets the creating
-    combatant perceive through their own Darkness (6E1 p138)."""
+    combatant perceive through their own Darkness (6E1 p186)."""
     adders = (getattr(power, "assigned_adders", None)
               or getattr(power, "adders", None) or [])
     for a in adders:

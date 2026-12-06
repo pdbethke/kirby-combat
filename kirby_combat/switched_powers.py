@@ -1,7 +1,7 @@
 """Powers a man switches on for himself and keeps up: Desolidification and
 Invisibility.
 
-Both are Constant personal powers (6E1 p.190 Desolidification, p.241
+Both are Constant personal powers (6E1 p.190 Desolidification, p.239
 Invisibility): nothing is aimed, nothing is left on the board. He turns one
 on, it stays on while he pays for it, and he turns it off. This module is
 the switch and the fold; what each one CHANGES lives with its rule

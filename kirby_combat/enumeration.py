@@ -923,7 +923,7 @@ ALL_ACTION_KINDS = frozenset({
     "drop_darkness", "drop_image",
     # Desolidification on and off (`desolidification`, 6E1 p.190; 6E2 p.18).
     "desolidify", "drop_desolid",
-    # Invisibility on and off (`switched_powers`, 6E1 p.241; 6E2 p.18).
+    # Invisibility on and off (`switched_powers`, 6E1 p.239; 6E2 p.18).
     "turn_invisible", "drop_invisible",
     "disengage",
     "dispel", "dodge", "drain", "entangle", "escape_attack", "escape_ego",
@@ -1310,7 +1310,7 @@ def enumerate_actions(
         except Exception:
             attack_powers = []
 
-    # A GRABBED MAN MAY STRUGGLE. 6E2 p.62: and he may at once try a Casual STR
+    # A GRABBED MAN MAY STRUGGLE. 6E2 p.64: and he may at once try a Casual STR
     # roll to get free. The ladder below is keyed to `physical_entangle` and
     # answers 6E1 p.215's Entangle only, so a man held by a Grab was offered no
     # escape at all --- while `Grab.escape` sat in the package unused, tie rule
@@ -2245,7 +2245,7 @@ def enumerate_actions(
         limitation_label=_limitation_label, sight=_sight,
     ))
     # PR-73: Block as a first-class declaration (not just abort).
-    # 6E1 p371: Block has -2 OCV penalty BUT successful Block grants
+    # 6E2 p57: Block has -2 OCV penalty BUT successful Block grants
     # +1 OCV initiative bonus next phase against the blocked attacker.
     # Useful as a defensive setup when expecting a specific incoming.
     # Block reaches `mark_aborting` too (see `recording.py`), so it wears
@@ -2415,7 +2415,7 @@ def enumerate_actions(
                 ),
             ))
     # PR-18: Hold action — declare a held action to react when a
-    # trigger fires. Phase is consumed on declare per 6E1 p376. Useful
+    # trigger fires. Phase is consumed on declare per 6E2 p20. Useful
     # when no current target deserves the attack but an ally is about
     # to act, OR when waiting for an enemy to leave cover.
     if alive_enemies:

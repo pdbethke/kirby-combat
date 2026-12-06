@@ -4,7 +4,7 @@ Through the wall (6E2 p.116), Double Knockback (6E1 p.334), Does Knockback
 (6E1 p.333), underwater (6E2 p.115, p.168), Clinging (6E1 p.182), Rolling
 With The Punch (6E2 p.88), the Thrower acting first and the Acrobatics roll
 to keep one's feet (6E2 p.82-83), a Thrown man's fall checked for Stun on
-its own (6E2 p.103), and the climbing penalties (6E2 p.46-47). Each goes
+its own (6E2 p.104), and the climbing penalties (6E2 p.46-47). Each goes
 through `resolve_chosen` or `run_phase(on_unresolvable="raise")`, and each
 fails on origin/main.
 """
@@ -119,7 +119,7 @@ def test_a_wagon_he_shatters_goes_entirely_and_he_flies_on():
 
 
 def test_a_wall_he_goes_through_can_stun_him_on_its_own():
-    """6E2 p.103: each instance of damage is checked against CON on its own.
+    """6E2 p.104: each instance of damage is checked against CON on its own.
     8d6 of sixes going through the fence is 48 STUN over CON 35; the
     Breakfall afterwards takes nothing away from that."""
     wall = Wall(id="w", name="board fence", segment=(Position(14, 0, 0), Position(14, 100, 0)),
@@ -307,7 +307,7 @@ def test_acrobatics_at_minus_three_keeps_his_feet():
 def test_a_thrown_mans_fall_can_stun_him_on_its_own():
     """Thrown off a 20m roof: the Throw's 1d6 of ones does nothing, the 10d6
     fall (6E2 p.140) of sixes beats CON 35 alone -- its own instance of
-    damage (6E2 p.103) -- and he is Stunned."""
+    damage (6E2 p.104) -- and he is Stunned."""
     roof = _ground(0, 14, 20.0, sid="roof")
     scene = _scene(surfaces=[_ground(), roof], a=Position(10, 10, 20),
                    t=Position(11, 10, 20))

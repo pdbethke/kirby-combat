@@ -442,7 +442,7 @@ def test_a_grab_that_lands_replaces_its_dcv_penalty():
     # HKA (6E2 p.97 Damage Class Table; STR added as to an HKA, p.91).
     ("Killing Strike", 1, True, False, "killing", False),
     # Nerve Strike: 4 DC + 1 Extra = 5 DC of NND = 2 1/2d6, no STR
-    # (6E2 p.99: an NND DC is 1/2d6; p.99: NND strikes add no damage).
+    # (6E2 p.97: an NND DC is 1/2d6; p.99: NND strikes add no damage).
     ("Nerve Strike", 2, True, False, "normal", True),
     ("Choke Hold", 2, True, False, "normal", True),
 ])

@@ -660,7 +660,7 @@ def resolve_damage_over_time_use(session, attack, template, *, roller,
     check_aim(session, folded, template)
     to_hit = resolve_to_hit(folded, template)
     # WHERE IT LANDED, ITS ARMOR IS JUDGED, ONCE (RULING R19, controller
-    # 2026-12-03; 6E1 p.392, 6E2 p.108): every dose reads this row's answer
+    # 2026-12-03; 6E1 p.392, 6E2 p.110): every dose reads this row's answer
     # back (`armor_coverage.landing_rows`) and draws no dice.
     armor_rows: list[dict] = []
     if to_hit.hit and _judged_here(session, folded.target):

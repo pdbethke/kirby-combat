@@ -430,7 +430,7 @@ def test_nothing_is_clamped_in_either_direction():
 
 
 def test_recovery_taken_gives_the_stun_and_end_back():
-    """6E2 p.129 / p.129. The event has carried both numbers in typed
+    """6E2 p.129. The event has carried both numbers in typed
     fields since it was written; nothing applied them."""
     session = _session()
     session = apply_event(session, _event(

@@ -22,7 +22,7 @@ unbuilt, each from the book:
 
 3. THE FALL'S OWN STUN CHECK. A Thrown man who leaves an edge falls
    (`impact.fall`), and that damage is an instance of its own, checked
-   against CON on its own (6E2 p.103). The Throw's row was already written
+   against CON on its own (6E2 p.104). The Throw's row was already written
    when he fell, so the landing gets a row of its own (`record_landing`)
    that names him and says whether it Stunned him --- the row
    `statuses._is_stunned` folds.
@@ -103,7 +103,7 @@ def keep_feet_roll(session: "CombatSession", thrown_id: str, *, roller) -> dict 
 def record_landing(session: "CombatSession", *, thrower_id: str, thrown_id: str,
                    landed: dict[str, Any], declaration_event_id: str) -> "CombatSession":
     """The row for a Thrown man's fall: what it did, and whether it Stunned
-    him on its own (6E2 p.103)."""
+    him on its own (6E2 p.104)."""
     from kirby_combat.session.apply import apply_event
     from kirby_combat.session.events import ActionResolved, make_author_engine
 

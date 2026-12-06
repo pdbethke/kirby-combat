@@ -47,7 +47,7 @@ def test_supported_on_ground_default():
 
 
 def test_falling_damage_formula_6e_one_d6_per_2m():
-    # HERO 6E1 pg 432: 1d6 per 2m fallen, normal damage vs PD.
+    # HERO 6E2 p.140: 1d6 per 2m fallen, normal damage vs PD.
     assert compute_falling_damage(fall_distance_m=2) == 1
     assert compute_falling_damage(fall_distance_m=4) == 2
     assert compute_falling_damage(fall_distance_m=10) == 5

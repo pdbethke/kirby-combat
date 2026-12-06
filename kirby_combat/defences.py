@@ -123,7 +123,7 @@ _AREA = frozenset({Defence.DIVE_FOR_COVER, Defence.SPACING, Defence.DISTANCE,
 #: Flash: cover that blocks sight, or distance (6E1 p.226; the answers are
 #: a RULING).
 _FLASH = frozenset({Defence.COVER, Defence.DISTANCE})
-#: Darkness: step out of it (6E1 p.138; the answer is a RULING).
+#: Darkness: step out of it (6E1 p.186; the answer is a RULING).
 _DARKNESS = frozenset({Defence.MOVE_OUT})
 #: Mental, against DMCV, where range applies (6E1 p.148; DMCV is untouched by
 #: Dodge or Block). RULING: LOS-only powers have no range to open.

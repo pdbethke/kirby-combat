@@ -39,7 +39,7 @@ def test_a_ranged_attack_with_no_metres_is_ranged_to_the_construct_offers():
 
 def test_build_attack_power_needs_the_wielders_str():
     """`_build_attack_power`'s STR had a default of 0: a caller that forgot
-    it got a STR-using attack with none of his STR added (6E2 p.97: STR
+    it got a STR-using attack with none of his STR added (6E2 p.100: STR
     adds to the damage of an attack that uses it). It is required, by
     keyword."""
     import inspect

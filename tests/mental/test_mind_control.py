@@ -1,4 +1,4 @@
-"""Mind Control — degree ladder + EGO+N rolls. 6E1 pg 101."""
+"""Mind Control — degree ladder + EGO+N rolls. 6E1 p.253."""
 import pytest
 
 from kirby_combat.mental.mind_control import (

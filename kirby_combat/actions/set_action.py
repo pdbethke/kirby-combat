@@ -1,4 +1,4 @@
-"""Set — +1 OCV on next ranged attack (6E2 pg 75).
+"""Set — +1 OCV on next ranged attack (6E2 p.79).
 
 Named set_action.py to avoid shadowing Python's built-in `set`.
 """
