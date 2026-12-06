@@ -1293,43 +1293,49 @@ def _resolve_move_through(
 
 
 @resolves("rapid_fire")
-def _resolve_rapid_fire(
+def _resolve_multiple_attack_at_one_target(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Rapid Fire (6E2 p.73): several shots this Phase at a widening penalty.
+    """A Multiple Attack at ONE target with one attack (6E2 p.75-76).
 
-    The shot count comes from the OFFER (6E2 p.75 and enumeration both say
-    three), not from a constant here -- see `_offer_count`.
+    THE OFFER KIND IS `rapid_fire`, a stored name kept for the logs and the
+    seats that read it; the 6E maneuver is Multiple Attack, which 6E2 p.75
+    lets a man make at a single target with a single attack. Its rules are
+    Multiple Attack's (review I2, fix round 1):
+    - THE PENALTY IS FLAT (6E2 p.75-76): (N-1) x -2 on EVERY Attack Roll;
+      p.76's example is three shots at one man, each at -4. This used a
+      0/-2/-4 ladder, the first shot free.
+    - A MISS ENDS IT (6E2 p.75): every remaining attack automatically
+      misses. It ran on after a miss.
+
+    The shot count comes from the OFFER (`_offer_count`).
     """
-    from kirby_combat.actions.rapid_fire import RapidFire
+    from kirby_combat.actions.multiple_attack import MultipleAttack
 
     if getattr(action, "targets_construct", False):
-        return _rapid_fire_at_construct(
+        return _multiple_attack_at_construct(
             session, actor, action, template=template, roller=roller,
         )
     target = session.combatants.get(action.target_id)
     if target is None:
         raise UnresolvableAction(action.kind, action.action_id)
 
-    # THE MENU'S OWN COUNT. The offer's summary promises three shots and
-    # its action_id carries the number; the first version of this resolver
-    # hardcoded two, so the menu advertised one thing and the engine fired
-    # another. Reading it back is the same discipline Spread uses.
-    outcome = RapidFire.compute(
+    outcome = MultipleAttack.compute(
         base_ocv=int(actor.combat_stats().ocv),
-        num_shots=_offer_count(action, default=RAPID_FIRE_SHOTS),
+        num_targets=_offer_count(action, default=ONE_TARGET_ATTACKS),
     )
-    # Every shot at the SAME target -- that is what distinguishes Rapid Fire
-    # from a Multiple Attack, which spreads its shots across enemies.
+    # Every attack at the SAME target, which 6E2 p.75 allows.
     new_session, results = _resolve_shots(
         session, actor, action, template=template, roller=roller,
         targets=[target] * len(outcome.per_shot_ocv),
         per_shot_ocv=list(outcome.per_shot_ocv),
+        stop_on_miss=True,
     )
     new_session = _record_outcome(new_session, actor, action, {
         "kind": action.kind, "target_id": action.target_id,
         "shot_ocvs": list(outcome.per_shot_ocv),
+        "shots_taken": len(results),
         "hits": sum(1 for _t, r in results if r.hit),
         "stun_dealt": sum(r.stun_dealt for _t, r in results),
     })
@@ -1339,96 +1345,93 @@ def _resolve_rapid_fire(
     )
 
 
-def _rapid_fire_at_construct(
-    session: "CombatSession", actor, action: LegalAction, *,
-    template: "CombatTemplate", roller,
-) -> ResolvedAction:
-    """Rapid Fire at a wall, a door, a crate: the offer enumeration makes.
-
-    It was offered (`rapid_fire:<obj_id>:...:3`) and this resolver looked
-    the target up among the COMBATANTS, where no wall lives, so every one
-    raised: 34--46 skipped Phases per 20 random fights.
-
-    The SAME object rule as a single shot (`_resolve_attack_construct`,
-    6E2 p.172): each shot rolls its own BODY and the object's defense comes
-    off EACH shot, which is what makes a burst shred soft cover and barely
-    chip steel (`apply_autofire_to_construct`). Shots stop once it falls.
-
-    EACH SHOT ROLLS TO HIT (6E2 p.172 via `object_attack_roll`, the single
-    shot's roll), at its own step of the Rapid Fire ladder (6E2 p.73), as
-    each shot at a man does through `_resolve_shots`. A miss rolls no damage;
-    a hit rolls its damage straight after its to-hit dice. A miss does not
-    end the sequence, which is the person door's reading too
-    (`_resolve_shots` without ``stop_on_miss``).
-    """
-    from kirby_combat.actions.rapid_fire import RapidFire
+def _object_aimed_at(session, actor, action: LegalAction):
+    """The object this offer is aimed at, as it stands now, or None when it
+    has already fallen (the caller fires into the rubble). Refuses an offer
+    that never named an object, carries no attack, or names one with no
+    geometry: offered means resolvable (review M2), and enumeration offers
+    no object without geometry."""
     from kirby_combat.constructs import constructs_in
-    from kirby_combat.models import DiceValues
-    from kirby_combat.resolution.object_damage import apply_autofire_to_construct
 
     scene = session.scene
     construct = next(
         (c for c in (constructs_in(scene, session=session) if scene is not None else [])
-         if getattr(c, "obj_id", None) == action.target_id),
+         if c.obj_id == action.target_id),
         None,
     )
-    power = action._attack_view
-    if construct is None and power is not None:
-        return _fired_into_rubble(session, actor, action)
-    if construct is None or power is None:
+    if action._attack_view is None:
         raise UnresolvableAction(action.kind, action.action_id)
+    if construct is not None and not construct.has_geometry:
+        raise UnresolvableAction(action.kind, action.action_id)
+    return construct
 
-    from kirby_combat.actions.object_attack import object_attack_roll
 
-    base_ocv = int(actor.combat_stats().ocv)
-    outcome = RapidFire.compute(
-        base_ocv=base_ocv,
-        num_shots=_offer_count(action, default=RAPID_FIRE_SHOTS),
-    )
+def _object_door(session, actor, action: LegalAction, construct, *, template,
+                 roller, attacks: int, ocv_modifier: int):
+    """THE ONE OBJECT DOOR both object offers take: the sequence of attacks
+    at the object (`actions/object_attack.object_sequence`: an Attack Roll
+    each, 6E2 p.172; a miss ends it, 6E2 p.75), then bring it down if it
+    fell. Returns (sequence, session, caught)."""
+    from kirby_combat.actions.object_attack import object_sequence
+
+    power = action._attack_view
     dice = whole_dice_rolled(power)
-    rolls = []
-    hit_dice = []
-    for ocv in outcome.per_shot_ocv:
-        roll = object_attack_roll(
-            session, actor.id, power, construct, template,
-            to_hit_dice=roller.roll_dice(3, 6), ocv_modifier=ocv - base_ocv,
-            shots_fired=1,
-        )
-        rolls.append(roll)
-        if roll.hit:
-            hit_dice.append(DiceValues(
-                damage=roller.roll_dice(_with_half_die(power, dice), 6)))
-    shots = apply_autofire_to_construct(power, hit_dice, construct, template)
-    destroyed = bool(shots) and shots[-1].destroyed
-    # One record per shot FIRED: a miss, a hit and what it did, or a hit
-    # that landed after the object had already fallen (nothing left to do).
-    landed = iter(shots)
-    shot_rows = []
-    for roll in rolls:
-        done = next(landed, None) if roll.hit else None
-        shot_rows.append({
-            **roll.record(),
-            "body_rolled": done.body_rolled if done else 0,
-            "body_through": done.body_through if done else 0,
-        })
+    sequence = object_sequence(
+        session, actor.id, power, construct, template, roller=roller,
+        attacks=attacks, ocv_modifier=ocv_modifier,
+        damage_dice=lambda: roller.roll_dice(_with_half_die(power, dice), 6),
+    )
     caught: list = []
-    if destroyed:
+    if sequence.destroyed:
         from kirby_combat.collapse import bring_it_down
 
         session, caught = bring_it_down(
             session, construct, roller=roller, template=template,
             caused_by=actor.id,
         )
-    return _recorded(session, actor, action, shots, {
+    return sequence, session, caught
+
+
+def _multiple_attack_at_construct(
+    session: "CombatSession", actor, action: LegalAction, *,
+    template: "CombatTemplate", roller,
+) -> ResolvedAction:
+    """A Multiple Attack at a wall, a door, a crate (6E2 p.75-76; offer kind
+    `rapid_fire`, see `_resolve_multiple_attack_at_one_target`).
+
+    Each attack is an Attack Roll at the object (6E2 p.172) at the sequence's
+    flat penalty; a miss ends it (p.75). Each hit takes the object's defense
+    on its own, which is what makes several attacks shred soft cover and
+    barely chip steel. Once the object falls the sequence stops (p.75: he
+    may stop after any successful attack).
+    """
+    from kirby_combat.actions.multiple_attack import MultipleAttack
+
+    base_ocv = int(actor.combat_stats().ocv)
+    outcome = MultipleAttack.compute(
+        base_ocv=base_ocv,
+        num_targets=_offer_count(action, default=ONE_TARGET_ATTACKS),
+    )
+    construct = _object_aimed_at(session, actor, action)
+    if construct is None:
+        return _fired_into_rubble(session, actor, action)
+    sequence, session, caught = _object_door(
+        session, actor, action, construct, template=template, roller=roller,
+        attacks=len(outcome.per_shot_ocv),
+        ocv_modifier=outcome.per_shot_ocv[0] - base_ocv)
+    return _recorded(session, actor, action, sequence.shots, {
         "kind": action.kind, "target_id": action.target_id,
         # Read by `constructs.damage_by_object`, which is how the next shot
         # finds the wall already damaged.
         "targets_construct": True,
         "shot_ocvs": list(outcome.per_shot_ocv),
-        "hits": sum(1 for r in rolls if r.hit),
-        "shots": shot_rows,
-        "body_dealt": sum(s.body_through for s in shots),
-        "destroyed": destroyed,
+        "shots_taken": len(sequence.shots),
+        "auto_missed": sequence.auto_missed,
+        "not_taken": sequence.not_taken,
+        "hits": sum(1 for s in sequence.shots if s.hit),
+        "shots": [s.record() for s in sequence.shots],
+        "body_dealt": sequence.body_dealt,
+        "destroyed": sequence.destroyed,
         "collapsed_onto": caught,
     })
 
@@ -2246,68 +2249,23 @@ def _resolve_attack_construct(
 
     AN ATTACK ROLL FIRST (6E2 p.172: a human-sized object is DCV 3, other
     sizes take the Target Size modifiers of 6E2 p.51). This door hit
-    automatically until 0.45.0. `actions/object_attack.object_attack_roll`
-    makes the roll, folding range, cover, Brace and the object's size; its
-    three dice are rolled here, first, on the fight's roller and recorded
-    on the row. A miss rolls no damage and leaves the object whole.
+    automatically until 0.45.0. It is `_object_door` with one attack: the
+    roll folds range, cover, Brace, Flash and the object's size; its three
+    dice are drawn first and recorded on the row; a miss draws no damage
+    dice and leaves the object whole. `ResolvedAction.result` is one
+    `ObjectShot`, hit or miss.
     """
-    from kirby_combat.resolution.object_damage import apply_attack_to_construct
-
-    from kirby_combat.constructs import constructs_in
-
-    scene = session.scene
-    target_id = action.target_id
-    # BY `obj_id`, WHICH IS THE FIELD A CONSTRUCT HAS. This asked for
-    # `id`, so the lookup always failed and every attack on a construct
-    # raised. Invisible until walls were projected in: nothing ever put a
-    # construct where enumeration could see one, so the resolver was
-    # never called and looked finished.
-    construct = next(
-        (c for c in (constructs_in(scene, session=session) if scene is not None else [])
-         if getattr(c, "obj_id", None) == target_id),
-        None,
-    )
-    if construct is None and action._attack_view is not None:
-        return _fired_into_rubble(session, actor, action)
+    construct = _object_aimed_at(session, actor, action)
     if construct is None:
-        raise UnresolvableAction(action.kind, action.action_id)
-
-    power = action._attack_view
-    if power is None:
-        raise UnresolvableAction(action.kind, action.action_id)
-    # And with the signature the function actually has --- `(power, dice,
-    # construct, template)`. It was called as
-    # `(construct, body_dealt=...)`, which no version of this function has
-    # ever accepted.
-    from kirby_combat.actions.object_attack import object_attack_roll
-    from kirby_combat.models import DiceValues
-
-    roll = object_attack_roll(
-        session, actor.id, power, construct, template,
-        to_hit_dice=roller.roll_dice(3, 6), ocv_modifier=0, shots_fired=1,
-    )
-    if not roll.hit:
-        return _recorded(session, actor, action, roll, {
-            "kind": action.kind, "target_id": target_id, **roll.record(),
-            "body_dealt": 0, "destroyed": False, "collapsed_onto": [],
-        })
-    dice = whole_dice_rolled(power)
-    outcome = apply_attack_to_construct(
-        power, DiceValues(damage=roller.roll_dice(_with_half_die(power, dice), 6)),
-        construct, template,
-    )
-    caught: list = []
-    if outcome.destroyed:
-        from kirby_combat.collapse import bring_it_down
-
-        session, caught = bring_it_down(
-            session, construct, roller=roller, template=template,
-            caused_by=actor.id,
-        )
-    return _recorded(session, actor, action, outcome, {
-        "kind": action.kind, "target_id": target_id, **roll.record(),
-        "body_dealt": outcome.body_through,
-        "destroyed": outcome.destroyed,
+        return _fired_into_rubble(session, actor, action)
+    sequence, session, caught = _object_door(
+        session, actor, action, construct, template=template, roller=roller,
+        attacks=1, ocv_modifier=0)
+    (shot,) = sequence.shots
+    return _recorded(session, actor, action, shot, {
+        "kind": action.kind, "target_id": action.target_id, **shot.roll.record(),
+        "body_dealt": sequence.body_dealt,
+        "destroyed": sequence.destroyed,
         "collapsed_onto": caught,
     })
 
@@ -3463,10 +3421,11 @@ def _resolve_reconfigure_vpp(
 # ---------------------------------------------------------------------------
 
 
-#: 6E2 p.75 offers Rapid Fire as three shots; enumeration writes that into
+#: Three attacks in a Multiple Attack at one target (6E2 p.76's example is
+#: three shots at one man; p.75 suggests a GM cap of 2-3); enumeration writes that into
 #: the offer. The constant is the fallback for a hand-built action that
 #: names no count.
-RAPID_FIRE_SHOTS = 3
+ONE_TARGET_ATTACKS = 3
 
 
 def _offer_count(action: LegalAction, *, default: int) -> int:
@@ -3486,8 +3445,8 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
                    stop_on_miss: bool = False) -> tuple:
     """Resolve one attack per (target, OCV) pair, in order.
 
-    THE THING THAT WAS MISSING. `RapidFire.compute`, `Sweep.compute` and
-    `MultipleAttack.compute` return the OCV LADDER --- they are modifier
+    THE THING THAT WAS MISSING. `MultipleAttack.compute` and `Sweep.compute`
+    return the OCVs --- they are modifier
     calculators, not resolvers. Recording that ladder and stopping means a
     Multiple Attack hits nobody, which is worse than not offering it: the
     menu promises "hit all N enemies", the Phase is spent, and no damage
@@ -3830,7 +3789,7 @@ def _resolve_move_to_cover(
     against the actual threats, not from the feature's own cover_level ---
     and put the point on `reposition_dest`. Re-deriving it here would mean
     the menu advertised one spot and the engine went to another, which is
-    the same disagreement Rapid Fire's shot count had.
+    the same disagreement the one-target Multiple Attack's count had.
     """
     from kirby_combat.placement import move_toward
     from kirby_world.scene import Position

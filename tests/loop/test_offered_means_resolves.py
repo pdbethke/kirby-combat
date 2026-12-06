@@ -244,7 +244,7 @@ def test_a_dodge_reaches_the_flash_roll():
 
 def test_a_shaped_power_is_never_aimed_at_a_construct():
     """The construct doors (`_resolve_attack_construct`,
-    `_rapid_fire_at_construct`) make no Attack Roll and land the power
+    `_multiple_attack_at_construct`) roll at the one object and land the power
     unshaped: an Area would hit one wall and nobody beside it, a Constant one
     would hit once. So a shaped power is not offered at a construct at all
     (`attack_shapes.offer_is_buildable`), while the same power at a man is."""

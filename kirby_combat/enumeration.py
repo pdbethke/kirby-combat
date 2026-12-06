@@ -1659,17 +1659,18 @@ def enumerate_actions(
                 # Authored walls carry source_combatant_id None (unaffected).
                 if getattr(c, "source_combatant_id", None) == actor.id:
                     continue
+                # OFFERED MEANS RESOLVABLE (review M2): a thing with no
+                # segment and no footprint has no size and nowhere to aim.
+                if not c.has_geometry:
+                    continue
                 if _primary_is_melee and _c_actor_pos is not None:
-                    _cpt = _construct_point(c)
-                    if _cpt is None:
-                        continue
-                    from kirby_world.scene import Position as _CPos
+                    # The SAME point the roll measures range and cover to
+                    # (`object_attack.aim_point`, the nearest point; review
+                    # M4): a man touching one end of a long wall reaches it.
+                    from kirby_combat.actions.object_attack import aim_point
 
                     if not within_reach(
-                        _xyz_dist(
-                            _c_actor_pos,
-                            _CPos(x=_cpt[0], y=_cpt[1], z=_cpt[2]),
-                        ),
+                        _xyz_dist(_c_actor_pos, aim_point(c, _c_actor_pos)),
                         attack_reach_m(actor, primary),
                     ).in_reach:
                         continue
@@ -1681,18 +1682,20 @@ def enumerate_actions(
                     power_xmlid=primary.xmlid,
                     power_name=primary.name or None,
                     summary=(
-                        f"Attack the {c.kind} (DEF {c.def_value} BODY {c.body}) with "
-                        f"{pname} — destroy it to open a lane / strip cover"
+                        f"Attack the {c.kind} (DEF {c.def_value} BODY {c.body}, "
+                        f"{c.target_size.name} {c.target_size.ocv_modifier:+d} OCV "
+                        f"to hit, DCV 3) with {pname} — destroy it to open a "
+                        f"lane / strip cover (6E2 p.172)"
                     ),
                     _attack_view=primary,
                 ))
-        # Spec §3 (Task 4): the Rapid Fire MANEUVER (6E2 p75 — not the Autofire
-        # advantage) vs a destructible construct. Each shot is a separate attack,
-        # so DEF applies PER SHOT: a burst shreds soft cover (wood) while
-        # barely chipping hard cover (steel). Same capability test as the
-        # PR-61 combatant rapid_fire enumeration: a ranged power
-        # (range_m > 0); mental attacks already filtered out of `damaging`.
-        # 6E2 p.77: not an Autofire power (see the combatant offer).
+        # A MULTIPLE ATTACK at the object (6E2 p.75: several attacks at a
+        # single target with a single attack; offer kind `rapid_fire`, a
+        # stored name). Each attack is a separate roll and a separate hit,
+        # so DEF applies to EACH: several shots shred soft cover (wood)
+        # while barely chipping hard cover (steel). A ranged power; mental
+        # attacks already filtered out of `damaging`. 6E2 p.77: not an
+        # Autofire power (see the combatant offer).
         rf_candidates = [ap for ap in ranged_damaging
                          if getattr(ap, "autofire", None) is None]
         rf_primary = (
@@ -1707,6 +1710,8 @@ def enumerate_actions(
                 # Same ownership filter as the attack:construct offer above.
                 if getattr(c, "source_combatant_id", None) == actor.id:
                     continue
+                if not c.has_geometry:
+                    continue
                 actions.append(LegalAction(
                     action_id=f"{_power_action_id('rapid_fire', c.obj_id, rf_primary)}:3",
                     kind="rapid_fire",
@@ -1715,10 +1720,11 @@ def enumerate_actions(
                     power_xmlid=rf_primary.xmlid,
                     power_name=rf_primary.name or None,
                     summary=(
-                        f"RAPID FIRE {rf_pname} at the {c.kind} "
-                        f"(DEF {c.def_value} BODY {c.body}): 3 shots, "
-                        f"cumulative -2 OCV per shot, ½ DCV; DEF applies "
-                        f"per shot, shredding soft cover (6E2 p75)"
+                        f"MULTIPLE ATTACK with {rf_pname} at the {c.kind} "
+                        f"(DEF {c.def_value} BODY {c.body}, "
+                        f"{c.target_size.name} {c.target_size.ocv_modifier:+d} OCV "
+                        f"to hit, DCV 3): 3 attacks, -4 OCV on each, ½ DCV; "
+                        f"a miss ends it; DEF applies to each hit (6E2 p.75, p.172)"
                     ),
                     _attack_view=rf_primary,
                 ))
@@ -2367,11 +2373,10 @@ def enumerate_actions(
             ),
         ))
 
-    # PR-61: Rapid Fire — multiple ranged shots at ONE target, full
-    # phase, cumulative -2 OCV per shot, ½ DCV (6E2 p75). Differs
-    # from Multiple Attack which targets multiple enemies; Rapid Fire
-    # is for spamming one tough target. Only enumerate for ranged
-    # powers (those with range_m > 0).
+    # A MULTIPLE ATTACK AT ONE TARGET (6E2 p.75-76; offer kind `rapid_fire`,
+    # a stored name): three ranged attacks at one man, each at -4, ½ DCV,
+    # Full Phase, a miss ends it. The other offer below spreads its
+    # attacks across enemies. Ranged powers only.
     if alive_enemies and attack_powers:
         for enemy in alive_enemies:
             for ap in attack_powers:
@@ -2402,9 +2407,10 @@ def enumerate_actions(
                     power_xmlid=ap.xmlid,
                     power_name=ap.name or None,
                     summary=(
-                        f"RAPID FIRE {pname} vs {_friendly(enemy)}: "
-                        f"3 shots, all at OCV {_multi_attack_ocv(s.ocv, 3)} "
-                        f"(-4 for three), ½ DCV, full-phase (6E2 p75)"
+                        f"MULTIPLE ATTACK with {pname} at {_friendly(enemy)}: "
+                        f"3 attacks, all at OCV {_multi_attack_ocv(s.ocv, 3)} "
+                        f"(-4 for three), ½ DCV, full-phase; a miss ends it "
+                        f"(6E2 p.75)"
                     ),
                     _attack_view=ap,
                 ))
@@ -2420,7 +2426,7 @@ def enumerate_actions(
             xmlid_upper = (ap.xmlid or "").upper()
             if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
                 continue
-            # 6E2 p.77, as Rapid Fire above: no Autofire attack in a
+            # 6E2 p.77, as the one-target offer above: no Autofire attack in a
             # Multiple Attack sequence without Rapid Autofire.
             if getattr(ap, "autofire", None) is not None:
                 continue

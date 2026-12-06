@@ -4,7 +4,7 @@
 THE ENGINE NEVER READ AUTOFIRE. 62 attack views in the corpus carry it (42
 characters: submachine guns, laser cannons, Flame Barrage, Thornshooting);
 every one fired like a single shot, and `power_modifiers` refused the ten
-Autofire Areas outright. Rapid Fire was offered with them instead, which 6E2
+Autofire Areas outright. A one-target Multiple Attack (offer kind `rapid_fire`) was offered with them instead, which 6E2
 p.77 forbids: an Autofire attack can be part of a Multiple Attack only with the
 Rapid Autofire Skill.
 

@@ -123,7 +123,7 @@ def offer_is_buildable(session, actor_id: str, action: "LegalAction") -> bool:
         return False
     if _shaped(power) and getattr(action, "targets_construct", False):
         # A burst at a wall is rolled off the attack door
-        # (`_rapid_fire_at_construct`); it would land unshaped.
+        # (`_multiple_attack_at_construct`); it would land unshaped.
         return False
     if (getattr(power, "side_effects", None) is not None
             and action.kind not in SHAPED_DOOR_KINDS):

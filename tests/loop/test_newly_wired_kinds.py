@@ -261,23 +261,25 @@ def test_move_by_reads_velocity_from_the_build():
 
 
 def test_rapid_fire_fires_the_number_of_shots_THE_OFFER_PROMISED():
-    """The offer's summary says three shots (6E2 p.75) and its action_id
+    """The offer's summary says three attacks (6E2 p.75) and its action_id
     carries the number. The first version of this resolver hardcoded two,
     so the menu advertised one thing and the engine fired another -- the
-    same class of disagreement Spread avoids by reading its `:N` tail."""
+    same class of disagreement Spread avoids by reading its `:N` tail.
+    A Multiple Attack at one target (offer kind `rapid_fire`): every
+    attack at the same flat -4 (6E2 p.76's three-shot example), not the
+    5E 0/-2/-4 ladder this asserted until fix round 1."""
     _, resolved = _resolve(_action("rapid_fire", action_id="rapid_fire:mark:eb:3"))
     ocvs = resolved.session.event_log[-1].result_payload["shot_ocvs"]
     assert len(ocvs) == 3
-    assert ocvs == sorted(ocvs, reverse=True), "each shot at a worse OCV"
-    assert ocvs[0] - ocvs[1] == 2, "6E2 p.75: -2 per shot"
+    assert len(set(ocvs)) == 1, "6E2 p.76: every attack at the same OCV"
 
 
 def test_rapid_fire_falls_back_to_the_book_count():
     """A hand-built action that names no count still gets 6E2 p.75's three
     rather than an arbitrary number."""
-    from kirby_combat.loop.resolvers import RAPID_FIRE_SHOTS
+    from kirby_combat.loop.resolvers import ONE_TARGET_ATTACKS
 
-    assert RAPID_FIRE_SHOTS == 3
+    assert ONE_TARGET_ATTACKS == 3
     _, resolved = _resolve(_action("rapid_fire", action_id="rapid_fire"))
     assert len(resolved.session.event_log[-1].result_payload["shot_ocvs"]) == 3
 

@@ -123,7 +123,7 @@ def _stunned_cv_modifiers(session: "CombatSession", combatant_id: str) -> dict[s
 
 
 #: The maneuvers that buy extra attacks with the actor's own defence
-#: (6E2 p.71 Multiple Attack, p.73 Rapid Fire, p.56 Sweep). All three leave
+#: (6E2 p.71-76 Multiple Attack, at several men or several times at one, and p.56 Sweep). All of them leave
 #: the attacker at ½ DCV for the Phase, which is the PRICE of the extra
 #: shots -- without it the maneuver is strictly better than a single attack
 #: and there is no reason ever to take one.

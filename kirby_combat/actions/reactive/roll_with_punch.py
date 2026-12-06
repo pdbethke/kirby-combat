@@ -41,7 +41,8 @@ READY = "roll_with_punch_ready"
 OCV_PENALTY = -2
 
 #: The single hand-to-hand blows he may roll with. Not Sweep, Multiple
-#: Attack or Rapid Fire: cannot be used against several attacks (p.90).
+#: Attack (at several men or at one, offer kind `rapid_fire`): cannot be used
+#: against several attacks (p.90).
 OFFERED_AGAINST = frozenset({"attack", "strike", "maneuver", "move_strike",
                              "reposition_strike"})
 

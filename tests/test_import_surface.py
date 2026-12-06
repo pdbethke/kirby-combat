@@ -40,7 +40,7 @@ REQUIRED_BY_CONSUMERS = {
     "HeroCombatant", "HeroCombatState", "ObjectCombatant", "Vehicle",
     # Maneuvers
     "AreaOfEffect", "Block", "BlockResult", "Grab", "MoveBy", "MoveThrough",
-    "MultipleAttack", "RapidFire", "Throw", "resolve_object_throw",
+    "MultipleAttack", "Throw", "resolve_object_throw",
     "modifiers_for_maneuver_view",
     # The session and its log
     "CombatSession", "apply_event", "CombatEvent", "Timeline",

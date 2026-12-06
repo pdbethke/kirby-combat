@@ -110,7 +110,6 @@ from kirby_combat.actions.move_strike import (  # noqa: E402
     MoveStrikeOutcome, StrikePlan, resolve_move_strike,
 )
 from kirby_combat.actions.multiple_attack import MultipleAttack  # noqa: E402
-from kirby_combat.actions.rapid_fire import RapidFire  # noqa: E402
 from kirby_combat.actions.reach import ReachVerdict, within_reach  # noqa: E402
 from kirby_combat.actions.reactive.block import Block, BlockResult  # noqa: E402
 from kirby_combat.actions.throw import Throw, resolve_object_throw  # noqa: E402
@@ -288,7 +287,7 @@ __all__ = [
     "HeroCombatant", "HeroCombatState", "ObjectCombatant", "Vehicle",
     # Maneuvers
     "AreaOfEffect", "Block", "BlockResult", "Grab", "MoveBy", "MoveThrough",
-    "MultipleAttack", "RapidFire", "Throw", "modifiers_for_maneuver_view",
+    "MultipleAttack", "Throw", "modifiers_for_maneuver_view",
     "resolve_object_throw",
     # The session and its log
     "CombatSession", "Timeline", "apply_event", "build_acting_order_for_segment",

@@ -1,9 +1,8 @@
-"""Multiple Attack / Sweep / Rapid Fire / Autofire tests."""
+"""Multiple Attack / Sweep / Autofire tests."""
 import pytest
 
 from kirby_combat.actions.multiple_attack import MultipleAttack, MultiAttackOutcome
 from kirby_combat.actions.sweep import Sweep
-from kirby_combat.actions.rapid_fire import RapidFire
 
 
 # ---- Multiple Attack ----
@@ -65,32 +64,14 @@ def test_sweep_name_is_sweep():
     assert Sweep.name == "sweep"
 
 
-# ---- Rapid Fire ----
+# ---- Multiple Attack at one target (6E2 p.75-76; offer kind `rapid_fire`) ----
+# The 5E "Rapid Fire" ladder (0/-2/-4) is gone: 6E has Multiple Attack, which
+# p.75 allows at a single target with a single attack, at its flat penalty.
 
-def test_rapid_fire_descending_ocv():
-    out = RapidFire.compute(base_ocv=10, num_shots=3)
-    assert out.per_shot_ocv == [10, 8, 6]
-
-
-def test_rapid_fire_no_dc_bonus_by_default():
-    out = RapidFire.compute(base_ocv=10, num_shots=3)
-    assert out.dc_per_shot_bonus == 0
-
-
-def test_rapid_fire_extra_dc_per_shot_when_opted_in():
-    out = RapidFire.compute(base_ocv=10, num_shots=3, extra_dc_per_shot=True)
-    assert out.dc_per_shot_bonus == 1
-
-
-def test_rapid_fire_csl_offset_works():
-    out = RapidFire.compute(base_ocv=10, num_shots=4, csl_offset=2)
-    # i=0 → 10-max(0, 0-2)=10; i=1 → 10-max(0, 2-2)=10; i=2 → 10-max(0, 4-2)=8;
-    # i=3 → 10-max(0, 6-2)=6
-    assert out.per_shot_ocv == [10, 10, 8, 6]
-
-
-def test_rapid_fire_dcv_half():
-    out = RapidFire.compute(base_ocv=10, num_shots=3)
+def test_three_attacks_at_one_target_are_each_at_minus_4():
+    """6E2 p.76's example: three shots at one man, each at -4."""
+    out = MultipleAttack.compute(base_ocv=10, num_targets=3)
+    assert out.per_shot_ocv == [6, 6, 6]
     assert out.dcv_factor == 0.5
 
 

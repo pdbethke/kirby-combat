@@ -602,7 +602,7 @@ def _fold_session_cvs(
     `cv_modifiers` also p.106's Stunned and the multiple-attack penalty --
     were applied by the plain-attack resolver and by NONE of the other six
     callers that reach this module. `_reposition(then_attack=True)`,
-    `_resolve_shots` (rapid fire, multiple attack, sweep), `_resolve_throw`,
+    `_resolve_shots` (multiple attack at one or several, sweep), `_resolve_throw`,
     `_resolve_push` and `_maybe_stray` each assembled their own
     `AttackInput` and got none of it, so a man in a Darkness field was
     blind to a punch and sighted to a move-and-strike. That is this
