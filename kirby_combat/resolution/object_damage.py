@@ -1,16 +1,15 @@
 """Object-damage resolver — break a destructible Construct via DEF + BODY
 (HERO 6E2 p172-173). A focused pure unit, NOT a branch inside resolve_attack:
-a construct has no OCV/DCV/defenses/knockback/status, and a deliberate attack on
-an immobile construct auto-hits. Reuses compute_damage for BODY (never re-rolls
-dice by hand). Spec 2026-06-09 §1.2.
+a construct has no OCV/defenses-against-STUN/knockback/status. Reuses
+compute_damage for BODY (never re-rolls dice by hand). Spec 2026-06-09 §1.2.
 
 The citation here read p176-177 until 2026-09-04; that page is improvised
 weapons. p172 is the rule, p173 is the Objects Table.
 
-Note a known divergence, deliberately not fixed here because it belongs to
-the attack path rather than this resolver: 6E2 p172 gives an inanimate
-object a DCV of 3 with Target Size modifiers applied to the attacker's OCV,
-where kirby-api's `_resolve_attack_construct` auto-hits.
+This applies a hit. WHETHER it hits is the Attack Roll the object doors make
+first (0.45.0, `actions/object_attack.object_attack_roll`): 6E2 p172 gives a
+human-sized inanimate object DCV 3, with the Target Size modifiers (6E2 p51)
+applied to the attacker's OCV. Until then both doors hit automatically.
 """
 from __future__ import annotations
 

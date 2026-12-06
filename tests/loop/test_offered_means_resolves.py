@@ -123,8 +123,11 @@ def test_a_burst_at_a_fallen_wall_is_fired_into_the_rubble():
     menu = _situation_for(session, "caster").menu
     burst = next(a for a in menu if a.kind == "rapid_fire" and a.target_id == "shed")
     smash = next(a for a in menu if a.kind == "attack_construct" and a.target_id == "shed")
+    # The smash rolls to hit first (6E2 p.172; 0.45.0): a 3 on 3d6 hits,
+    # then every damage die shows 6.
     down = resolve_chosen(session, session.combatants["caster"], smash,
-                          template=TEMPLATE, roller=Dice(face=6)).session
+                          template=TEMPLATE,
+                          roller=Dice(face=6, queue=[[1, 1, 1]])).session
     assert down.event_log[-1].result_payload["destroyed"] is True
     after = resolve_chosen(down, down.combatants["caster"], burst,
                            template=TEMPLATE, roller=Dice(face=6))

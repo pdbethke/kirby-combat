@@ -1354,12 +1354,12 @@ def _rapid_fire_at_construct(
     off EACH shot, which is what makes a burst shred soft cover and barely
     chip steel (`apply_autofire_to_construct`). Shots stop once it falls.
 
-    THE TO-HIT IS THE SINGLE SHOT'S, on purpose: `attack_construct`
-    auto-hits, a known divergence from 6E2 p.172, an object the size of a man
-    usually has DCV 3 documented in `resolution/object_damage.py`. Rolling the
-    OCV ladder here and not there would put the rule at one door and not the
-    other; the ladder is recorded so the fix, when it lands, lands at both
-    together.
+    EACH SHOT ROLLS TO HIT (6E2 p.172 via `object_attack_roll`, the single
+    shot's roll), at its own step of the Rapid Fire ladder (6E2 p.73), as
+    each shot at a man does through `_resolve_shots`. A miss rolls no damage;
+    a hit rolls its damage straight after its to-hit dice. A miss does not
+    end the sequence, which is the person door's reading too
+    (`_resolve_shots` without ``stop_on_miss``).
     """
     from kirby_combat.actions.rapid_fire import RapidFire
     from kirby_combat.constructs import constructs_in
@@ -1378,18 +1378,39 @@ def _rapid_fire_at_construct(
     if construct is None or power is None:
         raise UnresolvableAction(action.kind, action.action_id)
 
+    from kirby_combat.actions.object_attack import object_attack_roll
+
+    base_ocv = int(actor.combat_stats().ocv)
     outcome = RapidFire.compute(
-        base_ocv=int(actor.combat_stats().ocv),
+        base_ocv=base_ocv,
         num_shots=_offer_count(action, default=RAPID_FIRE_SHOTS),
     )
     dice = whole_dice_rolled(power)
-    shots = apply_autofire_to_construct(
-        power,
-        [DiceValues(damage=roller.roll_dice(_with_half_die(power, dice), 6))
-         for _ in outcome.per_shot_ocv],
-        construct, template,
-    )
+    rolls = []
+    hit_dice = []
+    for ocv in outcome.per_shot_ocv:
+        roll = object_attack_roll(
+            session, actor.id, power, construct, template,
+            to_hit_dice=roller.roll_dice(3, 6), ocv_modifier=ocv - base_ocv,
+            shots_fired=1,
+        )
+        rolls.append(roll)
+        if roll.hit:
+            hit_dice.append(DiceValues(
+                damage=roller.roll_dice(_with_half_die(power, dice), 6)))
+    shots = apply_autofire_to_construct(power, hit_dice, construct, template)
     destroyed = bool(shots) and shots[-1].destroyed
+    # One record per shot FIRED: a miss, a hit and what it did, or a hit
+    # that landed after the object had already fallen (nothing left to do).
+    landed = iter(shots)
+    shot_rows = []
+    for roll in rolls:
+        done = next(landed, None) if roll.hit else None
+        shot_rows.append({
+            **roll.record(),
+            "body_rolled": done.body_rolled if done else 0,
+            "body_through": done.body_through if done else 0,
+        })
     caught: list = []
     if destroyed:
         from kirby_combat.collapse import bring_it_down
@@ -1404,8 +1425,8 @@ def _rapid_fire_at_construct(
         # finds the wall already damaged.
         "targets_construct": True,
         "shot_ocvs": list(outcome.per_shot_ocv),
-        "shots": [{"body_rolled": s.body_rolled, "body_through": s.body_through}
-                  for s in shots],
+        "hits": sum(1 for r in rolls if r.hit),
+        "shots": shot_rows,
         "body_dealt": sum(s.body_through for s in shots),
         "destroyed": destroyed,
         "collapsed_onto": caught,
@@ -2222,6 +2243,13 @@ def _resolve_attack_construct(
     6E2 p.172: objects take BODY and break; they have no STUN behaviour at
     all. `apply_attack_to_construct` owns that, including the DEF an attack
     must beat.
+
+    AN ATTACK ROLL FIRST (6E2 p.172: a human-sized object is DCV 3, other
+    sizes take the Target Size modifiers of 6E2 p.51). This door hit
+    automatically until 0.45.0. `actions/object_attack.object_attack_roll`
+    makes the roll, folding range, cover, Brace and the object's size; its
+    three dice are rolled here, first, on the fight's roller and recorded
+    on the row. A miss rolls no damage and leaves the object whole.
     """
     from kirby_combat.resolution.object_damage import apply_attack_to_construct
 
@@ -2251,8 +2279,18 @@ def _resolve_attack_construct(
     # construct, template)`. It was called as
     # `(construct, body_dealt=...)`, which no version of this function has
     # ever accepted.
+    from kirby_combat.actions.object_attack import object_attack_roll
     from kirby_combat.models import DiceValues
 
+    roll = object_attack_roll(
+        session, actor.id, power, construct, template,
+        to_hit_dice=roller.roll_dice(3, 6), ocv_modifier=0, shots_fired=1,
+    )
+    if not roll.hit:
+        return _recorded(session, actor, action, roll, {
+            "kind": action.kind, "target_id": target_id, **roll.record(),
+            "body_dealt": 0, "destroyed": False, "collapsed_onto": [],
+        })
     dice = whole_dice_rolled(power)
     outcome = apply_attack_to_construct(
         power, DiceValues(damage=roller.roll_dice(_with_half_die(power, dice), 6)),
@@ -2267,7 +2305,7 @@ def _resolve_attack_construct(
             caused_by=actor.id,
         )
     return _recorded(session, actor, action, outcome, {
-        "kind": action.kind, "target_id": target_id,
+        "kind": action.kind, "target_id": target_id, **roll.record(),
         "body_dealt": outcome.body_through,
         "destroyed": outcome.destroyed,
         "collapsed_onto": caught,

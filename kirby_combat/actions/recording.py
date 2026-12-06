@@ -540,6 +540,58 @@ def _record_blocked_attack(
     )
 
 
+def attacker_deltas(
+    session: CombatSession, attacker_id: str, attack: AttackInput, *,
+    against: str | None, combat_type: str,
+) -> tuple[int, int]:
+    """The ATTACKER's half of the fold: his OCV delta and his DC delta for
+    this attack, whatever it is aimed at.
+
+    Every condition of his own that reaches an Attack Roll: his CV
+    modifiers (`cv_modifiers.effective_ocv_for`, with 6E2 p.9's
+    per-opponent row when ``against`` names a combatant), an Impaired arm
+    (6E2 p.113), a Brace against the Range Modifier (6E2 p.62), and a money
+    weapon's STR Minimum (6E2 p.201), Weapon Familiarity (6E2 p.200) and
+    hands (6E2 p.201). Split out of `_fold_session_cvs` so the object
+    Attack Roll (`actions/object_attack.py`, 6E2 p.172) folds the SAME
+    attacker rules as a shot at a man rather than a second copy of them.
+    """
+    from kirby_combat.cv_modifiers import effective_ocv_for
+
+    base_ocv = int(session.combatants[attacker_id].combat_stats().ocv)
+    ocv_delta = effective_ocv_for(
+        session, attacker_id, against=against, combat_type=combat_type,
+    ) - base_ocv
+    # AN IMPAIRED ARM (6E2 p.113): -3 OCV with any attack made with that
+    # arm, which is this weapon's grip (`grips`, `wounds.arm_ocv_delta`).
+    from kirby_combat.wounds import arm_ocv_delta
+
+    ocv_delta += arm_ocv_delta(session, attacker_id, attack.power)
+    # A BRACE (6E2 p.62): +2 OCV against this shot's Range penalty
+    # (`resolution.to_hit.range_penalty_of`, the one `resolve_to_hit`
+    # applies), cancelling it up to 0 and no further. In any fight.
+    from kirby_combat.actions.brace import range_ocv_delta
+    from kirby_combat.resolution.to_hit import range_penalty_of
+
+    ocv_delta += range_ocv_delta(session, attacker_id, range_penalty_of(attack))
+    # STR MINIMUM (6E2 p.201), a money fight's money weapon only: -1 OCV and
+    # -1 DC per 5 STR short, and a melee weapon adds only the STR above it.
+    # (0, 0) in a POINTS fight (`money_gear`).
+    from kirby_combat.money_gear import str_minimum_deltas
+
+    str_min_ocv, str_min_dc = str_minimum_deltas(
+        session, attacker_id, attack.power, shots=attack.shots_fired)
+    ocv_delta += str_min_ocv
+    # WEAPON FAMILIARITY (6E2 p.200), likewise money gear in a money fight
+    # only: -3 OCV with a weapon whose stated group he is not familiar with.
+    from kirby_combat.money_gear import familiarity_ocv_delta, hands_ocv_delta
+
+    ocv_delta += familiarity_ocv_delta(session, attacker_id, attack.power)
+    # THE HANDS (6E2 p.201): a One-and-a-Half-Handed gun in one hand is -1 OCV.
+    ocv_delta += hands_ocv_delta(session, attacker_id, attack.power)
+    return ocv_delta, str_min_dc
+
+
 def _fold_session_cvs(
     session: CombatSession, attack: AttackInput, combat_type: str | None = None,
 ) -> AttackInput:
@@ -586,9 +638,7 @@ def _fold_session_cvs(
     something this function can do honestly.
     """
     from kirby_combat.actions.reactive.dodge import Dodge
-    from kirby_combat.cv_modifiers import (
-        apply_cv_delta, effective_dcv_for, effective_ocv_for,
-    )
+    from kirby_combat.cv_modifiers import apply_cv_delta, effective_dcv_for
     from kirby_combat.sense_penalties import HTH, RANGED, sense_penalty_modifiers
 
     attacker_id = getattr(attack.attacker, "id", None)
@@ -615,37 +665,9 @@ def _fold_session_cvs(
     if surprise is None:
         surprise = _surprise_for(session, attack.attacker, attack.target)
 
-    base_ocv = int(session.combatants[attacker_id].combat_stats().ocv)
-    ocv_delta = effective_ocv_for(
-        session, attacker_id, against=target_id, combat_type=combat_type,
-    ) - base_ocv
-    # AN IMPAIRED ARM (6E2 p.113): -3 OCV with any attack made with that
-    # arm, which is this weapon's grip (`grips`, `wounds.arm_ocv_delta`).
-    from kirby_combat.wounds import arm_ocv_delta
-
-    ocv_delta += arm_ocv_delta(session, attacker_id, attack.power)
-    # A BRACE (6E2 p.62): +2 OCV against this shot's Range penalty
-    # (`resolution.to_hit.range_penalty_of`, the one `resolve_to_hit`
-    # applies), cancelling it up to 0 and no further. In any fight.
-    from kirby_combat.actions.brace import range_ocv_delta
-    from kirby_combat.resolution.to_hit import range_penalty_of
-
-    ocv_delta += range_ocv_delta(session, attacker_id, range_penalty_of(attack))
-    # STR MINIMUM (6E2 p.201), a money fight's money weapon only: -1 OCV and
-    # -1 DC per 5 STR short, and a melee weapon adds only the STR above it.
-    # (0, 0) in a POINTS fight (`money_gear`).
-    from kirby_combat.money_gear import str_minimum_deltas
-
-    str_min_ocv, str_min_dc = str_minimum_deltas(
-        session, attacker_id, attack.power, shots=attack.shots_fired)
-    ocv_delta += str_min_ocv
-    # WEAPON FAMILIARITY (6E2 p.200), likewise money gear in a money fight
-    # only: -3 OCV with a weapon whose stated group he is not familiar with.
-    from kirby_combat.money_gear import familiarity_ocv_delta, hands_ocv_delta
-
-    ocv_delta += familiarity_ocv_delta(session, attacker_id, attack.power)
-    # THE HANDS (6E2 p.201): a One-and-a-Half-Handed gun in one hand is -1 OCV.
-    ocv_delta += hands_ocv_delta(session, attacker_id, attack.power)
+    ocv_delta, str_min_dc = attacker_deltas(
+        session, attacker_id, attack, against=target_id,
+        combat_type=combat_type)
     # A BIG TARGET (`size`): +2 OCV for anyone else to hit him, off his own sheet.
     from kirby_combat.size import ocv_to_hit
 

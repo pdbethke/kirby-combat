@@ -4,7 +4,8 @@ WHAT IT DOES (6E2 p.62):
 * +2 OCV whose only use is to cancel Range Modifier penalties: it can bring
   the Range Modifier up to 0 and no further (`apply_brace_to_range_modifier`).
   Folded wherever a Range Modifier reaches an Attack Roll: the attack door
-  (`actions/recording._fold_session_cvs`), the Area aim against a point
+  (`actions/recording._fold_session_cvs`, through `attacker_deltas`, which
+  the object Attack Roll `actions/object_attack` folds too; RULING F1), the Area aim against a point
   (`actions/area_attack._aim`, which does not take the door), and placing a
   power at a point, i.e. an Image, a Darkness field or a Barrier
   (`loop/resolvers._placement_range_modifier`).
@@ -15,7 +16,7 @@ WHAT IT DOES (6E2 p.62):
   `money_gear.str_minimum_deltas`' existing MONEY gate.
 
 WHEN IT IS OFFERED (`brace_offers`): his menu holds a Ranged attack he can
-make without moving, he has not moved this Phase, and he is not already
+make without moving (a shot at an object counts, RULING F1), he has not moved this Phase, and he is not already
 braced. A Zero Phase Action (6E2 p.25) at the start of his Phase, so his
 Attack Action follows in the same Phase (`action_time.KIND_TIMES`).
 
@@ -157,6 +158,9 @@ def brace_cv_modifiers(session: CombatSession, combatant_id: str) -> dict[str, f
 # The offer
 # ---------------------------------------------------------------------------
 
+#: The single shot at an object (RULING F1; `_a_steady_shot`).
+_AT_AN_OBJECT = "attack_construct"
+
 #: Offers that move him as part of the attack (a Half Move and a strike, a
 #: velocity attack at the end of a move). A Brace before one is spent by the
 #: move it carries (RULING, controller, 2026-12-03), so it does not count as
@@ -208,7 +212,13 @@ def _a_steady_shot(action: LegalAction, *, session: CombatSession,
     view = action._attack_view
     if view is None or action.kind in _MOVES_WITH_THE_ATTACK:
         return False
-    if not threatens_a_man(action.kind):
+    # RULING F1 (controller, 2026-12-05): a shot at an object is an Attack
+    # Action at range too (6E2 p.62), and it now makes an Attack Roll with
+    # the Range Modifier on it (6E2 p.172, `actions/object_attack`), so a
+    # Brace steadies it. `attack_construct` is filed with the offers that
+    # threaten no man (`defences.NON_THREAT_KINDS`), which is true and is
+    # not the question here.
+    if not (threatens_a_man(action.kind) or action.kind == _AT_AN_OBJECT):
         return False
     if isinstance(view, AttackPower):
         if not view.is_ranged:

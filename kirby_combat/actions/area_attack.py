@@ -31,8 +31,16 @@ RULINGS, labelled where they are made:
     clockwise per pip;
   * Selective hits the attacker's enemies --- "he can ignore 'friendlies'"
     --- and no constructs; Nonselective rolls against every character;
-    neither attacks a construct, because 6E1 p.326's further rolls are against
-    that target's own DCV and the engine has no ruling on a wall's.
+    neither attacks a construct. 6E1 p.326's further rolls are against each
+    target's own DCV; an object has one since 0.45.0 (6E2 p.172,
+    `actions/object_attack.object_attack_roll`), so this is now a choice not
+    yet made rather than a missing rule (a known limit in the CHANGELOG).
+
+THE PLAIN AREA'S CONSTRUCTS NEED NO ROLL OF THEIR OWN. 6E1 p.321: the one
+Attack Roll is at the target point, and the power affects everyone in the
+area; a wall or crate inside it takes the same damage roll
+(`_damage_construct`). The object Attack Roll (6E2 p.172) is for a shot AT
+an object, which this is not.
 """
 from __future__ import annotations
 
