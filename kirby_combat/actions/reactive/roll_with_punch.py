@@ -119,7 +119,7 @@ def try_roll_with_punch(
     from kirby_combat.actions.reactive.abort import (
         mark_aborting, mark_aborting_with_held,
     )
-    from kirby_combat.cv_modifiers import effective_ocv_for
+    from kirby_combat.cv_modifiers import folded_ocv
     from kirby_combat.loop.reactions import may_abort, usable_hold
     from kirby_combat.resolution.to_hit import resolve_to_hit
     from kirby_combat.sense_penalties import HTH
@@ -150,8 +150,10 @@ def try_roll_with_punch(
         session, _ = mark_aborting(session, defender_id, to_action=ROLL_WITH_PUNCH)
 
     attacker_ocv = int(resolve_to_hit(attack, template).effective_ocv)
-    defender_ocv = int(effective_ocv_for(session, defender_id, against=attacker_id,
-                                         combat_type=HTH)) + OCV_PENALTY
+    # p.90's -2 is an addition, folded with his conditions and the Grab
+    # BEFORE the one halving (RULING F14, `cv_modifiers.folded_ocv`).
+    defender_ocv = folded_ocv(session, defender_id, against=attacker_id,
+                              combat_type=HTH, additions=[OCV_PENALTY])
     needed = _target_number(defender_ocv, attacker_ocv)
     rolled = sum(roller.roll_dice(3, 6))
     # 6E2 p.37: a 3 always hits and an 18 always misses.

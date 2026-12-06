@@ -556,9 +556,10 @@ class AttackerFold:
 def attacker_deltas(
     session: CombatSession, attacker_id: str, attack: AttackInput, *,
     against: str | None, combat_type: str,
-) -> tuple[int, int]:
-    """The ATTACKER's half of the fold: his OCV delta and his DC delta for
-    this attack, whatever it is aimed at.
+) -> AttackerFold:
+    """The ATTACKER's half of the fold, unfolded (`AttackerFold`): his OCV
+    additions, his OCV factors and his DC delta for this attack, whatever it
+    is aimed at.
 
     Every condition of his own that reaches an Attack Roll: his CV
     modifiers (`cv_modifiers.cv_parts`, with 6E2 p.9's

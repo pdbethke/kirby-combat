@@ -383,6 +383,10 @@ class LegalAction:
     # p.101): the ``AttackPower`` of a hand-to-hand weapon in his hand. None
     # for a barehanded maneuver and every other kind.
     _wielded: Any = None
+    # The (OCV, DCV, needs) an ``attack`` offer's summary prints in
+    # `to_hit_phrase`, so `restate_to_hit` can put the rolled numbers in
+    # their place. None on every offer that prints no to-hit.
+    _to_hit_shown: tuple[int, int, int] | None = None
     # Movement spec §3: the movement mode for move / move_strike kinds
     # (running | leaping | flight | teleportation | swimming | tunneling).
     # None for non-movement actions. Defaults to "running" for the bare
@@ -1007,6 +1011,48 @@ def _to_hit_number(ocv: int, enemy) -> int:
     return int(ocv) + BASE_TO_HIT - int(enemy.combat_stats().dcv)
 
 
+def to_hit_phrase(ocv: int, dcv: int, needs: int) -> str:
+    """The attack offer's "OCV X vs DCV Y -- needs N- on 3d6". One phrase,
+    written here and only here, so `restate_to_hit` replaces exactly what the
+    offer printed."""
+    return f"OCV {ocv} vs DCV {dcv} \u2014 needs {needs}- on 3d6"
+
+
+def judged_to_hit_phrase(ocv: int) -> str:
+    """The same, on a page that keeps the enemy's sheet to itself."""
+    return f"OCV {ocv} vs his DCV"
+
+
+def restate_to_hit(offer: "LegalAction", *, ocv: int, dcv: int,
+                   needs: int) -> "LegalAction":
+    """The offer with the to-hit the roll will USE printed in place of the
+    sheet's (RULING F14; size-rereview3.md B7).
+
+    Enumeration holds no session, so it prints the sheet: his OCV against
+    the enemy's DCV. The loop, which has the fight, restates it from the
+    door's own fold (`loop.resolvers.shown_to_hit`): a held man at half OCV
+    was shown "needs 15-" and rolled against 11-. Raises when the offer does
+    not carry the phrase it is said to, rather than leaving the sheet's
+    number standing.
+    """
+    from dataclasses import replace
+
+    if offer._to_hit_shown is None:
+        raise ValueError(f"{offer.action_id}: prints no to-hit to restate")
+    was_ocv, was_dcv, was_needs = offer._to_hit_shown
+    old, new = to_hit_phrase(was_ocv, was_dcv, was_needs), to_hit_phrase(ocv, dcv, needs)
+    if old not in offer.summary:
+        raise ValueError(f"{offer.action_id}: summary lacks {old!r}")
+    judged = offer.judged_summary
+    if judged is not None:
+        old_j = judged_to_hit_phrase(was_ocv)
+        if old_j not in judged:
+            raise ValueError(f"{offer.action_id}: judged summary lacks {old_j!r}")
+        judged = judged.replace(old_j, judged_to_hit_phrase(ocv))
+    return replace(offer, summary=offer.summary.replace(old, new),
+                   judged_summary=judged, _to_hit_shown=(ocv, dcv, needs))
+
+
 def _friendly_id(combatant_id: str) -> str:
     """A readable name for an id, when only the id is in hand."""
     return (combatant_id or "").replace("_", " ").title() or "your attacker"
@@ -1530,15 +1576,17 @@ def enumerate_actions(
                 power_name=ap.name or None,
                 summary=(
                     f"Attack {_friendly(enemy)} with {label} "
-                    f"({dmg_summary}, OCV {s.ocv} vs DCV "
-                    f"{enemy.combat_stats().dcv} — needs "
-                    f"{_to_hit_number(s.ocv, enemy)}- on 3d6){limit_tag}"
+                    f"({dmg_summary}, "
+                    f"{to_hit_phrase(s.ocv, enemy.combat_stats().dcv, _to_hit_number(s.ocv, enemy))}"
+                    f"){limit_tag}"
                 ),
                 judged_summary=(
                     f"Attack {_friendly(enemy)} with {label} "
-                    f"({dmg_summary}, OCV {s.ocv} vs his DCV){limit_tag}"
+                    f"({dmg_summary}, {judged_to_hit_phrase(s.ocv)}){limit_tag}"
                 ),
                 _attack_view=ap,
+                _to_hit_shown=(int(s.ocv), int(enemy.combat_stats().dcv),
+                               _to_hit_number(s.ocv, enemy)),
             ))
 
     # Martial-arts §4 (Task 4.1): the actor's OWN martial maneuvers.

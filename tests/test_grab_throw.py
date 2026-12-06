@@ -6,7 +6,7 @@ from fixtures.synthetic_hero import synthetic_combatant
 from kirby_combat.template import CombatTemplate
 from kirby_dice import FakeRoller
 from kirby_combat.session import CombatSession
-from kirby_combat.actions.grab import Grab, GrabResult
+from kirby_combat.actions.grab import GRAB_OCV_MODIFIER, Grab, GrabResult
 from kirby_combat.actions.throw import Throw, ThrowOutcome
 
 
@@ -39,7 +39,11 @@ def _grab(s, *, attacker_ocv=8, target_dcv=5, attack_roll=10,
     return Grab.declare_and_resolve(
         s, attacker_id="alice", target_id="bob",
         attacker_str=attacker_str, target_str=target_str,
-        attacker_ocv=attacker_ocv, target_dcv=target_dcv, attack_roll=attack_roll,
+        # The maneuver's -1 is folded by the loop's resolver with every
+        # other addition (RULING F14, `resolvers._resolve_grab`); this
+        # helper keeps the sheet-number arithmetic its tests are written in.
+        effective_ocv=attacker_ocv + GRAB_OCV_MODIFIER, effective_dcv=target_dcv,
+        attack_roll=attack_roll,
     )
 
 
@@ -81,13 +85,18 @@ def test_grab_str_does_not_determine_initial_success():
 
 
 def test_grab_applies_minus_1_ocv_penalty():
-    """Per 6E2 p67: Grab takes a -1 OCV penalty on the Attack Roll."""
-    s = _session()
-    # OCV 8 → effective 7. Target DCV 7. Roll 12.
-    # Without -1: 8+11-12 = 7 >= 7 → hit. With -1: 7+11-12 = 6 < 7 → miss.
-    s2, result = _grab(s, attacker_ocv=8, target_dcv=7, attack_roll=12)
-    assert result.effective_ocv == 7
-    assert result.hit is False
+    """Per 6E2 p.66: Grab takes a -1 OCV penalty on the Attack Roll. It is
+    an ADDITION the loop's resolver folds with the others (RULING F14), so
+    `declare_and_resolve` rolls the CVs it is given and takes nothing off
+    again. The resolver's own -1 is pinned by
+    tests/loop/test_one_fold_every_reader.py (OCV 9 rolls at 8)."""
+    assert GRAB_OCV_MODIFIER == -1
+    # Given OCV 7 vs DCV 7, roll 12: 7+11-12 = 6 < 7 -> miss; a second -1
+    # inside would make no difference here, so also check a roll on the line.
+    _, result = Grab.declare_and_resolve(
+        _session(), attacker_id="alice", target_id="bob", attacker_str=30,
+        target_str=15, effective_ocv=7, effective_dcv=7, attack_roll=11)
+    assert (result.effective_ocv, result.hit) == (7, True)   # 7+11-11 = 7
 
 
 def test_grab_emits_action_declared_and_resolved_events():

@@ -256,6 +256,78 @@ def _set_bonus(session, actor, target) -> int:
     return Set.ocv_bonus(session, actor.id, target_id=getattr(target, "id", None))
 
 
+def person_attack_input(session, actor, target, power, *, template, dice,
+                        ocv_modifier: int):
+    """The `AttackInput` an attack on a MAN is rolled from, before the door's
+    fold (`recording.fold_with_surprise`): what only the loop knows about
+    this pair. The attack resolver, the Grab's own roll and the menu's
+    "needs N-" all build it here, so the number shown is the number rolled.
+
+    ``ocv_modifier`` is the maneuver's own (a Grab's -1, 6E2 p.66); no
+    default, since every caller is one maneuver or none.
+    """
+    from kirby_combat.models import AttackInput
+
+    grab = _grab_cv(session, actor, target)
+    return AttackInput(
+        attacker=actor, target=target, power=power,
+        distance_m=_range_to(session, actor, target), aim=None, dice=dice,
+        # A SET THAT BOUGHT NOTHING. `Set.ocv_bonus` existed, was correct,
+        # and was read by nothing but its own unit test -- so a man could
+        # spend a Full Phase drawing a bead (6E2 p.81) and be no more
+        # accurate for it. Asked with the TARGET because the rule grants
+        # the bonus on every attack at that target, not to whatever
+        # he swings at next.
+        ocv_modifier=(int(ocv_modifier) + _set_bonus(session, actor, target)
+                      + grab.ocv_delta),
+        # A GRAB CHANGED NOTHING ABOUT ANYONE'S COMBAT ABILITY until this
+        # -- so grappling was strictly free, and never worth doing to a
+        # man you could simply shoot. 6E2 p.66 (codex p.68) prices it.
+        grab_ocv_factor=grab.ocv_factor,
+        grab_dcv_factor=grab.dcv_factor,
+        melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty,
+        shots_fired=1,
+    )
+
+
+def shown_to_hit(session, actor, target, power, *, template):
+    """The to-hit an attack on ``target`` with ``power`` would roll now, for
+    the menu's "OCV X vs DCV Y, needs N-" (`enumeration.restate_to_hit`):
+    `person_attack_input` folded by the door's own `_fold_session_cvs` and
+    `resolve_to_hit`, so the number printed is the number the roll uses.
+
+    Rolls nothing. A Surprise roll still owed is read as the log stands
+    (`recording._surprise_for`); the roll itself is made at the door.
+    """
+    from kirby_combat.actions.recording import _fold_session_cvs
+    from kirby_combat.resolution.to_hit import resolve_to_hit
+
+    attack = person_attack_input(session, actor, target, power,
+                                 template=template, dice=DiceValues(),
+                                 ocv_modifier=0)
+    return resolve_to_hit(_fold_session_cvs(session, attack), template)
+
+
+def menu_to_hit(session, actor, menu: list) -> list:
+    """Every attack offer at a man restated with the to-hit its roll will use
+    (`shown_to_hit`, `enumeration.restate_to_hit`). An offer at an Image, or
+    one that prints no to-hit, is left as it is."""
+    from kirby_combat.enumeration import restate_to_hit
+
+    out = []
+    for offer in menu:
+        target = session.combatants.get(offer.target_id) if offer.target_id else None
+        if offer._to_hit_shown is None or target is None:
+            out.append(offer)
+            continue
+        roll = shown_to_hit(session, actor, target, offer._attack_view,
+                            template=session.template)
+        out.append(restate_to_hit(offer, ocv=int(roll.effective_ocv),
+                                  dcv=int(roll.effective_dcv),
+                                  needs=int(roll.target_number)))
+    return out
+
+
 @resolves("attack", "strike")
 def _resolve_attack(
     session: "CombatSession", actor, action: LegalAction, *,
@@ -280,7 +352,6 @@ def _resolve_attack(
     knows: the Set bonus and the Grab, both asked with THIS target.
     """
     from kirby_combat.actions.decoys import attack_decoy, is_decoy
-    from kirby_combat.models import AttackInput, DiceValues
 
     power = action._attack_view
     if power is None:
@@ -298,25 +369,10 @@ def _resolve_attack(
         )
     target = session.combatants[action.target_id]
 
-    attack = AttackInput(
-        attacker=actor, target=target, power=power,
-        distance_m=_range_to(session, actor, target), aim=None,
+    attack = person_attack_input(
+        session, actor, target, power, template=template,
         dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
-        # A SET THAT BOUGHT NOTHING. `Set.ocv_bonus` existed, was correct,
-        # and was read by nothing but its own unit test -- so a man could
-        # spend a Full Phase drawing a bead (6E2 p.81) and be no more
-        # accurate for it. Asked with the TARGET because the rule grants
-        # the bonus on every attack at that target, not to whatever
-        # he swings at next.
-        ocv_modifier=(_set_bonus(session, actor, target)
-                      + _grab_cv(session, actor, target).ocv_delta),
-        # A GRAB CHANGED NOTHING ABOUT ANYONE'S COMBAT ABILITY until this
-        # -- so grappling was strictly free, and never worth doing to a
-        # man you could simply shoot. Western Hero p.104 prices it.
-        grab_ocv_factor=_grab_cv(session, actor, target).ocv_factor,
-        grab_dcv_factor=_grab_cv(session, actor, target).dcv_factor,
-        melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty, shots_fired=1
-    )
+        ocv_modifier=0)
     new_session, result = resolve_attack_in_session(
         session, attack, template, action_type="attack", roller=roller,
     )
@@ -1073,24 +1129,36 @@ def _resolve_grab(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Grab (6E2 p.67): an Attack Roll at −1 OCV to take hold.
+    """Grab (6E2 p.66-67): an Attack Roll at -1 OCV to take hold.
 
-    The −1 OCV and the grabber's −2 DCV are applied INSIDE
-    ``declare_and_resolve``; the unmodified CVs are passed in, as that
-    function's own docstring requires. Passing pre-penalised values would
-    apply the maneuver twice.
+    THE DOOR'S OWN FOLD (RULING F14; size-rereview3.md B4). The Grab rolled
+    the sheet's OCV - 1 against the sheet's DCV: no Stunned, no Surprise, no
+    6E2 p.9 row, no hold already in progress, and the -1 taken after any
+    halving. Now it is an attack on a man like any other: built by
+    `person_attack_input` with the maneuver's -1 as an addition, folded by
+    `fold_with_surprise` on p.9's HTH row (a Grab is hand-to-hand whatever
+    handle it carries), and rolled by `resolve_to_hit`. `Grab` records it.
     """
-    from kirby_combat.actions.grab import Grab
+    from kirby_combat.actions.grab import GRAB_OCV_MODIFIER, Grab
+    from kirby_combat.actions.recording import fold_with_surprise
+    from kirby_combat.resolution.to_hit import resolve_to_hit
 
     target = session.combatants[action.target_id]
-    actor_stats, target_stats = actor.combat_stats(), target.combat_stats()
+    rolled = list(roller.roll_dice(3, 6))
+    attack = person_attack_input(
+        session, actor, target, actor.str_strike_view(), template=template,
+        dice=DiceValues(to_hit=rolled), ocv_modifier=GRAB_OCV_MODIFIER)
+    session_after, folded = fold_with_surprise(session, attack, HTH, roller)
+    to_hit = resolve_to_hit(folded, template)
 
     new_session, result = Grab.declare_and_resolve(
-        session,
+        session_after,
         attacker_id=actor.id, target_id=target.id,
-        attacker_str=int(actor_stats.str_), target_str=int(target_stats.str_),
-        attacker_ocv=int(actor_stats.ocv), target_dcv=int(target_stats.dcv),
-        attack_roll=sum(roller.roll_dice(3, 6)),
+        attacker_str=int(actor.combat_stats().str_),
+        target_str=int(target.combat_stats().str_),
+        effective_ocv=int(to_hit.effective_ocv),
+        effective_dcv=int(to_hit.effective_dcv),
+        attack_roll=sum(rolled),
     )
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,

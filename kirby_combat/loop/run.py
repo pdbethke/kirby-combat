@@ -760,6 +760,12 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
         # A HAYMAKER IN THE AIR (6E2 p.70): no second one until it lands.
         haymaker_pending=_haymaker.pending(session, actor_id) is not None,
     )
+    # THE NUMBER SHOWN IS THE NUMBER ROLLED (RULING F14; size-rereview3.md
+    # B7). Enumeration holds no session and prints the sheet's to-hit; the
+    # fight's conditions and the Grab are folded here, by the door's own fold.
+    from kirby_combat.loop.resolvers import menu_to_hit
+
+    menu = menu_to_hit(session, actor, menu)
     if partners:
         partner_ids = {c.id for c in partners}
         aimed = [a for a in menu if a.target_id in partner_ids]

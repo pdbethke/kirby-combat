@@ -119,7 +119,7 @@ def _fight():
         dice_roller=RandomRoller(seed=11)).start()
     s, _ = Grab.declare_and_resolve(
         s, attacker_id="doc", target_id="frank", attacker_str=20,
-        target_str=10, attacker_ocv=8, target_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
     assert Grab.is_grabbed(s, "frank")[0] is True
     return s
 

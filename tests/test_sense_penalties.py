@@ -98,10 +98,10 @@ def test_zero_ocv_wins_over_a_simultaneous_halving():
     Composed with any other active factor the answer is still 0, never a
     halved 0 or a 0 that a later halving turns into something else.
     """
-    from kirby_combat.cv_modifiers import fold_cv
-    assert fold_cv(8, additions=[], factors=[0.5, 0.0]) == 0
-    assert fold_cv(8, additions=[], factors=[0.0, 0.5]) == 0
-    assert fold_cv(8, additions=[-4], factors=[0.0]) == 0   # F14: cut last
+    from kirby_combat.cv_modifiers import CombatValue, fold_cv
+    assert fold_cv(8, cv=CombatValue.OCV, additions=[], factors=[0.5, 0.0]) == 0
+    assert fold_cv(8, cv=CombatValue.OCV, additions=[], factors=[0.0, 0.5]) == 0
+    assert fold_cv(8, cv=CombatValue.OCV, additions=[-4], factors=[0.0]) == 0   # F14: cut last
 
 
 # ---------------------------------------------------------------------------
@@ -218,8 +218,8 @@ def test_stunned_and_unperceiving_halve_once():
     """RULING F14 (6E2 p.37, codex p.39): halved ONCE however many halving
     modifiers apply: 8 -> 4. This asserted 8 -> 4 -> 2, the sequential
     composition F14 supersedes."""
-    from kirby_combat.cv_modifiers import fold_cv
-    assert fold_cv(8, additions=[], factors=[0.5, 0.5]) == 4
+    from kirby_combat.cv_modifiers import CombatValue, fold_cv
+    assert fold_cv(8, cv=CombatValue.DCV, additions=[], factors=[0.5, 0.5]) == 4
 
 
 def test_the_half_phase_action_is_recorded_on_the_log():

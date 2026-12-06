@@ -284,8 +284,8 @@ def test_presence_and_stunned_halve_once():
     """RULING F14 (6E2 p.37, codex p.39): a CV is halved ONCE however many
     halving modifiers apply: 8 -> 4. This asserted 8 -> 4 -> 2, the
     sequential composition F14 supersedes."""
-    from kirby_combat.cv_modifiers import fold_cv
-    assert fold_cv(8, additions=[], factors=[0.5, 0.5]) == 4
+    from kirby_combat.cv_modifiers import CombatValue, fold_cv
+    assert fold_cv(8, cv=CombatValue.DCV, additions=[], factors=[0.5, 0.5]) == 4
 
 
 # ---------------------------------------------------------------------------

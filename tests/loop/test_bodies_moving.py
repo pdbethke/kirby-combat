@@ -412,7 +412,7 @@ def _held(scene, *, attacker=None, target=None):
     s = _session(scene, attacker=attacker, target=target)
     s, grab = Grab.declare_and_resolve(
         s, attacker_id="a", target_id="t", attacker_str=15, target_str=15,
-        attacker_ocv=9, target_dcv=5, attack_roll=3,
+        effective_ocv=9, effective_dcv=5, attack_roll=3,
     )
     assert grab.success and Grab.is_grabbed(s, "t") == (True, "a")
     return s

@@ -160,11 +160,11 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     # p.9's 0 OCV at Range), last of all. This halved the base before the
     # additions and halved again for each source: a man held at 20m was
     # OCV 1 where the book gives 3.
-    from kirby_combat.cv_modifiers import fold_cv
+    from kirby_combat.cv_modifiers import CombatValue, fold_cv
 
     ocv_factors = [attack.grab_ocv_factor, *attack.ocv_factors]
     effective_ocv = fold_cv(
-        base_ocv,
+        base_ocv, cv=CombatValue.OCV,
         additions=[ocv_mod, rng_penalty, csl_bonus, hl_penalty, melee_cover_ocv],
         factors=ocv_factors)
     audit.append(
@@ -184,15 +184,18 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     # a Grab in progress (6E2 p.66: both men 1/2 DCV), Surprised (6E2 p.52:
     # 1/2 DCV, `resolution/surprise.py`), a condition's `dcv_factors`
     # (Stunned, 6E2 p.106; the p.9 row) -- however many apply, then the cut
-    # to 0. Surprised and Stunned used to halve twice (DCV 5 -> 2).
-    from kirby_combat.cv_modifiers import fold_cv
+    # to 0. Surprised and Stunned used to halve twice (DCV 5 -> 2). And never
+    # below 0, whatever modifiers apply (codex p.39): a DCV 3 man under -5
+    # is DCV 0, not -2 that every attacker would have been paid for.
+    from kirby_combat.cv_modifiers import CombatValue, fold_cv
 
     surprise = getattr(attack, "surprise", None)
     dcv_factors = [attack.grab_dcv_factor, *attack.dcv_factors]
     if surprise is not None and surprise:
         dcv_factors.append(surprise.dcv_factor)
         audit.append(f"{surprise}: DCV x{surprise.dcv_factor}")
-    effective_dcv = fold_cv(base_dcv, additions=[dcv_mod], factors=dcv_factors)
+    effective_dcv = fold_cv(base_dcv, cv=CombatValue.DCV, additions=[dcv_mod],
+                            factors=dcv_factors)
     audit.append(
         f"Effective DCV: {base_dcv} {dcv_mod:+d} (modifier)"
         f"{f' x{sorted(set(dcv_factors) - {1.0})}' if set(dcv_factors) - {1.0} else ''}"

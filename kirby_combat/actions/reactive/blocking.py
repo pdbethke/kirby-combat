@@ -94,6 +94,28 @@ def block_dcv_bonus(session: "CombatSession", combatant_id: str) -> int:
     return block_maneuver(session.combatants[combatant_id]).dcv
 
 
+def block_ocv(session: "CombatSession", blocker_id: str, attacker_id: str, *,
+              blocks_before: int) -> int:
+    """The OCV his Block is rolled at against ``attacker_id`` (6E2 p.59):
+    his own OCV with his Block maneuver's OCV (a Martial Block's +2, 6E2
+    p.93) and 6E2 p.60's -2 for each Block he has already rolled, folded
+    WITH the fight's conditions and the Grab, in the book's order (RULING
+    F14, `cv_modifiers.folded_ocv`): the maneuver is an addition, so it
+    comes before the one halving.
+
+    ``blocks_before`` has no default: the first Block and the third are
+    different rolls, and only the caller knows which this is. The roll
+    (`try_block`) and its price (`odds.block_chance`) both read this.
+    """
+    from kirby_combat.cv_modifiers import folded_ocv
+    from kirby_combat.sense_penalties import HTH
+
+    return folded_ocv(
+        session, blocker_id, against=attacker_id, combat_type=HTH,
+        additions=[block_maneuver(session.combatants[blocker_id]).ocv,
+                   ADDITIONAL_BLOCK_PENALTY * int(blocks_before)])
+
+
 def try_block(
     session: "CombatSession", attack: "AttackInput", template: "CombatTemplate",
     *, combat_type: str, roller,
@@ -110,7 +132,6 @@ def try_block(
     the attacker's OCV as his attack modifies it.
     """
     from kirby_combat.actions.recording import resolve_block_in_session
-    from kirby_combat.cv_modifiers import effective_ocv_for
     from kirby_combat.enumeration import is_down
     from kirby_combat.resolution.to_hit import resolve_to_hit
     from kirby_combat.sense_penalties import HTH, cannot_perceive
@@ -134,11 +155,8 @@ def try_block(
         return session, None                  # 6E2 p.60: one miss ends it
 
     attacker_ocv = int(resolve_to_hit(attack, template).effective_ocv)
-    blocker_ocv = (
-        effective_ocv_for(session, blocker_id, against=attacker_id, combat_type=HTH)
-        + block_maneuver(blocker).ocv
-        + ADDITIONAL_BLOCK_PENALTY * len(earlier)
-    )
+    blocker_ocv = block_ocv(session, blocker_id, attacker_id,
+                            blocks_before=len(earlier))
     session, result, _priority = resolve_block_in_session(
         session,
         blocker_id=blocker_id, attacker_id=attacker_id,

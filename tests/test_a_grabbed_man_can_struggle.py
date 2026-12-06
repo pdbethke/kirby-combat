@@ -97,7 +97,7 @@ def _fight():
         dice_roller=RandomRoller(seed=3)).start()
     s, _ = Grab.declare_and_resolve(
         s, attacker_id="doc", target_id="frank",
-        attacker_str=10, target_str=20, attacker_ocv=8, target_dcv=0,
+        attacker_str=10, target_str=20, effective_ocv=8, effective_dcv=0,
         attack_roll=3)
     return s
 

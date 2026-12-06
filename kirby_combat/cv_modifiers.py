@@ -57,6 +57,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -394,11 +395,10 @@ class CVModifiers:
     know any other condition exists. This product is a fine thing to
     compare against 1.0/0.5 ("is anything affecting this CV, and is it
     exactly one halving") but is NOT the value ``effective_dcv_for`` and
-    friends actually compute a multi-condition result from -- 6E2 p.39
-    only grounds a single halving's arithmetic (see
-    ``apply_cv_factor``), so those functions apply each source's own
-    factor to the running value in turn (``fold_cv``) rather
-    than using this pre-multiplied summary.
+    friends compute a multi-condition result from: they hand each source's
+    own factor to ``fold_cv``, which halves ONCE however many sources ask
+    and cuts to 0 last (RULING F14, 6E2 p.36-37) -- a 0.25 here is two
+    halving sources, not a quarter.
     """
 
     ocv_factor: float = 1.0
@@ -434,8 +434,8 @@ def cv_modifiers_for(session: "CombatSession", combatant_id: str) -> CVModifiers
     ``apply_cv_factor``'s docstring for why, and ``fold_cv``
     below (used by ``effective_dcv_for``/``effective_dmcv_for``/
     ``effective_ocv_for``) for how this module actually computes a
-    multi-condition result: by applying each source's own grounded factor
-    to the running value in turn, never by pre-multiplying them.
+    multi-condition result: every addition, then ONE halving however many
+    sources ask for it, then the cut to 0 (RULING F14, 6E2 p.36-37).
     """
     factors = {
         "ocv_factor": 1.0, "dcv_factor": 1.0, "omcv_factor": 1.0,
@@ -494,10 +494,10 @@ def apply_cv_factor(base: int, factor: float) -> int:
     source wired into this engine today, but planned for the
     sense-affecting-powers spec).** Nothing in this engine calls this
     function with any other factor -- ``_stunned_cv_modifiers`` only ever
-    emits 0.5, and multi-condition composition goes through
-    ``fold_cv`` below, which applies EACH source's own 0.5/0.0
-    through this function rather than pre-multiplying them into an
-    ungrounded fraction. Any other factor has no page to ground its
+    emits 0.5, and multi-condition composition goes through ``fold_cv``
+    below, which calls this ONCE with 0.5 however many sources halve (RULING
+    F14, 6E2 p.36-37) and applies a 0.0 itself, last; it never
+    pre-multiplies factors into an ungrounded fraction. Any other factor has no page to ground its
     negative-CV arithmetic in yet, so rather than silently inventing one
     (this task's explicit brief), this function refuses it outright.
     """
@@ -581,7 +581,36 @@ def apply_hit_location_factor(base_penalty: int, factor: float) -> int:
 _CV_FACTORS = frozenset({1.0, 0.5, 0.0})
 
 
-def fold_cv(base: int, *, additions: Iterable[int],
+class CombatValue(StrEnum):
+    """WHICH combat value a fold is folding. Named, not inferred, because the
+    book treats them differently at the floor: a DCV cannot be reduced below
+    0, whatever modifiers apply, while an OCV may go negative (6E2 p.37,
+    codex p.39).
+
+    The value is the key `cv_parts` and the condition sources use
+    (``"dcv"`` -> ``dcv_factor`` / ``dcv_delta``).
+    """
+
+    OCV = "ocv"
+    DCV = "dcv"
+    OMCV = "omcv"
+    DMCV = "dmcv"
+
+    @property
+    def floored_at_zero(self) -> bool:
+        """6E2 p.37 (codex p.39): a DCV never goes below 0.
+
+        RULING (round 4, 2026-12-06): DMCV is floored the same way. The core
+        books state the floor for DCV only; DMCV stands where DCV stands in
+        the mental Attack Roll (6E1 p.150), and no page gives a negative DMCV
+        a meaning. Cost if wrong: a mentalist driven below DMCV 0 would be
+        hit a point or two more easily than the engine says. (Mental rolls
+        are still outside F14's one fold, a Known limit, so today only
+        `effective_dmcv_for` reads this.)"""
+        return self in (CombatValue.DCV, CombatValue.DMCV)
+
+
+def fold_cv(base: int, *, cv: CombatValue, additions: Iterable[int],
             factors: Iterable[float]) -> int:
     """THE ONE FOLD of a combat value (RULING F14, controller 2026-12-06).
 
@@ -592,22 +621,33 @@ def fold_cv(base: int, *, additions: Iterable[int],
     p.197 restates it for a Vehicle: 1/2 DCV, not 1/4); a cut to 0 is a
     percentage reduction and is applied last of all. So:
 
-    1. ``base + sum(additions)`` -- may be negative (codex p.39);
-    2. at most one halving, by `apply_cv_factor` (a negative CV gets worse);
+    1. ``base + sum(additions)`` -- an OCV may be negative here (codex p.39);
+    2. at most one halving, by `apply_cv_factor` (a negative OCV gets worse);
     3. a 0.0 factor anywhere makes the answer 0, and nothing after it
-       changes that.
+       changes that;
+    4. a DCV (and a DMCV, `CombatValue.floored_at_zero`) is never below 0,
+       whatever modifiers apply (codex p.39). Only an OCV stays negative; the
+       target number ``OCV + 11 - DCV`` then charges it, which is the book's
+       "add it to the target's DCV and roll at OCV 0".
+
+    ``cv`` names the value being folded and has no default: step 4 turns on
+    it, and a fold that guessed would floor an OCV or let a DCV go negative.
 
     SUPERSEDES the sequential composition this module used to make
-    (`fold_cv`: "halve it, then halve the result again"), which
+    (`_fold_cv_factors`: "halve it, then halve the result again"), which
     cited p.39 for the opposite of what its checklist says. Every reader
-    folds through here: `_effective_cv` (the condition-only CVs the brief,
-    blocks and reactions read), `resolve_to_hit` (every Attack Roll, both
-    doors, and the odds that price them), and the Multiple Attacker
-    Bonus's floor.
+    folds through here: `_effective_cv` (the condition-only CVs the brief
+    reads), `folded_ocv` (the Block, Rolling With A Punch and the odds that
+    price a Block), `resolve_to_hit` (every Attack Roll, both doors, the
+    Grab's own roll, the menu's "needs N-", and the odds that price them),
+    and the Multiple Attacker Bonus's floor.
 
     ``factors`` are 1.0, 0.5 or 0.0; anything else raises (no proportion
     other than a halving or a cut is grounded).
     """
+    if not isinstance(cv, CombatValue):
+        raise TypeError(
+            f"fold_cv: cv must be a CombatValue (OCV, DCV, OMCV, DMCV); got {cv!r}")
     factors = list(factors)
     stray = [f for f in factors if f not in _CV_FACTORS]
     if stray:
@@ -618,6 +658,8 @@ def fold_cv(base: int, *, additions: Iterable[int],
     value = int(base) + sum(int(a) for a in additions)
     if 0.5 in factors:
         value = apply_cv_factor(value, 0.5)
+    if cv.floored_at_zero:
+        value = max(0, value)
     return value
 
 
@@ -644,11 +686,10 @@ def apply_cv_delta(base: int, delta: int) -> int:
 def _factors_for(session: "CombatSession", combatant_id: str, key: str) -> list[float]:
     """The raw, per-source list of factors for one CV -- e.g.
     ``key="dcv_factor"`` returns one entry per source in
-    ``_CV_MODIFIER_SOURCES`` that touches DCV. Feeds ``fold_cv``;
-    kept separate from ``cv_modifiers_for`` because that function
-    deliberately returns a pre-multiplied SUMMARY (see its docstring),
-    which is the wrong shape for ``fold_cv``'s sequential
-    application.
+    ``_CV_MODIFIER_SOURCES`` that touches DCV. Feeds ``fold_cv`` (through
+    ``cv_parts``), which needs to know WHICH sources halve and which cut to
+    0, not their product: kept separate from ``cv_modifiers_for`` because
+    that function returns a pre-multiplied SUMMARY (see its docstring).
     """
     return [
         source(session, combatant_id).get(key, 1.0)
@@ -717,11 +758,12 @@ def _effective_cv(
     the conditions' additions, one halving, the cut to 0. A reader that
     adds modifiers of its own (range, a maneuver) must not add them to
     this number -- that would put them after the halving -- but fold
-    `cv_parts` with them instead, as `resolve_to_hit` does.
+    `cv_parts` with them instead, as `resolve_to_hit` and `folded_ocv` do.
     """
     parts = cv_parts(session, combatant_id, key, against=against,
                      combat_type=combat_type)
-    return fold_cv(base, additions=parts.additions, factors=parts.factors)
+    return fold_cv(base, cv=CombatValue(key), additions=parts.additions,
+                   factors=parts.factors)
 
 
 def effective_dcv_for(
@@ -790,9 +832,38 @@ def effective_ocv_for(
     locations), so without ``against`` this still returns the base OCV.
     The per-opponent seam does set it: 6E2 p.9's 1/2 OCV in HTH and **0
     OCV at Range** against an opponent the combatant cannot perceive with
-    a Targeting Sense -- the engine's first producer of the 0.0 factor
-    that ``fold_cv``'s "applied last" branch was written for.
+    a Targeting Sense -- the engine's first producer of the 0.0 factor,
+    which ``fold_cv`` applies last of all (codex p.39).
     """
     combatant = session.combatants[combatant_id]
     return _effective_cv(session, combatant_id, "ocv",
                          combatant.combat_stats().ocv, against, combat_type)
+
+
+def folded_ocv(
+    session: "CombatSession", combatant_id: str, *, against: str,
+    combat_type: str, additions: Iterable[int],
+) -> int:
+    """His OCV against ``against`` for a roll that is not an attack on a man:
+    the Block (6E2 p.59), Rolling With A Punch (6E2 p.90) and the odds that
+    price a Block. The fight's conditions (`cv_parts`) and the Grab in
+    progress between the two men (6E2 p.66: -3 against his grabber, 1/2
+    against anyone else) folded WITH the caller's own ``additions`` (the
+    maneuver's OCV, each further Block's -2, p.90's -2) in the book's order
+    (RULING F14, `fold_cv`): every addition, then one halving, then the cut.
+
+    Those readers took `effective_ocv_for` -- already halved -- and added
+    their maneuver after it, and read no Grab at all; a held Martial
+    Blocker rolled at 11 where the book gives 6 (size-rereview3.md B1-B3).
+    The attack doors fold through `resolve_to_hit`, which takes the same
+    parts and the same Grab off its `AttackInput`.
+    """
+    from kirby_combat.grappling import grab_cv, session_holds
+
+    parts = cv_parts(session, combatant_id, CombatValue.OCV, against=against,
+                     combat_type=combat_type)
+    grab = grab_cv(session_holds(session), attacker=combatant_id, target=against)
+    return fold_cv(
+        session.combatants[combatant_id].combat_stats().ocv, cv=CombatValue.OCV,
+        additions=[*parts.additions, grab.ocv_delta, *additions],
+        factors=[*parts.factors, grab.ocv_factor])

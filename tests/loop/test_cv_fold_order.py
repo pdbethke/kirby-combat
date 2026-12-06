@@ -54,7 +54,7 @@ def _fight(mark_at: float, *, walls=()):
 def _held(session):
     held, _ = Grab.declare_and_resolve(
         session, attacker_id="grabber", target_id="shooter", attacker_str=20,
-        target_str=10, attacker_ocv=8, target_dcv=0, attack_roll=3)
+        target_str=10, effective_ocv=8, effective_dcv=0, attack_roll=3)
     assert Grab.is_grabbed(held, "shooter")[1] == "grabber"
     return held
 
@@ -188,10 +188,10 @@ def test_flashed_at_range_past_8m_at_an_object_is_0():
 # -- the one fold ------------------------------------------------------------
 
 def test_the_fold_is_additions_then_one_halving_then_the_cut():
-    from kirby_combat.cv_modifiers import fold_cv
+    from kirby_combat.cv_modifiers import CombatValue, fold_cv
 
-    assert fold_cv(9, additions=[-4], factors=[0.5]) == 3
-    assert fold_cv(9, additions=[], factors=[0.5, 0.5]) == 5     # once
-    assert fold_cv(9, additions=[-4], factors=[0.5, 0.0]) == 0   # cut last
-    assert fold_cv(2, additions=[-6], factors=[0.5]) == -6       # -4 worse
-    assert fold_cv(9, additions=[2, -1], factors=[]) == 10
+    assert fold_cv(9, cv=CombatValue.OCV, additions=[-4], factors=[0.5]) == 3
+    assert fold_cv(9, cv=CombatValue.OCV, additions=[], factors=[0.5, 0.5]) == 5     # once
+    assert fold_cv(9, cv=CombatValue.OCV, additions=[-4], factors=[0.5, 0.0]) == 0   # cut last
+    assert fold_cv(2, cv=CombatValue.OCV, additions=[-6], factors=[0.5]) == -6       # -4 worse
+    assert fold_cv(9, cv=CombatValue.OCV, additions=[2, -1], factors=[]) == 10

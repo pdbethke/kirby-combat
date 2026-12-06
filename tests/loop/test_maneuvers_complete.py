@@ -939,7 +939,7 @@ def test_martial_escape_adds_its_str_to_a_full_break_out():
     session = _session(_student(), _mark())
     held = Grab.declare_and_resolve(
         session, attacker_id="mark", target_id="ravel", attacker_str=15,
-        target_str=10, attacker_ocv=20, target_dcv=0, attack_roll=3)[0]
+        target_str=10, effective_ocv=20, effective_dcv=0, attack_roll=3)[0]
     full = next(a for a in _menu(held) if a.action_id == "escape:grab:full")
     after = _resolve(held, full, _AlwaysLow(seed=1)).session
     assert _row(after, type="grab_escape")["escaper_str"] == 10 + 15
@@ -958,7 +958,7 @@ def test_an_escape_that_throws_puts_the_grabber_down():
     session = _session(ravel, _mark())
     held = Grab.declare_and_resolve(
         session, attacker_id="mark", target_id="ravel", attacker_str=15,
-        target_str=10, attacker_ocv=20, target_dcv=0, attack_roll=3)[0]
+        target_str=10, effective_ocv=20, effective_dcv=0, attack_roll=3)[0]
     full = next(a for a in _menu(held) if a.action_id == "escape:grab:full")
     after = _resolve(held, full, _Faces(6)).session
     assert Grab.is_grabbed(after, "ravel") == (False, None)

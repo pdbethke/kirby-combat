@@ -67,6 +67,11 @@ def _body_of(roller, dice: int) -> int:
     return sum(_body_for_normal_die(v) for v in roller.roll_dice(dice, 6))
 
 
+#: 6E2 p.66 (the maneuver table, p.62): a Grab is an Attack Roll at -1 OCV.
+#: An ADDITION, folded before any halving (RULING F14).
+GRAB_OCV_MODIFIER = -1
+
+
 class Grab:
     name: str = "grab"
 
@@ -79,35 +84,33 @@ class Grab:
         target_id: str,
         attacker_str: int,
         target_str: int,
-        attacker_ocv: int,
-        target_dcv: int,
+        effective_ocv: int,
+        effective_dcv: int,
         attack_roll: int,
     ) -> tuple[CombatSession, GrabResult]:
         """Apply a grab attempt. Emits ActionDeclared + ActionResolved events.
 
-        Per 6E2 p67 (and the maneuver table on p62), Grab requires a
-        successful Attack Roll at -1 OCV. The grabber holds the target at
-        -2 DCV while the grab is maintained (caller-tracked).
+        Per 6E2 p.66-67 (and the maneuver table on p.62), Grab requires a
+        successful Attack Roll at -1 OCV.
 
         Args:
-            attacker_ocv: Attacker's OCV BEFORE the Grab maneuver penalty.
-                The -1 OCV penalty is applied internally.
-            target_dcv: Target's DCV (unmodified — the -2 DCV from the
-                Grab maneuver applies to the GRABBER, not the target).
+            effective_ocv / effective_dcv: the two CVs AS THE ROLL USES THEM,
+                already folded -- the maneuver's -1 OCV with every other
+                addition, the fight's conditions and any Grab already in
+                progress, halved once (RULING F14). The loop's resolver gets
+                them from the attack door's own fold (`resolvers._resolve_grab`).
+                This used to take the sheet's OCV and DCV and subtract the
+                -1 here, after any halving, and with no condition at all: a
+                Stunned man was grabbed at his full DCV (size-rereview3.md B4).
             attack_roll: Sum of the attacker's 3d6 to-hit roll.
             attacker_str / target_str: STR values stored on the result for
                 later escape resolution. They do NOT determine grab success.
 
         Returns (new_session, result). The grab succeeds iff
-        (effective_OCV + 11 - attack_roll) >= target_DCV.
+        (effective_OCV + 11 - attack_roll) >= effective_DCV.
         """
         from kirby_combat.session.apply import apply_event
 
-        # Per 6E2 p67: -1 OCV on the Grab Attack Roll. -2 DCV applies to
-        # the grabber (caller-tracked, applied to the grabber's DCV while
-        # holding the grab; not used to resolve this Attack Roll).
-        effective_ocv = attacker_ocv - 1
-        effective_dcv = target_dcv
         margin = (effective_ocv + 11 - attack_roll) - effective_dcv
         hit = margin >= 0
         success = hit  # Grab succeeds on a successful Attack Roll.
@@ -135,8 +138,8 @@ class Grab:
             parameters={
                 "attacker_str": attacker_str,
                 "target_str": target_str,
-                "attacker_ocv": attacker_ocv,
-                "target_dcv": target_dcv,
+                "effective_ocv": effective_ocv,
+                "effective_dcv": effective_dcv,
                 "attack_roll": attack_roll,
             },
         )

@@ -304,14 +304,29 @@ def expected_area(session: Any, attacker: Any, named: Any, target: Any,
     return Expected(chance, chance, chance * each.stun, chance * each.body)
 
 
-def block_chance(defender: Any, attacker: Any) -> float:
-    """P(his Block succeeds) against ``attacker`` (6E2 p.59): his OCV with
-    his own Block maneuver's OCV against the attacker's OCV."""
-    from kirby_combat.actions.reactive.block import Block
-    from kirby_combat.actions.reactive.martial import block_maneuver
+def block_chance(defender: Any, attacker: Any, *, session: Any) -> float:
+    """P(his Block succeeds) against ``attacker`` (6E2 p.59), as the roll
+    makes it: his Block OCV (`blocking.block_ocv`: his own Block maneuver's
+    OCV and the fight's conditions and Grab, folded once, RULING F14)
+    against the attacker's OCV with HIS conditions and Grab folded
+    (`cv_modifiers.folded_ocv`).
 
-    blocker = int(defender.combat_stats().ocv) + int(block_maneuver(defender).ocv)
-    attacker_ocv = int(attacker.combat_stats().ocv)
+    ``session`` is required: the sheet alone priced a Block the fight's own
+    roll does not make (a held Martial Blocker priced at 13- where he rolls
+    8-). Priced as his FIRST Block of the Phase; the attack's own modifiers
+    are not known until it is thrown.
+    """
+    from kirby_combat.actions.reactive.block import Block
+    from kirby_combat.actions.reactive.blocking import block_ocv
+    from kirby_combat.cv_modifiers import folded_ocv
+    from kirby_combat.sense_penalties import HTH
+
+    if session is None:
+        raise ValueError("block_chance needs the fight's session: the Block "
+                         "is priced as the fight rolls it (RULING F14)")
+    blocker = block_ocv(session, defender.id, attacker.id, blocks_before=0)
+    attacker_ocv = folded_ocv(session, attacker.id, against=defender.id,
+                              combat_type=HTH, additions=())
     return sum(p for total, p in sum_pmf(3) if Block.resolve(
         blocker_ocv=blocker, blocker_dice=dice_totalling(3, total),
         attacker_ocv=attacker_ocv).success)
