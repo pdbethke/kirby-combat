@@ -385,7 +385,6 @@ def _aim(session, attack, combat_type) -> _Aim:
     """The target point and the roll against it, for `area_use` and for an
     Autofire burst that must know its margin before it lands
     (`area_attack_roll`)."""
-    from kirby_combat.cv_modifiers import effective_ocv_for
     from kirby_combat.sense_penalties import HTH, RANGED
 
     attacker = session.combatants[attack.attacker.id]
@@ -406,38 +405,25 @@ def _aim(session, attack, combat_type) -> _Aim:
                  if no_range or (range_m is not None and range_m <= ADJACENT_M)
                  else TARGET_POINT_DCV)
     combat_type = combat_type or (HTH if no_range else RANGED)
-    ocv_delta = effective_ocv_for(
-        session, attacker.id, against=named.id, combat_type=combat_type,
-    ) - int(attacker.combat_stats().ocv)
-    # STR MINIMUM (6E2 p.201): this roll against the point does not take
-    # the attack door (`recording._fold_session_cvs`), so its OCV delta is
-    # added here. The DC delta reaches each victim through that door.
-    # Weapon Familiarity's -3 (6E2 p.200) is an OCV delta too.
-    from kirby_combat.money_gear import (
-        familiarity_ocv_delta,
-        hands_ocv_delta,
-        str_minimum_deltas,
-    )
-
-    ocv_delta += str_minimum_deltas(
-        session, attacker.id, attack.power, shots=attack.shots_fired)[0]
-    ocv_delta += familiarity_ocv_delta(session, attacker.id, attack.power)
-    ocv_delta += hands_ocv_delta(session, attacker.id, attack.power)
     roll_input = replace(
         attack, target=_TargetPoint(dcv=point_dcv),
         distance_m=range_m if not no_range else None,
-        ocv_modifier=attack.ocv_modifier + ocv_delta, dcv_modifier=0,
-        fixed_to_hit=None,
+        dcv_modifier=0, fixed_to_hit=None,
     )
-    # A BRACE (6E2 p.62): +2 OCV against this roll's Range penalty, up to 0
-    # and no further. Read off the roll's own Range Modifier
-    # (`range_penalty_of`, the one `resolve_to_hit` applies to it).
-    from kirby_combat.actions.brace import range_ocv_delta
-    from kirby_combat.resolution.to_hit import range_penalty_of
+    # HIS OWN HALF OF THE ROLL, by the one attacker fold the attack door and
+    # the object door use (`recording.attacker_deltas`): his conditions
+    # (6E2 p.9 against the man it is aimed at), an Impaired arm (6E2
+    # p.113; this aim used to leave it out), Brace against this roll's
+    # Range Modifier (6E2 p.62), STR Minimum, Weapon Familiarity, hands.
+    # Unfolded, so `resolve_to_hit` halves once after the Range Modifier
+    # (RULING F14).
+    from kirby_combat.actions.recording import attacker_deltas
 
-    roll_input = replace(roll_input, ocv_modifier=roll_input.ocv_modifier
-                         + range_ocv_delta(session, attacker.id,
-                                           range_penalty_of(roll_input)))
+    mine = attacker_deltas(session, attacker.id, roll_input, against=named.id,
+                           combat_type=combat_type)
+    roll_input = replace(
+        roll_input, ocv_modifier=attack.ocv_modifier + mine.ocv_delta,
+        ocv_factors=(*attack.ocv_factors, *mine.ocv_factors))
     return _Aim(shooter_xyz=shooter_xyz, geo=geo, roll_input=roll_input,
                 combat_type=combat_type)
 

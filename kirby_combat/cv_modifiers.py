@@ -55,6 +55,7 @@ opponent-independent condition.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Callable, TYPE_CHECKING
 
@@ -396,7 +397,7 @@ class CVModifiers:
     friends actually compute a multi-condition result from -- 6E2 p.39
     only grounds a single halving's arithmetic (see
     ``apply_cv_factor``), so those functions apply each source's own
-    factor to the running value in turn (``_fold_cv_factors``) rather
+    factor to the running value in turn (``fold_cv``) rather
     than using this pre-multiplied summary.
     """
 
@@ -430,7 +431,7 @@ def cv_modifiers_for(session: "CombatSession", combatant_id: str) -> CVModifiers
     when more than one source could be simultaneously active: 6E2 p.39
     only grounds a SINGLE halving's arithmetic (and its negative-CV
     variant), not a composed fraction like 0.25 -- see
-    ``apply_cv_factor``'s docstring for why, and ``_fold_cv_factors``
+    ``apply_cv_factor``'s docstring for why, and ``fold_cv``
     below (used by ``effective_dcv_for``/``effective_dmcv_for``/
     ``effective_ocv_for``) for how this module actually computes a
     multi-condition result: by applying each source's own grounded factor
@@ -494,7 +495,7 @@ def apply_cv_factor(base: int, factor: float) -> int:
     sense-affecting-powers spec).** Nothing in this engine calls this
     function with any other factor -- ``_stunned_cv_modifiers`` only ever
     emits 0.5, and multi-condition composition goes through
-    ``_fold_cv_factors`` below, which applies EACH source's own 0.5/0.0
+    ``fold_cv`` below, which applies EACH source's own 0.5/0.0
     through this function rather than pre-multiplying them into an
     ungrounded fraction. Any other factor has no page to ground its
     negative-CV arithmetic in yet, so rather than silently inventing one
@@ -576,68 +577,47 @@ def apply_hit_location_factor(base_penalty: int, factor: float) -> int:
     return math.ceil(base_penalty * factor)
 
 
-def _fold_cv_factors(base: int, factors: list[float]) -> int:
-    """Apply a combatant's list of per-condition CV factors to a base CV,
-    for when more than one condition may be simultaneously active.
+#: The factors a CV can take: none, one halving, or the cut to 0.
+_CV_FACTORS = frozenset({1.0, 0.5, 0.0})
 
-    Two rules from 6E2 p.39, both handled explicitly rather than left to
-    fall out of ``cv_modifiers_for``'s pre-multiplied summary:
 
-    1. **Multiple halvings compose SEQUENTIALLY, not by multiplying their
-       factors together first.** 0.5 * 0.5 = 0.25 is not one of p.39's
-       grounded cases (see ``apply_cv_factor``). **An earlier version of
-       this docstring justified that with a false mathematical claim --
-       that pre-multiplying diverges from sequential application "once
-       the running value crosses zero partway through" -- and that
-       justification is wrong, not just imprecise:**
-       ``apply_cv_factor`` can never change its input's sign in the
-       first place (positives use ``ceil(b * 0.5)``, which stays >= 0;
-       negatives use ``ceil(b * 1.5)``, which stays negative), so there
-       is no zero-crossing case for sequential application to diverge
-       at, ever (checked exhaustively for every integer base in
-       [-40, 40]). The REAL reason sequential and pre-multiplied answers
-       differ: on positive/zero bases the two ARE identical
-       (``ceil(ceil(x / 2) / 2) == ceil(x / 4)`` for every non-negative
-       integer x -- halving twice and quartering once round to the same
-       place), but on negative bases they are NOT (1.5 * 1.5 = 2.25, not
-       0.5 * 0.5's reciprocal-consistent 1.25 -- the sign-dependent
-       formula does not compose multiplicatively the way the positive
-       branch's does). That is a real, grounded reason on its own and
-       does not need an invented zero-crossing story. The rule that
-       settles which composition is correct is 6E1 p.14: when a calculation has
-       several steps, round after each one -- each halving is its
-       own stage, so each is rounded (via ``apply_cv_factor``) before
-       the next is applied, exactly what this function does. This
-       function instead applies each 0.5 (or 1.0 no-op) one at a time,
-       via ``apply_cv_factor``, to the RUNNING value: "halve it, then
-       halve the result again" -- which is literally p.39's own phrasing
-       for a second halving (a penalty that would halve his OCV).
-    2. **A 0.0 factor wins and is applied LAST**, regardless of where it
-       appears in ``factors``: 6E2 p.39, a cut of OCV or DCV to 0 is generally
-       treated as a percentage reduction and so is applied last of all.
-       Mathematically, 0 times anything is 0 regardless of
-       order, so this only matters for how a 0.0 condition interacts with
-       modifiers OUTSIDE this module (situational/maneuver/CSL bonuses,
-       which this engine's resolvers -- ``resolution/to_hit.py`` -- add
-       AFTER the value this function returns, e.g. ``effective_dcv =
-       base_dcv + attack.dcv_modifier``). Because this function's output
-       feeds INTO that later additive step rather than the other way
-       round, "0 applied last" is already the resulting order for a
-       caller using this seam correctly -- this branch exists so a 0.0
-       source's contribution is never accidentally averaged into a
-       sequence of halvings instead of overriding them.
+def fold_cv(base: int, *, additions: Iterable[int],
+            factors: Iterable[float]) -> int:
+    """THE ONE FOLD of a combat value (RULING F14, controller 2026-12-06).
 
-    No source wired into ``_CV_MODIFIER_SOURCES`` produces 0.0 today
-    (Stunned only ever emits 0.5), so branch 2 is not exercised by any
-    test yet -- it exists so 6E2 p.9's 0.0 OCV (Ranged, unperceived
-    opponent) composes correctly the day the sense-affecting-powers spec
-    wires it in, with no change to this function.
+    6E2 p.36-37 (codex p.38-39), paraphrased: the base, then every
+    additive modifier (Skill Levels, weapon, maneuver, Combat Modifiers,
+    the Range Modifier, anything else); THEN the modifiers that halve it,
+    and a CV is halved ONCE however many halving modifiers apply (codex
+    p.197 restates it for a Vehicle: 1/2 DCV, not 1/4); a cut to 0 is a
+    percentage reduction and is applied last of all. So:
+
+    1. ``base + sum(additions)`` -- may be negative (codex p.39);
+    2. at most one halving, by `apply_cv_factor` (a negative CV gets worse);
+    3. a 0.0 factor anywhere makes the answer 0, and nothing after it
+       changes that.
+
+    SUPERSEDES the sequential composition this module used to make
+    (`fold_cv`: "halve it, then halve the result again"), which
+    cited p.39 for the opposite of what its checklist says. Every reader
+    folds through here: `_effective_cv` (the condition-only CVs the brief,
+    blocks and reactions read), `resolve_to_hit` (every Attack Roll, both
+    doors, and the odds that price them), and the Multiple Attacker
+    Bonus's floor.
+
+    ``factors`` are 1.0, 0.5 or 0.0; anything else raises (no proportion
+    other than a halving or a cut is grounded).
     """
-    if any(f == 0.0 for f in factors):
+    factors = list(factors)
+    stray = [f for f in factors if f not in _CV_FACTORS]
+    if stray:
+        raise ValueError(
+            f"a CV factor is 1.0, 0.5 or 0.0 (6E2 p.36-37); got {stray}")
+    if 0.0 in factors:
         return 0
-    value = base
-    for f in factors:
-        value = apply_cv_factor(value, f)
+    value = int(base) + sum(int(a) for a in additions)
+    if 0.5 in factors:
+        value = apply_cv_factor(value, 0.5)
     return value
 
 
@@ -664,10 +644,10 @@ def apply_cv_delta(base: int, delta: int) -> int:
 def _factors_for(session: "CombatSession", combatant_id: str, key: str) -> list[float]:
     """The raw, per-source list of factors for one CV -- e.g.
     ``key="dcv_factor"`` returns one entry per source in
-    ``_CV_MODIFIER_SOURCES`` that touches DCV. Feeds ``_fold_cv_factors``;
+    ``_CV_MODIFIER_SOURCES`` that touches DCV. Feeds ``fold_cv``;
     kept separate from ``cv_modifiers_for`` because that function
     deliberately returns a pre-multiplied SUMMARY (see its docstring),
-    which is the wrong shape for ``_fold_cv_factors``'s sequential
+    which is the wrong shape for ``fold_cv``'s sequential
     application.
     """
     return [
@@ -696,49 +676,52 @@ def _per_opponent_modifiers(
     ]
 
 
+@dataclass(frozen=True)
+class CVParts:
+    """What the fight's conditions do to one combatant's CV, unfolded:
+    their flat ``additions`` and their ``factors`` (1.0 / 0.5 / 0.0), for a
+    caller that folds them WITH its own modifiers (`fold_cv`, F14).
+    """
+
+    additions: tuple[int, ...]
+    factors: tuple[float, ...]
+
+
+def cv_parts(
+    session: "CombatSession", combatant_id: str, key: str, *,
+    against: str | None, combat_type: str,
+) -> CVParts:
+    """Every condition's contribution to ``key`` ("ocv", "dcv", "omcv",
+    "dmcv"): the opponent-independent sources (Stunned, ...) and, when
+    ``against`` names an opponent, the per-opponent ones (6E2 p.9).
+
+    ADJUSTMENTS ARE NOT HERE: an Aid or Drain changes the characteristic
+    itself (6E1 p.137), so it is already in the base `combat_stats()`
+    gives; a second fold would apply it twice.
+    """
+    factor_key, delta_key = f"{key}_factor", f"{key}_delta"
+    per_opponent = _per_opponent_modifiers(session, combatant_id, against,
+                                           combat_type)
+    factors = _factors_for(session, combatant_id, factor_key)
+    factors += [m.get(factor_key, 1.0) for m in per_opponent]
+    additions = [int(m[delta_key]) for m in per_opponent if delta_key in m]
+    return CVParts(additions=tuple(additions),
+                   factors=tuple(f for f in factors if f != 1.0))
+
+
 def _effective_cv(
     session: "CombatSession", combatant_id: str, key: str, base: int,
     against: str | None, combat_type: str,
 ) -> int:
-    """Fold both seams onto one base CV.
-
-    Order: every factor (sequentially, via ``_fold_cv_factors``), then
-    every flat delta. Factors first because 6E2 p.9's own mitigated row
-    reads that way -- the -1 is stated as the character's resulting DCV
-    against that opponent, not as something applied before a halving --
-    and because the only source producing a delta today never produces a
-    halving on the same CV in the same breath (the table in
-    ``sense_penalties`` emits ``dcv_factor`` or ``dcv_delta``, never
-    both), so the two orders cannot currently disagree. Stated explicitly
-    anyway: the day a second delta source lands, the ordering is already
-    decided and written down rather than being whatever fell out.
-
-    A 0.0 factor still wins outright -- 6E2 p.39 applies a reduction to
-    zero as the very last step -- so a delta cannot pull a zeroed OCV
-    back above zero.
+    """The base CV with every condition folded on, by `fold_cv` (F14):
+    the conditions' additions, one halving, the cut to 0. A reader that
+    adds modifiers of its own (range, a maneuver) must not add them to
+    this number -- that would put them after the halving -- but fold
+    `cv_parts` with them instead, as `resolve_to_hit` does.
     """
-    factor_key = f"{key}_factor"
-    delta_key = f"{key}_delta"
-    per_opponent = _per_opponent_modifiers(session, combatant_id, against, combat_type)
-
-    # ADJUSTMENTS ARE ALREADY IN THE BASE, before any factor. An Aid or
-    # Drain changes the CHARACTERISTIC itself (6E1 p.137), so a Stunned
-    # character with a Drained DCV is halved on the already-lowered value --
-    # not lowered after halving, which would be a different number. The base
-    # comes from `combat_stats()`, which carries the Adjustment since
-    # `adjustments.project_onto` writes it onto the combatant's state; a
-    # second fold here would apply it twice.
-
-    factors = _factors_for(session, combatant_id, factor_key)
-    factors += [m.get(factor_key, 1.0) for m in per_opponent]
-    if any(f == 0.0 for f in factors):
-        return 0
-
-    value = _fold_cv_factors(base, factors)
-    for m in per_opponent:
-        if delta_key in m:
-            value = apply_cv_delta(value, int(m[delta_key]))
-    return value
+    parts = cv_parts(session, combatant_id, key, against=against,
+                     combat_type=combat_type)
+    return fold_cv(base, additions=parts.additions, factors=parts.factors)
 
 
 def effective_dcv_for(
@@ -808,7 +791,7 @@ def effective_ocv_for(
     The per-opponent seam does set it: 6E2 p.9's 1/2 OCV in HTH and **0
     OCV at Range** against an opponent the combatant cannot perceive with
     a Targeting Sense -- the engine's first producer of the 0.0 factor
-    that ``_fold_cv_factors``'s "applied last" branch was written for.
+    that ``fold_cv``'s "applied last" branch was written for.
     """
     combatant = session.combatants[combatant_id]
     return _effective_cv(session, combatant_id, "ocv",

@@ -113,7 +113,9 @@ def test_a_leg_wound_is_minus_two_dcv():
     def dcv(session):
         return effective_dcv_for(session, "hit", against="shooter", combat_type="ranged")
 
-    assert (dcv(plain), dcv(wounded)) == (2, 0)
+    # RULING F14 (6E2 p.37): the leg's -2 is added BEFORE the Stun's
+    # halving: (3 - 2) / 2 rounds to 1. It was 0, halved first then -2.
+    assert (dcv(plain), dcv(wounded)) == (2, 1)
 
 
 def test_a_head_wound_takes_effect_only_on_a_failed_con_roll():

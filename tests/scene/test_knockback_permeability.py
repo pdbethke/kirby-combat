@@ -36,3 +36,35 @@ def test_knockback_collides_with_impermeable_construct():
         body_dealt=30, kb_resistance=0, dice=DiceValues(knockback=[1, 1]),
         scene=s, template=replace(PLAIN, name="t"))
     assert res.wall_collision is not None and res.wall_collision.wall_id == "bar"
+
+
+# -- no made-up BODY (fix round 3: the `body or 6` default is gone) ----------
+
+def _forced_into(construct):
+    from kirby_combat.actions.movement.knockback_movement import resolve_forced_movement
+
+    return resolve_forced_movement(
+        combatant_id="t", start=Position(0, 0, 0), direction_xy=(1.0, 0.0),
+        distance_m=10.0, scene=_scene([construct]), gravity_scale=1.0,
+        airborne=False)
+
+
+def test_an_indestructible_construct_has_no_body_to_report():
+    """No DEF and no BODY: indestructible. The collision says so (None)
+    rather than inventing 6 BODY nobody authored."""
+    cage = replace(_impermeable_barrier(4.0), def_value=None, body=None)
+    hit = _forced_into(cage).wall_collision
+    assert hit is not None and hit.pd is None and hit.body is None
+
+
+def test_a_breakable_construct_reports_its_own_body():
+    hit = _forced_into(_impermeable_barrier(4.0)).wall_collision
+    assert hit.pd == 5 and hit.body == 4
+
+
+def test_a_construct_with_def_but_no_body_is_refused_by_name():
+    import pytest
+
+    half = replace(_impermeable_barrier(4.0), body=None)
+    with pytest.raises(ValueError, match="'bar'"):
+        _forced_into(half)

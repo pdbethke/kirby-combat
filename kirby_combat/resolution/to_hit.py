@@ -143,17 +143,6 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
     # ------------------------------------------------------------------
     # 6. Effective OCV
     # ------------------------------------------------------------------
-    # A GRAB IN PROGRESS (Western Hero p.104): both men are 1/2 DCV, both
-    # are 1/2 OCV against anybody else, and the victim is -3 OCV against
-    # his grabber (that part arrives as an `ocv_modifier` delta). Applied
-    # through `apply_cv_factor` -- 6E2 p.39's halving -- exactly as the
-    # Surprise DCV halving above is, so the two cannot come to disagree
-    # about what halving a CV means.
-    if attack.grab_ocv_factor != 1.0:
-        from kirby_combat.cv_modifiers import apply_cv_factor
-
-        base_ocv = apply_cv_factor(base_ocv, attack.grab_ocv_factor)
-        audit.append(f"Grab: OCV x{attack.grab_ocv_factor} -> {base_ocv}")
     # FIRING INTO MELEE (6E2 p.45): the other bodies are Behind Cover, so
     # the shot takes their OCV penalty. A DELTA, not a factor -- the page
     # treats it as an ordinary Behind Cover modifier, and the same
@@ -164,53 +153,51 @@ def resolve_to_hit(attack: AttackInput, template: CombatTemplate) -> ToHitResult
             f"Firing into melee: {melee_cover_ocv:+d} OCV for the other "
             f"bodies (6E2 p45)")
 
-    effective_ocv = (base_ocv + ocv_mod + rng_penalty + csl_bonus
-                     + hl_penalty + melee_cover_ocv)
+    # THE BOOK'S ORDER (RULING F14, `cv_modifiers.fold_cv`; 6E2 p.36-37):
+    # every addition above, THEN one halving however many sources ask
+    # (a Grab in progress, 6E2 p.66: 1/2 OCV against anyone but the man
+    # in the hold; a condition's `ocv_factors`), THEN the cut to 0 (6E2
+    # p.9's 0 OCV at Range), last of all. This halved the base before the
+    # additions and halved again for each source: a man held at 20m was
+    # OCV 1 where the book gives 3.
+    from kirby_combat.cv_modifiers import fold_cv
+
+    ocv_factors = [attack.grab_ocv_factor, *attack.ocv_factors]
+    effective_ocv = fold_cv(
+        base_ocv,
+        additions=[ocv_mod, rng_penalty, csl_bonus, hl_penalty, melee_cover_ocv],
+        factors=ocv_factors)
     audit.append(
         f"Effective OCV: {base_ocv} {ocv_mod:+d} (mod) {rng_penalty:+d} (range)"
-        f" +{csl_bonus} (CSL) {hl_penalty:+d} (location) = {effective_ocv}"
+        f" +{csl_bonus} (CSL) {hl_penalty:+d} (location)"
+        f"{f' {melee_cover_ocv:+d} (melee)' if melee_cover_ocv else ''}"
+        f"{f' x{sorted(set(ocv_factors) - {1.0})}' if set(ocv_factors) - {1.0} else ''}"
+        f" = {effective_ocv}"
     )
 
     # ------------------------------------------------------------------
     # 7. Effective DCV
     # ------------------------------------------------------------------
     base_dcv = attack.target.dcv
-    effective_dcv = base_dcv + attack.dcv_modifier
-    # A GRAB IN PROGRESS halves the DCV of BOTH men (Western Hero p.104).
-    # Placed here and not with the OCV half above because `effective_dcv`
-    # is bound on this line -- the first draft halved it before it
-    # existed and raised UnboundLocalError on the first shot fired.
-    if attack.grab_dcv_factor != 1.0:
-        from kirby_combat.cv_modifiers import apply_cv_factor
-
-        effective_dcv = apply_cv_factor(effective_dcv, attack.grab_dcv_factor)
-        audit.append(f"Grab: DCV x{attack.grab_dcv_factor} -> {effective_dcv}")
-
     dcv_mod = attack.dcv_modifier
-    if dcv_mod != 0:
-        audit.append(
-            f"Effective DCV: {base_dcv} {dcv_mod:+d} (modifier) = {effective_dcv}"
-        )
-    else:
-        audit.append(f"Effective DCV: {effective_dcv}")
+    # THE SAME ORDER (F14): the DCV's additions, then one halving --
+    # a Grab in progress (6E2 p.66: both men 1/2 DCV), Surprised (6E2 p.52:
+    # 1/2 DCV, `resolution/surprise.py`), a condition's `dcv_factors`
+    # (Stunned, 6E2 p.106; the p.9 row) -- however many apply, then the cut
+    # to 0. Surprised and Stunned used to halve twice (DCV 5 -> 2).
+    from kirby_combat.cv_modifiers import fold_cv
 
-    # 6E2 p.52. Surprised is 1/2 DCV whether the target was in combat or
-    # out of it -- only the STUN doubling and the Placed Shot halving
-    # depend on which. Applied to the MODIFIED DCV rather than the base,
-    # so a Surprised man who is also prone is halved once from where the
-    # other modifiers left him rather than from an untouched 8.
     surprise = getattr(attack, "surprise", None)
+    dcv_factors = [attack.grab_dcv_factor, *attack.dcv_factors]
     if surprise is not None and surprise:
-        from kirby_combat.cv_modifiers import apply_cv_factor
-
-        # ASK THE ENGINE. `apply_cv_factor` is 6E2 p.39's halving, already
-        # grounded and already sign-aware: it rounds a positive CV in the
-        # character's favour (5 -> 3, not 2) and makes a NEGATIVE CV worse
-        # rather than better. A bare `int(dcv * 0.5)` here would have been
-        # a second, quietly different halving living next to the first.
-        before = effective_dcv
-        effective_dcv = apply_cv_factor(effective_dcv, surprise.dcv_factor)
-        audit.append(f"{surprise}: DCV {before} -> {effective_dcv}")
+        dcv_factors.append(surprise.dcv_factor)
+        audit.append(f"{surprise}: DCV x{surprise.dcv_factor}")
+    effective_dcv = fold_cv(base_dcv, additions=[dcv_mod], factors=dcv_factors)
+    audit.append(
+        f"Effective DCV: {base_dcv} {dcv_mod:+d} (modifier)"
+        f"{f' x{sorted(set(dcv_factors) - {1.0})}' if set(dcv_factors) - {1.0} else ''}"
+        f" = {effective_dcv}"
+    )
 
     # ------------------------------------------------------------------
     # 8. Target number

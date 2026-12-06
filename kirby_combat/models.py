@@ -572,12 +572,21 @@ class AttackInput:
     #: means "nobody asked", which is what every caller in the engine did
     #: until this field existed, and is treated as not surprised.
     surprise: "Surprise | None" = None
-    #: CV factors from a Grab in progress (Western Hero p.104 / 6E2 p.64).
+    #: CV factors from a Grab in progress (6E2 p.66, codex p.68).
     #: Factors rather than deltas because 6E2 p.39 halves a CV, and they
     #: go through `cv_modifiers.apply_cv_factor`, which accepts 1.0, 0.5
     #: and 0.0 only. 1.0 means "no Grab is affecting this roll".
     grab_ocv_factor: float = 1.0
     grab_dcv_factor: float = 1.0
+    #: Every OTHER factor on the two CVs the session's conditions put on
+    #: this roll (`cv_modifiers.cv_parts`: Stunned's 1/2 DCV, 6E2 p.9's 1/2
+    #: or 0 against an unperceived opponent, ...), kept as factors so
+    #: `resolve_to_hit` folds them in the book's order with everything
+    #: else (RULING F14, `cv_modifiers.fold_cv`): every addition, then one
+    #: halving however many sources ask for it, then the cut to 0. Empty
+    #: when no condition halves or zeroes the CV.
+    ocv_factors: tuple[float, ...] = ()
+    dcv_factors: tuple[float, ...] = ()
     #: 6E2 p.45: the OCV penalty for the other bodies in the target's
     #: melee. 0 when the rule is off or nobody is in the way.
     melee_cover_ocv: int = 0

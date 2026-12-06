@@ -36,7 +36,8 @@ class WallCollision:
     #: -- an indestructible one -- and the caller must decide what that caps at;
     #: it is not zero.
     pd: int | None
-    body: int
+    #: None exactly when ``pd`` is None (indestructible: nothing to break).
+    body: int | None
 
 
 @dataclass(frozen=True)
@@ -107,6 +108,24 @@ def away_from(source: Position, body: Position) -> tuple[float, float]:
     return _unit_xy(source, body)
 
 
+def _construct_body(construct) -> int | None:
+    """The BODY a knocked-back man meets in an impermeable construct.
+
+    There was a `body or 6` here: a construct authored with DEF but no BODY
+    met 6 BODY nobody wrote down (fix round 3, no defaults). Now: no DEF is
+    indestructible and has no BODY (None, unread: see `WallCollision`); DEF
+    without BODY is half a durability and is refused by name.
+    """
+    if construct.def_value is None:
+        return None
+    if construct.body is None:
+        raise ValueError(
+            f"construct {construct.obj_id!r} has DEF {construct.def_value} but "
+            "no BODY: give it its BODY (6E2 p.173), or no DEF if nothing can "
+            "break it")
+    return construct.body
+
+
 def resolve_forced_movement(
     *,
     combatant_id: str,
@@ -164,8 +183,7 @@ def resolve_forced_movement_past(
     _impermeable = [
         Wall(id=c.obj_id, name=c.obj_id, segment=c.segment, height_m=c.height_m,
              blocks_los=c.blocks_los, blocks_movement=True, cover_level=c.cover_level,
-             body=(c.body if c.body is not None else 6),
-             def_value=c.def_value)
+             body=_construct_body(c), def_value=c.def_value)
         for c in (getattr(scene, "constructs", []) or [])
         if c.permeability == "impermeable" and c.segment is not None
     ]
@@ -210,7 +228,9 @@ def resolve_forced_movement_past(
                     ),
                     distance_into_wall_m=distance_m - d,
                     pd=wall.pd,
-                    body=int(wall.body),
+                    # No BODY to report for an indestructible wall (no DEF):
+                    # the callers read it only when ``pd`` is given.
+                    body=None if wall.pd is None else int(wall.body),
                 )
 
     hazards = compute_hazard_triggers(

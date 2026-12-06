@@ -280,11 +280,12 @@ def test_an_expired_effect_restores_dcv():
     assert effective_dcv_for(s, "bob") == 8
 
 
-def test_presence_and_stunned_compose_sequentially():
-    """Two halvings apply one at a time (6E1 p.14 rounds at each step),
-    never as a pre-multiplied 0.25: 8 -> 4 -> 2."""
-    from kirby_combat.cv_modifiers import _fold_cv_factors
-    assert _fold_cv_factors(8, [0.5, 0.5]) == 2
+def test_presence_and_stunned_halve_once():
+    """RULING F14 (6E2 p.37, codex p.39): a CV is halved ONCE however many
+    halving modifiers apply: 8 -> 4. This asserted 8 -> 4 -> 2, the
+    sequential composition F14 supersedes."""
+    from kirby_combat.cv_modifiers import fold_cv
+    assert fold_cv(8, additions=[], factors=[0.5, 0.5]) == 4
 
 
 # ---------------------------------------------------------------------------

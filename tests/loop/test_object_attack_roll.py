@@ -341,7 +341,7 @@ def test_a_flashed_man_shoots_a_wall_as_blind_as_he_shoots_a_man():
 
 
 def test_a_man_in_a_grab_is_half_ocv_at_an_object():
-    """Western Hero p.104, as at the person door: a man in a hold is at 1/2
+    """6E2 p.66 (codex p.68), as at the person door: a man in a hold is at 1/2
     OCV against anything but the man holding him; a door is never that man."""
     from kirby_combat.actions.grab import Grab
 
@@ -454,7 +454,7 @@ def _fight3(*, constructs=()):
 
 def test_flashed_and_held_is_ocv_0_at_an_object_not_minus_4():
     """N5, object door: 6E2 p.9 takes his OCV to 0 at Range, and the Grab's
-    1/2 (Western Hero p.104) halves that number: 0, not 1/2 of 9 less 9."""
+    1/2 (6E2 p.66, codex p.68) halves that number: 0, not 1/2 of 9 less 9."""
     from kirby_combat.actions.grab import Grab
 
     session = _flashed(_fight3(constructs=[_door(x=4.0)]), "shooter")

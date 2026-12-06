@@ -85,7 +85,7 @@ def test_unperceiving_combatant_is_zero_ocv_half_dcv_at_range():
     """6E2 p.9 drops OCV to zero and halves DCV at Range.
 
     This is the first source in the engine to produce a 0.0 CV factor --
-    the branch ``_fold_cv_factors`` documents as untested by construction.
+    the branch ``fold_cv`` applies last of all.
     """
     s = _blind(_session())
     assert effective_ocv_for(s, "blind", against="heard", combat_type="ranged") == 0
@@ -98,9 +98,10 @@ def test_zero_ocv_wins_over_a_simultaneous_halving():
     Composed with any other active factor the answer is still 0, never a
     halved 0 or a 0 that a later halving turns into something else.
     """
-    from kirby_combat.cv_modifiers import _fold_cv_factors
-    assert _fold_cv_factors(8, [0.5, 0.0]) == 0
-    assert _fold_cv_factors(8, [0.0, 0.5]) == 0
+    from kirby_combat.cv_modifiers import fold_cv
+    assert fold_cv(8, additions=[], factors=[0.5, 0.0]) == 0
+    assert fold_cv(8, additions=[], factors=[0.0, 0.5]) == 0
+    assert fold_cv(8, additions=[-4], factors=[0.0]) == 0   # F14: cut last
 
 
 # ---------------------------------------------------------------------------
@@ -213,12 +214,12 @@ def test_mitigation_does_not_leak_between_observers():
 # Composition with the conditions already at the seam
 # ---------------------------------------------------------------------------
 
-def test_stunned_and_unperceiving_compose_sequentially():
-    """Two halvings apply one at a time -- 6E1 p.14 rounds at each separate
-    step of a calculation -- never as a pre-multiplied 0.25: 8 -> 4 -> 2.
-    """
-    from kirby_combat.cv_modifiers import _fold_cv_factors
-    assert _fold_cv_factors(8, [0.5, 0.5]) == 2
+def test_stunned_and_unperceiving_halve_once():
+    """RULING F14 (6E2 p.37, codex p.39): halved ONCE however many halving
+    modifiers apply: 8 -> 4. This asserted 8 -> 4 -> 2, the sequential
+    composition F14 supersedes."""
+    from kirby_combat.cv_modifiers import fold_cv
+    assert fold_cv(8, additions=[], factors=[0.5, 0.5]) == 4
 
 
 def test_the_half_phase_action_is_recorded_on_the_log():

@@ -42,7 +42,7 @@ to wire further.
 from __future__ import annotations
 
 import uuid
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from dataclasses import replace as _replace
 from datetime import datetime, timezone
 from typing import Any, Callable, Literal, get_args
@@ -540,26 +540,17 @@ def _record_blocked_attack(
     )
 
 
-def halved_by_a_grab_delta(modified_ocv: int, base_ocv: int,
-                           grab_ocv_factor: float) -> int:
-    """The delta that takes ``base_ocv`` to ``modified_ocv``, measured
-    AFTER a Grab's 1/2 (Western Hero p.104) has been applied to both.
+@dataclass(frozen=True)
+class AttackerFold:
+    """The ATTACKER's half of the fold, unfolded (RULING F14): his OCV
+    ``additions`` (one summed delta), the ``ocv_factors`` his conditions
+    put on this roll, and his DC delta. `resolve_to_hit` folds them with
+    the roll's own modifiers by `cv_modifiers.fold_cv`, so nothing here is
+    halved before the Range Modifier is added."""
 
-    `resolve_to_hit` halves the BASE OCV for a Grab and then adds the
-    delta. A delta measured off the unhalved base double-counts: a man
-    Flashed (6E2 p.9: OCV 0 at Range, so a delta of minus his whole OCV)
-    and held came out at 1/2 OCV minus OCV, -4 from OCV 8, where halving
-    0 leaves 0 (review N5, fix round 2). Measured off the halved numbers,
-    halved base + delta is the halved modified OCV, so 0 stays the floor
-    the p.9 row puts him at. 6E2 p.39: a CV factor applies to the CV the
-    other modifiers left.
-    """
-    if grab_ocv_factor == 1.0:
-        return modified_ocv - base_ocv
-    from kirby_combat.cv_modifiers import apply_cv_factor
-
-    return (apply_cv_factor(modified_ocv, grab_ocv_factor)
-            - apply_cv_factor(base_ocv, grab_ocv_factor))
+    ocv_delta: int
+    ocv_factors: tuple[float, ...]
+    dc_delta: int
 
 
 def attacker_deltas(
@@ -570,7 +561,7 @@ def attacker_deltas(
     this attack, whatever it is aimed at.
 
     Every condition of his own that reaches an Attack Roll: his CV
-    modifiers (`cv_modifiers.effective_ocv_for`, with 6E2 p.9's
+    modifiers (`cv_modifiers.cv_parts`, with 6E2 p.9's
     per-opponent row when ``against`` names a combatant), an Impaired arm
     (6E2 p.113), a Brace against the Range Modifier (6E2 p.62), and a money
     weapon's STR Minimum (6E2 p.201), Weapon Familiarity (6E2 p.200) and
@@ -578,13 +569,11 @@ def attacker_deltas(
     Attack Roll (`actions/object_attack.py`, 6E2 p.172) folds the SAME
     attacker rules as a shot at a man rather than a second copy of them.
     """
-    from kirby_combat.cv_modifiers import effective_ocv_for
+    from kirby_combat.cv_modifiers import cv_parts
 
-    base_ocv = int(session.combatants[attacker_id].combat_stats().ocv)
-    ocv_delta = halved_by_a_grab_delta(
-        effective_ocv_for(session, attacker_id, against=against,
-                          combat_type=combat_type),
-        base_ocv, attack.grab_ocv_factor)
+    parts = cv_parts(session, attacker_id, "ocv", against=against,
+                     combat_type=combat_type)
+    ocv_delta = sum(parts.additions)
     # AN IMPAIRED ARM (6E2 p.113): -3 OCV with any attack made with that
     # arm, which is this weapon's grip (`grips`, `wounds.arm_ocv_delta`).
     from kirby_combat.wounds import arm_ocv_delta
@@ -612,7 +601,8 @@ def attacker_deltas(
     ocv_delta += familiarity_ocv_delta(session, attacker_id, attack.power)
     # THE HANDS (6E2 p.201): a One-and-a-Half-Handed gun in one hand is -1 OCV.
     ocv_delta += hands_ocv_delta(session, attacker_id, attack.power)
-    return ocv_delta, str_min_dc
+    return AttackerFold(ocv_delta=ocv_delta, ocv_factors=parts.factors,
+                        dc_delta=str_min_dc)
 
 
 def _fold_session_cvs(
@@ -633,27 +623,18 @@ def _fold_session_cvs(
     -- and the fix is not six more copies. It is this function, on the
     path every one of them already takes.
 
-    **ONE FOLD FOR THE ADJUSTMENTS, and it is `cv_modifiers`'.**
-    `effective_ocv_for` / `effective_dcv_for` already compose the
-    Adjustment (applied to the BASE, before any factor, which is the
-    ordering 6E1 p.133/p.139 requires), Stunned, a landed Presence Attack,
-    the multiple-attack penalty and 6E2 p.9's per-opponent sense row -- and
-    had no caller in the package. A second fold lived here for a week;
-    it is deleted. The result comes back as a DELTA on the existing
-    `ocv_modifier` / `dcv_modifier` channel, so `resolution/to_hit.py` is
-    untouched and a caller that set its own modifier keeps it.
+    **ONE FOLD, and it is `cv_modifiers.fold_cv` (RULING F14).** The
+    conditions (`cv_modifiers.cv_parts`: Stunned, a landed Presence
+    Attack, the multiple-attack penalty, 6E2 p.9's per-opponent sense
+    row) come back UNFOLDED: their additions on the `ocv_modifier` /
+    `dcv_modifier` channel, their factors on `ocv_factors` /
+    `dcv_factors`. `resolve_to_hit` folds them with the roll's own
+    modifiers in the book's order (6E2 p.36-37): additions, one halving,
+    the cut to 0. The Adjustment is already in the base (6E1 p.139).
 
-    **JUDGEMENT: the DCV is halved ONCE.** 6E2 p.52's Surprised and 6E2
-    p.9's inability to sense both halve a defender, and on this path they
-    usually have the same cause -- `_surprise_for` and `cannot_perceive`
-    ask the same perception question. A man in the dark would otherwise go
-    DCV 5 -> 3 -> 2 for one fact stated on two pages. So when a Surprise is
-    live, the p.9 row's FACTOR is left out of his DCV and its flat delta is
-    not: p.9's mitigated hand-to-hand row is a -1 DCV rather than a
-    halving, it is a different penalty for a different reason (he made a
-    Nontargeting PER Roll), and dropping it with the halving would have
-    been a second, quieter error. This halve-once reading is a JUDGEMENT,
-    not a cited rule: no page says the two do not stack.
+    **The DCV is halved ONCE** -- 6E2 p.37 (codex p.39), now the rule
+    for every halving source together (F14), where it was a judgement
+    for Surprised and p.9's row alone.
 
     A combatant the session does not know is left alone entirely. Pure
     resolution is routinely handed a combatant object rather than a session
@@ -661,8 +642,8 @@ def _fold_session_cvs(
     something this function can do honestly.
     """
     from kirby_combat.actions.reactive.dodge import Dodge
-    from kirby_combat.cv_modifiers import apply_cv_delta, effective_dcv_for
-    from kirby_combat.sense_penalties import HTH, RANGED, sense_penalty_modifiers
+    from kirby_combat.cv_modifiers import cv_parts
+    from kirby_combat.sense_penalties import HTH, RANGED
 
     attacker_id = getattr(attack.attacker, "id", None)
     target_id = getattr(attack.target, "id", None)
@@ -688,27 +669,21 @@ def _fold_session_cvs(
     if surprise is None:
         surprise = _surprise_for(session, attack.attacker, attack.target)
 
-    ocv_delta, str_min_dc = attacker_deltas(
-        session, attacker_id, attack, against=target_id,
-        combat_type=combat_type)
+    mine = attacker_deltas(session, attacker_id, attack, against=target_id,
+                           combat_type=combat_type)
+    ocv_delta, str_min_dc = mine.ocv_delta, mine.dc_delta
     # A BIG TARGET (`size`): +2 OCV for anyone else to hit him, off his own sheet.
     from kirby_combat.size import ocv_to_hit
 
     ocv_delta += ocv_to_hit(session.combatants[target_id])
 
-    base_dcv = int(session.combatants[target_id].combat_stats().dcv)
-    if surprise:
-        # The halve-once JUDGEMENT above: everything except p.9's
-        # per-opponent row, plus that row's flat delta.
-        effective = effective_dcv_for(session, target_id)
-        row = sense_penalty_modifiers(
-            session, target_id, attacker_id, combat_type,
-        )
-        effective = apply_cv_delta(effective, int(row.get("dcv_delta", 0)))
-    else:
-        effective = effective_dcv_for(
-            session, target_id, against=attacker_id, combat_type=combat_type,
-        )
+    # HIS DCV, UNFOLDED (RULING F14): the conditions' additions here, their
+    # factors handed to `resolve_to_hit` with the Grab's and the Surprise's,
+    # and halved there ONCE however many apply (6E2 p.37, codex p.39). The
+    # p.9 row's halving and a Surprise usually share a cause and halve
+    # once; that was a judgement here, it is now the book's rule.
+    theirs = cv_parts(session, target_id, "dcv", against=attacker_id,
+                      combat_type=combat_type)
     # 6E2 p.55: a Dodge is +3 DCV against all attacks this Phase.
     # `Dodge.dcv_bonus` had no production caller anywhere, so a fighter
     # gave up his next Phase for a bonus nothing read. Added here rather
@@ -719,7 +694,7 @@ def _fold_session_cvs(
     # Block's +2 (6E2 p.93).
     from kirby_combat.actions.reactive.blocking import block_dcv_bonus
 
-    dcv_delta = ((effective - base_dcv) + Dodge.dcv_bonus(session, target_id)
+    dcv_delta = (sum(theirs.additions) + Dodge.dcv_bonus(session, target_id)
                  + block_dcv_bonus(session, target_id))
     # 6E2 p.68 / p.93: the DCV a martial maneuver left him at, until his
     # next Phase. A flat modifier he CHOSE, like the Dodge above, and read
@@ -742,15 +717,22 @@ def _fold_session_cvs(
     # of the DCV everything above left him with.
     from kirby_combat.coordination import multiple_attacker_dcv_delta
 
+    # An ADDITIVE modifier (F14), so its floor is half of the DCV the
+    # other additions leave him at; the halvings come after, once, in
+    # `resolve_to_hit`.
+    base_dcv = int(session.combatants[target_id].combat_stats().dcv)
     dcv_delta += multiple_attacker_dcv_delta(
         session, attacker_id, target_id,
         dcv=base_dcv + attack.dcv_modifier + dcv_delta)
+    dcv_factors = (*attack.dcv_factors, *theirs.factors)
 
     return replace(
         attack,
         surprise=surprise,
         ocv_modifier=attack.ocv_modifier + ocv_delta,
         dcv_modifier=attack.dcv_modifier + dcv_delta,
+        ocv_factors=(*attack.ocv_factors, *mine.ocv_factors),
+        dcv_factors=dcv_factors,
         dc_modifier=(attack.dc_modifier + climbing_dc_penalty(session, attacker_id)
                      + str_min_dc),
     )
