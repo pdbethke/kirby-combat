@@ -2,7 +2,7 @@
 
 `enumerate_actions` builds three of its offers with a COMPUTED kind:
 
-    kind = "sweep" if is_hth else "multiple_attack"     # 6E2 p.54 / p.69
+    kind = "sweep" if is_hth else "multiple_attack"     # 6E2 p.54 / p.73
     for kind, label in _INTERACTION_SKILL_XMLIDS...     # charm, persuasion, ...
     for kind, rate, extra in (("climb", ...), ("climb_fast", ...))
 

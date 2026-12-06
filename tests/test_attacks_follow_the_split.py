@@ -2,7 +2,7 @@
 
 6E1 p.402-404: a variable slot may hold fewer points than it was bought at,
 and then has as many levels as fit them; a slot holding none is off. 6E1
-p.127-128: Endurance is paid on the Active Points actually used.
+p.130-131: Endurance is paid on the Active Points actually used.
 
 The character is the corpus's Ravel, whose "ARMaments" slot is a variable
 Hand-To-Hand Attack bought at 45 Active Points. Every expected number is
