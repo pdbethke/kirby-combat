@@ -836,7 +836,7 @@ class NerveRolled(BaseEvent):
     Western Hero p.121: a PRE roll may decide whether someone hopelessly
     outnumbered stands or flees. ``modifiers`` is each penalty as
     ``"label:value"``; ``outcome`` is ``held``, ``fled`` (he breaks off from
-    here on) or ``surrendered`` (6E2 p.137: he "may surrender, run away"; he
+    here on) or ``surrendered`` (6E2 p.137: a cowed man may give up or flee; he
     is out of the fight). Recorded so a replay lands on the same outcome.
     """
     kind: Literal["NerveRolled"] = field(default="NerveRolled", init=False)

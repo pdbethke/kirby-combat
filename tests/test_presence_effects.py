@@ -1,9 +1,9 @@
 """What a landed Presence Attack COSTS the target — 6E2 p.136-137.
 
 `pre_attacks/presence.py` has always resolved the roll and named the tier.
-Its `can_act_after` said the rest out loud: *"RAW is stricter — at 'awed'
-(PRE+20) the target 'will not act for 1 Full Phase' — but consuming the
-table's mechanical consequences is separate work."* This is that work.
+Its `can_act_after` said the rest out loud: the rules are stricter (at
+"awed", PRE+20, the target loses a Full Phase; 6E2 p.137), and applying the
+table's consequences was separate work. This is that work.
 
 **It follows the house pattern for persistent effects, and invents nothing.**
 Adjustment, Entangle and Flash all do the same thing and their machinery is
@@ -82,13 +82,13 @@ def test_very_impressed_costs_half_a_phase():
 
 
 def test_awed_costs_a_full_phase_and_half_dcv():
-    """6E2 p.137: at PRE+20 he will not act for 1 Full Phase, at 1/2 DCV."""
+    """6E2 p.137: at PRE+20 he loses one Full Phase and is at 1/2 DCV."""
     r = PRESENCE_TIERS["awed"]
     assert r.no_action is True and r.dcv_factor == 0.5
 
 
 def test_cowed_is_zero_dcv():
-    """6E2 p.137: at PRE+30 he may surrender, run away or faint; 0 DCV."""
+    """6E2 p.137: at PRE+30 he may give up, flee or pass out; 0 DCV."""
     assert PRESENCE_TIERS["cowed"].dcv_factor == 0.0
 
 

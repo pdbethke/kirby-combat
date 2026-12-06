@@ -258,8 +258,8 @@ PRESENCE_ATTACK_EFFECTS: list[tuple[int, str]] = [
     # margin, effect          6E2 p137 combat consequence
     (0,  "impressed"),        # attacker may act before him this Phase
     (10, "very_impressed"),   # + only a Half Phase Action next Phase
-    (20, "awed"),             # will not act for 1 Full Phase; 1/2 DCV
-    (30, "cowed"),            # 0 DCV; may surrender, run away, or faint
+    (20, "awed"),             # loses one Full Phase; 1/2 DCV
+    (30, "cowed"),            # 0 DCV; may give up, flee or pass out
     (40, "overwhelmed"),      # GM option: as cowed, far severer mentally
 ]
 

@@ -20,8 +20,8 @@ Nothing noticed, because the half that was live is a defensive penalty
 nobody was tracking across Segments.
 
 ONE PHASE, NOT FIVE MINUTES, and reading the citation is the whole of it.
-6E2 p.137 at PRE+20: "will not act for 1 Full Phase and is at half DCV;
-about 5 Minutes." Two clocks. The DCV penalty runs the tier's duration --
+6E2 p.137 at PRE+20: the target loses one Full Phase and is at half DCV,
+and the effect lasts about 5 Minutes. Two clocks. The DCV penalty runs the tier's duration --
 `awed` is 5 minutes, `overwhelmed` an hour -- and the LOST ACTION is a
 single Phase. Gating every Phase while the tier is active would delete a
 combatant from the entire fight on one good shout, which is not the rule

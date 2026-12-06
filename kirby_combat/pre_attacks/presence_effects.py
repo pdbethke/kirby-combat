@@ -1,10 +1,10 @@
 """What a landed Presence Attack COSTS the target — 6E2 p.136-137.
 
 ``presence.py`` next door resolves the roll and names the tier. It has always
-stopped there, and said so: ``can_act_after``'s docstring reads *"RAW is
-stricter -- at 'awed' (PRE+20) the target 'will not act for 1 Full Phase'
-(6E2 p137) -- but consuming the table's mechanical consequences is separate
-work from correcting the table."* This module is that work. Until it existed,
+stopped there, and said so: ``can_act_after``'s docstring notes that the
+rules are stricter (at "awed", PRE+20, the target loses a Full Phase; 6E2
+p137) and that applying the table's consequences was left as separate work.
+This module is that work. Until it existed,
 a Presence Attack changed nothing mechanically, and PRE was a Characteristic
 you could pay Character Points for and never cash in.
 
@@ -17,9 +17,9 @@ at PRE           **impressed** — he hesitates enough that the attacker may
                  act before him that Phase. Effects last no more than 1 Turn.
 at PRE +10       **very impressed** — hesitates as above AND performs only a
                  Half Phase Action during his next Phase. About 1 Minute.
-at PRE +20       **awed** — will not act for 1 Full Phase, and is at half
+at PRE +20       **awed** — loses one Full Phase, and is at half
                  DCV. About 5 Minutes.
-at PRE +30       **cowed** — may surrender, run away or faint; 0 DCV.
+at PRE +30       **cowed** — may give up, flee or pass out; 0 DCV.
                  About 20 Minutes.
 at PRE +40       **overwhelmed** (GM's option) — the SAME combat effects as
                  PRE +30, with far severer effects on mind and personality.
@@ -113,13 +113,13 @@ PRESENCE_TIERS: dict[str, PresenceTier] = {
     "awed": PresenceTier(
         yields=False, half_phase=False, no_action=True, dcv_factor=0.5,
         duration_segments=5 * _SEGMENTS_PER_MINUTE, rank=3,
-        citation="6E2 p.137, at PRE+20: will not act for 1 Full Phase and is "
-                 "at half DCV; about 5 Minutes.",
+        citation="6E2 p.137, at PRE+20: loses one Full Phase and is at "
+                 "half DCV; about 5 Minutes.",
     ),
     "cowed": PresenceTier(
         yields=False, half_phase=False, no_action=True, dcv_factor=0.0,
         duration_segments=20 * _SEGMENTS_PER_MINUTE, rank=4,
-        citation="6E2 p.137, at PRE+30: may surrender, run away or faint; "
+        citation="6E2 p.137, at PRE+30: may give up, flee or pass out; "
                  "0 DCV; about 20 Minutes.",
     ),
     "overwhelmed": PresenceTier(
