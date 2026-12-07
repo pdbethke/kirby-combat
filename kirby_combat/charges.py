@@ -457,7 +457,9 @@ class Ammunition:
             return out + (f", {spare}" if self.spare_clips else "")
         if self.spare_clips:
             return f"empty; {spare}, a Full Phase to change (6E1 p.369)"
-        return "empty, and it cannot be reloaded this fight (6E1 p.369)"
+        # What he CARRIES, never that the gun is done for: rounds that fit
+        # may be lying around or on a dead enemy (Peter, 2026-12-07).
+        return "empty, no spare clips"
 
 
 def ammunition_of(session: Any, owner_id: str, purchase: Any) -> Ammunition | None:

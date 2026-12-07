@@ -85,17 +85,21 @@ def test_the_draw_says_the_colt_is_loaded():
     assert "6 of 6 Charges left" in _hand(session, DRAW, "Colt").summary
 
 
-def test_the_drop_says_the_shotgun_is_empty_for_good():
+def test_the_drop_says_the_shotgun_is_empty_with_no_spare_clips():
     session = _fire(_doc(TWO), "Shotgun", 2)
     summary = _hand(session, DROP, "Shotgun").summary
-    assert "empty" in summary and "cannot be reloaded this fight" in summary
+    assert "empty, no spare clips" in summary
+    assert "cannot be reloaded" not in summary
 
 
-def test_the_pick_up_says_the_shotgun_is_empty_for_good():
-    """Doc's own case: the empty shotgun at his feet."""
+def test_the_pick_up_says_the_shotgun_is_empty_with_no_spare_clips():
+    """Doc's own case: the empty shotgun at his feet. It says only what he
+    carries, never that the gun is done for: he may yet find rounds that fit,
+    lying around or on a dead enemy (Peter, 2026-12-07)."""
     session = _drop_shotgun(_fire(_doc(TWO), "Shotgun", 2))
     summary = _pick_up(session, "Shotgun").summary
-    assert "empty" in summary and "cannot be reloaded this fight" in summary
+    assert "empty, no spare clips" in summary
+    assert "cannot be reloaded" not in summary
 
 
 def test_a_part_spent_gun_says_how_many_are_left():
