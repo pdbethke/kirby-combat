@@ -359,6 +359,10 @@ class WeaponsInPlay:
     #: combatant id -> the hands nothing is in (`grips.free_hands`), for
     #: every combatant: what a pickup needs (the pickup ruling, `grips`).
     free_hands: dict[str, frozenset[str]]
+    #: (owner id, weapon id) -> what is left in it (`charges.Ammunition`),
+    #: None for a weapon nothing limits. Every Accessible Focus in the fight,
+    #: so an offer can say what it is worth (the pick-up offer).
+    ammunition: dict[tuple[str, str], Any]
 
     def held_by(self, combatant_id: str) -> tuple[Weapon, ...]:
         return self.held.get(combatant_id, ())
@@ -370,13 +374,17 @@ class WeaponsInPlay:
 
 
 def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
-    from kirby_combat.grips import free_hands
+    from kirby_combat.charges import ammunition_of
+    from kirby_combat.grips import _purchase, free_hands
 
     where = locations(session)
+    ammunition: dict[tuple[str, str], Any] = {}
     held: dict[str, list[Weapon]] = {}
     ground: list[tuple[Weapon, Any]] = []
     for combatant in session.combatants.values():
         for w in accessible_foci(combatant):
+            ammunition[(w.owner_id, w.weapon_id)] = ammunition_of(
+                session, w.owner_id, _purchase(combatant, w.weapon_id))
             place = where.get((w.owner_id, w.weapon_id), InHand(w.owner_id))
             if isinstance(place, InHand):
                 held.setdefault(place.holder_id, []).append(w)
@@ -385,7 +393,8 @@ def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
     return WeaponsInPlay(
         held={k: tuple(v) for k, v in held.items()}, on_ground=tuple(ground),
         free_hands={str(cid): free_hands(session, str(cid))
-                    for cid in session.combatants})
+                    for cid in session.combatants},
+        ammunition=ammunition)
 
 
 def find_weapon(session: "CombatSession", owner_id: str, weapon_id: str) -> Weapon | None:

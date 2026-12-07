@@ -232,6 +232,7 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
                         _xyz_dist(moved.landing, spot), reach_m).in_reach):
                     continue
                 dest = (float(spot.x), float(spot.y), float(spot.z))
+        ammo = weapons.ammunition.get((w.owner_id, w.weapon_id))
         out.append(_legal_action(
             action_id=f"pick_up_weapon:{w.owner_id}:{w.weapon_id}",
             kind="pick_up_weapon", target_id=None,
@@ -239,7 +240,8 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
             summary=(f"{'Move to and pick' if dest else 'Pick'} up {whose} "
                      f"{w.name} (6E2 p.60)"
                      + ("" if w.owner_id == actor.id else
-                        " --- it is no use to you, but he cannot have it")),
+                        " --- it is no use to you, but he cannot have it")
+                     + ("" if ammo is None else f" --- {ammo.describe()}")),
             reposition_dest=dest, _weapon=w,
         ))
     return out

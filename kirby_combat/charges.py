@@ -41,6 +41,7 @@ what once made 630 corpus objects share a token.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Any
 
 #: HD writes the count as a WORD in OPTIONID ("SIX") and as a numeral in
@@ -426,3 +427,49 @@ def clips_changed(session: Any, combatant_id: str, pool_id: str) -> int:
                if getattr(e, "kind", "") == "ClipChanged"
                and supplies.of(str(getattr(e, "combatant_id", "")),
                                str(getattr(e, "pool_id", ""))) == supply)
+
+
+# ---------------------------------------------------------------------------
+# What is left, said where a chooser reads it
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Ammunition:
+    """What is left in one weapon: its Charges now, what a clip holds, and
+    the spare clips not yet changed (6E1 p.332, p.369).
+
+    THE DEFECT IT CLOSES. The count was exact and folded from the log, and
+    no offer a chooser reads stated it: Doc Holliday dropped his empty
+    shotgun to draw his Colt, then took the same shotgun back up, reasoning
+    that his revolver "may be empty" (O.K. Corral, 2026-12-07). The draw,
+    drop and pick-up offers now carry `describe()`.
+    """
+
+    left: int
+    capacity: int
+    spare_clips: int
+
+    def describe(self) -> str:
+        spare = (f"{self.spare_clips} spare clip"
+                 + ("" if self.spare_clips == 1 else "s"))
+        if self.left > 0:
+            out = f"{self.left} of {self.capacity} Charges left"
+            return out + (f", {spare}" if self.spare_clips else "")
+        if self.spare_clips:
+            return f"empty; {spare}, a Full Phase to change (6E1 p.369)"
+        return "empty, and it cannot be reloaded this fight (6E1 p.369)"
+
+
+def ammunition_of(session: Any, owner_id: str, purchase: Any) -> Ammunition | None:
+    """What is left in ``purchase``, a weapon ``owner_id`` bought, or None
+    when nothing limits it. NONE IS NOT FULL: an unlimited weapon has no
+    count to state. Counted against the owner's supply (`spent_charges`,
+    `clips_changed`), the key `has_charges_left` checks."""
+    pool = charge_pool(purchase)
+    if pool is None:
+        return None
+    key, capacity = pool
+    used = spent_charges(session, owner_id).get(key, 0)
+    clips = clips_on(charge_carrier(purchase))
+    spare = max(0, clips - 1 - clips_changed(session, owner_id, key))
+    return Ammunition(left=max(0, capacity - used), capacity=capacity, spare_clips=spare)

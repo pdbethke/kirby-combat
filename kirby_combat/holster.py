@@ -52,6 +52,7 @@ def hand_offers(session: "CombatSession", actor: Any) -> list:
     """Draw each holstered weapon he has the hands for; holster or drop each
     weapon in his hand. Only for a man whose grips were stated: without them
     the fight never said where anything is."""
+    from kirby_combat.charges import ammunition_of
     from kirby_combat.grips import (
         HOLSTERED, _purchase, free_hands, grip_of, hands_needed, stated_grips,
     )
@@ -67,6 +68,10 @@ def hand_offers(session: "CombatSession", actor: Any) -> list:
     for weapon_id in stated:
         grip = grip_of(session, actor.id, weapon_id)
         name = names.get(weapon_id, weapon_id)
+        # WHAT IS LEFT IN IT (`charges.Ammunition`): a chooser told only
+        # "Draw your Colt" guessed it might be empty.
+        ammo = ammunition_of(session, actor.id, _purchase(actor, weapon_id))
+        left = "" if ammo is None else f" --- {ammo.describe()}"
         if grip == HOLSTERED:
             if len(free) < hands_needed(_purchase(actor, weapon_id)):
                 continue
@@ -76,19 +81,20 @@ def hand_offers(session: "CombatSession", actor: Any) -> list:
                 power_xmlid=None, power_name=name,
                 summary=(f"Draw your {name}: "
                          + ("a Zero Phase Action with Fast Draw (6E1 p.76)" if fast
-                            else "a Half Phase Action (6E2 p.23)"))))
+                            else "a Half Phase Action (6E2 p.23)") + left)))
         elif grip is not None:
             kind = FAST_HOLSTER if fast else HOLSTER
             out.append(_legal(
                 action_id=f"{kind}:{weapon_id}", kind=kind, target_id=None,
                 power_xmlid=None, power_name=name,
                 summary=(f"Put your {name} away: "
-                         + ("a Zero Phase Action with Fast Draw" if fast else "a Half Phase Action"))))
+                         + ("a Zero Phase Action with Fast Draw" if fast else "a Half Phase Action")
+                         + left)))
             out.append(_legal(
                 action_id=f"{DROP}:{weapon_id}", kind=DROP, target_id=None,
                 power_xmlid=None, power_name=name,
                 summary=(f"Let your {name} fall at your feet: a Zero Phase Action; "
-                         f"picking it up again is a Half Phase (6E2 p.23)")))
+                         f"picking it up again is a Half Phase (6E2 p.23)" + left)))
     return out
 
 
