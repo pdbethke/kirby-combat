@@ -119,9 +119,9 @@ KIND_TIMES: dict[str, tuple[ActionTime, str]] = {
     # Realistic ammunition (`actions.clip_offers`): picking a clip up is
     # picking up an object (6E2 p.60); the rest are handling one.
     "pick_up_clip": (_T.HALF, "Pick up an object: 1/2 Phase (6E2 p.60)"),
-    "take_clips": (_T.HALF, "CALL: handling an object, as picking one up, 1/2 Phase (Peter-approved, 2026-12-08)"),
-    "hand_clip": (_T.HALF, "CALL: handing an object to an ally, 1/2 Phase for the giver (Peter-approved, 2026-12-08)"),
-    "unload": (_T.HALF, "CALL: taking the load out of a gun, 1/2 Phase (Peter-approved, 2026-12-08)"),
+    "take_clips": (_T.HALF, "CALL: handling an object, as picking one up, 1/2 Phase (for Peter to check)"),
+    "hand_clip": (_T.HALF, "CALL: handing an object to an ally, 1/2 Phase for the giver (for Peter to check)"),
+    "unload": (_T.HALF, "CALL: taking the load out of a gun, 1/2 Phase (for Peter to check)"),
     # RULING: lifting a loose object to throw is read as picking up a
     # Disarmed weapon; 6E2 p.173 has a light object used inside one Attack
     # Action, and this offer is for the heavy ones.

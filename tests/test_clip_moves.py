@@ -4,7 +4,7 @@ Task 7; spec "The four moves", Peter's rulings 5-7).
 Ammunition travels between men and the floor in a fight with clips issued:
 
 * ``take_clips``: every clip a DEAD or KNOCKED_OUT man within reach carries
-  goes to the taker (CALL, Peter-approved 2026-12-08: a Half Phase);
+  goes to the taker (CALL, for Peter to check: a Half Phase);
 * ``hand_clip``: one carried clip to an ally (same side) within reach
   (CALL: a Half Phase for the giver);
 * ``pick_up_clip``: a clip on the ground, within reach or a Half Move then

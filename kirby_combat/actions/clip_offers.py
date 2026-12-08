@@ -19,7 +19,7 @@ THE MOVES. Only in a fight with clips issued (`ammunition.clips_issued`):
 
 TIME. Each is a Half Phase (`action_time.KIND_TIMES`). Picking up is 6E2
 p.60's (a Half Phase to pick up a Disarmed weapon). The other three are a
-Peter-approved call, 2026-12-08: handling an object, read as picking one up;
+Call for Peter to check: handling an object, read as picking one up;
 receiving a handed clip costs the receiver nothing.
 
 HANDS. Each needs one free hand (`grips.hand_to_take(free, 1)`), as a weapon
@@ -273,7 +273,7 @@ def _result(start, after, action, clip_ids) -> ResolvedAction:
 def _resolve_clip_move(session, actor, action, *, template, roller) -> ResolvedAction:
     """Take, hand or unload: the offer must still be on his menu
     (`clip_offers`), then one `ClipsMoved`. Each a Half Phase
-    (`action_time`; Peter-approved call, 2026-12-08)."""
+    (`action_time`; a call for Peter to check)."""
     from kirby_combat.ammunition import Carried, clips, loaded_clip
 
     if not any(o.action_id == action.action_id for o in clip_offers(session, actor)):

@@ -5,7 +5,7 @@
 **A clip is a thing in the fight: it has a calibre, a round count and a place, and it can be taken off a downed man, handed to an ally, picked up or placed by the GM.** At the O.K. Corral (qwen4 seat, seed 1, 2026-12-07) Doc Holliday dropped an empty shotgun, drew his Colt, then picked the shotgun back up. 0.46.0 made the offers state what is left; Peter then ruled what an empty gun is worth (2026-12-07/08, spec `kirby/docs/superpowers/specs/2026-12-08-realistic-ammunition-design.md`). Version bump (0.47.0), schema version stamp and tag happen at release, on Peter's go. Requires **kirby-arsenal** with `Spec.cartridge` for arsenal guns' calibres (kirby-arsenal `feat/cartridge`, also Unreleased).
 
 ### BREAKING: `FightTerms.real_objects` is REQUIRED
-`FightTerms(...)` takes a required `real_objects: bool` (no default: the engine assumes no terms, `kirby_combat.ending`). Every caller must pass it: `kirby_combat/`, `tests/` and `examples/` are updated with `real_objects=False`, and so must kirby-ai, kirby-api and any script that builds terms. `FightTermsStated` is FORMAT 3 and carries it.
+`FightTerms(...)` takes a required `real_objects: bool` (the field is required and has no default; omitting it raises a TypeError). Every caller must pass it: `kirby_combat/`, `tests/` and `examples/` are updated with `real_objects=False`, and so must kirby-ai, kirby-api and any script that builds terms. `FightTermsStated` is FORMAT 3 and carries it.
 
 ### Peter's rulings (2026-12-07/08)
 1. **Which weapons are real objects.** Any weapon in a MONEY fight (6E2 p.198), or a points-bought weapon carrying the Real Weapon Limitation (6E2 p.200) in ANY fight (`ammunition.real_object`). A points power without Real Weapon is unchanged: no loose ammo, and useless to anyone but its owner once dropped (6E1 p.380).
@@ -21,7 +21,7 @@
 ### What changes
 1. **`Calibre`** (new `ammunition.py`), a value object, never a bare string. **`CalibresStated`** (new event) and `state_calibres`, stated per real-object weapon with Charges at fight start like Weapon Familiarity groups. **Required**: `check_calibres` raises `CalibreMissing` naming the weapon, from `check_fight_ready`. A weapon without Charges (a Real Weapon sword) needs no calibre. Calibres are closed per fight: a carried or placed clip whose calibre no weapon states is refused by name. A calibre names the cartridge AND its load where the load changes the attack (buck vs slug).
 2. **Clips as things.** `Clip(clip_id, calibre, rounds, capacity)` with a place, `InGun | Carried | ClipOnGround`, folded from the log (`ammunition.clips`), never stored on a combatant. New events: **`ClipsIssued`** (each real-object weapon with Charges: one clip in the gun, the rest carried by its owner; two men's identical pistols get DISTINCT clip ids; absent from a fight whose only real objects are swords), **`ClipsCarried`** (`carry_clips`, the caller says what a man carries; no default load-out), **`ClipsPlaced`** (`place_clips`, GM ammunition on the ground, engine API only), **`ClipsMoved`** (a clip taken, handed, picked up or unloaded; `to` is the place object, serialized like Grip in `GripsStated`, never a dict), and `ClipChanged` gains **`clip_id`** (FORMAT 2).
-3. **New offers**, each a Half Phase (6E2 p.60 for picking up; the rest are CALLs, approved 2026-12-08) and needing one free hand: **`take_clips`** (every carried clip off a man within reach who is dead or knocked out), **`hand_clip`** (one carried clip to an ally within reach), **`pick_up_clip`** (a clip on the ground, with a Half Move first as `pick_up_weapon`), **`unload`** (the load out of a gun in his hand, on the ground, or in a downed man's hand or holster within reach). A gun on the ground with no map position is reachable when the fight has no map, as `pick_up_weapon` treats it. Any clip may be taken, handed or picked up; only fitting ones can be loaded.
+3. **New offers**, each a Half Phase (6E2 p.60 for picking up; the rest are CALLs for Peter to check, see below) and needing one free hand: **`take_clips`** (every carried clip off a man within reach who is dead or knocked out), **`hand_clip`** (one carried clip to an ally within reach), **`pick_up_clip`** (a clip on the ground, with a Half Move first as `pick_up_weapon`), **`unload`** (the load out of a gun in his hand, on the ground, or in a downed man's hand or holster within reach). A gun on the ground with no map position is reachable when the fight has no map, as `pick_up_weapon` treats it. Any clip may be taken, handed or picked up; only fitting ones can be loaded.
 4. **`reload` / `fast_reload` per clip** (6E1 p.369; Half Phase with a made Fast Draw, 6E1 p.76): one offer per carried clip that fits the gun in hand, in place of "bought with more than one clip". Loading REPLACES the load; the ejected clip keeps its rounds and becomes carried by the man who reloaded. Other powers keep today's test (Equipment Guide p.57).
 5. **Per-clip counting for real-object weapons.** Firing spends from the clip in the gun; `has_charges_left` / `spent_charges` read it. Firing more than the clip holds is refused at apply (`ClipWrong`), not at read. Every other power counts exactly as before.
 6. **Multiple Attack and Autofire are capped at the rounds in the clip**: a burst offered from a 2-round clip offers at most 2 shots, an empty one is not offered, and a Multiple Attack (offer kind `rapid_fire`) is offered no longer than the clip.
@@ -35,6 +35,17 @@
 - **Cartridge naming** (kirby-arsenal `Spec.cartridge`): the designation only, plus buck/slug for shotgun shells, so a .22 pistol and a .22 rifle share cartridges. Cost if wrong: strings only. For Peter: `coach-gun-12` stays "12 gauge" (source unclear buck vs bird) and so does not take a modern "12 gauge 2-3/4 in buck"; ".308 Winchester" and "7.62x51" are kept separate.
 - A loaded clip's capacity is rewritten to min(capacity, what the gun holds) on loading (flag to Peter).
 
+### Calls for Peter to check
+Stated as fact above; each is a call in the spec, not yet confirmed by Peter.
+- The OWNER of a points-bought Real Weapon takes no Weapon Familiarity penalty with it; anyone else does.
+- A calibre names the load only where it changes the attack (buck vs slug).
+- Calibres are closed per fight: no substitutes, and ammunition for a gun nobody has cannot be placed.
+- Autofire is capped at the rounds in the clip.
+- `take_clips`, `hand_clip` and `unload` are each a Half Phase.
+- A loaded clip's capacity is rewritten to min(capacity, what the gun holds).
+- kirby-arsenal `coach-gun-12` is named plain "12 gauge", so it will not take modern buck shells.
+- ".308 Winchester" and "7.62x51" are kept as separate calibres.
+
 ### Replay: fights stated before this release replay exactly as before
 A log whose `FightTermsStated` predates `real_objects` reads as False (`ending.real_objects_of`, the `predates_gear_economy` pattern) and every clip rule above is off for it; a `ClipChanged` without `clip_id` upgrades from FORMAT 1 and keeps the old per-supply count. Reason: a stored fight is a historical fact, and re-deriving it under rules it was not played by would change what happened. The existing suite passes unchanged under `--replay-parity`.
 
@@ -44,6 +55,8 @@ A log whose `FightTermsStated` predates `real_objects` reads as False (`ending.r
 ### Known limits / not built
 - Not built: ammunition as a campaign gear item, Increased Reloading Time (6E1 p.369's table), topping off a part-loaded gun round by round, jams and misfires (6E2 p.207).
 - Points powers with plain Charges are still offered a 3-shot Multiple Attack beyond the Charges left (pre-existing, no crash, outside clip fights).
+- A List of guns with Charges on the List does not match its shots to its clip.
+- A `ClipChanged` with no `clip_id` naming a clip gun applies as a silent no-op (the resolver never writes one).
 - Real-object fights reread the log per shot and reload (quadratic in fight length); a Multipower charged per slot gets no clips.
 - Downstream, separate plans after Peter's go: kirby-ai pin bump; kirby-api states `real_objects`, calibres, carried and placed ammunition at fight create; kirby-app GM UI; Krackle re-recordings.
 
