@@ -96,23 +96,24 @@ def wf_template() -> Any:
 
 def check_statement(session: CombatSession, combatant_id: str,
                     groups: Iterable[WeaponGroup]) -> None:
-    """Refuse a statement the fight cannot accept: one in a POINTS fight, a
-    weapon that is not one of his money weapons
-    (`weapons.money_attack_sources`), a group HD does not define, one weapon
+    """Refuse a statement the fight cannot accept: one in a POINTS fight
+    that tracks no real objects, a weapon that is not one of his money
+    weapons or Real Weapons (`weapons.real_attack_sources`), a group HD does not define, one weapon
     stated twice, or a statement that leaves any of his money weapons out
     (a statement is made once, so a partial one could never be completed).
     Raises `WeaponGroupWrong`."""
     from kirby_cost.engine.familiarity import wf_xmlids
 
-    from kirby_combat.ending import is_money_fight
-    from kirby_combat.weapons import money_attack_sources
+    from kirby_combat.ending import is_money_fight, real_objects_on
+    from kirby_combat.weapons import real_attack_sources
 
-    if not is_money_fight(session):
+    if not is_money_fight(session) and not real_objects_on(session):
         raise WeaponGroupWrong(
             f"WeaponGroupsStated for {combatant_id!r} in a POINTS fight: "
-            "groups are stated only for money gear, in a MONEY fight")
+            "groups are stated only for money gear, in a MONEY fight, or "
+            "for Real Weapons, in a fight that tracks real objects")
     mine = {s.source_id: s
-            for s in money_attack_sources(session.combatants[combatant_id])}
+            for s in real_attack_sources(session, session.combatants[combatant_id])}
     known = wf_xmlids(wf_template())
     seen: set[str] = set()
     for group in groups:
@@ -173,21 +174,22 @@ def group_of(session: CombatSession, owner_id: str, weapon_id: str) -> str:
 
 
 def check_weapon_groups(session: CombatSession) -> None:
-    """Refuse a MONEY fight in which any fighter's money weapon
-    (`weapons.money_attack_sources`) has no stated group. Raises
+    """Refuse a MONEY fight, or one that tracks real objects, in which any
+    fighter's money weapon or Real Weapon (`weapons.real_attack_sources`)
+    has no stated group. Raises
     `WeaponGroupMissing` naming the fighter and the weapon. A no-op in a
     POINTS fight. Reads the WF template when there is a money weapon, so a
     template-less MONEY fight fails here, by name."""
-    from kirby_combat.ending import is_money_fight
+    from kirby_combat.ending import is_money_fight, real_objects_on
 
-    if not is_money_fight(session):
+    if not is_money_fight(session) and not real_objects_on(session):
         return
-    from kirby_combat.weapons import money_attack_sources
+    from kirby_combat.weapons import real_attack_sources
 
     any_weapon = False
     for cid, combatant in session.combatants.items():
         stated = stated_groups(session, cid)
-        for weapon in money_attack_sources(combatant):
+        for weapon in real_attack_sources(session, combatant):
             any_weapon = True
             if weapon.source_id not in stated:
                 raise WeaponGroupMissing(

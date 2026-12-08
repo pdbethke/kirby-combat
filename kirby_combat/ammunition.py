@@ -30,10 +30,24 @@ def real_object(session: Any, weapon: Any) -> bool:
         return False
     if weapon.money and is_money_fight(session):
         return True
-    from kirby_combat.grips import _purchase
+    from kirby_combat.grips import purchase_of
 
-    return is_real_weapon(_purchase(session.combatants[weapon.owner_id],
+    return is_real_weapon(purchase_of(session.combatants[weapon.owner_id],
                                     weapon.weapon_id))
 
 
-__all__ = ["is_real_weapon", "real_object"]
+def usable_by_another(session: Any, weapon: Any) -> bool:
+    """True when another man holding ``weapon`` can use it: money gear in a
+    MONEY fight (6E2 p.198), or a real object (Peter's ruling 2026-12-08:
+    a Real Weapon bought with points is an object anyone can pick up). A log
+    with no terms predates both: nothing is usable by another man."""
+    from kirby_combat.ending import predates_gear_economy
+
+    if predates_gear_economy(session):
+        return False
+    if weapon.money and is_money_fight(session):
+        return True
+    return real_object(session, weapon)
+
+
+__all__ = ["is_real_weapon", "real_object", "usable_by_another"]

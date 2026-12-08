@@ -1205,7 +1205,7 @@ def hands_lines(situation: "PhaseSituation") -> list[str]:
     No weapon and no attack: he is told he carries none. A man whose
     attacks are powers, not weapons, gets no line --- nothing to say.
     """
-    from kirby_combat.grips import HOLSTERED, _purchase, grip_of, stated_grips
+    from kirby_combat.grips import HOLSTERED, purchase_of, grip_of, stated_grips
     from kirby_combat.weapons import accessible_foci
 
     actor, session = situation.actor, situation.session
@@ -1213,7 +1213,7 @@ def hands_lines(situation: "PhaseSituation") -> list[str]:
     if stated:
         held, holstered, gone = [], [], []
         for weapon_id in stated:
-            name = getattr(_purchase(actor, weapon_id), "name", None) or weapon_id
+            name = getattr(purchase_of(actor, weapon_id), "name", None) or weapon_id
             grip = grip_of(session, actor.id, weapon_id)
             if grip == HOLSTERED:
                 holstered.append(name)

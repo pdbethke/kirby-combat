@@ -239,7 +239,9 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
             power_xmlid=None, power_name=w.name,
             summary=(f"{'Move to and pick' if dest else 'Pick'} up {whose} "
                      f"{w.name} (6E2 p.60)"
-                     + ("" if w.owner_id == actor.id else
+                     + ("" if (w.owner_id == actor.id
+                               or (w.owner_id, w.weapon_id) in weapons.usable_by_another)
+                        else
                         " --- it is no use to you, but he cannot have it")
                      + ("" if ammo is None else f" --- {ammo.describe()}")),
             reposition_dest=dest, _weapon=w,

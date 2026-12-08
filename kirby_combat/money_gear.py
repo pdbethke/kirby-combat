@@ -128,7 +128,7 @@ def money_source_of(session: CombatSession, attacker_id: str,
     """
     from kirby_combat.actions.dispel import original_hero
     from kirby_combat.held_gear import owner_of_held_id
-    from kirby_combat.weapons import money_attack_sources
+    from kirby_combat.weapons import real_attack_sources
 
     source_id = getattr(power, "source_id", None)
     if source_id in (None, "") or attacker_id not in session.combatants:
@@ -140,12 +140,13 @@ def money_source_of(session: CombatSession, attacker_id: str,
     owner = session.combatants.get(owner_id)
     if owner is None:
         return None
-    source = next((s for s in money_attack_sources(owner)
+    source = next((s for s in real_attack_sources(session, owner)
                    if original in s.power_ids), None)
     if source is None:
         return None
+    section = "equipment" if source.money else "powers"
     purchase = next((p for p in _walk(getattr(original_hero(owner.hero),
-                                              "equipment", None))
+                                              section, None))
                      if str(getattr(p, "id", "")) == original), None)
     return None if purchase is None else (owner_id, source, purchase)
 
@@ -341,21 +342,27 @@ UNFAMILIAR_OCV = -3
 
 def familiarity_ocv_delta(session: CombatSession, attacker_id: str,
                           power: AttackPower) -> int:
-    """-3 when a MONEY fight's money weapon is fired by a man with no Weapon
-    Familiarity covering its stated group (6E2 p.198), else 0.
+    """-3 when a money weapon in a MONEY fight, or a Real Weapon in a fight
+    that tracks real objects (`weapons.real_attack_sources`), is fired by a
+    man with no Weapon Familiarity covering its stated group (6E2 p.198),
+    else 0.
 
     The weapon is one of its owner's `weapons.money_attack_sources`, whatever
     its Focus. Its group is its OWNER's statement (`weapon_groups.group_of`,
     `WeaponGroupMissing` if there is none); the familiarity is the FIRER's,
     read off his build as bought (`dispel.original_hero`) through kirby-cost's
     `weapon_familiarities`, which counts a group's kinds and the four free
-    kinds (6E1 p.94). Ruling 2 (Peter, 2026-12-02): the owner is checked too.
+    kinds (6E1 p.94). Ruling 2 (Peter, 2026-12-02): for MONEY gear the owner
+    is checked too. CALL (Peter, 2026-12-08): the owner of a Real Weapon
+    bought with points takes no penalty with it (the skill is in his
+    Focus's price); anyone else holding it does.
     """
     from kirby_combat.ending import is_money_fight
 
     found = money_source_of(session, attacker_id, power)
-    # As in `str_minimum_deltas`: the economy is asked only for money gear.
-    if found is None or not is_money_fight(session):
+    # `money_source_of` finds only what this fight reads: money gear in a
+    # MONEY fight, or a Real Weapon in a fight that tracks real objects.
+    if found is None:
         return 0
     from kirby_cost.engine.familiarity import weapon_familiarities
 
@@ -363,6 +370,8 @@ def familiarity_ocv_delta(session: CombatSession, attacker_id: str,
     from kirby_combat.weapon_groups import group_of, wf_template
 
     owner_id, source, _purchase = found
+    if not source.money and owner_id == attacker_id:
+        return 0            # CALL (Peter, 2026-12-08): his own points Focus
     group = group_of(session, owner_id, source.source_id)
     attacker = session.combatants[attacker_id]
     familiar = weapon_familiarities(original_hero(attacker.hero), wf_template())

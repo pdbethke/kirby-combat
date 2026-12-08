@@ -94,6 +94,18 @@ def test_points_power_without_real_weapon_is_not():
             session.combatants["a1"].hero.powers[0]) is False
 
 
+def _replace_terms(session, real):
+    fresh = replace(session, event_log=[
+        e for e in session.event_log if e.kind != "FightTermsStated"])
+    return state_terms(fresh, _terms(GearEconomy.MONEY, real))
+
+
+def _replace_terms(session, real):
+    fresh = replace(session, event_log=[
+        e for e in session.event_log if e.kind != "FightTermsStated"])
+    return state_terms(fresh, _terms(GearEconomy.MONEY, real))
+
+
 def test_money_weapon_in_money_fight_is():
     from tests.corpus import require_template
     require_template()
@@ -113,11 +125,22 @@ def test_money_weapon_in_money_fight_is():
     weapon = accessible_foci(session.combatants["a1"])[0]
     assert weapon.money is True
     assert real_object(session, weapon) is True
-    assert real_object(replace_terms(session, False), weapon) is False
+    assert real_object(_replace_terms(session, False), weapon) is False
 
 
-def replace_terms(session, real):
-    from kirby_combat.session.apply import apply_event  # noqa: F401
-    fresh = replace(session, event_log=[
-        e for e in session.event_log if e.kind != "FightTermsStated"])
-    return state_terms(fresh, _terms(GearEconomy.MONEY, real))
+def test_real_weapon_on_an_enclosing_purchase_counts():
+    """Real Weapon on the Multipower reserve covers its slot (find_modifier
+    walks up), so a slot that is the gun is a Real Weapon."""
+    mp = {"id": "MP", "xmlid": "MULTIPOWER", "name": "Kit", "base_cost": 30.0,
+          "modifiers": [OAF, REAL]}
+    slot = {"id": "S1", "xmlid": "RKA", "name": "Pistol", "levels": 1,
+            "parent": "MP"}
+    from tests.corpus import require_template
+    require_template()
+    man = gunman("a1", mp, slot)
+    session = state_terms(session_of(man, template=RAW_HEROIC), _terms(real=True))
+    from kirby_combat.parts import parts_of
+    (reserve,) = [p for p in session.combatants["a1"].hero.powers
+                  if p.xmlid == "MULTIPOWER"]
+    (slot_purchase,) = [p for p in parts_of(reserve) if p.xmlid == "RKA"]
+    assert is_real_weapon(slot_purchase) is True
