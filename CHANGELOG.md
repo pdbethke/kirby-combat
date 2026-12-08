@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.47.0 — 2026-12-08
 
-**A clip is a thing in the fight: it has a calibre, a round count and a place, and it can be taken off a downed man, handed to an ally, picked up or placed by the GM.** At the O.K. Corral (qwen4 seat, seed 1, 2026-12-07) Doc Holliday dropped an empty shotgun, drew his Colt, then picked the shotgun back up. 0.46.0 made the offers state what is left; Peter then ruled what an empty gun is worth (2026-12-07/08, spec `kirby/docs/superpowers/specs/2026-12-08-realistic-ammunition-design.md`). Version bump (0.47.0), schema version stamp and tag happen at release, on Peter's go. kirby-combat has no dependency on kirby-arsenal; a caller that fights arsenal guns needs kirby-arsenal at or after the release that adds `Spec.cartridge` (kirby-arsenal `feat/cartridge`, also Unreleased), to state their calibres.
+**A clip is a thing in the fight: it has a calibre, a round count and a place, and it can be taken off a downed man, handed to an ally, picked up or placed by the GM.** At the O.K. Corral (qwen4 seat, seed 1, 2026-12-07) Doc Holliday dropped an empty shotgun, drew his Colt, then picked the shotgun back up. 0.46.0 made the offers state what is left; Peter then ruled what an empty gun is worth (2026-12-07/08, spec `kirby/docs/superpowers/specs/2026-12-08-realistic-ammunition-design.md`). kirby-combat has no dependency on kirby-arsenal; a caller that fights arsenal guns needs kirby-arsenal at or after the release that adds `Spec.cartridge` (kirby-arsenal 0.3.0), to state their calibres.
 
 ### BREAKING: `FightTerms.real_objects` is REQUIRED
 `FightTerms(...)` takes a required `real_objects: bool` (the field is required and has no default; omitting it raises a TypeError). Every caller must pass it: `kirby_combat/`, `tests/` and `examples/` are updated with `real_objects=False`, and so must kirby-ai, kirby-api and any script that builds terms. `FightTermsStated` is FORMAT 3 and carries it.
