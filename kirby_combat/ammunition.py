@@ -295,6 +295,9 @@ def clips(session: Any) -> dict[str, tuple[Clip, InGun | Carried | ClipOnGround]
     A `ClipChanged` naming a clip is a reload (`reload`, `_load`): the chosen
     clip goes in, the old load comes out. One without a clip is the
     per-supply reload of a power that is not a clip gun, and is not read.
+
+    A `ClipsMoved` (`actions.clip_offers`) puts its clips where it says,
+    from where its move says they were (`_move`).
     """
     return _fold(session, session.event_log)
 
@@ -324,6 +327,8 @@ def _fold(session: Any, events: Any) -> dict[str, tuple[Clip, InGun | Carried | 
         elif kind == "ClipChanged":
             if getattr(event, "clip_id", ""):
                 _load(session, supplies, found, guns or {}, event)
+        elif kind == "ClipsMoved":
+            _move(found, event)
         elif not guns:
             continue                 # no clip guns: nothing below applies
         elif kind == "ChargeSpent":
@@ -429,6 +434,83 @@ def _load(session: Any, supplies: Any, found: dict,
                        Carried(reloader))
 
 
+# The four moves (`actions.clip_offers`; spec "The four moves"). Each names
+# where its clips come from; `ClipsMoved.to` says where they go.
+TAKE_CLIPS, HAND_CLIP, PICK_UP_CLIP, UNLOAD = "take_clips", "hand_clip", "pick_up_clip", "unload"
+CLIP_MOVES = (TAKE_CLIPS, HAND_CLIP, PICK_UP_CLIP, UNLOAD)
+
+
+def _move(found: dict, event: Any) -> None:
+    """Clips moved by one man (`ClipsMoved`). Each clip must be in the fight
+    and where the move says it comes from, and go where the move says:
+
+    * ``take_clips``: every clip carried by one OTHER man, to the mover;
+    * ``hand_clip``: one clip the mover carries, to another man;
+    * ``pick_up_clip``: one clip on the ground, to the mover;
+    * ``unload``: one clip loaded in a gun, to the mover.
+
+    Who may make the move (downed, ally, reach, hands) is the offer's to
+    decide (`clip_offers`); the fold holds the row to the places. A row
+    that breaks this raises `ClipWrong` naming its sequence."""
+    where = f"ClipsMoved (sequence {event.sequence})"
+    mover = str(event.combatant_id)
+    kind, to, ids = event.move, event.to, tuple(event.clip_ids)
+    if kind not in CLIP_MOVES:
+        raise ClipWrong(f"{where}: move {kind!r} is not one of {CLIP_MOVES}")
+    if not ids or len(set(ids)) != len(ids):
+        raise ClipWrong(f"{where}: names no clip, or one clip twice ({ids})")
+    missing = [cid for cid in ids if cid not in found]
+    if missing:
+        raise ClipWrong(f"{where}: there is no clip {missing[0]!r} in the fight")
+    froms = [found[cid][1] for cid in ids]
+    if kind == TAKE_CLIPS:
+        owners = {p.holder_id for p in froms if isinstance(p, Carried)}
+        ok = (to == Carried(mover) and len(owners) == 1 and mover not in owners
+              and all(isinstance(p, Carried) for p in froms))
+    else:
+        came = {HAND_CLIP: Carried, PICK_UP_CLIP: ClipOnGround, UNLOAD: InGun}[kind]
+        goes = (isinstance(to, Carried) and to.holder_id != mover
+                if kind == HAND_CLIP else to == Carried(mover))
+        ok = (len(ids) == 1 and isinstance(froms[0], came) and goes
+              and (kind != HAND_CLIP or froms[0] == Carried(mover)))
+    if not ok:
+        raise ClipWrong(f"{where}: {kind} by {mover!r} cannot move "
+                        f"{', '.join(map(repr, ids))} from {froms} to {to}")
+    for cid in ids:
+        found[cid] = (found[cid][0], to)
+
+
+def guns_on(session: Any, holder_id: str) -> tuple[tuple[str, Calibre], ...]:
+    """``(name, calibre)`` of each clip gun on ``holder_id``: in his hand or
+    his holster (`weapons.locations`; a gun never moved is its owner's),
+    his own or one he picked up. What a clip offer says a clip fits."""
+    from kirby_combat.weapons import InHand, locations
+
+    where = locations(session)
+    return tuple((gun_name(session, owner, weapon), calibre_of(session, owner, weapon))
+                 for owner, weapon in clip_guns(session)
+                 if where.get((owner, weapon), InHand(owner)) == InHand(holder_id))
+
+
+def gun_name(session: Any, owner_id: str, weapon_id: str) -> str:
+    """What an offer calls a clip gun: its purchase's name (HD's NAME),
+    else its alias, else its id (an unnamed purchase has nothing else)."""
+    from kirby_combat.grips import purchase_of
+
+    purchase = purchase_of(session.combatants[owner_id], weapon_id)
+    return getattr(purchase, "name", None) or getattr(purchase, "alias", "") or weapon_id
+
+
+def fits(guns: Iterable[tuple[str, Calibre]], calibre: Calibre, whose: str) -> str:
+    """"fits your Colt" (or "your Colt and Shotgun"), or "fits none of your
+    guns": what a clip of ``calibre`` is to a man with ``guns`` (`guns_on`),
+    ``whose`` being "your" or "his". Any clip may be moved whatever it fits
+    (spec, CALL); the offer says."""
+    names = [name for name, c in guns if c == calibre]
+    return (f"fits {whose} {' and '.join(names)}" if names
+            else f"fits none of {whose} guns")
+
+
 def _gun_capacity(session: Any, owner_id: str, weapon_id: str) -> int:
     """What the gun holds: the capacity its clip was issued at."""
     return clip_guns(session)[(owner_id, weapon_id)]
@@ -447,23 +529,27 @@ def _rest_id(found: dict, clip_id: str) -> str:
 def check_clip_use(session: Any, event: Any) -> None:
     """Refuse, as it is applied, a row the clip fold cannot accept: a shot
     (`ChargeSpent`, `ActionResolved`) past the rounds loaded in a clip gun,
-    or a reload (`ClipChanged` with a clip) of a clip he does not carry or
-    that does not fit (`_fire`, `_load`). So a replay refuses what the live
+    a reload (`ClipChanged` with a clip) of a clip he does not carry or
+    that does not fit, or a move (`ClipsMoved`) of a clip from where it is
+    not (`_fire`, `_load`, `_move`). So a replay refuses what the live
     fight would. Raises `ClipWrong` naming the row's sequence.
 
     A fight with no clips issued (every fight that does not track real
     objects) folds nothing here; only the start window is read to know it.
     The fold itself still raises on read (`clips`), as a backstop.
     """
-    if not _clips_issued(session):
+    if not clips_issued(session):
         if getattr(event, "kind", None) == "ClipChanged" and getattr(event, "clip_id", ""):
             raise ClipWrong(f"ClipChanged (sequence {event.sequence}) loads clip "
                             f"{event.clip_id!r} in a fight with no clips issued")
+        if getattr(event, "kind", None) == "ClipsMoved":
+            raise ClipWrong(f"ClipsMoved (sequence {event.sequence}) in a fight "
+                            "with no clips issued")
         return
     _fold(session, [*session.event_log, event])
 
 
-def _clips_issued(session: Any) -> bool:
+def clips_issued(session: Any) -> bool:
     """True when the log's start window holds a `ClipsIssued`."""
     from kirby_combat.session.apply import _START_WINDOW
 
@@ -638,11 +724,12 @@ def place_clips(session: CombatSession, clips: tuple[Clip, ...],
                              position=position)
 
 
-__all__ = ["Calibre", "CalibreMissing", "CalibreWrong", "Carried", "Clip",
+__all__ = ["CLIP_MOVES", "Calibre", "CalibreMissing", "CalibreWrong", "Carried", "Clip",
            "ClipOnGround", "ClipWrong", "InGun", "PlacedClip", "WeaponCalibre",
            "calibre_of", "carry_clips", "check_calibres", "check_clip_event",
            "check_clip_use",
-           "check_statement", "clip_guns", "clips", "fight_calibres",
+           "check_statement", "clip_guns", "clips", "clips_issued", "fight_calibres", "fits",
+           "gun_name", "guns_on",
            "is_real_weapon", "issue_clips", "loaded_clip", "place_clips",
            "real_object", "rounds_left", "spare_clips", "state_calibres",
            "stated_calibres", "usable_by_another"]

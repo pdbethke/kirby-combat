@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, get_args
 from kirby_combat.rulings import Ruling
 from kirby_combat.grips import Grip
 from kirby_world.scene import Position
-from kirby_combat.ammunition import Clip, PlacedClip, WeaponCalibre
+from kirby_combat.ammunition import Carried, Clip, ClipOnGround, InGun, PlacedClip, WeaponCalibre
 from kirby_combat.weapon_groups import WeaponGroup
 from kirby_combat.armor_coverage import ArmorCoverage
 
@@ -1444,6 +1444,21 @@ class ClipChanged(BaseEvent):
 
 
 @dataclass
+class ClipsMoved(BaseEvent):
+    """Clips moved mid-fight by one man (`actions.clip_offers`; spec "The
+    four moves"): taken off a downed man, handed to an ally, picked up, or
+    taken out of a gun. ``to`` is where they ended up, never a delta, so a
+    replay folds the same place (`ammunition.clips`); ``move`` is the offer
+    kind (`clip_offers.MOVES`), which names where they came from, and the
+    fold refuses a row whose clips are not there."""
+    kind: Literal["ClipsMoved"] = field(default="ClipsMoved", init=False)
+    combatant_id: str = ""
+    clip_ids: tuple[str, ...] = ()
+    to: InGun | Carried | ClipOnGround | None = None
+    move: str = ""
+
+
+@dataclass
 class Braced(BaseEvent):
     """He Braced (6E2 p.60): a Zero Phase Action (6E2 p.23) that steadies his
     Ranged attacks. Folded off the log by `actions.brace.braced`, which also
@@ -1600,6 +1615,7 @@ CombatEvent = (
     | ArmorCoverageStated
     | GripChanged
     | ClipChanged
+    | ClipsMoved
     | Braced
     | BraceLost
     | StructureBroughtDown

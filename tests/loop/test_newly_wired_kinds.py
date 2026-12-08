@@ -170,7 +170,7 @@ def test_every_kind_is_wired():
     test_coordination_and_frameworks.py for how that surfaced."""
     from kirby_combat.enumeration import ALL_ACTION_KINDS
 
-    assert len(registered_kinds()) == 92   # brace (2026-12-03); offer_truce, accept_truce (2026-11-30); draw/fast_draw/holster/fast_holster/drop_weapon, reload, fast_reload (2026-11-27); desolidify, drop_desolid, turn_invisible, drop_invisible (2026-11-15); opening_split (split task 5); half_move, snap_out_of_rage, attack_entangle, self_destruct, drop_darkness
+    assert len(registered_kinds()) == 96   # take_clips, hand_clip, pick_up_clip, unload (2026-12-08); brace (2026-12-03); offer_truce, accept_truce (2026-11-30); draw/fast_draw/holster/fast_holster/drop_weapon, reload, fast_reload (2026-11-27); desolidify, drop_desolid, turn_invisible, drop_invisible (2026-11-15); opening_split (split task 5); half_move, snap_out_of_rage, attack_entangle, self_destruct, drop_darkness
     assert registered_kinds() == ALL_ACTION_KINDS
 
 
@@ -219,6 +219,7 @@ def test_every_registered_kind_is_covered_by_a_test_here_or_elsewhere():
         "drop_image",              # test_kept_up
         "desolidify", "drop_desolid",          # test_desolidification
         "turn_invisible", "drop_invisible",    # test_invisibility_is_switched_on
+        "take_clips", "hand_clip", "pick_up_clip", "unload",  # test_clip_moves
     }
     assert registered_kinds() <= exercised, (
         f"registered but never exercised: {sorted(registered_kinds() - exercised)}"

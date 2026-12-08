@@ -937,6 +937,8 @@ ALL_ACTION_KINDS = frozenset({
     # `holster`, `reload` (offered by the loop, which knows grips and ammunition)
     "draw_weapon", "fast_draw_weapon", "holster_weapon", "fast_holster_weapon",
     "drop_weapon", "reload", "fast_reload",
+    # `actions.clip_offers` (the loop's, and ``pick_up_clip`` enumeration's)
+    "take_clips", "hand_clip", "pick_up_clip", "unload",
     # `truce` (offered by the loop, which knows who has said what)
     "offer_truce", "accept_truce",
     "rapid_fire", "reallocate", "reconfigure_vpp", "recover",
@@ -3014,6 +3016,12 @@ def enumerate_actions(
             enemies=alive_enemies, melee_gate=_melee_gate, friendly=_friendly,
             weapons=weapons))
     actions.extend(pick_up_offers(
+        actor, scene=scene, weapons=weapons, reach_m=reach_m,
+        half_move_m=half_move_m))
+    # And a clip off the ground, the same way (`actions.clip_offers`; 6E2 p.60).
+    from kirby_combat.actions.clip_offers import pick_up_clip_offers
+
+    actions.extend(pick_up_clip_offers(
         actor, scene=scene, weapons=weapons, reach_m=reach_m,
         half_move_m=half_move_m))
     # PR-33: Move-By + Move-Through — velocity-based maneuvers per

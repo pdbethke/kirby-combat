@@ -31,10 +31,11 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     kind = getattr(event, "kind", None)
 
-    if kind in ("ChargeSpent", "ActionResolved", "ClipChanged"):
-        # A shot past the rounds loaded in a clip gun, or a reload of a clip
-        # he does not carry or that does not fit, is refused as it is
-        # applied (`ammunition.check_clip_use`), so a replay refuses it too.
+    if kind in ("ChargeSpent", "ActionResolved", "ClipChanged", "ClipsMoved"):
+        # A shot past the rounds loaded in a clip gun, a reload of a clip
+        # he does not carry or that does not fit, or a clip moved from where
+        # it is not, is refused as it is applied
+        # (`ammunition.check_clip_use`), so a replay refuses it too.
         # A fight with no clips issued reads only its start window here.
         from kirby_combat.ammunition import check_clip_use
 
@@ -369,6 +370,11 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
             raise GripsWrong(f"GripChanged: hands {event.hands!r} is not one of {HANDS}")
         return fold_dispel(replace(session, event_log=new_log, updated_at=now),
                            event.combatant_id)
+
+    if kind == "ClipsMoved":
+        # Folded by `ammunition.clips` (checked above); nothing on the
+        # snapshot holds a clip.
+        return replace(session, event_log=new_log, updated_at=now)
 
     if kind == "ClipChanged":
         # Counted where Charges are (`charges.spent_charges`), from the log;

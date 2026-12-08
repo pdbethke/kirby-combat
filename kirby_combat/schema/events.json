@@ -1420,6 +1420,93 @@
       "title": "ClipsIssued",
       "type": "object"
     },
+    "ClipsMoved": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "ClipsMoved",
+          "enum": [
+            "ClipsMoved"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "clip_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "ClipsMoved",
+          "enum": [
+            "ClipsMoved"
+          ],
+          "type": "string"
+        },
+        "move": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/InGun"
+                },
+                {
+                  "$ref": "#/$defs/Carried"
+                },
+                {
+                  "$ref": "#/$defs/ClipOnGround"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "clip_ids",
+        "to",
+        "move"
+      ],
+      "title": "ClipsMoved",
+      "type": "object"
+    },
     "ClipsPlaced": {
       "additionalProperties": false,
       "properties": {
@@ -7033,6 +7120,9 @@
     },
     {
       "$ref": "#/$defs/ClipsIssued"
+    },
+    {
+      "$ref": "#/$defs/ClipsMoved"
     },
     {
       "$ref": "#/$defs/ClipsPlaced"

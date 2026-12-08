@@ -3201,6 +3201,32 @@ def _resolve_disarm(
     )
 
 
+def reach_the_spot(session: "CombatSession", actor, action: LegalAction, spot, *,
+                   template: "CombatTemplate", roller) -> "CombatSession":
+    """Get him to within reach of ``spot`` (a thing on the ground) for a
+    pick-up: the Half Move the offer named (``reposition_dest``), then a
+    check that he is in reach. ``spot`` None (no map) is always in reach.
+    Raises `UnresolvableAction` when he is not. Shared by every pick-up
+    (``pick_up_weapon``, ``pick_up_clip``; 6E2 p.60)."""
+    from kirby_combat.placement import move_toward
+    from kirby_world.geometry import distance_3d
+    from kirby_world.occupancy import position_of
+    from kirby_world.scene import Position
+
+    if spot is None:
+        return session
+    reach = float(getattr(actor.combat_stats(), "reach_m", 1.0) or 1.0)
+    if action.reposition_dest is not None:
+        dest = Position(*action.reposition_dest)
+        session, _ = move_toward(session, actor.id, _stop_at_reach(
+            position_of(session.scene, actor.id), dest, reach),
+            mode="running", distance_m=_half_move(actor), template=template, roller=roller)
+    here = position_of(session.scene, actor.id)
+    if here is None or distance_3d(here, spot) > reach + 1e-6:
+        raise UnresolvableAction(action.kind, action.action_id)
+    return session
+
+
 @resolves("pick_up_weapon")
 def _resolve_pick_up_weapon(
     session: "CombatSession", actor, action: LegalAction, *,
@@ -3221,28 +3247,15 @@ def _resolve_pick_up_weapon(
     """
     from kirby_combat import weapons as W
     from kirby_combat.grips import free_hands, hand_to_take
-    from kirby_combat.placement import move_toward
-    from kirby_world.geometry import distance_3d
-    from kirby_world.occupancy import position_of
-    from kirby_world.scene import Position
 
     weapon = action._weapon
     if weapon is None or not W.on_ground(session, weapon):
         raise UnresolvableAction(action.kind, action.action_id)
     if hand_to_take(free_hands(session, actor.id), weapon.hands) is None:
         raise UnresolvableAction(action.kind, action.action_id)
-    spot = W.ground_position(session, weapon)
     start = session
-    if spot is not None:
-        reach = float(getattr(actor.combat_stats(), "reach_m", 1.0) or 1.0)
-        if action.reposition_dest is not None:
-            dest = Position(*action.reposition_dest)
-            session, _ = move_toward(session, actor.id, _stop_at_reach(
-                position_of(session.scene, actor.id), dest, reach),
-                mode="running", distance_m=_half_move(actor), template=template, roller=roller)
-        here = position_of(session.scene, actor.id)
-        if here is None or distance_3d(here, spot) > reach + 1e-6:
-            raise UnresolvableAction(action.kind, action.action_id)
+    session = reach_the_spot(session, actor, action, W.ground_position(session, weapon),
+                             template=template, roller=roller)
     session = W.move_weapon(session, weapon, by_id=actor.id, cause=W.PICKED_UP,
                             holder_id=actor.id, position=None)
     return ResolvedAction(

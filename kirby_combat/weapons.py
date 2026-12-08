@@ -406,6 +406,14 @@ class WeaponsInPlay:
     #: (`ammunition.usable_by_another`): what a pick-up offer may call
     #: useless to him or not.
     usable_by_another: frozenset[tuple[str, str]]
+    #: Each clip lying on the ground with rounds in it, and where (None in
+    #: a fight with no map): what ``pick_up_clip`` offers (`clip_offers`).
+    #: Empty in a fight with no clips issued.
+    ground_clips: tuple[tuple[Any, Any], ...]
+    #: combatant id -> ``(name, calibre)`` of each clip gun on him
+    #: (`ammunition.guns_on`), for every combatant: what an offer says a
+    #: clip fits.
+    clip_guns_on: dict[str, tuple[tuple[str, Any], ...]]
 
     def held_by(self, combatant_id: str) -> tuple[Weapon, ...]:
         return self.held.get(combatant_id, ())
@@ -417,7 +425,7 @@ class WeaponsInPlay:
 
 
 def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
-    from kirby_combat.ammunition import usable_by_another
+    from kirby_combat.ammunition import ClipOnGround, clips, clips_issued, guns_on, usable_by_another
     from kirby_combat.charges import ammunition_of
     from kirby_combat.grips import purchase_of, free_hands
 
@@ -437,11 +445,17 @@ def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
                 held.setdefault(place.holder_id, []).append(w)
             else:
                 ground.append((w, place.position))
+    issued = clips_issued(session)
+    ground_clips = tuple((c, p.position) for c, p in clips(session).values()
+                         if isinstance(p, ClipOnGround) and c.rounds > 0) if issued else ()
     return WeaponsInPlay(
         held={k: tuple(v) for k, v in held.items()}, on_ground=tuple(ground),
         free_hands={str(cid): free_hands(session, str(cid))
                     for cid in session.combatants},
-        ammunition=ammunition, usable_by_another=frozenset(usable))
+        ammunition=ammunition, usable_by_another=frozenset(usable),
+        ground_clips=ground_clips,
+        clip_guns_on={str(cid): guns_on(session, str(cid)) if issued else ()
+                      for cid in session.combatants})
 
 
 def find_weapon(session: "CombatSession", owner_id: str, weapon_id: str) -> Weapon | None:

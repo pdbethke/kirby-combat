@@ -134,7 +134,7 @@ def _clip_offers(session, actor: Any, fast: bool) -> list:
     load of fewer, or of an empty clip, is no reload). ``action_id`` is
     ``kind:weapon:clip``, the weapon as he sees it (`_clip_gun_pools`).
     Increased Reloading Time is not built, as for every power (module doc)."""
-    from kirby_combat.ammunition import Carried, calibre_of, clip_guns, clips, rounds_left
+    from kirby_combat.ammunition import Carried, calibre_of, clip_guns, clips, gun_name, rounds_left
     from kirby_combat.charges import charge_carrier, increased_reload
     from kirby_combat.enumeration import LegalAction
     from kirby_combat.grips import purchase_of
@@ -155,7 +155,7 @@ def _clip_offers(session, actor: Any, fast: bool) -> list:
         calibre = calibre_of(session, owner, weapon)
         now = rounds_left(session, owner, weapon)
         key = weapon if owner == actor.id else held_id(owner, weapon)
-        name = getattr(purchase, "name", None) or getattr(purchase, "alias", "") or weapon
+        name = gun_name(session, owner, weapon)
         whose = f"your {name}" if owner == actor.id else f"the {name} in your hand"
         for clip in carried:
             put = min(clip.rounds, holds)
