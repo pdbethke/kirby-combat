@@ -73,9 +73,14 @@ def _ensure_registry() -> None:
     _register(Grip)
     _register(WeaponGroup)
     # What a `CalibresStated` row carries.
-    from kirby_combat.ammunition import Calibre, WeaponCalibre
+    from kirby_combat.ammunition import (
+        Calibre, Carried, Clip, ClipOnGround, InGun, PlacedClip, WeaponCalibre,
+    )
     _register(Calibre)
     _register(WeaponCalibre)
+    # What the clip rows carry (`ClipsIssued`, `ClipsCarried`, `ClipsPlaced`).
+    for cls in (Clip, InGun, Carried, ClipOnGround, PlacedClip):
+        _register(cls)
     # What an `ArmorCoverageStated` row carries.
     from kirby_combat.armor_coverage import ArmorCoverage
     _register(ArmorCoverage)

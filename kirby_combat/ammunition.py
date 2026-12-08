@@ -14,6 +14,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from kirby_world.scene import Position
+
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
@@ -209,7 +211,196 @@ def check_calibres(session: CombatSession) -> None:
                     "ammunition.state_calibres as the fight starts")
 
 
-__all__ = ["Calibre", "CalibreMissing", "CalibreWrong", "WeaponCalibre",
-           "calibre_of", "check_calibres", "check_statement", "fight_calibres",
-           "is_real_weapon", "real_object", "state_calibres", "stated_calibres",
-           "usable_by_another"]
+# --- Clips -------------------------------------------------------------------
+#
+# A clip is a thing: it has a calibre, a count and a place (6E1 p.369). Where
+# it is comes from the log, as `weapons.locations` folds `WeaponMoved`: the
+# fold is `clips(session)`, and later events (fire, reload, move) extend it.
+# `ClipsIssued` gives every real-object weapon with Charges its clips as the
+# fight starts; `ClipsCarried` / `ClipsPlaced` are stated by the caller.
+#
+# ALTERNATIVE CONSIDERED: a count per weapon (`charges.spent_charges`).
+# Rejected for real-object guns: two men's identical pistols share one
+# purchase id, so a count keyed by purchase would be shared, and a clip must
+# be able to leave one gun and enter another. Clip ids are uuid4 strings
+# written into the event, so a replay reads the same ids.
+
+
+class ClipWrong(ValueError):
+    """A clip statement the fight cannot accept."""
+
+
+@dataclass(frozen=True)
+class Clip:
+    """One clip: its id, calibre, rounds now and capacity."""
+
+    clip_id: str
+    calibre: Calibre
+    rounds: int
+    capacity: int
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.calibre, Calibre):
+            raise ClipWrong(f"clip {self.clip_id!r}: calibre must be a Calibre")
+        if self.capacity < 1:
+            raise ClipWrong(f"clip {self.clip_id!r}: capacity {self.capacity} "
+                            "must be at least 1")
+        if not 0 <= self.rounds <= self.capacity:
+            raise ClipWrong(f"clip {self.clip_id!r}: rounds {self.rounds} must "
+                            f"be 0..{self.capacity}")
+
+
+@dataclass(frozen=True)
+class InGun:
+    """Loaded in ``owner_id``'s weapon ``weapon_id`` (a `MoneyAttackSource.source_id`)."""
+
+    owner_id: str
+    weapon_id: str
+
+
+@dataclass(frozen=True)
+class Carried:
+    """On ``holder_id``'s person, not in a gun."""
+
+    holder_id: str
+
+
+@dataclass(frozen=True)
+class ClipOnGround:
+    """Lying at ``position`` (None in a fight with no map)."""
+
+    position: Position | None
+
+
+@dataclass(frozen=True)
+class PlacedClip:
+    """A clip and where it is: what `ClipsIssued` carries."""
+
+    clip: Clip
+    place: InGun | Carried | ClipOnGround
+
+
+def clips(session: Any) -> dict[str, tuple[Clip, InGun | Carried | ClipOnGround]]:
+    """clip id -> (clip, place), folded from the log."""
+    found: dict[str, tuple[Clip, InGun | Carried | ClipOnGround]] = {}
+    for event in session.event_log:
+        kind = getattr(event, "kind", None)
+        if kind == "ClipsIssued":
+            for item in event.clips:
+                found[item.clip.clip_id] = (item.clip, item.place)
+        elif kind == "ClipsCarried":
+            for clip in event.clips:
+                found[clip.clip_id] = (clip, Carried(event.combatant_id))
+        elif kind == "ClipsPlaced":
+            for clip in event.clips:
+                found[clip.clip_id] = (clip, ClipOnGround(event.position))
+    return found
+
+
+def check_clip_event(session: Any, event: Any) -> None:
+    """Refuse a clip statement the fight cannot accept: one outside the start
+    window, in a fight that tracks no real objects, a second issue, a clip id
+    already in the fight (or twice in the statement), a carrier not in the
+    fight, or a calibre no weapon in the fight takes. Raises `ClipWrong`
+    (`CalibreWrong` for the calibre, `KeyError` for the carrier)."""
+    from kirby_combat.ending import real_objects_on
+    from kirby_combat.session.apply import _START_WINDOW
+
+    kind = event.kind
+    late = next((e for e in session.event_log
+                 if getattr(e, "kind", None) not in _START_WINDOW), None)
+    if late is not None:
+        raise ValueError(
+            f"{kind} after a {late.kind} row (sequence {late.sequence}): clips "
+            "must be stated as the fight starts")
+    if not real_objects_on(session):
+        raise ClipWrong(f"{kind} in a fight that tracks no real objects")
+    if kind == "ClipsIssued":
+        if any(getattr(e, "kind", None) == "ClipsIssued" for e in session.event_log):
+            raise ClipWrong("ClipsIssued: clips are already issued")
+        stated = [i.clip for i in event.clips]
+    else:
+        stated = list(event.clips)
+    if kind == "ClipsCarried" and event.combatant_id not in session.combatants:
+        raise KeyError(f"ClipsCarried for {event.combatant_id!r}: no such combatant")
+    known = set(clips(session))
+    calibres = fight_calibres(session)
+    for clip in stated:
+        if clip.clip_id in known:
+            raise ClipWrong(f"clip id {clip.clip_id!r} is already in the fight")
+        known.add(clip.clip_id)
+        if kind != "ClipsIssued" and clip.calibre not in calibres:
+            named = ", ".join(sorted(c.name for c in calibres)) or "none"
+            raise CalibreWrong(
+                f"clip {clip.clip_id!r} is {clip.calibre.name!r}, a calibre no "
+                f"weapon in the fight takes (stated: {named})")
+
+
+def _write_clip_event(session: CombatSession, cls: type, **fields: Any) -> CombatSession:
+    import uuid
+    from datetime import UTC, datetime
+
+    from kirby_combat.session.apply import apply_event
+    from kirby_combat.session.events import make_author_engine
+
+    return apply_event(session, cls(
+        id=str(uuid.uuid4()), session_id=session.id,
+        sequence=len(session.event_log) + 1, timestamp=datetime.now(UTC),
+        author=make_author_engine(), **fields))
+
+
+def issue_clips(session: CombatSession) -> CombatSession:
+    """Give every real-object weapon with Charges its clips, as the fight
+    starts, after calibres are stated: one clip in the gun at the capacity of
+    one clip, and ``clips_on - 1`` spares carried, all full (6E1 p.369). One
+    `ClipsIssued` for the whole fight; none when the fight tracks no real
+    objects or there is nothing to issue."""
+    import uuid
+
+    from kirby_combat.charges import charge_pool, clips_on
+    from kirby_combat.ending import real_objects_on
+    from kirby_combat.grips import purchase_of
+    from kirby_combat.session.events import ClipsIssued
+
+    if not real_objects_on(session):
+        return session
+    issued: list[PlacedClip] = []
+    for cid, man in session.combatants.items():
+        for sid in _charged_sources(session, cid):
+            purchase = purchase_of(man, sid)
+            capacity = charge_pool(purchase)[1]
+            calibre = calibre_of(session, cid, sid)
+            issued.append(PlacedClip(
+                Clip(str(uuid.uuid4()), calibre, capacity, capacity), InGun(cid, sid)))
+            for _ in range(clips_on(purchase) - 1):
+                issued.append(PlacedClip(
+                    Clip(str(uuid.uuid4()), calibre, capacity, capacity), Carried(cid)))
+    if not issued:
+        return session
+    return _write_clip_event(session, ClipsIssued, clips=tuple(issued))
+
+
+def carry_clips(session: CombatSession, combatant_id: str,
+                clips: tuple[Clip, ...]) -> CombatSession:  # noqa: F811 (shadows the fold, by name)
+    """State clips on ``combatant_id``'s person, as the fight starts."""
+    from kirby_combat.session.events import ClipsCarried
+
+    return _write_clip_event(session, ClipsCarried, combatant_id=combatant_id,
+                             clips=tuple(clips))
+
+
+def place_clips(session: CombatSession, clips: tuple[Clip, ...],
+                position: Position | None) -> CombatSession:  # noqa: F811
+    """State clips lying at ``position`` as the fight starts."""
+    from kirby_combat.session.events import ClipsPlaced
+
+    return _write_clip_event(session, ClipsPlaced, clips=tuple(clips),
+                             position=position)
+
+
+__all__ = ["Calibre", "CalibreMissing", "CalibreWrong", "Carried", "Clip",
+           "ClipOnGround", "ClipWrong", "InGun", "PlacedClip", "WeaponCalibre",
+           "calibre_of", "carry_clips", "check_calibres", "check_clip_event",
+           "check_statement", "clips", "fight_calibres", "is_real_weapon",
+           "issue_clips", "place_clips", "real_object", "state_calibres",
+           "stated_calibres", "usable_by_another"]

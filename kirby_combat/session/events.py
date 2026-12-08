@@ -10,7 +10,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, get_args
 # `rulings` imports nothing from the session at module level, so no cycle.
 from kirby_combat.rulings import Ruling
 from kirby_combat.grips import Grip
-from kirby_combat.ammunition import WeaponCalibre
+from kirby_world.scene import Position
+from kirby_combat.ammunition import Clip, PlacedClip, WeaponCalibre
 from kirby_combat.weapon_groups import WeaponGroup
 from kirby_combat.armor_coverage import ArmorCoverage
 
@@ -1361,6 +1362,35 @@ class CalibresStated(BaseEvent):
 
 
 @dataclass
+class ClipsIssued(BaseEvent):
+    """Every clip the fight starts with, for every fighter, each with its
+    place (`kirby_combat.ammunition.issue_clips`; 6E1 p.369): one in each
+    real-object gun with Charges, spares carried. Written once, as the fight
+    starts, after calibres are stated. Data only: folded by
+    `ammunition.clips`."""
+    kind: Literal["ClipsIssued"] = field(default="ClipsIssued", init=False)
+    clips: tuple[PlacedClip, ...] = ()
+
+
+@dataclass
+class ClipsCarried(BaseEvent):
+    """Clips stated on one fighter's person as the fight starts
+    (`ammunition.carry_clips`)."""
+    kind: Literal["ClipsCarried"] = field(default="ClipsCarried", init=False)
+    combatant_id: str = ""
+    clips: tuple[Clip, ...] = ()
+
+
+@dataclass
+class ClipsPlaced(BaseEvent):
+    """Clips stated lying at a position as the fight starts
+    (`ammunition.place_clips`); ``position`` is None in a fight with no map."""
+    kind: Literal["ClipsPlaced"] = field(default="ClipsPlaced", init=False)
+    clips: tuple[Clip, ...] = ()
+    position: Position | None = None
+
+
+@dataclass
 class ArmorCoverageStated(BaseEvent):
     """The Hit Locations each of one fighter's rolled money defenses covers
     (`kirby_combat.armor_coverage`; 6E2 p.110, 6E1 p.392).
@@ -1555,6 +1585,9 @@ CombatEvent = (
     | GripsStated
     | WeaponGroupsStated
     | CalibresStated
+    | ClipsIssued
+    | ClipsCarried
+    | ClipsPlaced
     | ArmorCoverageStated
     | GripChanged
     | ClipChanged

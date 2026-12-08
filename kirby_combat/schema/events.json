@@ -1080,6 +1080,27 @@
       "title": "CalibresStated",
       "type": "object"
     },
+    "Carried": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "Carried",
+          "enum": [
+            "Carried"
+          ],
+          "type": "string"
+        },
+        "holder_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "holder_id"
+      ],
+      "title": "Carried",
+      "type": "object"
+    },
     "ChargeSpent": {
       "additionalProperties": false,
       "properties": {
@@ -1141,6 +1162,39 @@
         "reason"
       ],
       "title": "ChargeSpent",
+      "type": "object"
+    },
+    "Clip": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "Clip",
+          "enum": [
+            "Clip"
+          ],
+          "type": "string"
+        },
+        "calibre": {
+          "$ref": "#/$defs/Calibre"
+        },
+        "capacity": {
+          "type": "integer"
+        },
+        "clip_id": {
+          "type": "string"
+        },
+        "rounds": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "__type__",
+        "clip_id",
+        "calibre",
+        "rounds",
+        "capacity"
+      ],
+      "title": "Clip",
       "type": "object"
     },
     "ClipChanged": {
@@ -1212,6 +1266,223 @@
         "needed"
       ],
       "title": "ClipChanged",
+      "type": "object"
+    },
+    "ClipOnGround": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "ClipOnGround",
+          "enum": [
+            "ClipOnGround"
+          ],
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "__type__",
+        "position"
+      ],
+      "title": "ClipOnGround",
+      "type": "object"
+    },
+    "ClipsCarried": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "ClipsCarried",
+          "enum": [
+            "ClipsCarried"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "clips": {
+          "items": {
+            "$ref": "#/$defs/Clip"
+          },
+          "type": "array"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "ClipsCarried",
+          "enum": [
+            "ClipsCarried"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "clips"
+      ],
+      "title": "ClipsCarried",
+      "type": "object"
+    },
+    "ClipsIssued": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "ClipsIssued",
+          "enum": [
+            "ClipsIssued"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "clips": {
+          "items": {
+            "$ref": "#/$defs/PlacedClip"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "ClipsIssued",
+          "enum": [
+            "ClipsIssued"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "clips"
+      ],
+      "title": "ClipsIssued",
+      "type": "object"
+    },
+    "ClipsPlaced": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "ClipsPlaced",
+          "enum": [
+            "ClipsPlaced"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "clips": {
+          "items": {
+            "$ref": "#/$defs/Clip"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "ClipsPlaced",
+          "enum": [
+            "ClipsPlaced"
+          ],
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "clips",
+        "position"
+      ],
+      "title": "ClipsPlaced",
       "type": "object"
     },
     "CombatantStateView": {
@@ -3522,6 +3793,31 @@
       "title": "IdentityChanged",
       "type": "object"
     },
+    "InGun": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "InGun",
+          "enum": [
+            "InGun"
+          ],
+          "type": "string"
+        },
+        "owner_id": {
+          "type": "string"
+        },
+        "weapon_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "owner_id",
+        "weapon_id"
+      ],
+      "title": "InGun",
+      "type": "object"
+    },
     "LingeringAttackApplied": {
       "additionalProperties": false,
       "properties": {
@@ -4149,6 +4445,41 @@
         "segment"
       ],
       "title": "PhaseTimeUsed",
+      "type": "object"
+    },
+    "PlacedClip": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "PlacedClip",
+          "enum": [
+            "PlacedClip"
+          ],
+          "type": "string"
+        },
+        "clip": {
+          "$ref": "#/$defs/Clip"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InGun"
+            },
+            {
+              "$ref": "#/$defs/Carried"
+            },
+            {
+              "$ref": "#/$defs/ClipOnGround"
+            }
+          ]
+        }
+      },
+      "required": [
+        "__type__",
+        "clip",
+        "place"
+      ],
+      "title": "PlacedClip",
       "type": "object"
     },
     "Position": {
@@ -6692,6 +7023,15 @@
     },
     {
       "$ref": "#/$defs/ClipChanged"
+    },
+    {
+      "$ref": "#/$defs/ClipsCarried"
+    },
+    {
+      "$ref": "#/$defs/ClipsIssued"
+    },
+    {
+      "$ref": "#/$defs/ClipsPlaced"
     },
     {
       "$ref": "#/$defs/ConcentrationBegan"

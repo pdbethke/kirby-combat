@@ -332,6 +332,14 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         check_statement(session, event.combatant_id, event.calibres)
         return replace(session, event_log=new_log, updated_at=now)
 
+    if kind in ("ClipsIssued", "ClipsCarried", "ClipsPlaced"):
+        # Read from the log (`ammunition.clips`): in the start window, in a
+        # fight that tracks real objects, calibres the fight takes.
+        from kirby_combat.ammunition import check_clip_event
+
+        check_clip_event(session, event)
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "ArmorCoverageStated":
         # Read from the log (`armor_coverage.covered`): in a MONEY fight, the
         # rolled money defenses of his that need it, each with locations the
@@ -810,7 +818,8 @@ def _check_start_statement(session: CombatSession, event, *, what: str,
 #: Rows that may precede a fight's terms: the opening, and other statements
 #: made as it starts. The first row of any other kind closes the window.
 _START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated",
-                 "WeaponGroupsStated", "CalibresStated", "ArmorCoverageStated")
+                 "WeaponGroupsStated", "CalibresStated", "ClipsIssued", "ClipsCarried",
+                 "ClipsPlaced", "ArmorCoverageStated")
 
 
 def _check_ending_event(session, event) -> None:
