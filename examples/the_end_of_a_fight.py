@@ -71,7 +71,7 @@ def main() -> None:
     # ── 1. Auto-stop ───────────────────────────────────────────────────
     terms = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                        end_mode=EndMode.AUTO_STOP,
-                       gear=GearEconomy.POINTS)
+                       gear=GearEconomy.POINTS, real_objects=False)
     enc, kind = _step_to_the_end(_encounter(_roster(), seed=3, terms=terms))
     session = enc.sessions[0]
     end = ended(session)
@@ -83,7 +83,7 @@ def main() -> None:
     assert kind == "ended" and end.author.type == "engine"
 
     # ── 2. Ask ─────────────────────────────────────────────────────────
-    ask = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK, gear=GearEconomy.POINTS)
+    ask = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK, gear=GearEconomy.POINTS, real_objects=False)
     enc, kind = _step_to_the_end(_encounter(_roster(), seed=3, terms=ask))
     question = open_proposal(enc.sessions[0])
     print(f"\n  2. {kind}: the engine asks — {question.ending}, "

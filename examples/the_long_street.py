@@ -62,7 +62,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 #: fight runs as it did under POINTS.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.MONEY)
+                   gear=GearEconomy.MONEY, real_objects=False)
 
 
 #: Chosen the way the Corral's is: for coverage, not for a story.

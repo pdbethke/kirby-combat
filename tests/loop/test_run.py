@@ -281,7 +281,7 @@ def test_the_fights_own_terms_replace_last_side_standing():
                      fighter("b", side=Side.named("y")),
                      terms=FightTerms(stop=StopKind.FIRST_BLOOD,
                                       end_mode=EndMode.AUTO_STOP,
-                                      gear=GearEconomy.POINTS)),
+                                      gear=GearEconomy.POINTS, real_objects=False)),
         FirstLegalChooser(), roller=RandomRoller(seed=3),
         on_unresolvable="skip", max_turns=5,
     )
@@ -323,7 +323,7 @@ def test_an_ask_fight_puts_the_turn_limit_to_the_gm():
                      fighter("b", side=Side.named("y"), dice=1),
                      terms=FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                                       end_mode=EndMode.ASK,
-                                      gear=GearEconomy.POINTS)),
+                                      gear=GearEconomy.POINTS, real_objects=False)),
         FirstLegalChooser(), roller=RandomRoller(seed=2),
         on_unresolvable="skip", max_turns=2,
     )

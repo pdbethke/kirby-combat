@@ -73,15 +73,22 @@ class Ending(str, Enum):
 @dataclass(frozen=True)
 class FightTerms:
     """The fight's stop condition, how its end is confirmed, and the economy
-    its gear was bought in. All three required: none has a default.
+    its gear was bought in, and whether its ammunition is tracked. All four
+    required: none has a default.
 
     ``gear`` is kirby-cost's `GearEconomy` (POINTS: gear costs character
     points; MONEY: gear costs the campaign's money). Reused, not redefined,
-    so the fight and the build engine cannot disagree on the two names."""
+    so the fight and the build engine cannot disagree on the two names.
+
+    ``real_objects`` says the fight treats real weapons as real objects (a
+    money weapon, or a points power bought Real Weapon, 6E2 p.200): their
+    ammunition is counted and they must be picked up and handled. False is a
+    fight that never asked (`ammunition.real_object`)."""
 
     stop: StopKind
     end_mode: EndMode
     gear: GearEconomy
+    real_objects: bool
 
 
 class FightTermsMissing(Exception):
@@ -140,6 +147,22 @@ def gear_of(value: object, *, where: str) -> GearEconomy:
         ) from None
 
 
+def real_objects_of(value: object, *, where: str) -> bool:
+    """``value`` (a stored ``real_objects``) as a bool, or a refusal.
+
+    ``None`` is what a FORMAT-2 row upgrades to (`session.event_formats`):
+    terms stated before ``real_objects`` existed, when no fight tracked real
+    objects. That is a HISTORICAL FACT read here, never a default for a new
+    statement (`state_terms` requires the bool)."""
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    raise ValueError(
+        f"{where}: real_objects must be True or False, not {value!r}; state "
+        "whether the fight tracks real weapons as real objects")
+
+
 def terms_of(session: "CombatSession") -> FightTerms:
     """The fight's terms, from its log. Raises `FightTermsMissing` if none."""
     for event in session.event_log:
@@ -147,7 +170,10 @@ def terms_of(session: "CombatSession") -> FightTerms:
             return FightTerms(stop=StopKind(event.stop),
                               end_mode=EndMode(event.end_mode),
                               gear=gear_of(event.gear,
-                                         where="FightTermsStated"))
+                                         where="FightTermsStated"),
+                              real_objects=real_objects_of(
+                                  event.real_objects,
+                                  where="FightTermsStated"))
     raise FightTermsMissing(
         f"session {session.id!r} has no FightTermsStated: state its terms "
         "(kirby_combat.ending.state_terms) as the fight starts")
@@ -164,6 +190,13 @@ def is_money_fight(session: "CombatSession") -> bool:
     Raises `FightTermsMissing` if the fight has no terms (no default). The
     one predicate every money rule asks (`money_gear`, `weapon_groups`)."""
     return gear_economy(session) is GearEconomy.MONEY
+
+
+def real_objects_on(session: "CombatSession") -> bool:
+    """True when the fight tracks real weapons as real objects. Terms stated
+    before FORMAT 3 read as False (a historical fact, `real_objects_of`).
+    Raises `FightTermsMissing` if the fight has no terms (no default)."""
+    return terms_of(session).real_objects
 
 
 def predates_gear_economy(session: "CombatSession") -> bool:
@@ -224,7 +257,9 @@ def state_terms(session: "CombatSession", terms: FightTerms) -> "CombatSession":
     return _append(session, FightTermsStated, author=make_author_engine(),
                    stop=StopKind(terms.stop).value,
                    end_mode=EndMode(terms.end_mode).value,
-                   gear=GearEconomy(terms.gear).value)
+                   gear=GearEconomy(terms.gear).value,
+                   real_objects=real_objects_of(terms.real_objects,
+                                                where="state_terms"))
 
 
 def end_fight(session: "CombatSession", ending: Ending, winner: str | None,
@@ -295,6 +330,7 @@ __all__ = [
     "GmOnly", "StopKind", "answer_end", "call_fight", "conclude",
     "condition_for", "declined_verdicts", "end_fight", "ended",
     "gear_economy", "gear_of", "is_money_fight", "open_proposal",
-    "predates_gear_economy", "propose_end", "state_terms",
+    "predates_gear_economy", "propose_end", "real_objects_of",
+    "real_objects_on", "state_terms",
     "terms_of", "verdict_of",
 ]

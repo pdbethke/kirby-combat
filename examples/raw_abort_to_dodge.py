@@ -54,7 +54,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 #: Last side standing, ended by the engine the moment it holds.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.POINTS)
+                   gear=GearEconomy.POINTS, real_objects=False)
 
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")

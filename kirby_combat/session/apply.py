@@ -809,6 +809,7 @@ def _check_ending_event(session, event) -> None:
     so a replay refuses it too (`kirby_combat.ending`)."""
     from kirby_combat.ending import (
         EndMode, Ending, StopKind, ended, gear_of, open_proposal,
+        real_objects_of,
     )
 
     kind = event.kind
@@ -816,6 +817,8 @@ def _check_ending_event(session, event) -> None:
         StopKind(event.stop)
         EndMode(event.end_mode)
         gear_of(event.gear, where=f"FightTermsStated in session {session.id!r}")
+        real_objects_of(event.real_objects,
+                        where=f"FightTermsStated in session {session.id!r}")
         if any(getattr(e, "kind", None) == "FightTermsStated"
                for e in session.event_log):
             raise ValueError(

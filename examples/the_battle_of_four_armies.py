@@ -58,7 +58,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 #: Last side standing, ended by the engine the moment it holds.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.POINTS)
+                   gear=GearEconomy.POINTS, real_objects=False)
 
 
 ARMIES = ("Crimson", "Azure", "Verdant", "Golden")
@@ -237,7 +237,7 @@ def main() -> None:
     # class per call, and crowned the HURT man's side.)
     first_blood = FightTerms(stop=StopKind.FIRST_BLOOD,
                              end_mode=EndMode.AUTO_STOP,
-                             gear=GearEconomy.POINTS)
+                             gear=GearEconomy.POINTS, real_objects=False)
     result = run_encounter(
         _encounter([_soldier("Duellist", Side.named("a"), 25),
          _soldier("Rival", Side.named("b"), 20)], seed=3, terms=first_blood),

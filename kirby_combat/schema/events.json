@@ -2531,7 +2531,7 @@
       "additionalProperties": false,
       "properties": {
         "__format__": {
-          "const": 2,
+          "const": 3,
           "type": "integer"
         },
         "__type__": {
@@ -2560,6 +2560,16 @@
           ],
           "type": "string"
         },
+        "real_objects": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "sequence": {
           "type": "integer"
         },
@@ -2585,7 +2595,8 @@
         "kind",
         "stop",
         "end_mode",
-        "gear"
+        "gear",
+        "real_objects"
       ],
       "title": "FightTermsStated",
       "type": "object"

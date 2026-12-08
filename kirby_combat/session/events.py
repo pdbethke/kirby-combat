@@ -1416,11 +1416,14 @@ class FightTermsStated(BaseEvent):
     fight starts, in the same window as `RulingsStated`; ``run_phase`` reads it
     and refuses a fight without
     it. Data only: nothing on the snapshot holds it."""
-    FORMAT: ClassVar[int] = 2  # 2: gained `gear` (2026-12-02)
+    FORMAT: ClassVar[int] = 3  # 2: gained `gear` (2026-12-02); 3: `real_objects`
     kind: Literal["FightTermsStated"] = field(default="FightTermsStated", init=False)
     stop: str = ""
     end_mode: str = ""
     gear: str = ""
+    #: Whether the fight tracks real weapons as real objects. None only on a
+    #: row upgraded from FORMAT 2, which reads as False (`ending.real_objects_of`).
+    real_objects: bool | None = None
 
 
 @dataclass

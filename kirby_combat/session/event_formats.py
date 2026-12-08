@@ -44,6 +44,19 @@ def _fight_terms_gain_gear(row: dict) -> dict:
 UPGRADES[("FightTermsStated", 1)] = _fight_terms_gain_gear
 
 
+def _fight_terms_gain_real_objects(row: dict) -> dict:
+    """FightTermsStated format 2 -> 3: the row gains ``real_objects``.
+
+    Every fight logged at format 2 predates realistic ammunition
+    (2026-12-08): none tracked real objects. The row gains ``None``, which
+    `ending.real_objects_of` reads as False: a historical fact about those
+    rows, not a default for new ones (`state_terms` requires the bool)."""
+    return {**row, "real_objects": None}
+
+
+UPGRADES[("FightTermsStated", 2)] = _fight_terms_gain_real_objects
+
+
 class UnknownEventFormat(Exception):
     """A row in a format this engine cannot read: newer than the kind's
     ``FORMAT``, or older with no upgrade step to walk it up."""
