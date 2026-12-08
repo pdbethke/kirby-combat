@@ -84,6 +84,11 @@ class CalibreWrong(ValueError):
     """A calibre statement the fight cannot accept."""
 
 
+class ClipsNotIssued(LookupError):
+    """A fight that tracks real objects, with a real-object weapon with
+    Charges, whose clips were never issued (`issue_clips`)."""
+
+
 @dataclass(frozen=True)
 class Calibre:
     """A cartridge, by name. Two names are two calibres: buck and slug in one
@@ -109,14 +114,58 @@ class WeaponCalibre:
 
 def _charged_sources(session: CombatSession, combatant_id: str) -> dict[str, Any]:
     """His real-object weapons that have Charges, by source id. A sword (a
-    Real Weapon with no Charges) holds no ammunition and is not among them."""
+    Real Weapon with no Charges) holds no ammunition and is not among them.
+    A weapon whose Charges are not one supply for the whole object raises
+    `ClipWrong` (`_one_supply`)."""
     from kirby_combat.charges import charge_pool
     from kirby_combat.grips import purchase_of
     from kirby_combat.weapons import real_attack_sources
 
     man = session.combatants[combatant_id]
-    return {s.source_id: s for s in real_attack_sources(session, man)
-            if charge_pool(purchase_of(man, s.source_id)) is not None}
+    found = {}
+    for source in real_attack_sources(session, man):
+        _one_supply(man, source)
+        if charge_pool(purchase_of(man, source.source_id)) is not None:
+            found[source.source_id] = source
+    return found
+
+
+def _one_supply(man: Any, source: Any) -> None:
+    """Refuse a real-object weapon whose Charges are not ONE supply for the
+    whole object: a clip is loaded in the weapon (`InGun` keyed by the
+    source id) and every shot from any part of it must come out of that
+    clip. That holds when nothing under it has Charges (a sword), or when
+    every part draws on the top-level purchase's supply (`charges.
+    charge_pool`: Charges on the gun itself, or on a Multipower reserve or
+    a Compound, 6E1 p.371). It does not hold for Charges bought on each
+    Multipower slot (the top has none, so no clip would be issued and the
+    slots would count the old way) or for Charges on a List (each item's
+    own supply, HD manual p.25), and a part with its own Charges under a
+    charged reserve is a second supply too. Which part's Charges a clip is
+    is undecided, so it is refused rather than guessed. Raises `ClipWrong`
+    naming the weapon and what to change.
+
+    ClipWrong rather than CalibreWrong: nothing is wrong with any calibre
+    statement; the weapon cannot hold a clip, the family `_one_object`
+    refuses for a weapon that is several objects."""
+    from kirby_combat.charges import charge_pool
+    from kirby_combat.grips import purchase_of
+
+    top = charge_pool(purchase_of(man, source.source_id))
+    top_id = None if top is None else top[0]
+    apart = []
+    for pid in sorted(source.power_ids):
+        pool = charge_pool(purchase_of(man, pid))
+        if pool is not None and pool[0] != top_id:
+            apart.append(pid)
+    if apart:
+        raise ClipWrong(
+            f"{man.id!r}'s real-object weapon {source.name!r} (id "
+            f"{source.source_id}) does not draw its Charges from one supply: "
+            f"{', '.join(apart)} count{'s' if len(apart) == 1 else ''} against "
+            f"{'their' if len(apart) > 1 else 'its'} own, so no one clip can "
+            "be loaded in it. Buy the Charges once, on the weapon (or on the "
+            "Multipower reserve), or leave Real Weapon off it")
 
 
 def check_statement(session: CombatSession, combatant_id: str,
@@ -211,6 +260,25 @@ def check_calibres(session: CombatSession) -> None:
                     "ammunition.state_calibres as the fight starts")
 
 
+def check_clips_issued(session: CombatSession) -> None:
+    """Refuse a fight that tracks real objects, in which some fighter has a
+    real-object weapon with Charges, whose clips were never issued
+    (`issue_clips`). Without them no gun is a clip gun (`clip_guns` is
+    empty), every real-object gun would count its Charges the old way, and
+    carried and placed clips would fit nothing. Raises `ClipsNotIssued`
+    naming the weapon. A no-op in a fight that tracks no real objects."""
+    from kirby_combat.ending import real_objects_on
+
+    if not real_objects_on(session) or clips_issued(session):
+        return
+    for cid in session.combatants:
+        for sid, source in _charged_sources(session, cid).items():
+            raise ClipsNotIssued(
+                f"fighter {cid!r}: real-object weapon {source.name!r} (id "
+                f"{sid}) has no clips issued; after ammunition.state_calibres, "
+                "run ammunition.issue_clips as the fight starts")
+
+
 # --- Clips -------------------------------------------------------------------
 #
 # A clip is a thing: it has a calibre, a count and a place (6E1 p.369). Where
@@ -240,6 +308,10 @@ class Clip:
     capacity: int
 
     def __post_init__(self) -> None:
+        if ":" in self.clip_id:
+            raise ClipWrong(f"clip {self.clip_id!r}: a clip id may not hold ':' "
+                            "(offers join ids with ':', `actions.clip_offers`); "
+                            "name it without one")
         if not isinstance(self.calibre, Calibre):
             raise ClipWrong(f"clip {self.clip_id!r}: calibre must be a Calibre")
         if self.capacity < 1:
@@ -294,7 +366,8 @@ def clips(session: Any) -> dict[str, tuple[Clip, InGun | Carried | ClipOnGround]
 
     A `ClipChanged` naming a clip is a reload (`reload`, `_load`): the chosen
     clip goes in, the old load comes out. One without a clip is the
-    per-supply reload of a power that is not a clip gun, and is not read.
+    per-supply reload of a power that is not a clip gun, and is not read;
+    one without a clip on a clip gun raises `ClipWrong`.
 
     A `ClipsMoved` (`actions.clip_offers`) puts its clips where it says,
     from where its move says they were (`_move`).
@@ -327,6 +400,13 @@ def _fold(session: Any, events: Any) -> dict[str, tuple[Clip, InGun | Carried | 
         elif kind == "ClipChanged":
             if getattr(event, "clip_id", ""):
                 _load(session, supplies, found, guns or {}, event)
+            elif guns and supplies.of(str(event.combatant_id),
+                                      str(event.pool_id)) in guns:
+                raise ClipWrong(
+                    f"ClipChanged (sequence {event.sequence}) reloads "
+                    f"{event.pool_id!r}, a clip gun, without naming a clip: "
+                    "a clip gun is loaded with a carried clip that fits "
+                    "(`reload.reload_offers`)")
         elif kind == "ClipsMoved":
             _move(found, event)
         elif not guns:
@@ -725,8 +805,9 @@ def place_clips(session: CombatSession, clips: tuple[Clip, ...],
 
 
 __all__ = ["CLIP_MOVES", "Calibre", "CalibreMissing", "CalibreWrong", "Carried", "Clip",
-           "ClipOnGround", "ClipWrong", "InGun", "PlacedClip", "WeaponCalibre",
+           "ClipOnGround", "ClipWrong", "ClipsNotIssued", "InGun", "PlacedClip", "WeaponCalibre",
            "calibre_of", "carry_clips", "check_calibres", "check_clip_event",
+           "check_clips_issued",
            "check_clip_use",
            "check_statement", "clip_guns", "clips", "clips_issued", "fight_calibres", "fits",
            "gun_name", "guns_on",

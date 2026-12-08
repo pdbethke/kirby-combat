@@ -951,6 +951,9 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
       * a real-object weapon with Charges and no stated calibre
         (`ammunition.check_calibres`, `CalibreMissing`; 6E1 p.369): a no-op
         in a fight that tracks no real objects;
+      * a real-object weapon with Charges whose clips were never issued
+        (`ammunition.check_clips_issued`, `ClipsNotIssued`): without them
+        it would count its Charges the old way; a no-op likewise;
       * a rolled money defense whose roll cannot be read, or, where the
         fight uses Hit Locations for him, whose coverage was never stated
         (`armor_coverage.check_armor_coverage`, `ArmorRollUnreadable`,
@@ -961,9 +964,10 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
         (`resolution.reduced_by_range.check_reduced_by_range`,
         `ReducedByRangeLingers`; 6E1 p.388, p.127, p.329): its later doses
         have no range to thin by. Any fight.
-    The money checks (the second to the fifth, bar the calibre one) are no-ops in a POINTS fight.
+    The money checks (the second to the fifth, bar the calibre and clip
+    ones) are no-ops in a POINTS fight.
     """
-    from kirby_combat.ammunition import check_calibres
+    from kirby_combat.ammunition import check_calibres, check_clips_issued
     from kirby_combat.armor_coverage import check_armor_coverage
     from kirby_combat.ending import terms_of
     from kirby_combat.money_gear import check_builds_present, check_str_minimums
@@ -975,6 +979,7 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
     check_str_minimums(session)
     check_weapon_groups(session)
     check_calibres(session)
+    check_clips_issued(session)
     check_armor_coverage(session, template=template)
     check_reduced_by_range(session)
 

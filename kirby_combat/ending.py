@@ -148,14 +148,14 @@ def gear_of(value: object, *, where: str) -> GearEconomy:
 
 
 def real_objects_of(value: object, *, where: str) -> bool:
-    """``value`` (a stored ``real_objects``) as a bool, or a refusal.
+    """``value`` (a stored ``real_objects``) as a bool, or a refusal that
+    says what to pass. No default for a missing value: ``None`` (the field
+    unset, as ``gear``'s ``""`` is) is refused like any other non-bool.
 
-    ``None`` is what a FORMAT-2 row upgrades to (`session.event_formats`):
-    terms stated before ``real_objects`` existed, when no fight tracked real
-    objects. That is a HISTORICAL FACT read here, never a default for a new
-    statement (`state_terms` requires the bool)."""
-    if value is None:
-        return False
+    A FORMAT-2 row (terms stated before ``real_objects`` existed, when no
+    fight tracked real objects) is upgraded to False by
+    `session.event_formats`, a HISTORICAL FACT written into the row, as
+    format 1 gains ``gear="points"``; it is never read in here."""
     if isinstance(value, bool):
         return value
     raise ValueError(
@@ -194,7 +194,8 @@ def is_money_fight(session: "CombatSession") -> bool:
 
 def real_objects_on(session: "CombatSession") -> bool:
     """True when the fight tracks real weapons as real objects. Terms stated
-    before FORMAT 3 read as False (a historical fact, `real_objects_of`).
+    before FORMAT 3 read as False (a historical fact the upgrade writes,
+    `session.event_formats`).
     Raises `FightTermsMissing` if the fight has no terms (no default)."""
     return terms_of(session).real_objects
 

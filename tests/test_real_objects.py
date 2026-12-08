@@ -66,7 +66,7 @@ def test_old_terms_read_as_no_real_objects():
     del row["real_objects"]
     row["__format__"] = 2
     old = from_dict(row)
-    assert old.real_objects is None
+    assert old.real_objects is False
     stored = replace(session, event_log=[
         old if e.kind == "FightTermsStated" else e for e in session.event_log])
     assert real_objects_on(stored) is False

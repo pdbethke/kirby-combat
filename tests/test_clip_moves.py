@@ -358,8 +358,6 @@ def test_the_corral_case():
     load. Doc takes it, reloads, and the shotgun's attack is offered
     again --- every step through the loop's own offers and resolvers."""
     s = _fight(doc_guns=(("Shotgun", GAUGE),), cowboy_guns=(), charges=ONE,
-               carried={"cowboy": [Clip("shell", GAUGE, 1, 1)]})
-    s = _fight(doc_guns=(("Shotgun", GAUGE),), cowboy_guns=(), charges=ONE,
                rider=True, carried={"cowboy": [Clip("shell", GAUGE, 1, 1)]})
     gid = _source(s, "doc", "Shotgun")
 

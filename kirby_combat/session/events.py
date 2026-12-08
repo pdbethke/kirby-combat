@@ -1449,7 +1449,7 @@ class ClipsMoved(BaseEvent):
     four moves"): taken off a downed man, handed to an ally, picked up, or
     taken out of a gun. ``to`` is where they ended up, never a delta, so a
     replay folds the same place (`ammunition.clips`); ``move`` is the offer
-    kind (`clip_offers.MOVES`), which names where they came from, and the
+    kind (`ammunition.CLIP_MOVES`), which names where they came from, and the
     fold refuses a row whose clips are not there."""
     kind: Literal["ClipsMoved"] = field(default="ClipsMoved", init=False)
     combatant_id: str = ""
@@ -1491,8 +1491,9 @@ class FightTermsStated(BaseEvent):
     stop: str = ""
     end_mode: str = ""
     gear: str = ""
-    #: Whether the fight tracks real weapons as real objects. None only on a
-    #: row upgraded from FORMAT 2, which reads as False (`ending.real_objects_of`).
+    #: Whether the fight tracks real weapons as real objects. None is unset,
+    #: as ``gear``'s "" is, and is refused (`ending.real_objects_of`); a row
+    #: upgraded from FORMAT 2 says False (`session.event_formats`).
     real_objects: bool | None = None
 
 

@@ -48,10 +48,11 @@ def _fight_terms_gain_real_objects(row: dict) -> dict:
     """FightTermsStated format 2 -> 3: the row gains ``real_objects``.
 
     Every fight logged at format 2 predates realistic ammunition
-    (2026-12-08): none tracked real objects. The row gains ``None``, which
-    `ending.real_objects_of` reads as False: a historical fact about those
-    rows, not a default for new ones (`state_terms` requires the bool)."""
-    return {**row, "real_objects": None}
+    (2026-12-08): none tracked real objects, so all of them gain False. That
+    is a historical fact about those rows, as format 1 -> 2 writes
+    ``gear="points"``, not a default for new ones: a format-3 row without
+    ``real_objects`` is refused (`ending.real_objects_of`)."""
+    return {**row, "real_objects": False}
 
 
 UPGRADES[("FightTermsStated", 2)] = _fight_terms_gain_real_objects
