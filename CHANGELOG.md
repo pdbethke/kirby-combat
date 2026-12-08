@@ -1,7 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.46.0 — 2026-12-07
 
+**An offer says what is left in a weapon.** The engine counted every Charge and took an empty gun's attacks off the menu, but no offer a chooser reads stated the count: at the O.K. Corral (qwen4 seat, seed 1) Doc Holliday dropped his empty shotgun to draw his Colt, then picked the same shotgun back up, reasoning that his revolver "may be empty". Wording only: no offer is added or removed, and no rule or number changed.
+
+1. New `charges.Ammunition` (Charges left, clip size, spare clips; 6E1 p.332, p.369) and `charges.ammunition_of(session, owner_id, purchase)`, counted against the owner's supply (the key `has_charges_left` checks). None for a weapon nothing limits: unlimited is not full, and has no count to state.
+2. The draw, put-away and drop offers (`holster.hand_offers`) and the pick-up offer (`martial_offers.pick_up_offers`) end with `Ammunition.describe()`: "4 of 6 Charges left", "…, 2 spare clips", "empty; 1 spare clip, a Full Phase to change (6E1 p.369)", or "empty, no spare clips".
+3. `WeaponsInPlay` gains a REQUIRED field `ammunition`, keyed `(owner id, weapon id)`, so the pick-up offer can state it (enumeration holds no session). Only `weapons_in_play` builds one.
+4. RULING (Peter, 2026-12-07): an empty gun with no spare clips is still offered for pick-up, and its offer never says it cannot be reloaded: he may find rounds that fit lying around or on a dead enemy. Loose ammunition and calibre are not modelled yet.
+
+Offer summaries changed, so recordings and captures that pin summary text need re-taking.
+
+Also in this release:
+- Book-text quotes are paraphrased, each keeping its printed-page cite.
 - Book cites now name the PRINTED page of the book, in comments, docs, menu and refusal text, event payloads and test names; no rule or number changed. Earlier released notes below used the codex's PDF page numbers (printed + 2 for 6E1/6E2/APG, +1 for the Equipment Guide, +7 for Western Hero, +4 for the Hero Designer manual), so a page in an older entry may be higher than the printed one.
 
 ## 0.45.0 — 2026-12-06
