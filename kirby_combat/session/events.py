@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, get_args
 # `rulings` imports nothing from the session at module level, so no cycle.
 from kirby_combat.rulings import Ruling
 from kirby_combat.grips import Grip
+from kirby_combat.ammunition import WeaponCalibre
 from kirby_combat.weapon_groups import WeaponGroup
 from kirby_combat.armor_coverage import ArmorCoverage
 
@@ -1345,6 +1346,21 @@ class WeaponGroupsStated(BaseEvent):
 
 
 @dataclass
+class CalibresStated(BaseEvent):
+    """The calibre of each of one fighter's real-object weapons that have
+    Charges (`kirby_combat.ammunition`; a clip fits only a gun of its calibre,
+    6E1 p.369).
+
+    Stated once per fighter as the fight starts, beside `WeaponGroupsStated`,
+    and only in a fight that tracks real objects. Data only: read from the log
+    by `ammunition.calibre_of`.
+    """
+    kind: Literal["CalibresStated"] = field(default="CalibresStated", init=False)
+    combatant_id: str = ""
+    calibres: tuple[WeaponCalibre, ...] = ()
+
+
+@dataclass
 class ArmorCoverageStated(BaseEvent):
     """The Hit Locations each of one fighter's rolled money defenses covers
     (`kirby_combat.armor_coverage`; 6E2 p.110, 6E1 p.392).
@@ -1538,6 +1554,7 @@ CombatEvent = (
     | FightTermsStated
     | GripsStated
     | WeaponGroupsStated
+    | CalibresStated
     | ArmorCoverageStated
     | GripChanged
     | ClipChanged

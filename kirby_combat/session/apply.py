@@ -323,6 +323,15 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         check_statement(session, event.combatant_id, event.groups)
         return replace(session, event_log=new_log, updated_at=now)
 
+    if kind == "CalibresStated":
+        # Read from the log (`ammunition.calibre_of`): only in a fight that
+        # tracks real objects, only his real-object weapons with Charges.
+        from kirby_combat.ammunition import CalibreWrong, check_statement
+
+        _check_start_statement(session, event, what="calibres", wrong=CalibreWrong)
+        check_statement(session, event.combatant_id, event.calibres)
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "ArmorCoverageStated":
         # Read from the log (`armor_coverage.covered`): in a MONEY fight, the
         # rolled money defenses of his that need it, each with locations the
@@ -782,7 +791,7 @@ def _enforce_lightning_reflexes_phase_restriction(
 def _check_start_statement(session: CombatSession, event, *, what: str,
                            wrong: type[Exception]) -> None:
     """The rules every per-fighter start statement shares (`GripsStated`,
-    `WeaponGroupsStated`, `ArmorCoverageStated`): made in the start window
+    `WeaponGroupsStated`, `CalibresStated`, `ArmorCoverageStated`): made in the start window
     (`_START_WINDOW`), by a fighter in the fight, once. A late one raises
     ValueError, an unknown fighter KeyError, a second one ``wrong``."""
     late = next((e for e in session.event_log
@@ -801,7 +810,7 @@ def _check_start_statement(session: CombatSession, event, *, what: str,
 #: Rows that may precede a fight's terms: the opening, and other statements
 #: made as it starts. The first row of any other kind closes the window.
 _START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated",
-                 "WeaponGroupsStated", "ArmorCoverageStated")
+                 "WeaponGroupsStated", "CalibresStated", "ArmorCoverageStated")
 
 
 def _check_ending_event(session, event) -> None:

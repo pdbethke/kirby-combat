@@ -8,9 +8,14 @@ here reads them.
 """
 from __future__ import annotations
 
-from typing import Any
+# `ending` is imported inside the functions: `session.events` imports this
+# module for `WeaponCalibre`, and `ending` imports the session package.
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
-from kirby_combat.ending import is_money_fight, real_objects_on
+if TYPE_CHECKING:
+    from kirby_combat.session.combat_session import CombatSession
 
 
 def is_real_weapon(purchase: Any) -> bool:
@@ -26,6 +31,8 @@ def real_object(session: Any, weapon: Any) -> bool:
     fight: the fight tracks real objects AND it is money gear in a money
     fight, or its purchase is bought Real Weapon. Raises `FightTermsMissing`
     if the fight has no terms (no default)."""
+    from kirby_combat.ending import is_money_fight, real_objects_on
+
     if not real_objects_on(session):
         return False
     if weapon.money and is_money_fight(session):
@@ -41,7 +48,7 @@ def usable_by_another(session: Any, weapon: Any) -> bool:
     MONEY fight (6E2 p.198), or a real object (Peter's ruling 2026-12-08:
     a Real Weapon bought with points is an object anyone can pick up). A log
     with no terms predates both: nothing is usable by another man."""
-    from kirby_combat.ending import predates_gear_economy
+    from kirby_combat.ending import is_money_fight, predates_gear_economy
 
     if predates_gear_economy(session):
         return False
@@ -50,4 +57,159 @@ def usable_by_another(session: Any, weapon: Any) -> bool:
     return real_object(session, weapon)
 
 
-__all__ = ["is_real_weapon", "real_object", "usable_by_another"]
+
+
+
+# --- Calibre -----------------------------------------------------------------
+#
+# A clip fits a gun of its own calibre only (6E1 p.369 gives clips; which
+# cartridge a gun takes is a fact about the gun, so it is STATED, never read
+# off a name). The statement mirrors `weapon_groups` exactly: once per fighter,
+# in the start window (`CalibresStated`), keyed by `MoneyAttackSource.source_id`,
+# with no default: a real-object weapon with Charges and no calibre raises
+# `CalibreMissing` naming the weapon.
+#
+# ALTERNATIVE CONSIDERED: deriving the calibre from the weapon's name or from
+# an arsenal field. Rejected: HD has no such field, so an imported build could
+# never carry it, and a name guess is a silent default (Peter: no defaults).
+
+
+class CalibreMissing(LookupError):
+    """A real-object weapon with Charges whose calibre was never stated."""
+
+
+class CalibreWrong(ValueError):
+    """A calibre statement the fight cannot accept."""
+
+
+@dataclass(frozen=True)
+class Calibre:
+    """A cartridge, by name. Two names are two calibres: buck and slug in one
+    12-gauge shell are different calibres because they are different loads."""
+
+    name: str
+
+    def __post_init__(self) -> None:
+        stripped = self.name.strip() if isinstance(self.name, str) else ""
+        if not stripped:
+            raise ValueError("a Calibre needs a non-empty name")
+        object.__setattr__(self, "name", stripped)
+
+
+@dataclass(frozen=True)
+class WeaponCalibre:
+    """One real-object weapon and its calibre. ``weapon_id`` is the
+    `weapons.MoneyAttackSource.source_id`, the key `weapon_groups` uses."""
+
+    weapon_id: str
+    calibre: Calibre
+
+
+def _charged_sources(session: CombatSession, combatant_id: str) -> dict[str, Any]:
+    """His real-object weapons that have Charges, by source id. A sword (a
+    Real Weapon with no Charges) holds no ammunition and is not among them."""
+    from kirby_combat.charges import charge_pool
+    from kirby_combat.grips import purchase_of
+    from kirby_combat.weapons import real_attack_sources
+
+    man = session.combatants[combatant_id]
+    return {s.source_id: s for s in real_attack_sources(session, man)
+            if charge_pool(purchase_of(man, s.source_id)) is not None}
+
+
+def check_statement(session: CombatSession, combatant_id: str,
+                    calibres: Iterable[WeaponCalibre]) -> None:
+    """Refuse a statement the fight cannot accept: one in a fight that tracks
+    no real objects, a weapon that is not his real-object weapon with Charges,
+    one weapon stated twice, or one that leaves any of them out. Raises
+    `CalibreWrong`."""
+    from kirby_combat.ending import real_objects_on
+
+    if not real_objects_on(session):
+        raise CalibreWrong(
+            f"CalibresStated for {combatant_id!r} in a fight that tracks no "
+            "real objects: calibres are stated only where real objects are")
+    mine = _charged_sources(session, combatant_id)
+    seen: set[str] = set()
+    for item in calibres:
+        if item.weapon_id not in mine:
+            raise CalibreWrong(
+                f"{combatant_id!r} has no real-object weapon with Charges "
+                f"{item.weapon_id!r}")
+        if item.weapon_id in seen:
+            raise CalibreWrong(
+                f"{combatant_id!r}'s {item.weapon_id!r} is stated twice")
+        seen.add(item.weapon_id)
+    missing = [s for sid, s in mine.items() if sid not in seen]
+    if missing:
+        named = ", ".join(f"{s.name!r} (id {s.source_id})" for s in missing)
+        raise CalibreWrong(
+            f"{combatant_id!r}'s statement leaves out {named}: state every "
+            "real-object weapon with Charges at once")
+
+
+def state_calibres(session: CombatSession, combatant_id: str,
+                   calibres: tuple[WeaponCalibre, ...]) -> CombatSession:
+    """Put one fighter's calibres on the log (`CalibresStated`), as the fight
+    starts."""
+    import uuid
+    from datetime import UTC, datetime
+
+    from kirby_combat.session.apply import apply_event
+    from kirby_combat.session.events import CalibresStated, make_author_engine
+
+    return apply_event(session, CalibresStated(
+        id=str(uuid.uuid4()), session_id=session.id,
+        sequence=len(session.event_log) + 1, timestamp=datetime.now(UTC),
+        author=make_author_engine(), combatant_id=combatant_id,
+        calibres=tuple(calibres)))
+
+
+def stated_calibres(session: CombatSession, owner_id: str) -> dict[str, Calibre]:
+    """weapon id -> Calibre, as stated for him."""
+    for event in session.event_log:
+        if (getattr(event, "kind", None) == "CalibresStated"
+                and event.combatant_id == owner_id):
+            return {c.weapon_id: c.calibre for c in event.calibres}
+    return {}
+
+
+def calibre_of(session: CombatSession, owner_id: str, weapon_id: str) -> Calibre:
+    """The calibre stated for his weapon. Raises `CalibreMissing`."""
+    found = stated_calibres(session, owner_id).get(weapon_id)
+    if found is None:
+        raise CalibreMissing(
+            f"{owner_id!r}'s real-object weapon {weapon_id!r} has no stated "
+            "calibre: state it with ammunition.state_calibres as the fight starts")
+    return found
+
+
+def fight_calibres(session: CombatSession) -> frozenset[Calibre]:
+    """Every calibre stated by anyone in the fight."""
+    return frozenset(c.calibre for e in session.event_log
+                     if getattr(e, "kind", None) == "CalibresStated"
+                     for c in e.calibres)
+
+
+def check_calibres(session: CombatSession) -> None:
+    """Refuse a fight that tracks real objects in which any fighter's
+    real-object weapon with Charges has no stated calibre. Raises
+    `CalibreMissing` naming the fighter and the weapon. A no-op otherwise."""
+    from kirby_combat.ending import real_objects_on
+
+    if not real_objects_on(session):
+        return
+    for cid in session.combatants:
+        stated = stated_calibres(session, cid)
+        for sid, source in _charged_sources(session, cid).items():
+            if sid not in stated:
+                raise CalibreMissing(
+                    f"fighter {cid!r}: real-object weapon {source.name!r} (id "
+                    f"{sid}) has no stated calibre; state it with "
+                    "ammunition.state_calibres as the fight starts")
+
+
+__all__ = ["Calibre", "CalibreMissing", "CalibreWrong", "WeaponCalibre",
+           "calibre_of", "check_calibres", "check_statement", "fight_calibres",
+           "is_real_weapon", "real_object", "state_calibres", "stated_calibres",
+           "usable_by_another"]

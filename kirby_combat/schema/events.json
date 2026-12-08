@@ -997,6 +997,89 @@
       "title": "BreakoutRolled",
       "type": "object"
     },
+    "Calibre": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "Calibre",
+          "enum": [
+            "Calibre"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "name"
+      ],
+      "title": "Calibre",
+      "type": "object"
+    },
+    "CalibresStated": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "CalibresStated",
+          "enum": [
+            "CalibresStated"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "calibres": {
+          "items": {
+            "$ref": "#/$defs/WeaponCalibre"
+          },
+          "type": "array"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "CalibresStated",
+          "enum": [
+            "CalibresStated"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "calibres"
+      ],
+      "title": "CalibresStated",
+      "type": "object"
+    },
     "ChargeSpent": {
       "additionalProperties": false,
       "properties": {
@@ -6355,6 +6438,31 @@
       "title": "Wall",
       "type": "object"
     },
+    "WeaponCalibre": {
+      "additionalProperties": false,
+      "properties": {
+        "__type__": {
+          "const": "WeaponCalibre",
+          "enum": [
+            "WeaponCalibre"
+          ],
+          "type": "string"
+        },
+        "calibre": {
+          "$ref": "#/$defs/Calibre"
+        },
+        "weapon_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "weapon_id",
+        "calibre"
+      ],
+      "title": "WeaponCalibre",
+      "type": "object"
+    },
     "WeaponGroup": {
       "additionalProperties": false,
       "properties": {
@@ -6575,6 +6683,9 @@
     },
     {
       "$ref": "#/$defs/BreakoutRolled"
+    },
+    {
+      "$ref": "#/$defs/CalibresStated"
     },
     {
       "$ref": "#/$defs/ChargeSpent"
