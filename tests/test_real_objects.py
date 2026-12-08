@@ -100,12 +100,6 @@ def _replace_terms(session, real):
     return state_terms(fresh, _terms(GearEconomy.MONEY, real))
 
 
-def _replace_terms(session, real):
-    fresh = replace(session, event_log=[
-        e for e in session.event_log if e.kind != "FightTermsStated"])
-    return state_terms(fresh, _terms(GearEconomy.MONEY, real))
-
-
 def test_money_weapon_in_money_fight_is():
     from tests.corpus import require_template
     require_template()
