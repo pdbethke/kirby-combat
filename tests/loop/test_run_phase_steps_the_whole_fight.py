@@ -174,7 +174,7 @@ def test_a_fight_nobody_can_act_in_says_so_rather_than_spinning():
             dice_roller=RandomRoller(seed=7),
         ).start(), FightTerms(stop=StopKind.GM_ONLY,
                               end_mode=EndMode.AUTO_STOP,
-                              gear=GearEconomy.POINTS)),
+                              gear=GearEconomy.POINTS, real_objects=False)),
     ])
 
     with pytest.raises(ValueError, match="whole"):

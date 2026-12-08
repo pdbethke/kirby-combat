@@ -62,7 +62,7 @@ def fighter(
 #: by the engine, is what every loop test was written against.
 LOOP_TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                         end_mode=EndMode.AUTO_STOP,
-                        gear=GearEconomy.POINTS)
+                        gear=GearEconomy.POINTS, real_objects=False)
 
 
 def session_of(*combatants, seed: int = 7, terms: FightTerms = LOOP_TERMS

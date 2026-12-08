@@ -128,7 +128,9 @@ def _sides(hands: str | None) -> frozenset[str]:
     return frozenset({RIGHT, LEFT}) if hands == BOTH else frozenset({hands})
 
 
-def _purchase(combatant: Any, weapon_id: str) -> Any:
+def purchase_of(combatant: Any, weapon_id: str) -> Any:
+    """The purchase of his, as bought, whose id is ``weapon_id`` (a power or
+    Equipment, or any part under one). `GripsWrong` if he has none."""
     from kirby_combat.actions.dispel import original_hero
     from kirby_combat.parts import parts_of
 
@@ -151,7 +153,7 @@ def check_grips(combatant: Any, grips: Iterable[Grip]) -> None:
     for grip in grips:
         if grip.weapon_id not in owned:
             raise GripsWrong(f"{combatant.id!r} owns no weapon {grip.weapon_id!r}")
-        need = hands_needed(_purchase(combatant, grip.weapon_id))
+        need = hands_needed(purchase_of(combatant, grip.weapon_id))
         if need == 2 and grip.hands not in (BOTH, HOLSTERED):
             raise GripsWrong(f"{combatant.id!r}'s {grip.weapon_id!r} needs two "
                              f"hands (Required Hands: Two-Handed)")
@@ -226,7 +228,7 @@ def _hands(session: "CombatSession", combatant_id: str) -> dict[str, str | None]
         key = event.weapon_id if mine else held_id(event.owner_id, event.weapon_id)
         if event.cause in (PICKED_UP, TAKEN) and event.holder_id == combatant_id:
             busy = set().union(*(_sides(h) for k, h in held.items() if k != key))
-            need = hands_needed(_purchase(_owner(session, event.owner_id),
+            need = hands_needed(purchase_of(_owner(session, event.owner_id),
                                           event.weapon_id))
             held[key] = hand_to_take(frozenset({RIGHT, LEFT}) - busy, need)
         elif mine or key in held:
@@ -274,7 +276,7 @@ def hand_for_draw(session: "CombatSession", owner_id: str, weapon_id: str) -> st
     """Where drawing this weapon of his would put it (`hand_to_take`).
     None when the hands it needs are full."""
     return hand_to_take(free_hands(session, owner_id),
-                        hands_needed(_purchase(_owner(session, owner_id), weapon_id)))
+                        hands_needed(purchase_of(_owner(session, owner_id), weapon_id)))
 
 
 def holstered_weapon_ids(session: "CombatSession", owner_id: str) -> frozenset[str]:

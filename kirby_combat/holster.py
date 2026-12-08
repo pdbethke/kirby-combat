@@ -54,7 +54,7 @@ def hand_offers(session: "CombatSession", actor: Any) -> list:
     the fight never said where anything is."""
     from kirby_combat.charges import ammunition_of
     from kirby_combat.grips import (
-        HOLSTERED, _purchase, free_hands, grip_of, hands_needed, stated_grips,
+        HOLSTERED, purchase_of, free_hands, grip_of, hands_needed, stated_grips,
     )
     from kirby_combat.weapons import accessible_foci
 
@@ -70,10 +70,10 @@ def hand_offers(session: "CombatSession", actor: Any) -> list:
         name = names.get(weapon_id, weapon_id)
         # WHAT IS LEFT IN IT (`charges.Ammunition`): a chooser told only
         # "Draw your Colt" guessed it might be empty.
-        ammo = ammunition_of(session, actor.id, _purchase(actor, weapon_id))
+        ammo = ammunition_of(session, actor.id, purchase_of(actor, weapon_id))
         left = "" if ammo is None else f" --- {ammo.describe()}"
         if grip == HOLSTERED:
-            if len(free) < hands_needed(_purchase(actor, weapon_id)):
+            if len(free) < hands_needed(purchase_of(actor, weapon_id)):
                 continue
             kind = FAST_DRAW if fast else DRAW
             out.append(_legal(

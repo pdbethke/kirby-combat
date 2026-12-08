@@ -78,6 +78,8 @@ NON_OFFENSIVE_KINDS = frozenset({
     "dodge", "block", "hide", "disengage", "move_to_cover", "reposition",
     "move", "half_move", "climb", "stand_up", "recover", "stabilize",
     "pickup", "pick_up_weapon", "no_abort",
+    # Realistic ammunition (`actions.clip_offers`): handling clips.
+    "take_clips", "hand_clip", "pick_up_clip", "unload",
     "escape_str", "escape_ego", "escape_teleport",
 })
 

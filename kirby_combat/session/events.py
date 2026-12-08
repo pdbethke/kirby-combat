@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, get_args
 # `rulings` imports nothing from the session at module level, so no cycle.
 from kirby_combat.rulings import Ruling
 from kirby_combat.grips import Grip
+from kirby_world.scene import Position
+from kirby_combat.ammunition import Carried, Clip, ClipOnGround, InGun, PlacedClip, WeaponCalibre
 from kirby_combat.weapon_groups import WeaponGroup
 from kirby_combat.armor_coverage import ArmorCoverage
 
@@ -1345,6 +1347,50 @@ class WeaponGroupsStated(BaseEvent):
 
 
 @dataclass
+class CalibresStated(BaseEvent):
+    """The calibre of each of one fighter's real-object weapons that have
+    Charges (`kirby_combat.ammunition`; a clip fits only a gun of its calibre,
+    6E1 p.369).
+
+    Stated once per fighter as the fight starts, beside `WeaponGroupsStated`,
+    and only in a fight that tracks real objects. Data only: read from the log
+    by `ammunition.calibre_of`.
+    """
+    kind: Literal["CalibresStated"] = field(default="CalibresStated", init=False)
+    combatant_id: str = ""
+    calibres: tuple[WeaponCalibre, ...] = ()
+
+
+@dataclass
+class ClipsIssued(BaseEvent):
+    """Every clip the fight starts with, for every fighter, each with its
+    place (`kirby_combat.ammunition.issue_clips`; 6E1 p.369): one in each
+    real-object gun with Charges, spares carried. Written once, as the fight
+    starts, after calibres are stated. Data only: folded by
+    `ammunition.clips`."""
+    kind: Literal["ClipsIssued"] = field(default="ClipsIssued", init=False)
+    clips: tuple[PlacedClip, ...] = ()
+
+
+@dataclass
+class ClipsCarried(BaseEvent):
+    """Clips stated on one fighter's person as the fight starts
+    (`ammunition.carry_clips`)."""
+    kind: Literal["ClipsCarried"] = field(default="ClipsCarried", init=False)
+    combatant_id: str = ""
+    clips: tuple[Clip, ...] = ()
+
+
+@dataclass
+class ClipsPlaced(BaseEvent):
+    """Clips stated lying at a position as the fight starts
+    (`ammunition.place_clips`); ``position`` is None in a fight with no map."""
+    kind: Literal["ClipsPlaced"] = field(default="ClipsPlaced", init=False)
+    clips: tuple[Clip, ...] = ()
+    position: Position | None = None
+
+
+@dataclass
 class ArmorCoverageStated(BaseEvent):
     """The Hit Locations each of one fighter's rolled money defenses covers
     (`kirby_combat.armor_coverage`; 6E2 p.110, 6E1 p.392).
@@ -1375,9 +1421,15 @@ class GripChanged(BaseEvent):
 @dataclass
 class ClipChanged(BaseEvent):
     """A fresh clip in a Charged power (6E1 p.369, `kirby_combat.reload`).
-    ``pool_id`` is what `charges.charge_pool` counts uses against; the uses
-    counted against it restart here, and whatever was left in the old clip
-    is gone with it."""
+    ``pool_id`` is what `charges.charge_pool` counts uses against, as the
+    reloader sees it (a `held_gear.held_id` for another man's gun).
+
+    Without ``clip_id`` (every power that is not a clip gun): the uses
+    counted against the pool restart here, and whatever was left in the old
+    clip is gone with it. With ``clip_id`` (a real-object gun,
+    `ammunition.clip_guns`): that clip, carried by the reloader, goes in,
+    and `ammunition.clips` folds where every clip went (spec rulings 7, 8)."""
+    FORMAT: ClassVar[int] = 2  # 2: `clip_id` (2026-12-08, realistic ammunition)
     kind: Literal["ClipChanged"] = field(default="ClipChanged", init=False)
     combatant_id: str = ""
     pool_id: str = ""
@@ -1386,6 +1438,24 @@ class ClipChanged(BaseEvent):
     took: str = ""
     fast_draw_roll: int = 0
     needed: int = 0
+    #: The carried clip loaded (`ammunition.Clip.clip_id`); "" for a power
+    #: that is not a clip gun, and on every row upgraded from FORMAT 1.
+    clip_id: str = ""
+
+
+@dataclass
+class ClipsMoved(BaseEvent):
+    """Clips moved mid-fight by one man (`actions.clip_offers`; spec "The
+    four moves"): taken off a downed man, handed to an ally, picked up, or
+    taken out of a gun. ``to`` is where they ended up, never a delta, so a
+    replay folds the same place (`ammunition.clips`); ``move`` is the offer
+    kind (`ammunition.CLIP_MOVES`), which names where they came from, and the
+    fold refuses a row whose clips are not there."""
+    kind: Literal["ClipsMoved"] = field(default="ClipsMoved", init=False)
+    combatant_id: str = ""
+    clip_ids: tuple[str, ...] = ()
+    to: InGun | Carried | ClipOnGround | None = None
+    move: str = ""
 
 
 @dataclass
@@ -1416,11 +1486,15 @@ class FightTermsStated(BaseEvent):
     fight starts, in the same window as `RulingsStated`; ``run_phase`` reads it
     and refuses a fight without
     it. Data only: nothing on the snapshot holds it."""
-    FORMAT: ClassVar[int] = 2  # 2: gained `gear` (2026-12-02)
+    FORMAT: ClassVar[int] = 3  # 2: gained `gear` (2026-12-02); 3: `real_objects`
     kind: Literal["FightTermsStated"] = field(default="FightTermsStated", init=False)
     stop: str = ""
     end_mode: str = ""
     gear: str = ""
+    #: Whether the fight tracks real weapons as real objects. None is unset,
+    #: as ``gear``'s "" is, and is refused (`ending.real_objects_of`); a row
+    #: upgraded from FORMAT 2 says False (`session.event_formats`).
+    real_objects: bool | None = None
 
 
 @dataclass
@@ -1535,9 +1609,14 @@ CombatEvent = (
     | FightTermsStated
     | GripsStated
     | WeaponGroupsStated
+    | CalibresStated
+    | ClipsIssued
+    | ClipsCarried
+    | ClipsPlaced
     | ArmorCoverageStated
     | GripChanged
     | ClipChanged
+    | ClipsMoved
     | Braced
     | BraceLost
     | StructureBroughtDown

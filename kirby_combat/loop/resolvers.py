@@ -1376,6 +1376,25 @@ def _resolve_move_through(
                                      roller=roller, through=True)
 
 
+def _refuse_past_the_clip(session: "CombatSession", actor, action: LegalAction,
+                          shots: int) -> None:
+    """Refuse a sequence of ``shots`` from a clip gun holding fewer rounds
+    (6E1 p.332: a Charge a shot; `charges.clip_rounds`). Enumeration never
+    offers one; an offer gone stale (the clip spent since) raises
+    `UnresolvableAction` here, where the loop catches it, rather than
+    `ammunition.ClipWrong` from the fold mid-sequence. Every power that is
+    not a clip gun passes."""
+    from kirby_combat.charges import charge_pool, clip_rounds
+    from kirby_combat.enumeration import source_power_of
+
+    rounds = clip_rounds(session, actor.id)
+    if not rounds or action._attack_view is None:
+        return
+    pool = charge_pool(source_power_of(actor, action._attack_view))
+    if pool is not None and pool[0] in rounds and rounds[pool[0]] < shots:
+        raise UnresolvableAction(action.kind, action.action_id)
+
+
 @resolves("rapid_fire")
 def _resolve_multiple_attack_at_one_target(
     session: "CombatSession", actor, action: LegalAction, *,
@@ -1405,9 +1424,11 @@ def _resolve_multiple_attack_at_one_target(
     if target is None:
         raise UnresolvableAction(action.kind, action.action_id)
 
+    shots = _offer_count(action, default=ONE_TARGET_ATTACKS)
+    _refuse_past_the_clip(session, actor, action, shots)
     outcome = MultipleAttack.compute(
         base_ocv=int(actor.combat_stats().ocv),
-        num_targets=_offer_count(action, default=ONE_TARGET_ATTACKS),
+        num_targets=shots,
     )
     # Every attack at the SAME target, which 6E2 p.73 allows.
     new_session, results = _resolve_shots(
@@ -3201,6 +3222,32 @@ def _resolve_disarm(
     )
 
 
+def reach_the_spot(session: "CombatSession", actor, action: LegalAction, spot, *,
+                   template: "CombatTemplate", roller) -> "CombatSession":
+    """Get him to within reach of ``spot`` (a thing on the ground) for a
+    pick-up: the Half Move the offer named (``reposition_dest``), then a
+    check that he is in reach. ``spot`` None (no map) is always in reach.
+    Raises `UnresolvableAction` when he is not. Shared by every pick-up
+    (``pick_up_weapon``, ``pick_up_clip``; 6E2 p.60)."""
+    from kirby_combat.placement import move_toward
+    from kirby_world.geometry import distance_3d
+    from kirby_world.occupancy import position_of
+    from kirby_world.scene import Position
+
+    if spot is None:
+        return session
+    reach = float(getattr(actor.combat_stats(), "reach_m", 1.0) or 1.0)
+    if action.reposition_dest is not None:
+        dest = Position(*action.reposition_dest)
+        session, _ = move_toward(session, actor.id, _stop_at_reach(
+            position_of(session.scene, actor.id), dest, reach),
+            mode="running", distance_m=_half_move(actor), template=template, roller=roller)
+    here = position_of(session.scene, actor.id)
+    if here is None or distance_3d(here, spot) > reach + 1e-6:
+        raise UnresolvableAction(action.kind, action.action_id)
+    return session
+
+
 @resolves("pick_up_weapon")
 def _resolve_pick_up_weapon(
     session: "CombatSession", actor, action: LegalAction, *,
@@ -3221,28 +3268,15 @@ def _resolve_pick_up_weapon(
     """
     from kirby_combat import weapons as W
     from kirby_combat.grips import free_hands, hand_to_take
-    from kirby_combat.placement import move_toward
-    from kirby_world.geometry import distance_3d
-    from kirby_world.occupancy import position_of
-    from kirby_world.scene import Position
 
     weapon = action._weapon
     if weapon is None or not W.on_ground(session, weapon):
         raise UnresolvableAction(action.kind, action.action_id)
     if hand_to_take(free_hands(session, actor.id), weapon.hands) is None:
         raise UnresolvableAction(action.kind, action.action_id)
-    spot = W.ground_position(session, weapon)
     start = session
-    if spot is not None:
-        reach = float(getattr(actor.combat_stats(), "reach_m", 1.0) or 1.0)
-        if action.reposition_dest is not None:
-            dest = Position(*action.reposition_dest)
-            session, _ = move_toward(session, actor.id, _stop_at_reach(
-                position_of(session.scene, actor.id), dest, reach),
-                mode="running", distance_m=_half_move(actor), template=template, roller=roller)
-        here = position_of(session.scene, actor.id)
-        if here is None or distance_3d(here, spot) > reach + 1e-6:
-            raise UnresolvableAction(action.kind, action.action_id)
+    session = reach_the_spot(session, actor, action, W.ground_position(session, weapon),
+                             template=template, roller=roller)
     session = W.move_weapon(session, weapon, by_id=actor.id, cause=W.PICKED_UP,
                             holder_id=actor.id, position=None)
     return ResolvedAction(
@@ -3622,6 +3656,7 @@ def _multi_attack(session, actor, action, *, template, roller, sweep: bool):
     if not targets:
         raise UnresolvableAction(action.kind, action.action_id)
 
+    _refuse_past_the_clip(session, actor, action, len(targets))
     compute = Sweep.compute if sweep else MultipleAttack.compute
     outcome = compute(base_ocv=int(actor.combat_stats().ocv),
                       num_targets=len(targets))

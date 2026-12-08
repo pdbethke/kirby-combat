@@ -204,8 +204,9 @@ def held_purchases(session: CombatSession, combatant_id: str) -> tuple:
     as it did when the log was written. A live fight never gets here
     without terms: `loop.run.check_fight_ready` refuses it.
     """
-    from kirby_combat.ending import is_money_fight, predates_gear_economy
-    from kirby_combat.grips import _purchase
+    from kirby_combat.ammunition import usable_by_another
+    from kirby_combat.ending import predates_gear_economy
+    from kirby_combat.grips import purchase_of
     from kirby_combat.weapons import InHand, find_weapon, locations
 
     mine = InHand(combatant_id)
@@ -214,14 +215,13 @@ def held_purchases(session: CombatSession, combatant_id: str) -> tuple:
         if owner_id == combatant_id or place != mine:
             continue
         weapon = find_weapon(session, owner_id, weapon_id)
-        if weapon is None or not weapon.money:
+        if weapon is None:
             continue
-        theirs.append((session.combatants[owner_id], weapon_id))
-    if (not theirs or predates_gear_economy(session)
-            or not is_money_fight(session)):
+        theirs.append((session.combatants[owner_id], weapon))
+    if not theirs or predates_gear_economy(session):
         return ()
-    return tuple(HeldPurchase(_purchase(owner, weapon_id), str(owner.id))
-                 for owner, weapon_id in theirs)
+    return tuple(HeldPurchase(purchase_of(owner, weapon.weapon_id), str(owner.id))
+                 for owner, weapon in theirs if usable_by_another(session, weapon))
 
 
 __all__ = ["HeldPurchase", "held_id", "held_purchases", "owner_of_held_id"]

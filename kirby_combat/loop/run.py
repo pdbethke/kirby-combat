@@ -796,12 +796,16 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     #   * the Phase's time filters (`rest_of_phase` and the rest) price it as
     #     the Attack Action it is.
     menu = menu + self_destruct_offers(session, actor)
-    # HIS HANDS AND HIS AMMUNITION (`holster`, `reload`): draw, put away or
-    # drop a weapon; change Clips on a power bought with them (6E1 p.369).
+    # HIS HANDS AND HIS AMMUNITION (`holster`, `reload`, `clip_offers`):
+    # draw, put away or drop a weapon; change Clips on a power bought with
+    # them (6E1 p.369); take clips off a downed man, hand one to an ally, or
+    # take the load out of a gun (realistic ammunition, rulings 5-7).
+    from kirby_combat.actions.clip_offers import clip_offers
     from kirby_combat.holster import hand_offers
     from kirby_combat.reload import reload_offers
 
-    menu = menu + hand_offers(session, actor) + reload_offers(session, actor)
+    menu = (menu + hand_offers(session, actor) + reload_offers(session, actor)
+            + clip_offers(session, actor))
     if obeyed.withdraw:
         menu = [a for a in menu if a.kind in WITHDRAW_KINDS]
     if rage is not None:
@@ -944,6 +948,12 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
         rather than mid-swing;
       * a money weapon with no stated Weapon Familiarity group
         (`weapon_groups.check_weapon_groups`, `WeaponGroupMissing`);
+      * a real-object weapon with Charges and no stated calibre
+        (`ammunition.check_calibres`, `CalibreMissing`; 6E1 p.369): a no-op
+        in a fight that tracks no real objects;
+      * a real-object weapon with Charges whose clips were never issued
+        (`ammunition.check_clips_issued`, `ClipsNotIssued`): without them
+        it would count its Charges the old way; a no-op likewise;
       * a rolled money defense whose roll cannot be read, or, where the
         fight uses Hit Locations for him, whose coverage was never stated
         (`armor_coverage.check_armor_coverage`, `ArmorRollUnreadable`,
@@ -954,8 +964,10 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
         (`resolution.reduced_by_range.check_reduced_by_range`,
         `ReducedByRangeLingers`; 6E1 p.388, p.127, p.329): its later doses
         have no range to thin by. Any fight.
-    The money checks (the second to the fifth) are no-ops in a POINTS fight.
+    The money checks (the second to the fifth, bar the calibre and clip
+    ones) are no-ops in a POINTS fight.
     """
+    from kirby_combat.ammunition import check_calibres, check_clips_issued
     from kirby_combat.armor_coverage import check_armor_coverage
     from kirby_combat.ending import terms_of
     from kirby_combat.money_gear import check_builds_present, check_str_minimums
@@ -966,6 +978,8 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
     check_builds_present(session)
     check_str_minimums(session)
     check_weapon_groups(session)
+    check_calibres(session)
+    check_clips_issued(session)
     check_armor_coverage(session, template=template)
     check_reduced_by_range(session)
 

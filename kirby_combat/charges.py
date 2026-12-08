@@ -254,6 +254,9 @@ def _uses(session: Any) -> dict[tuple[str, str], int]:
             continue
         if kind == "ClipChanged":
             # A FRESH CLIP (6E1 p.369, `reload`): uses restart from here.
+            # One naming a clip is a clip gun's, folded by `ammunition.clips`.
+            if getattr(event, "clip_id", ""):
+                continue
             out[supplies.of(str(getattr(event, "combatant_id", "")),
                             str(getattr(event, "pool_id", "")))] = 0
             continue
@@ -286,7 +289,20 @@ def spent_charges(session: Any, combatant_id: str) -> dict[str, int]:
     gone for him too, and a held one is keyed by its `held_gear.held_id`.
     In a POINTS fight (or a log with no terms) it is his own uses
     (`_spent_charges_points`).
+
+    A CLIP GUN (`ammunition.clip_guns`: a real-object weapon in a fight with
+    `ClipsIssued`) is counted off the clip loaded in it instead
+    (`_with_clips`); every other power keeps the count above.
     """
+    from kirby_combat.ammunition import clip_guns
+
+    counted = _spent_charges_by_economy(session, combatant_id)
+    guns = clip_guns(session)
+    return _with_clips(session, combatant_id, counted, guns) if guns else counted
+
+
+def _spent_charges_by_economy(session: Any, combatant_id: str) -> dict[str, int]:
+    """`spent_charges` before clips: the MONEY count or the POINTS count."""
     if not _counts_money(session):
         return _spent_charges_points(session, combatant_id)
     combatant = (getattr(session, "combatants", None) or {}).get(combatant_id)
@@ -297,6 +313,70 @@ def spent_charges(session: Any, combatant_id: str) -> dict[str, int]:
         if supply[0] == combatant_id or key in in_hand:
             out[key] = used
     return out
+
+
+def _with_clips(session: Any, combatant_id: str, counted: dict[str, int],
+                guns: dict[tuple[str, str], int]) -> dict[str, int]:
+    """``counted`` with each clip gun's entry read off its loaded clip.
+
+    `spent_charges` stays the one dict every reader takes (the menu's
+    `has_charges_left`, the Autofire cap, upkeep, Self-Destruct, reload), so
+    a clip gun's entry is stated in its terms: one clip's Charges less the
+    rounds in the clip loaded now. ``capacity - entry`` is then exactly the
+    rounds left (`ammunition.rounds_left`, the one count of rounds; one
+    clip's Charges as `ammunition.clip_guns` reads them), and
+    `has_charges_left` is ``rounds left > 0``. Keyed as he sees the gun: its
+    pool id when it is his, its `held_gear.held_id` when another man's is in
+    his hand (`weapons.locations`). A gun of another man's not in his hand
+    is not his to read.
+
+    ALTERNATIVE CONSIDERED: giving `has_charges_left` the session and a
+    clip branch of its own. Rejected: five callers take the dict, and each
+    would need the same branch; one translation here cannot drift from them.
+    """
+    out = dict(counted)
+    for key, capacity, rounds in _clip_guns_seen(session, combatant_id, guns):
+        out.pop(key, None)            # the use count is not the clip's
+        if rounds is not None:
+            out[key] = capacity - rounds
+    return out
+
+
+def _clip_guns_seen(session: Any, combatant_id: str,
+                    guns: dict[tuple[str, str], int]) -> list[tuple[str, int, int | None]]:
+    """``(key as he sees it, one clip's Charges, rounds loaded)`` for every
+    clip gun; rounds None for another man's gun not in his hand (not his
+    to read). Keyed as `_with_clips` keys it."""
+    from kirby_combat.ammunition import InGun, clips
+    from kirby_combat.held_gear import held_id
+    from kirby_combat.weapons import InHand, locations
+
+    where = locations(session)
+    loaded = {p: c.rounds for c, p in clips(session).values() if isinstance(p, InGun)}
+    supplies = _Supplies(session)
+    out: list[tuple[str, int, int | None]] = []
+    for (owner_id, weapon_id), capacity in guns.items():
+        _, pool = supplies.of(owner_id, weapon_id)
+        key = pool if owner_id == combatant_id else held_id(owner_id, pool)
+        holder = where.get((owner_id, weapon_id), InHand(owner_id))
+        seen = owner_id == combatant_id or holder == InHand(combatant_id)
+        # `ammunition.rounds_left`, read off the one fold for every gun.
+        out.append((key, capacity,
+                    loaded.get(InGun(owner_id, weapon_id), 0) if seen else None))
+    return out
+
+
+def clip_rounds(session: Any, combatant_id: str) -> dict[str, int]:
+    """``pool id as he sees it -> rounds in the clip loaded`` for each clip
+    gun he can fire (his own, or another man's in his hand), keyed as
+    `spent_charges` keys it. Empty in a fight with no clips issued. What
+    caps a sequence of shots from one gun (a Multiple Attack, 6E2 p.73;
+    each shot spends a round, 6E1 p.332)."""
+    from kirby_combat.ammunition import clip_guns
+
+    guns = clip_guns(session)
+    return {key: rounds for key, _, rounds in _clip_guns_seen(session, combatant_id, guns)
+            if rounds is not None} if guns else {}
 
 
 def _spent_charges_points(session: Any, combatant_id: str) -> dict[str, int]:
@@ -323,7 +403,9 @@ def _spent_charges_points(session: Any, combatant_id: str) -> dict[str, int]:
             continue
         if kind == "ClipChanged":
             # A FRESH CLIP (6E1 p.369, `reload`): uses restart from here.
-            if getattr(event, "combatant_id", "") == combatant_id:
+            # One naming a clip is a clip gun's (`ammunition.clips`).
+            if (getattr(event, "combatant_id", "") == combatant_id
+                    and not getattr(event, "clip_id", "")):
                 out[str(getattr(event, "pool_id", ""))] = 0
             continue
         if kind == "ActionDeclared":
@@ -415,7 +497,10 @@ def clips_changed(session: Any, combatant_id: str, pool_id: str) -> int:
     fight counted against its supply (`_Supplies`): a money weapon's clips
     are part of the weapon, whoever changed them. In a POINTS fight, the
     clips he put in himself, as before money gear."""
-    log = getattr(session, "event_log", None) or []
+    # A row naming a clip is a clip gun's reload (`ammunition.clips`), not a
+    # clip bought with the power.
+    log = [e for e in getattr(session, "event_log", None) or []
+           if not getattr(e, "clip_id", "")]
     if not _counts_money(session):
         return sum(1 for e in log
                    if getattr(e, "kind", "") == "ClipChanged"
@@ -470,8 +555,42 @@ def ammunition_of(session: Any, owner_id: str, purchase: Any) -> Ammunition | No
     pool = charge_pool(purchase)
     if pool is None:
         return None
+    clip_gun = _clip_gun_of(session, owner_id, purchase)
+    if clip_gun is not None:
+        return _clip_ammunition(session, owner_id, clip_gun, pool[1])
     key, capacity = pool
     used = spent_charges(session, owner_id).get(key, 0)
     clips = clips_on(charge_carrier(purchase))
     spare = max(0, clips - 1 - clips_changed(session, owner_id, key))
     return Ammunition(left=max(0, capacity - used), capacity=capacity, spare_clips=spare)
+
+
+def _clip_gun_of(session: Any, owner_id: str, purchase: Any) -> str | None:
+    """The weapon id when ``purchase`` is (or is a slot of) one of
+    ``owner_id``'s clip guns (`ammunition.clip_guns`), else None."""
+    from kirby_combat.ammunition import clip_guns
+
+    guns = [w for o, w in clip_guns(session) if o == owner_id]
+    if not guns:
+        return None
+    pool = charge_pool(purchase)[0]
+    supplies = _Supplies(session)
+    return next((w for w in guns if supplies.of(owner_id, w)[1] == pool), None)
+
+
+def _clip_ammunition(session: Any, owner_id: str, weapon_id: str,
+                     one_clip: int) -> Ammunition:
+    """What is left in a clip gun: the rounds in the clip loaded in it, that
+    clip's capacity (``one_clip``, its Charges, when none is loaded), and
+    the clips of its calibre on the person of whoever holds it (6E1 p.369;
+    none when it lies on the ground)."""
+    from kirby_combat.ammunition import calibre_of, loaded_clip, spare_clips
+    from kirby_combat.weapons import InHand, locations
+
+    loaded = loaded_clip(session, owner_id, weapon_id)
+    holder = locations(session).get((owner_id, weapon_id), InHand(owner_id))
+    spare = (spare_clips(session, holder.holder_id, calibre_of(session, owner_id, weapon_id))
+             if isinstance(holder, InHand) else 0)
+    return Ammunition(left=0 if loaded is None else loaded.rounds,
+                      capacity=one_clip if loaded is None else loaded.capacity,
+                      spare_clips=spare)

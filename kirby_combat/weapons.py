@@ -227,6 +227,10 @@ class MoneyAttackSource:
     name: str
     #: This purchase's id and every purchase under it.
     power_ids: frozenset[str]
+    #: True when it is money gear (Equipment), False for a points-bought
+    #: Real Weapon (`real_attack_sources`): whose owner takes no Weapon
+    #: Familiarity penalty with it (Peter's ruling 2026-12-08).
+    money: bool
 
 
 def money_attack_sources(combatant) -> list[MoneyAttackSource]:
@@ -251,6 +255,41 @@ def money_attack_sources(combatant) -> list[MoneyAttackSource]:
     Equipment). Rejected: an OIF gun then had no Weapon Familiarity, while
     OAF binoculars were refused for lacking a group.
     """
+    return _attack_sources(combatant, "equipment", money=True,
+                           keep=lambda purchase: True)
+
+
+def real_attack_sources(session: "CombatSession", combatant) -> list[MoneyAttackSource]:
+    """His weapons the Weapon Familiarity rules read (6E2 p.198) in THIS
+    fight: his money weapons in a MONEY fight (`money_attack_sources`, as
+    always), plus every points purchase bought Real Weapon (6E2 p.200) when
+    the fight tracks real objects (Peter's ruling 2026-12-08: another man
+    may use it, so it needs a group like any gear).
+
+    A log with no terms predates both and reads as a POINTS fight with no
+    real objects (`ending.predates_gear_economy`): nothing. A Real Weapon
+    anywhere in or under a top-level purchase makes that purchase a source.
+    """
+    from kirby_combat.ammunition import is_real_weapon
+    from kirby_combat.ending import is_money_fight, predates_gear_economy, real_objects_on
+
+    if predates_gear_economy(session):
+        return []
+    out: list[MoneyAttackSource] = []
+    if is_money_fight(session):
+        out.extend(money_attack_sources(combatant))
+    if real_objects_on(session):
+        out.extend(_attack_sources(
+            combatant, "powers", money=False,
+            keep=lambda p: any(is_real_weapon(x)
+                               for x in [p, *_parts_below(p)])))
+    return out
+
+
+def _attack_sources(combatant, section: str, *, money: bool,
+                    keep) -> list[MoneyAttackSource]:
+    """The top-level purchases of one build section that make an attack and
+    pass ``keep`` (see `money_attack_sources`)."""
     from kirby_combat.actions.dispel import original_hero
     from kirby_combat.hero_view import _ATTACK_XMLIDS
     from kirby_combat.identity import in_play
@@ -261,8 +300,8 @@ def money_attack_sources(combatant) -> list[MoneyAttackSource]:
     hero = getattr(combatant, "hero", None)
     if state is None or hero is None:
         return []
-    equipment = list(getattr(original_hero(hero), "equipment", None) or [])
-    inside = {id(part) for p in equipment for part in _parts_below(p)}
+    purchases = list(getattr(original_hero(hero), section, None) or [])
+    inside = {id(part) for p in purchases for part in _parts_below(p)}
 
     def makes_an_attack(purchase) -> bool:
         stack, seen = [purchase], set()
@@ -280,9 +319,9 @@ def money_attack_sources(combatant) -> list[MoneyAttackSource]:
 
     owner = str(combatant.id)
     return [MoneyAttackSource(owner_id=owner, source_id=str(p.id), name=_label(p),
-                              power_ids=_ids_under(p))
-            for p in equipment
-            if id(p) not in inside and makes_an_attack(p)]
+                              power_ids=_ids_under(p), money=money)
+            for p in purchases
+            if id(p) not in inside and makes_an_attack(p) and keep(p)]
 
 
 def _parts_below(purchase) -> list:
@@ -363,6 +402,22 @@ class WeaponsInPlay:
     #: None for a weapon nothing limits. Every Accessible Focus in the fight,
     #: so an offer can say what it is worth (the pick-up offer).
     ammunition: dict[tuple[str, str], Any]
+    #: (owner id, weapon id) of each Accessible Focus another man can use
+    #: (`ammunition.usable_by_another`): what a pick-up offer may call
+    #: useless to him or not.
+    usable_by_another: frozenset[tuple[str, str]]
+    #: Each clip lying on the ground with rounds in it, and where (None in
+    #: a fight with no map): what ``pick_up_clip`` offers (`clip_offers`).
+    #: Empty in a fight with no clips issued.
+    ground_clips: tuple[tuple[Any, Any], ...]
+    #: combatant id -> ``(name, calibre)`` of each clip gun on him
+    #: (`ammunition.guns_on`), for every combatant: what an offer says a
+    #: clip fits.
+    clip_guns_on: dict[str, tuple[tuple[str, Any], ...]]
+    #: combatant id -> ``pool id as he sees it -> rounds loaded`` for each
+    #: clip gun he can fire (`charges.clip_rounds`), for every combatant:
+    #: what caps a Multiple Attack's shots from it. Empty with no clips.
+    clip_rounds: dict[str, dict[str, int]]
 
     def held_by(self, combatant_id: str) -> tuple[Weapon, ...]:
         return self.held.get(combatant_id, ())
@@ -374,27 +429,39 @@ class WeaponsInPlay:
 
 
 def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
-    from kirby_combat.charges import ammunition_of
-    from kirby_combat.grips import _purchase, free_hands
+    from kirby_combat.ammunition import ClipOnGround, clips, clips_issued, guns_on, usable_by_another
+    from kirby_combat.charges import ammunition_of, clip_rounds
+    from kirby_combat.grips import purchase_of, free_hands
 
     where = locations(session)
     ammunition: dict[tuple[str, str], Any] = {}
     held: dict[str, list[Weapon]] = {}
     ground: list[tuple[Weapon, Any]] = []
+    usable: set[tuple[str, str]] = set()
     for combatant in session.combatants.values():
         for w in accessible_foci(combatant):
+            if usable_by_another(session, w):
+                usable.add((w.owner_id, w.weapon_id))
             ammunition[(w.owner_id, w.weapon_id)] = ammunition_of(
-                session, w.owner_id, _purchase(combatant, w.weapon_id))
+                session, w.owner_id, purchase_of(combatant, w.weapon_id))
             place = where.get((w.owner_id, w.weapon_id), InHand(w.owner_id))
             if isinstance(place, InHand):
                 held.setdefault(place.holder_id, []).append(w)
             else:
                 ground.append((w, place.position))
+    issued = clips_issued(session)
+    ground_clips = tuple((c, p.position) for c, p in clips(session).values()
+                         if isinstance(p, ClipOnGround) and c.rounds > 0) if issued else ()
     return WeaponsInPlay(
         held={k: tuple(v) for k, v in held.items()}, on_ground=tuple(ground),
         free_hands={str(cid): free_hands(session, str(cid))
                     for cid in session.combatants},
-        ammunition=ammunition)
+        ammunition=ammunition, usable_by_another=frozenset(usable),
+        ground_clips=ground_clips,
+        clip_guns_on={str(cid): guns_on(session, str(cid)) if issued else ()
+                      for cid in session.combatants},
+        clip_rounds={str(cid): clip_rounds(session, str(cid)) if issued else {}
+                     for cid in session.combatants})
 
 
 def find_weapon(session: "CombatSession", owner_id: str, weapon_id: str) -> Weapon | None:
@@ -548,7 +615,7 @@ def knock_away(session: "CombatSession", weapon: Weapon, *, attacker_id: str,
 __all__ = [
     "ACCESSIBLE_FOCI", "DISARMED", "TAKEN", "PICKED_UP",
     "Weapon", "OnGround", "InHand", "WeaponsInPlay",
-    "MoneyAttackSource", "accessible_foci", "money_attack_sources", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
+    "MoneyAttackSource", "accessible_foci", "money_attack_sources", "real_attack_sources", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
     "find_weapon", "holder_of", "on_ground", "ground_position", "move_weapon",
     "disarm_contest", "wrench_contest", "disarm_landing", "knock_away",
     "str_body",

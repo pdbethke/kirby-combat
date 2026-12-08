@@ -937,6 +937,8 @@ ALL_ACTION_KINDS = frozenset({
     # `holster`, `reload` (offered by the loop, which knows grips and ammunition)
     "draw_weapon", "fast_draw_weapon", "holster_weapon", "fast_holster_weapon",
     "drop_weapon", "reload", "fast_reload",
+    # `actions.clip_offers` (the loop's, and ``pick_up_clip`` enumeration's)
+    "take_clips", "hand_clip", "pick_up_clip", "unload",
     # `truce` (offered by the loop, which knows who has said what)
     "offer_truce", "accept_truce",
     "rapid_fire", "reallocate", "reconfigure_vpp", "recover",
@@ -2484,10 +2486,27 @@ def enumerate_actions(
             ),
         ))
 
+    # A CLIP GUN FIRES WHAT IS IN THE CLIP (6E1 p.332: a Charge a use; the
+    # rounds loaded, `ammunition.clips`). The rounds loaded in each clip gun
+    # he can fire, keyed as `spent_charges` keys its pool; None for every
+    # other power, whose offers below are unchanged.
+    def _clip_rounds_of(ap) -> int | None:
+        from kirby_combat.charges import charge_pool
+
+        if weapons is None:
+            return None
+        rounds = weapons.clip_rounds[actor.id]
+        if not rounds:
+            return None
+        pool = charge_pool(source_power_of(actor, ap))
+        return None if pool is None else rounds.get(pool[0])
+
     # A MULTIPLE ATTACK AT ONE TARGET (6E2 p.73-74; offer kind `rapid_fire`,
     # a stored name): three ranged attacks at one man, each at -4, ½ DCV,
     # Full Phase, a miss ends it. The other offer below spreads its
-    # attacks across enemies. Ranged powers only.
+    # attacks across enemies. Ranged powers only. From a clip gun, no more
+    # shots than the rounds loaded, and none below two (one shot is an
+    # attack).
     if alive_enemies and attack_powers:
         for enemy in alive_enemies:
             for ap in attack_powers:
@@ -2509,18 +2528,24 @@ def enumerate_actions(
                 if getattr(ap, "beam", False):
                     continue
                 pname = ap.name or ap.xmlid.lower()
-                # Default: 3 shots. The picker chooses "rapid_fire" with
-                # an implicit shot count; resolver uses 3.
+                # 3 shots, carried on the id (the resolver's `_offer_count`);
+                # a clip gun's are capped to the rounds loaded.
+                loaded = _clip_rounds_of(ap)
+                shots = 3 if loaded is None else min(3, loaded)
+                if shots < 2:
+                    continue
+                penalty = ("(-4 for three)" if shots == 3
+                           else f"(-{2 * (shots - 1)} for {shots}, the rounds loaded)")
                 actions.append(LegalAction(
-                    action_id=f"{_power_action_id('rapid_fire', enemy.id, ap)}:3",
+                    action_id=f"{_power_action_id('rapid_fire', enemy.id, ap)}:{shots}",
                     kind="rapid_fire",
                     target_id=enemy.id,
                     power_xmlid=ap.xmlid,
                     power_name=ap.name or None,
                     summary=(
                         f"MULTIPLE ATTACK with {pname} at {_friendly(enemy)}: "
-                        f"3 attacks, all at OCV {_multi_attack_ocv(s.ocv, 3)} "
-                        f"(-4 for three), ½ DCV, full-phase; a miss ends it "
+                        f"{shots} attacks, all at OCV {_multi_attack_ocv(s.ocv, shots)} "
+                        f"{penalty}, ½ DCV, full-phase; a miss ends it "
                         f"(6E2 p.73)"
                     ),
                     _attack_view=ap,
@@ -2564,6 +2589,12 @@ def enumerate_actions(
                     continue
             else:
                 reachable_enemies = alive_enemies
+                # A clip gun with fewer rounds than enemies: no Multiple
+                # Attack at all of them, and which to leave out is not the
+                # menu's to choose (`rapid_fire` still offers its shots).
+                loaded = _clip_rounds_of(ap)
+                if loaded is not None and loaded < len(reachable_enemies):
+                    continue
             n = len(reachable_enemies)
             scope = (
                 f"hit all {n} enemies" if n == len(alive_enemies)
@@ -3014,6 +3045,12 @@ def enumerate_actions(
             enemies=alive_enemies, melee_gate=_melee_gate, friendly=_friendly,
             weapons=weapons))
     actions.extend(pick_up_offers(
+        actor, scene=scene, weapons=weapons, reach_m=reach_m,
+        half_move_m=half_move_m))
+    # And a clip off the ground, the same way (`actions.clip_offers`; 6E2 p.60).
+    from kirby_combat.actions.clip_offers import pick_up_clip_offers
+
+    actions.extend(pick_up_clip_offers(
         actor, scene=scene, weapons=weapons, reach_m=reach_m,
         half_move_m=half_move_m))
     # PR-33: Move-By + Move-Through — velocity-based maneuvers per

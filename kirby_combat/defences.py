@@ -101,6 +101,7 @@ NON_THREAT_KINDS = frozenset({
     # His own weapons and ammunition (`holster`, `reload`): nobody else is touched.
     "draw_weapon", "fast_draw_weapon", "holster_weapon", "fast_holster_weapon",
     "drop_weapon", "reload", "fast_reload",
+    "take_clips", "hand_clip", "pick_up_clip", "unload",
     "release_held", "reposition", "reposition_vantage", "set", "stabilize",
     # Steadying his own shot (6E2 p.60): nobody else is touched.
     "brace",

@@ -29,6 +29,7 @@ offers, each gated on the fact its rule turns on:
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Callable
 
 from kirby_combat.actions.maneuver_effects import (
@@ -198,6 +199,35 @@ def disarm_offers(*, enemies: list, melee_gate: Callable[[str], str],
     return out
 
 
+@dataclass(frozen=True)
+class GroundReach:
+    """How he gets to a thing on the ground: ``dest`` is None when it is in
+    reach where he stands (or there is no map to measure), else the spot a
+    Half Move takes him to first."""
+
+    dest: tuple[float, float, float] | None
+
+
+def ground_reach(actor, *, here, spot, scene, reach_m: float,
+                 half_move_m: float) -> GroundReach | None:
+    """Can he lay a hand on a thing lying at ``spot`` this Phase: in reach
+    where he stands, or after a Half Move (6E2 p.60)? None when not. With no
+    map (``spot`` or ``here`` None) it is in reach. Shared by every pick-up
+    (`pick_up_offers`, `clip_offers.pick_up_clip_offers`)."""
+    from kirby_combat import within_reach
+    from kirby_combat.enumeration import _xyz_dist
+    from kirby_combat.reach import movement_reach
+
+    if spot is None or here is None or within_reach(_xyz_dist(here, spot), reach_m).in_reach:
+        return GroundReach(None)
+    if half_move_m <= 0.0:
+        return None
+    moved = movement_reach("running", here, spot, half_move_m, scene, combatant_id=actor.id)
+    if not (moved.reachable and within_reach(_xyz_dist(moved.landing, spot), reach_m).in_reach):
+        return None
+    return GroundReach((float(spot.x), float(spot.y), float(spot.z)))
+
+
 def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float) -> list:
     """One offer per weapon on the ground he can reach this Phase and has
     the hands for.
@@ -206,10 +236,7 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
     into the hands it needs (both for a Two-Handed weapon, 6E2 p.200; else
     one), so with those hands full there is no pickup (`grips.hand_to_take`).
     """
-    from kirby_combat.enumeration import _xyz_dist
-    from kirby_combat import within_reach
     from kirby_combat.grips import hand_to_take
-    from kirby_combat.reach import movement_reach
 
     out: list = []
     if weapons is None:
@@ -221,17 +248,11 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
         if hand_to_take(free, w.hands) is None:
             continue
         whose = "your" if w.owner_id == actor.id else f"{w.owner_id}'s"
-        dest = None
-        if spot is not None and here is not None:
-            if not within_reach(_xyz_dist(here, spot), reach_m).in_reach:
-                if half_move_m <= 0.0:
-                    continue
-                moved = movement_reach("running", here, spot, half_move_m, scene,
-                                       combatant_id=actor.id)
-                if not (moved.reachable and within_reach(
-                        _xyz_dist(moved.landing, spot), reach_m).in_reach):
-                    continue
-                dest = (float(spot.x), float(spot.y), float(spot.z))
+        reached = ground_reach(actor, here=here, spot=spot, scene=scene,
+                               reach_m=reach_m, half_move_m=half_move_m)
+        if reached is None:
+            continue
+        dest = reached.dest
         ammo = weapons.ammunition.get((w.owner_id, w.weapon_id))
         out.append(_legal_action(
             action_id=f"pick_up_weapon:{w.owner_id}:{w.weapon_id}",
@@ -239,7 +260,9 @@ def pick_up_offers(actor, *, scene, weapons, reach_m: float, half_move_m: float)
             power_xmlid=None, power_name=w.name,
             summary=(f"{'Move to and pick' if dest else 'Pick'} up {whose} "
                      f"{w.name} (6E2 p.60)"
-                     + ("" if w.owner_id == actor.id else
+                     + ("" if (w.owner_id == actor.id
+                               or (w.owner_id, w.weapon_id) in weapons.usable_by_another)
+                        else
                         " --- it is no use to you, but he cannot have it")
                      + ("" if ammo is None else f" --- {ammo.describe()}")),
             reposition_dest=dest, _weapon=w,

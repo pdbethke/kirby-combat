@@ -88,7 +88,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 #: STR Minimum counts, and a man unfamiliar with it is -3 OCV.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.MONEY)
+                   gear=GearEconomy.MONEY, real_objects=False)
 
 
 #: Where the builds and the weapon prefabs live on THIS machine. Both

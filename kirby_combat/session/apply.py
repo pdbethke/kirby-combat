@@ -31,6 +31,16 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
 
     kind = getattr(event, "kind", None)
 
+    if kind in ("ChargeSpent", "ActionResolved", "ClipChanged", "ClipsMoved"):
+        # A shot past the rounds loaded in a clip gun, a reload of a clip
+        # he does not carry or that does not fit, or a clip moved from where
+        # it is not, is refused as it is applied
+        # (`ammunition.check_clip_use`), so a replay refuses it too.
+        # A fight with no clips issued reads only its start window here.
+        from kirby_combat.ammunition import check_clip_use
+
+        check_clip_use(session, event)
+
     if kind == "SessionStarted":
         return replace(session, event_log=new_log, status="active", updated_at=now)
 
@@ -323,6 +333,23 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         check_statement(session, event.combatant_id, event.groups)
         return replace(session, event_log=new_log, updated_at=now)
 
+    if kind == "CalibresStated":
+        # Read from the log (`ammunition.calibre_of`): only in a fight that
+        # tracks real objects, only his real-object weapons with Charges.
+        from kirby_combat.ammunition import CalibreWrong, check_statement
+
+        _check_start_statement(session, event, what="calibres", wrong=CalibreWrong)
+        check_statement(session, event.combatant_id, event.calibres)
+        return replace(session, event_log=new_log, updated_at=now)
+
+    if kind in ("ClipsIssued", "ClipsCarried", "ClipsPlaced"):
+        # Read from the log (`ammunition.clips`): in the start window, in a
+        # fight that tracks real objects, calibres the fight takes.
+        from kirby_combat.ammunition import check_clip_event
+
+        check_clip_event(session, event)
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "ArmorCoverageStated":
         # Read from the log (`armor_coverage.covered`): in a MONEY fight, the
         # rolled money defenses of his that need it, each with locations the
@@ -344,8 +371,14 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         return fold_dispel(replace(session, event_log=new_log, updated_at=now),
                            event.combatant_id)
 
+    if kind == "ClipsMoved":
+        # Folded by `ammunition.clips` (checked above); nothing on the
+        # snapshot holds a clip.
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "ClipChanged":
-        # Counted where Charges are (`charges.spent_charges`), from the log.
+        # Counted where Charges are (`charges.spent_charges`), from the log;
+        # one naming a clip is folded by `ammunition.clips` (checked above).
         return replace(session, event_log=new_log, updated_at=now)
 
     if kind in ("Braced", "BraceLost"):
@@ -782,7 +815,7 @@ def _enforce_lightning_reflexes_phase_restriction(
 def _check_start_statement(session: CombatSession, event, *, what: str,
                            wrong: type[Exception]) -> None:
     """The rules every per-fighter start statement shares (`GripsStated`,
-    `WeaponGroupsStated`, `ArmorCoverageStated`): made in the start window
+    `WeaponGroupsStated`, `CalibresStated`, `ArmorCoverageStated`): made in the start window
     (`_START_WINDOW`), by a fighter in the fight, once. A late one raises
     ValueError, an unknown fighter KeyError, a second one ``wrong``."""
     late = next((e for e in session.event_log
@@ -801,7 +834,8 @@ def _check_start_statement(session: CombatSession, event, *, what: str,
 #: Rows that may precede a fight's terms: the opening, and other statements
 #: made as it starts. The first row of any other kind closes the window.
 _START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated",
-                 "WeaponGroupsStated", "ArmorCoverageStated")
+                 "WeaponGroupsStated", "CalibresStated", "ClipsIssued", "ClipsCarried",
+                 "ClipsPlaced", "ArmorCoverageStated")
 
 
 def _check_ending_event(session, event) -> None:
@@ -809,6 +843,7 @@ def _check_ending_event(session, event) -> None:
     so a replay refuses it too (`kirby_combat.ending`)."""
     from kirby_combat.ending import (
         EndMode, Ending, StopKind, ended, gear_of, open_proposal,
+        real_objects_of,
     )
 
     kind = event.kind
@@ -816,6 +851,8 @@ def _check_ending_event(session, event) -> None:
         StopKind(event.stop)
         EndMode(event.end_mode)
         gear_of(event.gear, where=f"FightTermsStated in session {session.id!r}")
+        real_objects_of(event.real_objects,
+                        where=f"FightTermsStated in session {session.id!r}")
         if any(getattr(e, "kind", None) == "FightTermsStated"
                for e in session.event_log):
             raise ValueError(

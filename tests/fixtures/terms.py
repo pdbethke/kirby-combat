@@ -13,10 +13,10 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 
 POINTS_LAST_SIDE_STANDING_AUTO = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                                             end_mode=EndMode.AUTO_STOP,
-                                            gear=GearEconomy.POINTS)
+                                            gear=GearEconomy.POINTS, real_objects=False)
 MONEY_LAST_SIDE_STANDING_AUTO = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                                            end_mode=EndMode.AUTO_STOP,
-                                           gear=GearEconomy.MONEY)
+                                           gear=GearEconomy.MONEY, real_objects=False)
 
 
 def terms_stated(session, terms: FightTerms = POINTS_LAST_SIDE_STANDING_AUTO):
