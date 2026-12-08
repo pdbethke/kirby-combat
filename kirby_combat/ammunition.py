@@ -291,12 +291,23 @@ def clips(session: Any) -> dict[str, tuple[Clip, InGun | Carried | ClipOnGround]
     `held_gear.held_id` spends from that gun's clip. This is the ONLY count
     of rounds: `rounds_left`, `charges.spent_charges` and
     `charges.ammunition_of` all read it.
+
+    A `ClipChanged` naming a clip is a reload (`reload`, `_load`): the chosen
+    clip goes in, the old load comes out. One without a clip is the
+    per-supply reload of a power that is not a clip gun, and is not read.
     """
+    return _fold(session, session.event_log)
+
+
+def _fold(session: Any, events: Any) -> dict[str, tuple[Clip, InGun | Carried | ClipOnGround]]:
+    """`clips` over ``events``: the session's log, or that log and a row
+    about to be applied (`check_clip_use`). The session gives the men and
+    their stated calibres, which come before any row this checks."""
     found: dict[str, tuple[Clip, InGun | Carried | ClipOnGround]] = {}
     guns: dict[tuple[str, str], str] | None = None
     supplies = None
     declared_by: dict[str, str] = {}
-    for event in session.event_log:
+    for event in events:
         kind = getattr(event, "kind", None)
         if kind == "ClipsIssued":
             for item in event.clips:
@@ -310,6 +321,9 @@ def clips(session: Any) -> dict[str, tuple[Clip, InGun | Carried | ClipOnGround]
         elif kind == "ClipsPlaced":
             for clip in event.clips:
                 found[clip.clip_id] = (clip, ClipOnGround(event.position))
+        elif kind == "ClipChanged":
+            if getattr(event, "clip_id", ""):
+                _load(session, supplies, found, guns or {}, event)
         elif not guns:
             continue                 # no clip guns: nothing below applies
         elif kind == "ChargeSpent":
@@ -360,6 +374,106 @@ def _fire(supplies: Any, found: dict, guns: dict[tuple[str, str], str],
             "empty gun is not offered (`charges.has_charges_left`)")
     clip, _ = found[loaded]
     found[loaded] = (replace(clip, rounds=clip.rounds - rounds), place)
+
+
+def _load(session: Any, supplies: Any, found: dict,
+          guns: dict[tuple[str, str], str], event: Any) -> None:
+    """A reload with a chosen clip (`ClipChanged` with a ``clip_id``; spec
+    rulings 7 and 8, 6E1 p.369).
+
+    The clip must be one the reloader carries, of the gun's stated calibre
+    (ruling 4). The load in the gun, if any, comes out and stays with him
+    with its rounds (spec CALL: a clip with 3 left is still 3 rounds). The
+    chosen clip goes in with at most what the gun holds, the capacity its
+    clips were issued at (`clip_guns`); a remainder stays with him as a
+    clip of its own, ``"<clip id>/rest"``, of the chosen clip's calibre and
+    capacity (ruling 8). The load in the gun is gun-sized: its capacity is
+    the smaller of the clip's and the gun's, as an issued load is.
+
+    A row that breaks any of this raises `ClipWrong` naming its sequence:
+    the offer never makes one (`reload.reload_offers`).
+    """
+    where = f"ClipChanged (sequence {event.sequence})"
+    reloader = str(event.combatant_id)
+    if supplies is None:
+        raise ClipWrong(f"{where} loads clip {event.clip_id!r} in a fight with "
+                        "no clips issued")
+    supply = supplies.of(reloader, str(event.pool_id))
+    gun = guns.get(supply)
+    if gun is None:
+        raise ClipWrong(f"{where}: {event.pool_id!r} as {reloader!r} sees it is "
+                        "not a clip gun")
+    owner = supply[0]
+    entry = found.get(event.clip_id)
+    if entry is None:
+        raise ClipWrong(f"{where}: there is no clip {event.clip_id!r} in the fight")
+    clip, place = entry
+    if place != Carried(reloader):
+        raise ClipWrong(f"{where}: {reloader!r} does not carry clip "
+                        f"{event.clip_id!r} (it is {place})")
+    fits = calibre_of(session, owner, gun)
+    if clip.calibre != fits:
+        raise ClipWrong(f"{where}: clip {event.clip_id!r} is {clip.calibre.name!r}; "
+                        f"the calibre of {owner!r}'s {gun!r} is {fits.name!r}")
+    target = InGun(owner, gun)
+    old = next((cid for cid, (_, p) in found.items() if p == target), None)
+    if old is not None:
+        found[old] = (found[old][0], Carried(reloader))
+    holds = _gun_capacity(session, owner, gun)
+    put = min(clip.rounds, holds)
+    found[clip.clip_id] = (replace(clip, rounds=put, capacity=min(clip.capacity, holds)),
+                           target)
+    if clip.rounds > put:
+        rest = _rest_id(found, clip.clip_id)
+        found[rest] = (Clip(rest, clip.calibre, clip.rounds - put, clip.capacity),
+                       Carried(reloader))
+
+
+def _gun_capacity(session: Any, owner_id: str, weapon_id: str) -> int:
+    """What the gun holds: the capacity its clip was issued at."""
+    return clip_guns(session)[(owner_id, weapon_id)]
+
+
+def _rest_id(found: dict, clip_id: str) -> str:
+    """``"<clip id>/rest"``; numbered on in the rare case that id is taken
+    already (a clip that left a remainder once and is split again). Read
+    off the fold, so a replay names it the same."""
+    rest, n = f"{clip_id}/rest", 2
+    while rest in found:
+        rest, n = f"{clip_id}/rest{n}", n + 1
+    return rest
+
+
+def check_clip_use(session: Any, event: Any) -> None:
+    """Refuse, as it is applied, a row the clip fold cannot accept: a shot
+    (`ChargeSpent`, `ActionResolved`) past the rounds loaded in a clip gun,
+    or a reload (`ClipChanged` with a clip) of a clip he does not carry or
+    that does not fit (`_fire`, `_load`). So a replay refuses what the live
+    fight would. Raises `ClipWrong` naming the row's sequence.
+
+    A fight with no clips issued (every fight that does not track real
+    objects) folds nothing here; only the start window is read to know it.
+    The fold itself still raises on read (`clips`), as a backstop.
+    """
+    if not _clips_issued(session):
+        if getattr(event, "kind", None) == "ClipChanged" and getattr(event, "clip_id", ""):
+            raise ClipWrong(f"ClipChanged (sequence {event.sequence}) loads clip "
+                            f"{event.clip_id!r} in a fight with no clips issued")
+        return
+    _fold(session, [*session.event_log, event])
+
+
+def _clips_issued(session: Any) -> bool:
+    """True when the log's start window holds a `ClipsIssued`."""
+    from kirby_combat.session.apply import _START_WINDOW
+
+    for event in session.event_log:
+        kind = getattr(event, "kind", None)
+        if kind == "ClipsIssued":
+            return True
+        if kind not in _START_WINDOW:
+            return False
+    return False
 
 
 def check_clip_event(session: Any, event: Any) -> None:
@@ -431,7 +545,8 @@ def issue_clips(session: CombatSession) -> CombatSession:
         return session
     issued: list[PlacedClip] = []
     for cid, man in session.combatants.items():
-        for sid in _charged_sources(session, cid):
+        for sid, source in _charged_sources(session, cid).items():
+            _one_object(man, source)
             purchase = purchase_of(man, sid)
             capacity = charge_pool(purchase)[1]
             calibre = calibre_of(session, cid, sid)
@@ -443,6 +558,31 @@ def issue_clips(session: CombatSession) -> CombatSession:
     if not issued:
         return session
     return _write_clip_event(session, ClipsIssued, clips=tuple(issued))
+
+
+def _one_object(man: Any, source: Any) -> None:
+    """Refuse a clip gun that is not ONE object: a source whose Accessible
+    Focus is on the purchases under it (a Multipower whose slots are each
+    bought OAF) is several things a man can drop or take apart, sharing one
+    clip. Which of them holds the clip is undecided, so it is refused
+    rather than guessed. Raises `ClipWrong` naming it.
+
+    What this guarantees: a clip gun is either one Accessible Focus whose
+    `weapons.Weapon.weapon_id` IS the source id (the Focus is on the
+    top-level purchase), or not takeable at all. So where the gun is
+    (`weapons.locations`, keyed by the Focus's id) is read by the source id
+    (`charges._with_clips`, `reload`), and a gun never moved is in its
+    owner's hand."""
+    from kirby_combat.weapons import accessible_foci
+
+    foci = {w.weapon_id for w in accessible_foci(man)}
+    below = sorted(foci & (source.power_ids - {source.source_id}))
+    if source.source_id not in foci and below:
+        raise ClipWrong(
+            f"{man.id!r}'s real-object weapon {source.name!r} (id "
+            f"{source.source_id}) has its Accessible Focus on the purchases "
+            f"under it ({', '.join(below)}), so it is {len(below)} objects "
+            "sharing one clip; which of them holds the clip is undecided")
 
 
 def clip_guns(session: Any) -> dict[tuple[str, str], int]:
@@ -501,6 +641,7 @@ def place_clips(session: CombatSession, clips: tuple[Clip, ...],
 __all__ = ["Calibre", "CalibreMissing", "CalibreWrong", "Carried", "Clip",
            "ClipOnGround", "ClipWrong", "InGun", "PlacedClip", "WeaponCalibre",
            "calibre_of", "carry_clips", "check_calibres", "check_clip_event",
+           "check_clip_use",
            "check_statement", "clip_guns", "clips", "fight_calibres",
            "is_real_weapon", "issue_clips", "loaded_clip", "place_clips",
            "real_object", "rounds_left", "spare_clips", "state_calibres",

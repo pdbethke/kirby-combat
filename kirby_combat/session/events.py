@@ -1421,9 +1421,15 @@ class GripChanged(BaseEvent):
 @dataclass
 class ClipChanged(BaseEvent):
     """A fresh clip in a Charged power (6E1 p.369, `kirby_combat.reload`).
-    ``pool_id`` is what `charges.charge_pool` counts uses against; the uses
-    counted against it restart here, and whatever was left in the old clip
-    is gone with it."""
+    ``pool_id`` is what `charges.charge_pool` counts uses against, as the
+    reloader sees it (a `held_gear.held_id` for another man's gun).
+
+    Without ``clip_id`` (every power that is not a clip gun): the uses
+    counted against the pool restart here, and whatever was left in the old
+    clip is gone with it. With ``clip_id`` (a real-object gun,
+    `ammunition.clip_guns`): that clip, carried by the reloader, goes in,
+    and `ammunition.clips` folds where every clip went (spec rulings 7, 8)."""
+    FORMAT: ClassVar[int] = 2  # 2: `clip_id` (2026-12-08, realistic ammunition)
     kind: Literal["ClipChanged"] = field(default="ClipChanged", init=False)
     combatant_id: str = ""
     pool_id: str = ""
@@ -1432,6 +1438,9 @@ class ClipChanged(BaseEvent):
     took: str = ""
     fast_draw_roll: int = 0
     needed: int = 0
+    #: The carried clip loaded (`ammunition.Clip.clip_id`); "" for a power
+    #: that is not a clip gun, and on every row upgraded from FORMAT 1.
+    clip_id: str = ""
 
 
 @dataclass

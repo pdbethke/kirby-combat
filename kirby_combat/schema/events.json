@@ -1201,7 +1201,7 @@
       "additionalProperties": false,
       "properties": {
         "__format__": {
-          "const": 1,
+          "const": 2,
           "type": "integer"
         },
         "__type__": {
@@ -1213,6 +1213,9 @@
         },
         "author": {
           "$ref": "#/$defs/EventAuthor"
+        },
+        "clip_id": {
+          "type": "string"
         },
         "combatant_id": {
           "type": "string"
@@ -1263,7 +1266,8 @@
         "pool_id",
         "took",
         "fast_draw_roll",
-        "needed"
+        "needed",
+        "clip_id"
       ],
       "title": "ClipChanged",
       "type": "object"

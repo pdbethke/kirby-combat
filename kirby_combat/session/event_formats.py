@@ -57,6 +57,19 @@ def _fight_terms_gain_real_objects(row: dict) -> dict:
 UPGRADES[("FightTermsStated", 2)] = _fight_terms_gain_real_objects
 
 
+def _clip_changed_gains_clip_id(row: dict) -> dict:
+    """ClipChanged format 1 -> 2: the row gains ``clip_id``.
+
+    Every reload logged at format 1 predates realistic ammunition
+    (2026-12-08): each was a fresh clip in a pool, counted per supply, and
+    none loaded a tracked clip. ``""`` is that historical fact, the meaning
+    a new row without a clip still has (`ammunition.clips` ignores it)."""
+    return {**row, "clip_id": ""}
+
+
+UPGRADES[("ClipChanged", 1)] = _clip_changed_gains_clip_id
+
+
 class UnknownEventFormat(Exception):
     """A row in a format this engine cannot read: newer than the kind's
     ``FORMAT``, or older with no upgrade step to walk it up."""

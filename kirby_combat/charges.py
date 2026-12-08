@@ -254,6 +254,9 @@ def _uses(session: Any) -> dict[tuple[str, str], int]:
             continue
         if kind == "ClipChanged":
             # A FRESH CLIP (6E1 p.369, `reload`): uses restart from here.
+            # One naming a clip is a clip gun's, folded by `ammunition.clips`.
+            if getattr(event, "clip_id", ""):
+                continue
             out[supplies.of(str(getattr(event, "combatant_id", "")),
                             str(getattr(event, "pool_id", "")))] = 0
             continue
@@ -375,7 +378,9 @@ def _spent_charges_points(session: Any, combatant_id: str) -> dict[str, int]:
             continue
         if kind == "ClipChanged":
             # A FRESH CLIP (6E1 p.369, `reload`): uses restart from here.
-            if getattr(event, "combatant_id", "") == combatant_id:
+            # One naming a clip is a clip gun's (`ammunition.clips`).
+            if (getattr(event, "combatant_id", "") == combatant_id
+                    and not getattr(event, "clip_id", "")):
                 out[str(getattr(event, "pool_id", ""))] = 0
             continue
         if kind == "ActionDeclared":
@@ -467,7 +472,10 @@ def clips_changed(session: Any, combatant_id: str, pool_id: str) -> int:
     fight counted against its supply (`_Supplies`): a money weapon's clips
     are part of the weapon, whoever changed them. In a POINTS fight, the
     clips he put in himself, as before money gear."""
-    log = getattr(session, "event_log", None) or []
+    # A row naming a clip is a clip gun's reload (`ammunition.clips`), not a
+    # clip bought with the power.
+    log = [e for e in getattr(session, "event_log", None) or []
+           if not getattr(e, "clip_id", "")]
     if not _counts_money(session):
         return sum(1 for e in log
                    if getattr(e, "kind", "") == "ClipChanged"
