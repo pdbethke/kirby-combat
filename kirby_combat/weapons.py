@@ -414,6 +414,10 @@ class WeaponsInPlay:
     #: (`ammunition.guns_on`), for every combatant: what an offer says a
     #: clip fits.
     clip_guns_on: dict[str, tuple[tuple[str, Any], ...]]
+    #: combatant id -> ``pool id as he sees it -> rounds loaded`` for each
+    #: clip gun he can fire (`charges.clip_rounds`), for every combatant:
+    #: what caps a Multiple Attack's shots from it. Empty with no clips.
+    clip_rounds: dict[str, dict[str, int]]
 
     def held_by(self, combatant_id: str) -> tuple[Weapon, ...]:
         return self.held.get(combatant_id, ())
@@ -426,7 +430,7 @@ class WeaponsInPlay:
 
 def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
     from kirby_combat.ammunition import ClipOnGround, clips, clips_issued, guns_on, usable_by_another
-    from kirby_combat.charges import ammunition_of
+    from kirby_combat.charges import ammunition_of, clip_rounds
     from kirby_combat.grips import purchase_of, free_hands
 
     where = locations(session)
@@ -455,7 +459,9 @@ def weapons_in_play(session: "CombatSession") -> WeaponsInPlay:
         ammunition=ammunition, usable_by_another=frozenset(usable),
         ground_clips=ground_clips,
         clip_guns_on={str(cid): guns_on(session, str(cid)) if issued else ()
-                      for cid in session.combatants})
+                      for cid in session.combatants},
+        clip_rounds={str(cid): clip_rounds(session, str(cid)) if issued else {}
+                     for cid in session.combatants})
 
 
 def find_weapon(session: "CombatSession", owner_id: str, weapon_id: str) -> Weapon | None:

@@ -334,6 +334,19 @@ def _with_clips(session: Any, combatant_id: str, counted: dict[str, int],
     clip branch of its own. Rejected: five callers take the dict, and each
     would need the same branch; one translation here cannot drift from them.
     """
+    out = dict(counted)
+    for key, capacity, rounds in _clip_guns_seen(session, combatant_id, guns):
+        out.pop(key, None)            # the use count is not the clip's
+        if rounds is not None:
+            out[key] = capacity - rounds
+    return out
+
+
+def _clip_guns_seen(session: Any, combatant_id: str,
+                    guns: dict[tuple[str, str], int]) -> list[tuple[str, int, int | None]]:
+    """``(key as he sees it, one clip's Charges, rounds loaded)`` for every
+    clip gun; rounds None for another man's gun not in his hand (not his
+    to read). Keyed as `_with_clips` keys it."""
     from kirby_combat.ammunition import InGun, clips
     from kirby_combat.held_gear import held_id
     from kirby_combat.weapons import InHand, locations
@@ -341,17 +354,29 @@ def _with_clips(session: Any, combatant_id: str, counted: dict[str, int],
     where = locations(session)
     loaded = {p: c.rounds for c, p in clips(session).values() if isinstance(p, InGun)}
     supplies = _Supplies(session)
-    out = dict(counted)
+    out: list[tuple[str, int, int | None]] = []
     for (owner_id, weapon_id), capacity in guns.items():
         _, pool = supplies.of(owner_id, weapon_id)
         key = pool if owner_id == combatant_id else held_id(owner_id, pool)
-        out.pop(key, None)            # the use count is not the clip's
         holder = where.get((owner_id, weapon_id), InHand(owner_id))
-        if owner_id != combatant_id and holder != InHand(combatant_id):
-            continue
+        seen = owner_id == combatant_id or holder == InHand(combatant_id)
         # `ammunition.rounds_left`, read off the one fold for every gun.
-        out[key] = capacity - loaded.get(InGun(owner_id, weapon_id), 0)
+        out.append((key, capacity,
+                    loaded.get(InGun(owner_id, weapon_id), 0) if seen else None))
     return out
+
+
+def clip_rounds(session: Any, combatant_id: str) -> dict[str, int]:
+    """``pool id as he sees it -> rounds in the clip loaded`` for each clip
+    gun he can fire (his own, or another man's in his hand), keyed as
+    `spent_charges` keys it. Empty in a fight with no clips issued. What
+    caps a sequence of shots from one gun (a Multiple Attack, 6E2 p.73;
+    each shot spends a round, 6E1 p.332)."""
+    from kirby_combat.ammunition import clip_guns
+
+    guns = clip_guns(session)
+    return {key: rounds for key, _, rounds in _clip_guns_seen(session, combatant_id, guns)
+            if rounds is not None} if guns else {}
 
 
 def _spent_charges_points(session: Any, combatant_id: str) -> dict[str, int]:

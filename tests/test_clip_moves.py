@@ -104,17 +104,19 @@ def _session(*men, positions=None):
 
 def _fight(*, doc_guns=(("Colt", COLT),), cowboy_guns=(("Coach Gun", GAUGE),),
            ally=False, positions=None, grips=None, carried=None, placed=(),
-           charges=SIX, rider=False):
+           charges=SIX, rider=False, drifter=False):
     """doc (side a), with ``doc_guns``; a cowboy (side b) with
     ``cowboy_guns``; a deputy on doc's side when ``ally``; a second
-    cowboy, the rider, when ``rider``. ``grips``:
+    cowboy, the rider, when ``rider``; a third, the drifter, when
+    ``drifter``. ``grips``:
     who -> {gun name: hands}; ``carried``: who -> clips; ``placed``:
     (clips, position) pairs lying on the ground."""
     doc = gunman("doc", *(_real_gun(f"d{i}", n, charges) for i, (n, _) in enumerate(doc_guns)))
     cowboy = gunman("cowboy", *(_real_gun(f"c{i}", n, charges)
                                 for i, (n, _) in enumerate(cowboy_guns)), side="b")
     men = ([doc, cowboy] + ([gunman("deputy")] if ally else [])
-           + ([gunman("rider", side="b")] if rider else []))
+           + ([gunman("rider", side="b")] if rider else [])
+           + ([gunman("drifter", side="b")] if drifter else []))
     s = _session(*men, positions=positions)
     for who, stated in (grips or {}).items():
         s = state_grips(s, who, [Grip(_source(s, who, n), h) for n, h in stated.items()])

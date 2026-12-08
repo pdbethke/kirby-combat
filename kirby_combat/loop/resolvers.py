@@ -1376,6 +1376,25 @@ def _resolve_move_through(
                                      roller=roller, through=True)
 
 
+def _refuse_past_the_clip(session: "CombatSession", actor, action: LegalAction,
+                          shots: int) -> None:
+    """Refuse a sequence of ``shots`` from a clip gun holding fewer rounds
+    (6E1 p.332: a Charge a shot; `charges.clip_rounds`). Enumeration never
+    offers one; an offer gone stale (the clip spent since) raises
+    `UnresolvableAction` here, where the loop catches it, rather than
+    `ammunition.ClipWrong` from the fold mid-sequence. Every power that is
+    not a clip gun passes."""
+    from kirby_combat.charges import charge_pool, clip_rounds
+    from kirby_combat.enumeration import source_power_of
+
+    rounds = clip_rounds(session, actor.id)
+    if not rounds or action._attack_view is None:
+        return
+    pool = charge_pool(source_power_of(actor, action._attack_view))
+    if pool is not None and pool[0] in rounds and rounds[pool[0]] < shots:
+        raise UnresolvableAction(action.kind, action.action_id)
+
+
 @resolves("rapid_fire")
 def _resolve_multiple_attack_at_one_target(
     session: "CombatSession", actor, action: LegalAction, *,
@@ -1405,9 +1424,11 @@ def _resolve_multiple_attack_at_one_target(
     if target is None:
         raise UnresolvableAction(action.kind, action.action_id)
 
+    shots = _offer_count(action, default=ONE_TARGET_ATTACKS)
+    _refuse_past_the_clip(session, actor, action, shots)
     outcome = MultipleAttack.compute(
         base_ocv=int(actor.combat_stats().ocv),
-        num_targets=_offer_count(action, default=ONE_TARGET_ATTACKS),
+        num_targets=shots,
     )
     # Every attack at the SAME target, which 6E2 p.73 allows.
     new_session, results = _resolve_shots(
@@ -3635,6 +3656,7 @@ def _multi_attack(session, actor, action, *, template, roller, sweep: bool):
     if not targets:
         raise UnresolvableAction(action.kind, action.action_id)
 
+    _refuse_past_the_clip(session, actor, action, len(targets))
     compute = Sweep.compute if sweep else MultipleAttack.compute
     outcome = compute(base_ocv=int(actor.combat_stats().ocv),
                       num_targets=len(targets))
