@@ -11,7 +11,7 @@ from __future__ import annotations
 # `ending` is imported inside the functions: `session.events` imports this
 # module for `WeaponCalibre`, and `ending` imports the session package.
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from kirby_world.scene import Position
@@ -281,20 +281,85 @@ class PlacedClip:
 
 
 def clips(session: Any) -> dict[str, tuple[Clip, InGun | Carried | ClipOnGround]]:
-    """clip id -> (clip, place), folded from the log."""
+    """clip id -> (clip, place), folded from the log.
+
+    A use of a clip gun (`clip_guns`) comes out of the clip loaded in it
+    (6E1 p.332, p.369): a `ChargeSpent` is one round, an `ActionResolved`
+    naming the power is one, or ``shots_fired`` for an Autofire burst (6E1
+    p.327). Who fired and with what is read exactly as `charges._uses` reads
+    it (`charges._Supplies`), so a holder firing another man's gun under its
+    `held_gear.held_id` spends from that gun's clip. This is the ONLY count
+    of rounds: `rounds_left`, `charges.spent_charges` and
+    `charges.ammunition_of` all read it.
+    """
     found: dict[str, tuple[Clip, InGun | Carried | ClipOnGround]] = {}
+    guns: dict[tuple[str, str], str] | None = None
+    supplies = None
+    declared_by: dict[str, str] = {}
     for event in session.event_log:
         kind = getattr(event, "kind", None)
         if kind == "ClipsIssued":
             for item in event.clips:
                 found[item.clip.clip_id] = (item.clip, item.place)
+            from kirby_combat.charges import _Supplies
+            supplies = _Supplies(session)
+            guns = _gun_pools(supplies, event)
         elif kind == "ClipsCarried":
             for clip in event.clips:
                 found[clip.clip_id] = (clip, Carried(event.combatant_id))
         elif kind == "ClipsPlaced":
             for clip in event.clips:
                 found[clip.clip_id] = (clip, ClipOnGround(event.position))
+        elif not guns:
+            continue                 # no clip guns: nothing below applies
+        elif kind == "ChargeSpent":
+            _fire(supplies, found, guns, str(event.combatant_id),
+                  str(event.power_source_id or ""), 1, event)
+        elif kind == "ActionDeclared":
+            declared_by[event.id] = str(event.combatant_id)
+        elif kind == "ActionResolved":
+            user = declared_by.get(getattr(event, "declaration_event_id", ""))
+            payload = getattr(event, "result_payload", None) or {}
+            source = payload.get("power_source_id")
+            if user is None or not source:
+                continue
+            shots = payload.get("shots_fired")
+            _fire(supplies, found, guns, user, str(source),
+                  1 if shots is None else int(shots), event)
     return found
+
+
+def _gun_pools(supplies: Any, issued: Any) -> dict[tuple[str, str], str]:
+    """``(owner id, pool id) -> weapon id`` for every gun ``issued`` (a
+    `ClipsIssued`) put a clip in: the supply a use is counted against
+    (`charges._Supplies.of`) mapped back to the gun it comes out of. The
+    gun's own supply is read by the same rule as the shot's, so the two
+    always meet."""
+    return {supplies.of(item.place.owner_id, item.place.weapon_id): item.place.weapon_id
+            for item in issued.clips if isinstance(item.place, InGun)}
+
+
+def _fire(supplies: Any, found: dict, guns: dict[tuple[str, str], str],
+          user_id: str, power_id: str, rounds: int, event: Any) -> None:
+    """Take ``rounds`` out of the clip loaded in the gun ``power_id`` fired
+    from, when it is a clip gun; a use of anything else is not a round.
+    A shot from a gun with too few rounds loaded raises `ClipWrong`: the
+    menu never offers it (`charges.has_charges_left`), so a log that holds
+    one is a defect, never something to count around."""
+    supply = supplies.of(user_id, power_id)
+    gun = guns.get(supply)
+    if gun is None:
+        return
+    place = InGun(supply[0], gun)
+    loaded = next((cid for cid, (_, p) in found.items() if p == place), None)
+    if loaded is None or found[loaded][0].rounds < rounds:
+        have = 0 if loaded is None else found[loaded][0].rounds
+        raise ClipWrong(
+            f"{event.kind} (sequence {event.sequence}) fires {rounds} from "
+            f"{place.owner_id!r}'s {gun!r}, which has {have} loaded: an "
+            "empty gun is not offered (`charges.has_charges_left`)")
+    clip, _ = found[loaded]
+    found[loaded] = (replace(clip, rounds=clip.rounds - rounds), place)
 
 
 def check_clip_event(session: Any, event: Any) -> None:
@@ -380,6 +445,41 @@ def issue_clips(session: CombatSession) -> CombatSession:
     return _write_clip_event(session, ClipsIssued, clips=tuple(issued))
 
 
+def clip_guns(session: Any) -> dict[tuple[str, str], int]:
+    """``(owner id, weapon id) -> one clip's Charges`` for every gun
+    `ClipsIssued` loaded: the weapons whose uses are rounds out of a clip.
+    The count is the capacity of the clip it was issued (`issue_clips`: the
+    gun's Charges, 6E1 p.369), read off the log so a rebuilt session with
+    no build behind it reads the same. Empty in a fight with no clips
+    issued, where every power counts as it always has."""
+    return {(item.place.owner_id, item.place.weapon_id): item.clip.capacity
+            for e in session.event_log
+            if getattr(e, "kind", None) == "ClipsIssued"
+            for item in e.clips if isinstance(item.place, InGun)}
+
+
+def loaded_clip(session: Any, owner_id: str, weapon_id: str) -> Clip | None:
+    """The clip in ``owner_id``'s gun ``weapon_id`` now, or None when it has
+    none loaded."""
+    place = InGun(owner_id, weapon_id)
+    return next((c for c, p in clips(session).values() if p == place), None)
+
+
+def rounds_left(session: Any, owner_id: str, weapon_id: str) -> int:
+    """Rounds in the clip loaded in his gun: 0 when none is loaded (an
+    unloaded gun has nothing to fire)."""
+    clip = loaded_clip(session, owner_id, weapon_id)
+    return 0 if clip is None else clip.rounds
+
+
+def spare_clips(session: Any, holder_id: str, calibre: Calibre) -> int:
+    """Clips on ``holder_id``'s person (`Carried`) of ``calibre``: what he
+    can put in a gun of that calibre (6E1 p.369). Full or not, a clip that
+    fits is a spare; one of another calibre is not."""
+    return sum(1 for c, p in clips(session).values()
+               if p == Carried(holder_id) and c.calibre == calibre)
+
+
 def carry_clips(session: CombatSession, combatant_id: str,
                 clips: tuple[Clip, ...]) -> CombatSession:  # noqa: F811 (shadows the fold, by name)
     """State clips on ``combatant_id``'s person, as the fight starts."""
@@ -401,6 +501,7 @@ def place_clips(session: CombatSession, clips: tuple[Clip, ...],
 __all__ = ["Calibre", "CalibreMissing", "CalibreWrong", "Carried", "Clip",
            "ClipOnGround", "ClipWrong", "InGun", "PlacedClip", "WeaponCalibre",
            "calibre_of", "carry_clips", "check_calibres", "check_clip_event",
-           "check_statement", "clips", "fight_calibres", "is_real_weapon",
-           "issue_clips", "place_clips", "real_object", "state_calibres",
+           "check_statement", "clip_guns", "clips", "fight_calibres",
+           "is_real_weapon", "issue_clips", "loaded_clip", "place_clips",
+           "real_object", "rounds_left", "spare_clips", "state_calibres",
            "stated_calibres", "usable_by_another"]
