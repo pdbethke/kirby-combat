@@ -11,6 +11,13 @@ Half Phase on a made Fast Draw roll (6E1 p.76); drawing a weapon is a Half
 Phase, a Zero Phase with Fast Draw (6E1 p.76); dropping one is a Zero Phase
 Action (Peter's ruling, 2026-11-27).
 
+CLIP MOVES (realistic ammunition, kirby-combat 0.47.0; clips are 6E1 p.369):
+with no spare clip and no other gun to draw, a man scavenges, in this order:
+take the clips off a downed man in reach, pick one up off the ground, or take
+the load out of a gun that is not his. A loaded holstered gun is quicker than
+any of that, so a draw always wins over scavenging. The timings of the three
+moves are the engine's CALLs, for Peter to check.
+
 JUDGEMENT: with nothing to shoot, rearming beats every other use of the
 Phase; reload before swapping guns (the gun he chose to carry first), and a
 gun he cannot reload is let fall rather than holstered when he needs the
@@ -18,10 +25,16 @@ hand now.
 """
 from __future__ import annotations
 
+from kirby_combat.ammunition import PICK_UP_CLIP, TAKE_CLIPS, UNLOAD
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
 
-_REARM = ("reload", "fast_reload", "drop_weapon", "fast_draw_weapon", "draw_weapon")
+#: The ways to a loaded gun that cost no scavenging: a spare clip, or the next
+#: gun. Tried first, in this order.
+_RELOAD_OR_DRAW = ("reload", "fast_reload", "fast_draw_weapon", "draw_weapon")
+#: Only when none of those is on the menu: ammunition off a downed man, off the
+#: ground, or out of a gun that is not his (realistic ammunition, 6E1 p.369).
+_SCAVENGE = (TAKE_CLIPS, PICK_UP_CLIP, UNLOAD)
 
 
 def _has_another_gun(situation: Situation) -> bool:
@@ -41,8 +54,11 @@ class Rearm(Tactic):
     priority = 58
     narrative_summary = (
         "Your weapon is empty and nothing else in your hands can fire. Reload "
-        "if you have a spare clip (a Full Phase, 6E1 p.369); otherwise let the "
-        "empty gun fall (no time) and draw the next (a Half Phase, 6E1 p.76)."
+        "if you have a spare clip (a Full Phase, 6E1 p.369); otherwise draw "
+        "the next gun (a Half Phase, 6E1 p.76), letting the empty one fall (no "
+        "time). With neither, take the clips off a downed man in reach, pick "
+        "one up off the ground, or take the load out of a gun that is not "
+        "yours (6E1 p.369; timings for Peter to check)."
     )
 
     def applicable(self, situation: Situation) -> bool:
@@ -54,7 +70,9 @@ class Rearm(Tactic):
         return bool(self._steps(situation, kinds))
 
     def _steps(self, situation: Situation, kinds: set) -> list[str]:
-        out = [k for k in ("reload", "fast_reload", "fast_draw_weapon", "draw_weapon") if k in kinds]
+        out = [k for k in _RELOAD_OR_DRAW if k in kinds]
+        if not out:
+            out = [k for k in _SCAVENGE if k in kinds]
         # Let the empty gun fall only to free a hand for another (ruling-free
         # judgement: dropping with nothing to draw is a gun thrown away).
         if "drop_weapon" in kinds and _has_another_gun(situation) and not out:
