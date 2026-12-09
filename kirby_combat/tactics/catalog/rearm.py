@@ -26,7 +26,7 @@ hand now.
 """
 from __future__ import annotations
 
-from kirby_combat.ammunition import PICK_UP_CLIP, TAKE_CLIPS, UNLOAD
+from kirby_combat.ammunition import PICK_UP_CLIP, TAKE_CLIPS, UNLOAD, offer_fits_a_gun
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
 
@@ -85,8 +85,6 @@ class Rearm(Tactic):
         """The clip-move offers worth a Half Phase: on his menu, and the clip
         each would yield fits one of his own guns (`ammunition.
         offer_fits_a_gun`), in `_SCAVENGE` order."""
-        from kirby_combat.ammunition import offer_fits_a_gun
-
         session = getattr(situation, "session", None)
         if session is None:
             return []              # nothing to read the clips off: no scavenging
@@ -99,16 +97,15 @@ class Rearm(Tactic):
 
     def execute(self, situation: Situation) -> Plan:
         order = self._steps(situation, set(situation.menu_kinds))
+        worth = self._worth_taking(situation)
+        # Each clip move names the exact offer whose clip fits (the first such
+        # one of its kind), so the chooser cannot take another of that kind.
+        steps = []
+        for kind in order:
+            offer = next((o for o in worth if o.kind == kind), None)
+            steps.append(PlanStep(kind=kind,
+                                  target_id=offer.target_id if offer else None,
+                                  action_id=offer.action_id if offer else None))
         return Plan(tactic_name=self.name,
                     rationale="nothing in your hands can fire: " + ", then ".join(order),
-                    steps=[PlanStep(kind=k, target_id=self._victim(situation, k))
-                           for k in order])
-
-    def _victim(self, situation: Situation, kind: str) -> str | None:
-        """Whose clips to take: the downed man whose clips fit, so the chooser
-        cannot take the first man's that do not. The other clip moves name
-        no man on the menu."""
-        if kind != TAKE_CLIPS:
-            return None
-        return next((o.target_id for o in self._worth_taking(situation)
-                     if o.kind == kind), None)
+                    steps=steps)

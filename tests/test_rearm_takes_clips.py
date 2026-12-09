@@ -111,3 +111,27 @@ def test_offer_fits_a_gun_reads_the_clip_not_the_summary():
     assert offer_fits_a_gun(s, "doc", offers["pick_up_clip:mine"])
     assert not offer_fits_a_gun(s, "doc", offers["pick_up_clip:odd"])
     assert {c for _, c in guns_on(s, "doc")} == {COLT}
+
+
+# -- the exact offer, not the first of its kind -------------------------------
+
+def _listed(session, kind):
+    return [o.action_id for o in _situation_for(session, "doc").menu if o.kind == kind]
+
+
+def test_picks_up_the_fitting_clip_not_the_first():
+    s = _dry(cowboy_guns=(("Odd Gun", ODD),),
+             placed=[([Clip("odd", ODD, 1, 1), Clip("mine", COLT, 1, 1)], None)])
+    assert _listed(s, PICK_UP_CLIP)[0] == "pick_up_clip:odd", "the wrong one is listed first"
+    assert _choose(s) == "pick_up_clip:mine"
+
+
+def test_unloads_the_fitting_gun_not_the_first():
+    s = _dry(cowboy_guns=(("Odd Gun", ODD), ("Coach Gun", COLT)))
+    s = _down(s, "cowboy")
+    listed = _listed(s, UNLOAD)
+    assert len(listed) == 2
+    from tests.test_clip_moves import _source
+    mine = f"{UNLOAD}:cowboy:{_source(s, 'cowboy', 'Coach Gun')}"
+    assert listed[0] != mine, "the wrong one is listed first"
+    assert _choose(s) == mine

@@ -550,6 +550,13 @@ class TacticChooser:
             # Found with Power Lad in the O.K. Corral: he killed seven men
             # and was shot at twice in twenty-five Phases, because he was
             # appended last and so was offer #5 of 5 for everybody.
+            if step.action_id is not None:
+                # THE EXACT OFFER, named by the tactic (e.g. which clip).
+                exact = [o for o in offers if o.action_id == step.action_id]
+                if not exact:
+                    continue        # legality wins, as for a missing target
+                return self._record(exact[0].action_id, tactic, plan,
+                                    situation=situation)
             if step.target_id is not None:
                 aimed = [o for o in offers if o.target_id == step.target_id]
                 if not aimed:

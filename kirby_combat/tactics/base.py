@@ -158,6 +158,12 @@ class PlanStep:
     """
     kind: str
     target_id: str | None = None
+    #: The exact offer this step means (`LegalAction.action_id`), for a kind
+    #: whose offers name no man to tell them apart (`pick_up_clip`, `unload`).
+    #: The chooser honours it before `target_id` and before the first offer of
+    #: the kind; an id no longer on the menu falls through, as a missing
+    #: target does. None: any offer of the kind.
+    action_id: str | None = None
     power_xmlid: str | None = None
     notes: str = ""
     # Free-form params for kind-specific data (e.g., taunt text,
