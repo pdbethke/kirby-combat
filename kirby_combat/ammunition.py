@@ -117,15 +117,13 @@ def _charged_sources(session: CombatSession, combatant_id: str) -> dict[str, Any
     Real Weapon with no Charges) holds no ammunition and is not among them.
     A weapon whose Charges are not one supply for the whole object raises
     `ClipWrong` (`_one_supply`)."""
-    from kirby_combat.charges import charge_pool
-    from kirby_combat.grips import purchase_of
-    from kirby_combat.weapons import real_attack_sources
+    from kirby_combat.weapons import _has_charges, real_attack_sources
 
     man = session.combatants[combatant_id]
     found = {}
     for source in real_attack_sources(session, man):
         _one_supply(man, source)
-        if charge_pool(purchase_of(man, source.source_id)) is not None:
+        if _has_charges(man, source.source_id):
             found[source.source_id] = source
     return found
 

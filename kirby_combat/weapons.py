@@ -270,7 +270,6 @@ def real_attack_sources(session: "CombatSession", combatant) -> list[MoneyAttack
     real objects (`ending.predates_gear_economy`): nothing. A Real Weapon
     anywhere in or under a top-level purchase makes that purchase a source.
     """
-    from kirby_combat.ammunition import is_real_weapon
     from kirby_combat.ending import is_money_fight, predates_gear_economy, real_objects_on
 
     if predates_gear_economy(session):
@@ -279,11 +278,40 @@ def real_attack_sources(session: "CombatSession", combatant) -> list[MoneyAttack
     if is_money_fight(session):
         out.extend(money_attack_sources(combatant))
     if real_objects_on(session):
-        out.extend(_attack_sources(
-            combatant, "powers", money=False,
-            keep=lambda p: any(is_real_weapon(x)
-                               for x in [p, *_parts_below(p)])))
+        out.extend(w.source for w in real_weapon_sources(combatant))
     return out
+
+
+@dataclass(frozen=True)
+class RealWeaponSource:
+    """One points-bought Real Weapon and whether it holds ammunition."""
+
+    source: MoneyAttackSource
+    #: It has Charges (`charges.charge_pool`): a clip goes in it. A blade has none.
+    charged: bool
+
+
+def _has_charges(man, source_id: str) -> bool:
+    """Whether his top-level purchase ``source_id`` has a Charges supply: the
+    one test for `RealWeaponSource.charged` and `ammunition._charged_sources`."""
+    from kirby_combat.charges import charge_pool
+    from kirby_combat.grips import purchase_of
+
+    return charge_pool(purchase_of(man, source_id)) is not None
+
+
+def real_weapon_sources(combatant) -> tuple[RealWeaponSource, ...]:
+    """His Real Weapons (6E2 p.200) read off his build, with no fight: every
+    top-level points purchase with a Real Weapon in or under it, as
+    `real_attack_sources` lists them when the fight tracks real objects. A
+    framework is one source, under the framework's id."""
+    from kirby_combat.ammunition import is_real_weapon
+
+    sources = _attack_sources(
+        combatant, "powers", money=False,
+        keep=lambda p: any(is_real_weapon(x) for x in [p, *_parts_below(p)]))
+    return tuple(RealWeaponSource(s, _has_charges(combatant, s.source_id))
+                 for s in sources)
 
 
 def _attack_sources(combatant, section: str, *, money: bool,
@@ -615,7 +643,7 @@ def knock_away(session: "CombatSession", weapon: Weapon, *, attacker_id: str,
 __all__ = [
     "ACCESSIBLE_FOCI", "DISARMED", "TAKEN", "PICKED_UP",
     "Weapon", "OnGround", "InHand", "WeaponsInPlay",
-    "MoneyAttackSource", "accessible_foci", "money_attack_sources", "real_attack_sources", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
+    "MoneyAttackSource", "accessible_foci", "money_attack_sources", "real_attack_sources", "RealWeaponSource", "real_weapon_sources", "money_weapons", "locations", "out_of_hand_ids", "weapons_in_play",
     "find_weapon", "holder_of", "on_ground", "ground_position", "move_weapon",
     "disarm_contest", "wrench_contest", "disarm_landing", "knock_away",
     "str_body",
