@@ -12,10 +12,12 @@ JUDGEMENT: only when his own Phase has nothing better to do (a man who can
 attack, attacks: this sits below every attacking tactic), and only to an ally
 whose gun of the clip's calibre is empty (`ammunition.gun_is_dry`): a clip
 that fits no empty gun is not help, and a loaded ally does not need it.
+An ally with ANY dry gun of that calibre qualifies, even if he also holds a
+loaded one of it.
 """
 from __future__ import annotations
 
-from kirby_combat.ammunition import HAND_CLIP, gun_is_dry
+from kirby_combat.ammunition import HAND_CLIP, gun_is_dry, hand_clip_parts
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
 
@@ -54,7 +56,7 @@ class ShareAmmunition(Tactic):
         for offer in situation.clip_offers:
             if offer.kind != HAND_CLIP:
                 continue
-            found = held.get(offer.action_id.split(":")[1])
+            found = held.get(hand_clip_parts(offer.action_id)[0])
             if found is not None and gun_is_dry(session, offer.target_id, found[0].calibre):
                 return offer
         return None

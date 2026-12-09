@@ -55,7 +55,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from kirby_combat.ammunition import CLIP_MOVES, HAND_CLIP, PICK_UP_CLIP, TAKE_CLIPS, UNLOAD
+from kirby_combat.ammunition import CLIP_MOVES, HAND_CLIP, hand_clip_id, hand_clip_parts, PICK_UP_CLIP, TAKE_CLIPS, UNLOAD
 from kirby_combat.loop.registry import ResolvedAction, UnresolvableAction, _events_since, resolves
 
 KINDS = frozenset(CLIP_MOVES)
@@ -175,7 +175,7 @@ def _hand_offers(session, actor) -> list:
         theirs = guns_on(session, other)
         for clip in mine:
             out.append(LegalAction(
-                action_id=f"{HAND_CLIP}:{clip.clip_id}:{other}", kind=HAND_CLIP,
+                action_id=hand_clip_id(clip.clip_id, other), kind=HAND_CLIP,
                 target_id=other, power_xmlid=None, power_name=None,
                 summary=(f"Hand {_name(session, other)} a {clip.calibre.name} clip of "
                          f"{clip.rounds} rounds --- {_fitting(theirs, [clip], 'his')}; "
@@ -283,7 +283,7 @@ def _resolve_clip_move(session, actor, action, *, template, roller) -> ResolvedA
         ids = tuple(cid for cid, (_, p) in clips(session).items() if p == Carried(rest))
         to = Carried(actor.id)
     elif action.kind == HAND_CLIP:
-        clip_id, other = rest.rsplit(":", 1)
+        clip_id, other = hand_clip_parts(action.action_id)
         ids, to = (clip_id,), Carried(other)
     else:
         owner, weapon = rest.split(":", 1)

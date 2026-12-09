@@ -518,6 +518,22 @@ TAKE_CLIPS, HAND_CLIP, PICK_UP_CLIP, UNLOAD = "take_clips", "hand_clip", "pick_u
 CLIP_MOVES = (TAKE_CLIPS, HAND_CLIP, PICK_UP_CLIP, UNLOAD)
 
 
+def hand_clip_id(clip_id: str, recipient_id: str) -> str:
+    """The action id of a `hand_clip` offer: ``hand_clip:<clip>:<recipient>``.
+    The one place it is built (`actions.clip_offers`); `hand_clip_parts` reads it."""
+    return f"{HAND_CLIP}:{clip_id}:{recipient_id}"
+
+
+def hand_clip_parts(action_id: str) -> tuple[str, str]:
+    """``(clip id, recipient id)`` of a `hand_clip` action id. The recipient
+    is the last field (a clip id may not hold one, as `Clip` refuses ':')."""
+    head, rest = action_id.split(":", 1)
+    if head != HAND_CLIP:
+        raise ValueError(f"{action_id!r} is not a {HAND_CLIP} action id")
+    clip_id, recipient = rest.rsplit(":", 1)
+    return clip_id, recipient
+
+
 def _move(found: dict, event: Any) -> None:
     """Clips moved by one man (`ClipsMoved`). Each clip must be in the fight
     and where the move says it comes from, and go where the move says:

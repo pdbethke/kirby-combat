@@ -84,8 +84,45 @@ def test_no_hand_off_of_the_wrong_calibre():
 
 
 def test_a_gun_with_no_clip_loaded_is_dry():
-    from kirby_combat.ammunition import _guns_held
+    """A clip gun of the calibre with NO clip loaded (unloaded by hand) is dry."""
+    from kirby_combat.ammunition import loaded_clip
+    from tests.test_clip_moves import _offer, _resolve
 
     s = _lot(dry=False)
-    assert not gun_is_dry(s, "doc", COLT), "doc has no gun at all"
-    assert _guns_held(s, "deputy")
+    gid = _source(s, "deputy", "Peacemaker")
+    assert loaded_clip(s, "deputy", gid) is not None and not gun_is_dry(s, "deputy", COLT)
+    # the deputy takes the load out of his own gun, by the loop's own offer
+    s = _resolve(s, _offer(s, f"unload:deputy:{gid}", "deputy"), "deputy")
+    assert loaded_clip(s.session, "deputy", gid) is None
+    assert gun_is_dry(s.session, "deputy", COLT)
+
+
+def test_a_gunless_man_is_not_dry():
+    assert not gun_is_dry(_lot(dry=False), "doc", COLT)
+
+
+def test_the_qualifying_offer_is_chosen_not_the_first():
+    """Two allies, hand_clip offers to both: the first (a loaded ally) does not
+    qualify, the dry one does."""
+    doc = gunman("doc")
+    loaded = gunman("a_loaded", _real_gun("p1", "Peacemaker", ONE))
+    dry = gunman("b_dry", _real_gun("p2", "Peacemaker", ONE))
+    cowboy = gunman("cowboy", side="b")
+    pos = {"doc": Position(10, 10, 0), "a_loaded": Position(11, 10, 0),
+           "b_dry": Position(10, 11, 0), "cowboy": Position(10, 35, 0)}
+    s = _session(doc, loaded, dry, cowboy, positions=pos)
+    for who in ("a_loaded", "b_dry"):
+        s = state_calibres(s, who, (WeaponCalibre(_source(s, who, "Peacemaker"), COLT),))
+    s = issue_clips(carry_clips(s, "doc", (SPARE,)))
+    s = _fire(s, "b_dry", "Peacemaker")
+    offers = [a.action_id for a in _situation_for(s, "doc").menu if a.kind == HAND_CLIP]
+    assert offers == ["hand_clip:spare:a_loaded", "hand_clip:spare:b_dry"]
+    assert _choose(s) == "hand_clip:spare:b_dry"
+
+
+def test_hand_clip_id_round_trips():
+    from kirby_combat.ammunition import hand_clip_id, hand_clip_parts
+
+    assert hand_clip_parts(hand_clip_id("c1", "deputy")) == ("c1", "deputy")
+    with pytest.raises(ValueError):
+        hand_clip_parts("take_clips:x")
