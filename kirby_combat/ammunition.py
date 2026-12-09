@@ -602,6 +602,43 @@ def gun_is_dry(session: Any, holder_id: str, calibre: Calibre) -> bool:
                for owner, weapon in _guns_held(session, holder_id))
 
 
+def _held_ammunition(session: Any, holder_id: str):
+    """``(in his hand?, what is left in it)`` for each ammunition-limited
+    weapon ``holder_id`` carries, in hand or holster (`charges.ammunition_of`:
+    one count for clip guns and Charges weapons, 6E1 p.332, p.369). A weapon
+    nothing limits has no count and is left out; one lying on the ground is
+    not his."""
+    from kirby_combat.charges import ammunition_of
+    from kirby_combat.grips import holstered_weapon_ids, purchase_of
+    from kirby_combat.weapons import InHand, accessible_foci, locations
+
+    where = locations(session)
+    holstered = holstered_weapon_ids(session, holder_id)
+    for owner in session.combatants.values():
+        for w in accessible_foci(owner):
+            if where.get((w.owner_id, w.weapon_id), InHand(w.owner_id)) != InHand(holder_id):
+                continue
+            left = ammunition_of(session, w.owner_id, purchase_of(owner, w.weapon_id))
+            if left is not None:
+                yield w.weapon_id not in holstered, left
+
+
+def holds_an_empty_gun(session: Any, holder_id: str) -> bool:
+    """Whether ``holder_id`` carries a gun, in hand or holster, with no shots
+    left in it: a clip gun whose clip is out or spent, or a Charges weapon
+    whose Charges are used. THE QUESTION `rearm` asks first: having no attack
+    on the menu is not being out of ammunition (a flinching man, 6E2 p.108, a
+    man held, a man with nobody to shoot has none either)."""
+    return any(left.left == 0 for _, left in _held_ammunition(session, holder_id))
+
+
+def holds_a_loaded_gun_in_hand(session: Any, holder_id: str) -> bool:
+    """Whether a gun in ``holder_id``'s hands (not its holster) has shots
+    left. A man with one needs no other gun drawn (6E1 p.76)."""
+    return any(in_hand and left.left > 0
+               for in_hand, left in _held_ammunition(session, holder_id))
+
+
 def gun_name(session: Any, owner_id: str, weapon_id: str) -> str:
     """What an offer calls a clip gun: its purchase's name (HD's NAME),
     else its alias, else its id (an unnamed purchase has nothing else)."""
@@ -638,6 +675,8 @@ def offer_fits_a_gun(session: Any, holder_id: str, offer: Any) -> bool:
         yielded = [found[0]] if found else []
     elif offer.kind == UNLOAD:
         owner, weapon = offer.action_id.removeprefix(f"{UNLOAD}:").rsplit(":", 1)
+        if (owner, weapon) in _guns_held(session, holder_id):
+            return False        # rounds already his, in a gun he holds: nothing gained
         load = loaded_clip(session, owner, weapon)
         yielded = [load] if load else []
     else:
@@ -886,6 +925,8 @@ __all__ = [
     "gun_is_dry",
     "gun_name",
     "guns_on",
+    "holds_a_loaded_gun_in_hand",
+    "holds_an_empty_gun",
     "is_real_weapon",
     "issue_clips",
     "loaded_clip",

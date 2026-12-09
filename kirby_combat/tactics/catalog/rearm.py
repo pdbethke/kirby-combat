@@ -6,6 +6,12 @@ O.K. Corral and spent the rest of the fight hiding and dodging with a Colt
 in its holster (2026-11-27). `reload` and `holster` made the actions exist;
 this is the doctrine that takes them.
 
+THE SECOND DEFECT (2026-12-08). It applied to any man with no ranged offer, so
+a wounded Cowboy, flinching with rounds left (6E2 p.108), unloaded his own gun
+and reloaded it. It now applies only to a man holding a gun with no shots left
+(`ammunition.holds_an_empty_gun`), and a scavenged `unload` never names a gun he
+holds (`ammunition.offer_fits_a_gun`).
+
 THE RULES behind each step: changing Clips is a Full Phase (6E1 p.369), a
 Half Phase on a made Fast Draw roll (6E1 p.76); drawing a weapon is a Half
 Phase, a Zero Phase with Fast Draw (6E1 p.76); dropping one is a Zero Phase
@@ -26,7 +32,10 @@ hand now.
 """
 from __future__ import annotations
 
-from kirby_combat.ammunition import PICK_UP_CLIP, TAKE_CLIPS, UNLOAD, offer_fits_a_gun
+from kirby_combat.ammunition import (
+    PICK_UP_CLIP, TAKE_CLIPS, UNLOAD, holds_a_loaded_gun_in_hand, holds_an_empty_gun,
+    offer_fits_a_gun,
+)
 from kirby_combat.tactics.base import Basis, Plan, PlanStep, Situation, Tactic
 from kirby_combat.tactics.library import register
 
@@ -68,6 +77,20 @@ class Rearm(Tactic):
         kinds = set(situation.menu_kinds)
         if situation.has_ranged_offer:
             return False                    # something still fires; a punch is not a gun
+        # AND A GUN MUST BE OUT OF SHOTS. No attack on the menu is not enough: a
+        # flinching man (6E2 p.108), a held man, a man with no target has none
+        # with a full clip, and rearming him unloaded his own gun (O.K. Corral,
+        # 2026-12-08). Rearm is for a man holding an empty gun, or one with no
+        # loaded gun in his hands who can draw one from its holster (a flinching
+        # man's menu has no draw: 6E2 p.108). Without a session nothing says so.
+        session = getattr(situation, "session", None)
+        if session is None:
+            return False
+        empty = holds_an_empty_gun(session, situation.actor.id)
+        can_draw = bool(kinds & {"draw_weapon", "fast_draw_weapon"}) \
+            and not holds_a_loaded_gun_in_hand(session, situation.actor.id)
+        if not (empty or can_draw):
+            return False
         return bool(self._steps(situation, kinds))
 
     def _steps(self, situation: Situation, kinds: set) -> list[str]:
