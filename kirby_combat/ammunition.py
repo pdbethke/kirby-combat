@@ -589,6 +589,30 @@ def fits(guns: Iterable[tuple[str, Calibre]], calibre: Calibre, whose: str) -> s
             else f"fits none of {whose} guns")
 
 
+def offer_fits_a_gun(session: Any, holder_id: str, offer: Any) -> bool:
+    """Whether the clip move ``offer`` (a `take_clips`, `pick_up_clip` or
+    `unload` on his menu) would hand ``holder_id`` a clip with rounds in it
+    of a calibre one of his own guns (`guns_on`) takes. Any clip may be moved
+    whatever it fits (spec, CALL), so the menu offers them all; this is what
+    a doctrine that scavenges asks first (Peter: ammunition is scavenged "if
+    the calibre fits"). A `take_clips` yields every clip the downed man
+    carries: one that fits is enough. Any other kind yields none."""
+    mine = {calibre for _, calibre in guns_on(session, holder_id)}
+    if offer.kind == TAKE_CLIPS:
+        yielded = [c for c, place in clips(session).values()
+                   if place == Carried(offer.target_id)]
+    elif offer.kind == PICK_UP_CLIP:
+        found = clips(session).get(offer.action_id.removeprefix(f"{PICK_UP_CLIP}:"))
+        yielded = [found[0]] if found else []
+    elif offer.kind == UNLOAD:
+        owner, weapon = offer.action_id.removeprefix(f"{UNLOAD}:").rsplit(":", 1)
+        load = loaded_clip(session, owner, weapon)
+        yielded = [load] if load else []
+    else:
+        return False
+    return any(c.rounds and c.calibre in mine for c in yielded)
+
+
 def _gun_capacity(session: Any, owner_id: str, weapon_id: str) -> int:
     """What the gun holds: the capacity its clip was issued at."""
     return clip_guns(session)[(owner_id, weapon_id)]

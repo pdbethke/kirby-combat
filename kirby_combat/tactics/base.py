@@ -92,6 +92,10 @@ class Situation:
     #: Whether any offer on his menu is a ranged attack: what `rearm` asks to
     #: tell an empty gun from a man still armed (a punch is not a gun).
     has_ranged_offer: bool = False
+    #: The clip-move offers (`ammunition.CLIP_MOVES`) on his menu, whole: what
+    #: `rearm` reads to scavenge only a clip that fits one of his guns. Empty
+    #: means none are offered (or the caller built no menu).
+    clip_offers: tuple = ()
     #: `(kind, target_id)` for every offer on his menu that names a man:
     #: WHOM each kind can reach this Phase. `close_and_strike` aims its
     #: strike at the most dangerous man a strike is offered against, rather

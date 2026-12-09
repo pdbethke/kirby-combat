@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
+from kirby_combat.ammunition import CLIP_MOVES
 from kirby_combat.enumeration import LegalAction
 from kirby_combat.roles import classify_role
 from kirby_combat.complications import complications_of
@@ -323,6 +324,7 @@ class PhaseSituation:
                                  for a in self.menu),
             menu_targets=frozenset((a.kind, a.target_id) for a in self.menu
                                    if a.target_id is not None),
+            clip_offers=tuple(a for a in self.menu if a.kind in CLIP_MOVES),
             # Two tactics have read these since the day tactics existed and
             # the loop never filled them, so `bait_enraged` and
             # `exploit_susceptibility` have never once fired in a

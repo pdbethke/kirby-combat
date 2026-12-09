@@ -12,7 +12,8 @@ Phase, a Zero Phase with Fast Draw (6E1 p.76); dropping one is a Zero Phase
 Action (Peter's ruling, 2026-11-27).
 
 CLIP MOVES (realistic ammunition, kirby-combat 0.47.0; clips are 6E1 p.369):
-with no spare clip and no other gun to draw, a man scavenges, in this order:
+with no spare clip and no other gun to draw, a man scavenges, in this order,
+and only a clip that fits one of his own guns ("if the calibre fits"):
 take the clips off a downed man in reach, pick one up off the ground, or take
 the load out of a gun that is not his. A loaded holstered gun is quicker than
 any of that, so a draw always wins over scavenging. The timings of the three
@@ -72,15 +73,42 @@ class Rearm(Tactic):
     def _steps(self, situation: Situation, kinds: set) -> list[str]:
         out = [k for k in _RELOAD_OR_DRAW if k in kinds]
         if not out:
-            out = [k for k in _SCAVENGE if k in kinds]
+            out = self._scavenge(situation)
         # Let the empty gun fall only to free a hand for another (ruling-free
         # judgement: dropping with nothing to draw is a gun thrown away).
         if "drop_weapon" in kinds and _has_another_gun(situation) and not out:
             out.append("drop_weapon")
         return out
 
+    @staticmethod
+    def _worth_taking(situation: Situation) -> list:
+        """The clip-move offers worth a Half Phase: on his menu, and the clip
+        each would yield fits one of his own guns (`ammunition.
+        offer_fits_a_gun`), in `_SCAVENGE` order."""
+        from kirby_combat.ammunition import offer_fits_a_gun
+
+        session = getattr(situation, "session", None)
+        if session is None:
+            return []              # nothing to read the clips off: no scavenging
+        worth = [o for o in situation.clip_offers
+                 if o.kind in _SCAVENGE and offer_fits_a_gun(session, situation.actor.id, o)]
+        return sorted(worth, key=lambda o: _SCAVENGE.index(o.kind))
+
+    def _scavenge(self, situation: Situation) -> list[str]:
+        return list(dict.fromkeys(o.kind for o in self._worth_taking(situation)))
+
     def execute(self, situation: Situation) -> Plan:
         order = self._steps(situation, set(situation.menu_kinds))
         return Plan(tactic_name=self.name,
                     rationale="nothing in your hands can fire: " + ", then ".join(order),
-                    steps=[PlanStep(kind=k) for k in order])
+                    steps=[PlanStep(kind=k, target_id=self._victim(situation, k))
+                           for k in order])
+
+    def _victim(self, situation: Situation, kind: str) -> str | None:
+        """Whose clips to take: the downed man whose clips fit, so the chooser
+        cannot take the first man's that do not. The other clip moves name
+        no man on the menu."""
+        if kind != TAKE_CLIPS:
+            return None
+        return next((o.target_id for o in self._worth_taking(situation)
+                     if o.kind == kind), None)
