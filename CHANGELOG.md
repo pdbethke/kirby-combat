@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.47.1 — 2026-12-08
+
+**Rearm learns the clip moves, and a man with a spare clip hands it to a dry ally.** 0.47.0 made clips things in the fight (`take_clips`, `pick_up_clip`, `unload`, `hand_clip`) but no tactic used them, so a dry man still dropped his gun. No event, schema or format change; `kirby_combat/schema/events.json` differs only in its version stamp.
+
+### What changes
+- **`rearm` takes, picks up and unloads clips.** Order: reload / fast_reload first, then a draw (a holstered loaded gun is quicker than scavenging), then the clip moves `take_clips` -> `pick_up_clip` -> `unload`, only when neither a reload nor a draw is on the menu, then `drop_weapon` as before. It scavenges only a clip that fits one of his own guns (`ammunition.offer_fits_a_gun`); a plan step names the exact clip offer.
+- **`share_ammunition`** (new tactic, priority 29): a man carrying a clip hands it (`hand_clip`) to an ally whose gun of that calibre is dry (`ammunition.gun_is_dry`). Priority 29 is below every tactic that attacks (`coordinated_focus_fire` 30 and up) and above `presence_attack_demoralize` 25.
+- **`weapon_groups.wf_vocabulary()`**: the sorted WF adder XMLIDs the template defines, i.e. the groups a GM may state. `check_statement` now validates through it, so a list shown to a caller and the engine's refusal are one source.
+- **`weapons.real_weapon_sources(combatant)`** and the **`weapons.RealWeaponSource`** value (`source`, `charged`): the points-bought Real Weapons a man carries and whether each has Charges (a blade has none), read with no fight in hand. What a caller needs to know which Real Weapons must state a calibre or only a WF group.
+- **`ammunition.offer_fits_a_gun(session, holder_id, offer)`** and **`ammunition.gun_is_dry(session, holder_id, calibre)`**: the two questions the tactics above ask. **`ammunition.hand_clip_id(clip_id, recipient_id)`** / **`hand_clip_parts(action_id)`** build and read a `hand_clip` offer's action id, so nothing parses it by hand.
+- **`PlanStep.action_id`**: a tactic's step can name the exact offer (which clip); the chooser honours it before `target_id`, and skips the step if that offer is not on the menu (legality wins, as for a missing target).
+- **`Situation.clip_offers`**: the clip-move offers (`ammunition.CLIP_MOVES`) on his menu, whole; empty when none are offered or the caller built no menu.
+
+### Calls for Peter to check
+- **Rearm order**: reload, then draw, then take / pick up / unload, then drop. Cost if wrong: a man scavenges before drawing a holstered gun, or the reverse.
+- **`share_ammunition` priority 29**: it outranks demoralising but never a tactic that attacks.
+- As in 0.47.0, the Half Phase cost of `take_clips`, `pick_up_clip`, `hand_clip` and `unload` is a call, not the book's. The book gives the reload itself (6E1 p.369 for clips; a Half Phase with a made Fast Draw, 6E1 p.76) and picking up (6E2 p.60).
+
+### Benchmark
+`examples/the_ok_corral.py` is unchanged: **19 phases, Earps win, `{'Earps': 4}`**.
+
 ## 0.47.0 — 2026-12-08
 
 **A clip is a thing in the fight: it has a calibre, a round count and a place, and it can be taken off a downed man, handed to an ally, picked up or placed by the GM.** At the O.K. Corral (qwen4 seat, seed 1, 2026-12-07) Doc Holliday dropped an empty shotgun, drew his Colt, then picked the shotgun back up. 0.46.0 made the offers state what is left; Peter then ruled what an empty gun is worth (2026-12-07/08, spec `kirby/docs/superpowers/specs/2026-12-08-realistic-ammunition-design.md`). kirby-combat has no dependency on kirby-arsenal; a caller that fights arsenal guns needs kirby-arsenal at or after the release that adds `Spec.cartridge` (kirby-arsenal 0.3.0), to state their calibres.
