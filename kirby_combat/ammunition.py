@@ -825,7 +825,7 @@ def spare_clips(session: Any, holder_id: str, calibre: Calibre) -> int:
 
 
 def carry_clips(session: CombatSession, combatant_id: str,
-                clips: tuple[Clip, ...]) -> CombatSession:  # noqa: F811 (shadows the fold, by name)
+                clips: tuple[Clip, ...]) -> CombatSession:
     """State clips on ``combatant_id``'s person, as the fight starts."""
     from kirby_combat.session.events import ClipsCarried
 
@@ -834,7 +834,7 @@ def carry_clips(session: CombatSession, combatant_id: str,
 
 
 def place_clips(session: CombatSession, clips: tuple[Clip, ...],
-                position: Position | None) -> CombatSession:  # noqa: F811
+                position: Position | None) -> CombatSession:
     """State clips lying at ``position`` as the fight starts."""
     from kirby_combat.session.events import ClipsPlaced
 
@@ -842,13 +842,42 @@ def place_clips(session: CombatSession, clips: tuple[Clip, ...],
                              position=position)
 
 
-__all__ = ["CLIP_MOVES", "Calibre", "CalibreMissing", "CalibreWrong", "Carried", "Clip",
-           "ClipOnGround", "ClipWrong", "ClipsNotIssued", "InGun", "PlacedClip", "WeaponCalibre",
-           "calibre_of", "carry_clips", "check_calibres", "check_clip_event",
-           "check_clips_issued",
-           "check_clip_use",
-           "check_statement", "clip_guns", "clips", "clips_issued", "fight_calibres", "fits",
-           "gun_is_dry", "gun_name", "guns_on",
-           "is_real_weapon", "issue_clips", "loaded_clip", "place_clips",
-           "real_object", "rounds_left", "spare_clips", "state_calibres",
-           "stated_calibres", "usable_by_another"]
+__all__ = [
+    "CLIP_MOVES",
+    "Calibre",
+    "CalibreMissing",
+    "CalibreWrong",
+    "Carried",
+    "Clip",
+    "ClipOnGround",
+    "ClipWrong",
+    "ClipsNotIssued",
+    "InGun",
+    "PlacedClip",
+    "WeaponCalibre",
+    "calibre_of",
+    "carry_clips",
+    "check_calibres",
+    "check_clip_event",
+    "check_clip_use",
+    "check_clips_issued",
+    "check_statement",
+    "clip_guns",
+    "clips",
+    "clips_issued",
+    "fight_calibres",
+    "fits",
+    "gun_is_dry",
+    "gun_name",
+    "guns_on",
+    "is_real_weapon",
+    "issue_clips",
+    "loaded_clip",
+    "place_clips",
+    "real_object",
+    "rounds_left",
+    "spare_clips",
+    "state_calibres",
+    "stated_calibres",
+    "usable_by_another",
+]

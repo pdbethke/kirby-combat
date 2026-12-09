@@ -7,7 +7,12 @@ import pytest
 from kirby_world.scene import Position
 
 from kirby_combat.ammunition import (
-    HAND_CLIP, Clip, WeaponCalibre, carry_clips, gun_is_dry, issue_clips,
+    HAND_CLIP,
+    Clip,
+    WeaponCalibre,
+    carry_clips,
+    gun_is_dry,
+    issue_clips,
     state_calibres,
 )
 from kirby_combat.loop.chooser import TacticChooser
@@ -29,7 +34,10 @@ def _choose(session):
     return TacticChooser().choose(_situation_for(session, "doc"))
 
 
-def _lot(*, spare=Clip("spare", COLT, 1, 1), dry=True, doc_gun=False, cowboy_at=None,
+SPARE = Clip("spare", COLT, 1, 1)
+
+
+def _lot(*, spare=SPARE, dry=True, doc_gun=False, cowboy_at=None,
          cowboy_gun=False):
     """doc (side a) carries ``spare``; his deputy has a one-shot gun, fired
     empty when ``dry``; a cowboy (side b) stands far off. doc has no gun
