@@ -94,6 +94,15 @@ def wf_template() -> Any:
     return found
 
 
+def wf_vocabulary() -> tuple[str, ...]:
+    """Every WF adder XMLID the template defines, sorted: the groups a GM may
+    state. `check_statement` validates against this same function, so a list
+    shown to a caller and the engine's refusal cannot disagree."""
+    from kirby_cost.engine.familiarity import wf_xmlids
+
+    return tuple(sorted(wf_xmlids(wf_template())))
+
+
 def check_statement(session: CombatSession, combatant_id: str,
                     groups: Iterable[WeaponGroup]) -> None:
     """Refuse a statement the fight cannot accept: one in a POINTS fight
@@ -102,8 +111,6 @@ def check_statement(session: CombatSession, combatant_id: str,
     stated twice, or a statement that leaves any of his money weapons out
     (a statement is made once, so a partial one could never be completed).
     Raises `WeaponGroupWrong`."""
-    from kirby_cost.engine.familiarity import wf_xmlids
-
     from kirby_combat.ending import is_money_fight, real_objects_on
     from kirby_combat.weapons import real_attack_sources
 
@@ -114,7 +121,7 @@ def check_statement(session: CombatSession, combatant_id: str,
             "for Real Weapons, in a fight that tracks real objects")
     mine = {s.source_id: s
             for s in real_attack_sources(session, session.combatants[combatant_id])}
-    known = wf_xmlids(wf_template())
+    known = set(wf_vocabulary())
     seen: set[str] = set()
     for group in groups:
         if group.weapon_id not in mine:
@@ -202,4 +209,4 @@ def check_weapon_groups(session: CombatSession) -> None:
 
 __all__ = ["WeaponGroup", "WeaponGroupMissing", "WeaponGroupWrong",
            "check_weapon_groups", "group_of", "state_weapon_groups",
-           "stated_groups", "wf_template"]
+           "stated_groups", "wf_template", "wf_vocabulary"]
