@@ -558,16 +558,32 @@ def _move(found: dict, event: Any) -> None:
         found[cid] = (found[cid][0], to)
 
 
-def guns_on(session: Any, holder_id: str) -> tuple[tuple[str, Calibre], ...]:
-    """``(name, calibre)`` of each clip gun on ``holder_id``: in his hand or
-    his holster (`weapons.locations`; a gun never moved is its owner's),
-    his own or one he picked up. What a clip offer says a clip fits."""
+def _guns_held(session: Any, holder_id: str) -> tuple[tuple[str, str], ...]:
+    """``(owner id, weapon id)`` of each clip gun on ``holder_id``: in his
+    hand or his holster (`weapons.locations`; a gun never moved is its
+    owner's), his own or one he picked up."""
     from kirby_combat.weapons import InHand, locations
 
     where = locations(session)
-    return tuple((gun_name(session, owner, weapon), calibre_of(session, owner, weapon))
-                 for owner, weapon in clip_guns(session)
+    return tuple((owner, weapon) for owner, weapon in clip_guns(session)
                  if where.get((owner, weapon), InHand(owner)) == InHand(holder_id))
+
+
+def guns_on(session: Any, holder_id: str) -> tuple[tuple[str, Calibre], ...]:
+    """``(name, calibre)`` of each clip gun on ``holder_id`` (`_guns_held`).
+    What a clip offer says a clip fits."""
+    return tuple((gun_name(session, owner, weapon), calibre_of(session, owner, weapon))
+                 for owner, weapon in _guns_held(session, holder_id))
+
+
+def gun_is_dry(session: Any, holder_id: str, calibre: Calibre) -> bool:
+    """Whether ``holder_id`` has a clip gun of ``calibre`` with no rounds in
+    it: no clip loaded, or a loaded clip with none left (`rounds_left`).
+    What a man handing him a clip asks first. False when he has no such gun
+    (a clip that fits nothing of his is no help)."""
+    return any(calibre_of(session, owner, weapon) == calibre
+               and rounds_left(session, owner, weapon) == 0
+               for owner, weapon in _guns_held(session, holder_id))
 
 
 def gun_name(session: Any, owner_id: str, weapon_id: str) -> str:
@@ -832,7 +848,7 @@ __all__ = ["CLIP_MOVES", "Calibre", "CalibreMissing", "CalibreWrong", "Carried",
            "check_clips_issued",
            "check_clip_use",
            "check_statement", "clip_guns", "clips", "clips_issued", "fight_calibres", "fits",
-           "gun_name", "guns_on",
+           "gun_is_dry", "gun_name", "guns_on",
            "is_real_weapon", "issue_clips", "loaded_clip", "place_clips",
            "real_object", "rounds_left", "spare_clips", "state_calibres",
            "stated_calibres", "usable_by_another"]

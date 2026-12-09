@@ -26,6 +26,7 @@ from kirby_combat.tactics.catalog import (
     stand_and_take_it,
     abort_or_stand,
     rearm,
+    share_ammunition,
     take_cover_when_hurt,
     # Disarming --- the Earps' stated objective, which no tactic served
     disarm_the_armed,
@@ -69,6 +70,7 @@ __all__ = [
     "stand_and_take_it",
     "abort_or_stand",
     "rearm",
+    "share_ammunition",
     "take_cover_when_hurt",
     "withdraw_when_outmatched",
 ]
