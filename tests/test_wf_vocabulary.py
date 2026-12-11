@@ -7,9 +7,11 @@ import pytest
 
 from kirby_combat import weapon_groups
 from kirby_combat.weapon_groups import wf_vocabulary
+from tests.corpus import require_template
 
 
 def test_vocabulary_is_a_sorted_tuple_of_strings():
+    require_template()  # the vocabulary is read from the licensed template
     vocab = wf_vocabulary()
     assert isinstance(vocab, tuple) and vocab
     assert all(isinstance(x, str) and x for x in vocab)
@@ -23,6 +25,7 @@ def test_vocabulary_is_in_all():
 def test_check_statement_reads_the_vocabulary(monkeypatch):
     """The engine's refusal and the published list are one source: emptying
     the vocabulary makes every group unknown."""
+    require_template()  # the vocabulary is read from the licensed template
     from types import SimpleNamespace
 
     from kirby_combat import ending, weapons
@@ -39,6 +42,7 @@ def test_check_statement_reads_the_vocabulary(monkeypatch):
 
 
 def test_a_group_outside_the_vocabulary_is_refused(monkeypatch):
+    require_template()  # the vocabulary is read from the licensed template
     from types import SimpleNamespace
 
     from kirby_combat import ending, weapons
