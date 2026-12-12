@@ -79,6 +79,14 @@ CLOSES: Mapping[BodyFact, DeliveryRoute] = {
 #: What a closed breath route is put down to when his build closed it.
 SELF_CONTAINED_BREATHING = "Self-Contained Breathing"
 
+#: The build-object types a GM is offered to rule on by power: purchased powers (a framework's
+#: slots among them), a Compound Power's parts and carried gear. A `Ruling` itself accepts any HD ID
+#: its fight's build has; this is what an editor lists. It moved here from the api's route (plan
+#: 2b-1 R9) so the codex that lists the objects and the service that rules read the engine's word.
+#: They are `ObjectKind` values of kirby-build-store, held as text because the engine imports no
+#: store.
+RULABLE_OBJECT_TYPES: frozenset[str] = frozenset({"power", "sub_power", "equipment"})
+
 _FACTS = frozenset(f.value for f in BodyFact)
 _ROUTES = frozenset(r.value for r in DeliveryRoute)
 
@@ -314,6 +322,7 @@ def ruling_lines(session: CombatSession) -> list[str]:
 
 __all__ = [
     "CLOSES",
+    "RULABLE_OBJECT_TYPES",
     "SELF_CONTAINED_BREATHING",
     "BodyFact",
     "DeliveryRoute",

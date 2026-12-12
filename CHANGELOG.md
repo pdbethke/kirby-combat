@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.47.2 — 2026-12-12
+
+**`RULABLE_OBJECT_TYPES`: the build-object types a GM may rule on by power.** `kirby_combat.rulings.RULABLE_OBJECT_TYPES` is `frozenset({"power", "sub_power", "equipment"})`: purchased powers (a framework's slots among them), a Compound Power's parts and carried gear. It moved here from kirby-api's rulings route (`_POWER_TYPES`) so the codex that lists the objects a GM may pick from and the campaign service that validates the rulings read the engine's own word, beside `Ruling`. No event, schema or format change; `kirby_combat/schema/events.json` differs only in its version stamp.
+
 ## 0.47.1 — 2026-12-08
 
 **Rearm learns the clip moves, and a man with a spare clip hands it to a dry ally.** 0.47.0 made clips things in the fight (`take_clips`, `pick_up_clip`, `unload`, `hand_clip`) but no tactic used them, so a dry man still dropped his gun. No event, schema or format change; `kirby_combat/schema/events.json` differs only in its version stamp.
