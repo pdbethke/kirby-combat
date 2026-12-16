@@ -192,8 +192,8 @@ def test_a_real_build_has_its_combat_levels_found_at_all():
     # OPTIONID, so a doc written today reads "tight" -- but the committed
     # fixture this test loads predates that and reads "single". Pinning
     # either would pin the fixture's age rather than the engine's
-    # behaviour. What the product path actually costs a narrow level is
-    # asserted in `test_the_build_doc_cannot_name_a_framework` below.
+    # behaviour. What a level names through the build doc is
+    # asserted in `test_a_level_names_a_framework_through_the_build_doc` below.
 
 
 def test_a_real_build_names_its_attacks_where_hd_actually_writes_them():
@@ -211,58 +211,33 @@ def test_a_real_build_names_its_attacks_where_hd_actually_writes_them():
     assert "small group of attacks" not in named
 
 
-def test_the_build_doc_cannot_name_a_framework():
-    """JUDGEMENT + the kirby-cost gap, named so it is greppable.
+def test_a_level_names_a_framework_through_the_build_doc():
+    """A narrow Combat Skill Level says which attacks it covers in its NAME
+    or, as HD writes a level bought across a framework, in OPTION_ALIAS
+    ("with Brick Tricks Multipower"). kirby-cost's build doc carried only
+    the NAME until 0.14.0, so such a level arrived naming nothing and
+    reached nothing. PowerLad's HKA is a slot in his Brick Tricks
+    Multipower; his level, reworded to name it, now reaches that slot."""
+    import copy
 
-    A narrow (single / tight / broad) Combat Skill Level says WHICH attacks
-    it covers in one of two places, and only one of them survives the
-    product path. HD writes NAME ("+1 With Punch, Haymaker, and Throw",
-    PowerLad) and OPTION_ALIAS ("with Power Over Light And Heat
-    Multipower", LUMEN-CV1). `kirby_cost.io.build_json` maps `alias` to
-    the skill's own ALIAS ("Combat Skill Levels") and has NO field for
-    OPTION_ALIAS at all.
+    from corpus import require_authored_doc, require_template
+    from kirby_combat.hero_view import HeroCombatant
+    from kirby_combat.resolution.to_hit import _csl_reaches
+    from kirby_cost.io.build_json import build_from_json
 
-    So through `tests/corpus.py` -- build docs, which is what this engine
-    reads and what the product rests on -- a level can only ever name what
-    is in its NAME. A BROAD level bought across a framework names the
-    framework in OPTION_ALIAS and nothing else, so it arrives naming
-    nothing and reaches nothing. **No real build's single/tight/broad CSL
-    reaches a roll through the product path today.**
+    require_template()
+    doc = copy.deepcopy(require_authored_doc("PowerLad"))
+    (csl,) = [o for o in doc["powers"] if o["xmlid"] == "COMBAT_LEVELS"]
+    assert csl["option_alias"] == "with a small group of attacks"
+    csl["name"] = ""
 
-    The engine's behaviour is correct and deliberately narrow: a level that
-    names nothing reaches nothing, so a build loses points rather than
-    gaining reach it did not pay for. Carrying OPTION_ALIAS through
-    `build_json` is a KIRBY-COST change, not an A3 one.
+    def reaches(words):
+        csl["option_alias"] = words
+        lad = HeroCombatant.from_build(build_from_json(doc), id="lad")
+        return _csl_reaches(lad.csls[0], lad.attacks[0])
 
-    Asserted on the raw document so it fails the day kirby-cost carries the
-    field -- at which point `kirby_cost.engine.csl.named_text` already reads it and this
-    test is the notice that the gap closed."""
-    from corpus import require_authored_doc
-
-    doc = require_authored_doc("PowerLad")
-
-    def find(node):
-        if isinstance(node, dict):
-            if str(node.get("xmlid", "")).upper() == "COMBAT_LEVELS":
-                return node
-            for value in node.values():
-                found = find(value)
-                if found is not None:
-                    return found
-        elif isinstance(node, list):
-            for value in node:
-                found = find(value)
-                if found is not None:
-                    return found
-        return None
-
-    csl = find(doc)
-    assert csl is not None, "PowerLad's COMBAT_LEVELS is not in the build doc"
-    assert "option_alias" not in csl, (
-        "build_json now carries OPTION_ALIAS — the product-path gap this "
-        "test records has closed; `kirby_cost.engine.csl.named_text` already reads it, so "
-        "rewrite this test to assert the framework match instead."
-    )
+    assert reaches("with Brick Tricks Multipower")
+    assert not reaches("with a small group of attacks")
 
 
 def test_a_real_builds_level_reaches_only_what_it_names():
@@ -272,9 +247,7 @@ def test_a_real_builds_level_reaches_only_what_it_names():
     level does not reach that power, and should not.
 
     JUDGEMENT, and a known limit: a level that names a MANEUVER cannot
-    reach one today. (The other product-path limit -- a level that names a
-    FRAMEWORK, which is how BROAD levels are written -- is
-    `test_the_build_doc_cannot_name_a_framework` above.) The engine resolves a
+    reach one today. The engine resolves a
     Haymaker or a Throw through a maneuver resolver that carries an attack
     POWER as its damage handle, so there is no "Haymaker" name for
     `_csl_reaches` to match against. A maneuver-aware match is a follow-on;
