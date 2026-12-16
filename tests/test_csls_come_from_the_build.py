@@ -215,7 +215,7 @@ def test_a_level_names_a_framework_through_the_build_doc():
     """A narrow Combat Skill Level says which attacks it covers in its NAME
     or, as HD writes a level bought across a framework, in OPTION_ALIAS
     ("with Brick Tricks Multipower"). kirby-cost's build doc carried only
-    the NAME until 0.14.0, so such a level arrived naming nothing and
+    the NAME up to 0.14.0, so such a level arrived naming nothing and
     reached nothing. PowerLad's HKA is a slot in his Brick Tricks
     Multipower; his level, reworded to name it, now reaches that slot."""
     import copy
