@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.47.3 — 2026-12-16
+
+**A Combat Skill Level bought for a named framework now counts.** Needs kirby-cost 0.15.0, whose build doc keeps a Skill's OPTION_ALIAS ("with Brick Tricks Multipower"). Before, such a level reached the fight naming nothing, so it added nothing to any attack (6E1 p.70). A build doc written by an earlier kirby-cost must be written again to gain this. No code, event or format change here; `kirby_combat/schema/events.json` differs only in its version stamp.
+
 ## 0.47.2 — 2026-12-12
 
 **`RULABLE_OBJECT_TYPES`: the build-object types a GM may rule on by power.** `kirby_combat.rulings.RULABLE_OBJECT_TYPES` is `frozenset({"power", "sub_power", "equipment"})`: purchased powers (a framework's slots among them), a Compound Power's parts and carried gear. It moved here from kirby-api's rulings route (`_POWER_TYPES`) so the codex that lists the objects a GM may pick from and the campaign service that validates the rulings read the engine's own word, beside `Ruling`. No event, schema or format change; `kirby_combat/schema/events.json` differs only in its version stamp.
