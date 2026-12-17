@@ -648,11 +648,15 @@ def _try_attack(power, *, str_for_augmentation: int, hero):
     """The attack a power builds, or None when it is not one that builds.
     ``hero`` is the build he fights from: a melee attack's Reach is his own
     (6E2 p.54) plus its weapon's (`weapon_reach_m`, 6E2 p.201)."""
+    from kirby_combat.talents.dc_talents import with_dc_talents
+
     try:
-        return _build_attack_power(power, str_for_augmentation=str_for_augmentation,
-                                   hero=hero)
+        attack = _weapon_alone(power, str_for_augmentation=str_for_augmentation,
+                               hero=hero)
     except (ValueError, TypeError, AttributeError):
         return None
+    # Outside the net above: a fault reading a Talent is not "no attack".
+    return with_dc_talents(attack, power, hero)
 
 
 @dataclass
@@ -848,7 +852,11 @@ def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
             out.append(a)
             continue
         full = int(a.damage_dice) + delta
-        if full < 0 or (full == 0 and not a.half_die):
+        # Off when ITS OWN dice are gone, whatever his STR or a Weaponmaster
+        # put on top (`AttackPower.unaugmented`).
+        own, half = ((full, a.half_die) if a.unaugmented is None else
+                     (int(a.unaugmented.full) + delta, a.unaugmented.half))
+        if full < 0 or own < 0 or (own == 0 and not half):
             continue
         out.append(replace(a, damage_dice=full))
     return out
@@ -4018,7 +4026,18 @@ class RangeNotStated(LookupError):
     `_try_attack`'s "not an attack" test cannot swallow it."""
 
 
-def _build_attack_power(
+def _build_attack_power(power, *, str_for_augmentation: int, hero) -> AttackPower:
+    """The attack ``power`` makes in his hands: `_weapon_alone`, with his
+    Weaponmaster's Damage Classes on last, after his STR, and any Deadly Blow
+    that covers it noted (6E1 p.113, p.116)."""
+    from kirby_combat.talents.dc_talents import with_dc_talents
+
+    return with_dc_talents(
+        _weapon_alone(power, str_for_augmentation=str_for_augmentation, hero=hero),
+        power, hero)
+
+
+def _weapon_alone(
     power,
     *,
     str_for_augmentation: int,
@@ -4203,7 +4222,7 @@ def _build_attack_power(
     weapon_reach_val = 0.0 if is_ranged else weapon_reach_m(power)
     reach_m_val = 0.0 if is_ranged else _base_reach_m(hero) + weapon_reach_val
 
-    attack = AttackPower(
+    return AttackPower(
         # Identity, so consumers can find this power again without guessing
         # from xmlid + name. See AttackPower.source_id.
         source_id=getattr(power, "id", None),
@@ -4261,8 +4280,3 @@ def _build_attack_power(
         reduced_penetration=reduced_penetration,
         reduced_by_range=reduced_by_range, line_of_sight=line_of_sight,
     )
-    # Weaponmaster's Damage Classes go on last, after his STR, and any Deadly
-    # Blow that covers the weapon is noted (6E1 p.113, p.116).
-    from kirby_combat.talents.dc_talents import with_dc_talents
-
-    return with_dc_talents(attack, power, hero)

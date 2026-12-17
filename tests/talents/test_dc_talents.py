@@ -151,12 +151,13 @@ def test_the_widest_ranged_weaponmaster():
     assert (_dice(man, "Pistol"), _dice(man, "Sword")) == ("3d6K", "1½d6K")
 
 
-def test_an_advantaged_weapon_is_left_alone_and_reported():
+@pytest.mark.parametrize("advantage", [("ARMORPIERCING", 1), ("INCREASEDSTUNMULTIPLIER", 1)])
+def test_an_advantaged_weapon_is_left_alone_and_reported(advantage):
     """Its DCs read another column of the table (6E2 p.97), which this engine
     does not price; a Haymaker and a maneuver refuse it too."""
     from kirby_cost.builder import Pick
 
-    man = _man("m", "a", _weapon("HKA", "Sword", 1, Pick("ARMORPIERCING", 1, None)), _master())
+    man = _man("m", "a", _weapon("HKA", "Sword", 1, Pick(*advantage, None)), _master())
     assert _dice(man, "Sword") == "1½d6K"
     (note,) = dc_talent_notes(_fight(man, _man("foe", "b")), "m")
     assert "Advantage" in note and "6E2 p.97" in note
@@ -281,8 +282,8 @@ def test_aiming_it_at_another_man_takes_it_off_again():
     killer = _killer()
     s = state_deadly_blow(_two_foes(killer), "m", _blow_id(killer), against=("robot",))
     view = _offer(s, "m", "attack", "robot", "Sword")._attack_view
-    again = deadly_blow_against(s, "m", view, "robot")
-    other = deadly_blow_against(s, "m", view, "man")
+    again = deadly_blow_against(s, "m", view, "robot", as_of=None)
+    other = deadly_blow_against(s, "m", view, "man", as_of=None)
     assert (dice_label(again), dice_label(other)) == ("2½d6K", "1½d6K")
 
 
@@ -425,3 +426,71 @@ def test_a_fight_run_and_replayed_agrees():
             and (e.result_payload.get("dice_rolled") or {}).get("damage")]
     assert [len(r["dice_rolled"]["damage"]) for r in rows] == [4]       # 3½d6
     assert parity.divergence(after) == []
+
+
+# -- Found in review ---------------------------------------------------------
+
+def test_a_spread_states_the_dice_it_rolls():
+    killer = _man("m", "a", _weapon("RKA", "Gun", 3), _blow(name="Deadly Blow: RKA"))
+    s = state_deadly_blow(_two_foes(killer), "m", _blow_id(killer), against=("robot",))
+    spread = _offer(s, "m", "spread", "robot", "Gun")
+    assert "(4d6 → 2d6)" in spread.summary
+    assert _rolled(s, spread) == 2
+
+
+def test_a_weapon_built_as_a_compound_goes_by_the_compounds_name():
+    """A sword with parts is one Compound Power (6E1 p.119), in a framework's
+    slot or out of one."""
+    from kirby_cost.io.build_json import build_from_json
+
+    focus = {"xmlid": "FOCUS", "levels": 0, "option_id": "OAF"}
+    hero = build_from_json({
+        "name": "m", "template": "builtIn.Superheroic6E.hdt", "base_points": 400,
+        "disad_points": 0, "experience": 0, "characteristics": [], "skills": [],
+        "perks": [], "martial_arts": [], "disadvantages": [], "equipment": [],
+        "talents": [{"id": "90", "xmlid": "WEAPON_MASTER", "levels": 1,
+                     "name": "Weaponmaster: HKA", "option_id": "VERYLIMITED",
+                     "option_alias": "only with swords"}],
+        "powers": [{"id": "10", "xmlid": "COMPOUNDPOWER", "name": "Sword",
+                    "modifiers": [focus], "sub_powers": [
+                        {"id": "11", "xmlid": "HKA", "name": "Blade", "levels": 1},
+                        {"id": "12", "xmlid": "STRETCHING", "name": "Length", "levels": 1}]}],
+    })
+    man = replace(HeroCombatant.from_build(hero, id="m"), side=Side.named("a"))
+    assert _dice(man, "Blade") == "2d6K"        # 1d6 + 3 DC; the build states no STR
+    assert dc_talent_notes(_fight(man, _man("foe", "b")), "m") == []
+
+
+def test_an_area_weapon_is_reported_whatever_the_table_has_said():
+    from kirby_cost.builder import Pick
+
+    bomb = _weapon("RKA", "Bomb", 2, Pick("AOE", 4, "RADIUS"))
+    killer = _man("m", "a", bomb, _blow(name="Deadly Blow: RKA"))
+    s = _two_foes(killer)
+    for said in (s, state_deadly_blow(s, "m", _blow_id(killer), against=("robot",))):
+        (note,) = dc_talent_notes(said, "m")
+        assert "Bomb" in note and "one damage roll" in note
+
+
+def test_a_fault_reading_a_talent_is_not_a_missing_weapon(monkeypatch):
+    """`_try_attack` reads a ValueError as "not an attack"."""
+    import kirby_combat.talents.dc_talents as dc
+
+    man = _man("m", "a", _weapon(*SWORD), _master())
+
+    def broken(_talent):
+        raise ValueError("broken")
+
+    monkeypatch.setattr(dc, "bought_for", broken)
+    with pytest.raises(ValueError, match="broken"):
+        man.attacks
+
+
+def test_a_weapon_drained_to_nothing_is_off_talent_or_no():
+    """6E1 p.195. The Talent's dice are not the weapon's."""
+    man = _man("m", "a", _weapon("RKA", "Pistol", 2),
+               _master(said=None, name="Weaponmaster", option="ANYRANGED"))
+    (gun,) = [a for a in man.attacks if a.name == "Pistol"]
+    for drained, left in ((1, ["2d6K"]), (2, [])):
+        now = replace(man, state=replace(man.state, adjusted_dice={str(gun.source_id): -drained}))
+        assert [dice_label(a) for a in now.attacks if a.name == "Pistol"] == left

@@ -190,8 +190,9 @@ class AttackPower:
     # SIDEEFFECTS / INCREASEDEND detection across the whole corpus.
     # None for synthetic views (the bare STR strike) that have no source power.
     source_id: int | None = None
-    #: The dice before the wielder's STR was added, or None when `hero_view`
-    #: added no STR (a gun, a Blast, an attack stated by hand). A money
+    #: The dice before the wielder's STR, or his Weaponmaster, was added, or
+    #: None when `hero_view` added neither (a gun, a Blast, an attack stated
+    #: by hand). A money
     #: weapon's STR Minimum (6E2 p.199) lets only the STR above the minimum
     #: add damage, so `money_gear.str_minimum_deltas` re-adds from here.
     #: NONE IS NOT "NO DICE": it means these ARE the dice.

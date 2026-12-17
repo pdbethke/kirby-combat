@@ -178,7 +178,7 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
 
     bystander = session.combatants[cover.other_body]
     # As it strikes HIM: a Deadly Blow is for the man it applies to.
-    power = deadly_blow_against(session, actor.id, action._attack_view, bystander.id)
+    power = deadly_blow_against(session, actor.id, action._attack_view, bystander.id, as_of=None)
     stray = AttackInput(
         attacker=actor, target=bystander, power=power,
         distance_m=_range_to(session, actor, bystander), aim=None,
@@ -3601,7 +3601,7 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
         if current is None or is_down(current):
             continue          # a shot at someone already down is wasted
         # Each shot as it strikes this man (a Deadly Blow may be for one).
-        shot = deadly_blow_against(session, actor.id, power, current.id)
+        shot = deadly_blow_against(session, actor.id, power, current.id, as_of=None)
         attack = AttackInput(
             attacker=session.combatants[actor.id], target=current, power=shot,
             # Each shot pays the Range Modifier a single shot at this man

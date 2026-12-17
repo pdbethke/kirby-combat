@@ -357,7 +357,7 @@ def _resolve_autofire_spray(
 
     first = session.combatants[ids[0]]
     probe = _attack_input(session, actor, first,
-                          deadly_blow_against(session, actor.id, power, first.id),
+                          deadly_blow_against(session, actor.id, power, first.id, as_of=None),
                           roller, template, ocv_modifier=penalty, shots=shots)
     activated = _activation_check(session, probe, roller)
     if activated is not None and not activated["activated"]:
@@ -379,7 +379,7 @@ def _resolve_autofire_spray(
         target = s.combatants[tid]
         attack = (probe if shot == 1 else
                   _attack_input(s, actor, target,
-                                deadly_blow_against(s, actor.id, power, tid),
+                                deadly_blow_against(s, actor.id, power, tid, as_of=None),
                                 roller, template, ocv_modifier=penalty, shots=shots))
         s, result = resolve_attack_in_session(
             s, attack, template, declaration_event_id=decl_id,

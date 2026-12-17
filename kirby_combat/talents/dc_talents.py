@@ -27,14 +27,16 @@ RULINGS (controller, 2026-12-17; Peter to confirm):
   1. The DCs go on after STR, as a Haymaker's do, and are not cut to double
      the weapon's own DCs: 6E2 p.99 gives that as a GM's guideline for every
      method together, and this engine applies it to STR alone.
-  2. An Advantaged weapon (Armor Piercing, Penetrating, Increased STUN
+  2. A weapon whose Advantage this engine cannot price DCs for (Armor Piercing, Penetrating, Increased STUN
      Multiplier, AVAD) gets none: its
      DCs read another column of 6E2 p.97's table, which this engine does not
      price. A Haymaker and a maneuver with a weapon refuse it for the same
      reason (`haymaker.can_haymaker`, `maneuver_effects.weapon_maneuver_power`).
   3. An Area attack gets no Deadly Blow: one damage roll serves everyone in it
      (6E1 p.319), and the Talent may apply to only some of them.
-  4. What the words cannot settle adds nothing and is reported
+  4. HKA or RKA is read by how the weapon is used: an HKA bought with Ranged
+     counts with the RKAs, as the builder's limit has it.
+  5. What the words cannot settle adds nothing and is reported
      (`dc_talent_notes`), as with a Combat Skill Level.
 """
 from __future__ import annotations
@@ -47,9 +49,10 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from kirby_cost.engine.csl import Reach
+from kirby_cost.engine.damage import Dice
 from kirby_cost.engine.talents import (
     DCS_PER_LEVEL, DEADLY_BLOW, WEAPONMASTER, BoughtFor, bought_for,
-    dc_talent_of, weapon_reach, words_of,
+    dc_talent_of, labels_of, weapon_reach, words_of,
 )
 
 from kirby_combat.models import AttackPower, DeadlyBlow
@@ -90,21 +93,24 @@ def _bought_for_this(talent, attack: AttackPower) -> bool:
 
 def _covers(talent, attack: AttackPower, power) -> bool:
     return (_bought_for_this(talent, attack)
-            and weapon_reach(talent, (getattr(power, "name", None),
-                                      attack.framework_name)) is Reach.YES)
+            and weapon_reach(talent, labels_of(power)) is Reach.YES)
 
 
-def _can_take_dcs(attack: AttackPower) -> bool:
-    """Ruling 2: whether a Damage Class is a number for this attack."""
+def _can_take_dcs(attack: AttackPower, power) -> bool:
+    """Ruling 2: whether a Damage Class is a number for this attack. The
+    Increased STUN Multiplier is read off the purchase: the attack's own
+    field for it is never filled from a build."""
+    from kirby_cost.model.modifiers import has_modifier
+
     from kirby_combat.actions.haymaker import can_haymaker
 
-    return can_haymaker(attack)
+    return can_haymaker(attack) and not has_modifier(power, "INCREASEDSTUNMULTIPLIER")
 
 
 def with_dc_talents(attack: AttackPower, power, hero) -> AttackPower:
     """``attack``, built from ``power`` on ``hero``, with every Weaponmaster
     that covers it on its dice and every Deadly Blow that covers it noted."""
-    if hero is None or attack.damage_type != "killing" or not _can_take_dcs(attack):
+    if hero is None or attack.damage_type != "killing" or not _can_take_dcs(attack, power):
         return attack
     talents = _talents(hero)
     if not talents or not _is_weapon(power, hero):
@@ -117,7 +123,12 @@ def with_dc_talents(attack: AttackPower, power, hero) -> AttackPower:
                   for t, kind in covering if kind is DEADLY_BLOW)
     dcs = sum(DCS_PER_LEVEL * int(t.levels) for t, kind in covering if kind is WEAPONMASTER)
     if dcs:
-        attack = pushed_power(attack, dcs)
+        # `unaugmented` keeps the weapon's own dice, which a Drain (6E1
+        # p.195) is measured against.
+        own = attack.unaugmented or Dice(
+            full=attack.damage_dice, half=attack.half_die,
+            plus_one=attack.plus_one, minus_one=attack.minus_one)
+        attack = replace(pushed_power(attack, dcs), unaugmented=own)
     return replace(attack, deadly_blows=blows) if blows else attack
 
 
@@ -168,23 +179,29 @@ def check_statement(session: CombatSession, event) -> None:
         raise ValueError(f"DeadlyBlowStated for {event.combatant_id!r}: it names himself")
 
 
-def _stated(session: CombatSession, combatant_id: str) -> dict[str, tuple[str, ...]]:
-    """His Deadly Blows the table has spoken about: id -> whom it applies to."""
+def _stated(session: CombatSession, combatant_id: str, *,
+            as_of: int | None) -> dict[str, tuple[str, ...]]:
+    """His Deadly Blows the table has spoken about: id -> whom it applies to,
+    as stated by log sequence ``as_of``, or now (None)."""
     return {e.talent_id: tuple(e.against) for e in session.event_log
             if getattr(e, "kind", None) == "DeadlyBlowStated"
-            and e.combatant_id == combatant_id}
+            and e.combatant_id == combatant_id
+            and (as_of is None or e.sequence <= as_of)}
 
 
 def deadly_blow_against(session: CombatSession, attacker_id: str, attack: AttackPower,
-                        target_id: str) -> AttackPower:
+                        target_id: str, *, as_of: int | None) -> AttackPower:
     """``attack`` as it strikes ``target_id``: with the DCs of every Deadly
     Blow stated to apply to him, and without those put on for somebody else,
-    so an attack already aimed can be aimed again (a stray shot, 6E2 p.43)."""
+    so an attack already aimed can be aimed again (a stray shot, 6E2 p.43).
+
+    ``as_of`` None is now; a dose of a lingering attack passes the log
+    sequence its blow landed at, since it is that blow still working."""
     if not attack.deadly_blows:
         return attack
     from kirby_combat.resolution.damage_taken import pushed_power, trimmed_power
 
-    stated = _stated(session, attacker_id)
+    stated = _stated(session, attacker_id, as_of=as_of)
     dcs = (0 if attack.area is not None else sum(
         b.dcs for b in attack.deadly_blows if target_id in stated.get(b.talent_id, ())))
     if dcs == attack.deadly_blow_dcs:
@@ -219,6 +236,9 @@ def _swaps(offer: LegalAction, view: AttackPower, aimed: AttackPower) -> dict[st
     from kirby_combat.enumeration import dice_label
     from kirby_combat.resolution.damage_taken import pushed_power
 
+    if offer.kind == "spread":      # prints whole dice alone: "3d6 → 1d6"
+        return {f"{power.damage_dice - less}d6": f"{now.damage_dice - less}d6"
+                for power, now in ((view, aimed),) for less in (0, 2)}
     if offer._wielded is not None:
         return {_maneuver_label(offer, view): _maneuver_label(offer, aimed)}
     swaps = {dice_label(view): dice_label(aimed)}
@@ -236,7 +256,7 @@ def _several(session: CombatSession, actor_id: str, offer: LegalAction) -> Legal
         return offer
     notes = [f"Deadly Blow +{dcs} DC against {session.combatants[t].name}"
              for t in offer.target_ids if t in session.combatants
-             and (dcs := deadly_blow_against(session, actor_id, view, t).deadly_blow_dcs)]
+             and (dcs := deadly_blow_against(session, actor_id, view, t, as_of=None).deadly_blow_dcs)]
     if not notes:
         return offer
     note = "; ".join(notes)
@@ -270,7 +290,7 @@ def with_deadly_blows(session: CombatSession, actor_id: str,
                 or offer.kind in _NOT_AT_THE_MAN):
             out.append(offer)
             continue
-        aimed = deadly_blow_against(session, actor_id, view, offer.target_id)
+        aimed = deadly_blow_against(session, actor_id, view, offer.target_id, as_of=None)
         if aimed is view:
             out.append(offer)
             continue
@@ -290,7 +310,7 @@ def dc_talent_notes(session: CombatSession, combatant_id: str) -> list[str]:
     for whoever runs the fight. A fighter read back from a record has only
     his attacks, so only his unstated Deadly Blows can be named."""
     combatant = session.combatants[combatant_id]
-    stated = _stated(session, combatant_id)
+    stated = _stated(session, combatant_id, as_of=None)
     if combatant.snapshot is not None:
         blows = {b.talent_id: b for a in combatant.attacks for b in a.deadly_blows}
         return [_unstated(b.name, b.against) for i, b in sorted(blows.items())
@@ -315,17 +335,23 @@ def dc_talent_notes(session: CombatSession, combatant_id: str) -> list[str]:
             notes.append(f"{title} does not say whether it is bought for HKAs or RKAs "
                          f"({kind.page}), so it adds nothing")
             continue
-        covered = [a for a, p in armed if _covers(talent, a, p)]
+        covered = [(a, p) for a, p in armed if _covers(talent, a, p)]
         if not covered:
             notes.append(f"{title} ({words or 'undefined'}) names no {wanted.name} weapon "
                          f"he has in hand ({kind.page}), so it adds nothing")
             continue
-        refused = sorted({a.name for a in covered if not _can_take_dcs(a)})
+        refused = sorted({a.name for a, p in covered if not _can_take_dcs(a, p)})
         if refused:
             notes.append(f"{title} adds nothing to {', '.join(refused)}: the Damage Classes "
                          "of an attack with such an Advantage are not priced (6E2 p.97)")
-        if (kind is DEADLY_BLOW and str(talent.id) not in stated
-                and len(refused) < len({a.name for a in covered})):
+        if kind is not DEADLY_BLOW:
+            continue
+        open_to_it = [a for a, _ in covered if a.name not in refused]
+        areas = sorted({a.name for a in open_to_it if a.area is not None})
+        if areas:
+            notes.append(f"{title} adds nothing to {', '.join(areas)}: one damage roll serves "
+                         "everyone in an Area (6E1 p.319)")
+        if str(talent.id) not in stated and len(areas) < len({a.name for a in open_to_it}):
             notes.append(_unstated(title, words))
     return notes
 
