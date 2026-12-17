@@ -1133,7 +1133,7 @@ def dice_label(attack) -> str:
     "2d6" and a 0d6+1 one as "0d6K".
     """
     return (f"{attack.damage_dice or 0}{'½' if attack.half_die else ''}d6"
-            f"{'+1' if attack.plus_one else ''}"
+            f"{'+1' if attack.plus_one else '-1' if attack.minus_one else ''}"
             f"{'K' if attack.damage_type == 'killing' else 'N'}")
 
 

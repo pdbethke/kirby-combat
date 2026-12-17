@@ -622,11 +622,17 @@ def resolve_area_attack_in_session(
     # usual (6E1 p.127), and then stays.
     dot_zone = getattr(attack.power, "damage_over_time", None) is not None
     caught: list[str] = []
-    for victim_id, distance in ([] if dot_zone else victims):
+    from kirby_combat.talents.dc_talents import his_share, in_an_area
+
+    struck = [] if dot_zone else victims
+    aimed, one_roll = in_an_area(s, attacker.id, bare, attack.dice,
+                                 [v for v, _ in struck], roller=roller)
+    for victim_id, distance in struck:
         victim = s.combatants[victim_id]
-        dice, power = attack.dice, bare
+        power = aimed[victim_id]
+        dice = his_share(one_roll, power) if power.deadly_blow_dcs else attack.dice
         if spec.explosion:
-            dice, power = _explosion_dice(dice, bare, explosion_dice_lost(
+            dice, power = _explosion_dice(dice, power, explosion_dice_lost(
                 distance, killing=bare.damage_type == "killing"))
         # EACH VICTIM'S OWN HIT LOCATION. The damage is rolled once and each
         # victim takes it (6E1 p.319); where it lands on him is rolled for

@@ -203,6 +203,17 @@ class AttackPower:
     deadly_blows: tuple[DeadlyBlow, ...] = ()
     #: The DCs of Deadly Blow that ARE in the dice: 0 until it is aimed.
     deadly_blow_dcs: int = 0
+    #: The total of its Advantages that change how the victim takes damage
+    #: (6E2 p.98), for a weapon one of the two DC Talents covers: what a
+    #: Damage Class of theirs is worth to it (`talents.dc_talents`). 0.0 for
+    #: any other attack, whose DCs nothing reads from here.
+    dc_advantage: float = 0.0
+    #: The row of that Advantage's column (6E2 p.101) its dice came to, or
+    #: None: two rows can hold the same dice.
+    dc_row: int | None = None
+    #: Its dice and row before a Deadly Blow was put on for one man, to aim
+    #: it at another; None while it is aimed at nobody in particular.
+    unaimed: tuple[Dice, int | None] | None = None
     #: Area Of Effect (6E1 p.319-324), or None when the power was not bought
     #: with it. A `power_modifiers.AreaSpec` says what shape and size, and
     #: whether the engine can resolve it at all (`AreaSpec.unbuilt`).

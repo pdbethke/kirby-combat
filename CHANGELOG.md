@@ -2,23 +2,25 @@
 
 ## 0.48.0 — 2026-12-17
 
-**Deadly Blow and Weaponmaster add their damage in a fight.** Each level is +3 Damage Classes on Killing Attacks made with weapons, HKAs or RKAs as bought (6E1 p.113, p.116). Until now neither reached a fight. Which weapons each covers is kirby-cost's rule (`kirby_cost.engine.talents`, 0.16.0), the one the builder's Damage Classes limit reads.
+**Deadly Blow and Weaponmaster add their damage in a fight.** Each level is +3 Damage Classes on weapons of the kind it was bought for: HKAs, RKAs, or Normal Damage weapons instead (6E1 p.113, p.116). Until now neither reached a fight. Which weapons each covers is kirby-cost's rule (`kirby_cost.engine.talents`, 0.16.0), the one the builder's Damage Classes limit reads.
 
 ### What changes
 - **Weaponmaster is in the weapon's dice** wherever an attack is built, added after STR. A narrow one counts only with a weapon whose whole name is in the Talent's words.
 - **Deadly Blow waits for the table.** Its circumstances are the player's own words about somebody else, so nothing is added until `state_deadly_blow(session, combatant_id, talent_id, against=(...))` says whom it applies to (`DeadlyBlowStated`, new event). It may be stated at any point, the latest statement standing, since "from behind" comes and goes. `against=()` says nobody.
 - **Offers at that man state and roll the higher dice**: attack, Haymaker, Push, weapon maneuver, Autofire, Multiple Attack, move and strike. A spray, sweep or volley gives each man his own, as does a stray shot. Each dose of a Damage Over Time, and each Phase of a Constant attack, strikes as its blow landed, whatever the table states afterwards.
+- **A weapon with Advantages gains what the book's table says** (6E2 p.99-101): a Damage Class is a row of its Advantages' column, so 1d6 Killing with Armor Piercing and 3 DCs is 2d6-1, not 2d6. The Advantages that count are 6E2 p.98's typical list (`BOOK_DAMAGE_ADVANTAGES`).
+- **An HKA bought with Ranged is an HKA**, by the Power it is.
+- **In an Area, the men a Deadly Blow applies to take it.** The damage is still rolled once (6E1 p.319): each of them takes that roll and the dice the Talent adds, everyone else and every wall the roll alone. The same for a standing Area's later doses, where the statement in force at the dose decides. The offer says who takes how much more.
 - **`dc_talent_notes(session, combatant_id)`** names each of the two Talents that adds nothing as things stand, and why; the page shows it under "Your Talents that add nothing now:".
 - **An attack Drained of all its own dice is off** (6E1 p.195) even when STR or a Weaponmaster had added to it; it used to stay on with only the added dice.
-- `AttackPower` carries `deadly_blows` and `deadly_blow_dcs`; `parts.purchases_in` is the one walk over a build's purchases.
+- **Offers state a pip off the dice.** `dice_label` left it out, so a 2d6-1 attack was offered as 2d6 and rolled as 2d6-1.
+- `AttackPower` carries `deadly_blows`, `deadly_blow_dcs`, `dc_advantage`, `dc_row` and `unaimed`; `parts.purchases_in` is the one walk over a build's purchases.
 
 ### Calls for Peter to check
-- **The Talents are not cut to double the weapon's own Damage Classes.** 6E2 p.99 offers that as a guideline for every method together; this engine applies it to STR alone, so a Talent stacks as a Haymaker does.
-- **A weapon with Armor Piercing, Penetrating, Increased STUN Multiplier or AVAD gets nothing from either**, and the page says so: its Damage Classes read another column of 6E2 p.97's table, which is not priced. A Haymaker and a weapon maneuver refuse it for the same reason.
-- **Every other Advantage is ignored here, as a Haymaker ignores it**: an Autofire or Double Knockback weapon gains the full 3 DCs a level. 6E2 p.98 lists those among the Advantages that typically make a Damage Class buy less, the GM deciding.
-- **An HKA bought with Ranged counts with the RKAs**, as the builder's limit has it.
-- **An Area attack gets no Deadly Blow**: one damage roll serves everyone in it.
-- **A Deadly Blow for Normal Damage weapons adds nothing yet**, and is reported.
+- **The Talents are not cut to double the weapon's own Damage Classes.** 6E2 p.99 offers that to the GM as a guideline for every method together; this engine applies it to STR alone, so a Talent stacks as a Haymaker does.
+
+### Not changed
+- STR, a Haymaker, a Push, a weapon maneuver and Damage Negation still count a Damage Class at the plain rate on a weapon with Advantages, or refuse it, as before. 6E2 p.99-101 covers them too.
 
 ## 0.47.3 — 2026-12-16
 

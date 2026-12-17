@@ -151,16 +151,65 @@ def test_the_widest_ranged_weaponmaster():
     assert (_dice(man, "Pistol"), _dice(man, "Sword")) == ("3d6K", "1½d6K")
 
 
-@pytest.mark.parametrize("advantage", [("ARMORPIERCING", 1), ("INCREASEDSTUNMULTIPLIER", 1)])
-def test_an_advantaged_weapon_is_left_alone_and_reported(advantage):
-    """Its DCs read another column of the table (6E2 p.97), which this engine
-    does not price; a Haymaker and a maneuver refuse it too."""
+@pytest.mark.parametrize("advantage, dice", [
+    (("ARMORPIERCING", 1, None), "2d6-1K"),             # +¼
+    (("INCREASEDSTUNMULTIPLIER", 1, None), "2d6-1K"),   # +¼
+    (("PENETRATING", 1, None), "1½d6K"),                # +½
+    (("AUTOFIRE", 0, "FIVE"), "1½d6K"),                 # +½
+    (("DOUBLEKB", 0, None), "1½d6K"),                   # +½
+    (("REDUCEDEND", 0, "ZERO"), "2d6K"),                # no effect on damage
+])
+def test_an_advantaged_weapon_goes_down_its_own_column(advantage, dice):
+    """6E1 p.113 sends a weapon with Advantages to 6E2 p.99-101: a row of the
+    Advantage's column for each DC. 1d6, three rows on."""
     from kirby_cost.builder import Pick
 
-    man = _man("m", "a", _weapon("HKA", "Sword", 1, Pick(*advantage, None)), _master())
-    assert _dice(man, "Sword") == "1½d6K"
-    (note,) = dc_talent_notes(_fight(man, _man("foe", "b")), "m")
-    assert "Advantage" in note and "6E2 p.97" in note
+    master = _master("only with guns", name="Weaponmaster: RKA")
+    man = _man("m", "a", _weapon("RKA", "Gun", 1, Pick(*advantage)), master)
+    assert _dice(man, "Gun") == dice
+    assert dc_talent_notes(_fight(man, _man("foe", "b")), "m") == []
+
+
+def test_two_talents_on_an_advantaged_weapon_are_worth_their_sum():
+    """1d6 at +½ is 4 DC; with 3 and 3 it is 10, 2d6+1 (6E2 p.101)."""
+    from kirby_cost.builder import Pick
+
+    man = _man("m", "a", _weapon("RKA", "Gun", 1, Pick("PENETRATING", 1, None)),
+               _master("only with guns", name="Weaponmaster: RKA"), _blow(name="Deadly Blow: RKA"))
+    s = state_deadly_blow(_two_foes(man), "m", _blow_id(man), against=("robot",))
+    view = _offer(s, "m", "attack", "robot", "Gun")._attack_view
+    assert dice_label(view) == "2d6+1K"
+    assert dice_label(deadly_blow_against(s, "m", view, "man", as_of=None)) == "1½d6K"
+
+
+def test_one_defined_for_normal_damage_weapons():
+    """6E1 p.113: for Normal Damage weapons instead of Killing ones."""
+    man = _man("m", "a", _weapon("ENERGYBLAST", "Sling", 4), _weapon(*SWORD),
+               _blow(name="Deadly Blow: Normal Damage"))
+    s = state_deadly_blow(_two_foes(man), "m", _blow_id(man), against=("robot",))
+    sling = _offer(s, "m", "attack", "robot", "Sling")
+    assert dice_label(sling._attack_view).startswith("7d6") and _rolled(s, sling) == 7
+    assert _dice(man, "Sword") == dice_label(_offer(s, "m", "attack", "robot", "Sword")._attack_view)
+
+
+def test_a_psychic_gun_is_no_normal_damage_weapon():
+    from kirby_cost.builder import Kind, Pick, Purchase
+
+    gun = Purchase(Kind.POWER, "EGOATTACK", 4, "Mind Gun", None, (),
+                   (Pick("FOCUS", 0, "OAF"),), "Human")
+    man = _man("m", "a", gun, _blow(name="Deadly Blow: Normal Damage"))
+    assert next(a for a in man.attacks if a.name == "Mind Gun").deadly_blows == ()
+
+
+def test_a_thrown_hka_is_still_an_hka():
+    """6E1 p.113: HKAs or RKAs, the Power the weapon is built with."""
+    from kirby_cost.builder import Pick
+
+    knife = _weapon("HKA", "Knife", 1, Pick("RANGED", 0, None))
+    said = "only with knives and Knife"
+    plain, hka, rka = (_dice(_man("m", "a", knife, *t), "Knife") for t in (
+        (), (_master(said, name="Weaponmaster: HKA"),), (_master(said, name="Weaponmaster: RKA"),)))
+    assert rka == plain != hka
 
 
 def test_the_blow_struck_rolls_the_dice_shown():
@@ -302,14 +351,59 @@ def test_an_autofire_spray_gives_each_man_his_own():
     assert rolled == {"robot": 3, "man": 2}
 
 
-def test_an_area_is_one_roll_for_everyone_and_gets_none():
+class _Hits(RandomRoller):
+    """Every Attack Roll a 3; everything else as it falls."""
+
+    def roll_dice(self, n, sides):
+        return [1, 1, 1] if n == 3 else super().roll_dice(n, sides)
+
+
+def _bomber(*mods):
     from kirby_cost.builder import Pick
 
-    bomb = _weapon("RKA", "Bomb", 2, Pick("AOE", 4, "RADIUS"))
-    killer = _man("m", "a", bomb, _blow(name="Deadly Blow: RKA"), _weapon("RKA", "Gun", 1))
-    s = _two_foes(killer, at={"m": 1.0, "robot": 11.0, "man": 12.0})
-    s = state_deadly_blow(s, "m", _blow_id(killer), against=("robot",))
-    assert dice_label(_offer(s, "m", "attack", "robot", "Bomb")._attack_view) == "2d6K"
+    bomb = _weapon("RKA", "Bomb", 4, Pick("AOE", 4, "RADIUS"), *mods)
+    man = _man("m", "a", bomb, _blow(name="Deadly Blow: RKA", levels=3))
+    s = _two_foes(man, at={"m": 1.0, "robot": 11.0, "man": 12.0})
+    return state_deadly_blow(s, "m", _blow_id(man), against=("robot",))
+
+
+def _doses(events):
+    return {e.result_payload["target_id"]: e.result_payload["dice_rolled"]["damage"]
+            for e in events if e.kind == "ActionResolved"
+            and (e.result_payload.get("dice_rolled") or {}).get("damage")}
+
+
+def test_in_an_area_it_adds_to_the_men_it_applies_to():
+    """Nothing on 6E1 p.113 leaves an Area out. Its damage is rolled once
+    (6E1 p.319): the robot takes that roll and the dice the Talent adds."""
+    s = _bomber()
+    bomb = _offer(s, "m", "attack", "robot", "Bomb")
+    assert "4d6K" in bomb.summary
+    assert "Deadly Blow +9 DC against robot" in bomb.summary and "against man" not in bomb.summary
+    out = resolve_chosen(s, s.combatants["m"], bomb, template=TEMPLATE, roller=_Hits(seed=5))
+    rolled = _doses(out.events)
+    assert len(rolled["man"]) == 4 < len(rolled["robot"])
+    assert rolled["robot"][:4] == rolled["man"]
+
+
+def test_a_burning_zone_goes_on_taking_it():
+    """Constant (6E1 p.127): each later dose is a new roll, one for all."""
+    from kirby_combat.standing_areas import Dose, _roll, active_standing_areas, dose
+    from kirby_cost.builder import Pick
+
+    s = _bomber(Pick("CONTINUOUS", 0, None))
+    bomb = _offer(s, "m", "attack", "robot", "Bomb")
+    s = resolve_chosen(s, s.combatants["m"], bomb, template=TEMPLATE, roller=_Hits(seed=5)).session
+    (zone,) = active_standing_areas(s)
+    before, roller = len(s.event_log), _Hits(seed=6)
+    view = next(a for a in s.combatants["m"].attacks if a.name == "Bomb")
+    dice = _roll(s, zone, view, ["robot", "man"], roller)
+    for victim in ("robot", "man"):
+        s = dose(s, zone, view, victim, dice=dice, distance_m=0.0, why=Dose.PHASE,
+                 template=TEMPLATE, roller=roller)
+    rolled = _doses(s.event_log[before:])
+    assert len(rolled["man"]) == 4 < len(rolled["robot"])
+    assert rolled["robot"][:4] == rolled["man"]
 
 
 # -- The record --------------------------------------------------------------
@@ -461,27 +555,16 @@ def test_a_weapon_built_as_a_compound_goes_by_the_compounds_name():
     assert dc_talent_notes(_fight(man, _man("foe", "b")), "m") == []
 
 
-def test_an_area_weapon_is_reported_whatever_the_table_has_said():
-    from kirby_cost.builder import Pick
-
-    bomb = _weapon("RKA", "Bomb", 2, Pick("AOE", 4, "RADIUS"))
-    killer = _man("m", "a", bomb, _blow(name="Deadly Blow: RKA"))
-    s = _two_foes(killer)
-    for said in (s, state_deadly_blow(s, "m", _blow_id(killer), against=("robot",))):
-        (note,) = dc_talent_notes(said, "m")
-        assert "Bomb" in note and "one damage roll" in note
-
-
 def test_a_fault_reading_a_talent_is_not_a_missing_weapon(monkeypatch):
     """`_try_attack` reads a ValueError as "not an attack"."""
     import kirby_combat.talents.dc_talents as dc
 
     man = _man("m", "a", _weapon(*SWORD), _master())
 
-    def broken(_talent):
+    def broken(_talent, **_weapon):
         raise ValueError("broken")
 
-    monkeypatch.setattr(dc, "bought_for", broken)
+    monkeypatch.setattr(dc, "damage_reach", broken)
     with pytest.raises(ValueError, match="broken"):
         man.attacks
 

@@ -20,7 +20,7 @@ from tests.corpus import require_authored
 def _attack(**kw) -> SimpleNamespace:
     """The four fields the roll reads, which are all the label reads."""
     base = dict(damage_dice=0, half_die=False, plus_one=False,
-                damage_type="killing")
+                minus_one=False, damage_type="killing")
     base.update(kw)
     return SimpleNamespace(**base)
 
@@ -36,6 +36,10 @@ def test_a_half_die() -> None:
 
 def test_a_pip() -> None:
     assert dice_label(_attack(damage_dice=0, plus_one=True)) == "0d6+1K"
+
+
+def test_a_pip_off() -> None:
+    assert dice_label(_attack(damage_dice=2, minus_one=True)) == "2d6-1K"
 
 
 def test_bokors_digitalis_dust_is_offered_as_what_it_rolls() -> None:

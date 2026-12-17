@@ -422,8 +422,11 @@ def _bare(power):
                    side_effects=None)
 
 
-def _roll(power, roller):
+def _roll(session, area: StandingArea, power, victims, roller):
+    """One damage roll for everyone the zone strikes now (6E1 p.319), long
+    enough for whoever a Deadly Blow applies to."""
     from kirby_combat.models import DiceValues
+    from kirby_combat.talents.dc_talents import in_an_area
 
     bare = _bare(power)
     # Its whole dice and half die, or both Reduced Penetration packets
@@ -433,9 +436,10 @@ def _roll(power, roller):
     )
 
     count = dice_to_roll(bare, whole_dice_rolled(bare))
-    return DiceValues(to_hit=[], damage=roller.roll_dice(count, 6),
+    dice = DiceValues(to_hit=[], damage=roller.roll_dice(count, 6),
                       hit_location=roller.roll_dice(3, 6),
                       stun_multiplier=roller.roll_dice(1, 6))
+    return in_an_area(session, area.owner_id, bare, dice, victims, roller=roller)[1]
 
 
 def _no_roll(page: str):
@@ -467,10 +471,12 @@ def dose(session, area: StandingArea, power, victim_id: str, *, dice,
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.models import AttackInput
     from kirby_combat.sense_penalties import RANGED
+    from kirby_combat.talents.dc_talents import deadly_blow_against, his_share
 
     owner = session.combatants[area.owner_id]
     victim = session.combatants[victim_id]
-    bare = _bare(power)
+    bare = deadly_blow_against(session, area.owner_id, _bare(power), victim_id, as_of=None)
+    dice = his_share(dice, bare)
     if power.area.explosion:
         dice, bare = _explosion_dice(dice, bare, explosion_dice_lost(
             distance_m, killing=bare.damage_type == "killing"))
@@ -619,7 +625,8 @@ def _held_doses(session, area, power, *, template, roller):
     for cid in list(session.combatants):
         if cid != area.owner_id and holds.grabbed_by(cid) == area.owner_id \
                 and not _dead(session, cid):
-            session = dose(session, area, power, cid, dice=_roll(power, roller),
+            session = dose(session, area, power, cid,
+                           dice=_roll(session, area, power, [cid], roller),
                            distance_m=0.0, why=Dose.CONTACT,
                            template=template, roller=roller)
     return session
@@ -635,7 +642,7 @@ def _phase_doses(session, area, power, *, template, roller):
         # 6E1 p.324: the attacker cannot change each Phase whom the power
         # affects; Accurate is "only a single person" (p.320).
         inside = [(c, d) for c, d in inside if c in area.affected]
-    dice = _roll(power, roller)
+    dice = _roll(session, area, power, [c for c, _ in inside], roller)
     for cid, distance in inside:
         session = dose(session, area, power, cid, dice=dice,
                        distance_m=distance, why=Dose.PHASE,
@@ -646,9 +653,12 @@ def _phase_doses(session, area, power, *, template, roller):
         # An Area Of Effect attack fills the whole area (6E1
         # p.319): a wall in a burning zone burns every Phase too.
         geo = AreaGeometry(point=point, axis=area.axis)
+        from kirby_combat.talents.dc_talents import his_share
+
         owner = session.combatants[area.owner_id]
         for construct in _constructs_hit(session, spec, geo):
-            session = _damage_construct(session, owner, _bare(power), dice,
+            session = _damage_construct(session, owner, _bare(power),
+                                        his_share(dice, _bare(power)),
                                         construct, template, roller,
                                         area.id, area.id)
     return session
@@ -693,7 +703,7 @@ def tick_standing_areas(session, *, template, roller):
             if now >= since + interval and now <= lasts_until:
                 due.append((cid, distance, Dose.INTERVAL))
         if due:
-            dice = _roll(power, roller)
+            dice = _roll(session, area, power, [c for c, _, _ in due], roller)
             for cid, distance, why in due:
                 session = dose(session, area, power, cid, dice=dice,
                                distance_m=distance, why=why,
@@ -827,7 +837,7 @@ def entries_since(session, since: int, *, template, roller):
                     elif spec.targeting is AreaTargeting.NONSELECTIVE:
                         roll = True
                 session = dose(session, area, power, cid,
-                               dice=_roll(power, roller), distance_m=distance,
+                               dice=_roll(session, area, power, [cid], roller), distance_m=distance,
                                why=Dose.ENTERED, template=template,
                                roller=roller, movement_event_id=move.id,
                                roll_to_hit=roll)
@@ -929,7 +939,8 @@ def _contact_dose(session, area, power, owner_id, victim_id, *, template,
             increments=None, interval_segments=None, established_at=0,
             established_seq=0, persistent=False, ended=False,
         )
-    return dose(session, area, power, victim_id, dice=_roll(power, roller),
+    return dose(session, area, power, victim_id,
+                dice=_roll(session, area, power, [victim_id], roller),
                 distance_m=0.0, why=Dose.CONTACT, template=template,
                 roller=roller)
 
