@@ -2339,6 +2339,72 @@
       "title": "DarknessPlaced",
       "type": "object"
     },
+    "DeadlyBlowStated": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "DeadlyBlowStated",
+          "enum": [
+            "DeadlyBlowStated"
+          ],
+          "type": "string"
+        },
+        "against": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "DeadlyBlowStated",
+          "enum": [
+            "DeadlyBlowStated"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "talent_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "talent_id",
+        "against"
+      ],
+      "title": "DeadlyBlowStated",
+      "type": "object"
+    },
     "DivedForCover": {
       "additionalProperties": false,
       "properties": {
@@ -7064,7 +7130,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kirby-combat:schema:events:0.47.3",
+  "$id": "urn:kirby-combat:schema:events:0.48.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "oneOf": [
     {
@@ -7141,6 +7207,9 @@
     },
     {
       "$ref": "#/$defs/DarknessPlaced"
+    },
+    {
+      "$ref": "#/$defs/DeadlyBlowStated"
     },
     {
       "$ref": "#/$defs/DivedForCover"
@@ -7306,5 +7375,5 @@
     }
   ],
   "title": "CombatEvent",
-  "x-kirby-combat-version": "0.47.3"
+  "x-kirby-combat-version": "0.48.0"
 }

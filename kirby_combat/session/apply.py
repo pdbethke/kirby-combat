@@ -333,6 +333,11 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         check_statement(session, event.combatant_id, event.groups)
         return replace(session, event_log=new_log, updated_at=now)
 
+    if kind == "DeadlyBlowStated":
+        from kirby_combat.talents.dc_talents import check_statement
+        check_statement(session, event)
+        return replace(session, event_log=new_log, updated_at=now)
+
     if kind == "CalibresStated":
         # Read from the log (`ammunition.calibre_of`): only in a fight that
         # tracks real objects, only his real-object weapons with Charges.
@@ -834,7 +839,7 @@ def _check_start_statement(session: CombatSession, event, *, what: str,
 #: Rows that may precede a fight's terms: the opening, and other statements
 #: made as it starts. The first row of any other kind closes the window.
 _START_WINDOW = ("SessionStarted", "RulingsStated", "FightTermsStated", "GripsStated",
-                 "WeaponGroupsStated", "CalibresStated", "ClipsIssued", "ClipsCarried",
+                 "WeaponGroupsStated", "CalibresStated", "DeadlyBlowStated", "ClipsIssued", "ClipsCarried",
                  "ClipsPlaced", "ArmorCoverageStated")
 
 

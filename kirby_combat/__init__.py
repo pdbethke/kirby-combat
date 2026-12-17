@@ -252,6 +252,14 @@ from kirby_combat.rulings import (  # noqa: E402
 )
 from kirby_combat.session.events import RulingsStated  # noqa: E402
 
+# Deadly Blow (6E1 p.113): the table states whom it applies to; the notes say
+# which Damage Class Talents add nothing, and why.
+from kirby_combat.models import DeadlyBlow  # noqa: E402
+from kirby_combat.session.events import DeadlyBlowStated  # noqa: E402
+from kirby_combat.talents.dc_talents import (  # noqa: E402
+    dc_talent_notes, state_deadly_blow,
+)
+
 __all__ = [
     # The setting hierarchy
     "Campaign", "World", "Encounter",
@@ -306,6 +314,8 @@ __all__ = [
     # GM rulings: body facts, delivery routes, and what they withhold
     "BodyFact", "CLOSES", "DeliveryRoute", "Ruling", "RulingsStated",
     "Withheld", "closed_routes", "rulings_for", "state_rulings",
+    # Deadly Blow: whom it applies to, and what adds nothing
+    "DeadlyBlow", "DeadlyBlowStated", "dc_talent_notes", "state_deadly_blow",
     "AbortDeclared", "ActingOrderResolved", "ActionDeclared", "ActionResolved",
     "BleedingSuffered", "CombatEvent", "PhaseSpent", "RecoveryTaken",
     "VitalsChanged",

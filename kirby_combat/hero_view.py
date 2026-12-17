@@ -3001,27 +3001,10 @@ def _csl_skills(hero) -> list:
     the same reason `_has_modifier` recurses: a purchase inside a List or a
     Compound Power is still a purchase.
     """
-    found: list = []
-    seen: set[int] = set()
+    from kirby_combat.parts import purchases_in
 
-    def walk(objects) -> None:
-        for obj in objects or ():
-            # CONTINUE, NOT RETURN. This read `return` for a day: the first
-            # object already seen abandoned the whole remaining list, so a
-            # hero whose `powers` ran [framework, slot, csl] -- the slot
-            # reached twice, once directly and once through its framework
-            # -- yielded nothing at all. Latent only because the corpus
-            # characters happened to order their purchases the other way.
-            if id(obj) in seen:
-                continue
-            seen.add(id(obj))
-            if (getattr(obj, "xmlid", None) or "").upper() == "COMBAT_LEVELS":
-                found.append(obj)
-            walk(parts_of(obj))
-
-    for section in ("skills", "powers", "talents", "perks"):
-        walk(getattr(hero, section, None))
-    return found
+    return [p for p in purchases_in(hero, ("skills", "powers", "talents", "perks"))
+            if (getattr(p, "xmlid", None) or "").upper() == "COMBAT_LEVELS"]
 
 
 def _csl_breadth(skill) -> str:
@@ -4220,7 +4203,7 @@ def _build_attack_power(
     weapon_reach_val = 0.0 if is_ranged else weapon_reach_m(power)
     reach_m_val = 0.0 if is_ranged else _base_reach_m(hero) + weapon_reach_val
 
-    return AttackPower(
+    attack = AttackPower(
         # Identity, so consumers can find this power again without guessing
         # from xmlid + name. See AttackPower.source_id.
         source_id=getattr(power, "id", None),
@@ -4278,3 +4261,8 @@ def _build_attack_power(
         reduced_penetration=reduced_penetration,
         reduced_by_range=reduced_by_range, line_of_sight=line_of_sight,
     )
+    # Weaponmaster's Damage Classes go on last, after his STR, and any Deadly
+    # Blow that covers the weapon is noted (6E1 p.113, p.116).
+    from kirby_combat.talents.dc_talents import with_dc_talents
+
+    return with_dc_talents(attack, power, hero)

@@ -72,6 +72,9 @@ def _ensure_registry() -> None:
     from kirby_combat.weapon_groups import WeaponGroup
     _register(Grip)
     _register(WeaponGroup)
+    # What an `AttackPower` a Deadly Blow covers carries.
+    from kirby_combat.models import DeadlyBlow
+    _register(DeadlyBlow)
     # What a `CalibresStated` row carries.
     from kirby_combat.ammunition import (
         Calibre, Carried, Clip, ClipOnGround, InGun, PlacedClip, WeaponCalibre,

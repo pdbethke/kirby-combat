@@ -174,9 +174,11 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
 
     from kirby_combat.grappling import stray_ocv
     from kirby_combat.models import AttackInput
+    from kirby_combat.talents.dc_talents import deadly_blow_against
 
     bystander = session.combatants[cover.other_body]
-    power = action._attack_view
+    # As it strikes HIM: a Deadly Blow is for the man it applies to.
+    power = deadly_blow_against(session, actor.id, action._attack_view, bystander.id)
     stray = AttackInput(
         attacker=actor, target=bystander, power=power,
         distance_m=_range_to(session, actor, bystander), aim=None,
@@ -3586,26 +3588,28 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
     attack from reaching the third target at all.
     """
     from kirby_combat.models import AttackInput, DiceValues
+    from kirby_combat.talents.dc_talents import deadly_blow_against
 
     power = action._attack_view or next(iter(actor.attacks or []), None)
     if power is None:
         raise UnresolvableAction(action.kind, action.action_id)
 
     base_ocv = int(actor.combat_stats().ocv)
-    dice = whole_dice_rolled(power)
     results = []
     for target, ocv in zip(targets, per_shot_ocv):
         current = session.combatants.get(target.id)
         if current is None or is_down(current):
             continue          # a shot at someone already down is wasted
+        # Each shot as it strikes this man (a Deadly Blow may be for one).
+        shot = deadly_blow_against(session, actor.id, power, current.id)
         attack = AttackInput(
-            attacker=session.combatants[actor.id], target=current, power=power,
+            attacker=session.combatants[actor.id], target=current, power=shot,
             # Each shot pays the Range Modifier a single shot at this man
             # would (6E2 p.73 charges the multi-shot penalty on top of the
             # usual modifiers). This was `None`, so a Multiple Attack at
             # 64 m rolled at OCV 18 where a single shot rolled at 14.
             distance_m=_range_to(session, actor, current), aim=None,
-            dice=_attack_dice(roller, _with_half_die(power, dice)),
+            dice=_attack_dice(roller, _with_half_die(shot, whole_dice_rolled(shot))),
             ocv_modifier=ocv - base_ocv, shots_fired=1
         )
         session, result = resolve_attack_in_session(

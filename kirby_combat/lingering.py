@@ -266,6 +266,9 @@ def _power_of(session, effect: Lingering):
 def _dose(session, effect: Lingering, power, *, template, roller,
           increments_remaining: int | None):
     """One dose: the attack's damage, no Attack Roll, already paid for."""
+    from kirby_combat.talents.dc_talents import deadly_blow_against
+
+    power = deadly_blow_against(session, effect.attacker_id, power, effect.target_id)
     dot = getattr(power, "damage_over_time", None)
     if (effect.mode is LingeringMode.DAMAGE_OVER_TIME and dot is not None
             and dot.one_defense):

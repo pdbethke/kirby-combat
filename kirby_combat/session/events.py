@@ -1347,6 +1347,22 @@ class WeaponGroupsStated(BaseEvent):
 
 
 @dataclass
+class DeadlyBlowStated(BaseEvent):
+    """Whom one fighter's Deadly Blow applies to now (6E1 p.113;
+    `kirby_combat.talents.dc_talents`): ``against`` names combatants, none of
+    them when it is empty.
+
+    May be stated at any point in a fight, and the latest statement about a
+    Talent stands: a circumstance (from behind, off guard) comes and goes.
+    Data only: read from the log by `dc_talents.deadly_blow_against`.
+    """
+    kind: Literal["DeadlyBlowStated"] = field(default="DeadlyBlowStated", init=False)
+    combatant_id: str = ""
+    talent_id: str = ""
+    against: tuple[str, ...] = ()
+
+
+@dataclass
 class CalibresStated(BaseEvent):
     """The calibre of each of one fighter's real-object weapons that have
     Charges (`kirby_combat.ammunition`; a clip fits only a gun of its calibre,
@@ -1610,6 +1626,7 @@ CombatEvent = (
     | GripsStated
     | WeaponGroupsStated
     | CalibresStated
+    | DeadlyBlowStated
     | ClipsIssued
     | ClipsCarried
     | ClipsPlaced

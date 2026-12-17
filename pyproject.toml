@@ -1,6 +1,6 @@
 [project]
 name = "kirby-combat"
-version = "0.47.3"
+version = "0.48.0"
 description = "HERO System 6E combat engine for Kirby VTT platform"
 requires-python = ">=3.12"
 # Relicensed from MIT at 0.4.0, matching kirby-cost and kirby-sheet.
@@ -23,7 +23,7 @@ dependencies = [
     # `range_value` but not `is_ranged`, so the package itself needs 0.13.1.
     # >=0.15.0: the build doc keeps OPTION_ALIAS on a Skill, so a Combat Skill
     # Level bought for a named framework says so when the fight is built.
-    "kirby-cost>=0.15.0",
+    "kirby-cost>=0.16.0",
     # The roller moved out at 0.10.0. It is a real dependency, not a shim:
     # `kirby_combat.dice` is GONE, and consumers import `kirby_dice`
     # directly. A re-export here would just be a second name for one thing.

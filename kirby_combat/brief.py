@@ -817,6 +817,17 @@ class Brief:
                 lines.append("GM rulings:")
                 lines.extend(f"  {row}" for row in rulings)
 
+        # HIS TALENTS THAT ADD NOTHING AS THINGS STAND, and why: the dice
+        # above are what he rolls, and this says what they leave out.
+        if situation.session is not None:
+            from kirby_combat.talents.dc_talents import dc_talent_notes
+
+            notes = dc_talent_notes(situation.session, situation.actor.id)
+            if notes:
+                lines.append("")
+                lines.append("Your Talents that add nothing now:")
+                lines.extend(f"  {row}" for row in notes)
+
         # WHAT THE SIDE WANTS, which is not the same as what the man
         # wants. See `Side.objective`.
         objective = getattr(getattr(self._situation.actor, "side", None),

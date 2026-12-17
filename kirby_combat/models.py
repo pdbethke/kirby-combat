@@ -31,6 +31,19 @@ class DiceValues:
     armor: list[int] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class DeadlyBlow:
+    """A Deadly Blow (6E1 p.113) that covers the attack carrying it. Whom it
+    applies to is the table's statement (`talents.dc_talents`)."""
+
+    talent_id: str
+    #: The Talent as the sheet names it.
+    name: str
+    #: The player's own words for when it applies; "" when never defined.
+    against: str
+    dcs: int
+
+
 @dataclass
 class AttackPower:
     """A power or weapon used to attack."""
@@ -183,6 +196,12 @@ class AttackPower:
     #: add damage, so `money_gear.str_minimum_deltas` re-adds from here.
     #: NONE IS NOT "NO DICE": it means these ARE the dice.
     unaugmented: Dice | None = None
+    #: The Deadly Blows (6E1 p.113) that cover this weapon. Their DCs are NOT
+    #: in the dice above until it is aimed at a man they apply to
+    #: (`talents.dc_talents.deadly_blow_against`).
+    deadly_blows: tuple[DeadlyBlow, ...] = ()
+    #: The DCs of Deadly Blow that ARE in the dice: 0 until it is aimed.
+    deadly_blow_dcs: int = 0
     #: Area Of Effect (6E1 p.319-324), or None when the power was not bought
     #: with it. A `power_modifiers.AreaSpec` says what shape and size, and
     #: whether the engine can resolve it at all (`AreaSpec.unbuilt`).

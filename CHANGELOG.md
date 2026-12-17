@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.48.0 — 2026-12-17
+
+**Deadly Blow and Weaponmaster add their damage in a fight.** Each level is +3 Damage Classes on Killing Attacks made with weapons, HKAs or RKAs as bought (6E1 p.113, p.116). Until now neither reached a fight. Which weapons each covers is kirby-cost's rule (`kirby_cost.engine.talents`, 0.16.0), the one the builder's Damage Classes limit reads.
+
+### What changes
+- **Weaponmaster is in the weapon's dice** wherever an attack is built, added after STR. A narrow one counts only with a weapon whose whole name is in the Talent's words.
+- **Deadly Blow waits for the table.** Its circumstances are the player's own words about somebody else, so nothing is added until `state_deadly_blow(session, combatant_id, talent_id, against=(...))` says whom it applies to (`DeadlyBlowStated`, new event). It may be stated at any point, the latest statement standing, since "from behind" comes and goes. `against=()` says nobody.
+- **Offers at that man state and roll the higher dice**: attack, Haymaker, Push, weapon maneuver, Autofire, Multiple Attack, move and strike. A spray, sweep or volley gives each man his own, as do a stray shot and each dose of a Damage Over Time.
+- **`dc_talent_notes(session, combatant_id)`** names each of the two Talents that adds nothing as things stand, and why; the page shows it under "Your Talents that add nothing now:".
+- `AttackPower` carries `deadly_blows` and `deadly_blow_dcs`; `parts.purchases_in` is the one walk over a build's purchases.
+
+### Calls for Peter to check
+- **The Talents are not cut to double the weapon's own Damage Classes.** 6E2 p.99 offers that as a guideline for every method together; this engine applies it to STR alone, so a Talent stacks as a Haymaker does.
+- **A weapon with Armor Piercing, Penetrating, Increased STUN Multiplier or AVAD gets nothing from either**, and the page says so: its Damage Classes read another column of 6E2 p.97's table, which is not priced. A Haymaker and a weapon maneuver refuse it for the same reason.
+- **An Area attack gets no Deadly Blow**: one damage roll serves everyone in it.
+- **A Deadly Blow for Normal Damage weapons adds nothing yet**, and is reported.
+
 ## 0.47.3 — 2026-12-16
 
 **A Combat Skill Level bought for a named framework now counts.** Needs kirby-cost 0.15.0, whose build doc keeps a Skill's OPTION_ALIAS ("with Brick Tricks Multipower"). Before, such a level reached the fight naming nothing, so it added nothing to any attack (6E1 p.70). A build doc written by an earlier kirby-cost must be written again to gain this. No code, event or format change here; `kirby_combat/schema/events.json` differs only in its version stamp.

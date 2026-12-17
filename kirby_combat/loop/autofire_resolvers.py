@@ -337,6 +337,7 @@ def _resolve_autofire_spray(
     """One shot at each man along a line, each its own roll at the whole
     line's penalty (6E2 p.42)."""
     from kirby_combat.actions.autofire import line_penalty, shots_for_line
+    from kirby_combat.talents.dc_talents import deadly_blow_against
     from kirby_combat.actions.recording import (
         _activation_check, apply_side_effects, resolve_attack_in_session,
     )
@@ -355,8 +356,9 @@ def _resolve_autofire_spray(
     penalty = line_penalty(line_m)
 
     first = session.combatants[ids[0]]
-    probe = _attack_input(session, actor, first, power, roller, template,
-                          ocv_modifier=penalty, shots=shots)
+    probe = _attack_input(session, actor, first,
+                          deadly_blow_against(session, actor.id, power, first.id),
+                          roller, template, ocv_modifier=penalty, shots=shots)
     activated = _activation_check(session, probe, roller)
     if activated is not None and not activated["activated"]:
         s, result = _failed_activation(session, probe, activated, template, roller,
@@ -376,8 +378,9 @@ def _resolve_autofire_spray(
     for shot, tid in enumerate(ids, start=1):
         target = s.combatants[tid]
         attack = (probe if shot == 1 else
-                  _attack_input(s, actor, target, power, roller, template,
-                                ocv_modifier=penalty, shots=shots))
+                  _attack_input(s, actor, target,
+                                deadly_blow_against(s, actor.id, power, tid),
+                                roller, template, ocv_modifier=penalty, shots=shots))
         s, result = resolve_attack_in_session(
             s, attack, template, declaration_event_id=decl_id,
             action_type=AUTOFIRE_SPRAY, roller=roller,

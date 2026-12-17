@@ -220,6 +220,9 @@ UNDEMONSTRATED = {
     # maintainer's corpus; the stat blocks they use have no build. OWED:
     # an example on a build doc the package can ship.
     "closed_routes", "rulings_for", "state_rulings",
+    # Added 0.48.0 with Deadly Blow. The same reason: a Talent is read off a
+    # build, and the examples' stat blocks have none. OWED with it.
+    "dc_talent_notes", "state_deadly_blow",
     # Added 0.44.0 (batch B item 6): a rule predicate re-exported so a seat,
     # which may not import `resolution`, asks the engine's own Reduced By
     # Range test (6E1 p.388) instead of mirroring it. The engine's examples

@@ -35,3 +35,22 @@ def parts_of(purchase: Any) -> list[Any]:
         if isinstance(nested, list):
             out.extend(nested)
     return out
+
+
+def purchases_in(hero: Any, sections: tuple[str, ...]) -> list[Any]:
+    """Every purchase in those sections of a build, parts included, each once
+    (a slot can be listed both directly and inside its framework)."""
+    out: list[Any] = []
+    seen: set[int] = set()
+
+    def walk(purchases) -> None:
+        for p in purchases or ():
+            if id(p) in seen:
+                continue
+            seen.add(id(p))
+            out.append(p)
+            walk(parts_of(p))
+
+    for section in sections:
+        walk(getattr(hero, section, None))
+    return out

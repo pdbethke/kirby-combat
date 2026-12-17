@@ -904,6 +904,11 @@ def _situation_for(session: "CombatSession", actor_id: str) -> PhaseSituation:
     from kirby_combat.actions.area_attack import mark_area_catches
 
     menu = mark_area_catches(session, actor, menu)
+    # WHAT STRIKES THIS MAN: an offer at someone his Deadly Blow applies to
+    # carries its Damage Classes and says so (6E1 p.113, `dc_talents`).
+    from kirby_combat.talents.dc_talents import with_deadly_blows
+
+    menu = with_deadly_blows(session, actor_id, menu)
     # A GRABBED MAN (RULINGS F16, F17; 6E2 p.63, p.66): no maneuver but
     # Strike and no movement. LAST, over the whole menu, so no offer added
     # above (Brace, a Half Move, a hand or reload offer) gets past it.
