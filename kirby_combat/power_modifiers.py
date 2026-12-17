@@ -74,6 +74,9 @@ class AreaSpec:
     height_m: float
     thin_cone: bool
     unbuilt: tuple[str, ...]
+    #: What the Area Advantage itself was bought at; None is unstated
+    #: (`actions.area_attack.explosion_at` says when that is refused).
+    advantage: float | None = None
 
 
 @dataclass(frozen=True)
@@ -286,7 +289,7 @@ def area_spec_of(power: Any) -> AreaSpec | None:
         personal_immunity=_find(power, "PERSONALIMMUNITY") is not None,
         width_m=width, height_m=height,
         thin_cone="THINCONE" in adders,
-        unbuilt=tuple(unbuilt),
+        unbuilt=tuple(unbuilt), advantage=float(mod.total_value),
     )
 
 

@@ -528,8 +528,8 @@ def test_a_spread_states_the_dice_it_rolls():
     killer = _man("m", "a", _weapon("RKA", "Gun", 3), _blow(name="Deadly Blow: RKA"))
     s = state_deadly_blow(_two_foes(killer), "m", _blow_id(killer), against=("robot",))
     spread = _offer(s, "m", "spread", "robot", "Gun")
-    assert "(4d6 → 2d6)" in spread.summary
-    assert _rolled(s, spread) == 2
+    assert "(4d6K → 3d6+1K)" in spread.summary
+    assert _rolled(s, spread) == 3
 
 
 def test_a_weapon_built_as_a_compound_goes_by_the_compounds_name():

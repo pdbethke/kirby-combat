@@ -89,7 +89,17 @@ def armed(id: str, power, *, side=None, dex: int = 20, stun: int = 40,
     )
 
 
+#: What each Advantage a fixture's Blast is given was bought at, for its
+#: ``dc_advantage`` (6E2 p.98).
+_BOUGHT_AT = {"area": 0.5, "constant": 0.5, "damage_over_time": 0.5,
+              "autofire": 0.25, "uncontrolled": 0.5}
+
+
 def shaped_blast(source_id: str, dice: int = 4, **fields):
+    if fields.get("area") is not None:
+        fields["area"] = replace(fields["area"], advantage=_BOUGHT_AT["area"])
+    fields.setdefault("dc_advantage", sum(
+        worth for name, worth in _BOUGHT_AT.items() if fields.get(name)))
     return replace(blast(source_id, dice), **fields)
 
 

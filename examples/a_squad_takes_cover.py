@@ -94,13 +94,15 @@ def the_explosion() -> AttackPower:
     area = AreaSpec(shape=AreaShape.RADIUS, size_m=4.0,
                     targeting=AreaTargeting.STANDARD, explosion=False,
                     personal_immunity=False, width_m=2.0, height_m=2.0,
-                    thin_cone=False, unbuilt=())
+                    thin_cone=False, unbuilt=(), advantage=0.25)
     return AttackPower(
         xmlid="ENERGYBLAST", name="Bolt of ruin", damage_dice=4,
         half_die=False, plus_one=False, damage_type="normal",
         defense_type="ed", range_m=80.0, uses_str=False, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
         is_ranged=True, source_id="marshal-bolt", area=area,
+        # Area Of Effect changes what a Damage Class is worth (6E2 p.98).
+        dc_advantage=0.25,
         active_points=60, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
 

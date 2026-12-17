@@ -32,6 +32,7 @@ POSITIONS = {"a": (0, 0, 0), "b": (8, 0, 0), "c": (11, 0, 0),
 class _Mod:
     xmlid: str
     levels: float = 0
+    total_value: float = 0.5
     option_id: str | None = None
     assigned_adders: list = field(default_factory=list)
     assigned_modifiers: list = field(default_factory=list)
@@ -51,6 +52,10 @@ class _Power:
     assigned_adders: list = field(default_factory=list)
     sub_powers: list = field(default_factory=list)
     id: int = field(default_factory=lambda: next(_IDS))
+
+    def _advantages_where(self, keep_own, keep_inherited) -> float:
+        """kirby-cost's: what his Advantages that count add up to (6E2 p.98)."""
+        return sum(m.total_value for m in self.assigned_modifiers if keep_own(m))
 
     @property
     def range_value(self) -> int:

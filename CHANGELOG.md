@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+**Every rule that adds or removes Damage Classes now follows the book's table.** On an attack whose Advantages change how the victim takes damage, a Damage Class buys less (6E2 p.97-98), and the table on 6E2 p.101 says how much. 0.48.0 did this for Deadly Blow and Weaponmaster alone. Needs the next kirby-cost (0.17.0).
+
+### What changes
+- **STR** on an HKA goes down its Advantages' column (6E2 p.99-101). 1d6 Penetrating at STR 10 is 1d6+1, not 1½d6.
+- **Haymaker** can be made with any Normal or Killing attack (6E2 p.68): Armor Piercing, Penetrating, Increased STUN Multiplier and AVAD attacks were refused. RKA 2d6 Armor Piercing becomes 3d6.
+- **A maneuver with a weapon** does the same (6E2 p.99-101); Advantaged weapons were refused.
+- **Damage Negation** (6E1 p.183-184), **Reduced By Range** (6E1 p.388) and a DC penalty (6E2 p.47) go back up the column. Damage Negation now also comes off a Damage Over Time dose whose defenses apply once.
+- **Spread** sells Damage Classes, not whole dice (6E2 p.49-50): 3d6 Killing spread by 2 is 2d6+1, not 1d6. An Area Of Effect is no longer offered a Spread (6E2 p.50).
+- **An Explosion with other Advantages** loses a Damage Class for each 2m, not a die (6E1 p.323).
+- **A Hand-To-Hand Attack adds to all of his STR damage** (6E1 p.231) and is not cut to double its own dice (6E2 p.99): 4d6 at STR 50 is 14d6, not 8d6. One with a STR Minimum still stops at double (6E2 p.199). Under ½d6 of STR it is not offered.
+- **Increased and Decreased STUN Multiplier** work (6E1 p.242): they were read off the build as 0. They change the multiplier rolled, a fixed one, and a Hit Location's STUNx; never below 1.
+- **No STR Bonus** (6E1 p.242) takes no STR.
+- **A Mental Blast** goes through the damage step every attack does, so Mental Damage Negation (½d6 for a DC, 6E2 p.97), Damage Reduction, Armor Piercing and its own half die count.
+- **A Drain or Aid of a weapon's dice** changes the weapon's, and his STR goes on what that leaves (6E2 p.99).
+- **Push is unchanged**: its Advantages come free (6E2 p.133).
+
+### Calls that change
+- `AttackPower.dc_advantage` is `None` unless stated. `hero_view` states it for every attack. One written by hand with an Advantage that counts must state it, or the first rule that moves its Damage Classes raises.
+- `resolve_mental_blast(attacker, target, power, dice, template=)`, and the same for `resolve_mental_blast_in_session`: the attack is now needed.
+- `AreaSpec.advantage`, `AttackPower.on_top`, and `kirby_combat.damage_classes`, the one place that moves an attack along the table.
+- An attack recorded by 0.48.0 carries `dc_advantage` 0.0 whatever its Advantages were.
+
 ## 0.48.0 — 2026-12-17
 
 **Deadly Blow and Weaponmaster add their damage in a fight.** Each level is +3 Damage Classes on weapons of the kind it was bought for: HKAs, RKAs, or Normal Damage weapons instead (6E1 p.113, p.116). Until now neither reached a fight. Which weapons each covers is kirby-cost's rule (`kirby_cost.engine.talents`, 0.16.0), the one the builder's Damage Classes limit reads.

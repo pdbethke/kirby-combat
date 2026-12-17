@@ -35,6 +35,10 @@ class _Power:
         self.level_value = level_value
         self.assigned_adders = [type("A", (), {"xmlid": x})() for x in adders]
 
+    def _advantages_where(self, keep_own, keep_inherited) -> float:
+        """kirby-cost's: no Advantage of these counts (6E2 p.98)."""
+        return 0.0
+
 
 # ---- Damage adders ----
 

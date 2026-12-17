@@ -384,7 +384,9 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     from kirby_combat.adjustments import adjusted_con
     from kirby_combat.models import DiceValues
     from kirby_combat.resolution.damage import compute_damage, stun_for_body_taken
+    from kirby_combat.resolution.damage_taken import trimmed_power
     from kirby_combat.resolution.defense import compute_defense
+    from kirby_combat.resolution.hit_location import bought_stun_x
     from kirby_combat.resolution.status import determine_status_changes
     from kirby_combat.session.events import ActionResolved, make_author_combatant
     from kirby_combat.vitals import record_vitals_change
@@ -398,16 +400,18 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
         dice_to_roll, whole_dice_rolled,
     )
 
-    count = dice_to_roll(bare, whole_dice_rolled(bare))
-    damage = compute_damage(
-        bare, DiceValues(damage=roller.roll_dice(count, 6),
-                         stun_multiplier=roller.roll_dice(1, 6)), template)
     # His armor as the attack found it where it landed (RULING R19): the
     # pool below is that defense, spent across the doses (6E1 p.330).
     from kirby_combat.armor_coverage import dose_target
 
     struck, armor_rows = dose_target(session, effect.id, target)
     defense = compute_defense(struck, bare)
+    # Damage Negation comes off before the dose is rolled (6E1 p.183).
+    bare = trimmed_power(bare, defense.damage_negation)
+    count = dice_to_roll(bare, whole_dice_rolled(bare))
+    damage = compute_damage(
+        bare, DiceValues(damage=roller.roll_dice(count, 6),
+                         stun_multiplier=roller.roll_dice(1, 6)), template)
     spent_stun, spent_body = _absorbed_so_far(session, effect)
     stun_pool = max(0, int(defense.total_defense) - spent_stun)
     body_def = (defense.resistant_defense if bare.damage_type == "killing"
@@ -420,7 +424,8 @@ def _dose_against_one_defense(session, effect: Lingering, power, *,
     # pool (no STUN Multiplier); a Normal dose's STUN is multiplied by N
     # STUNx AFTER it; BODY is multiplied by BODYx after it, packet by
     # packet. The pool spends in unmultiplied points, the defense's own.
-    location = _landing_effect(session, effect, target, template)
+    # An Increased STUN Multiplier raises the location's (6E1 p.242).
+    location = bought_stun_x(_landing_effect(session, effect, target, template), bare)
     killing = bare.damage_type == "killing"
     if location is not None and killing:
         stun_rolled = int(damage.body * location.stun_x)

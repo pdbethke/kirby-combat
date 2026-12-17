@@ -32,6 +32,19 @@ class DiceValues:
 
 
 @dataclass(frozen=True)
+class OnTop:
+    """What a man adds to an attack's own dice."""
+
+    #: The STR it was struck with; 0 for an attack STR adds nothing to.
+    strength: int
+    #: His STR may no more than double its dice (6E2 p.99, p.199). False for
+    #: a Hand-To-Hand Attack, which adds to his STR damage (6E1 p.231).
+    doubles_at_most: bool
+    #: Damage Classes put on after his STR: a Weaponmaster's (6E1 p.116).
+    damage_classes: int
+
+
+@dataclass(frozen=True)
 class DeadlyBlow:
     """A Deadly Blow (6E1 p.113) that covers the attack carrying it. Whom it
     applies to is the table's statement (`talents.dc_talents`)."""
@@ -64,7 +77,9 @@ class AttackPower:
     str_min: int
     armor_piercing: int           # levels of armor piercing
     penetrating: int              # levels of penetrating
-    increased_stun_mult: int      # +N to killing stun multiplier
+    #: Levels of Increased STUN Multiplier, less those of Decreased (6E1
+    #: p.242): added to the multiplier rolled, or to a Hit Location's STUNx.
+    increased_stun_mult: int
     #: The 2d6-1 rung of the damage ladder. HD's MINUSONEPIP adder reads
     #: "+1d6 -1": ``damage_dice`` already carries the added die, and this
     #: takes the pip back. Defaulted so every existing construction site
@@ -197,6 +212,10 @@ class AttackPower:
     #: add damage, so `money_gear.str_minimum_deltas` re-adds from here.
     #: NONE IS NOT "NO DICE": it means these ARE the dice.
     unaugmented: Dice | None = None
+    #: What is in the dice above on top of those: his STR and a
+    #: Weaponmaster's DCs, to put on again when an Adjustment changes the
+    #: weapon's own (`damage_classes.wielded`). None with ``unaugmented``.
+    on_top: OnTop | None = None
     #: The Deadly Blows (6E1 p.113) that cover this weapon. Their DCs are NOT
     #: in the dice above until it is aimed at a man they apply to
     #: (`talents.dc_talents.deadly_blow_against`).
@@ -204,10 +223,12 @@ class AttackPower:
     #: The DCs of Deadly Blow that ARE in the dice: 0 until it is aimed.
     deadly_blow_dcs: int = 0
     #: The total of its Advantages that change how the victim takes damage
-    #: (6E2 p.98), for a weapon one of the two DC Talents covers: what a
-    #: Damage Class of theirs is worth to it (`talents.dc_talents`). 0.0 for
-    #: any other attack, whose DCs nothing reads from here.
-    dc_advantage: float = 0.0
+    #: (6E2 p.98): what one Damage Class is worth to it (`damage_classes`).
+    #: A Mental Blast's counts its 10-point dice (kirby-cost's
+    #: `damage_class_column`). `hero_view` states it for every attack. None is
+    #: unstated, and refused for an attack written by hand with such an
+    #: Advantage (`damage_classes.advantage_of`).
+    dc_advantage: float | None = None
     #: The row of that Advantage's column (6E2 p.101) its dice came to, or
     #: None: two rows can hold the same dice.
     dc_row: int | None = None

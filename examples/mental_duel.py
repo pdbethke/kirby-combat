@@ -20,7 +20,8 @@ from __future__ import annotations
 from kirby_combat.mental.mental_combat import resolve_mental_to_hit
 from kirby_combat.mental.mental_blast import resolve_mental_blast
 from kirby_combat.mental.mind_control import resolve_mind_control
-from kirby_combat.models import StatBlockCombatant
+from kirby_combat.models import AttackPower, StatBlockCombatant
+from kirby_combat.template import CombatTemplate
 
 
 def rule(title: str) -> None:
@@ -63,6 +64,18 @@ SOLDIER = StatBlockCombatant(
 )
 
 
+MIND_BLAST = AttackPower(
+    xmlid="EGOATTACK", name="Mental Blast", damage_dice=4, half_die=False,
+    plus_one=False, damage_type="mental", defense_type="mental",
+    # 10 points a die, so a Damage Class is half a die: the table's +1
+    # column (6E2 p.97).
+    dc_advantage=1.0,
+    range_m=0.0, is_ranged=True, line_of_sight=True, weapon_reach_m=0.0,
+    uses_str=False, str_min=0, armor_piercing=0, penetrating=0,
+    increased_stun_mult=0, reduced_penetration=False, reduced_by_range=False,
+)
+
+
 def main() -> None:
     rule(f"MENTAL DUEL — {TELEPATH.name} vs {SOLDIER.name}")
     print("  Mental combat runs on OMCV/DMCV and is not blocked by walls or")
@@ -81,7 +94,8 @@ def main() -> None:
 
     # ── 2. Mental Blast — reduced by Mental Defense, not PD/ED ───────────────
     rule("2. Mental Blast — Mental Defense is the only thing that helps")
-    blast = resolve_mental_blast(TELEPATH, SOLDIER, [5, 5, 4, 6])
+    blast = resolve_mental_blast(TELEPATH, SOLDIER, MIND_BLAST, [5, 5, 4, 6],
+                                 template=CombatTemplate.default_6e_superheroic())
     raw = sum([5, 5, 4, 6])
     print(f"  4d6 Mental Blast rolled {raw}")
     print(f"  {SOLDIER.name}'s Mental Defense: {SOLDIER.md}")

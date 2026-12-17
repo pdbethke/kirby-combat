@@ -26,7 +26,7 @@ from kirby_combat.resolution.damage import (
     stun_for_body_taken,
 )
 from kirby_combat.resolution.defense import compute_defense
-from kirby_combat.resolution.hit_location import killing_damage, normal_damage
+from kirby_combat.resolution.hit_location import bought_stun_x, killing_damage, normal_damage
 
 
 @dataclass(frozen=True)
@@ -101,45 +101,28 @@ def dice_label(power) -> str:
 
 def trimmed_power(power, dcs_remove: int):
     """``power`` with ``dcs_remove`` Damage Classes gone, before any roll: the
-    one trim Damage Negation (6E1 p.183), a DC penalty (6E2 p.47) and Reduced
-    By Range (6E1 p.388) all go through.
+    one trim Damage Negation (6E1 p.183-184), a DC penalty (6E2 p.47), Reduced
+    By Range (6E1 p.388) and a Spread (6E2 p.49) all go through. At what a DC
+    is worth to the attack's Advantages (6E2 p.97-101), never below nothing.
+    Without any, a Killing die is 3 DC, a half die 2 and a +1 pip 1; a Normal
+    die is one, and its half die is not a DC (6E2 p.99) and stays."""
+    from kirby_combat.damage_classes import moved_by
 
-    RULING R16 (controller, 2026-12-03): the trim works in Damage Classes
-    through kirby-cost, as `reduced_penetration.packets_of` does. A Killing
-    die is 3 DC, a half die 2, a +1 pip 1 (6E2 p.97 table): 2d6+1 is
-    7 DC, minus 2 is 1 1/2d6 (5 DC), not the 1d6+1 a half-die-step count
-    gave. A Normal die is one DC and its half die and pips are not DCs
-    (6E2 p.99), so the trim takes whole dice and leaves them.
-    """
-    return _shifted_by_dcs(power, -dcs_remove)
+    return moved_by(power, -dcs_remove)
 
 
 def pushed_power(power, dcs_add: int):
-    """``power`` with ``dcs_add`` Damage Classes added: a Push (6E2 p.133
-    adds Active Points; 6E2 p.97: a DC is 5 of them). A Normal attack gains
-    a die per DC; a Killing attack climbs its own ladder, 3 DC to the die,
-    so 1d6 pushed one DC is 1d6+1, not 2d6."""
+    """``power`` with ``dcs_add`` Damage Classes added by a Push. Its
+    Advantages apply to them for free (6E2 p.133: a Blast 8d6, Armor Piercing,
+    pushed 10 points is 10d6), so they go on at the plain rate: a die each on
+    a Normal attack, 3 to the die on a Killing one (6E2 p.97)."""
     if dcs_add < 0:
         raise ValueError(f"a Push adds Damage Classes; {dcs_add} is a trim")
-    return _shifted_by_dcs(power, dcs_add)
+    from kirby_cost.engine.damage import add_damage_classes
 
+    from kirby_combat.damage_classes import dice_of, with_dice
 
-def _shifted_by_dcs(power, delta: int):
-    """``power`` moved ``delta`` Damage Classes, never below none: the one
-    reading `trimmed_power` and `pushed_power` share (RULING R16)."""
-    from dataclasses import replace
-
-    from kirby_cost.engine.damage import KILLING, damage_classes, dice_for
-
-    from kirby_combat.resolution.reduced_penetration import attack_dice
-
-    if power.damage_type == KILLING:
-        moved = dice_for(max(0, damage_classes(
-            attack_dice(power, power.damage_dice), KILLING) + delta),
-            KILLING)
-        return replace(power, damage_dice=moved.full, half_die=moved.half,
-                       plus_one=moved.plus_one, minus_one=moved.minus_one)
-    return replace(power, damage_dice=max(0, power.damage_dice + delta))
+    return with_dice(power, add_damage_classes(dice_of(power), power.damage_type, dcs_add))
 
 
 def damage_taken(power, target, dice, template, *, distance_m,
@@ -215,6 +198,8 @@ def damage_taken(power, target, dice, template, *, distance_m,
     surprise = surprise
     surprise_stun_x = surprise.stun_multiplier if surprise else 1
 
+    # Increased or Decreased STUN Multiplier changes the location's (6E1 p.242).
+    location = bought_stun_x(location, effective_power)
     stun_dealt, body_dealt = through_defenses(
         damage, effective_power.damage_type, defense, location=location,
         surprise_stun_x=surprise_stun_x)
@@ -242,12 +227,14 @@ def damage_taken(power, target, dice, template, *, distance_m,
         stun_dealt = 0
         body_dealt = 0
 
-    # AVAD/NND attacks do STUN only (6E1 p326) unless they bought Does BODY (+1).
-    if (getattr(effective_power, "avad", False)
+    # AVAD/NND attacks (6E1 p326) and Mental Blasts (6E1 p.247) do STUN only
+    # unless they bought Does BODY (+1).
+    if ((getattr(effective_power, "avad", False)
+         or effective_power.defense_type in ("mental", "md"))
             and not getattr(effective_power, "avad_does_body", False)):
         if body_dealt:
             audit_trail.append(
-                f"AVAD/NND does STUN only (no Does BODY adder): BODY {body_dealt}→0"
+                f"AVAD, NND or Mental Blast does STUN only (no Does BODY): BODY {body_dealt}→0"
             )
         body_dealt = 0
 

@@ -103,13 +103,15 @@ def test_a_fault_inside_range_value_is_not_called_a_missing_range():
         "range_value": property(lambda self: self.no_such_field),
         "xmlid": "ENERGYBLAST", "name": "Broken", "levels": 8,
         "level_value": 1.0, "assigned_modifiers": [], "assigned_adders": [],
-        "sub_powers": [], "active_cost": 40})()
+        "sub_powers": [], "active_cost": 40,
+        "_advantages_where": lambda self, own, inherited: 0.0})()
     with pytest.raises(AttributeError, match="no_such_field"):
         _build_attack_power(power, str_for_augmentation=0, hero=None)
     bare = type("Bare", (), {
         "xmlid": "ENERGYBLAST", "name": "Bare", "levels": 8,
         "level_value": 1.0, "assigned_modifiers": [], "assigned_adders": [],
-        "sub_powers": [], "active_cost": 40})()
+        "sub_powers": [], "active_cost": 40,
+        "_advantages_where": lambda self, own, inherited: 0.0})()
     with pytest.raises(RangeNotStated, match="Bare"):
         _build_attack_power(bare, str_for_augmentation=0, hero=None)
     assert zap.range_m == 400.0

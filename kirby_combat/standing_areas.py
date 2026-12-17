@@ -467,7 +467,7 @@ def dose(session, area: StandingArea, power, victim_id: str, *, dice,
     newcomer, a Nonselective zone's every Phase: 6E1 p.324), and never END:
     the use paid, or the maintenance did.
     """
-    from kirby_combat.actions.area_attack import _explosion_dice, explosion_dice_lost
+    from kirby_combat.actions.area_attack import explosion_at
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.models import AttackInput
     from kirby_combat.sense_penalties import RANGED
@@ -478,8 +478,7 @@ def dose(session, area: StandingArea, power, victim_id: str, *, dice,
     bare = deadly_blow_against(session, area.owner_id, _bare(power), victim_id, as_of=None)
     dice = his_share(dice, bare)
     if power.area.explosion:
-        dice, bare = _explosion_dice(dice, bare, explosion_dice_lost(
-            distance_m, killing=bare.damage_type == "killing"))
+        dice, bare = explosion_at(dice, bare, power.area, distance_m)
     page = {Dose.PHASE: "6E1 p.127", Dose.ENTERED: "6E1 p.127, p.330",
             Dose.INTERVAL: "6E1 p.330", Dose.CONTACT: "6E1 p.321"}[why]
     distance = None

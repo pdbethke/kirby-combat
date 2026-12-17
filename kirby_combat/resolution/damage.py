@@ -364,8 +364,9 @@ def _killing_stun_multiplier(
 ) -> int:
     """The killing STUN Multiplier (6E2 p.98), rolled once per attack."""
     if template.killing_stun_mult_fixed is not None:
-        stun_mult = template.killing_stun_mult_fixed
-        audit.append(f"Killing STUN multiplier: fixed={stun_mult} (from template)")
+        stun_mult = max(1, template.killing_stun_mult_fixed + power.increased_stun_mult)
+        audit.append(f"Killing STUN multiplier: fixed={template.killing_stun_mult_fixed} "
+                     f"(from template), +increased={power.increased_stun_mult} → final={stun_mult}")
     else:
         # Per 6E2 p98: roll ½d6 (range 1-3). Caller passes a raw d6 (1-6);
         # we map to a half-die via round-up halving: (n+1)//2 → 1,1,2,2,3,3.

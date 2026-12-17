@@ -206,6 +206,32 @@ def test_the_doubling_cap_still_holds():
     assert _deltas(session, "m", "Knife") == (0, 0)
 
 
+def test_an_advantaged_knife_counts_its_str_at_its_own_rate():
+    """2d6 Penetrating (+½) is row 9 of its column (6E2 p.101): STR 25 takes
+    it to row 14, the 15 above Min 10 to row 12 (6E2 p.199-200)."""
+    from kirby_combat.resolution.damage_taken import trimmed_power
+
+    knife = _knife(2, "10")
+    knife["modifiers"].append({"xmlid": "PENETRATING", "base_cost": 0.0, "levels": 1})
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", strength=25, equipment=[knife]), _man("o", "b"))
+    knife = _attack(session, "m", "Knife")
+    assert (knife.damage_dice, knife.dc_row) == (3, 14)
+    assert _deltas(session, "m", "Knife") == (0, -2)
+    left = trimmed_power(knife, 2)
+    assert (left.damage_dice, left.half_die) == (2, True)
+
+
+def test_the_doubling_cap_is_met_later_at_that_rate():
+    """1d6 Penetrating: STR 25 takes row 4 to row 9, 2d6, just double; the 15
+    above the minimum to row 7. Without the Advantage both are capped at 2d6."""
+    knife = _knife(1, "10")
+    knife["modifiers"].append({"xmlid": "PENETRATING", "base_cost": 0.0, "levels": 1})
+    session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
+                     _man("m", "a", strength=25, equipment=[knife]), _man("o", "b"))
+    assert _deltas(session, "m", "Knife") == (0, -2)
+
+
 def test_cannot_add_adds_no_str():
     """CANNOTADD: the 2d6 knife stays 6 DC at STR 25."""
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,

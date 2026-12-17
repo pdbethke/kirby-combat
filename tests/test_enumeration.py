@@ -41,6 +41,10 @@ class _StubPower:
     assigned_adders: list = field(default_factory=list)
     id: int = field(default_factory=lambda: next(_STUB_IDS))
 
+    def _advantages_where(self, keep_own, keep_inherited) -> float:
+        """kirby-cost's: what his Advantages that count add up to (6E2 p.98)."""
+        return sum(m.total_value for m in self.assigned_modifiers if keep_own(m))
+
     @property
     def range_value(self) -> int:
         """kirby-cost's maximum Range (0.44.0 reads it): -1 for a mental

@@ -15,14 +15,13 @@ the (turn, segment) it lands at. It is pending until an ``ActionResolved``
 closes it: landed, or ruined. While pending he is at -5 DCV
 (`recording.py`). At the end of the landing Segment the loop
 (`loop/run.py`) asks for that same attack off his menu as it stands THEN,
-and resolves it with +4 DC added to its dice (kirby-cost's
-``add_damage_classes``). If the attack is no longer on his menu --- the
+and resolves it with +4 DC added to its dice (`damage_classes.moved_by`). If the attack is no longer on his menu --- the
 target moved out of reach or out of sight, or he can't act --- the Haymaker
 is ruined: that is the risk p.68 describes, and the engine doesn't
 re-target it for him.
 
-WHAT IT CAN BE. A Normal or Killing Damage attack or Strike without an
-Advantage that changes its Damage Classes' price (6E2 p.97-98). p.68 also
+WHAT IT CAN BE. Any Normal or Killing Damage attack or Strike, at what a Damage
+Class is worth to its Advantages (6E2 p.97-101). p.68 also
 allows a Haymaker of a Drain or a Mental Blast with the GM setting what it
 adds; those aren't offered, because "the GM determines" is not a number.
 
@@ -57,27 +56,18 @@ def _next_segment(turn: int, segment: int) -> tuple[int, int]:
 
 
 def can_haymaker(power) -> bool:
-    """Whether +4 DC is a number for this attack (see the module docstring)."""
-    return (power is not None
-            and getattr(power, "damage_type", None) in ("normal", "killing")
-            and not (power.armor_piercing or power.penetrating
-                     or power.increased_stun_mult or getattr(power, "avad", False)))
+    """Any attack that does Normal or Killing Damage (see the module docstring)."""
+    return power is not None and getattr(power, "damage_type", None) in ("normal", "killing")
 
 
 def with_bonus(power):
-    """The attack's power with Haymaker's +4 DC on its dice (6E2 p.99)."""
-    from dataclasses import replace
-
-    from kirby_cost.engine.damage import Dice, add_damage_classes
+    """The attack's power with Haymaker's +4 DC on its dice, at what a DC is
+    worth to its Advantages (6E2 p.99-101)."""
+    from kirby_combat.damage_classes import moved_by
 
     if not can_haymaker(power):
         raise ValueError(f"{getattr(power, 'name', power)!r}: no DC number to add a Haymaker to")
-    dice = add_damage_classes(
-        Dice(full=int(power.damage_dice), half=bool(power.half_die),
-             plus_one=bool(power.plus_one), minus_one=bool(getattr(power, "minus_one", False))),
-        power.damage_type, DC_BONUS)
-    return replace(power, damage_dice=dice.full, half_die=dice.half,
-                   plus_one=dice.plus_one, minus_one=dice.minus_one)
+    return moved_by(power, DC_BONUS)
 
 
 def declare(session: CombatSession, combatant_id: str, *,

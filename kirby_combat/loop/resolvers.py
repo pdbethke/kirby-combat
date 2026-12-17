@@ -430,9 +430,10 @@ def _resolve_mental_blast(
     if not to_hit.hit:
         return _mental_miss(session, actor, target, action, to_hit)
     power = action._attack_view
-    dice = max(1, int(getattr(power, "damage_dice", 1) or 1))
     new_session, result = resolve_mental_blast_in_session(
-        session, actor, target, roller.roll_dice(dice, 6), to_hit=to_hit,
+        session, actor, target, power,
+        roller.roll_dice(_with_half_die(power, whole_dice_rolled(power)), 6),
+        to_hit=to_hit, template=template,
     )
     return ResolvedAction(
         session=new_session, kind=action.kind, action_id=action.action_id,
@@ -3287,42 +3288,30 @@ def _resolve_pick_up_weapon(
     )
 
 
-#: Dice traded for OCV by a Spread. The offer is built with exactly two
-#: (`enumeration.py` appends `:2` to the action_id), so the resolver reads
-#: it off the id rather than assuming.
-SPREAD_DEFAULT_DICE = 2
-
-
 @resolves("spread")
 def _resolve_spread(
     session: "CombatSession", actor, action: LegalAction, *,
     template: "CombatTemplate", roller,
 ) -> ResolvedAction:
-    """Spread (6E2 p.50): sacrifice damage dice, one for one, for OCV.
+    """Spread (6E2 p.49-50): a Damage Class given up for each +1 OCV.
 
-    The trade is symmetrical --- N fewer dice buys +N OCV --- and the count
-    rides on the action_id's trailing `:N`, because that is where
-    enumeration put it when it wrote the offer. Reading it back means the
-    menu and the resolution cannot disagree about how many dice were sold.
+    The count rides on the action_id's trailing ``:N``, where enumeration put
+    it, so the menu and the resolution cannot disagree about what was sold.
     """
-    power = action._attack_view
-    if power is None:
-        raise UnresolvableAction(action.kind, action.action_id)
+    from kirby_combat.resolution.damage_taken import trimmed_power
 
+    power = action._attack_view
     tail = action.action_id.rsplit(":", 1)[-1]
-    spread = int(tail) if tail.isdigit() else SPREAD_DEFAULT_DICE
-    base = int(power.damage_dice or 0)
-    if spread >= base:
+    if power is None or not tail.isdigit():
+        raise UnresolvableAction(action.kind, action.action_id)
+    spread = int(tail)
+    # RULING R13 (controller, 2026-12-03): the power carries the dice as
+    # rolled, so every reader of it (Damage Negation's trim, Reduced
+    # Penetration's split) sees the attack that is made.
+    spread_power = trimmed_power(power, spread)
+    if not (spread_power.damage_dice or spread_power.half_die or spread_power.plus_one):
         # Selling every die buys OCV for an attack that cannot hurt anyone.
         raise UnresolvableAction(action.kind, action.action_id)
-
-    # The attack AS SPREAD: the whole dice left after the trade, and the ½d6
-    # still on top of them --- Spread sells whole dice (6E2 p.50). RULING R13
-    # (controller, 2026-12-03): the power carries the count, so every reader
-    # of `damage_dice` (Damage Negation's trim, Reduced Penetration's split,
-    # 6E1 p.388) sees the attack as rolled; the count rolled is stated
-    # explicitly from that same power.
-    spread_power = replace(power, damage_dice=base - spread)
     new_session, result = _maneuver_attack(
         session, actor, action, template=template, roller=roller,
         power=spread_power, ocv_modifier=+spread,

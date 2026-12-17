@@ -267,7 +267,7 @@ def test_a_shaped_power_is_never_aimed_at_a_construct():
         armed("mark", None, side=HEROES))
     assert [a for a in _situation_for(control.sessions[0], "caster").menu
             if a.target_id == "shed"], "an unshaped Blast is offered at the shed"
-    for power in (storm, _replace(shaped_blast("beam", 6), constant=True)):
+    for power in (storm, shaped_blast("beam", 6, constant=True)):
         enc = encounter_on(
             scene_with({"caster": (0, 0, 0), "mark": (8, 3, 0)}, constructs=[shed]),
             armed("caster", power, side=VILLAINS, dex=30),

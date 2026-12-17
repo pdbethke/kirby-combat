@@ -15,6 +15,7 @@ with NO change to that module at all.
 """
 from __future__ import annotations
 
+from fixtures.mental_blast import mental_blast
 from fixtures.synthetic_hero import synthetic_combatant
 from kirby_combat.actions.recording import (
     ACCEPTED_ACTION_KINDS, resolve_mental_blast_in_session,
@@ -24,6 +25,9 @@ from kirby_combat.mental.mental_blast import resolve_mental_blast
 from kirby_combat.session import CombatSession
 from kirby_combat.statuses import statuses_for
 from kirby_combat.template import CombatTemplate
+
+TEMPLATE = CombatTemplate.default_6e_superheroic()
+
 
 #: An MCV Attack Roll that hit --- the wrapper records the roll it is handed
 #: and never rolls one itself (that is `mental/attack_roll.py`'s job).
@@ -71,7 +75,7 @@ class TestEmitsExactlyOneActionResolved:
         session = _session(attacker, target)
 
         new_session, _ = resolve_mental_blast_in_session(
-            session, attacker, target, [4, 4, 4, 4], to_hit=_HIT,  # 16 STUN, CON 15
+            session, attacker, target, mental_blast(4), [4, 4, 4, 4], to_hit=_HIT, template=TEMPLATE,  # 16 STUN, CON 15
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"]
@@ -86,7 +90,7 @@ class TestPayloadCarriesKindDiscriminator:
         session = _session(attacker, target)
 
         new_session, _ = resolve_mental_blast_in_session(
-            session, attacker, target, [4, 4, 4, 4], to_hit=_HIT,
+            session, attacker, target, mental_blast(4), [4, 4, 4, 4], to_hit=_HIT, template=TEMPLATE,
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -104,7 +108,7 @@ class TestStatusChangesStunnedThreshold:
 
         # 16 STUN vs CON 15: 16 > 15 -> Stunned
         new_session, result = resolve_mental_blast_in_session(
-            session, attacker, target, [4, 4, 4, 4], to_hit=_HIT,
+            session, attacker, target, mental_blast(4), [4, 4, 4, 4], to_hit=_HIT, template=TEMPLATE,
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -118,7 +122,7 @@ class TestStatusChangesStunnedThreshold:
 
         # 15 STUN vs CON 15: 15 == 15 -> NOT Stunned (p.104 says "exceeds")
         new_session, result = resolve_mental_blast_in_session(
-            session, attacker, target, [4, 4, 4, 3], to_hit=_HIT,
+            session, attacker, target, mental_blast(4), [4, 4, 4, 3], to_hit=_HIT, template=TEMPLATE,
         )
 
         resolved = [e for e in new_session.event_log if e.kind == "ActionResolved"][0]
@@ -137,7 +141,7 @@ class TestStatusesForReportsStunnedWithoutTouchingStatusesPy:
         session = _session(attacker, target)
 
         new_session, result = resolve_mental_blast_in_session(
-            session, attacker, target, [4, 4, 4, 4], to_hit=_HIT,  # 16 > CON 15
+            session, attacker, target, mental_blast(4), [4, 4, 4, 4], to_hit=_HIT, template=TEMPLATE,  # 16 > CON 15
         )
 
         assert result.target_stunned is True
@@ -149,7 +153,7 @@ class TestStatusesForReportsStunnedWithoutTouchingStatusesPy:
         session = _session(attacker, target)
 
         new_session, result = resolve_mental_blast_in_session(
-            session, attacker, target, [4, 4, 4, 3], to_hit=_HIT,  # 15 == CON 15
+            session, attacker, target, mental_blast(4), [4, 4, 4, 3], to_hit=_HIT, template=TEMPLATE,  # 15 == CON 15
         )
 
         assert result.target_stunned is False
@@ -164,15 +168,15 @@ class TestPureResolverUnaffected:
         attacker = _mentalist()
         target = _target(md=0, con=15)
 
-        direct = resolve_mental_blast(attacker, target, [4, 4, 4, 4])
+        direct = resolve_mental_blast(attacker, target, mental_blast(4), [4, 4, 4, 4], template=TEMPLATE)
 
         session = _session(attacker, target)
         wrapped_session, wrapped_result = resolve_mental_blast_in_session(
-            session, attacker, target, [4, 4, 4, 4], to_hit=_HIT,
+            session, attacker, target, mental_blast(4), [4, 4, 4, 4], to_hit=_HIT, template=TEMPLATE,
         )
 
         assert wrapped_result == direct
 
         # Calling the pure resolver directly emits nothing at all.
-        again = resolve_mental_blast(attacker, target, [4, 4, 4, 4])
+        again = resolve_mental_blast(attacker, target, mental_blast(4), [4, 4, 4, 4], template=TEMPLATE)
         assert again == direct

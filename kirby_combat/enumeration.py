@@ -1124,6 +1124,10 @@ def _friendly_id(combatant_id: str) -> str:
 
 
 
+#: The Damage Classes a Spread offer gives up, for as much OCV (6E2 p.50).
+SPREAD_DCS = 2
+
+
 def dice_label(attack) -> str:
     """The dice an attack rolls, as an offer states them: ``2½d6+1K``.
 
@@ -2660,15 +2664,21 @@ def enumerate_actions(
                     ),
                     _attack_view=ap,
                 ))
-    # PR-47: Spread — trade attack dice for OCV. Each die spread =
-    # +1 OCV (6E2 p50). Surfaced as one "spread by 2" option per
-    # attack power × enemy when the actor has at least 3 dice
-    # available (so post-spread damage is non-trivial).
+    # PR-47: Spread — each Damage Class given up is +1 OCV (6E2 p.49-50).
+    # Surfaced as one "spread by 2" option per attack power × enemy when a
+    # whole die is left of the attack (so its damage is non-trivial).
     if attack_powers:
+        from kirby_combat.resolution.damage_taken import trimmed_power
+
         for enemy in alive_enemies:
             for ap in attack_powers:
-                base = ap.damage_dice or 0
-                if base < 3:
+                if ap.damage_type not in ("normal", "killing"):
+                    continue
+                # 6E2 p.50: an Area Of Effect does not Spread.
+                if ap.area is not None:
+                    continue
+                spread = trimmed_power(ap, SPREAD_DCS)
+                if spread.damage_dice < 1:
                     continue
                 xmlid_upper = (ap.xmlid or "").upper()
                 if xmlid_upper in {"MENTALBLAST", "EGO_ATTACK", "EGOATTACK"}:
@@ -2686,15 +2696,16 @@ def enumerate_actions(
                     continue
                 pname = ap.name or ap.xmlid.lower()
                 actions.append(LegalAction(
-                    action_id=f"{_power_action_id('spread', enemy.id, ap)}:2",
+                    action_id=f"{_power_action_id('spread', enemy.id, ap)}:{SPREAD_DCS}",
                     kind="spread",
                     target_id=enemy.id,
                     power_xmlid=ap.xmlid,
                     power_name=ap.name or None,
                     summary=(
                         f"SPREAD {pname} vs {_friendly(enemy)}: "
-                        f"sacrifice 2 dice ({base}d6 → {base - 2}d6) "
-                        f"for +2 OCV (6E2 p50)"
+                        f"sacrifice {SPREAD_DCS} Damage Classes "
+                        f"({dice_label(ap)} → {dice_label(spread)}) "
+                        f"for +{SPREAD_DCS} OCV (6E2 p50)"
                     ),
                     _attack_view=ap,
                 ))

@@ -54,7 +54,9 @@ from kirby_combat.actions.reactive.abort import mark_aborting
 from kirby_combat.actions.reactive.block import Block, BlockResult
 from kirby_combat.mental.mental_blast import MentalBlastResult, resolve_mental_blast
 from kirby_combat.mental.mental_combat import MentalToHitResult
-from kirby_combat.models import AttackInput, AttackResult, StatBlockCombatant
+from kirby_combat.models import (
+    AttackInput, AttackPower, AttackResult, StatBlockCombatant,
+)
 from kirby_combat.resolution.status import determine_status_changes
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.session.events import (
@@ -1320,7 +1322,7 @@ def apply_side_effects(session: CombatSession, attack: AttackInput, template,
     victim_id = getattr(attack.attacker, "id", None)
     if victim_id not in session.combatants:
         return session
-    from kirby_combat.models import AttackPower, DiceValues
+    from kirby_combat.models import DiceValues
     from kirby_combat.resolution.damage import compute_damage
     from kirby_combat.session.apply import apply_event
 
@@ -1390,9 +1392,11 @@ def resolve_mental_blast_in_session(
     session: CombatSession,
     attacker: StatBlockCombatant,
     target: StatBlockCombatant,
+    power: AttackPower,
     damage_dice_values: list[int],
     *,
     to_hit: "MentalToHitResult",
+    template: CombatTemplate,
     declaration_event_id: str | None = None,
     action_type: str = "mental_blast",
 ) -> tuple[CombatSession, MentalBlastResult]:
@@ -1420,12 +1424,8 @@ def resolve_mental_blast_in_session(
 
     Mental Blast deals STUN only by default (6E1 p.247: a Mental Blast does
     STUN only, does nothing to lifeless objects, and does no Knockback --
-    ``MentalBlastResult.body_dealt`` is hard-coded to 0 in
-    the pure resolver accordingly, ``mental/mental_blast.py:37``), so
-    ``body_before`` and ``body_after`` are passed through unchanged below
-    -- ``determine_status_changes``'s ``"Dead"`` branch (``body_after <=
-    -max_body``) can therefore never fire from a Mental Blast as this
-    resolver is built today.
+    ``MentalBlastResult.body_dealt`` is 0 accordingly, unless it was
+    bought with Does BODY).
 
     6E2 p.104, "STUNNING": STUN from one attack, after defenses, that is more
     than his CON Stuns him, and a Stunned man's DCV and DMCV fall at once to
@@ -1455,7 +1455,8 @@ def resolve_mental_blast_in_session(
     """
     from kirby_combat.session.apply import apply_event
 
-    result = resolve_mental_blast(attacker, target, damage_dice_values)
+    result = resolve_mental_blast(attacker, target, power, damage_dice_values,
+                                  template=template)
 
     attacker_id = attacker.id
     target_id = target.id
@@ -1489,7 +1490,7 @@ def resolve_mental_blast_in_session(
         stun_before=target.current_stun,
         stun_after=target.current_stun - result.stun_dealt,
         body_before=target.current_body,
-        body_after=target.current_body,
+        body_after=target.current_body - result.body_dealt,
         # Drained CON is one of the sharpest things an Adjustment does:
         # Stunning is "STUN exceeds his CON", so lowering CON makes a target
         # easier to Stun with blows that would otherwise fall short.

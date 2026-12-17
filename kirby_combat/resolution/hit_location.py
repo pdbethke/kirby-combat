@@ -35,7 +35,7 @@ rolling differ only in how the location is chosen.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from kirby_combat.tables import HIT_LOCATIONS, HIT_LOCATION_ROLL
@@ -84,6 +84,15 @@ def effect_for(location: str | None, *, template: Any) -> LocationEffect | None:
         body_x=float(row.get("bodyX", 1)),
         ocv_mod=int(row.get("ocvMod", 0)),
     )
+
+
+def bought_stun_x(effect: LocationEffect | None, power: Any) -> LocationEffect | None:
+    """The location as a Killing attack with Increased or Decreased STUN
+    Multiplier strikes it: its STUNx up or down by that, at least 1 (6E1
+    p.242). A Normal attack's N STUN is another multiplier, and is left."""
+    if effect is None or power.damage_type != "killing" or not power.increased_stun_mult:
+        return effect
+    return replace(effect, stun_x=max(1.0, effect.stun_x + power.increased_stun_mult))
 
 
 def location_for_roll(total: int) -> str | None:

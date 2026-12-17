@@ -309,17 +309,24 @@ def str_minimum_deltas(session: CombatSession, attacker_id: str,
     short = math.ceil(max(0, minimum - strength) / _STEP)
     dc = -short
     if power.uses_str:
-        from kirby_cost.engine.damage import Dice, augment_with_str, damage_classes
+        from kirby_cost.engine.damage import Dice, add_strength, damage_class_row
 
-        kind = power.damage_type
+        from kirby_combat.damage_classes import advantage_of
+
+        kind, worth = power.damage_type, advantage_of(power)
         base = power.unaugmented
         if base is None:        # hero_view added no STR: these are the dice
             base = Dice(full=power.damage_dice, half=power.half_die,
                         plus_one=power.plus_one, minus_one=power.minus_one)
         counts = 0 if cannot_add_of(purchase) else max(0, strength - minimum)
         added = max(0, strength)          # what hero_view added (none at <= 0)
-        dc += (damage_classes(augment_with_str(base, kind, counts), kind)
-               - damage_classes(augment_with_str(base, kind, added), kind))
+
+        def dcs_with(used: int) -> int:
+            dice, row = add_strength(base, kind, used, advantage=worth)
+            return (row if row is not None
+                    else damage_class_row(dice, kind, advantage=worth))
+
+        dc += dcs_with(counts) - dcs_with(added)
     return -short, dc
 
 

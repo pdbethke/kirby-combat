@@ -431,6 +431,8 @@ def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: fl
         xmlid="MANEUVER", name=mv.name,
         damage_dice=full, half_die=half, plus_one=plus_one,
         damage_type=damage_type, defense_type="pd",
+        # An NND's DC is 1/2d6 (6E2 p.97): the column of a +1 Advantage.
+        dc_advantage=1.0 if nnd else 0.0,
         range_m=0.0, uses_str=uses_str, str_min=0,
         armor_piercing=0, penetrating=0, increased_stun_mult=0,
         is_ranged=False, reach_m=mv.reach_m,
@@ -440,15 +442,6 @@ def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: fl
         active_points=int(strength) if uses_str else 0,
         reduced_end=not uses_str, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, line_of_sight=False,
     )
-
-
-#: The Advantages that make an attack's Damage Classes cost more than the
-#: table's 5 Active Points (6E2 p.97-98: those that change how the victim takes
-#: the damage). A weapon carrying one has a different DC rate,
-#: which this engine does not price yet, so a maneuver is not offered with it.
-def _advantaged(weapon) -> bool:
-    return bool(weapon.armor_piercing or weapon.penetrating
-                or weapon.increased_stun_mult or getattr(weapon, "avad", False))
 
 
 def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: float):
@@ -461,32 +454,23 @@ def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: fl
 
     Only a maneuver that adds dice can do this: maneuvers that add no dice,
     such as a Killing Strike or an NND Strike, cannot add damage to a weapon
-    (6E2 p.99). Raises ``UnbuildableManeuver`` for those, for a weapon that
-    isn't Normal or Killing damage, and for an Advantaged weapon (its DC rate,
-    6E2 p.97, is not priced here yet).
+    (6E2 p.99). Raises ``UnbuildableManeuver`` for those and for a weapon that
+    isn't Normal or Killing damage. A weapon with Advantages takes the DCs at
+    what one is worth to it (6E2 p.100-101).
     """
     from dataclasses import replace as _replace
 
-    from kirby_cost.engine.damage import Dice, add_damage_classes
+    from kirby_combat.damage_classes import moved_by
 
     if effect.damage is not ManeuverDamage.NORMAL:
         raise UnbuildableManeuver(
-            f"{mv.name}: only a maneuver that adds dice adds to a weapon (6E2 p.99)")
+            mv.name, mv.effect, "only a maneuver that adds dice adds to a weapon (6E2 p.99)")
     if weapon.damage_type not in ("normal", "killing"):
         raise UnbuildableManeuver(
-            f"{weapon.name}: {weapon.damage_type!r} damage has no DC column to add to")
-    if _advantaged(weapon):
-        raise UnbuildableManeuver(
-            f"{weapon.name}: an Advantaged attack's Damage Classes (6E2 p.97) are not priced yet")
-    dice = add_damage_classes(
-        Dice(full=int(weapon.damage_dice), half=bool(weapon.half_die),
-             plus_one=bool(weapon.plus_one), minus_one=bool(weapon.minus_one)),
-        weapon.damage_type,
-        effect.damage_classes + velocity_dcs(effect, velocity_mps),
-    )
+            mv.name, mv.effect,
+            f"{weapon.name}'s {weapon.damage_type!r} damage has no DC column to add to")
     return _replace(
-        weapon, damage_dice=dice.full, half_die=dice.half,
-        plus_one=dice.plus_one, minus_one=dice.minus_one,
+        moved_by(weapon, effect.damage_classes + velocity_dcs(effect, velocity_mps)),
         # Its Reach is the weapon's (6E2 p.201, 6E1 p.284): ``reach_m`` and
         # ``weapon_reach_m`` are kept from ``weapon``, so `attack_reach_m` of
         # this power is `actions.reach.maneuver_reach_m(actor, weapon)`,

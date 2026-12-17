@@ -35,6 +35,10 @@ class _HKA:
         self.assigned_adders = [_Adder(a) for a in adders]
         self.id = "claws"
 
+    def _advantages_where(self, keep_own, keep_inherited) -> float:
+        """kirby-cost's: what his Advantages that count add up to (6E2 p.98)."""
+        return sum(m.total_value for m in self.assigned_modifiers if keep_own(m))
+
 
 class _Bare:
     """The build he fights from: no Stretching, so a 1m Reach (6E2 p.54).

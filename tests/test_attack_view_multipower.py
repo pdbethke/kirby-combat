@@ -32,6 +32,10 @@ class StubPower:
     sub_powers: list = field(default_factory=list)
     assigned_adders: list = field(default_factory=list)
 
+    def _advantages_where(self, keep_own, keep_inherited) -> float:
+        """kirby-cost's: what his Advantages that count add up to (6E2 p.98)."""
+        return sum(m.total_value for m in self.assigned_modifiers if keep_own(m))
+
     @property
     def range_value(self) -> int:
         """kirby-cost's maximum Range (0.44.0 reads it): -1 for a mental
@@ -234,15 +238,15 @@ def test_hka_doubling_cap_scales_with_the_base_attack() -> None:
 
 
 def test_handtohandattack_str_augmentation_normal() -> None:
-    """HANDTOHANDATTACK 4d6 + STR 50 = 4 base DC + capped 4 from STR
-    ⇒ 8d6 normal."""
+    """HANDTOHANDATTACK 4d6 on STR 50's 10d6 is 14d6: it adds to his regular
+    STR damage (6E1 p.231), and doubling never cuts it (6E2 p.99)."""
     powers = [StubPower(xmlid="HANDTOHANDATTACK", name="Punch", levels=4)]
     c = _make_combatant(str_=50, powers=powers)
     atks = c.attacks
     assert len(atks) == 1
     punch = atks[0]
     assert punch.damage_type == "normal"
-    assert punch.damage_dice == 8
+    assert punch.damage_dice == 14
     assert punch.uses_str is True
 
 
@@ -258,8 +262,7 @@ def test_energyblast_does_not_get_str_augmentation() -> None:
 
 
 def test_low_str_partial_augmentation() -> None:
-    """STR 10 (2 DC) on a 4d6 HA: base allows up to +4 DC, STR provides
-    only 2 — so add the 2 fully (no cap kicks in)."""
+    """A 4d6 HA on STR 10's 2d6 is 6d6 (6E1 p.231)."""
     powers = [StubPower(xmlid="HA", name="Bash", levels=4)]
     c = _make_combatant(str_=10, powers=powers)
     atks = c.attacks

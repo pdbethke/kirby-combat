@@ -102,7 +102,9 @@ def _mp_energy_blast(
         framework_xmlid="MULTIPOWER",
         slot_id=slot_id,
         avad=avad,
-        avad_defense=avad_defense, reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True, line_of_sight=False,
+        avad_defense=avad_defense,
+        dc_advantage=1.0 if avad else 0.0,      # AVAD counts (6E2 p.98)
+        reduced_penetration=False, reduced_by_range=False, weapon_reach_m=0.0, is_ranged=True, line_of_sight=False,
     )
 
 
@@ -148,6 +150,7 @@ SLOT_AVAD = _mp_energy_blast(
     dice=6,
     avad=True,
     avad_defense="Power Defense",
+
 )
 
 

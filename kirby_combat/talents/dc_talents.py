@@ -54,15 +54,14 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from kirby_cost.engine.csl import Reach
-from kirby_cost.engine.damage import (
-    BOOK_DAMAGE_ADVANTAGES, KILLING, NORMAL, Dice, damage_advantage, shift_damage_classes,
-)
+from kirby_cost.engine.damage import KILLING, NORMAL
 from kirby_cost.engine.talents import (
     DCS_PER_LEVEL, DEADLY_BLOW, WEAPONMASTER, BoughtFor, bought_for,
     damage_reach, dc_talent_of, labels_of, weapon_reach, words_of,
 )
 
-from kirby_combat.models import AttackPower, DeadlyBlow
+from kirby_combat.damage_classes import dice_of, moved_by, with_dice
+from kirby_combat.models import AttackPower, DeadlyBlow, OnTop
 
 if TYPE_CHECKING:
     from kirby_combat.enumeration import LegalAction
@@ -104,25 +103,6 @@ def _covers(talent, attack: AttackPower, power) -> bool:
             and weapon_reach(talent, labels_of(power)) is Reach.YES)
 
 
-def _with_dcs(attack: AttackPower, dcs: int) -> AttackPower:
-    """``attack`` with ``dcs`` more Damage Classes, at what one is worth to
-    it (6E2 p.99-101)."""
-    dice, row = shift_damage_classes(
-        _dice_of(attack), attack.damage_type, dcs, advantage=attack.dc_advantage,
-        row=attack.dc_row)
-    return replace(_with_dice(attack, dice), dc_row=row)
-
-
-def _dice_of(attack: AttackPower) -> Dice:
-    return Dice(full=attack.damage_dice, half=attack.half_die,
-                plus_one=attack.plus_one, minus_one=attack.minus_one)
-
-
-def _with_dice(attack: AttackPower, dice: Dice) -> AttackPower:
-    return replace(attack, damage_dice=dice.full, half_die=dice.half,
-                   plus_one=dice.plus_one, minus_one=dice.minus_one)
-
-
 def with_dc_talents(attack: AttackPower, power, hero) -> AttackPower:
     """``attack``, built from ``power`` on ``hero``, with every Weaponmaster
     that covers it on its dice and every Deadly Blow that covers it noted."""
@@ -134,7 +114,6 @@ def with_dc_talents(attack: AttackPower, power, hero) -> AttackPower:
     covering = [(t, kind) for t, kind in talents if _covers(t, attack, power)]
     if not covering:
         return attack
-    attack = replace(attack, dc_advantage=damage_advantage(power, BOOK_DAMAGE_ADVANTAGES))
     blows = tuple(DeadlyBlow(talent_id=str(t.id), name=_title(t, kind), against=words_of(t),
                              dcs=DCS_PER_LEVEL * int(t.levels))
                   for t, kind in covering if kind is DEADLY_BLOW)
@@ -142,8 +121,10 @@ def with_dc_talents(attack: AttackPower, power, hero) -> AttackPower:
     if dcs:
         # `unaugmented` keeps the weapon's own dice, which a Drain (6E1
         # p.195) is measured against.
-        own = attack.unaugmented or _dice_of(attack)
-        attack = replace(_with_dcs(attack, dcs), unaugmented=own)
+        own = attack.unaugmented or dice_of(attack)
+        on_top = attack.on_top or OnTop(strength=0, doubles_at_most=True, damage_classes=0)
+        attack = replace(moved_by(attack, dcs), unaugmented=own,
+                         on_top=replace(on_top, damage_classes=dcs))
     return replace(attack, deadly_blows=blows) if blows else attack
 
 
@@ -220,9 +201,9 @@ def deadly_blow_against(session: CombatSession, attacker_id: str, attack: Attack
         return attack
     if attack.unaimed is not None:
         dice, row = attack.unaimed
-        attack = replace(_with_dice(attack, dice), dc_row=row, unaimed=None)
+        attack = replace(with_dice(attack, dice), dc_row=row, unaimed=None)
     if dcs:
-        attack = replace(_with_dcs(attack, dcs), unaimed=(_dice_of(attack), attack.dc_row))
+        attack = replace(moved_by(attack, dcs), unaimed=(dice_of(attack), attack.dc_row))
     return replace(attack, deadly_blow_dcs=dcs)
 
 
@@ -270,16 +251,14 @@ def _restated(text: str | None, swaps: dict[str, str], note: str) -> str | None:
 def _swaps(offer: LegalAction, view: AttackPower, aimed: AttackPower) -> dict[str, str]:
     """Every dice label the offer prints that the aimed attack changes."""
     from kirby_combat.actions import haymaker
-    from kirby_combat.enumeration import dice_label
-    from kirby_combat.resolution.damage_taken import pushed_power
+    from kirby_combat.enumeration import SPREAD_DCS, dice_label
+    from kirby_combat.resolution.damage_taken import pushed_power, trimmed_power
 
-    if offer.kind == "spread":      # prints whole dice alone: "3d6 → 1d6"
-        return {f"{power.damage_dice - less}d6": f"{now.damage_dice - less}d6"
-                for power, now in ((view, aimed),) for less in (0, 2)}
     if offer._wielded is not None:
         return {_maneuver_label(offer, view): _maneuver_label(offer, aimed)}
     swaps = {dice_label(view): dice_label(aimed)}
     raised = {"haymaker": haymaker.with_bonus,
+              "spread": lambda power: trimmed_power(power, SPREAD_DCS),
               "push": lambda power: pushed_power(power, 1)}.get(offer.kind)
     if raised is not None:
         swaps[dice_label(raised(view))] = dice_label(raised(aimed))

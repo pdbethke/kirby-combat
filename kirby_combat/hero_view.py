@@ -655,6 +655,8 @@ def _try_attack(power, *, str_for_augmentation: int, hero):
                                hero=hero)
     except (ValueError, TypeError, AttributeError):
         return None
+    if attack.xmlid in _HAND_TO_HAND_XMLIDS and not (attack.damage_dice or attack.half_die):
+        return None         # an HA with under ½d6 of STR behind it (6E1 p.231)
     # Outside the net above: a fault reading a Talent is not "no attack".
     return with_dc_talents(attack, power, hero)
 
@@ -845,6 +847,8 @@ def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
         # THE SAME LIST, not a copy: a synthetic fighter's attacks are its
         # own field, and callers that append to it must reach it.
         return attacks
+    from kirby_combat.damage_classes import advantage_of, wielded, with_dice
+
     out: list[AttackPower] = []
     for a in attacks:
         delta = int(adjusted.get(str(a.source_id), 0) or 0)
@@ -858,7 +862,13 @@ def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
                      (int(a.unaugmented.full) + delta, a.unaugmented.half))
         if full < 0 or own < 0 or (own == 0 and not half):
             continue
-        out.append(replace(a, damage_dice=full))
+        if a.on_top is None:
+            out.append(replace(a, damage_dice=full))
+            continue
+        # What he puts on top goes on the dice it has now (6E2 p.99-101).
+        mine = a.unaugmented._replace(full=own)
+        dice, row = wielded(mine, a.damage_type, a.on_top, advantage=advantage_of(a))
+        out.append(replace(with_dice(a, dice), unaugmented=mine, dc_row=row))
     return out
 
 
@@ -3962,19 +3972,7 @@ _STR_USING_XMLIDS = frozenset({
     "HKA", "STR", "KILLINGATTACKHTH", "HANDTOHANDATTACK", "HA",
 })
 
-
-def _str_augment_dice(dice, damage_type: str, str_: int):
-    """Add STR to an attack's dice -- delegated to kirby-cost.
-
-    ``kirby_cost.engine.damage.augment_with_str`` owns it: deriving dice is
-    the build engine's province, and a second copy here is a divergence
-    waiting to be found. It takes and returns a ``Dice``, so the +1 and
-    -1 pips travel with the dice (a Killing DC is a pip, 6E2 p.97).
-
-    Kept as a thin wrapper so the module's own tests keep a name to reach for.
-    """
-    from kirby_cost.engine.damage import augment_with_str
-    return augment_with_str(dice, damage_type, str_)
+_HAND_TO_HAND_XMLIDS = frozenset({"HANDTOHANDATTACK", "HA"})
 
 
 class MeleeViewNeedsTheBuild(Exception):
@@ -4047,8 +4045,9 @@ def _weapon_alone(
 
     ``str_for_augmentation`` is the wielder's effective STR. When the
     attack's xmlid is a STR-using type (HKA, HANDTOHANDATTACK, HA),
-    STR/5 DCs of damage are added to the base dice subject to the 6E
-    Doubling Rule (cap at base DCs). REQUIRED, keyword (it defaulted to 0,
+    STR adds to the base dice, at what a Damage Class is worth to its
+    Advantages (6E2 p.99-101; kirby-cost's `add_strength`, and
+    `hand_to_hand_dice` for an HA). REQUIRED, keyword (it defaulted to 0,
     so a caller that forgot it got a STR attack with none of his STR); pass
     0 only to inspect the bare power on purpose.
 
@@ -4088,19 +4087,33 @@ def _weapon_alone(
     damage_type = _damage_type_for_power(power, xmlid)
     defense_type = _defense_type_for_power(power, xmlid)
 
-    uses_str = xmlid in _STR_USING_XMLIDS
+    # 6E1 p.242, No STR Bonus (-1/2): his STR adds nothing to it.
+    uses_str = xmlid in _STR_USING_XMLIDS and not _has_modifier(power, "NOSTRBONUS")
+    # What one Damage Class is worth to it (6E2 p.97-101).
+    from kirby_cost.engine.damage import (
+        BOOK_DAMAGE_ADVANTAGES, Dice, damage_class_column,
+    )
+
+    from kirby_combat.damage_classes import wielded
+    from kirby_combat.models import OnTop
+    dc_advantage = damage_class_column(power, BOOK_DAMAGE_ADVANTAGES)
+    dc_row = None
     # The pre-STR dice, kept whenever STR is added: a money weapon's STR
     # Minimum (6E2 p.199) adds only the STR above it, which
     # `money_gear.str_minimum_deltas` works out from these. None when no STR
     # is added (`AttackPower.unaugmented`).
-    unaugmented = None
-    if uses_str and str_for_augmentation > 0:
-        from kirby_cost.engine.damage import Dice
+    unaugmented = on_top = None
+    # An HA goes on top of all his STR damage (6E1 p.231), unless it is a
+    # weapon with a STR Minimum, which his STR can only double (6E2 p.199).
+    on_his_str = (uses_str and xmlid in _HAND_TO_HAND_XMLIDS
+                  and not _has_modifier(power, "STRMINIMUM"))
+    if uses_str and (on_his_str or str_for_augmentation > 0):
         unaugmented = Dice(full=full_dice, half=half_die, plus_one=plus_one,
                            minus_one=minus_one)
-        full_dice, half_die, plus_one, minus_one = _str_augment_dice(
-            unaugmented, damage_type, str_for_augmentation,
-        )
+        on_top = OnTop(strength=str_for_augmentation, doubles_at_most=not on_his_str,
+                       damage_classes=0)
+        (full_dice, half_die, plus_one, minus_one), dc_row = wielded(
+            unaugmented, damage_type, on_top, advantage=dc_advantage)
 
     # Modifiers
     armor_piercing = _modifier_levels(power, "ARMORPIERCING")
@@ -4227,6 +4240,9 @@ def _weapon_alone(
         # from xmlid + name. See AttackPower.source_id.
         source_id=getattr(power, "id", None),
         unaugmented=unaugmented,
+        on_top=on_top,
+        dc_advantage=dc_advantage,
+        dc_row=dc_row,
         xmlid=xmlid,
         name=name,
         damage_dice=full_dice,
@@ -4240,7 +4256,8 @@ def _weapon_alone(
         str_min=0,
         armor_piercing=armor_piercing,
         penetrating=penetrating,
-        increased_stun_mult=0,
+        increased_stun_mult=(_modifier_levels(power, "INCREASEDSTUNMULTIPLIER")
+                             - _modifier_levels(power, "DECREASEDSTUNMULTIPLIER")),
         is_ranged=is_ranged,
         reach_m=reach_m_val,
         weapon_reach_m=weapon_reach_val,

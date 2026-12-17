@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+import pytest
+
 from shaped import TEMPLATE, Picks, armed, encounter_on, payloads, scene_with, shaped_blast
 
 from kirby_combat.loop import run_phase
@@ -68,12 +70,12 @@ def _attacks_once():
     return Picks(want)
 
 
-def _doses(power, dice):
+def _doses(power, dice, **his):
     scene = scene_with({"a": (0, 0, 0), "b": (6, 0, 0)})
     enc = encounter_on(scene,
                        armed("a", power, side=Side.named("v"), dex=30),
                        armed("b", None, side=Side.named("h"), dex=10, stun=200,
-                             max_stun=200, max_body=50, current_body=50),
+                             max_stun=200, max_body=50, current_body=50, **his),
                        template=LOCATIONS)
     chooser = _attacks_once()
     for _ in range(6):
@@ -200,3 +202,26 @@ def test_reduced_penetration_into_a_half_body_location_truncates_per_packet():
     assert [d["body_dealt"] for d in doses] == [0, 0, 0]
     assert [d["stun_dealt"] for d in doses] == [0, 4, 4]
     assert [d["defense_absorbed_body"] for d in doses] == [0, 0, 0]
+
+
+@pytest.mark.parametrize("levels, stun", [(1, [2, 18, 12]), (-1, [0, 12, 8])])
+def test_a_bought_stun_multiplier_changes_the_locations(levels, stun):
+    """6E1 p.242: the Head's STUNx 5 is 6 with a level of Increased STUN
+    Multiplier and 4 with one of Decreased, on every dose."""
+    acid = replace(_acid(1, "killing"), increased_stun_mult=levels)
+    doses = _doses(acid, _ByCount(singles=[1, 1, 1, 1, 3, 1, 2, 1]))
+    assert [d["stun_dealt"] for d in doses] == stun
+
+
+def test_damage_negation_comes_off_each_dose_before_it_is_rolled():
+    """6E1 p.183: Negation 3 takes 1d6 (3 DC) off 2d6 Killing, at the +½ this
+    Damage Over Time is worth (6E2 p.101): row 9 to row 6, 1d6+1."""
+    from kirby_combat.models import DefenseItem
+
+    shell = DefenseItem(name="Shell", damage_negation=3, damage_class="physical",
+                        dr_resistant=True, on_sheet=False)
+    doses = _doses(_acid(2, "killing"),
+                   _ByCount(singles=[1, 1, 1, 3, 1, 2, 1], pairs=[[1, 1]]),
+                   defenses=[shell])
+    # doses of 1d6+1: 2, 4 and 3 BODY, against an rPD pool of 2
+    assert [d["body_dealt"] for d in doses] == [0, 8, 6]

@@ -9,15 +9,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from kirby_combat.models import StatBlockCombatant
+from kirby_combat.models import AttackPower, StatBlockCombatant
+from kirby_combat.template import CombatTemplate
 
 
 @dataclass
 class MentalBlastResult:
     target_id: str
     raw_stun: int                # rolled total before MD
-    stun_dealt: int              # raw_stun - md, floored at 0
-    body_dealt: int              # always 0
+    stun_dealt: int              # past his Mental Defense and the rest
+    body_dealt: int              # 0 unless it Does BODY
     knockback_m: float           # always 0.0
     target_stunned: bool
     target_ko: bool              # current_stun went to 0 or below
@@ -27,15 +28,24 @@ class MentalBlastResult:
 def resolve_mental_blast(
     attacker: StatBlockCombatant,
     target: StatBlockCombatant,
+    power: AttackPower,
     damage_dice_values: list[int],
+    *,
+    template: CombatTemplate,
 ) -> MentalBlastResult:
+    """Through the damage step every attack goes through (`damage_taken`), so
+    Mental Damage Negation takes its dice (6E1 p.183-184: ½d6 for a DC, 6E2
+    p.97), and Armor Piercing, Damage Reduction and Penetrating count."""
+    from kirby_combat.models import DiceValues
+    from kirby_combat.resolution.damage_taken import damage_taken
+
     if not attacker.is_mentalist:
         raise ValueError(
             f"Combatant {attacker.id} is not marked as mentalist; cannot use Mental Blast"
         )
-    raw_stun = sum(damage_dice_values)
-    stun_dealt = max(0, raw_stun - target.md)
-    body_dealt = 0
+    taken = damage_taken(power, target, DiceValues(damage=list(damage_dice_values)),
+                         template, distance_m=None)
+    raw_stun, stun_dealt, body_dealt = taken.damage.stun, taken.stun, taken.body
 
     new_current_stun = target.current_stun - stun_dealt
     # Raw int in hand: this is the PROJECTED post-damage STUN, not yet
@@ -46,8 +56,9 @@ def resolve_mental_blast(
     target_stunned = stun_dealt > target.con
 
     audit = [
-        f"Mental Blast: raw_stun={raw_stun} - MD={target.md} = {stun_dealt} STUN",
-        f"BODY=0; KB=0 (mental attacks deal STUN only, 6E1 p247)",
+        *taken.audit,
+        f"Mental Blast: raw_stun={raw_stun}, {stun_dealt} STUN through Mental Defense",
+        "KB=0 (a mental attack does no Knockback, 6E1 p247)",
         f"Stunned={target_stunned} (STUN > CON {target.con}); KO={target_ko}",
     ]
     return MentalBlastResult(

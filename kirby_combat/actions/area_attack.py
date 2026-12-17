@@ -205,23 +205,42 @@ def explosion_dice_lost(distance_m: float, *, killing: bool) -> int:
     return math.ceil(distance_m / step_m) - 1
 
 
-def _explosion_dice(dice, power, lost: int):
-    """6E1 p.323: the largest die rolled goes first.
+def explosion_at(dice, power, spec, distance_m: float):
+    """(dice, power) as an Explosion strikes a man that far from the target
+    point: a Damage Class less for each 2m past the first (6E1 p.323), the
+    largest dice going first. The Explosion itself is not counted in what a DC
+    is worth (the page's own Blast loses a die for each); its other Advantages
+    are (the page sends them to 6E2 p.97).
 
     The half die, when there is one, is the last value in ``dice.damage``
-    (`resolution/damage.py`) and the smallest Damage Class, so it goes only
-    once every whole die has.
+    (`resolution/damage.py`).
     """
+    from kirby_combat.damage_classes import advantage_of, dice_of, moved_by
+
+    killing = power.damage_type == "killing"
+    worth = power.dc_advantage
+    if worth is None:
+        worth = advantage_of(power)
+    elif worth:
+        if spec.advantage is None:
+            raise ValueError(f"{power.name!r}: its Area must state its own advantage "
+                             "to be told from the attack's others (6E1 p.323)")
+        worth -= spec.advantage
+    if killing and not worth:
+        lost = 3 * explosion_dice_lost(distance_m, killing=True)    # whole dice
+    else:
+        lost = explosion_dice_lost(distance_m, killing=False)
     if lost <= 0:
         return dice, power
-    full_n = int(power.damage_dice)
-    full = list(dice.damage[:full_n])
-    half = list(dice.damage[full_n:full_n + 1]) if power.half_die else []
-    drop_full = min(lost, len(full))
-    kept = sorted(full)[: len(full) - drop_full]
-    half_die = bool(half) and lost <= len(full)
-    return (replace(dice, damage=kept + (half if half_die else [])),
-            replace(power, damage_dice=len(kept), half_die=half_die))
+    left = replace(moved_by(replace(power, dc_advantage=worth, dc_row=None), -lost),
+                   dc_advantage=power.dc_advantage)
+    was, now = dice_of(power), dice_of(left)
+    whole, half = list(dice.damage[:was.full]), list(dice.damage[was.full:was.full + 1])
+    if now.half and not was.half:       # the largest left is read as the half die
+        kept = sorted(whole)[:now.full + 1]
+    else:
+        kept = sorted(whole)[:now.full] + (half if now.half else [])
+    return replace(dice, damage=kept), left
 
 
 def _victims(session, spec, geo, attacker_id, no_range, enemies) -> list[tuple[str, float]]:
@@ -632,8 +651,7 @@ def resolve_area_attack_in_session(
         power = aimed[victim_id]
         dice = his_share(one_roll, power) if power.deadly_blow_dcs else attack.dice
         if spec.explosion:
-            dice, power = _explosion_dice(dice, power, explosion_dice_lost(
-                distance, killing=bare.damage_type == "killing"))
+            dice, power = explosion_at(dice, power, spec, distance)
         # EACH VICTIM'S OWN HIT LOCATION. The damage is rolled once and each
         # victim takes it (6E1 p.319); where it lands on him is rolled for
         # him. Western Hero p.152 leaves Areas with Hit Locations to the GM

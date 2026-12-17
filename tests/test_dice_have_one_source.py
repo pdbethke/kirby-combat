@@ -5,15 +5,14 @@ that against Hero Designer. They are tests that this package does not have a
 SECOND copy of the arithmetic.
 
 It did. "5 STR to the die" existed three times across two repositories: in
-kirby-cost's `Strength.damage_dice`, in `str_strike_view`, and in
-`_str_augment_dice`. They agreed, and nothing was keeping them that way. The
+kirby-cost's `Strength.damage_dice`, in `str_strike_view`, and in the STR
+added to a weapon here (now kirby-cost's `add_strength`). They agreed, and nothing was keeping them that way. The
 next person to touch one would not have known the others existed, and both
 answers would have looked plausible.
 """
 import pytest
 
-from kirby_cost.engine.damage import Dice, augment_with_str, strike_dice
-from kirby_combat.hero_view import _str_augment_dice
+from kirby_cost.engine.damage import strike_dice
 
 
 @pytest.mark.parametrize("strength", range(0, 61))
@@ -28,19 +27,6 @@ def test_the_half_die_is_actually_exercised():
     every assertion above pass for the wrong reason."""
     halves = [s for s in range(0, 61) if strike_dice(s)[1]]
     assert len(halves) == 24, f"expected 24 STR values to buy a half-die, got {len(halves)}"
-
-
-@pytest.mark.parametrize("damage_type", ["normal", "killing"])
-def test_str_augmentation_is_the_engine_s(damage_type):
-    """Every combination, not a sample: the wrapper must add nothing."""
-    for full_dice in range(0, 9):
-        for half_die in (False, True):
-            for plus_one in (False, True):
-                dice = Dice(full=full_dice, half=half_die, plus_one=plus_one,
-                            minus_one=False)
-                for strength in range(0, 61):
-                    assert _str_augment_dice(dice, damage_type, strength) == \
-                        augment_with_str(dice, damage_type, strength)
 
 
 def test_kirby_cost_is_a_hard_dependency():

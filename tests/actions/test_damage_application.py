@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import pytest
 
+from fixtures.mental_blast import mental_blast
 from fixtures.synthetic_hero import synthetic_combatant
 from kirby_combat.actions.recording import (
     resolve_attack_in_session, resolve_mental_blast_in_session,
@@ -28,6 +29,9 @@ from kirby_combat.models import AttackInput, AttackPower, DiceValues
 from kirby_combat.session import CombatSession
 from kirby_combat.template import CombatTemplate
 from kirby_dice import FakeRoller
+
+TEMPLATE = CombatTemplate.default_6e_superheroic()
+
 
 #: An MCV Attack Roll that hit --- the wrapper records the roll it is handed
 #: and never rolls one itself (that is `mental/attack_roll.py`'s job).
@@ -266,7 +270,7 @@ def test_the_recorded_payload_is_unchanged():
 def test_mental_blast_applies_stun_and_no_body():
     a, t = _attacker(), _target(stun=40, body=15)
     s = _session(a, t)
-    s2, result = resolve_mental_blast_in_session(s, a, t, [4, 4, 4, 4], to_hit=_HIT)
+    s2, result = resolve_mental_blast_in_session(s, a, t, mental_blast(4), [4, 4, 4, 4], to_hit=_HIT, template=TEMPLATE)
     assert result.stun_dealt == 16
     assert s2.combatants["target"].current_stun == 40 - 16
     assert s2.combatants["target"].current_body == 15, "6E1 p.247: STUN only"
@@ -276,4 +280,4 @@ def test_mental_blast_target_absent_from_session_raises():
     a, t = _attacker(), _target()
     s = _session(a)
     with pytest.raises(KeyError, match="target"):
-        resolve_mental_blast_in_session(s, a, t, [4, 4, 4, 4], to_hit=_HIT)
+        resolve_mental_blast_in_session(s, a, t, mental_blast(4), [4, 4, 4, 4], to_hit=_HIT, template=TEMPLATE)

@@ -27,9 +27,11 @@ def test_a_no_range_power_has_no_range():
 def test_the_view_reads_persistent_and_uncontrolled():
     from tests.test_enumeration import _StubPower, _combatant
 
+    uncontrolled = _StubPower(xmlid="UNCONTROLLED")
+    uncontrolled.total_value = 0.5      # it counts (6E2 p.98)
     aura = _StubPower(xmlid="RKA", name="Aura", levels=1,
                       assigned_modifiers=[_StubPower(xmlid="PERSISTENT"),
-                                          _StubPower(xmlid="UNCONTROLLED")])
+                                          uncontrolled])
     actor = _combatant(id="frank", powers=[aura])
     (view,) = actor.attacks
     assert view.persistent is True and view.uncontrolled is True
