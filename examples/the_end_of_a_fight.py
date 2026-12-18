@@ -21,7 +21,7 @@ nothing to carry consequences back on.
 NO DATABASE, NO WEB SERVICE. The fighters are the four-armies example's.
 
 Exercises:
-  - state_terms / terms_of / gear_economy — the fight's terms, in its log
+  - state_terms / terms_of / gear_economy / doubling_ruling — the fight's terms, in its log
   - ended — the event that ended it, or None
   - open_proposal / answer_end — the question to the GM, and the answer
   - call_fight — the GM ends it now
@@ -36,13 +36,14 @@ from the_battle_of_four_armies import _encounter, _soldier
 
 from kirby_combat.ending import (
     EndMode, FightTerms, StopKind, answer_end, call_fight, ended,
-    gear_economy, open_proposal, terms_of,
+    doubling_ruling, gear_economy, open_proposal, terms_of,
 )
 from kirby_combat.loop import FirstLegalChooser, run_phase
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_dice import RandomRoller
+from kirby_cost.engine.damage import Doubling
 
 GM = "the-gm"
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
@@ -71,19 +72,20 @@ def main() -> None:
     # ── 1. Auto-stop ───────────────────────────────────────────────────
     terms = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                        end_mode=EndMode.AUTO_STOP,
-                       gear=GearEconomy.POINTS, real_objects=False)
+                       gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
     enc, kind = _step_to_the_end(_encounter(_roster(), seed=3, terms=terms))
     session = enc.sessions[0]
     end = ended(session)
     stated = terms_of(session)
     print(f"\n  1. terms: {stated.stop.value}, {stated.end_mode.value}, "
-          f"gear bought with {gear_economy(session).value}")
+          f"gear bought with {gear_economy(session).value}, "
+          f"doubling limits {doubling_ruling(session).value} (6E2 p.99)")
     print(f"     {kind}: {end.ending.upper()}, won by {end.winner!r}, "
           f"confirmed by the {end.author.type}")
     assert kind == "ended" and end.author.type == "engine"
 
     # ── 2. Ask ─────────────────────────────────────────────────────────
-    ask = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK, gear=GearEconomy.POINTS, real_objects=False)
+    ask = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK, gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
     enc, kind = _step_to_the_end(_encounter(_roster(), seed=3, terms=ask))
     question = open_proposal(enc.sessions[0])
     print(f"\n  2. {kind}: the engine asks — {question.ending}, "

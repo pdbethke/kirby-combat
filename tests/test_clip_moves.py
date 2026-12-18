@@ -59,6 +59,7 @@ from kirby_combat.session.events import (
 from kirby_combat.template import RAW_HEROIC
 from kirby_world.scene import AmbientConditions, Position, Scene, SceneBounds
 from tests.conftest_grips import OAF, gun, gunman
+from kirby_cost.engine.damage import Doubling
 
 REAL = {"xmlid": "REALWEAPON", "option_id": "", "base_cost": -0.25}
 SIX = {"xmlid": "CHARGES", "option_id": "SIX", "base_cost": -0.75}
@@ -99,7 +100,7 @@ def _session(*men, positions=None):
                              template=RAW_HEROIC, dice_roller=RandomRoller(seed=1)).start()
     return state_terms(s, FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                                      end_mode=EndMode.AUTO_STOP,
-                                     gear=GearEconomy.POINTS, real_objects=True))
+                                     gear=GearEconomy.POINTS, real_objects=True, doubling=Doubling.STRENGTH))
 
 
 def _fight(*, doc_guns=(("Colt", COLT),), cowboy_guns=(("Coach Gun", GAUGE),),

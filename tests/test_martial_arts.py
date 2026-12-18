@@ -126,7 +126,7 @@ from kirby_combat.hero_view import MartialManeuverView, WeaponUse  # noqa: E402
 def _mv(**kw) -> MartialManeuverView:
     base = dict(
         maneuver_id="MANEUVER:Aikijutsu Strike", name="Aikijutsu Strike",
-        ocv=0, dcv=2, dc_bonus=4, add_str=True, damage_type="normal",
+        ocv=0, dcv=2, dc_bonus=4, extra_dcs=0, add_str=True, damage_type="normal",
         phase="1/2", category_is_ranged=False, reach_m=1.0, is_attack=True,
         is_block=False, is_dodge=False, target_falls=False, effect="",
         hd_defense="NORMAL", sense_input="", weapon_use=WeaponUse.BAREHANDED,

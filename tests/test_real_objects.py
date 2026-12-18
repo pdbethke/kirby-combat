@@ -19,13 +19,14 @@ from kirby_combat.session.events import FightTermsStated
 from kirby_combat.template import RAW_HEROIC
 from kirby_combat.weapons import accessible_foci
 from tests.conftest_grips import OAF, gun, gunman, session_of
+from kirby_cost.engine.damage import Doubling
 
 REAL = {"xmlid": "REALWEAPON", "option_id": "", "base_cost": -0.25}
 
 
 def _terms(gear=GearEconomy.POINTS, real=True):
     return FightTerms(stop=StopKind.LAST_SIDE_STANDING,
-                      end_mode=EndMode.AUTO_STOP, gear=gear, real_objects=real)
+                      end_mode=EndMode.AUTO_STOP, gear=gear, real_objects=real, doubling=Doubling.STRENGTH)
 
 
 def _fight(power, *, gear=GearEconomy.POINTS, real=True):
@@ -48,7 +49,7 @@ def test_terms_state_real_objects():
 def test_terms_without_real_objects_is_refused():
     with pytest.raises(TypeError):
         FightTerms(stop=StopKind.LAST_SIDE_STANDING,  # type: ignore[call-arg]
-                   end_mode=EndMode.AUTO_STOP, gear=GearEconomy.POINTS)
+                   end_mode=EndMode.AUTO_STOP, gear=GearEconomy.POINTS, doubling=Doubling.STRENGTH)
 
 
 def test_no_terms_raises():
@@ -70,7 +71,7 @@ def test_old_terms_read_as_no_real_objects():
     stored = replace(session, event_log=[
         old if e.kind == "FightTermsStated" else e for e in session.event_log])
     assert real_objects_on(stored) is False
-    assert FightTermsStated.FORMAT == 3
+    assert FightTermsStated.FORMAT == 4
 
 
 def _real_gun():

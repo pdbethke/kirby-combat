@@ -184,6 +184,8 @@ class MartialEffect:
     damage: ManeuverDamage
     #: The maneuver's own DCs plus every Extra DC (6E2 p.92).
     damage_classes: int
+    #: The Extra DCs among them: base damage unarmed (6E2 p.100).
+    extra_dcs: int
     #: Whether the wielder's STR adds (HD's ADDSTR).
     adds_str: bool
     grab: bool
@@ -237,7 +239,7 @@ _FREE_STR = re.compile(r"\+(\d+) str\b")
 
 def decode_effect(
     *, name: str, effect: str, damage: ManeuverDamage, damage_classes: int,
-    adds_str: bool, hd_defense: str, sense_input: str,
+    extra_dcs: int, adds_str: bool, hd_defense: str, sense_input: str,
 ) -> MartialEffect:
     """Decode one maneuver, or raise ``UnbuildableManeuver`` saying why.
 
@@ -341,7 +343,8 @@ def decode_effect(
         raise UnbuildableManeuver(name, effect, "velocity damage on a non-Normal attack")
 
     return MartialEffect(
-        damage=damage, damage_classes=int(damage_classes), adds_str=bool(adds_str),
+        damage=damage, damage_classes=int(damage_classes), extra_dcs=int(extra_dcs),
+        adds_str=bool(adds_str),
         grab=grab, disarm=disarm, str_bonus=str_bonus,
         target_falls="target_falls" in seen, actor_falls="actor_falls" in seen,
         grab_weapon=grab_weapon, shove=shove, crush=crush, fmove=fmove,
@@ -357,7 +360,7 @@ def decode_maneuver(mv) -> MartialEffect:
     """``decode_effect`` over a ``MartialManeuverView``."""
     return decode_effect(
         name=mv.name, effect=mv.effect, damage=ManeuverDamage(mv.damage_type),
-        damage_classes=mv.dc_bonus, adds_str=mv.add_str,
+        damage_classes=mv.dc_bonus, extra_dcs=mv.extra_dcs, adds_str=mv.add_str,
         hd_defense=mv.hd_defense, sense_input=mv.sense_input,
     )
 
@@ -387,7 +390,39 @@ CHOKE_DEFENSE = (
     "(Self-Contained Breathing)")
 
 
-def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: float):
+def struck_dice(effect: MartialEffect, *, strength: int, velocity_mps: float, doubling):
+    """The dice of a barehanded maneuver that does Normal or Killing Damage,
+    and its base attack: ``(Dice, base)``.
+
+    THE BASE ATTACK (6E2 p.99-100) is his damage from STR, and unarmed his
+    Extra DCs with it; None when the maneuver takes no STR. The maneuver's
+    own DCs and his velocity are added to that (6E2 p.99), and cut to double
+    it when the GM rules that everything added is limited."""
+    from kirby_cost.engine.damage import (
+        KILLING, NORMAL, Dice, Doubling, at_most_double, dice_for, str_damage_classes,
+        strike_dice,
+    )
+
+    killing = effect.damage is ManeuverDamage.KILLING
+    kind = KILLING if killing else NORMAL
+    dc = effect.damage_classes + velocity_dcs(effect, velocity_mps)
+    if killing:
+        dice = dice_for(dc + (str_damage_classes(strength) if effect.adds_str else 0), KILLING)
+        base = dice_for(str_damage_classes(strength) + effect.extra_dcs, KILLING)
+    else:
+        str_full, str_half = strike_dice(strength) if effect.adds_str else (0, False)
+        dice = Dice(full=str_full + dc, half=str_half, plus_one=False, minus_one=False)
+        base = Dice(full=str_full + effect.extra_dcs, half=str_half, plus_one=False,
+                    minus_one=False)
+    if not effect.adds_str:
+        return dice, None
+    if Doubling(doubling) is Doubling.EVERYTHING:
+        dice = at_most_double(dice, base, kind)
+    return dice, base
+
+
+def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: float,
+                   doubling):
     """The ``AttackPower`` a maneuver's Attack Roll and damage go through.
 
     Built the way ``HeroCombatant.str_strike_view`` builds the bare Strike
@@ -408,27 +443,22 @@ def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: fl
     behind them (6E2 p.91). So the power's Active Points are
     the STR it uses, and a maneuver that uses none costs nothing.
     """
-    from kirby_cost.engine.damage import KILLING, dice_for, str_damage_classes, strike_dice
-
     from kirby_combat.models import AttackPower
 
     uses_str = effect.adds_str and effect.damage in (
         ManeuverDamage.NORMAL, ManeuverDamage.KILLING)
-    dc = effect.damage_classes
-    full, half, plus_one, damage_type = 0, False, False, "normal"
-    if effect.damage is ManeuverDamage.NORMAL:
-        str_full, str_half = strike_dice(strength) if uses_str else (0, False)
-        full, half = str_full + dc + velocity_dcs(effect, velocity_mps), str_half
-    elif effect.damage is ManeuverDamage.KILLING:
-        damage_type = "killing"
-        full, half, plus_one, _ = dice_for(
-            dc + (str_damage_classes(strength) if uses_str else 0), KILLING)
+    full, half, plus_one, damage_type, base = 0, False, False, "normal", None
+    if effect.damage in (ManeuverDamage.NORMAL, ManeuverDamage.KILLING):
+        (full, half, plus_one, _), base = struck_dice(
+            effect, strength=strength, velocity_mps=velocity_mps, doubling=doubling)
+        if effect.damage is ManeuverDamage.KILLING:
+            damage_type = "killing"
     elif effect.damage is ManeuverDamage.NND:
-        full, half = nnd_dice(dc)
+        full, half = nnd_dice(effect.damage_classes)
     nnd = effect.damage is ManeuverDamage.NND
     return AttackPower(
         source_id=mv.maneuver_id,
-        xmlid="MANEUVER", name=mv.name,
+        xmlid="MANEUVER", name=mv.name, base=base,
         damage_dice=full, half_die=half, plus_one=plus_one,
         damage_type=damage_type, defense_type="pd",
         # An NND's DC is 1/2d6 (6E2 p.97): the column of a +1 Advantage.
@@ -444,7 +474,8 @@ def maneuver_power(mv, effect: MartialEffect, *, strength: int, velocity_mps: fl
     )
 
 
-def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: float):
+def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: float,
+                          doubling):
     """The ``AttackPower`` for a maneuver made WITH a weapon (6E2 p.99).
 
     A maneuver adds one DC for each DC it grants, whatever kind of damage it
@@ -460,7 +491,7 @@ def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: fl
     """
     from dataclasses import replace as _replace
 
-    from kirby_combat.damage_classes import moved_by
+    from kirby_combat.damage_classes import limited, moved_by
 
     if effect.damage is not ManeuverDamage.NORMAL:
         raise UnbuildableManeuver(
@@ -470,7 +501,10 @@ def weapon_maneuver_power(weapon, mv, effect: MartialEffect, *, velocity_mps: fl
             mv.name, mv.effect,
             f"{weapon.name}'s {weapon.damage_type!r} damage has no DC column to add to")
     return _replace(
-        moved_by(weapon, effect.damage_classes + velocity_dcs(effect, velocity_mps)),
+        # With a weapon the weapon is the base attack, Extra DCs and all
+        # (6E2 p.100).
+        limited(moved_by(weapon, effect.damage_classes + velocity_dcs(effect, velocity_mps)),
+                doubling),
         # Its Reach is the weapon's (6E2 p.201, 6E1 p.284): ``reach_m`` and
         # ``weapon_reach_m`` are kept from ``weapon``, so `attack_reach_m` of
         # this power is `actions.reach.maneuver_reach_m(actor, weapon)`,
@@ -486,10 +520,8 @@ def describe_weapon_form(weapon_power) -> str:
             f"{'+1' if weapon_power.plus_one else ''}{'-1' if weapon_power.minus_one else ''}")
 
 
-def describe_effect(effect: MartialEffect, *, strength: int) -> str:
+def describe_effect(effect: MartialEffect, *, strength: int, doubling) -> str:
     """The menu's one-line statement of what the maneuver will do."""
-    from kirby_cost.engine.damage import KILLING, dice_for, str_damage_classes, strike_dice
-
     parts: list[str] = []
     if effect.must_follow is MustFollow.BLOCK:
         parts.append("after your Block")
@@ -498,14 +530,15 @@ def describe_effect(effect: MartialEffect, *, strength: int) -> str:
     if effect.fmove:
         parts.append("at the end of a Full Move")
     if effect.damage is ManeuverDamage.NORMAL:
-        full, half = (strike_dice(strength) if effect.adds_str else (0, False))
+        (full, half, _, _), _ = struck_dice(effect, strength=strength, velocity_mps=0.0,
+                                            doubling=doubling)
         vel = (f" +1d6 per {effect.velocity_divisor}m of velocity"
                if effect.velocity_divisor else "")
-        parts.append(f"{full + effect.damage_classes}{'½' if half else ''}d6"
+        parts.append(f"{full}{'½' if half else ''}d6"
                      f"{vel}{' Squeeze' if effect.crush else ''}")
     elif effect.damage is ManeuverDamage.KILLING:
-        f, h, p, _ = dice_for(effect.damage_classes + (
-            str_damage_classes(strength) if effect.adds_str else 0), KILLING)
+        (f, h, p, _), _ = struck_dice(effect, strength=strength, velocity_mps=0.0,
+                                      doubling=doubling)
         parts.append(f"HKA {f}{'½' if h else ''}d6{'+1' if p else ''}")
     elif effect.damage is ManeuverDamage.NND:
         f, h = nnd_dice(effect.damage_classes)

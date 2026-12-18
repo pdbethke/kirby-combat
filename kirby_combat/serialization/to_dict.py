@@ -133,6 +133,7 @@ def to_dict(obj: Any) -> Any:
             "drains": dict(obj.state.drains),
             "aids": dict(obj.state.aids),
             "adjusted_dice": dict(obj.state.adjusted_dice),
+            "doubling": None if obj.state.doubling is None else obj.state.doubling.value,
             "used_charges": dict(obj.state.used_charges),
             "slot_points": {fw: dict(slots) for fw, slots in obj.state.slot_points.items()},
             # The player's named splits as he was seated with them (spec

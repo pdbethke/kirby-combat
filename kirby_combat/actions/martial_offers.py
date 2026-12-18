@@ -79,7 +79,7 @@ def maneuver_offers(
     actor, *, maneuvers: list, enemies: list,
     gate_at: Callable[[str, float], str],
     friendly: Callable[[Any], str], strength: int, scene, held_target_ids: frozenset[str],
-    block_follow_ups: frozenset[str], weapons, own_attacks: list,
+    block_follow_ups: frozenset[str], weapons, own_attacks: list, doubling,
 ) -> list:
     """Every ``maneuver`` offer (see the module docstring).
 
@@ -107,7 +107,7 @@ def maneuver_offers(
         except UnbuildableManeuver:
             continue
         name = getattr(mv, "name", None) or "Maneuver"
-        does = describe_effect(effect, strength=int(strength))
+        does = describe_effect(effect, strength=int(strength), doubling=doubling)
         # The forms he can make it in: None is barehanded, an AttackPower is
         # with that weapon, its DCs on the weapon's (6E2 p.99).
         use = WeaponUse(mv.weapon_use)
@@ -119,7 +119,8 @@ def maneuver_offers(
         if use is not WeaponUse.BAREHANDED and adds_dice:
             for ap in wielded:
                 try:
-                    form = weapon_maneuver_power(ap, mv, effect, velocity_mps=0.0)
+                    form = weapon_maneuver_power(ap, mv, effect, velocity_mps=0.0,
+                                                 doubling=doubling)
                 except UnbuildableManeuver:
                     continue
                 vel = (f" +1 DC per {effect.velocity_divisor}m of velocity"

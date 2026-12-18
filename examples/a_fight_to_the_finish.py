@@ -46,12 +46,13 @@ from kirby_combat.template import CombatTemplate
 from kirby_combat.vitals import apply_vitals_delta
 from kirby_dice import RandomRoller
 from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
+from kirby_cost.engine.damage import Doubling
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.POINTS, real_objects=False)
+                   gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
 
 
 #: A plain 8d6 Energy Blast for both fighters, so the fight is about the

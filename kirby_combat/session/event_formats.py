@@ -58,6 +58,20 @@ def _fight_terms_gain_real_objects(row: dict) -> dict:
 UPGRADES[("FightTermsStated", 2)] = _fight_terms_gain_real_objects
 
 
+def _fight_terms_gain_doubling(row: dict) -> dict:
+    """FightTermsStated format 3 -> 4: the row gains ``doubling``.
+
+    Every fight logged at format 3 predates the GM's ruling on doubling
+    (2026-12-18): the engine cut what his STR added to double the weapon and
+    nothing else (6E2 p.99), so all of them gain "strength". A historical
+    fact about those rows, not a default for new ones: a format-4 row
+    without ``doubling`` is refused (`ending.doubling_of`)."""
+    return {**row, "doubling": "strength"}
+
+
+UPGRADES[("FightTermsStated", 3)] = _fight_terms_gain_doubling
+
+
 def _clip_changed_gains_clip_id(row: dict) -> dict:
     """ClipChanged format 1 -> 2: the row gains ``clip_id``.
 

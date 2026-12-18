@@ -10,13 +10,14 @@ from __future__ import annotations
 from kirby_cost.builder import GearEconomy
 
 from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
+from kirby_cost.engine.damage import Doubling
 
 POINTS_LAST_SIDE_STANDING_AUTO = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                                             end_mode=EndMode.AUTO_STOP,
-                                            gear=GearEconomy.POINTS, real_objects=False)
+                                            gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
 MONEY_LAST_SIDE_STANDING_AUTO = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                                            end_mode=EndMode.AUTO_STOP,
-                                           gear=GearEconomy.MONEY, real_objects=False)
+                                           gear=GearEconomy.MONEY, real_objects=False, doubling=Doubling.STRENGTH)
 
 
 def terms_stated(session, terms: FightTerms = POINTS_LAST_SIDE_STANDING_AUTO):

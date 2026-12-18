@@ -27,6 +27,7 @@ from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import FightTermsStated, make_author_engine
 from kirby_combat.session.parity import divergence, rebuilt
 from kirby_combat.side import Side
+from kirby_cost.engine.damage import Doubling
 
 X, Y = Side.named("x"), Side.named("y")
 
@@ -61,7 +62,7 @@ def test_the_log_carries_the_enum_value_as_a_string():
 def test_terms_without_a_gear_economy_are_a_type_error():
     with pytest.raises(TypeError):
         FightTerms(stop=StopKind.LAST_SIDE_STANDING,  # type: ignore[call-arg]
-                   end_mode=EndMode.AUTO_STOP)
+                   end_mode=EndMode.AUTO_STOP, doubling=Doubling.STRENGTH)
 
 
 def test_a_fight_with_no_terms_has_no_gear_economy():

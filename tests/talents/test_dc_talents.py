@@ -15,6 +15,7 @@ from kirby_dice import RandomRoller
 
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from fixtures.terms import POINTS_LAST_SIDE_STANDING_AUTO, terms_stated
+from kirby_cost.engine.damage import Doubling
 from kirby_combat.actions import haymaker
 from kirby_combat.enumeration import dice_label
 from kirby_combat.hero_view import HeroCombatant
@@ -307,7 +308,7 @@ def test_a_haymaker_states_and_lands_with_both():
     # 5 DC + 3 = 8 (2½d6); + 4 = 12 (4d6).
     assert "2½d6K" in offer.summary and "4d6K" in offer.summary
     assert "1½d6K" not in offer.summary and "3d6K" not in offer.summary
-    assert dice_label(haymaker.with_bonus(offer._attack_view)) == "4d6K"
+    assert dice_label(haymaker.with_bonus(offer._attack_view, doubling=Doubling.STRENGTH)) == "4d6K"
 
 
 MARTIAL_STRIKE = {

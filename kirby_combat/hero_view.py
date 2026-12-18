@@ -107,6 +107,8 @@ _CHARACTERISTIC_FOR_STAT: dict[str, str] = {
 if TYPE_CHECKING:                                  # pragma: no cover
     # Named in `framework_view`'s return annotation and imported only
     # inside the method body, so the annotation referred to nothing.
+    from kirby_cost.engine.damage import Doubling
+
     from kirby_combat.models import EnduranceReserve, FrameworkView
     from kirby_combat.framework import StandingSplit
     # Avoid forcing kirby-cost import at module load time;
@@ -186,6 +188,11 @@ class HeroCombatState:
     projection of an Aid or Drain bought against that power (6E1 p.135,
     p.137). Written by `adjustments.project_onto` from the log, read by
     `HeroCombatant.attacks`."""
+    doubling: "Doubling | None" = None
+    """The GM's ruling on doubling (6E2 p.99; kirby-cost's `Doubling`), put
+    here when the fight's terms are stated (`FightTermsStated`) and read by
+    `HeroCombatant.attacks`. None until then: his attacks are as his sheet
+    builds them, his STR no more than doubling a weapon."""
 
     # Charges
     used_charges: dict[str, int] = field(default_factory=dict)
@@ -314,6 +321,9 @@ class MartialManeuverView:
     #: The maneuver's own DCs PLUS every Extra Damage Class the character
     #: bought (6E2 p.92: an Extra Damage Class adds to every one of his Martial Maneuvers).
     dc_bonus: int
+    #: The Extra Damage Classes in ``dc_bonus``: base damage for his unarmed
+    #: maneuvers under a ruling on doubling (6E2 p.100).
+    extra_dcs: int
     add_str: bool          # whether STR damage is added
     #: The damage family (``actions.maneuver_effects.ManeuverDamage``, a str
     #: Enum): from the EFFECT's damage token for a standard maneuver, from
@@ -836,14 +846,20 @@ def _slot_label(slot, *, hero) -> str:
     return own if own else slot_words(slot, hero=hero)
 
 
-def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
+def _with_adjusted_dice(attacks, adjusted: dict[str, int], doubling) -> list[AttackPower]:
     """Each attack with any Aid or Drain on its dice applied (6E1 p.135).
 
     Whole dice (6E1 p.138: an Adjustment moves whole increments, and a Blast's
     increment is 1d6). A power Drained to nothing is TURNED OFF and leaves
     the list --- 6E1 p.195: a power Drained to no Active Points at all is off.
     """
-    if not adjusted:
+    from kirby_cost.engine.damage import Doubling
+
+    # Before the fight's terms are stated, and under a ruling that limits his
+    # STR alone, what he adds is as `_weapon_alone` built it (6E2 p.99).
+    ruling = Doubling.STRENGTH if doubling is None else Doubling(doubling)
+    if not adjusted and (ruling is Doubling.STRENGTH
+                         or all(a.on_top is None for a in attacks)):
         # THE SAME LIST, not a copy: a synthetic fighter's attacks are its
         # own field, and callers that append to it must reach it.
         return attacks
@@ -853,6 +869,10 @@ def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
     for a in attacks:
         delta = int(adjusted.get(str(a.source_id), 0) or 0)
         if not delta:
+            if a.on_top is not None and ruling is not Doubling.STRENGTH:
+                dice, row = wielded(a.unaugmented, a.damage_type, a.on_top,
+                                    advantage=advantage_of(a), doubling=ruling)
+                a = replace(with_dice(a, dice), dc_row=row)
             out.append(a)
             continue
         full = int(a.damage_dice) + delta
@@ -867,7 +887,8 @@ def _with_adjusted_dice(attacks, adjusted: dict[str, int]) -> list[AttackPower]:
             continue
         # What he puts on top goes on the dice it has now (6E2 p.99-101).
         mine = a.unaugmented._replace(full=own)
-        dice, row = wielded(mine, a.damage_type, a.on_top, advantage=advantage_of(a))
+        dice, row = wielded(mine, a.damage_type, a.on_top, advantage=advantage_of(a),
+                            doubling=ruling)
         out.append(replace(with_dice(a, dice), unaugmented=mine, dc_row=row))
     return out
 
@@ -1385,9 +1406,10 @@ class HeroCombatant(Stunnable, CombatParticipant):
                 self._recorded_split(
                     self._recorded().attacks,
                     lambda e: e.attacks),
-                self.state.adjusted_dice)
+                self.state.adjusted_dice, self.state.doubling)
         return _with_adjusted_dice(
-            self._attacks_from_build(at_split=True), self.state.adjusted_dice)
+            self._attacks_from_build(at_split=True), self.state.adjusted_dice,
+            self.state.doubling)
 
     def _attacks_from_build(self, *, at_split: bool) -> list[AttackPower]:
         """Every attack the build holds, before any Aid or Drain.
@@ -2345,6 +2367,7 @@ class HeroCombatant(Stunnable, CombatParticipant):
                 dcv=dcv,
                 dc_bonus=(int(getattr(m, "dc", 0) or getattr(m, "dcs", 0) or 0)
                           + (0 if is_ranged else extra_dc)),
+                extra_dcs=0 if is_ranged else extra_dc,
                 add_str=bool(getattr(m, "add_str", False)),
                 damage_type=damage_type,
                 phase=str(getattr(m, "phase", "1/2") or "1/2"),
@@ -2428,7 +2451,8 @@ class HeroCombatant(Stunnable, CombatParticipant):
         # and the slot is all of them at once (6E1 p.119; re-review N2).
         attacks_by_slot: dict[str, list["AttackPower"]] = {}
         for a in _with_adjusted_dice(
-                self._attacks_from_build(at_split=False), self.state.adjusted_dice):
+                self._attacks_from_build(at_split=False), self.state.adjusted_dice,
+                self.state.doubling):
             if a.slot_id:
                 attacks_by_slot.setdefault(a.slot_id, []).append(a)
         ladders = self._ladders() if priced else None
@@ -4111,9 +4135,13 @@ def _weapon_alone(
         unaugmented = Dice(full=full_dice, half=half_die, plus_one=plus_one,
                            minus_one=minus_one)
         on_top = OnTop(strength=str_for_augmentation, doubles_at_most=not on_his_str,
-                       damage_classes=0)
+                       str_minimum=_has_modifier(power, "STRMINIMUM"), damage_classes=0)
+        # As his sheet has it: his STR no more than doubles a weapon (6E2
+        # p.99). The fight's ruling is read in `HeroCombatant.attacks`.
+        from kirby_cost.engine.damage import Doubling
         (full_dice, half_die, plus_one, minus_one), dc_row = wielded(
-            unaugmented, damage_type, on_top, advantage=dc_advantage)
+            unaugmented, damage_type, on_top, advantage=dc_advantage,
+            doubling=Doubling.STRENGTH)
 
     # Modifiers
     armor_piercing = _modifier_levels(power, "ARMORPIERCING")

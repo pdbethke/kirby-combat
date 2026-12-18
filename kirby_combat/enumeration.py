@@ -1128,6 +1128,12 @@ def _friendly_id(combatant_id: str) -> str:
 SPREAD_DCS = 2
 
 
+def _ruling_for(actor):
+    from kirby_combat.damage_classes import ruling_for
+
+    return ruling_for(actor)
+
+
 def dice_label(attack) -> str:
     """The dice an attack rolls, as an offer states them: ``2½d6+1K``.
 
@@ -1698,7 +1704,7 @@ def enumerate_actions(
         gate_at=_gate_at, friendly=_friendly, strength=int(s.str_),
         scene=scene, held_target_ids=held_target_ids or frozenset(),
         block_follow_ups=block_follow_ups or frozenset(), weapons=weapons,
-        own_attacks=attack_powers,
+        own_attacks=attack_powers, doubling=_ruling_for(actor),
     ))
 
     # MULTIPOWER RE-SPLITS (6E1 p.402-404; once a Phase, p.408, which the
@@ -2457,7 +2463,7 @@ def enumerate_actions(
 
         for wound in [a for a in actions if a.kind in ("attack", "strike")
                       and a.target_id and _hay.can_haymaker(a._attack_view)]:
-            heavier = _hay.with_bonus(wound._attack_view)
+            heavier = _hay.with_bonus(wound._attack_view, doubling=_ruling_for(actor))
             dice = dice_label(heavier)
             tail = (f" --- +4 DC ({dice}), lands at the end of the next "
                     f"Segment; -5 DCV until then")

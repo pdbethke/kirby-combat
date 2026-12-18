@@ -1010,7 +1010,7 @@ def test_every_hd_library_maneuver_is_built_or_refused_by_name(effect, built):
     dc = 2
     try:
         decode_effect(name=effect, effect=effect,
-                      damage=damage_family(effect, code), damage_classes=dc,
+                      damage=damage_family(effect, code), damage_classes=dc, extra_dcs=0,
                       adds_str=not effect.startswith(("[NNDDC]", "Grab One Limb; [NNDDC]",
                                                        "[FLASHDC]")),
                       hd_defense="NORMAL", sense_input="Sight")

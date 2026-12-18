@@ -12,6 +12,7 @@ from kirby_dice import RandomRoller
 
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from fixtures.terms import POINTS_LAST_SIDE_STANDING_AUTO, terms_stated
+from kirby_cost.engine.damage import Doubling
 from kirby_combat.enumeration import dice_label
 from kirby_combat.hero_view import HeroCombatant
 from kirby_combat.loop.registry import resolve_chosen
@@ -148,7 +149,7 @@ def test_a_haymaker_of_any_attack(power, dice):
     session = _fight(_man(power))
     offer = _offer(session, "haymaker")
     assert f"+4 DC ({dice}" in offer.summary
-    assert dice_label(with_bonus(offer._attack_view)).startswith(dice)
+    assert dice_label(with_bonus(offer._attack_view, doubling=Doubling.STRENGTH)).startswith(dice)
 
 
 # -- A maneuver made with a weapon (6E2 p.99) --------------------------------

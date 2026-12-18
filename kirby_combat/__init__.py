@@ -210,7 +210,7 @@ from kirby_combat.loop import (  # noqa: E402
 )
 from kirby_combat.ending import (  # noqa: E402
     Ending, EndMode, FightTerms, FightTermsMissing, StopKind,
-    answer_end, call_fight, ended, gear_economy, open_proposal, state_terms,
+    answer_end, call_fight, doubling_ruling, ended, gear_economy, open_proposal, state_terms,
     terms_of,
 )
 from kirby_combat.weapon_groups import (  # noqa: E402
@@ -276,7 +276,7 @@ __all__ = [
     # The end of a fight (kirby_combat.ending)
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "StopKind",
     "answer_end", "call_fight", "ended", "open_proposal", "state_terms",
-    "terms_of", "gear_economy",
+    "terms_of", "gear_economy", "doubling_ruling",
     # Weapon Familiarity groups of money weapons (kirby_combat.weapon_groups)
     "WeaponGroup", "WeaponGroupMissing", "WeaponGroupWrong", "state_weapon_groups",
     # Money armor's coverage (kirby_combat.armor_coverage; 6E1 p.392, 6E2 p.110)

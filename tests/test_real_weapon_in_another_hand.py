@@ -22,6 +22,7 @@ from kirby_combat.weapon_groups import (
     check_weapon_groups, state_weapon_groups,
 )
 from tests.conftest_grips import OAF, gun, gunman, session_of
+from kirby_cost.engine.damage import Doubling
 
 REAL = {"xmlid": "REALWEAPON", "option_id": "", "base_cost": -0.25}
 
@@ -34,7 +35,7 @@ def _template_needed():
 
 def _terms(gear=GearEconomy.POINTS, real=True):
     return FightTerms(stop=StopKind.LAST_SIDE_STANDING,
-                      end_mode=EndMode.AUTO_STOP, gear=gear, real_objects=real)
+                      end_mode=EndMode.AUTO_STOP, gear=gear, real_objects=real, doubling=Doubling.STRENGTH)
 
 
 def _pistol(real=True):

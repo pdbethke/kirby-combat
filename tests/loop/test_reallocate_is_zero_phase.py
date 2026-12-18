@@ -59,12 +59,16 @@ def _fight():
     # Opened with s1 up: a re-split is offered once the fight has a split.
     lad = replace(lad, state=replace(lad.state, slot_points={
         "fw1": {"s1": 40, "s2": 0}}))
+    foe = fighter("foe", side=Side.named("villains"), dex=10)
+    encounter = encounter_of(lad, foe)
+    # Patched on the man in the fight: stating the terms puts the GM's ruling
+    # on doubling on each combatant, which makes him a new object.
+    lad = encounter.sessions[0].combatants["lad"]
     lad.framework_view = lambda: [_framework()]       # type: ignore[method-assign]
     # Both slots fixed: on at full or off, so the ladder is just off and on
     # (R10 reads the priced view, and the split's words come off it).
     lad.priced_framework = lambda fid: _framework()  # type: ignore[method-assign]
-    foe = fighter("foe", side=Side.named("villains"), dex=10)
-    return encounter_of(lad, foe)
+    return encounter
 
 
 def test_a_reallocation_leaves_the_phase_his():

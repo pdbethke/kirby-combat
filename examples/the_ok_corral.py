@@ -80,6 +80,7 @@ from kirby_combat.template import GRITTY_HEROIC
 from kirby_cost.io.build_json import build_from_json
 from kirby_dice import RandomRoller
 from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
+from kirby_cost.engine.damage import Doubling
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
@@ -88,7 +89,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 #: STR Minimum counts, and a man unfamiliar with it is -3 OCV.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.MONEY, real_objects=False)
+                   gear=GearEconomy.MONEY, real_objects=False, doubling=Doubling.STRENGTH)
 
 
 #: Where the builds and the weapon prefabs live on THIS machine. Both

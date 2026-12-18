@@ -60,7 +60,7 @@ from kirby_cost.engine.talents import (
     damage_reach, dc_talent_of, labels_of, weapon_reach, words_of,
 )
 
-from kirby_combat.damage_classes import dice_of, moved_by, with_dice
+from kirby_combat.damage_classes import dice_of, limited, moved_by, ruling_for, with_dice
 from kirby_combat.models import AttackPower, DeadlyBlow, OnTop
 
 if TYPE_CHECKING:
@@ -122,7 +122,8 @@ def with_dc_talents(attack: AttackPower, power, hero) -> AttackPower:
         # `unaugmented` keeps the weapon's own dice, which a Drain (6E1
         # p.195) is measured against.
         own = attack.unaugmented or dice_of(attack)
-        on_top = attack.on_top or OnTop(strength=0, doubles_at_most=True, damage_classes=0)
+        on_top = attack.on_top or OnTop(strength=0, doubles_at_most=True, str_minimum=False,
+                                         damage_classes=0)
         attack = replace(moved_by(attack, dcs), unaugmented=own,
                          on_top=replace(on_top, damage_classes=dcs))
     return replace(attack, deadly_blows=blows) if blows else attack
@@ -203,7 +204,10 @@ def deadly_blow_against(session: CombatSession, attacker_id: str, attack: Attack
         dice, row = attack.unaimed
         attack = replace(with_dice(attack, dice), dc_row=row, unaimed=None)
     if dcs:
-        attack = replace(moved_by(attack, dcs), unaimed=(dice_of(attack), attack.dc_row))
+        # A Deadly Blow is something added (6E2 p.99): under the GM's ruling.
+        attack = replace(limited(moved_by(attack, dcs),
+                                 ruling_for(session.combatants[attacker_id])),
+                         unaimed=(dice_of(attack), attack.dc_row))
     return replace(attack, deadly_blow_dcs=dcs)
 
 
@@ -248,16 +252,17 @@ def _restated(text: str | None, swaps: dict[str, str], note: str) -> str | None:
     return f"{text} [{note}]"
 
 
-def _swaps(offer: LegalAction, view: AttackPower, aimed: AttackPower) -> dict[str, str]:
+def _swaps(offer: LegalAction, view: AttackPower, aimed: AttackPower,
+           doubling) -> dict[str, str]:
     """Every dice label the offer prints that the aimed attack changes."""
     from kirby_combat.actions import haymaker
     from kirby_combat.enumeration import SPREAD_DCS, dice_label
     from kirby_combat.resolution.damage_taken import pushed_power, trimmed_power
 
     if offer._wielded is not None:
-        return {_maneuver_label(offer, view): _maneuver_label(offer, aimed)}
+        return {_maneuver_label(offer, view, doubling): _maneuver_label(offer, aimed, doubling)}
     swaps = {dice_label(view): dice_label(aimed)}
-    raised = {"haymaker": haymaker.with_bonus,
+    raised = {"haymaker": lambda power: haymaker.with_bonus(power, doubling=doubling),
               "spread": lambda power: trimmed_power(power, SPREAD_DCS),
               "push": lambda power: pushed_power(power, 1)}.get(offer.kind)
     if raised is not None:
@@ -281,14 +286,15 @@ def _several(session: CombatSession, actor_id: str, offer: LegalAction) -> Legal
                    judged_summary=_restated(offer.judged_summary, {}, note))
 
 
-def _maneuver_label(offer: LegalAction, weapon: AttackPower) -> str:
+def _maneuver_label(offer: LegalAction, weapon: AttackPower, doubling) -> str:
     from kirby_combat.actions.maneuver_effects import (
         decode_maneuver, describe_weapon_form, weapon_maneuver_power,
     )
 
     mv = offer._maneuver_view
     return describe_weapon_form(
-        weapon_maneuver_power(weapon, mv, decode_maneuver(mv), velocity_mps=0.0))
+        weapon_maneuver_power(weapon, mv, decode_maneuver(mv), velocity_mps=0.0,
+                              doubling=doubling))
 
 
 def with_deadly_blows(session: CombatSession, actor_id: str,
@@ -314,7 +320,7 @@ def with_deadly_blows(session: CombatSession, actor_id: str,
         if aimed is view:
             out.append(offer)
             continue
-        swaps = _swaps(offer, view, aimed)
+        swaps = _swaps(offer, view, aimed, ruling_for(session.combatants[actor_id]))
         note = f"Deadly Blow +{aimed.deadly_blow_dcs} DC"
         out.append(replace(
             offer, **{"_wielded" if wielded else "_attack_view": aimed},

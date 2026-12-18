@@ -3042,7 +3042,7 @@
       "additionalProperties": false,
       "properties": {
         "__format__": {
-          "const": 3,
+          "const": 4,
           "type": "integer"
         },
         "__type__": {
@@ -3054,6 +3054,9 @@
         },
         "author": {
           "$ref": "#/$defs/EventAuthor"
+        },
+        "doubling": {
+          "type": "string"
         },
         "end_mode": {
           "type": "string"
@@ -3107,7 +3110,8 @@
         "stop",
         "end_mode",
         "gear",
-        "real_objects"
+        "real_objects",
+        "doubling"
       ],
       "title": "FightTermsStated",
       "type": "object"

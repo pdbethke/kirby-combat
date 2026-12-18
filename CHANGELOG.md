@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+**The GM rules on doubling, per fight.** 6E2 p.99: a character cannot more than double the Damage Classes of his base attack "unless [the GM] rules otherwise". The engine limited his STR alone and had no way to rule otherwise. Needs the next kirby-cost.
+
+### Breaking
+- **`FightTerms` has a fifth required term, `doubling`** (kirby-cost's `Doubling`): `NOTHING` is limited, his `STRENGTH` alone, or `EVERYTHING` he adds. No default. `Doubling.STRENGTH` is what every fight did until now.
+- **`FightTermsStated` is FORMAT 4** and carries `doubling`. A stored FORMAT 3 row gains `"strength"`, which is what the engine did when it was written.
+- `haymaker.with_bonus`, `maneuver_power`, `weapon_maneuver_power`, `describe_effect`, `maneuver_offers` and `damage_classes.wielded` take a required `doubling`. `decode_effect` takes `extra_dcs`; `MartialManeuverView` and `MartialEffect` carry it. `OnTop` states `str_minimum`.
+
+### What each ruling does
+- **`STRENGTH`**: as before. His STR no more than doubles a weapon; a Haymaker, a maneuver, a Deadly Blow and a Weaponmaster go on top.
+- **`NOTHING`**: all his STR adds. 1d6 Armor Piercing HKA at STR 60 is 4d6, not 2d6.
+- **`EVERYTHING`**: STR, a Weaponmaster, a Deadly Blow, a Haymaker, a Martial Maneuver and velocity together stop at double the base attack (6E2 p.99). The base is a weapon's or an Attack Power's own dice; barehanded it is his STR damage with his Extra DCs; a Hand-To-Hand Attack counts as STR damage (6E2 p.99-100).
+- **A weapon with a STR Minimum** is doubled at most by STR under every ruling (6E2 p.199).
+
+### How it is read
+- Stating the terms puts the ruling on each combatant (`CombatantState.doubling`), and `attacks` reads it there, so the sheet, the offers and the rolls agree. `ending.doubling_ruling(session)` reads it from the log; `damage_classes.ruling_for(combatant)`, `base_of` and `limited` are the rule.
+
+### Not covered
+- Combat Skill Levels turned into damage (6E2 p.99) and a Move By or Move Through with a weapon (6E2 p.70) are not built, so no ruling reaches them. A Push is not limited: the book does not list it among the ways of adding damage (6E2 p.99).
+- An NND or other maneuver that takes no STR has no base attack and is never cut.
+
 ## 0.49.0 — 2026-12-18
 
 **Every rule that adds or removes Damage Classes now follows the book's table.** On an attack whose Advantages change how the victim takes damage, a Damage Class buys less (6E2 p.97-98), and the table on 6E2 p.101 says how much. 0.48.0 did this for Deadly Blow and Weaponmaster alone. Needs the next kirby-cost (0.17.0).

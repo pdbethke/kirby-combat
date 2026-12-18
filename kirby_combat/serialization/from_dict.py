@@ -378,6 +378,7 @@ def _hero_combatant_from_dict(data: dict) -> Any:
         # Absent from snapshots written before Adjustments reached a power's
         # dice, which recorded none.
         adjusted_dice=dict(data.get("adjusted_dice") or {}),
+        doubling=_doubling(data.get("doubling")),
         used_charges=dict(data.get("used_charges") or {}),
         slot_points={fw: dict(slots) for fw, slots in data["slot_points"].items()},
         standing_splits={
@@ -620,3 +621,10 @@ def from_dict(data: Any) -> Any:
                 kwargs["int_"] = 0
         return cls(**kwargs)
     raise TypeError(f"cannot deserialize {type(data).__name__}")
+
+
+def _doubling(value):
+    """A combatant state's ruling on doubling; None before terms are stated."""
+    from kirby_cost.engine.damage import Doubling
+
+    return None if value is None else Doubling(value)

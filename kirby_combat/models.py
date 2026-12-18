@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from kirby_cost.engine.damage import Dice
+    from kirby_cost.engine.damage import Dice, Doubling
 
     from kirby_combat.hero_view import SlotStep
     from kirby_combat.resolution.surprise import Surprise
@@ -40,6 +40,9 @@ class OnTop:
     #: His STR may no more than double its dice (6E2 p.99, p.199). False for
     #: a Hand-To-Hand Attack, which adds to his STR damage (6E1 p.231).
     doubles_at_most: bool
+    #: The weapon has a STR Minimum: his STR may no more than double it
+    #: whatever the GM rules on doubling (6E2 p.199).
+    str_minimum: bool
     #: Damage Classes put on after his STR: a Weaponmaster's (6E1 p.116).
     damage_classes: int
 
@@ -216,6 +219,11 @@ class AttackPower:
     #: Weaponmaster's DCs, to put on again when an Adjustment changes the
     #: weapon's own (`damage_classes.wielded`). None with ``unaugmented``.
     on_top: OnTop | None = None
+    #: The base attack whose Damage Classes the GM may rule cannot be more
+    #: than doubled (6E2 p.99-100), kept once a Haymaker, a maneuver or a
+    #: Deadly Blow is put on an attack with nothing else on top. None: read
+    #: it with `damage_classes.base_of`.
+    base: Dice | None = None
     #: The Deadly Blows (6E1 p.113) that cover this weapon. Their DCs are NOT
     #: in the dice above until it is aimed at a man they apply to
     #: (`talents.dc_talents.deadly_blow_against`).
@@ -486,6 +494,9 @@ class StatBlockCombatant(Stunnable, CombatParticipant):
     attacks: list[AttackPower] = field(default_factory=list)
     defenses: list[DefenseItem] = field(default_factory=list)
     csls: list[CombatSkillLevel] = field(default_factory=list)
+    #: The GM's ruling on doubling (6E2 p.99), put here when the fight's
+    #: terms are stated, as on `CombatantState.doubling`. None until then.
+    doubling: "Doubling | None" = None
     is_mentalist: bool = False
     is_npc: bool = False
     knockback_resistance: int = 0

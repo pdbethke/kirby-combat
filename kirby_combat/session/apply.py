@@ -54,6 +54,18 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         _check_ending_event(session, event)
         if kind == "SessionEnded":
             return replace(session, event_log=new_log, status="ended", updated_at=now)
+        if kind == "FightTermsStated":
+            # Every man's attacks are read under the GM's ruling on doubling
+            # (6E2 p.99; `HeroCombatant.attacks`).
+            from kirby_cost.engine.damage import Doubling
+
+            ruling = Doubling(event.doubling)
+            return replace(
+                session, event_log=new_log, updated_at=now,
+                # A stat block is its own state (`StatBlockCombatant.state`).
+                combatants={cid: (replace(c, doubling=ruling) if c.state is c
+                                  else replace(c, state=replace(c.state, doubling=ruling)))
+                            for cid, c in session.combatants.items()})
         return replace(session, event_log=new_log, updated_at=now)
 
     if kind == "SegmentAdvanced":
@@ -847,7 +859,7 @@ def _check_ending_event(session, event) -> None:
     """Refuse an ending-family event the live fight would not have written,
     so a replay refuses it too (`kirby_combat.ending`)."""
     from kirby_combat.ending import (
-        EndMode, Ending, StopKind, ended, gear_of, open_proposal,
+        EndMode, Ending, StopKind, doubling_of, ended, gear_of, open_proposal,
         real_objects_of,
     )
 
@@ -858,6 +870,7 @@ def _check_ending_event(session, event) -> None:
         gear_of(event.gear, where=f"FightTermsStated in session {session.id!r}")
         real_objects_of(event.real_objects,
                         where=f"FightTermsStated in session {session.id!r}")
+        doubling_of(event.doubling, where=f"FightTermsStated in session {session.id!r}")
         if any(getattr(e, "kind", None) == "FightTermsStated"
                for e in session.event_log):
             raise ValueError(

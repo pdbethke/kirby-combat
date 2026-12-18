@@ -34,12 +34,13 @@ from kirby_combat.scene import (
 from kirby_combat.session import CombatSession, build_acting_order_for_segment
 from kirby_combat.template import RAW_SUPERHEROIC
 from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
+from kirby_cost.engine.damage import Doubling
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.POINTS, real_objects=False)
+                   gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
 
 
 

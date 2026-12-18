@@ -60,14 +60,15 @@ def can_haymaker(power) -> bool:
     return power is not None and getattr(power, "damage_type", None) in ("normal", "killing")
 
 
-def with_bonus(power):
+def with_bonus(power, *, doubling):
     """The attack's power with Haymaker's +4 DC on its dice, at what a DC is
-    worth to its Advantages (6E2 p.99-101)."""
-    from kirby_combat.damage_classes import moved_by
+    worth to its Advantages (6E2 p.99-101), under the GM's ruling on
+    ``doubling`` (6E2 p.99: a Haymaker is one of the things added)."""
+    from kirby_combat.damage_classes import limited, moved_by
 
     if not can_haymaker(power):
         raise ValueError(f"{getattr(power, 'name', power)!r}: no DC number to add a Haymaker to")
-    return moved_by(power, DC_BONUS)
+    return limited(moved_by(power, DC_BONUS), doubling)
 
 
 def declare(session: CombatSession, combatant_id: str, *,
@@ -146,6 +147,7 @@ def land_due(session: CombatSession, *, template, roller) -> CombatSession:
     from kirby_combat.enumeration import is_down
     from kirby_combat.loop.registry import resolve_chosen
     from kirby_combat.loop.run import _situation_for
+    from kirby_combat.damage_classes import ruling_for
     from kirby_combat.statuses import stunned_or_recovering_for
 
     for declaration in due(session):
@@ -162,7 +164,8 @@ def land_due(session: CombatSession, *, template, roller) -> CombatSession:
             session = close(session, declaration, landed=False,
                             reason="the attack was no longer there to make")
             continue
-        boosted = replace(offer, _attack_view=with_bonus(offer._attack_view))
+        boosted = replace(offer, _attack_view=with_bonus(
+            offer._attack_view, doubling=ruling_for(actor)))
         resolved = resolve_chosen(session, actor, boosted, template=template, roller=roller)
         session = close(resolved.session, declaration, landed=True,
                         reason=f"+{DC_BONUS} DC")

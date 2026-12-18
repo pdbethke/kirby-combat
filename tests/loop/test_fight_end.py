@@ -30,6 +30,7 @@ from kirby_combat.loop import FirstLegalChooser, Roster, run_phase
 from kirby_combat.session.rewind import rewind_to_sequence
 from kirby_combat.side import Side
 from kirby_dice import RandomRoller
+from kirby_cost.engine.damage import Doubling
 
 X, Y = Side.named("x"), Side.named("y")
 GM = "gm-1"
@@ -51,7 +52,7 @@ def _with_terms(enc: Encounter, stop: StopKind, mode: EndMode) -> Encounter:
     session = enc.sessions[0]
     bare = replace(session, event_log=[
         e for e in session.event_log if e.kind != "FightTermsStated"])
-    return _swap(enc, state_terms(bare, FightTerms(stop=stop, end_mode=mode, gear=GearEconomy.POINTS, real_objects=False)))
+    return _swap(enc, state_terms(bare, FightTerms(stop=stop, end_mode=mode, gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)))
 
 
 def _decided(mode: EndMode) -> Encounter:
@@ -88,7 +89,7 @@ def test_terms_are_read_back_from_the_log():
     enc = _open(EndMode.ASK)
     assert terms_of(enc.sessions[0]) == FightTerms(
         stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK,
-        gear=GearEconomy.POINTS, real_objects=False)
+        gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
 
 
 def test_terms_are_stated_once():
@@ -96,7 +97,7 @@ def test_terms_are_stated_once():
     with pytest.raises(ValueError, match="already stated"):
         state_terms(enc.sessions[0], FightTerms(
             stop=StopKind.FIRST_BLOOD, end_mode=EndMode.AUTO_STOP,
-            gear=GearEconomy.POINTS, real_objects=False))
+            gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH))
 
 
 def test_terms_cannot_change_once_the_fight_has_moved():
@@ -108,7 +109,7 @@ def test_terms_cannot_change_once_the_fight_has_moved():
     with pytest.raises(ValueError, match="fixed when the fight starts"):
         state_terms(bare, FightTerms(stop=StopKind.GM_ONLY,
                                      end_mode=EndMode.ASK,
-                                     gear=GearEconomy.POINTS, real_objects=False))
+                                     gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH))
 
 
 # ---- auto-stop -----------------------------------------------------------

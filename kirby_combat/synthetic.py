@@ -197,7 +197,8 @@ class _SyntheticCombatant(HeroCombatant):
         # attacks exactly as it reaches a built one's.
         from kirby_combat.hero_view import _with_adjusted_dice
 
-        return _with_adjusted_dice(self._explicit_attacks, self.state.adjusted_dice)
+        return _with_adjusted_dice(self._explicit_attacks, self.state.adjusted_dice,
+                                   self.state.doubling)
 
     def defense_view(self) -> list[DefenseItem]:
         """The caller's explicit list.

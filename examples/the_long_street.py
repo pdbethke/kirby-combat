@@ -52,6 +52,7 @@ from kirby_combat.scene.scene import (
 from kirby_combat.side import Side
 from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
+from kirby_cost.engine.damage import Doubling
 
 #: The fight's terms, stated: the engine assumes none (kirby_combat.ending).
 #: Last side standing, ended by the engine the moment it holds.
@@ -62,7 +63,7 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 #: fight runs as it did under POINTS.
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
-                   gear=GearEconomy.MONEY, real_objects=False)
+                   gear=GearEconomy.MONEY, real_objects=False, doubling=Doubling.STRENGTH)
 
 
 #: Chosen the way the Corral's is: for coverage, not for a story.

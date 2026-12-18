@@ -1502,7 +1502,8 @@ class FightTermsStated(BaseEvent):
     fight starts, in the same window as `RulingsStated`; ``run_phase`` reads it
     and refuses a fight without
     it. Data only: nothing on the snapshot holds it."""
-    FORMAT: ClassVar[int] = 3  # 2: gained `gear` (2026-12-02); 3: `real_objects`
+    # 2: gained `gear` (2026-12-02); 3: `real_objects`; 4: `doubling` (2026-12-18)
+    FORMAT: ClassVar[int] = 4
     kind: Literal["FightTermsStated"] = field(default="FightTermsStated", init=False)
     stop: str = ""
     end_mode: str = ""
@@ -1511,6 +1512,10 @@ class FightTermsStated(BaseEvent):
     #: as ``gear``'s "" is, and is refused (`ending.real_objects_of`); a row
     #: upgraded from FORMAT 2 says False (`session.event_formats`).
     real_objects: bool | None = None
+    #: The GM's ruling on doubling (6E2 p.99), a kirby-cost `Doubling` value.
+    #: "" is unset and refused (`ending.doubling_of`); a row upgraded from
+    #: FORMAT 3 says "strength" (`session.event_formats`).
+    doubling: str = ""
 
 
 @dataclass

@@ -25,6 +25,7 @@ from kirby_combat.loop import FirstLegalChooser, run_encounter, run_phase
 from kirby_combat.roster import Verdict
 from kirby_combat.side import Side
 from kirby_dice import RandomRoller
+from kirby_cost.engine.damage import Doubling
 
 RUN_PY = pathlib.Path(__file__).resolve().parent.parent.parent / (
     "kirby_combat/loop/run.py")
@@ -174,7 +175,7 @@ def test_a_fight_nobody_can_act_in_says_so_rather_than_spinning():
             dice_roller=RandomRoller(seed=7),
         ).start(), FightTerms(stop=StopKind.GM_ONLY,
                               end_mode=EndMode.AUTO_STOP,
-                              gear=GearEconomy.POINTS, real_objects=False)),
+                              gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)),
     ])
 
     with pytest.raises(ValueError, match="whole"):

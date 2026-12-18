@@ -33,6 +33,7 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 from kirby_cost.builder import GearEconomy
+from kirby_cost.engine.damage import Doubling
 
 from kirby_combat.roster import LastSideStanding, Roster, StopCondition, Verdict
 from kirby_combat.side import Side
@@ -73,8 +74,8 @@ class Ending(str, Enum):
 @dataclass(frozen=True)
 class FightTerms:
     """The fight's stop condition, how its end is confirmed, and the economy
-    its gear was bought in, and whether its ammunition is tracked. All four
-    required: none has a default.
+    its gear was bought in, whether its ammunition is tracked, and the GM's
+    ruling on doubling. All five required: none has a default.
 
     ``gear`` is kirby-cost's `GearEconomy` (POINTS: gear costs character
     points; MONEY: gear costs the campaign's money). Reused, not redefined,
@@ -83,12 +84,18 @@ class FightTerms:
     ``real_objects`` says the fight treats real weapons as real objects (a
     money weapon, or a points power bought Real Weapon, 6E2 p.200): their
     ammunition is counted and they must be picked up and handled. False is a
-    fight that never asked (`ammunition.real_object`)."""
+    fight that never asked (`ammunition.real_object`).
+
+    ``doubling`` is the GM's ruling on 6E2 p.99's guideline that a character
+    cannot more than double the Damage Classes of his base attack "unless he
+    rules otherwise": kirby-cost's `Doubling`, nothing limited, his STR
+    alone, or everything he adds (`damage_classes`)."""
 
     stop: StopKind
     end_mode: EndMode
     gear: GearEconomy
     real_objects: bool
+    doubling: Doubling
 
 
 class FightTermsMissing(Exception):
@@ -163,6 +170,23 @@ def real_objects_of(value: object, *, where: str) -> bool:
         "whether the fight tracks real weapons as real objects")
 
 
+def doubling_of(value: object, *, where: str) -> Doubling:
+    """``value`` (a stored ``doubling``) as a `Doubling`, or a refusal that
+    says what to pass. No default for a missing value.
+
+    A FORMAT-3 row (terms stated before the ruling existed, when the engine
+    limited his STR alone) is upgraded to "strength" by
+    `session.event_formats`, a HISTORICAL FACT written into the row."""
+    try:
+        return Doubling(value)
+    except ValueError:
+        allowed = ", ".join(repr(d.value) for d in Doubling)
+        raise ValueError(
+            f"{where}: doubling is missing or invalid ({value!r}); state the "
+            "GM's ruling on what may no more than double an attack's base "
+            f"Damage Classes (6E2 p.99), one of {allowed}") from None
+
+
 def terms_of(session: "CombatSession") -> FightTerms:
     """The fight's terms, from its log. Raises `FightTermsMissing` if none."""
     for event in session.event_log:
@@ -173,10 +197,18 @@ def terms_of(session: "CombatSession") -> FightTerms:
                                          where="FightTermsStated"),
                               real_objects=real_objects_of(
                                   event.real_objects,
-                                  where="FightTermsStated"))
+                                  where="FightTermsStated"),
+                              doubling=doubling_of(event.doubling,
+                                                   where="FightTermsStated"))
     raise FightTermsMissing(
         f"session {session.id!r} has no FightTermsStated: state its terms "
         "(kirby_combat.ending.state_terms) as the fight starts")
+
+
+def doubling_ruling(session: "CombatSession") -> Doubling:
+    """The GM's ruling on doubling (6E2 p.99), from the fight's log. Raises
+    `FightTermsMissing` if the fight has no terms (no default)."""
+    return terms_of(session).doubling
 
 
 def gear_economy(session: "CombatSession") -> GearEconomy:
@@ -260,7 +292,8 @@ def state_terms(session: "CombatSession", terms: FightTerms) -> "CombatSession":
                    end_mode=EndMode(terms.end_mode).value,
                    gear=GearEconomy(terms.gear).value,
                    real_objects=real_objects_of(terms.real_objects,
-                                                where="state_terms"))
+                                                where="state_terms"),
+                   doubling=doubling_of(terms.doubling, where="state_terms").value)
 
 
 def end_fight(session: "CombatSession", ending: Ending, winner: str | None,

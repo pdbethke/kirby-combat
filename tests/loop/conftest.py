@@ -12,6 +12,7 @@ from kirby_combat.models import AttackPower
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from kirby_cost.engine.damage import Doubling
 
 
 def blast(source_id: str, dice: int = 8, range_m: int = 100) -> AttackPower:
@@ -62,7 +63,7 @@ def fighter(
 #: by the engine, is what every loop test was written against.
 LOOP_TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                         end_mode=EndMode.AUTO_STOP,
-                        gear=GearEconomy.POINTS, real_objects=False)
+                        gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
 
 
 def session_of(*combatants, seed: int = 7, terms: FightTerms = LOOP_TERMS

@@ -34,6 +34,7 @@ from tests.test_clip_moves import (
     _session,
     _source,
 )
+from kirby_cost.engine.damage import Doubling
 
 SEQUENCES = ("rapid_fire", "multiple_attack")
 SIX = {"xmlid": "CHARGES", "option_id": "SIX", "base_cost": -0.75}
@@ -119,7 +120,7 @@ def test_a_points_power_is_offered_as_before():
         scene=None, template=RAW_HEROIC, dice_roller=RandomRoller(seed=1)).start()
     s = state_terms(s, FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                                   end_mode=EndMode.AUTO_STOP,
-                                  gear=GearEconomy.POINTS, real_objects=False))
+                                  gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH))
     for _ in range(5):
         s = _fire(s, "doc", "Zapper")
     rapid = [o for o in _sequences(s, "Zapper") if o.kind == "rapid_fire"]

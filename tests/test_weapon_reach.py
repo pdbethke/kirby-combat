@@ -14,6 +14,7 @@ the man's: his own Reach (`combat_stats().reach_m`, 6E2 p.54) is unchanged.
 Every weapon and man here is hand-built; no book item.
 """
 from __future__ import annotations
+from kirby_cost.engine.damage import Doubling
 from kirby_combat.sight import Sight
 
 from dataclasses import replace
@@ -578,7 +579,8 @@ def test_offer_and_resolution_share_one_maneuver_reach():
     man = _artist("spear", "a", gear=[_pole("Pole", 2, dice=1)])
     pole = _named(man, "Pole")
     (mv,) = [m for m in man.maneuver_view() if m.name == "Martial Strike"]
-    power = weapon_maneuver_power(pole, mv, decode_maneuver(mv), velocity_mps=0.0)
+    power = weapon_maneuver_power(pole, mv, decode_maneuver(mv), velocity_mps=0.0,
+                                  doubling=Doubling.STRENGTH)
     assert maneuver_reach_m(man, pole) == 3.0
     assert attack_reach_m(man, power) == maneuver_reach_m(man, pole)
     assert maneuver_reach_m(man, None) == 1.0

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from kirby_combat.damage_classes import ruling_for
 from kirby_combat.actions.maneuver_effects import (
     ManeuverDamage, MartialEffect, MustFollow, maneuver_power,
     weapon_maneuver_power,
@@ -163,9 +164,11 @@ def blow(session, actor, target, action, mv, effect: MartialEffect, *,
     wielded = getattr(action, "_wielded", None)
     if wielded is not None:
         # 6E2 p.99: the maneuver's DCs on the weapon's own dice.
-        power = weapon_maneuver_power(wielded, mv, effect, velocity_mps=velocity_mps)
+        power = weapon_maneuver_power(wielded, mv, effect, velocity_mps=velocity_mps,
+                                      doubling=ruling_for(actor))
     else:
-        power = maneuver_power(mv, effect, strength=strength, velocity_mps=velocity_mps)
+        power = maneuver_power(mv, effect, strength=strength, velocity_mps=velocity_mps,
+                               doubling=ruling_for(actor))
     weapon = None
     if effect.disarm or effect.grab_weapon:
         weapon = getattr(action, "_weapon", None)
@@ -367,7 +370,8 @@ def _on_the_held_man(session, actor, target, action, mv, effect: MartialEffect,
     if Grab.is_grabbed(session, target.id) != (True, actor.id):
         raise _unresolvable(action)
     strength = int(actor.combat_stats().str_)
-    power = maneuver_power(mv, effect, strength=strength, velocity_mps=0.0)
+    power = maneuver_power(mv, effect, strength=strength, velocity_mps=0.0,
+                           doubling=ruling_for(actor))
 
     def payload(result) -> dict:
         p = base_payload(actor, target, mv, effect, result)

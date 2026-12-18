@@ -44,6 +44,7 @@ from kirby_combat.session.events import (
 )
 from kirby_combat.template import RAW_HEROIC
 from tests.conftest_grips import OAF, gun, gunman, session_of
+from kirby_cost.engine.damage import Doubling
 
 REAL = {"xmlid": "REALWEAPON", "option_id": "", "base_cost": -0.25}
 SIX = {"xmlid": "CHARGES", "option_id": "SIX", "base_cost": -0.75}
@@ -69,7 +70,7 @@ def _pistol(*, charges=SIX, real=True, autofire=False):
 
 def _terms(real):
     return FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.AUTO_STOP,
-                      gear=GearEconomy.POINTS, real_objects=real)
+                      gear=GearEconomy.POINTS, real_objects=real, doubling=Doubling.STRENGTH)
 
 
 def _gid(session, owner="a1"):
