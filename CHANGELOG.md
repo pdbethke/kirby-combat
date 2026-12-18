@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.49.0 — 2026-12-18
 
 **Every rule that adds or removes Damage Classes now follows the book's table.** On an attack whose Advantages change how the victim takes damage, a Damage Class buys less (6E2 p.97-98), and the table on 6E2 p.101 says how much. 0.48.0 did this for Deadly Blow and Weaponmaster alone. Needs the next kirby-cost (0.17.0).
 
