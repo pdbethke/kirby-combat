@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.50.0 — 2026-12-18
 
-**The GM rules on doubling, per fight.** 6E2 p.99: a character cannot more than double the Damage Classes of his base attack "unless [the GM] rules otherwise". The engine limited his STR alone and had no way to rule otherwise. Needs the next kirby-cost.
+**The GM rules on doubling, per fight.** 6E2 p.99: a character cannot more than double the Damage Classes of his base attack "unless [the GM] rules otherwise". The engine limited his STR alone and had no way to rule otherwise. Needs kirby-cost 0.18.0.
 
 ### Breaking
 - **`FightTerms` has a fifth required term, `doubling`** (kirby-cost's `Doubling`): `NOTHING` is limited, his `STRENGTH` alone, or `EVERYTHING` he adds. No default. `Doubling.STRENGTH` is what every fight did until now.
