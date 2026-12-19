@@ -1155,7 +1155,7 @@ def resolve_attack_in_session(
         # against; these say what came up, so a published log can show the
         # roll and not just its margin. Every die the attack DREW: the
         # resolvers roll the location and STUN Multiplier whether or not the
-        # campaign reads them (`loop/resolvers._attack_dice`), and `location`
+        # campaign reads them (`attack_dice.attack_dice`), and `location`
         # above says whether one counted. tests/test_the_log_shows_the_dice.py
         "to_hit_roll": result.to_hit.roll,
         "dice_rolled": _dice_rolled(struck),

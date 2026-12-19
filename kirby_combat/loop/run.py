@@ -1029,13 +1029,30 @@ def check_fight_ready(session: "CombatSession", *, template: "CombatTemplate") -
     check_reduced_by_range(session)
 
 
+def _conclude_decided(session: "CombatSession") -> "CombatSession | None":
+    """The fight's stop condition says it is over: conclude it as
+    ``Ending.DECIDED`` with the verdict's winner, by its terms (ended, or put
+    to the GM). None when the verdict is not over, or when nothing was
+    written because the GM already declined this verdict.
+
+    The one place both ends of a fight conclude a decision: the step that
+    finds it decided (`_end_of_the_fight`) and the turn guard
+    (`_conclude_by_guard`)."""
+    from kirby_combat.ending import Ending, conclude, verdict_of
+
+    verdict = verdict_of(session)
+    if not verdict.over:
+        return None
+    after = conclude(session, Ending.DECIDED,
+                     verdict.winner.id if verdict.winner is not None else None)
+    return None if after is session else after
+
+
 def _end_of_the_fight(encounter: "Encounter", log_before: int, *,
                       template: "CombatTemplate") -> "PhaseResult | None":
     """The PhaseResult that stops this step at the end of the fight, or None
     to step on. See `run_phase`'s docstring and `kirby_combat.ending`."""
-    from kirby_combat.ending import (
-        Ending, conclude, ended, open_proposal, verdict_of,
-    )
+    from kirby_combat.ending import ended, open_proposal
 
     session = encounter.sessions[0]
     check_fight_ready(session, template=template)  # no terms, or a money rule it cannot read
@@ -1045,13 +1062,9 @@ def _end_of_the_fight(encounter: "Encounter", log_before: int, *,
     if open_proposal(session) is not None:
         return PhaseResult(encounter=encounter, kind="end_question",
                            notes=["the end is proposed; awaiting the GM"])
-    verdict = verdict_of(session)
-    if not verdict:
-        return None
-    after = conclude(session, Ending.DECIDED,
-                     verdict.winner.id if verdict.winner is not None else None)
-    if after is session:
-        return None  # the GM declined this verdict: the fight carries on
+    after = _conclude_decided(session)
+    if after is None:
+        return None  # not decided, or the GM declined this verdict: it carries on
     return PhaseResult(
         encounter=_with(encounter, after),
         kind="ended" if ended(after) is not None else "end_question",
@@ -1700,23 +1713,27 @@ def run_encounter(
 ) -> EncounterResult:
     """Drive a fight to its end, or to ``max_turns``.
 
-    THE ONE DRIVER. kirby-api had two more beside this one (`/run` and the
-    random fight's runner), each a loop over `run_phase` that stored and
-    published every step and stopped on limits of its own, without the
-    stalemate guard. ``after_phase`` is what they needed instead.
+    THE ONE DRIVER. A caller that stores, publishes or narrates each step,
+    or stops on limits of its own, does it from ``after_phase`` rather than
+    with a loop of its own, so every fight gets the engine's guards.
 
     ``after_phase`` is REQUIRED; a caller with nothing to do passes
-    `nothing_after_phase`. It is called with each step's `PhaseResult`,
-    once per step, after that step's events are in the log and before the
-    next step begins. A step is every `run_phase` call (an opening split
-    and the step that ends the fight included), plus the conclusion a guard
-    writes when it trips (``actor_id`` None, ``kind`` "ended" or
-    "end_question"; not reported when it wrote nothing). So the events
-    handed to it, in order, are every event the run wrote, and a caller
-    that stores them stores the whole fight. An exception from it stops the
-    run and propagates unchanged: a caller states its own limits (a step
-    budget, a paused question, a deadline) by raising its own exception
-    from the hook. The engine has no step budget.
+    `nothing_after_phase`. It is called with a `PhaseResult`, exactly:
+
+      - once after every `run_phase` call the run makes: each Phase, each
+        opening split (``kind`` "opening_split", not counted in
+        ``phases``), and the call that finds the fight over (``actor_id``
+        None, ``kind`` "ended" or "end_question");
+      - once more when a guard (stalemate or turn limit) concludes the
+        fight, with the events that conclusion wrote (``actor_id`` None,
+        ``kind`` "ended" or "end_question"); not called for a conclusion
+        that wrote nothing.
+
+    Each call comes after that step's events are in the log and before the
+    next step begins, so the events handed to it, in order, are every event
+    the run wrote. An exception from it stops the run and propagates
+    unchanged; a caller states its own limits by raising its own exception
+    from the hook.
 
     The fight's own TERMS (``FightTermsStated``, `kirby_combat.ending`) say
     which condition decides it and whether its end is final or put to the
@@ -1820,21 +1837,18 @@ def _conclude_by_guard(encounter: "Encounter", ending: "Ending",
     last allowed Turn can decide the fight; `run_phase` would conclude it at
     the start of the next step, which the guard never takes. It is
     concluded here as `run_phase` concludes it (``Ending.DECIDED`` with the
-    verdict's winner), and as the guard's own ending only when the GM has
-    already declined that verdict. kirby-api's `/run` took the one more
-    step for this (api44 review I6); this loop called such a fight a turn
-    limit nobody won."""
-    from kirby_combat.ending import Ending, conclude, ended, verdict_of
+    verdict's winner, `_conclude_decided`), and as the guard's own ending
+    only when the GM has already declined that verdict. Before, such a
+    fight was called a turn limit nobody won."""
+    from kirby_combat.ending import Ending, conclude, ended
 
     session = encounter.sessions[0]
     log_before = len(session.event_log)
     after = session
-    verdict = verdict_of(session)
-    if ending is Ending.TURN_LIMIT and verdict.over:
-        after = conclude(session, Ending.DECIDED,
-                         verdict.winner.id if verdict.winner is not None else None)
-        if after is not session:
-            ending = Ending.DECIDED
+    if ending is Ending.TURN_LIMIT:
+        decided = _conclude_decided(session)
+        if decided is not None:
+            after, ending = decided, Ending.DECIDED
     if after is session:
         after = conclude(session, ending, None)
     encounter = _with(encounter, after)

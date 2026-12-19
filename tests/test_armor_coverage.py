@@ -141,7 +141,7 @@ def _row(session):
 
 
 #: The to-hit 3 (6E2 p.35: always hits), a 6 on the damage die, the Hit
-#: Location 3d6, and the STUN Multiplier d6 (`loop.resolvers._attack_dice`);
+#: Location 3d6, and the STUN Multiplier d6 (`attack_dice.attack_dice`);
 #: then the armor's 3d6, if it rolls; then the Knockback 2d6 (6E2 p.114),
 #: drawn when the BODY rolled could move him, here 12 so he stays put.
 def _dice(location, *, armor=()):

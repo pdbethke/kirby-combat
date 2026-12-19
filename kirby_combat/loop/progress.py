@@ -1,11 +1,10 @@
 """Did a step move the fight? The stalemate guard's one predicate.
 
-It was private to `run.py` (`_something_happened`). kirby-api's two fight
-loops wanted the stalemate guard and could not have it without copying the
-predicate, which would have been a second opinion on what counts as
-progress, held outside the engine. It is public here so there is one: the
-guard in `run_encounter` asks it, and so may any caller that steps a fight
-itself.
+It was private to `run.py` (`_something_happened`), so a caller stepping a
+fight itself could only have the stalemate guard by copying it: a second
+opinion on what counts as progress, held outside the engine. It is public
+here so there is one: the guard in `run_encounter` asks it, and so may any
+caller that steps a fight itself.
 """
 from __future__ import annotations
 

@@ -27,7 +27,7 @@ class _Rigged(RandomRoller):
     """Hands out dictated to-hit totals in order; everything else random.
 
     "A 3d6 request is a to-hit roll" WAS the rule here, and it stopped
-    being true the day `resolvers._attack_dice` began rolling a Hit
+    being true the day `attack_dice.attack_dice` began rolling a Hit
     Location --- also 3d6, also once per attack (6E2 p.108 step 1). The
     queue was then consumed twice per shot, so a sequence dictated to
     hit, hit, hit spent its second total on a location roll and missed.

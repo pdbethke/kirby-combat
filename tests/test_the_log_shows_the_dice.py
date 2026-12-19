@@ -8,7 +8,7 @@ the STUN Multiplier at all. A published fight log (Peter, 2026-11-30: "rolls,
 reasoning, everything") needs the dice, so the row now carries them.
 
 `dice_rolled` is every die the attack DREW, in the shape `DiceValues` holds
-them. `loop/resolvers._attack_dice` rolls the location and the multiplier
+them. `attack_dice.attack_dice` rolls the location and the multiplier
 whether or not the campaign uses them (one dice sequence per seed), so a
 superheroic row shows a location roll nothing read. That is the honest
 record of the roller; the row's own `location` says whether it counted.

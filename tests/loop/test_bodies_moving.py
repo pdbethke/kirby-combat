@@ -43,7 +43,7 @@ from kirby_combat.template import CombatTemplate
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
-#: One attack's dice, in `resolvers._attack_dice` order.
+#: One attack's dice, in `attack_dice.attack_dice` order.
 HIT = [1, 1, 1]
 LOCATION = [3, 3, 3]
 STUN_X = [1]

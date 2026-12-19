@@ -31,6 +31,7 @@ from kirby_combat.loop.registry import (
     ResolvedAction, UnresolvableAction, _events_since, resolves,
 )
 from kirby_combat.resolution.reduced_penetration import whole_dice_rolled
+from kirby_combat.attack_dice import attack_dice, roll_attack, rolled_dice_count
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
@@ -67,72 +68,6 @@ def _range_to(session, actor, target) -> float | None:
     if here is None or there is None:
         return None
     return distance_3d(here, there)
-
-
-def _with_half_die(power, full_dice: int) -> int:
-    """How many dice to ROLL for ``full_dice`` whole dice of ``power``.
-
-    `compute_damage` reads the LAST die of `DiceValues.damage` as the
-    power's ½d6 whenever `power.half_die` is set (6E2 p.98: roll the half die
-    on its own). Every site here rolled `damage_dice` dice -- the whole
-    dice only -- so a 4½d6 attack rolled four, `compute_damage` took the
-    fourth as the half die, and the attack did 3½d6. One whole die short on
-    every half-die attack in the engine: every 1½d6 HKA, every STR 15
-    punch (2½d6), every half-die Blast.
-
-    Asked of the power rather than passed as a flag so no site can forget
-    it; a missile built here with `half_die=False` gets nothing added.
-
-    AND BOTH PACKETS OF A REDUCED PENETRATION ATTACK (6E1 p.388): it is
-    rolled as two halves, each with its own dice, and the count can differ
-    from the whole attack's (1d6+1 Killing is 1/2d6 + 1/2d6, two dice).
-    `reduced_penetration.dice_to_roll` owns that count; an unsplit attack is
-    its whole dice and its half die, as before.
-    """
-    from kirby_combat.resolution.reduced_penetration import dice_to_roll
-
-    return dice_to_roll(power, int(full_dice))
-
-
-def _attack_dice(roller, dice_count: int) -> DiceValues:
-    """Every die one attack on a PERSON needs, rolled in one place.
-
-    THE STUN MULTIPLIER WAS NEVER ROLLED. 6E2 p.98: the STUN is a rolled STUN
-    Multiplier (1/2d6) times the BODY done. `compute_damage`
-    implements that exactly, reading the die from
-    `DiceValues.stun_multiplier`, and not one construction site in this
-    module ever wrote the field. Its fallback is 1, `(1 + 1) // 2` is 1,
-    and so every killing attack came out at the template's base
-    multiplier: STUN equal to BODY, forever.
-
-    Heroic campaigns hid it. 6E2 p.98 offers the Hit Location table
-    in place of a rolled STUN Multiplier and `actions/base` takes that
-    branch, so the O.K. Corral's shotgun to the shoulder really did do
-    x3 and the benchmark looked right. Turn Hit Locations off -- the
-    default superheroic template, and everything the model-driven line
-    runs on -- and the roll underneath stands exposed at its minimum.
-
-    AND FIVE OF THE SIX SITES ROLLED NO LOCATION EITHER. Only the plain
-    attack passed `hit_location`; a Push, a Haymaker, a sweep, a
-    move-through and the autofire sequence did not, so a heroic fight
-    quietly lost Hit Locations for exactly the dramatic attacks most
-    likely to decide it.
-
-    Both dice are rolled WHETHER OR NOT the campaign uses them, which is
-    the rule this module already followed for the location: resolution
-    ignores a value the template does not want, and rolling
-    unconditionally keeps ONE dice sequence for a given seed instead of
-    two that diverge by template.
-    """
-    return DiceValues(
-        to_hit=roller.roll_dice(3, 6),
-        damage=roller.roll_dice(dice_count, 6) if dice_count > 0 else [],
-        hit_location=roller.roll_dice(3, 6),
-        # 6E2 p.98's 1/2d6, passed as a raw d6 -- `compute_damage` does
-        # the round-up halving, and has done all along.
-        stun_multiplier=roller.roll_dice(1, 6),
-    )
-
 
 
 def _maybe_stray(session, actor, action, result, *, template, roller):
@@ -182,7 +117,7 @@ def _maybe_stray(session, actor, action, result, *, template, roller):
     stray = AttackInput(
         attacker=actor, target=bystander, power=power,
         distance_m=_range_to(session, actor, bystander), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
+        dice=roll_attack(roller, power),
         # BASE OCV ONLY, as this resolver BUILDS it: no Set and no Grab
         # factor, because the page strips Skill Levels, maneuvers and similar bonuses (6E2 p.43).
         #
@@ -382,7 +317,7 @@ def _resolve_attack(
 
     attack = person_attack_input(
         session, actor, target, power, template=template,
-        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
+        dice=roll_attack(roller, power),
         ocv_modifier=0)
     new_session, result = resolve_attack_in_session(
         session, attack, template, action_type="attack", roller=roller,
@@ -432,7 +367,7 @@ def _resolve_mental_blast(
     power = action._attack_view
     new_session, result = resolve_mental_blast_in_session(
         session, actor, target, power,
-        roller.roll_dice(_with_half_die(power, whole_dice_rolled(power)), 6),
+        roller.roll_dice(rolled_dice_count(power, whole_dice_rolled(power)), 6),
         to_hit=to_hit, template=template,
     )
     return ResolvedAction(
@@ -1487,7 +1422,7 @@ def _object_door(session, actor, action: LegalAction, construct, *, template,
     sequence = object_sequence(
         session, actor.id, power, construct, template, roller=roller,
         attacks=attacks, ocv_modifier=ocv_modifier,
-        damage_dice=lambda: roller.roll_dice(_with_half_die(power, dice), 6),
+        damage_dice=lambda: roller.roll_dice(rolled_dice_count(power, dice), 6),
     )
     caught: list = []
     if sequence.destroyed:
@@ -1670,7 +1605,7 @@ def _throw_grabbed(session, actor, action: LegalAction, *, template, roller):
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
         # The Throw's ½d6, when its STR leaves one, is rolled too (6E2 p.98).
-        dice=_attack_dice(roller, _with_half_die(power, dice)),
+        dice=attack_dice(roller, rolled_dice_count(power, dice)),
         ocv_modifier=_set_bonus(session, actor, target) + grab.ocv_delta,
         grab_ocv_factor=grab.ocv_factor, grab_dcv_factor=grab.dcv_factor,
         damage_taken_factor=0.5 if halved else 1.0, shots_fired=1
@@ -1837,7 +1772,7 @@ def _resolve_throw(
         attack = AttackInput(
             attacker=actor, target=target, power=missile,
             distance_m=None, aim=None,
-            dice=_attack_dice(roller, _with_half_die(missile, dice)), shots_fired=1
+            dice=attack_dice(roller, rolled_dice_count(missile, dice)), shots_fired=1
         )
         new_session, result = resolve_attack_in_session(
             session, attack, template, action_type="throw_object",
@@ -2259,7 +2194,7 @@ def _resolve_escape_attack(
     # The physical branch goes through `compute_damage`, which reads the last
     # die as the ½d6; `counted_body` counts every die it is handed as whole,
     # so the paralysis branch rolls the whole dice only.
-    dice = roller.roll_dice(whole if paralysis else _with_half_die(power, whole), 6)
+    dice = roller.roll_dice(whole if paralysis else rolled_dice_count(power, whole), 6)
     if paralysis:
         new_session, result = Entangle.escape_paralysis_attempt(
             session, target_id=actor.id,
@@ -2468,7 +2403,7 @@ def _resolve_push(
     does NOT re-derive the exchange rate --- that is the offer's summary and
     the book's, not a number invented here.
     """
-    from kirby_combat.models import AttackInput, DiceValues
+    from kirby_combat.models import AttackInput
 
     power = action._attack_view
     if power is None:
@@ -2488,7 +2423,7 @@ def _resolve_push(
     attack = AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
+        dice=roll_attack(roller, power),
         shots_fired=1
     )
     new_session, result = resolve_attack_in_session(
@@ -2820,7 +2755,7 @@ def _reposition(session, actor, action, *, template, roller, then_attack: bool):
     the destination here would mean the menu advertised one place and the
     engine went to another.
     """
-    from kirby_combat.models import AttackInput, DiceValues
+    from kirby_combat.models import AttackInput
     from kirby_combat.placement import move_toward
     from kirby_world.scene import Position
 
@@ -2870,7 +2805,7 @@ def _reposition(session, actor, action, *, template, roller, then_attack: bool):
         # one the shot is actually taken at.
         distance_m=_range_to(new_session, new_session.combatants[actor.id], target),
         aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))), shots_fired=1
+        dice=roll_attack(roller, power), shots_fired=1
     )
     after, result = resolve_attack_in_session(
         new_session, attack, template, action_type="attack",
@@ -3014,16 +2949,16 @@ def _maneuver_attack(
     itself, so a man with no attack powers could not Disarm (the menu had
     offered it: prod 2026-10-26) and a blaster Disarmed through his blast.
     """
-    from kirby_combat.models import AttackInput, DiceValues
+    from kirby_combat.models import AttackInput
 
     target = session.combatants[action.target_id]
-    # `damage_dice` is the count ROLLED, half die included (see `_with_half_die`).
+    # `damage_dice` is the count ROLLED, half die included (see `rolled_dice_count`).
     dice = (damage_dice if damage_dice is not None
-            else _with_half_die(power, int(power.damage_dice or 0)))
+            else rolled_dice_count(power, int(power.damage_dice or 0)))
     attack = AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, max(0, dice)),
+        dice=attack_dice(roller, max(0, dice)),
         ocv_modifier=ocv_modifier, shots_fired=1
     )
     new_session, result = resolve_attack_in_session(
@@ -3315,7 +3250,7 @@ def _resolve_spread(
     new_session, result = _maneuver_attack(
         session, actor, action, template=template, roller=roller,
         power=spread_power, ocv_modifier=+spread,
-        damage_dice=_with_half_die(spread_power, spread_power.damage_dice),
+        damage_dice=rolled_dice_count(spread_power, spread_power.damage_dice),
         action_type="attack",
     )
     return ResolvedAction(
@@ -3576,7 +3511,7 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
     example turns on it, stopping a character who misses his second
     attack from reaching the third target at all.
     """
-    from kirby_combat.models import AttackInput, DiceValues
+    from kirby_combat.models import AttackInput
     from kirby_combat.talents.dc_talents import deadly_blow_against
 
     power = action._attack_view or next(iter(actor.attacks or []), None)
@@ -3598,7 +3533,7 @@ def _resolve_shots(session, actor, action: LegalAction, *, template, roller,
             # usual modifiers). This was `None`, so a Multiple Attack at
             # 64 m rolled at OCV 18 where a single shot rolled at 14.
             distance_m=_range_to(session, actor, current), aim=None,
-            dice=_attack_dice(roller, _with_half_die(shot, whole_dice_rolled(shot))),
+            dice=roll_attack(roller, shot),
             ocv_modifier=ocv - base_ocv, shots_fired=1
         )
         session, result = resolve_attack_in_session(

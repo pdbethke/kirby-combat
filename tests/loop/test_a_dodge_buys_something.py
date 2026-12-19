@@ -52,7 +52,7 @@ def _attack():
 
 
 def _shoot(session):
-    """`_attack_dice` draws to-hit 3d6, damage, Hit Location 3d6, STUN mult."""
+    """`attack_dice` draws to-hit 3d6, damage, Hit Location 3d6, STUN mult."""
     roller = FakeRoller([[4, 4, 4], [1] * DICE, [3, 3, 3], [1]])
     return resolve_chosen(
         session, session.combatants["brute"], _attack(),

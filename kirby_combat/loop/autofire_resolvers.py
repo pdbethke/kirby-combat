@@ -66,7 +66,6 @@ from kirby_combat.enumeration import LegalAction
 from kirby_combat.loop.registry import (
     ResolvedAction, UnresolvableAction, _events_since, resolves,
 )
-from kirby_combat.resolution.reduced_penetration import whole_dice_rolled
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
@@ -93,9 +92,9 @@ def _attack_input(session, actor, target, power, roller, template, *, ocv_modifi
                   shots: int):
     """The burst's `AttackInput`, built the way `_resolve_attack` builds a
     single shot's: the Set, the Grab and the bodies in the way."""
+    from kirby_combat.attack_dice import roll_attack
     from kirby_combat.loop.resolvers import (
-        _attack_dice, _grab_cv, _melee_cover, _range_to, _set_bonus,
-        _with_half_die,
+        _grab_cv, _melee_cover, _range_to, _set_bonus,
     )
     from kirby_combat.models import AttackInput
 
@@ -103,7 +102,7 @@ def _attack_input(session, actor, target, power, roller, template, *, ocv_modifi
     return AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power))),
+        dice=roll_attack(roller, power),
         ocv_modifier=_set_bonus(session, actor, target) + grab.ocv_delta + ocv_modifier,
         grab_ocv_factor=grab.ocv_factor, grab_dcv_factor=grab.dcv_factor,
         melee_cover_ocv=_melee_cover(session, actor, target, template).ocv_penalty,
@@ -225,7 +224,7 @@ def _resolve_autofire(
     from kirby_combat.actions.recording import (
         _activation_check, apply_side_effects, resolve_attack_in_session,
     )
-    from kirby_combat.loop.resolvers import _attack_dice, _with_half_die
+    from kirby_combat.attack_dice import roll_attack
 
     power = action._attack_view
     target = session.combatants.get(action.target_id)
@@ -260,7 +259,7 @@ def _resolve_autofire(
     s = _pay(s, actor, power, shots, template, roller=roller)
     s = apply_side_effects(s, base, template, roller=roller, failed=False)
 
-    dice = [_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power)))
+    dice = [roll_attack(roller, power)
             for _ in range(hits)]
     results = []
     plan = _knockback_order(power, dice, template) or [(base.dice, False)]
@@ -285,14 +284,14 @@ def _area_burst(session, actor, action: LegalAction, base, shots: int, *,
     rest are misses with no effect, and a total miss scatters once."""
     from kirby_combat.actions.area_attack import area_attack_roll
     from kirby_combat.actions.recording import resolve_attack_in_session
-    from kirby_combat.loop.resolvers import _attack_dice, _with_half_die
+    from kirby_combat.attack_dice import roll_attack
 
     power = base.power
     to_hit = area_attack_roll(session, base, template)
     hits = _hits(to_hit, shots)
     landings = max(1, hits)              # a total miss still lands, scattered
     s, decl_id = _declare(session, actor, AUTOFIRE, [action.target_id], power, shots)
-    dice = [_attack_dice(roller, _with_half_die(power, whole_dice_rolled(power)))
+    dice = [roll_attack(roller, power)
             for _ in range(landings)]
     results = []
     plan = _knockback_order(power, dice, template) if hits else [(dice[0], True)]

@@ -12,7 +12,7 @@ This module owns the SPLIT and the dice COUNT, and nothing else:
 
 * `packets_of` says what each half is;
 * `dice_to_roll` says how many d6 the attack draws, so every roller in the
-  engine draws enough for both halves (`loop/resolvers._with_half_die`
+  engine draws enough for both halves (`attack_dice.rolled_dice_count`
   asks it);
 * `values_by_packet` cuts a recorded roll back into its halves.
 

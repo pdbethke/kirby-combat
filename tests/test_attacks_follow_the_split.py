@@ -198,7 +198,7 @@ def test_seam_the_damage_roll_uses_the_allocated_dice():
     resolve_chosen(s, actor, offer, template=template, roller=spy)
     # a hit rolls the damage dice (+1 for a half die / stun multiplier on
     # killing); a miss rolls only the 3d6 to-hit, but the attack dice are
-    # drawn up front (`_attack_dice`), so the count is there either way.
+    # drawn up front (`attack_dice`), so the count is there either way.
     assert want in spy.counts
     assert _expected(hero, 45).damage_dice not in spy.counts
 

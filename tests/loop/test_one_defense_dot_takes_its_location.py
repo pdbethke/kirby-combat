@@ -37,7 +37,7 @@ class _ByCount:
 
     Which draw takes which die (traced, review M5 of batch A): the 3d6 are
     the acting-order tie rolls, the Attack Roll and the landing's Hit
-    Location roll. The LANDING (the attack door's `_attack_dice`) draws the
+    Location roll. The LANDING (the attack door's `attack_dice`) draws the
     attack's damage dice and a STUN Multiplier die before any dose, though
     a Damage Over Time landing does no damage itself (6E1 p.329: the first
     increment comes one interval later): the first single (1d6 Killing) or

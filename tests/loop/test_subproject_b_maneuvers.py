@@ -48,7 +48,7 @@ def _act(kind: str, *, action_id: str | None = None, power=None) -> LegalAction:
     )
 
 
-#: `resolvers._attack_dice` draws in this order: to-hit 3d6, damage, Hit
+#: `attack_dice.attack_dice` draws in this order: to-hit 3d6, damage, Hit
 #: Location 3d6 (6E2 p.108 step 1), STUN Multiplier 1/2d6 (6E2 p.98).
 #: The last two are rolled whether or not the template wants them, so a
 #: FakeRoller pool must carry them even for a maneuver that does no

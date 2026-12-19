@@ -44,7 +44,24 @@ def _compound_parts(doc):
     return [sp for p in doc["powers"] for sp in p.get("sub_powers", [])]
 
 
-def test_ravel_from_his_build_doc_is_ravel_from_his_loaded_build():
+#: Ravel's sheet, worked by hand from his .hdc (6E bases plus the levels he
+#: bought): BODY 10+8, STUN 20+30, END 20+40, SPD 2+3, DEX 10+9 (Enhanced
+#: Reflexes). Stated here, not read through kirby-cost, so a defect shared
+#: by the door and the loaded build cannot pass both sides of the round trip.
+RAVEL_ON_HIS_SHEET = {
+    "name": "Ravel, The Unmade Man", "max_body": 18, "max_stun": 50, "max_end": 60,
+    "spd": 5, "dex": 19,
+}
+
+
+def test_ravel_from_his_build_doc_has_the_numbers_on_his_sheet():
+    doc = require_authored_doc("Ravel")
+    [view] = state_view(_in_a_fight(hero_combatant_from_build_doc(doc, id="ravel"))).combatants
+    assert {k: getattr(view, k) for k in RAVEL_ON_HIS_SHEET} == RAVEL_ON_HIS_SHEET
+    assert (view.current_body, view.current_stun, view.current_end) == (18, 50, 60)
+
+
+def test_ravel_from_his_build_doc_matches_his_loaded_build_on_every_viewed_field():
     """Every field `state_view` shows, and the attacks by id."""
     doc = require_authored_doc("Ravel")
     from_doc = hero_combatant_from_build_doc(doc, id="ravel")

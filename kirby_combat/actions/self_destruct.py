@@ -17,7 +17,6 @@ from typing import TYPE_CHECKING
 from kirby_combat.enumeration import LegalAction
 from kirby_combat.loop.registry import ResolvedAction, UnresolvableAction, resolves
 from kirby_combat.self_destruct import SELF_DESTRUCT
-from kirby_combat.resolution.reduced_penetration import whole_dice_rolled
 
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
@@ -34,8 +33,9 @@ def _resolve_self_destruct(
     from kirby_combat.actions.recording import _apply_damage
     from kirby_combat.adjustments import adjusted_con
     from kirby_combat.loop.resolvers import (
-        _attack_dice, _events_since, _recorded, _with_half_die,
+        _events_since, _recorded,
     )
+    from kirby_combat.attack_dice import roll_attack
     from kirby_combat.resolution.damage import body_through, compute_damage
     from kirby_combat.resolution.defense import compute_defense
     from kirby_combat.resolution.status import determine_status_changes
@@ -44,7 +44,7 @@ def _resolve_self_destruct(
     if power is None:
         raise UnresolvableAction(action.kind, action.action_id)
     me = session.combatants[actor.id]
-    dice = _attack_dice(roller, _with_half_die(power, whole_dice_rolled(power)))
+    dice = roll_attack(roller, power)
     damage = compute_damage(power, dice, template)
     defense = compute_defense(me, power)
     stun = max(0, damage.stun - defense.total_defense)

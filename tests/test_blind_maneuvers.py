@@ -41,7 +41,7 @@ OCV = 9
 DCV = 5
 TRIP_OCV_MODIFIER = -1          # 6E2 p.83
 
-#: `resolvers._attack_dice` draws to-hit 3d6, then damage (none, for a
+#: `attack_dice.attack_dice` draws to-hit 3d6, then damage (none, for a
 #: maneuver that does none), then Hit Location 3d6 and the STUN Multiplier.
 #: The Acrobatics save's 3d6 would come after them; nobody here has the
 #: skill, so no save is ever rolled.

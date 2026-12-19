@@ -90,7 +90,6 @@ def _docs():
 
 
 def _first_attack(path):
-
     from kirby_combat import hero_combatant_from_build_doc
 
     fighter = hero_combatant_from_build_doc(
@@ -137,6 +136,117 @@ def test_an_attack_he_does_not_have_is_refused_naming_his_attacks(capsys):
                   "--shots", "1"])
     assert rc == 3
     assert "NOSUCHPOWER" in capsys.readouterr().err
+
+
+from kirby_dice import RandomRoller as _RealRoller
+
+
+class RecordingRoller:
+    """A seeded roller that writes down every draw: (count, sides)."""
+
+    def __init__(self, seed):
+        self.inner = _RealRoller(seed=seed)
+        self.draws = []
+
+    def roll_dice(self, count, sides):
+        self.draws.append((count, sides))
+        return self.inner.roll_dice(count, sides)
+
+
+def _simulate_recording(monkeypatch, argv):
+    import kirby_dice
+
+    rollers = []
+
+    def recording(seed):
+        rollers.append(RecordingRoller(seed))
+        return rollers[-1]
+
+    monkeypatch.setattr(kirby_dice, "RandomRoller", recording)
+    rc = cli.run(argv)
+    return rc, rollers
+
+
+def test_a_half_die_killing_attack_rolls_every_die_it_owes(monkeypatch, capsys):
+    """Power Lad's Rending and Tearing is a 5 1/2d6 HKA. The old command
+    rolled five dice (so `compute_damage` took the fifth as the half die:
+    one whole die short) and no STUN Multiplier die (read as 1). The engine's
+    draw (`attack_dice.roll_attack`) is used instead: to hit, six damage dice,
+    the Hit Location, the STUN Multiplier."""
+    require_template()
+    lad, bokor = authored_doc("PowerLad"), authored_doc("Bokor")
+    require_authored_doc("PowerLad"), require_authored_doc("Bokor")
+    rc, [roller] = _simulate_recording(monkeypatch, [
+        "simulate", str(lad), str(bokor), "--attack", "HKA", "--distance", "1",
+        "--seed", "3", "--template", "6e-superheroic", "--shots", "1"])
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    assert roller.draws == [(3, 6), (6, 6), (3, 6), (1, 6)]
+    assert "5½d6" in out
+    assert "Half-die enabled" in out
+
+
+def test_the_dice_are_the_engines_attack_draw():
+    """One implementation: the command's dice are `roll_attack`'s, die for die."""
+    from kirby_dice import RandomRoller
+
+    from kirby_combat.attack_dice import roll_attack
+    from kirby_combat.models import AttackPower
+
+    hka = AttackPower(
+        xmlid="HKA", name="Claws", damage_dice=1, half_die=True, plus_one=False,
+        damage_type="killing", defense_type="pd", range_m=0, uses_str=False, str_min=0,
+        armor_piercing=0, penetrating=0, increased_stun_mult=0, source_id="claws",
+        is_ranged=False, reduced_penetration=False, reduced_by_range=False,
+        weapon_reach_m=0.0, line_of_sight=False)
+    dice = roll_attack(RandomRoller(seed=5), hka)
+    assert len(dice.to_hit) == 3 and len(dice.damage) == 2
+    assert len(dice.hit_location) == 3 and len(dice.stun_multiplier) == 1
+
+
+def test_a_heroic_fight_rolls_a_hit_location(capsys):
+    """6e-heroic plays Hit Locations (6E2 p.108-109). The old command passed
+    an empty roll, which sums to 0, so the location and its STUN multiplier
+    were silently skipped."""
+    require_template()
+    lad, bokor = authored_doc("PowerLad"), authored_doc("Bokor")
+    require_authored_doc("PowerLad"), require_authored_doc("Bokor")
+    rc = cli.run(["simulate", str(lad), str(bokor), "--attack", "HKA", "--distance", "1",
+                  "--seed", "3", "--template", "6e-heroic", "--shots", "1"])
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    assert "Hit Location " in out, out
+
+
+def test_a_json_that_is_not_a_build_doc_is_refused(tmp_path, capsys):
+    require_template()
+    _ravel, bokor = _docs()
+    stray = tmp_path / "stray.json"
+    stray.write_text('{"name": "nobody"}')
+    rc = cli.run(["simulate", str(stray), str(bokor), "--attack", "RKA", "--distance", "10",
+                  "--seed", "3", "--template", "6e-superheroic", "--shots", "1"])
+    assert rc == 2
+    assert "'attacker'" in capsys.readouterr().err
+
+
+def test_an_unknown_template_is_refused_naming_the_known_ones(capsys):
+    ravel, bokor = _docs()
+    rc = cli.run(["simulate", str(ravel), str(bokor), "--attack", "RKA", "--distance", "10",
+                  "--seed", "3", "--template", "6e-nowhere", "--shots", "1"])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "6e-nowhere" in err and "6e-superheroic" in err
+
+
+def test_the_docstring_example_runs(capsys):
+    """The usage in `cli`'s docstring, with the suite's docs in place of the
+    file names."""
+    ravel, bokor = _docs()
+    usage = cli.__doc__.split("kirby-combat simulate ", 1)[1]
+    words = usage.replace("\\", " ").split()
+    assert words[:2] == ["Ravel.json", "Bokor.json"]
+    rc = cli.run(["simulate", str(ravel), str(bokor), *words[2:]])
+    assert rc == 0, capsys.readouterr().err
 
 
 def test_the_console_script_is_declared():

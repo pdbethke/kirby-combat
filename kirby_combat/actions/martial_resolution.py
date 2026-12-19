@@ -57,8 +57,9 @@ def martial_attack(session, actor, target, power, *, action, template, roller,
     CV for this pair (see the module docstring).
     """
     from kirby_combat.loop.resolvers import (
-        _attack_dice, _grab_cv, _range_to, _with_half_die,
+        _grab_cv, _range_to,
     )
+    from kirby_combat.attack_dice import attack_dice, rolled_dice_count
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.models import AttackInput
     from kirby_combat.sense_penalties import HTH
@@ -67,7 +68,7 @@ def martial_attack(session, actor, target, power, *, action, template, roller,
     attack = AttackInput(
         attacker=actor, target=target, power=power,
         distance_m=_range_to(session, actor, target), aim=None,
-        dice=_attack_dice(roller, max(0, _with_half_die(power, int(power.damage_dice)))),
+        dice=attack_dice(roller, max(0, rolled_dice_count(power, int(power.damage_dice)))),
         ocv_modifier=ocv_modifier + grab.ocv_delta,
         grab_ocv_factor=grab.ocv_factor, grab_dcv_factor=grab.dcv_factor,
         damage_taken_factor=damage_taken_factor, shots_fired=1

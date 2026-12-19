@@ -85,8 +85,8 @@ def _simulate(args: argparse.Namespace) -> int:
     from kirby_dice import RandomRoller
 
     from kirby_combat.actions import AttackInput, RangedAttackAction, StrikeAction
+    from kirby_combat.attack_dice import roll_attack
     from kirby_combat.hero_view import hero_combatant_from_build_doc
-    from kirby_combat.models import DiceValues
     from kirby_combat.template import CombatTemplate
 
     attacker_doc = _read_doc(args.attacker, "attacker")
@@ -95,13 +95,18 @@ def _simulate(args: argparse.Namespace) -> int:
         return BAD_INPUT
     # The rules are named by the caller (`--template`): kirby-combat has no
     # default template.
-    template = CombatTemplate.by_name(args.template)
+    try:
+        template = CombatTemplate.by_name(args.template)
+    except KeyError as e:
+        sys.stderr.write(f"error: {e.args[0]}\n")       # names the known templates
+        return BAD_INPUT
 
     try:
         attacker = hero_combatant_from_build_doc(attacker_doc, id="attacker")
         target = hero_combatant_from_build_doc(target_doc, id="target")
-    except FileNotFoundError as e:
-        # kirby-cost names what is missing: no template configured.
+    except (FileNotFoundError, ValueError) as e:
+        # kirby-cost names what is missing (no template configured), and the
+        # door names a doc that is not a build doc.
         sys.stderr.write(f"error: {e}\n")
         return BAD_INPUT
 
@@ -112,12 +117,10 @@ def _simulate(args: argparse.Namespace) -> int:
             f"available: {[p.xmlid for p in attacker.attacks]}\n")
         return NO_SUCH_ATTACK
 
-    roller = RandomRoller(seed=args.seed)
-    dice = DiceValues(
-        to_hit=roller.roll_dice(3, 6),
-        damage=roller.roll_dice(power.damage_dice, 6),
-        hit_location=[], stun_multiplier=[], knockback=[],
-    )
+    # The engine's own draw for an attack (`attack_dice.roll_attack`): the
+    # half die, the Hit Location and the STUN Multiplier included, in the
+    # order its resolver draws them.
+    dice = roll_attack(RandomRoller(seed=args.seed), power)
 
     print(f"=== {attacker.name} attacks {target.name} ===")
     print(
@@ -131,7 +134,7 @@ def _simulate(args: argparse.Namespace) -> int:
         f"STUN {target.current_stun}/{target.max_stun})"
     )
     print(
-        f"  attack:   {power.name} {power.damage_dice}d6 "
+        f"  attack:   {power.name} {power.damage_dice}{'½' if power.half_die else ''}d6 "
         f"({power.damage_type} vs {power.defense_type}, range {power.range_m:.0f}m)"
     )
     print()

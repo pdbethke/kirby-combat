@@ -104,9 +104,8 @@ def _resolve_attack_entangle(
     from kirby_combat.actions.recording import _spend_attack_end, fold_with_surprise
     from kirby_combat.sight import surprise_per_dice
     from kirby_combat.endurance import end_cost
-    from kirby_combat.loop.resolvers import (
-        _events_since, _record_outcome, _with_half_die,
-    )
+    from kirby_combat.attack_dice import rolled_dice_count
+    from kirby_combat.loop.resolvers import _events_since, _record_outcome
     from kirby_combat.models import AttackInput, DiceValues
     from kirby_combat.resolution.damage import compute_damage
 
@@ -171,7 +170,7 @@ def _resolve_attack_entangle(
         through = escape_body(body, defense)
     else:
         damage = compute_damage(
-            power, DiceValues(damage=roller.roll_dice(_with_half_die(power, whole), 6)),
+            power, DiceValues(damage=roller.roll_dice(rolled_dice_count(power, whole), 6)),
             template)
         body = damage.body
         defense = hold.ed if power.defense_type == "ed" else hold.pd

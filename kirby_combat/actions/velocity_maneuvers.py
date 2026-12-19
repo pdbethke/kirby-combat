@@ -96,8 +96,9 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
     from kirby_combat.actions.martial_arts import MANEUVER_DCV_DELTA
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.loop.registry import ResolvedAction, UnresolvableAction, _events_since
+    from kirby_combat.attack_dice import attack_dice
     from kirby_combat.loop.resolvers import (
-        _attack_dice, _move_capacity, _reach_of, _recorded, _stop_at_reach,
+        _move_capacity, _reach_of, _recorded, _stop_at_reach,
     )
     from kirby_combat.models import AttackInput, AttackPower
     from kirby_combat.placement import move_toward
@@ -154,7 +155,7 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
     me = session.combatants[actor.id]
     attack = AttackInput(
         attacker=me, target=target, power=power, distance_m=None, aim=None,
-        dice=_attack_dice(roller, full + (1 if half else 0)),
+        dice=attack_dice(roller, full + (1 if half else 0)),
         ocv_modifier=ocv, shots_fired=1
     )
     session, result = resolve_attack_in_session(

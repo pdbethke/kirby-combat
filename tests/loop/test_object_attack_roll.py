@@ -280,7 +280,7 @@ def test_a_multiple_attack_at_a_man_stops_at_a_miss_too():
     class ToHit(Dice):
         """Three-dice rolls come from ``rolls`` in order; others are 2s.
         A shot at a man draws two: to-hit, then Hit Location
-        (`resolvers._attack_dice`)."""
+        (`attack_dice.attack_dice`)."""
 
         def __init__(self, rolls):
             super().__init__(face=2)

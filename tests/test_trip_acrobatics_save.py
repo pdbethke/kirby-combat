@@ -20,7 +20,7 @@ from kirby_combat.template import CombatTemplate
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
-#: `resolvers._attack_dice` draws to-hit 3d6, then damage (none, for a
+#: `attack_dice.attack_dice` draws to-hit 3d6, then damage (none, for a
 #: maneuver that does none), then Hit Location 3d6 and the STUN Multiplier.
 #: The save's 3d6 comes after all of them.
 _LOCATION = [3, 3, 3]

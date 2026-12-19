@@ -125,7 +125,7 @@ def _attack(power) -> LegalAction:
 
 
 def _resolve(session, to_hit: list[int], *, power):
-    """`_attack_dice` draws to-hit 3d6, then damage, then Hit Location 3d6
+    """`attack_dice` draws to-hit 3d6, then damage, then Hit Location 3d6
     and the STUN Multiplier 1d6, in that order."""
     roller = FakeRoller([to_hit, [1] * DICE, [3, 3, 3], [1]])
     return resolve_chosen(
