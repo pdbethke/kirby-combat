@@ -199,7 +199,7 @@ def state_view(session: "CombatSession") -> SessionStateView:
     no roller (it took one until fix round 2; see the module docstring).
     """
     return SessionStateView(
-        status=session.status,
+        status=session.status.value,
         turn=session.timeline.turn,
         segment=session.timeline.segment,
         last_sequence=(

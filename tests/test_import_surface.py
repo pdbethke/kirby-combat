@@ -338,3 +338,17 @@ def test_the_fight_terms_gear_and_doubling_types_are_on_the_surface():
         assert name in kirby_combat.__all__ and name in ending.__all__
         assert getattr(kirby_combat, name) is cls
         assert getattr(ending, name) is cls
+
+
+def test_the_status_and_reaction_vocabularies_are_on_the_surface():
+    """A store CHECKs its columns from these (the campaign service's
+    combat tables), so they are named from the front door."""
+    import kirby_combat
+    from kirby_combat.loop.chooser import OutOfTurnReason
+    from kirby_combat.loop.reactions import Reaction
+    from kirby_combat.session.combat_session import SessionStatus
+
+    for name, cls in (("SessionStatus", SessionStatus), ("Reaction", Reaction),
+                      ("OutOfTurnReason", OutOfTurnReason)):
+        assert name in kirby_combat.__all__
+        assert getattr(kirby_combat, name) is cls

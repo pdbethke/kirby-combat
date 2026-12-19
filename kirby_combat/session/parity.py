@@ -60,7 +60,7 @@ def _view(session: "CombatSession") -> dict[str, Any]:
 
     scene = session.scene
     return {
-        "status": session.status,
+        "status": session.status.value,
         "timeline": to_dict(session.timeline),
         "statuses": {k: sorted(v) for k, v in session.statuses.items()},
         "combatants": {cid: to_dict(c) for cid, c in session.combatants.items()},

@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timezone
 
-from kirby_combat.session.combat_session import CombatSession
+from kirby_combat.session.combat_session import CombatSession, SessionStatus
 from kirby_combat.session.events import (
     ActingOrderResolved, ActionDeclared, BleedingSuffered,
     BlockPriorityGained, CombatEvent, MovementResolved, PhaseSpent,
@@ -42,7 +42,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         check_clip_use(session, event)
 
     if kind == "SessionStarted":
-        return replace(session, event_log=new_log, status="active", updated_at=now)
+        return replace(session, event_log=new_log, status=SessionStatus.ACTIVE, updated_at=now)
 
     if kind == "StructureBroughtDown":
         # The board after a construct came down (`collapse.fold_brought_down`).
@@ -53,7 +53,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
     if kind in ("FightTermsStated", "EndProposed", "EndDeclined", "SessionEnded"):
         _check_ending_event(session, event)
         if kind == "SessionEnded":
-            return replace(session, event_log=new_log, status="ended", updated_at=now)
+            return replace(session, event_log=new_log, status=SessionStatus.ENDED, updated_at=now)
         if kind == "FightTermsStated":
             # Every man's attacks are read under the GM's ruling on doubling
             # (6E2 p.99; `HeroCombatant.attacks`).

@@ -160,3 +160,48 @@ def test_a_mid_fight_construction_that_is_told_the_start_is_fine():
 
     assert session.initial_combatants["a"].state.current_stun == 40
     assert session.combatants["a"].state.current_stun == 12
+
+
+# ---------------------------------------------------------------------------
+# The status vocabulary (0.51.0): a StrEnum, so the log and the wire hold the
+# same four strings they always held
+# ---------------------------------------------------------------------------
+
+def test_the_status_is_one_of_the_four_named_values():
+    import json
+
+    import pytest
+
+    from kirby_combat import SessionStatus
+    from kirby_combat.serialization import to_dict
+    from kirby_combat.session.parity import _view
+
+    assert [s.value for s in SessionStatus] == ["setup", "active", "paused", "ended"]
+    s = CombatSession.create(
+        id="s1", combatants=[_mk_c("alice", 4, 20)],
+        scene=None, template=CombatTemplate.default_6e_superheroic(),
+        dice_roller=FakeRoller([]),
+    )
+    assert s.status is SessionStatus.SETUP
+    started = s.start()
+    assert started.status is SessionStatus.ACTIVE and started.status == "active"
+    assert started.pause().status is SessionStatus.PAUSED
+    # the wire form is the plain string
+    view = _view(started)
+    assert json.loads(json.dumps(view))["status"] == "active"
+    assert type(to_dict(started.status)) is str
+    # a stored plain string is read back as the member; anything else is refused
+    rebuilt = CombatSession(
+        id="s", combatants={"a": _a_man()}, scene=None,
+        template=CombatTemplate.default_6e_superheroic(),
+        timeline=Timeline(turn=1, segment=12, acting_order=[], current_slot_index=0),
+        status="paused",
+    )
+    assert rebuilt.status is SessionStatus.PAUSED
+    with pytest.raises(ValueError, match="resolved"):
+        CombatSession(
+            id="s", combatants={"a": _a_man()}, scene=None,
+            template=CombatTemplate.default_6e_superheroic(),
+            timeline=Timeline(turn=1, segment=12, acting_order=[], current_slot_index=0),
+            status="resolved",
+        )

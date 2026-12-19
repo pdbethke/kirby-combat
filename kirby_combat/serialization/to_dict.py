@@ -79,10 +79,12 @@ def _is_event(obj: Any) -> bool:
 
 def to_dict(obj: Any) -> Any:
     """Recursively convert to JSON-safe shape."""
-    if obj is None or isinstance(obj, (int, float, str, bool)):
-        return obj
+    # An Enum first: a str or int Enum (`SessionStatus`) is also a str or
+    # int, and must still be written as its plain value.
     if isinstance(obj, Enum):
         return obj.value
+    if obj is None or isinstance(obj, (int, float, str, bool)):
+        return obj
     if isinstance(obj, datetime):
         return obj.isoformat()
     if isinstance(obj, (list, tuple)):

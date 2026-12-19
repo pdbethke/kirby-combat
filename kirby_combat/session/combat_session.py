@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
+from enum import StrEnum
 from typing import TYPE_CHECKING, Optional, Union
 
 from kirby_combat.hero_view import HeroCombatant
@@ -30,6 +31,20 @@ if TYPE_CHECKING:
 # kirby_combat.participant is the ancestor; this union is what the session
 # actually stores until the ABC is the only annotation needed.
 CombatantLike = Union[StatBlockCombatant, HeroCombatant]
+
+
+class SessionStatus(StrEnum):
+    """Where a session is in its life: the engine's four values, named.
+
+    A StrEnum, so it compares equal to, and serializes as, the plain
+    string the log and the wire always held: a stored ``"active"`` reads
+    back as ``ACTIVE`` and a replay is unchanged. A store may CHECK its
+    column from these values."""
+
+    SETUP = "setup"
+    ACTIVE = "active"
+    PAUSED = "paused"
+    ENDED = "ended"
 
 
 @dataclass
@@ -100,12 +115,20 @@ class CombatSession:
     #: answer. `status_emission.record_status_changes` is the one door
     #: between them.
     statuses: dict[str, frozenset[str]] = field(default_factory=dict)
-    status: str = "setup"
+    status: SessionStatus = SessionStatus.SETUP
     dice_roller: Optional["DiceRoller"] = None
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
     def __post_init__(self) -> None:
+        # A stored plain string is read back as its member; anything outside
+        # the four values is refused by name, never carried.
+        try:
+            self.status = SessionStatus(self.status)
+        except ValueError:
+            raise ValueError(
+                f"session {self.id!r}: status {self.status!r} is not one of "
+                f"{', '.join(s.value for s in SessionStatus)}") from None
         # EVERY COMBATANT HAS AN ENTRY. A missing key is a question
         # ("has he no conditions, or has nobody asked?"); an empty
         # frozenset is an answer. Seeded here so no reader needs a
@@ -159,13 +182,13 @@ class CombatSession:
                 acting_order=[], current_slot_index=0,
             ),
             event_log=[],
-            status="setup",
+            status=SessionStatus.SETUP,
             dice_roller=dice_roller,
         )
 
     def start(self) -> "CombatSession":
         """setup → active. Emits SessionStarted. Returns new session."""
-        if self.status != "setup":
+        if self.status is not SessionStatus.SETUP:
             return self
         from kirby_combat.session.apply import apply_event
         evt = SessionStarted(
@@ -180,13 +203,13 @@ class CombatSession:
         return apply_event(self, evt)
 
     def pause(self) -> "CombatSession":
-        if self.status == "active":
-            return replace(self, status="paused", updated_at=datetime.now(timezone.utc))
+        if self.status is SessionStatus.ACTIVE:
+            return replace(self, status=SessionStatus.PAUSED, updated_at=datetime.now(timezone.utc))
         return self
 
     def resume(self) -> "CombatSession":
-        if self.status == "paused":
-            return replace(self, status="active", updated_at=datetime.now(timezone.utc))
+        if self.status is SessionStatus.PAUSED:
+            return replace(self, status=SessionStatus.ACTIVE, updated_at=datetime.now(timezone.utc))
         return self
 
     def _next_sequence(self) -> int:

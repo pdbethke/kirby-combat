@@ -129,7 +129,7 @@ from kirby_combat.hero_view import (  # noqa: E402
 )
 
 from kirby_combat.session import apply_event  # noqa: E402
-from kirby_combat.session.combat_session import CombatSession  # noqa: E402
+from kirby_combat.session.combat_session import CombatSession, SessionStatus  # noqa: E402
 from kirby_combat.session.timeline import (  # noqa: E402
     Timeline, build_acting_order_for_segment,
 )
@@ -242,7 +242,8 @@ from kirby_combat.session.involvement import events_involving  # noqa: E402
 # situation the loop builds.
 from kirby_combat.defences import Defence, answers_to  # noqa: E402
 from kirby_combat.judgement import powers_seen  # noqa: E402
-from kirby_combat.loop.chooser import OrdersChooser  # noqa: E402
+from kirby_combat.loop.chooser import OrdersChooser, OutOfTurnReason  # noqa: E402
+from kirby_combat.loop.reactions import Reaction  # noqa: E402
 from kirby_combat.squads import (  # noqa: E402
     KEEP_ORDERS, FireTeam, InvalidOrders, KeepOrders, OrdersPage, Squad,
     SquadOrders, TeamTask, leader_of, order_fit, orders_for, squads_of,
@@ -298,6 +299,9 @@ __all__ = [
     "terms_of", "gear_economy", "doubling_ruling",
     # FightTerms' gear and doubling types (kirby-cost's, the same classes)
     "GearEconomy", "Doubling",
+    # Vocabularies a store CHECKs its columns from (0.51.0): the session's
+    # status, the Abort answers, the two out-of-turn questions
+    "SessionStatus", "Reaction", "OutOfTurnReason",
     # Weapon Familiarity groups of money weapons (kirby_combat.weapon_groups)
     "WeaponGroup", "WeaponGroupMissing", "WeaponGroupWrong", "state_weapon_groups",
     # Money armor's coverage (kirby_combat.armor_coverage; 6E1 p.392, 6E2 p.110)
