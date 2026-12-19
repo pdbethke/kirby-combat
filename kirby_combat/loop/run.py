@@ -181,6 +181,39 @@ class PhaseResult:
     def acted(self) -> bool:
         return self.action_id is not None and self.skipped_kind is None
 
+    # PROPERTIES, NOT FIELDS. Both are read off what the result already
+    # carries (its events, its session), so no exit of `run_phase` can state
+    # them wrongly or forget them, and a result built by hand says the same
+    # as one `run_phase` returned. As fields every construction site would
+    # have to compute them: a second account of the Phase beside the log,
+    # the defect `events` above was measured to have.
+
+    @property
+    def phase_spent(self) -> bool:
+        """Did this step end the actor's Phase? A `PhaseSpent` for him among
+        the step's own events. False for a Zero Phase or first Half Phase
+        Action (the Phase is still his, 6E2 p.18), an opening split, and a
+        step with no actor."""
+        return any(isinstance(e, PhaseSpent) and e.combatant_id == self.actor_id
+                   for e in self.events)
+
+    @property
+    def decided(self) -> bool:
+        """Did THIS Phase decide the fight?
+
+        The engine writes ``SessionEnded`` at the step AFTER the deciding
+        one (`run_phase` concludes a decided fight by its terms before it
+        moves the clock, with no actor). So the deciding Phase is one that
+        ran (``actor_id`` set) and left the fight's own stop condition
+        (`ending.verdict_of`) over. The later step on a decided fight has no
+        actor and is not: the end is reported once.
+        """
+        if self.actor_id is None:
+            return False
+        from kirby_combat.ending import verdict_of
+
+        return bool(verdict_of(self.session).over)
+
 
 @dataclass
 class TurnResult:

@@ -82,6 +82,13 @@ REQUIRED_BY_CONSUMERS = {
     # perception included — against the engine's own view.
     "json_schema", "state_view",
     "SessionStateView", "CombatantStateView", "PositionView",
+    # What kirby-api's fight harness had to invent because the engine had no
+    # public door for it (plan 3, Task 2): capture, the answer tape and the
+    # split view. The campaign service steps fights through these.
+    "capture_situation", "capture_question",
+    "AnswerTape", "TapedAnswer", "TapeDiverged",
+    "split_view", "SplitView", "SplitSlotView", "SplitStepView", "SplitPresetView",
+    "UnpricedSlot",
 }
 
 

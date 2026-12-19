@@ -207,6 +207,11 @@ from kirby_combat.loop import (  # noqa: E402
     PhaseSituation, ResolvedAction, TacticChooser, UnresolvableAction,
     LastSideStanding, Roster, Side, StopCondition, Verdict,
     next_actor_id, registered_kinds, run_encounter, run_phase,
+    AnswerTape, TapeDiverged, TapedAnswer, capture_question, capture_situation,
+)
+from kirby_combat.framework import (  # noqa: E402
+    SplitPresetView, SplitSlotView, SplitStepView, SplitView, UnpricedSlot,
+    split_view,
 )
 from kirby_combat.ending import (  # noqa: E402
     Ending, EndMode, FightTerms, FightTermsMissing, StopKind,
@@ -273,6 +278,13 @@ __all__ = [
     "PhaseResult", "EncounterResult",
     "run_phase", "run_encounter", "next_actor_id", "registered_kinds",
     "Side", "Roster", "Verdict", "LastSideStanding", "StopCondition",
+    # What a consumer stepping a fight one Phase at a time needs (0.51.0):
+    # the page before it is run, the paused question's live menu, the tape
+    # that runs a paused Phase again, and a split offer laid out
+    "capture_situation", "capture_question",
+    "AnswerTape", "TapedAnswer", "TapeDiverged",
+    "split_view", "SplitView", "SplitSlotView", "SplitStepView", "SplitPresetView",
+    "UnpricedSlot",
     # The end of a fight (kirby_combat.ending)
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "StopKind",
     "answer_end", "call_fight", "ended", "open_proposal", "state_terms",

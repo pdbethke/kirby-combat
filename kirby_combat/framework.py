@@ -435,3 +435,128 @@ def split_of_action(action_id: str, kind_prefix: str) -> tuple[str, str]:
             or not parts[1] or parts[2] != SPLIT_SUFFIX):
         return "", ""
     return parts[1], tail
+
+
+# ── the split view: what a split offer carries, as plain data ──────────────
+#
+# An offer whose ``choice`` is a `SplitChoice` (the opening
+# ``opening_split:<fw>:split``, a re-split ``reallocate_slots:<fw>:split``)
+# is answered by completing it with points per slot (6E1 p.402-404). A
+# player cannot write that answer without what the engine knows about the
+# offer, so `split_view` lays it out: read off the live offer, never stored,
+# never reasoned about. A consumer's wire model is built from this view and
+# lives in its contracts, not here.
+#
+# WHICH OFFERS. The test is the offer's own ``choice`` type, never its
+# ``kind``: the engine decides which offers carry a split, and a new kind
+# that carries one is covered without a change here.
+#
+# NOTHING IS COMPOSED HERE. A preset's ``action_id`` is `complete_choice`,
+# the one way any seat writes an answer; spelling the ``=<slot>@<points>``
+# grammar here would be a second writer of it.
+#
+# Lifted from kirby-api's `kirby/combat/split_out.py` (plan 3, Task 2).
+
+
+class UnpricedSlot(TypeError):
+    """A split offer whose slot has no priced ladder. The engine builds its
+    split offers from a PRICED view, so this is an engine-side defect; an
+    unpriced slot has no rungs to show and is not shown as having none."""
+
+
+@dataclass(frozen=True)
+class SplitStepView:
+    """One rung of a slot's priced ladder: its points and kirby-cost's words
+    for what they buy ("" at 0)."""
+
+    points: int
+    display: str
+
+
+@dataclass(frozen=True)
+class SplitSlotView:
+    """One slot of the split offer.
+
+    ``current_points`` is what the split in force gives it, or None exactly
+    when NOTHING is in force: the opening, posed before any Segment, has
+    ``current == {}``, and "no split stated yet" is not "every slot off".
+    """
+
+    slot_id: str
+    name: str
+    variable: bool
+    max_points: int
+    current_points: int | None
+    steps: tuple[SplitStepView, ...]
+
+
+@dataclass(frozen=True)
+class SplitPresetView:
+    """One of the engine's presets, with the complete answer that takes it."""
+
+    name: str
+    effect_text: str
+    standing: bool
+    standard: bool
+    points: dict[str, int]
+    action_id: str
+
+
+@dataclass(frozen=True)
+class SplitView:
+    """What a split offer carries: the reserve, each slot with its ladder and
+    its share in force, and the presets in the engine's order."""
+
+    framework_id: str
+    reserve: int
+    slots: tuple[SplitSlotView, ...]
+    presets: tuple[SplitPresetView, ...]
+
+
+def _steps_of(framework_id: str, slot: SlotTerms) -> tuple[SplitStepView, ...]:
+    if slot.steps is None or slot.displays is None:
+        raise UnpricedSlot(
+            f"Multipower {framework_id!r} slot {slot.slot_id!r} ({slot.name!r}) "
+            f"has no priced ladder: an unpriced view has no steps to show")
+    return tuple(SplitStepView(points=points, display=display)
+                 for points, display in zip(slot.steps, slot.displays, strict=True))
+
+
+def _in_force(choice: SplitChoice, slot_id: str) -> int | None:
+    """The points ``slot_id`` holds in the split in force (`share_of`), or
+    None when nothing is in force. Once a split is in force it names every
+    slot (off at 0), so a slot it does not name is the split and the build
+    disagreeing: `share_of` raises naming the slot."""
+    if not choice.current:
+        return None
+    return share_of(choice.current, slot_id, choice.framework_id)
+
+
+def split_view(offer) -> SplitView | None:
+    """The split ``offer`` carries, or None when it carries none (its
+    ``choice`` is not a `SplitChoice`)."""
+    from kirby_combat.loop.chooser import complete_choice
+
+    choice = offer.choice
+    if not isinstance(choice, SplitChoice):
+        return None
+    return SplitView(
+        framework_id=choice.framework_id,
+        reserve=choice.reserve,
+        slots=tuple(SplitSlotView(
+            slot_id=slot.slot_id,
+            name=slot.name,
+            variable=slot.variable,
+            max_points=slot.max_points,
+            current_points=_in_force(choice, slot.slot_id),
+            steps=_steps_of(choice.framework_id, slot),
+        ) for slot in choice.slots),
+        presets=tuple(SplitPresetView(
+            name=preset.name,
+            effect_text=preset.effect_text,
+            standing=preset.standing,
+            standard=preset.standard,
+            points=dict(preset.points),
+            action_id=complete_choice(offer, preset.points),
+        ) for preset in choice.presets),
+    )

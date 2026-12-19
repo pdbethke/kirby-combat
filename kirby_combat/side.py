@@ -161,3 +161,13 @@ class Side:
     def is_solo(self) -> bool:
         """True when this side is one combatant standing alone."""
         return self.id.startswith(SOLO_PREFIX)
+
+    @property
+    def solo_member_id(self) -> str | None:
+        """The combatant id of a solo side; None for a named side, which has
+        no single fighter to name. A consumer reporting the winner of a
+        free-for-all reads this rather than stripping ``SOLO_PREFIX`` itself,
+        which would be knowing this module's id format."""
+        if not self.is_solo:
+            return None
+        return self.id[len(SOLO_PREFIX):]

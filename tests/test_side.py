@@ -96,3 +96,21 @@ def test_a_solo_side_reads_as_the_combatant():
 def test_a_named_side_cannot_be_confused_with_a_solo_one():
     """The old string convention could not enforce this at all."""
     assert Side.named("drifter") != Side.solo("drifter")
+
+
+def test_a_solo_side_names_its_one_member():
+    """The winner of a free-for-all is a solo side; the consumer wants the
+    FIGHTER. kirby-api stripped ``SOLO_PREFIX`` off the id itself to get him
+    (inventory flag D4), which is knowing the side-id format. The side says."""
+    assert Side.solo("3f1c-drifter").solo_member_id == "3f1c-drifter"
+
+
+def test_a_named_side_has_no_one_member():
+    """A named side has no single fighter to name, so none is picked."""
+    assert Side.named("Sentinels").solo_member_id is None
+
+
+def test_the_member_of_a_sideless_combatants_side_is_the_combatant():
+    from types import SimpleNamespace
+
+    assert Side.of(SimpleNamespace(id="lone", side=None)).solo_member_id == "lone"
