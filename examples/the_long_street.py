@@ -287,6 +287,7 @@ def the_fight(seed: int = DEMO_SEED, *, chooser=None):
 
     from kirby_combat.encounter import Encounter
     from kirby_combat.loop import TacticChooser, run_encounter
+    from kirby_combat.loop import nothing_after_phase
     from kirby_combat.session.combat_session import CombatSession
     from kirby_combat.template import RAW_HEROIC
     from kirby_dice import RandomRoller
@@ -300,7 +301,7 @@ def the_fight(seed: int = DEMO_SEED, *, chooser=None):
     return chooser, run_encounter(
         Encounter(id=f"street-{seed}", turn=1, segment=12,
                   sessions=[session], template=template),
-        chooser, roller=roller, on_unresolvable="skip", max_turns=40)
+        chooser, roller=roller, on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase)
 
 
 if __name__ == "__main__":

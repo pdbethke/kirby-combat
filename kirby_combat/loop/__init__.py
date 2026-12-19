@@ -10,6 +10,7 @@ Sub-project D of the driver carve-out. Spec:
   - ``run``      — the loop itself
   - ``tape``     : the answer tape a paused Phase is run again with
   - ``capture``  : a Phase's situation, read without running it
+  - ``progress`` : did a step move the fight (the stalemate guard's predicate)
 """
 from kirby_combat.side import Side
 from kirby_combat.loop.chooser import (
@@ -28,8 +29,10 @@ from kirby_combat.loop.registry import (
 )
 from kirby_combat.loop.run import (
     EncounterResult, NoOpeningSplit, PhaseResult, TurnResult, check_fight_ready,
-    next_actor_id, pending_openings, resolve_next_actor, run_encounter, run_phase,
+    next_actor_id, nothing_after_phase, pending_openings, resolve_next_actor,
+    run_encounter, run_phase,
 )
+from kirby_combat.loop.progress import something_happened
 from kirby_combat.loop.tape import AnswerTape, TapeDiverged, TapedAnswer, question_of
 from kirby_combat.loop.capture import capture_question, capture_situation
 from kirby_combat.roster import (
@@ -46,6 +49,7 @@ __all__ = [
     "EncounterResult", "NoOpeningSplit", "PhaseResult", "StopCondition",
     "TurnResult", "pending_openings",
     "check_fight_ready", "next_actor_id", "resolve_next_actor", "run_encounter", "run_phase",
+    "nothing_after_phase", "something_happened",
     "Roster", "Verdict", "LastSideStanding",
     "AmbiguousSides", "UnexpectedSide",
     "AnswerTape", "TapeDiverged", "TapedAnswer", "question_of",

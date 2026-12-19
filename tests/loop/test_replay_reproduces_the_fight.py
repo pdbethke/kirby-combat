@@ -29,6 +29,7 @@ from conftest import fighter  # tests/loop/conftest.py
 from kirby_combat.encounter import Encounter
 from kirby_combat.loop import FirstLegalChooser, next_actor_id, run_phase
 from kirby_combat.loop.run import run_encounter
+from kirby_combat.loop import nothing_after_phase
 from kirby_combat.roster import LastSideStanding, Roster
 from kirby_combat.scene.scene import (
     AmbientConditions, Position, Scene, SceneBounds, Surface,
@@ -221,7 +222,7 @@ def _ran_the_whole_fight():
     result = run_encounter(
         _encounter(), CloseTheDistanceThenFight(),
         roller=RandomRoller(seed=FIGHT_SEED),
-        max_turns=MAX_TURNS, on_unresolvable="skip",
+        max_turns=MAX_TURNS, on_unresolvable="skip", after_phase=nothing_after_phase,
     )
     assert result.complete, (
         f"the fight must actually finish for this to mean anything: "

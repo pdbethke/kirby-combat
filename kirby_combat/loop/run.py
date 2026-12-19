@@ -70,6 +70,7 @@ from kirby_combat.holding import held_object
 from kirby_combat.lockout import blocked_lockout_ids
 from kirby_combat.actions.dispel import restart_dispelled
 from kirby_combat.loop.chooser import Chooser, PhaseSituation, validate_choice
+from kirby_combat.loop.progress import something_happened
 from kirby_combat.loop.registry import (
     ResolvedAction, UnresolvableAction, resolve_chosen,
 )
@@ -83,6 +84,7 @@ from kirby_combat.side import Side
 
 if TYPE_CHECKING:
     from kirby_combat.encounter import Encounter
+    from kirby_combat.ending import Ending
     from kirby_combat.session.combat_session import CombatSession
     from kirby_combat.template import CombatTemplate
 
@@ -236,6 +238,11 @@ class EncounterResult:
     winner: "Side | None" = None
     skipped_kinds: dict[str, int] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    #: How the run ended, in the engine's own words: the `Ending` written in
+    #: ``SessionEnded`` (DECIDED, CALLED, STALEMATE, TURN_LIMIT), or None
+    #: when the fight has not ended (an ask fight awaiting the GM's answer).
+    #: Required, so no result can leave it unstated.
+    ending: "Ending | None" = field(kw_only=True)
 
 
 def distances_from(scene, actor, others) -> dict[str, float] | None:
@@ -1671,11 +1678,20 @@ def _resolve_held_after(
     return session
 
 
+def nothing_after_phase(phase: PhaseResult) -> None:
+    """The `after_phase` of a caller with nothing to do after a step.
+
+    Named rather than left as a default: a caller that stores, publishes or
+    stops from the hook and forgot to pass it would otherwise run silently
+    with none (no defaults)."""
+
+
 def run_encounter(
     encounter: "Encounter",
     chooser: Chooser,
     *,
     roller,
+    after_phase: Callable[[PhaseResult], None],
     max_turns: int = 20,
     stalemate_after: int = 40,
     on_unresolvable: str = "raise",
@@ -1683,6 +1699,24 @@ def run_encounter(
     campaign: Any = None,
 ) -> EncounterResult:
     """Drive a fight to its end, or to ``max_turns``.
+
+    THE ONE DRIVER. kirby-api had two more beside this one (`/run` and the
+    random fight's runner), each a loop over `run_phase` that stored and
+    published every step and stopped on limits of its own, without the
+    stalemate guard. ``after_phase`` is what they needed instead.
+
+    ``after_phase`` is REQUIRED; a caller with nothing to do passes
+    `nothing_after_phase`. It is called with each step's `PhaseResult`,
+    once per step, after that step's events are in the log and before the
+    next step begins. A step is every `run_phase` call (an opening split
+    and the step that ends the fight included), plus the conclusion a guard
+    writes when it trips (``actor_id`` None, ``kind`` "ended" or
+    "end_question"; not reported when it wrote nothing). So the events
+    handed to it, in order, are every event the run wrote, and a caller
+    that stores them stores the whole fight. An exception from it stops the
+    run and propagates unchanged: a caller states its own limits (a step
+    budget, a paused question, a deadline) by raising its own exception
+    from the hook. The engine has no step budget.
 
     The fight's own TERMS (``FightTermsStated``, `kirby_combat.ending`) say
     which condition decides it and whether its end is final or put to the
@@ -1693,7 +1727,12 @@ def run_encounter(
     ``max_turns`` and ``stalemate_after`` are guards, not rules. When one
     trips, the fight is concluded by its terms with ``Ending.TURN_LIMIT`` /
     ``Ending.STALEMATE``: an auto-stop fight ends; an ask fight puts it to
-    the GM and returns ``complete=False`` awaiting the answer.
+    the GM and returns ``complete=False`` awaiting the answer. The turn
+    guard does not split a decision from its end: a fight its last allowed
+    Phase decided is concluded as ``Ending.DECIDED`` with its winner.
+
+    ``EncounterResult.ending`` is the `Ending` written in ``SessionEnded``,
+    or None while the fight has not ended (an ask fight awaiting the GM).
 
     Sides are validated before the first Phase. Two labels differing only
     in case or spacing raise ``AmbiguousSides`` --- a typo that adds an
@@ -1704,7 +1743,7 @@ def run_encounter(
     _require_one_fight(encounter)
     Roster(encounter.sessions[0]).validate(expected=expected_sides)
 
-    from kirby_combat.ending import Ending, conclude
+    from kirby_combat.ending import Ending
 
     check_fight_ready(encounter.sessions[0],  # before anything runs
                       template=encounter._resolve_template(campaign))
@@ -1712,7 +1751,6 @@ def run_encounter(
 
     phases = 0
     turns = 0
-
 
     # NO SECOND COPY OF THE ADVANCE. This used to resolve the Segment's
     # order, spend every slot in it, and call `advance_segment` itself,
@@ -1731,6 +1769,7 @@ def run_encounter(
         before = encounter.sessions[0]
         encounter = phase.encounter
         turns += encounter.turn - start_turn
+        after_phase(phase)
 
         if phase.actor_id is None:
             # The end of the fight: ended, or a question to the GM.
@@ -1751,23 +1790,62 @@ def run_encounter(
         # afternoon. Progress is damage, movement, a status landing or
         # a Presence effect; it is NOT "an action resolved", because
         # Setting your aim for the two hundredth time resolves
-        # perfectly well.
-        if _something_happened(before, phase.session):
+        # perfectly well. The predicate is public (`loop/progress.py`).
+        if something_happened(before, phase.session):
             quiet = 0
         else:
             quiet += 1
         if quiet >= stalemate_after:
-            encounter = _with(encounter, conclude(
-                encounter.sessions[0], Ending.STALEMATE, None))
+            encounter, _ = _conclude_by_guard(encounter, Ending.STALEMATE, after_phase)
             return _encounter_result(
                 encounter, turns, phases, skipped,
                 note=f"stalemate: nothing happened to anybody for {quiet} Phases")
 
-    encounter = _with(encounter, conclude(
-        encounter.sessions[0], Ending.TURN_LIMIT, None))
+    encounter, concluded = _conclude_by_guard(encounter, Ending.TURN_LIMIT, after_phase)
     return _encounter_result(
         encounter, turns, phases, skipped,
-        note=f"reached the {max_turns}-Turn guard without a decision")
+        note=None if concluded is Ending.DECIDED
+        else f"reached the {max_turns}-Turn guard without a decision")
+
+
+def _conclude_by_guard(encounter: "Encounter", ending: "Ending",
+                       after_phase: Callable[[PhaseResult], None]
+                       ) -> "tuple[Encounter, Ending]":
+    """A guard tripped: conclude the fight by its terms, and report what
+    that wrote to ``after_phase`` as the run's last step. Returns the
+    encounter and the ending it was concluded with (ended, or put to the
+    GM).
+
+    THE TURN GUARD DOES NOT SPLIT A DECISION FROM ITS END. A Phase on the
+    last allowed Turn can decide the fight; `run_phase` would conclude it at
+    the start of the next step, which the guard never takes. It is
+    concluded here as `run_phase` concludes it (``Ending.DECIDED`` with the
+    verdict's winner), and as the guard's own ending only when the GM has
+    already declined that verdict. kirby-api's `/run` took the one more
+    step for this (api44 review I6); this loop called such a fight a turn
+    limit nobody won."""
+    from kirby_combat.ending import Ending, conclude, ended, verdict_of
+
+    session = encounter.sessions[0]
+    log_before = len(session.event_log)
+    after = session
+    verdict = verdict_of(session)
+    if ending is Ending.TURN_LIMIT and verdict.over:
+        after = conclude(session, Ending.DECIDED,
+                         verdict.winner.id if verdict.winner is not None else None)
+        if after is not session:
+            ending = Ending.DECIDED
+    if after is session:
+        after = conclude(session, ending, None)
+    encounter = _with(encounter, after)
+    written = list(after.event_log[log_before:])
+    if written:
+        after_phase(PhaseResult(
+            encounter=encounter,
+            kind="ended" if ended(after) is not None else "end_question",
+            events=written,
+        ))
+    return encounter, ending
 
 
 def _encounter_result(encounter: "Encounter", turns: int, phases: int,
@@ -1775,7 +1853,7 @@ def _encounter_result(encounter: "Encounter", turns: int, phases: int,
                       ) -> EncounterResult:
     """What `run_encounter` hands back, read off the log: complete once
     ``SessionEnded`` is there, with its winner; otherwise awaiting the GM."""
-    from kirby_combat.ending import ended, open_proposal
+    from kirby_combat.ending import Ending, ended, open_proposal
 
     session = encounter.sessions[0]
     end = ended(session)
@@ -1785,38 +1863,13 @@ def _encounter_result(encounter: "Encounter", turns: int, phases: int,
             notes.append("the end is proposed; awaiting the GM")
         return EncounterResult(
             encounter=encounter, turns=turns, phases=phases, complete=False,
-            winner=None, skipped_kinds=skipped, notes=notes)
+            winner=None, skipped_kinds=skipped, notes=notes, ending=None)
     winner = next((side for side in Roster(session).sides
                    if side.id == end.winner), None)
     return EncounterResult(
         encounter=encounter, turns=turns, phases=phases, complete=True,
-        winner=winner, skipped_kinds=skipped, notes=notes)
-
-
-#: Events that mean something happened TO SOMEBODY, whatever the numbers
-#: on them. Deliberately not `ActionResolved`: aiming, holding and
-#: shuffling a Multipower all resolve cleanly and change nothing anybody
-#: would notice.
-_PROGRESS_EVENTS = frozenset({
-    "MovementResolved", "StatusChanged", "StatusEffectsChanged",
-    "PresenceApplied", "EntangleApplied", "FlashApplied",
-    "AdjustmentApplied", "ConstructDamaged",
-    "LingeringAttackApplied", "EnvironmentalTriggered",
-    "StandingAreaEstablished",
-})
-
-#: Events that mean something happened only when their numbers are not
-#: zero: kind -> the fields that have to move. A man at full STUN takes a
-#: free Post-Segment 12 Recovery of nothing every Turn (6E2 p.129), and
-#: counting that as progress is what let a fight of two men aiming at each
-#: other for forty Turns look busy -- the wrap reset the stalemate counter
-#: every twelve Segments. It only became visible when `run_phase` took
-#: over the advance and those rows started arriving inside a Phase.
-_PROGRESS_IF_NONZERO = {
-    "VitalsChanged": ("stun", "body", "end"),
-    "RecoveryTaken": ("stun_recovered", "end_recovered"),
-    "BleedingSuffered": ("body_lost", "stun_lost"),
-}
+        winner=winner, skipped_kinds=skipped, notes=notes,
+        ending=Ending(end.ending))
 
 
 def _entangle_holds(session: "CombatSession", actor_id: str):
@@ -1846,24 +1899,3 @@ def _entangle_holds(session: "CombatSession", actor_id: str):
         if phys is not None else None,
         MentalParalysisState(body=para.body, md=para.md) if para is not None else None,
     )
-
-
-def _something_happened(before: "CombatSession", after: "CombatSession") -> bool:
-    """Did this Phase move the fight at all?
-
-    Reads the events the Phase ADDED rather than comparing state, because
-    a Phase that hurt somebody and healed them back still happened.
-
-    Damage used to be read out of `ActionResolved.result_payload`, a
-    free-form dict. It has its own typed row now (`VitalsChanged`), so
-    this asks the event that says a vital moved rather than parsing the
-    one that says what was rolled.
-    """
-    for event in after.event_log[len(before.event_log):]:
-        kind = getattr(event, "kind", "")
-        if kind in _PROGRESS_EVENTS:
-            return True
-        fields = _PROGRESS_IF_NONZERO.get(kind)
-        if fields and any(int(getattr(event, f, 0) or 0) for f in fields):
-            return True
-    return False

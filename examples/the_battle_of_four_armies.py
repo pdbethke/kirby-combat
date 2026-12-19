@@ -44,7 +44,7 @@ import dataclasses
 from kirby_combat.encounter import Encounter
 from kirby_combat.loop import (
     FirstLegalChooser, PhaseSituation, Roster, TacticChooser,
-    next_actor_id, registered_kinds, run_encounter, run_phase,
+    next_actor_id, registered_kinds, run_encounter, run_phase, nothing_after_phase,
 )
 from kirby_combat.side import Side
 from kirby_combat.hero_view import HeroCombatant, HeroCombatState
@@ -208,7 +208,7 @@ def main() -> None:
     ]
     result = run_encounter(
         _encounter(roster, seed=5), FirstLegalChooser(),
-        roller=RandomRoller(seed=5), on_unresolvable="skip", max_turns=30,
+        roller=RandomRoller(seed=5), on_unresolvable="skip", max_turns=30, after_phase=nothing_after_phase,
     )
     _report("Four armies, twelve soldiers, last army standing:", result)
 
@@ -216,7 +216,7 @@ def main() -> None:
     brawl = [_soldier(name, None, 24 - i) for i, name in enumerate("ABCDE")]
     result = run_encounter(
         _encounter(brawl, seed=11), FirstLegalChooser(),
-        roller=RandomRoller(seed=11), on_unresolvable="skip", max_turns=30,
+        roller=RandomRoller(seed=11), on_unresolvable="skip", max_turns=30, after_phase=nothing_after_phase,
     )
     _report("Five unlabelled fighters — each their own side:", result)
     print("    (with a shared 'default' side this would have ended at Phase 0)")
@@ -226,7 +226,7 @@ def main() -> None:
         _encounter([_soldier("Paragon", Side.named("heroes"), 23),
                     _soldier("Tyrant", Side.named("villains"), 21)], seed=3),
         TacticChooser(),
-        roller=RandomRoller(seed=3), on_unresolvable="skip", max_turns=20,
+        roller=RandomRoller(seed=3), on_unresolvable="skip", max_turns=20, after_phase=nothing_after_phase,
     )
     _report("A duel, picked by role and doctrine:", result)
 
@@ -243,7 +243,7 @@ def main() -> None:
         _encounter([_soldier("Duellist", Side.named("a"), 25),
          _soldier("Rival", Side.named("b"), 20)], seed=3, terms=first_blood),
         FirstLegalChooser(), roller=RandomRoller(seed=3),
-        on_unresolvable="skip", max_turns=10,
+        on_unresolvable="skip", max_turns=10, after_phase=nothing_after_phase,
     )
     _report("A duel to first blood — the fight's own terms:", result)
 

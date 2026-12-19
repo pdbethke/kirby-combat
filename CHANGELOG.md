@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.51.0 — 2026-12-19
+
+**What kirby-api's fight harness had to invent now lives in the engine, and there is one fight driver.** kirby-api lift plan 3 (fights), Tasks 2 and 3. A service steps a fight one Phase at a time, pauses on a player's question, resumes it with the same dice, and drives a whole run, all through the engine.
+
+### Breaking
+- **`run_encounter` takes a required `after_phase`** (a callable given each step's `PhaseResult`). A caller with nothing to do passes `nothing_after_phase`. It is called once per step, after that step's events are in the log and before the next step: every `run_phase` call (an opening split and the step that ends the fight included), plus the conclusion a guard writes when it trips. So the events it is handed, in order, are every event the run wrote. An exception from it stops the run and propagates unchanged; a caller states its own limits (a step budget, a paused question) by raising its own exception from the hook. The engine has no step budget.
+- **`EncounterResult.ending`** (required): the `Ending` written in `SessionEnded` (DECIDED, CALLED, STALEMATE, TURN_LIMIT), or None while the fight has not ended (an ask fight awaiting the GM).
+- **`run._something_happened` is gone**: the stalemate predicate is public as `loop.progress.something_happened(before, after)`, and the guard asks it. Its event vocabulary is `progress.PROGRESS_EVENTS` and `progress.PROGRESS_IF_NONZERO`.
+
+### Fixed
+- **The turn guard no longer splits a decision from its end.** A Phase on the last allowed Turn that decided the fight was concluded as `TURN_LIMIT` with no winner while the stop condition said it was won (measured: 76 of 600 short seeded duels). It is now concluded `DECIDED` with its winner, as `run_phase` would have, and as the guard's own ending only if the GM already declined that verdict.
+
+### Added
+- **Capture** (`loop.capture`): `capture_situation(encounter, *, roller)` reads the page the next Phase would show its seat, and `capture_question(encounter, tape, *, roller)` the live menu of a paused question, without choosing, resolving or writing anything.
+- **The answer tape** (`loop.tape`): `AnswerTape(inner, replay)`, `TapedAnswer(combatant_id, reason, action_id)` and `TapeDiverged` run a paused Phase again with its earlier answers replayed, never re-asked. `question_of(situation)` is the key a taped answer is matched on.
+- **`PhaseResult.phase_spent` and `.decided`**, read off the result's own events and session.
+- **`Side.solo_member_id`**: the member of a solo side, without its prefix.
+- **The split view** (`framework.split_view(offer)`): a split offer laid out as frozen dataclasses (`SplitView`, `SplitSlotView`, `SplitStepView`, `SplitPresetView`), refusing an unpriced slot (`UnpricedSlot`).
+- **`hero_combatant_from_build_doc(doc, *, id)`**: a combatant from a stored build doc, with the caller's id (required). Lifted from kirby-api's `combatant_loader`: built over kirby-cost's `build_from_json`, so the fighter is costed against kirby-cost's configured template (`KIRBY_COST_HDT`), as before.
+- **`kirby-combat simulate`**, the package's first console script: one attack between two fighters read from build doc files, rolled with `kirby_dice`. Lifted from kirby-api's `kirby-build simulate-combat`; every argument the old command defaulted (`--attack`, `--distance`, `--seed`) is required.
+- On the import surface: `capture_situation`, `capture_question`, `AnswerTape`, `TapedAnswer`, `TapeDiverged`, the split view names, `nothing_after_phase`, `something_happened`, `hero_combatant_from_build_doc`. Worked examples: `examples/a_paused_question.py` (now building Merrick through `hero_combatant_from_build_doc`) and `examples/a_phase_written_down.py` (a hook counting steps with `something_happened`).
+
 ## 0.50.0 — 2026-12-18
 
 **The GM rules on doubling, per fight.** 6E2 p.99: a character cannot more than double the Damage Classes of his base attack "unless [the GM] rules otherwise". The engine limited his STR alone and had no way to rule otherwise. Needs kirby-cost 0.18.0.

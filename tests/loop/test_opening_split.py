@@ -27,6 +27,7 @@ from kirby_combat.encounter import Encounter
 from kirby_combat.framework import StandingSplit, reallocated_this_phase
 from kirby_combat.hero_view import SlotEffect, SlotStep
 from kirby_combat.loop import run_encounter, run_phase
+from kirby_combat.loop import nothing_after_phase
 from kirby_combat.loop.chooser import FirstLegalChooser, InvalidChoice
 from kirby_combat.loop.run import NoOpeningSplit, _advance_to_an_actor, pending_openings
 from kirby_combat.models import FrameworkView, PricedSlotView, SlotView
@@ -312,7 +313,7 @@ def test_run_encounter_opens_then_fights_and_counts_no_opening_as_a_phase():
                           fighter("foe", side=Side.named("villains")))
 
     seat = _States({("merrick", "kmp"): "bolt@60"})
-    out = run_encounter(fight(), seat, roller=_roller(), max_turns=1)
+    out = run_encounter(fight(), seat, roller=_roller(), max_turns=1, after_phase=nothing_after_phase)
     kinds = [e.kind for e in out.encounter.sessions[0].event_log]
     assert kinds.index("SlotsAllocated") < kinds.index("ActingOrderResolved")
     assert len([s for s in seat.seen if s.opening]) == 1
@@ -321,7 +322,7 @@ def test_run_encounter_opens_then_fights_and_counts_no_opening_as_a_phase():
     pre = fight()
     pre = Encounter(id=pre.id, turn=pre.turn, segment=pre.segment,
                     sessions=[open_with(pre.sessions[0], "merrick", "kmp", {"bolt": 60})])
-    same = run_encounter(pre, _States({}), roller=_roller(), max_turns=1)
+    same = run_encounter(pre, _States({}), roller=_roller(), max_turns=1, after_phase=nothing_after_phase)
     assert out.phases == same.phases
 
 

@@ -59,6 +59,7 @@ from kirby_combat import (
 )
 from kirby_combat.encounter import Encounter
 from kirby_combat.loop import TacticChooser, run_encounter
+from kirby_combat.loop import nothing_after_phase
 from kirby_combat.models import AttackPower
 from kirby_combat.power_modifiers import AreaShape, AreaSpec, AreaTargeting
 from kirby_combat.session.combat_session import CombatSession
@@ -259,7 +260,7 @@ def main() -> None:
     result = run_encounter(
         Encounter(id="squad-takes-cover", turn=1, segment=12,
                   sessions=[session], template=RAW_HEROIC),
-        seat, roller=roller, on_unresolvable="skip", max_turns=3)
+        seat, roller=roller, on_unresolvable="skip", max_turns=3, after_phase=nothing_after_phase)
     session = result.encounter.sessions[0]
 
     print("Leaders named:")

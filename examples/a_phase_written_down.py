@@ -27,6 +27,7 @@ Exercises:
   - Brief / CombatantLine, and PhaseSituation.brief()
   - a chooser that reads the Brief and answers with an action_id
   - the whole loop driven by that chooser, to a decision
+  - the run's ``after_phase`` hook, counting steps with ``something_happened``
 """
 from __future__ import annotations
 from kirby_combat.sight import Sight
@@ -38,7 +39,7 @@ import re
 
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant, HeroCombatState
-from kirby_combat.loop import PhaseSituation, Roster, run_encounter
+from kirby_combat.loop import PhaseSituation, Roster, run_encounter, something_happened
 from kirby_combat.models import AttackPower
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
@@ -132,6 +133,23 @@ def _fighter(name: str, side: Side, dex: int) -> HeroCombatant:
     )
 
 
+class WatchesEachStep:
+    """The run's ``after_phase`` hook: called after every step, once its
+    events are in the log. A networked caller would store and publish them
+    here; this one counts the steps in which something happened to somebody,
+    by the engine's own predicate (the one its stalemate guard asks)."""
+
+    def __init__(self, start):
+        self.last = start
+        self.steps = 0
+        self.eventful = 0
+
+    def __call__(self, phase):
+        self.steps += 1
+        self.eventful += something_happened(self.last, phase.session)
+        self.last = phase.session
+
+
 class ReadsTheBrief:
     """A chooser that works only from the written page.
 
@@ -212,14 +230,17 @@ def main() -> None:
 
     # ---- A fight driven entirely from that page ----
     chooser = ReadsTheBrief()
+    watcher = WatchesEachStep(encounter.sessions[0])
     result = run_encounter(
         encounter, chooser, roller=RandomRoller(seed=31),
-        on_unresolvable="skip", max_turns=20,
+        on_unresolvable="skip", max_turns=20, after_phase=watcher,
     )
 
     print("\nA FIGHT DRIVEN ONLY BY WHAT THE PAGE SAID")
     print(f"  decided : {result.complete}")
     print(f"  winner  : {result.winner}")
+    print(f"  ending  : {result.ending}")
+    print(f"  steps   : {watcher.steps}, {watcher.eventful} of them touching somebody")
     print(f"  phases  : {result.phases}   pages read: {len(chooser.pages)}")
     if result.skipped_kinds:
         print(f"  skipped : {result.skipped_kinds}")

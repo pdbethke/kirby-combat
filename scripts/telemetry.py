@@ -61,6 +61,7 @@ def _fight(seed: int, with_power_lad: bool, make_chooser=None):
     from kirby_combat.encounter import Encounter
     from kirby_combat.ending import state_terms
     from kirby_combat.loop import TacticChooser, run_encounter
+    from kirby_combat.loop import nothing_after_phase
     from kirby_combat.scene.scene import Position
     from kirby_combat.session.combat_session import CombatSession
     from kirby_combat.side import Side
@@ -121,7 +122,7 @@ def _fight(seed: int, with_power_lad: bool, make_chooser=None):
                   # only the session left the whole fight resolving under
                   # the default, so the heroic flags did nothing.
                   template=RULES),
-        chooser, roller=roller, on_unresolvable="skip", max_turns=40)
+        chooser, roller=roller, on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase)
     return chooser, result
 
 

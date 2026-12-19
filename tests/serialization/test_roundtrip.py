@@ -178,6 +178,7 @@ def _a_short_fight():
 
     from kirby_combat.encounter import Encounter
     from kirby_combat.loop import FirstLegalChooser, run_encounter
+    from kirby_combat.loop import nothing_after_phase
     from kirby_combat.models import AttackPower
     from kirby_combat.session.combat_session import CombatSession
     from kirby_combat.side import Side
@@ -208,7 +209,7 @@ def _a_short_fight():
     result = run_encounter(
         Encounter(id="e", turn=1, segment=12, sessions=[session]),
         FirstLegalChooser(), roller=RandomRoller(seed=5),
-        on_unresolvable="skip", max_turns=8,
+        on_unresolvable="skip", max_turns=8, after_phase=nothing_after_phase,
     )
     return result.encounter.sessions[0]
 

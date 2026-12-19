@@ -170,15 +170,15 @@ def main() -> None:
 
 
 def _merrick():
-    """Merrick's Multipower (6E1 p.404) without its Resistant Protection."""
-    from kirby_cost.io.build_json import build_from_json
-
-    from kirby_combat.hero_view import HeroCombatant
+    """Merrick's Multipower (6E1 p.404) without its Resistant Protection,
+    from a build doc the way a service holds one: the doc and the fighter's
+    id, costed against kirby-cost's configured template."""
+    from kirby_combat import hero_combatant_from_build_doc
 
     chars = [{"xmlid": x, "levels": 0} for x in (
         "STR", "DEX", "CON", "BODY", "STUN", "END", "SPD", "PD", "ED", "REC",
         "OCV", "DCV")]
-    build = build_from_json({
+    doc = {
         "name": "Merrick", "template": "Main6E", "base_points": 400,
         "disad_points": 75, "experience": 0, "characteristics": chars,
         "powers": [
@@ -189,8 +189,9 @@ def _merrick():
              "parent": "MP", "ultra_slot": False},
         ],
         "skills": [], "perks": [], "talents": [], "disadvantages": [],
-    })
-    return replace(HeroCombatant.from_build(build, id="merrick"), side=HEROES)
+    }
+    merrick = hero_combatant_from_build_doc(doc, id="merrick")
+    return replace(merrick, side=HEROES)
 
 
 if __name__ == "__main__":

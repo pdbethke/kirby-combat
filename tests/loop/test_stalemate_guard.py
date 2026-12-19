@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from conftest import encounter_of, fighter        # tests/loop/conftest.py
 from kirby_combat.loop import run_encounter
+from kirby_combat.loop import nothing_after_phase
 from kirby_combat.loop.chooser import PhaseSituation
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
@@ -53,7 +54,7 @@ def _fight(**kw):
         fighter("a", side=Side.named("x")), fighter("b", side=Side.named("y")),
     )
     return run_encounter(encounter, _AlwaysSets(), roller=RandomRoller(seed=3),
-                         on_unresolvable="skip", max_turns=40, **kw)
+                         on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase, **kw)
 
 
 def test_a_fight_where_nothing_happens_stops_early():
@@ -91,5 +92,5 @@ def test_an_ordinary_fight_is_not_cut_short():
     )
     result = run_encounter(encounter, FirstLegalChooser(),
                            roller=RandomRoller(seed=3),
-                           on_unresolvable="skip", max_turns=40)
+                           on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase)
     assert result.complete, result.notes

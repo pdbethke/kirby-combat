@@ -1,0 +1,266 @@
+"""One driver: `run_encounter` with a per-Phase hook (plan 3, Task 3).
+
+kirby-api drove fights with two loops of its own beside this one: `/run`
+(`routes.run_session`) and the random fight's `run_until_resolved`. Each
+stepped `run_phase`, stored and published the step, and stopped on limits
+of its own. Neither had the stalemate guard, because its predicate was
+private here. With a hook called after every step, a caller does its own
+storing and stopping from the hook, and the engine's guards apply to every
+fight.
+
+What the hook promises:
+  - it is REQUIRED: a caller with nothing to do passes `nothing_after_phase`;
+  - it is called once for each step the run takes, after that step's events
+    are in the log and before the next step begins, so the events handed to
+    it, in order, are every event the run wrote;
+  - an exception from it stops the run and comes out unchanged.
+
+And `EncounterResult.ending` says how the run ended, in `Ending`'s words.
+"""
+from __future__ import annotations
+
+import dataclasses
+
+import pytest
+from conftest import LOOP_TERMS, encounter_of, fighter  # tests/loop/conftest.py
+from kirby_cost.builder import GearEconomy
+from kirby_cost.engine.damage import Doubling
+from kirby_dice import RandomRoller
+
+from kirby_combat.ending import (
+    Ending,
+    EndMode,
+    FightTerms,
+    StopKind,
+    call_fight,
+    ended,
+    open_proposal,
+    verdict_of,
+)
+from kirby_combat.loop import FirstLegalChooser, run_encounter
+from kirby_combat.loop.run import OPENING_KIND, nothing_after_phase
+from kirby_combat.side import Side
+
+ASK = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK,
+                 gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
+
+
+def _duel(**kw):
+    return encounter_of(fighter("a", side=Side.named("x"), dex=23),
+                        fighter("b", side=Side.named("y"), dex=18), **kw)
+
+
+def _harmless(**kw):
+    return encounter_of(fighter("a", side=Side.named("x"), dice=1),
+                        fighter("b", side=Side.named("y"), dice=1), **kw)
+
+
+class Recorder:
+    """A hook that writes down what it was handed, and what the log held
+    at the moment it was called."""
+
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, phase):
+        log = phase.session.event_log
+        self.calls.append((phase, len(log), list(log[len(log) - len(phase.events):])))
+
+
+# ---- The hook ---------------------------------------------------------------
+
+def test_the_hook_is_a_required_argument():
+    with pytest.raises(TypeError, match="after_phase"):
+        run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
+                      max_turns=10)
+
+
+def test_nothing_after_phase_is_a_named_no_op():
+    enc = _duel()
+    assert nothing_after_phase(None) is None
+    quiet = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
+                          after_phase=nothing_after_phase, on_unresolvable="skip",
+                          max_turns=10)
+    heard = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
+                          after_phase=Recorder(), on_unresolvable="skip", max_turns=10)
+    assert [e.kind for e in quiet.encounter.sessions[0].event_log] == [
+        e.kind for e in heard.encounter.sessions[0].event_log]
+
+
+def test_the_hook_sees_each_step_after_its_events_are_in_the_log():
+    hook = Recorder()
+    result = run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
+                           after_phase=hook, on_unresolvable="skip", max_turns=10)
+
+    assert result.complete and hook.calls
+    for phase, _length, tail in hook.calls:
+        # The step's events are the end of the log it was handed: written,
+        # and nothing written after them yet.
+        assert [e.id for e in tail] == [e.id for e in phase.events]
+    # Before the next step: each call's log ends where the next step began.
+    for earlier, later in zip(hook.calls, hook.calls[1:]):
+        assert later[1] - len(later[0].events) == earlier[1]
+    assert hook.calls[-1][1] == len(result.encounter.sessions[0].event_log)
+
+
+def test_every_event_the_run_writes_reaches_the_hook_once_in_order():
+    """A caller storing what the hook hands it stores the whole fight."""
+    enc = _duel()
+    start = len(enc.sessions[0].event_log)
+    hook = Recorder()
+    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
+                           after_phase=hook, on_unresolvable="skip", max_turns=10)
+    handed = [e.id for phase, _l, _t in hook.calls for e in phase.events]
+    assert handed == [e.id for e in result.encounter.sessions[0].event_log[start:]]
+
+
+def test_the_hook_is_called_once_per_phase_the_run_counts():
+    """`phases` counts Phases; the hook also hears the step that ends the
+    fight (no actor). An opening split is a step too."""
+    hook = Recorder()
+    result = run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
+                           after_phase=hook, on_unresolvable="skip", max_turns=10)
+    acted = [p for p, _l, _t in hook.calls
+             if p.actor_id is not None and p.kind != OPENING_KIND]
+    assert len(acted) == result.phases
+    last = hook.calls[-1][0]
+    assert last.actor_id is None and last.kind == "ended"
+    assert last.events[-1].kind == "SessionEnded"
+
+
+class Enough(Exception):
+    """A caller's own reason to stop."""
+
+
+def test_an_exception_from_the_hook_stops_the_run_and_comes_out_unchanged():
+    raised = Enough("three is plenty")
+    calls = []
+
+    def hook(phase):
+        calls.append(phase)
+        if len(calls) == 3:
+            raise raised
+
+    with pytest.raises(Enough) as caught:
+        run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
+                      after_phase=hook, on_unresolvable="skip", max_turns=10)
+    assert caught.value is raised
+    assert caught.value.__cause__ is None and caught.value.__context__ is None
+    assert len(calls) == 3, "no step after the one whose hook raised"
+
+
+class StepBudgetSpent(Exception):
+    """The caller's step budget, stated by the caller, not the engine."""
+
+
+def test_a_caller_states_its_own_step_budget_by_stopping_from_the_hook():
+    """The service's limits are its own: it passes `max_turns` and stops
+    from its hook. The engine has no step budget."""
+    budget = 5
+    stored = []
+
+    def store_and_count(phase):
+        stored.append(phase)                      # what a service would commit
+        if len(stored) >= budget:
+            raise StepBudgetSpent(f"{budget} steps")
+
+    with pytest.raises(StepBudgetSpent):
+        run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
+                      after_phase=store_and_count, on_unresolvable="skip", max_turns=10)
+    assert len(stored) == budget
+    # Where it stopped is what it stored: the fight can be picked up from there.
+    assert ended(stored[-1].session) is None
+
+
+# ---- How the run ended --------------------------------------------------------
+
+def test_a_decided_fight_ends_decided():
+    result = run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
+                           after_phase=nothing_after_phase, on_unresolvable="skip",
+                           max_turns=10)
+    assert result.complete and result.ending is Ending.DECIDED
+
+
+def test_the_turn_guard_ends_an_auto_stop_fight_at_the_turn_limit():
+    hook = Recorder()
+    result = run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
+                           after_phase=hook, on_unresolvable="skip", max_turns=2)
+    assert result.ending is Ending.TURN_LIMIT and result.winner is None
+    # The guard's conclusion is a step the hook hears, like any other end.
+    last = hook.calls[-1][0]
+    assert last.actor_id is None and [e.kind for e in last.events] == ["SessionEnded"]
+
+
+def test_an_ask_fight_at_the_turn_guard_has_no_ending_yet():
+    hook = Recorder()
+    result = run_encounter(_harmless(terms=ASK), FirstLegalChooser(),
+                           roller=RandomRoller(seed=2), after_phase=hook,
+                           on_unresolvable="skip", max_turns=2)
+    assert result.complete is False and result.ending is None
+    assert open_proposal(result.encounter.sessions[0]).ending == "turn_limit"
+    assert [e.kind for e in hook.calls[-1][0].events] == ["EndProposed"]
+
+
+def test_an_ask_fight_decided_has_no_ending_until_the_gm_answers():
+    result = run_encounter(_duel(terms=ASK), FirstLegalChooser(),
+                           roller=RandomRoller(seed=7), after_phase=nothing_after_phase,
+                           on_unresolvable="skip", max_turns=10)
+    assert result.complete is False and result.ending is None
+    assert open_proposal(result.encounter.sessions[0]).ending == "decided"
+
+
+def test_a_fight_the_gm_called_reports_called():
+    enc = _duel()
+    called = call_fight(enc.sessions[0], gm_id="gm")
+    enc = dataclasses.replace(enc, sessions=[called])
+    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
+                           after_phase=nothing_after_phase, max_turns=10)
+    assert result.ending is Ending.CALLED and result.phases == 0
+
+
+def test_a_stalemate_ends_as_a_stalemate():
+    from test_stalemate_guard import _AlwaysSets
+
+    result = run_encounter(_duel(), _AlwaysSets(), roller=RandomRoller(seed=3),
+                           after_phase=nothing_after_phase, on_unresolvable="skip",
+                           max_turns=40)
+    assert result.ending is Ending.STALEMATE
+
+
+def test_the_turn_guard_does_not_split_a_decision_from_its_end():
+    """A Phase on the last allowed Turn that decides the fight is concluded
+    as decided, with its winner, not as a turn limit nobody won.
+
+    kirby-api's `/run` took the one more step for this (api44 review I6);
+    the engine's own loop did not, and called such a fight a TURN_LIMIT with
+    no winner while its stop condition said it was won. Seed 4, one Turn,
+    was measured to land the decision on the Turn the guard trips."""
+    enc = encounter_of(fighter("a", side=Side.named("x"), dex=23, dice=12),
+                       fighter("b", side=Side.named("y"), dex=18, dice=12))
+    hook = Recorder()
+    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=4),
+                           after_phase=hook, on_unresolvable="skip", max_turns=1)
+    session = result.encounter.sessions[0]
+    assert verdict_of(session).over
+    assert result.ending is Ending.DECIDED
+    assert result.winner == verdict_of(session).winner
+    assert ended(session).winner == result.winner.id
+    assert not any("guard" in n for n in result.notes), result.notes
+
+
+def test_loop_terms_are_auto_stop():
+    """The tests above read auto-stop off the loop tests' terms."""
+    assert LOOP_TERMS.end_mode is EndMode.AUTO_STOP
+
+
+def test_an_ask_fight_decided_on_the_last_allowed_turn_puts_the_decision_to_the_gm():
+    enc = encounter_of(fighter("a", side=Side.named("x"), dex=23, dice=12),
+                       fighter("b", side=Side.named("y"), dex=18, dice=12), terms=ASK)
+    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=4),
+                           after_phase=nothing_after_phase, on_unresolvable="skip",
+                           max_turns=1)
+    session = result.encounter.sessions[0]
+    assert result.ending is None
+    assert open_proposal(session).ending == "decided"
+    assert open_proposal(session).winner == verdict_of(session).winner.id
+    assert not any("guard" in n for n in result.notes), result.notes

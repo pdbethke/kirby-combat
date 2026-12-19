@@ -325,14 +325,14 @@ def test_a_missing_group_refuses_run_phase():
 
 
 def test_run_encounter_refuses_too():
-    from kirby_combat.loop.run import run_encounter
+    from kirby_combat.loop.run import nothing_after_phase, run_encounter
     from kirby_combat.weapon_groups import WeaponGroupMissing
 
     session = _fight(MONEY_LAST_SIDE_STANDING_AUTO,
                      _man("m", "a", equipment=[PISTOL]), _man("o", "b"))
     with pytest.raises(WeaponGroupMissing, match="Pistol"):
         run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
-                      max_turns=1)
+                      max_turns=1, after_phase=nothing_after_phase)
 
 
 def test_group_of_raises_when_unstated():
@@ -514,7 +514,7 @@ def test_an_empty_statement_is_refused():
 def test_a_snapshot_rebuilt_fighter_refuses_a_money_fight():
     """F4: a combatant restored from a snapshot has no build, so no money
     rule could read him. A MONEY fight refuses to step, naming him."""
-    from kirby_combat.loop.run import check_fight_ready, run_encounter
+    from kirby_combat.loop.run import check_fight_ready, nothing_after_phase, run_encounter
     from kirby_combat.money_gear import MoneyRulesNeedTheBuild
     from kirby_combat.serialization.from_dict import from_dict
     from kirby_combat.serialization.to_dict import to_dict
@@ -531,7 +531,7 @@ def test_a_snapshot_rebuilt_fighter_refuses_a_money_fight():
         run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
         run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
-                      max_turns=1)
+                      max_turns=1, after_phase=nothing_after_phase)
 
 
 def test_a_snapshot_rebuilt_fighter_in_a_points_fight_is_unchanged():

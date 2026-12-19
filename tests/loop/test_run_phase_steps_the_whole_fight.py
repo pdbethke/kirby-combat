@@ -22,6 +22,8 @@ import pytest
 from conftest import encounter_of, fighter        # tests/loop/conftest.py
 
 from kirby_combat.loop import FirstLegalChooser, run_encounter, run_phase
+
+from kirby_combat.loop import nothing_after_phase
 from kirby_combat.roster import Verdict
 from kirby_combat.side import Side
 from kirby_dice import RandomRoller
@@ -217,7 +219,7 @@ def test_the_two_paths_reach_the_same_fight():
     Phase at a time, with the same roller: the same log."""
     driven = run_encounter(
         _pair(), FirstLegalChooser(), roller=RandomRoller(seed=21),
-        on_unresolvable="skip", max_turns=8,
+        on_unresolvable="skip", max_turns=8, after_phase=nothing_after_phase,
     )
 
     roller = RandomRoller(seed=21)

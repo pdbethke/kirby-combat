@@ -124,7 +124,9 @@ from kirby_combat.health import classify_health
 from kirby_combat.roles import classify_role
 from kirby_combat.tactics.base import Basis, Tactic
 from kirby_combat.tactics.library import tactics_for
-from kirby_combat.hero_view import HeroCombatState, HeroCombatant  # noqa: E402
+from kirby_combat.hero_view import (  # noqa: E402
+    HeroCombatState, HeroCombatant, hero_combatant_from_build_doc,
+)
 
 from kirby_combat.session import apply_event  # noqa: E402
 from kirby_combat.session.combat_session import CombatSession  # noqa: E402
@@ -207,6 +209,7 @@ from kirby_combat.loop import (  # noqa: E402
     PhaseSituation, ResolvedAction, TacticChooser, UnresolvableAction,
     LastSideStanding, Roster, Side, StopCondition, Verdict,
     next_actor_id, registered_kinds, run_encounter, run_phase,
+    nothing_after_phase, something_happened,
     AnswerTape, TapeDiverged, TapedAnswer, capture_question, capture_situation,
 )
 from kirby_combat.framework import (  # noqa: E402
@@ -277,6 +280,9 @@ __all__ = [
     "InvalidChoice", "UnresolvableAction", "ResolvedAction",
     "PhaseResult", "EncounterResult",
     "run_phase", "run_encounter", "next_actor_id", "registered_kinds",
+    # One driver (0.51.0): the hook a caller with nothing to do passes, and
+    # the stalemate guard's predicate for a caller that steps a fight itself
+    "nothing_after_phase", "something_happened",
     "Side", "Roster", "Verdict", "LastSideStanding", "StopCondition",
     # What a consumer stepping a fight one Phase at a time needs (0.51.0):
     # the page before it is run, the paused question's live menu, the tape
@@ -305,6 +311,8 @@ __all__ = [
     "tactics_for",
     "enumerate_actions",
     "HeroCombatant", "HeroCombatState", "ObjectCombatant", "Vehicle",
+    # A fighter from a stored build doc (0.51.0, lifted from kirby-api)
+    "hero_combatant_from_build_doc",
     # Maneuvers
     "AreaOfEffect", "Block", "BlockResult", "Grab", "MoveBy", "MoveThrough",
     "MultipleAttack", "Throw", "modifiers_for_maneuver_view",

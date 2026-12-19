@@ -2630,6 +2630,34 @@ class HeroCombatant(Stunnable, CombatParticipant):
 _STRETCH_M_PER_LEVEL: float = 1.0
 
 
+def hero_combatant_from_build_doc(doc: dict, *, id: str) -> HeroCombatant:
+    """A combatant from a stored build doc.
+
+    THE ONE PLACE a build doc becomes a combatant. A fight is rebuilt from
+    the doc pinned on its participant row, so every rebuild comes through
+    here and gets a combatant built by the same rule. Lifted from
+    kirby-api's `builds/combatant_loader.py` (plan 3, ruling R8), whose
+    database half has successors elsewhere (kirby-build-store).
+
+    ``id`` is required: it is the combatant's id in the fight's log (a
+    participant row, say). kirby-api slugged the hero's name or fell back to
+    a character id; a fight's ids are the caller's to state.
+
+    The fighter is costed against kirby-cost's configured template, as
+    before: `kirby_cost.io.build_json.build_from_json`, which reads
+    ``KIRBY_COST_HDT``. This package does not load builds itself.
+
+    A malformed doc raises ValueError naming ``id``.
+    """
+    from kirby_cost.io.build_json import BuildDocError, build_from_json
+
+    try:
+        hero = build_from_json(doc)
+    except BuildDocError as e:
+        raise ValueError(f"the build doc for combatant {id!r} is invalid: {e}") from e
+    return HeroCombatant.from_build(hero, id=id)
+
+
 def _base_reach_m(hero) -> float:
     """His own melee reach in metres: 1m base + Stretching levels (in metres).
 

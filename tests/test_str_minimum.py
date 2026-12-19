@@ -390,6 +390,7 @@ def test_money_fight_with_an_unreadable_minimum_refuses_to_step():
 
 
 def test_run_encounter_refuses_too():
+    from kirby_combat.loop import nothing_after_phase
     from kirby_combat.loop.run import run_encounter
     from kirby_combat.money_gear import StrMinimumUnreadable
 
@@ -397,7 +398,7 @@ def test_run_encounter_refuses_too():
                      _man("m", "a", equipment=[_pistol(None)]), _man("o", "b"))
     with pytest.raises(StrMinimumUnreadable, match="Pistol"):
         run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
-                      max_turns=1)
+                      max_turns=1, after_phase=nothing_after_phase)
 
 
 def test_the_same_build_in_a_points_fight_runs():

@@ -43,6 +43,7 @@ from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
 from kirby_combat.loop import FirstLegalChooser
 from kirby_combat.loop.run import run_encounter
+from kirby_combat.loop import nothing_after_phase
 from kirby_combat.models import AttackPower, CombatSkillLevel, DefenseItem
 from kirby_combat.serialization import from_dict, to_dict
 from kirby_combat.session.combat_session import CombatSession
@@ -115,7 +116,7 @@ def _fight(combatants: list[HeroCombatant], opens_on: dict[str, str]):
     result = run_encounter(
         Encounter(id="e", turn=1, segment=12, sessions=[session]),
         FirstLegalChooser(), roller=RandomRoller(seed=FIGHT_SEED),
-        on_unresolvable="skip", max_turns=MAX_TURNS,
+        on_unresolvable="skip", max_turns=MAX_TURNS, after_phase=nothing_after_phase,
     )
     return result
 

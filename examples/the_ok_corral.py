@@ -70,6 +70,7 @@ from dataclasses import replace
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
 from kirby_combat.loop import Roster, TacticChooser, run_encounter
+from kirby_combat.loop import nothing_after_phase
 from kirby_combat.scene.construct import Construct
 from kirby_combat.scene.scene import (
     AmbientConditions, Position, Scene, SceneBounds, Surface, Wall,
@@ -779,7 +780,7 @@ def main() -> None:
                   # template now raises instead.
                   template=RULES),
         seat,
-        roller=roller, on_unresolvable="skip", max_turns=40)
+        roller=roller, on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase)
 
     print(f"  decided: {result.complete}  winner: {result.winner}  "
           f"phases: {result.phases}")
