@@ -360,6 +360,9 @@ def verdict_of(session: "CombatSession") -> Verdict:
 
 
 __all__ = [
+    # `FightTerms.gear` and `.doubling`'s own types, kirby-cost's, re-exported
+    # so a consumer that may not import kirby-cost names the same class
+    "Doubling", "GearEconomy",
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "FirstBlood",
     "GmOnly", "StopKind", "answer_end", "call_fight", "conclude",
     "condition_for", "declined_verdicts", "end_fight", "ended",

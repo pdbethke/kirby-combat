@@ -217,6 +217,7 @@ from kirby_combat.framework import (  # noqa: E402
     split_view,
 )
 from kirby_combat.ending import (  # noqa: E402
+    Doubling, GearEconomy,
     Ending, EndMode, FightTerms, FightTermsMissing, StopKind,
     answer_end, call_fight, doubling_ruling, ended, gear_economy, open_proposal, state_terms,
     terms_of,
@@ -295,6 +296,8 @@ __all__ = [
     "Ending", "EndMode", "FightTerms", "FightTermsMissing", "StopKind",
     "answer_end", "call_fight", "ended", "open_proposal", "state_terms",
     "terms_of", "gear_economy", "doubling_ruling",
+    # FightTerms' gear and doubling types (kirby-cost's, the same classes)
+    "GearEconomy", "Doubling",
     # Weapon Familiarity groups of money weapons (kirby_combat.weapon_groups)
     "WeaponGroup", "WeaponGroupMissing", "WeaponGroupWrong", "state_weapon_groups",
     # Money armor's coverage (kirby_combat.armor_coverage; 6E1 p.392, 6E2 p.110)

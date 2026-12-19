@@ -322,3 +322,19 @@ def test_the_one_reading_of_ranged_reach_is_on_the_surface():
 
     assert kirby_combat.ranged_reach_m is ranged_reach_m
     assert kirby_combat.reaches_at_range is reaches_at_range
+
+
+def test_the_fight_terms_gear_and_doubling_types_are_on_the_surface():
+    """``FightTerms.gear`` and ``FightTerms.doubling`` are kirby-cost's
+    `GearEconomy` and `Doubling`. A consumer that stores or states the terms
+    (kirby-campaign's log, the campaign service) names them from here, the
+    same class, never a copy: kirby-campaign may not import kirby-cost."""
+    import kirby_combat
+    from kirby_combat import ending
+    from kirby_cost.builder import GearEconomy
+    from kirby_cost.engine.damage import Doubling
+
+    for name, cls in (("GearEconomy", GearEconomy), ("Doubling", Doubling)):
+        assert name in kirby_combat.__all__ and name in ending.__all__
+        assert getattr(kirby_combat, name) is cls
+        assert getattr(ending, name) is cls
