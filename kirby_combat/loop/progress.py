@@ -54,6 +54,16 @@ def something_happened(before: CombatSession, after: CombatSession) -> bool:
     return any(_moves(event) for event in after.event_log[len(before.event_log):])
 
 
+#: The ``PhaseSpent`` reasons that mean the fighter HAD NO PHASE TO USE: the loop spends the slot
+#: of a man who is down (6E2 p.106-107), has left the field, has surrendered, or is a neutral body
+#: that stands (`loop.run._skip_reason`'s readings, but "aborted"). Such a skip is not a Phase that
+#: went by with nothing happening: nobody could have done anything with it, and counting it would
+#: stalemate a fight with a man down sooner than the same fight without him (fix round 1, I1).
+#: "aborted", "stunned" and "entranced" are Phases he had and spent (early on an Abort, on
+#: recovering, lost in an Illusion), and are counted.
+NO_PHASE_TO_USE = frozenset({"down", "left", "surrendered", "stands"})
+
+
 def quiet_phases(session: CombatSession) -> int:
     """How many Phases have ended, at the tail of the fight's log, with nothing happening to
     anybody: the stalemate guard's count, read off the RECORD.
@@ -68,11 +78,17 @@ def quiet_phases(session: CombatSession) -> int:
     count in memory, so it began at nought in every call, and a fight a service drives a few
     Phases per call never stalemated however long it went nowhere. Read off the log, a fight
     run in many calls stalemates on the same Phase as the same fight run in one.
+
+    ONLY PHASES A FIGHTER COULD USE. A skip the loop wrote for a man with no Phase to use
+    (`NO_PHASE_TO_USE`: down, left, surrendered, a neutral body standing) is passed over: it
+    neither counts nor ends the Phase around it.
     """
     count = 0
     in_phase = False
     for event in reversed(session.event_log):
         if getattr(event, "kind", "") == "PhaseSpent":
+            if getattr(event, "reason", "acted") in NO_PHASE_TO_USE:
+                continue
             if in_phase:
                 count += 1
             in_phase = True
@@ -90,4 +106,5 @@ def _moves(event) -> bool:
     return bool(fields and any(int(getattr(event, f, 0) or 0) for f in fields))
 
 
-__all__ = ["PROGRESS_EVENTS", "PROGRESS_IF_NONZERO", "quiet_phases", "something_happened"]
+__all__ = ["NO_PHASE_TO_USE", "PROGRESS_EVENTS", "PROGRESS_IF_NONZERO", "quiet_phases",
+           "something_happened"]

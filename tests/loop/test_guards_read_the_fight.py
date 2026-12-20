@@ -174,3 +174,66 @@ def test_an_ask_fight_whose_turn_limit_the_gm_declined_runs_on_past_it():
                       stalemate_after=400)
     assert all(p.actor_id is not None for p in steps)
     assert ended(steps[-1].session) is None
+
+
+# ---- fix round 1: only Phases a fighter could use are counted -------------------------------
+
+def _spent(combatant_id, reason="acted"):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(kind="PhaseSpent", combatant_id=combatant_id, reason=reason)
+
+
+def test_a_downed_fighters_skipped_slots_are_not_quiet_phases():
+    """Two Segments, two live men Holding and one unconscious: the skips the loop writes for the
+    downed man's slots (``reason="down"``) are not Phases anybody could have used, so the count
+    is the live men's three, not five."""
+    from types import SimpleNamespace
+
+    log = [_spent("a"), _spent("c", "down"), _spent("b"),
+           _spent("a"), _spent("c", "down")]
+    assert quiet_phases(SimpleNamespace(event_log=log)) == 3
+
+
+@pytest.mark.parametrize("reason", ["down", "left", "surrendered", "stands"])
+def test_every_no_phase_to_use_skip_is_left_out(reason):
+    from types import SimpleNamespace
+
+    log = [_spent("a"), _spent("c", reason), _spent("b")]
+    assert quiet_phases(SimpleNamespace(event_log=log)) == 2
+
+
+@pytest.mark.parametrize("reason", ["acted", "aborted", "stunned", "entranced"])
+def test_a_phase_the_fighter_had_and_spent_is_counted(reason):
+    """Spent on an Abort taken early, on recovering from Stunned, or lost in an Illusion: he had
+    the Phase, and it went by with nothing happening, so it counts."""
+    from types import SimpleNamespace
+
+    log = [_spent("a"), _spent("b", reason)]
+    assert quiet_phases(SimpleNamespace(event_log=log)) == 2
+
+
+def test_a_fight_with_a_man_down_stalemates_on_the_live_mens_phases():
+    """A real run: a and b Set for ever while c lies unconscious. The fight stalemates after six
+    Phases the live men spent, however many of c's slots the loop skipped in between (STUN -60:
+    out for the fight, his Recoveries never bring him up)."""
+    enc = encounter_of(fighter("a", side=Side.named("x"), dex=23),
+                       fighter("b", side=Side.named("y"), dex=18),
+                       fighter("c", side=Side.named("x"), stun=-60))
+    result, written = _in_one_call(enc, _AlwaysSets(), roller=RandomRoller(seed=3),
+                                   max_turns=40, stalemate_after=6)
+    assert result.ending is Ending.STALEMATE
+    log = result.encounter.sessions[0].event_log
+    last_moved = max((i for i, e in enumerate(log) if _moved(e)), default=-1)
+    tail = [e for e in log[last_moved + 1:] if e.kind == "PhaseSpent"]
+    skipped = [e for e in tail if e.reason == "down"]
+    used = [e for e in tail if e.reason != "down"]
+    assert skipped, "the downed man's slots were skipped in the quiet stretch"
+    # The first used Phase after the last progress may be the one that moved somebody.
+    assert len(used) in (6, 7), [(e.combatant_id, e.reason) for e in tail]
+
+
+def _moved(event) -> bool:
+    from kirby_combat.loop.progress import _moves
+
+    return _moves(event)
