@@ -1544,9 +1544,14 @@ class SessionEnded(BaseEvent):
     ``ending`` is an `Ending` value; ``winner`` the winning side's id, or None
     (a mutual knockout, a call, a stalemate). The author confirmed it: the
     engine for an auto-stop, the GM otherwise."""
+    FORMAT: ClassVar[int] = 2  # 2: `reason` (2026-12-20, plan 3 Task 13)
     kind: Literal["SessionEnded"] = field(default="SessionEnded", init=False)
     ending: str = ""
     winner: str | None = None
+    #: Why the GM called the fight (`ending.call_fight`, which requires it), or None for an end
+    #: nobody called: one the stop condition, a guard or the GM's answer to a proposal wrote,
+    #: and every row upgraded from FORMAT 1 (`session.event_formats`).
+    reason: str | None = None
 
 
 # ---------------------------------------------------------------------------

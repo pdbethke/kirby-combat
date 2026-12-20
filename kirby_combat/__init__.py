@@ -209,7 +209,7 @@ from kirby_combat.loop import (  # noqa: E402
     PhaseSituation, ResolvedAction, TacticChooser, UnresolvableAction,
     LastSideStanding, Roster, Side, StopCondition, Verdict,
     next_actor_id, registered_kinds, run_encounter, run_phase,
-    nothing_after_phase, something_happened,
+    nothing_after_phase, quiet_phases, something_happened,
     AnswerTape, TapeDiverged, TapedAnswer, capture_question, capture_situation,
 )
 from kirby_combat.framework import (  # noqa: E402
@@ -284,7 +284,7 @@ __all__ = [
     "run_phase", "run_encounter", "next_actor_id", "registered_kinds",
     # One driver (0.51.0): the hook a caller with nothing to do passes, and
     # the stalemate guard's predicate for a caller that steps a fight itself
-    "nothing_after_phase", "something_happened",
+    "nothing_after_phase", "quiet_phases", "something_happened",
     "Side", "Roster", "Verdict", "LastSideStanding", "StopCondition",
     # What a consumer stepping a fight one Phase at a time needs (0.51.0):
     # the page before it is run, the paused question's live menu, the tape

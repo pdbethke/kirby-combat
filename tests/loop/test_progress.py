@@ -33,7 +33,8 @@ def _step(before, *added):
 def test_the_private_predicate_is_gone_not_kept_beside_the_public_one():
     assert not hasattr(run_module, "_something_happened")
     assert not hasattr(run_module, "_PROGRESS_EVENTS")
-    assert run_module.something_happened is something_happened
+    # The guard reads the quiet Phases off the log (plan 3 Task 13), through the one module.
+    assert run_module.quiet_phases is progress.quiet_phases
 
 
 def test_a_step_that_added_nothing_is_not_progress():

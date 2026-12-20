@@ -72,6 +72,19 @@ def _fight_terms_gain_doubling(row: dict) -> dict:
 UPGRADES[("FightTermsStated", 3)] = _fight_terms_gain_doubling
 
 
+def _session_ended_gains_reason(row: dict) -> dict:
+    """SessionEnded format 1 -> 2: the row gains ``reason``.
+
+    Every end logged at format 1 predates the GM's stated reason for calling a fight
+    (2026-12-20): none recorded one, so all of them gain None, which is also what an end nobody
+    called carries today. A historical fact about those rows, not a default for new ones:
+    `ending.call_fight` refuses a call without a reason."""
+    return {**row, "reason": None}
+
+
+UPGRADES[("SessionEnded", 1)] = _session_ended_gains_reason
+
+
 def _clip_changed_gains_clip_id(row: dict) -> dict:
     """ClipChanged format 1 -> 2: the row gains ``clip_id``.
 

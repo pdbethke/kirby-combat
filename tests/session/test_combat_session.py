@@ -71,10 +71,10 @@ def test_session_end_is_terminal():
         id="s1", combatants=[_mk_c("alice", 4, 20)],
         scene=None, template=CombatTemplate.default_6e_superheroic(),
         dice_roller=FakeRoller([]),
-    ).start()), gm_id="gm")
+    ).start()), gm_id="gm", reason="a test call")
     assert s.status == "ended"
     with pytest.raises(ValueError, match="already ended"):
-        call_fight(s, gm_id="gm")
+        call_fight(s, gm_id="gm", reason="a test call")
     ends = [e for e in s.event_log if e.kind == "SessionEnded"]
     assert len(ends) == 1
 

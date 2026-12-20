@@ -28,6 +28,7 @@ Exercises:
   - a chooser that reads the Brief and answers with an action_id
   - the whole loop driven by that chooser, to a decision
   - the run's ``after_phase`` hook, counting steps with ``something_happened``
+    and reading the quiet Phases off the log with ``quiet_phases``
 """
 from __future__ import annotations
 from kirby_combat.sight import Sight
@@ -39,7 +40,9 @@ import re
 
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant, HeroCombatState
-from kirby_combat.loop import PhaseSituation, Roster, run_encounter, something_happened
+from kirby_combat.loop import (
+    PhaseSituation, Roster, quiet_phases, run_encounter, something_happened,
+)
 from kirby_combat.models import AttackPower
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
@@ -137,16 +140,19 @@ class WatchesEachStep:
     """The run's ``after_phase`` hook: called after every step, once its
     events are in the log. A networked caller would store and publish them
     here; this one counts the steps in which something happened to somebody,
-    by the engine's own predicate (the one its stalemate guard asks)."""
+    by the engine's own predicate, and keeps the longest run of quiet Phases
+    the log showed (``quiet_phases``, the count its stalemate guard reads)."""
 
     def __init__(self, start):
         self.last = start
         self.steps = 0
         self.eventful = 0
+        self.longest_quiet = 0
 
     def __call__(self, phase):
         self.steps += 1
         self.eventful += something_happened(self.last, phase.session)
+        self.longest_quiet = max(self.longest_quiet, quiet_phases(phase.session))
         self.last = phase.session
 
 
@@ -241,6 +247,7 @@ def main() -> None:
     print(f"  winner  : {result.winner}")
     print(f"  ending  : {result.ending}")
     print(f"  steps   : {watcher.steps}, {watcher.eventful} of them touching somebody")
+    print(f"  quiet   : at most {watcher.longest_quiet} Phases in a row with nothing happening")
     print(f"  phases  : {result.phases}   pages read: {len(chooser.pages)}")
     if result.skipped_kinds:
         print(f"  skipped : {result.skipped_kinds}")

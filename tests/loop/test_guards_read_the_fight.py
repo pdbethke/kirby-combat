@@ -1,0 +1,176 @@
+"""The run's two guards read the FIGHT, not the call (plan 3 Task 13, rulings N1 and N2).
+
+A networked caller drives one fight in many `run_encounter` calls: a GM presses "run a Turn"
+again and again, and the service stops each call from its hook. Two guards used to count
+inside one call:
+
+  - ``max_turns`` counted Turns from the start of the call, so a fight run one Turn per call
+    never reached a twenty-Turn limit;
+  - ``stalemate_after`` kept its count of quiet Phases in memory, so a fight run a few Phases
+    per call never stalemated.
+
+Both are now readings of the fight itself: ``max_turns`` is measured against the fight's own
+Turn number, and the quiet Phases are counted off the log's tail (`quiet_phases`). A fight run
+in many calls ends exactly as the same fight run in one.
+"""
+from __future__ import annotations
+
+import dataclasses
+
+import pytest
+from conftest import encounter_of, fighter  # tests/loop/conftest.py
+from kirby_cost.builder import GearEconomy
+from kirby_cost.engine.damage import Doubling
+from kirby_dice import RandomRoller
+from test_stalemate_guard import _AlwaysSets
+
+from kirby_combat.ending import (
+    EndMode,
+    Ending,
+    FightTerms,
+    StopKind,
+    answer_end,
+    ended,
+    open_proposal,
+)
+from kirby_combat.loop import FirstLegalChooser, run_encounter
+from kirby_combat.loop.progress import quiet_phases
+from kirby_combat.side import Side
+
+ASK = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.ASK,
+                 gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
+
+
+class _Stop(Exception):
+    """The caller's own budget, raised from its hook."""
+
+
+def _harmless(**kw):
+    return encounter_of(fighter("a", side=Side.named("x"), dice=1),
+                        fighter("b", side=Side.named("y"), dice=1), **kw)
+
+
+def _setters(**kw):
+    return encounter_of(fighter("a", side=Side.named("x"), dex=23),
+                        fighter("b", side=Side.named("y"), dex=18), **kw)
+
+
+def _in_calls(encounter, chooser, *, roller, stop_after, **guards):
+    """Run ``encounter`` in calls of ``stop_after`` steps each, carrying the fight (and the one
+    roller) from each call to the next, until a call returns. Returns that result and the kinds
+    of every event written, in order."""
+    written: list = []
+    while True:
+        steps = []
+
+        def hook(phase):
+            written.extend(phase.events)
+            steps.append(phase)
+            # A step with no actor is the run's end (ended, or put to the GM): the call
+            # returns after it, so the caller's budget never stops one.
+            if phase.actor_id is not None and len(steps) >= stop_after:
+                raise _Stop
+
+        try:
+            return run_encounter(encounter, chooser, roller=roller, after_phase=hook,
+                                 on_unresolvable="skip", **guards), written
+        except _Stop:
+            encounter = steps[-1].encounter
+
+
+def _in_one_call(encounter, chooser, *, roller, **guards):
+    written: list = []
+    result = run_encounter(encounter, chooser, roller=roller,
+                           after_phase=lambda phase: written.extend(phase.events),
+                           on_unresolvable="skip", **guards)
+    return result, written
+
+
+def _kinds(events):
+    return [(e.sequence, e.kind) for e in events]
+
+
+def test_the_turn_guard_is_the_fights_turn_not_the_calls():
+    """Run one step per call: before, each call had a fresh twenty Turns. Now the fight ends at
+    its own Turn limit, on the same event as the fight run in one call."""
+    one, one_written = _in_one_call(_harmless(), FirstLegalChooser(),
+                                    roller=RandomRoller(seed=2), max_turns=2,
+                                    stalemate_after=400)
+    many, many_written = _in_calls(_harmless(), FirstLegalChooser(),
+                                   roller=RandomRoller(seed=2), stop_after=1, max_turns=2,
+                                   stalemate_after=400)
+    assert one.ending is Ending.TURN_LIMIT
+    assert many.ending is Ending.TURN_LIMIT
+    assert _kinds(many_written) == _kinds(one_written)
+    assert many.encounter.sessions[0].timeline.turn == 3
+
+
+def test_a_fight_already_past_its_turn_limit_runs_no_further():
+    """A call that starts beyond the fight's limit concludes it before running a Phase."""
+    enc = _harmless()
+    enc = dataclasses.replace(enc, turn=5)
+    steps = []
+    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=2),
+                           after_phase=steps.append, on_unresolvable="skip", max_turns=4,
+                           stalemate_after=400)
+    assert result.ending is Ending.TURN_LIMIT and result.phases == 0
+    assert [p.actor_id for p in steps] == [None]
+
+
+def test_a_stalemate_counts_the_quiet_phases_on_the_log_not_in_the_call():
+    """Run a few steps per call: before, the count of quiet Phases began at nought in each call
+    and the fight never stalemated. Now it stalemates on the same event as one long run."""
+    one, one_written = _in_one_call(_setters(), _AlwaysSets(), roller=RandomRoller(seed=3),
+                                    max_turns=40, stalemate_after=6)
+    many, many_written = _in_calls(_setters(), _AlwaysSets(), roller=RandomRoller(seed=3),
+                                   stop_after=2, max_turns=40, stalemate_after=6)
+    assert one.ending is Ending.STALEMATE
+    assert many.ending is Ending.STALEMATE
+    assert _kinds(many_written) == _kinds(one_written)
+
+
+def test_quiet_phases_counts_the_phases_since_anything_happened():
+    result, _ = _in_one_call(_setters(), _AlwaysSets(), roller=RandomRoller(seed=3),
+                             max_turns=40, stalemate_after=6)
+    session = result.encounter.sessions[0]
+    log = session.event_log
+    # The fight ended on its sixth quiet Phase: the log's tail holds six Phases spent with
+    # nothing happening to anybody (the ending itself moves nobody).
+    assert quiet_phases(session) == 6
+    assert log[-1].kind == "SessionEnded"
+
+
+def test_a_phase_that_hurt_somebody_resets_the_count():
+    result, _ = _in_one_call(_setters(), FirstLegalChooser(), roller=RandomRoller(seed=2),
+                             max_turns=1, stalemate_after=400)
+    session = result.encounter.sessions[0]
+    last_hurt = max(i for i, e in enumerate(session.event_log)
+                    if e.kind == "VitalsChanged" and (e.stun or e.body))
+    spent_after = sum(1 for e in session.event_log[last_hurt + 1:] if e.kind == "PhaseSpent")
+    # The first PhaseSpent after the hurt ends the Phase that hurt somebody: not quiet.
+    assert quiet_phases(session) == max(0, spent_after - 1)
+
+
+def test_an_ask_fight_whose_turn_limit_the_gm_declined_runs_on_past_it():
+    """The same verdict is not asked again (`ending`), so the guard does not stop the run on
+    it: a GM who said "no" to the turn limit gets the fight back to run."""
+    first, _ = _in_one_call(_harmless(terms=ASK), FirstLegalChooser(),
+                            roller=RandomRoller(seed=2), max_turns=1, stalemate_after=400)
+    session = first.encounter.sessions[0]
+    assert open_proposal(session).ending == "turn_limit"
+    declined = answer_end(session, accept=False, gm_id="gm")
+    enc = dataclasses.replace(first.encounter, sessions=[declined])
+
+    steps = []
+
+    def three_steps(phase):
+        steps.append(phase)
+        if len(steps) >= 3:
+            raise _Stop
+
+    with pytest.raises(_Stop):
+        run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=2),
+                      after_phase=three_steps, on_unresolvable="skip", max_turns=1,
+                      stalemate_after=400)
+    assert all(p.actor_id is not None for p in steps)
+    assert ended(steps[-1].session) is None

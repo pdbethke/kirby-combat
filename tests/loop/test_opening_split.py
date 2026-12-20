@@ -334,7 +334,7 @@ def test_an_ended_fight_poses_no_opening_and_emits_nothing():
     from kirby_combat.ending import call_fight
 
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
-    enc = replace(enc, sessions=[call_fight(enc.sessions[0], gm_id="gm")])
+    enc = replace(enc, sessions=[call_fight(enc.sessions[0], gm_id="gm", reason="a test call")])
     seat = _States({("merrick", "kmp"): "bolt@60"})
     out = run_phase(enc, seat, roller=_roller())
     assert out.actor_id is None and out.events == []

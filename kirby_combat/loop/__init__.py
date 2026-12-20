@@ -32,7 +32,7 @@ from kirby_combat.loop.run import (
     next_actor_id, nothing_after_phase, pending_openings, resolve_next_actor,
     run_encounter, run_phase,
 )
-from kirby_combat.loop.progress import something_happened
+from kirby_combat.loop.progress import quiet_phases, something_happened
 from kirby_combat.loop.tape import AnswerTape, TapeDiverged, TapedAnswer, question_of
 from kirby_combat.loop.capture import capture_question, capture_situation
 from kirby_combat.roster import (
@@ -49,7 +49,7 @@ __all__ = [
     "EncounterResult", "NoOpeningSplit", "PhaseResult", "StopCondition",
     "TurnResult", "pending_openings",
     "check_fight_ready", "next_actor_id", "resolve_next_actor", "run_encounter", "run_phase",
-    "nothing_after_phase", "something_happened",
+    "nothing_after_phase", "quiet_phases", "something_happened",
     "Roster", "Verdict", "LastSideStanding",
     "AmbiguousSides", "UnexpectedSide",
     "AnswerTape", "TapeDiverged", "TapedAnswer", "question_of",

@@ -297,11 +297,13 @@ def state_terms(session: "CombatSession", terms: FightTerms) -> "CombatSession":
 
 
 def end_fight(session: "CombatSession", ending: Ending, winner: str | None,
-              *, author) -> "CombatSession":
-    """Append ``SessionEnded``. Refused if the fight has already ended."""
+              *, author, reason: str | None) -> "CombatSession":
+    """Append ``SessionEnded``. Refused if the fight has already ended.
+    ``reason`` is a called fight's (`call_fight` states it), None for an
+    end nobody called; stated by every caller, never assumed."""
     from kirby_combat.session.events import SessionEnded
     return _append(session, SessionEnded, author=author,
-                   ending=Ending(ending).value, winner=winner)
+                   ending=Ending(ending).value, winner=winner, reason=reason)
 
 
 def propose_end(session: "CombatSession", ending: Ending,
@@ -321,7 +323,7 @@ def conclude(session: "CombatSession", ending: Ending,
         return session
     if terms_of(session).end_mode is EndMode.AUTO_STOP:
         return end_fight(session, ending, verdict_winner,
-                         author=make_author_engine())
+                         author=make_author_engine(), reason=None)
     if (Ending(ending).value, verdict_winner) in declined_verdicts(session):
         return session
     return propose_end(session, ending, verdict_winner)
@@ -342,16 +344,24 @@ def answer_end(session: "CombatSession", *, accept: bool,
     author = make_author_gm(gm_id)
     if accept:
         return end_fight(session, Ending(proposal.ending), proposal.winner,
-                         author=author)
+                         author=author, reason=None)
     return _append(session, EndDeclined, author=author,
                    ending=proposal.ending, winner=proposal.winner)
 
 
-def call_fight(session: "CombatSession", *, gm_id: str) -> "CombatSession":
+def call_fight(session: "CombatSession", *, gm_id: str, reason: str) -> "CombatSession":
     """The GM ends the fight now, whatever its terms (a surrender, the
-    police arrive). Closes any open proposal."""
+    police arrive). Closes any open proposal.
+
+    ``reason`` is required and carried on ``SessionEnded``: a called fight's
+    record says why it was called, which no stop condition can (plan 3
+    Task 13, ruling N3). A blank one is refused."""
     from kirby_combat.session.events import make_author_gm
-    return end_fight(session, Ending.CALLED, None, author=make_author_gm(gm_id))
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError(f"session {session.id!r}: calling a fight needs the GM's reason, "
+                         f"not {reason!r}")
+    return end_fight(session, Ending.CALLED, None, author=make_author_gm(gm_id),
+                     reason=reason)
 
 
 def verdict_of(session: "CombatSession") -> Verdict:

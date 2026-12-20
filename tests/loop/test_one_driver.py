@@ -211,7 +211,7 @@ def test_an_ask_fight_decided_has_no_ending_until_the_gm_answers():
 
 def test_a_fight_the_gm_called_reports_called():
     enc = _duel()
-    called = call_fight(enc.sessions[0], gm_id="gm")
+    called = call_fight(enc.sessions[0], gm_id="gm", reason="a test call")
     enc = dataclasses.replace(enc, sessions=[called])
     result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
                            after_phase=nothing_after_phase, max_turns=10)

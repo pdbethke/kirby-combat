@@ -5740,7 +5740,7 @@
       "additionalProperties": false,
       "properties": {
         "__format__": {
-          "const": 1,
+          "const": 2,
           "type": "integer"
         },
         "__type__": {
@@ -5765,6 +5765,16 @@
             "SessionEnded"
           ],
           "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "sequence": {
           "type": "integer"
@@ -5797,7 +5807,8 @@
         "author",
         "kind",
         "ending",
-        "winner"
+        "winner",
+        "reason"
       ],
       "title": "SessionEnded",
       "type": "object"

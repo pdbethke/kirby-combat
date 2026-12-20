@@ -178,7 +178,7 @@ def test_answering_with_no_question_open_is_refused():
 
 @pytest.mark.parametrize("mode", [EndMode.ASK, EndMode.AUTO_STOP])
 def test_the_gm_can_call_a_fight_at_any_time(mode):
-    done = call_fight(_open(mode).sessions[0], gm_id=GM)
+    done = call_fight(_open(mode).sessions[0], gm_id=GM, reason="a test call")
     end = ended(done)
     assert end.ending == Ending.CALLED and end.winner is None
     assert end.author.type == "gm"
@@ -186,16 +186,53 @@ def test_the_gm_can_call_a_fight_at_any_time(mode):
 
 def test_calling_a_fight_closes_an_open_question():
     asked = _step(_decided(EndMode.ASK))
-    done = call_fight(asked.session, gm_id=GM)
+    done = call_fight(asked.session, gm_id=GM, reason="a test call")
     assert ended(done).ending == Ending.CALLED
     with pytest.raises(ValueError, match="already ended"):
         answer_end(done, accept=True, gm_id=GM)
 
 
+def test_a_called_fight_carries_the_gms_reason_on_its_end():
+    """Plan 3 Task 13, ruling N3: why the GM called it is part of the record."""
+    done = call_fight(_open(EndMode.AUTO_STOP).sessions[0], gm_id=GM,
+                      reason="the police arrive")
+    assert ended(done).reason == "the police arrive"
+
+
+@pytest.mark.parametrize("reason", ["", "   "])
+def test_a_call_with_no_reason_is_refused(reason):
+    with pytest.raises(ValueError, match="reason"):
+        call_fight(_open(EndMode.AUTO_STOP).sessions[0], gm_id=GM, reason=reason)
+
+
+def test_the_reason_is_a_required_argument():
+    with pytest.raises(TypeError, match="reason"):
+        call_fight(_open(EndMode.AUTO_STOP).sessions[0], gm_id=GM)
+
+
+def test_an_end_nobody_called_has_no_reason():
+    done = _step(_decided(EndMode.AUTO_STOP)).session
+    assert ended(done).ending == Ending.DECIDED and ended(done).reason is None
+
+
+def test_a_session_ended_row_from_before_reasons_reads_as_none():
+    """SessionEnded format 1 -> 2 gains ``reason``: no end before it recorded one."""
+    from kirby_combat.serialization import from_dict, to_dict
+    from kirby_combat.session.events import SessionEnded
+
+    done = call_fight(_open(EndMode.AUTO_STOP).sessions[0], gm_id=GM, reason="a surrender")
+    row = to_dict(ended(done))
+    assert row["__format__"] == SessionEnded.FORMAT == 2
+    row = {k: v for k, v in row.items() if k != "reason"}
+    row["__format__"] = 1
+    assert from_dict(row).reason is None
+    assert from_dict(to_dict(ended(done))).reason == "a surrender"
+
+
 def test_a_fight_ends_once():
-    done = call_fight(_open(EndMode.ASK).sessions[0], gm_id=GM)
+    done = call_fight(_open(EndMode.ASK).sessions[0], gm_id=GM, reason="a test call")
     with pytest.raises(ValueError, match="already ended"):
-        call_fight(done, gm_id=GM)
+        call_fight(done, gm_id=GM, reason="a test call")
 
 
 # ---- stop kinds ----------------------------------------------------------

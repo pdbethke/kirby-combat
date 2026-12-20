@@ -100,7 +100,7 @@ def main() -> None:
           "the same verdict is not asked again.")
     assert again.kind != "end_question"
 
-    done = call_fight(again.session, gm_id=GM)
+    done = call_fight(again.session, gm_id=GM, reason="the police arrive")
     end = ended(done)
     print(f"     Later the GM calls it: {end.ending.upper()}, confirmed by "
           f"the {end.author.type} ({end.author.id}).")
