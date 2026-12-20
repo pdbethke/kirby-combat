@@ -25,8 +25,8 @@ from kirby_dice import RandomRoller
 from test_stalemate_guard import _AlwaysSets
 
 from kirby_combat.ending import (
-    EndMode,
     Ending,
+    EndMode,
     FightTerms,
     StopKind,
     answer_end,
@@ -61,21 +61,27 @@ def _in_calls(encounter, chooser, *, roller, stop_after, **guards):
     of every event written, in order."""
     written: list = []
     while True:
-        steps = []
-
-        def hook(phase):
-            written.extend(phase.events)
-            steps.append(phase)
-            # A step with no actor is the run's end (ended, or put to the GM): the call
-            # returns after it, so the caller's budget never stops one.
-            if phase.actor_id is not None and len(steps) >= stop_after:
-                raise _Stop
-
+        steps: list = []
         try:
-            return run_encounter(encounter, chooser, roller=roller, after_phase=hook,
+            return run_encounter(encounter, chooser, roller=roller,
+                                 after_phase=_budget(steps, written, stop_after),
                                  on_unresolvable="skip", **guards), written
         except _Stop:
             encounter = steps[-1].encounter
+
+
+def _budget(steps: list, written: list, stop_after: int):
+    """One call's hook: keeps what it wrote, and stops the call after ``stop_after`` steps. A
+    step with no actor is the run's end (ended, or put to the GM): the call returns after it, so
+    the caller's budget never stops one."""
+
+    def hook(phase):
+        written.extend(phase.events)
+        steps.append(phase)
+        if phase.actor_id is not None and len(steps) >= stop_after:
+            raise _Stop
+
+    return hook
 
 
 def _in_one_call(encounter, chooser, *, roller, **guards):
@@ -220,8 +226,8 @@ def test_a_fight_with_a_man_down_stalemates_on_the_live_mens_phases():
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=23),
                        fighter("b", side=Side.named("y"), dex=18),
                        fighter("c", side=Side.named("x"), stun=-60))
-    result, written = _in_one_call(enc, _AlwaysSets(), roller=RandomRoller(seed=3),
-                                   max_turns=40, stalemate_after=6)
+    result, _ = _in_one_call(enc, _AlwaysSets(), roller=RandomRoller(seed=3),
+                             max_turns=40, stalemate_after=6)
     assert result.ending is Ending.STALEMATE
     log = result.encounter.sessions[0].event_log
     last_moved = max((i for i, e in enumerate(log) if _moved(e)), default=-1)
