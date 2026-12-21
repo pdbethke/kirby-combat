@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.51.0 — 2026-12-19
+## 0.51.0 — unreleased (built 2026-12-19 to 2026-12-21, kirby-api lift plan 3, branch `lift/3-fights`)
 
 **What kirby-api's fight harness had to invent now lives in the engine, and there is one fight driver.** kirby-api lift plan 3 (fights), Tasks 2 and 3. A service steps a fight one Phase at a time, pauses on a player's question, resumes it with the same dice, and drives a whole run, all through the engine.
 
@@ -29,6 +29,10 @@
 - On the import surface: `FightGuards`, `run_guarded_phase`, `capture_situation`, `capture_question`, `AnswerTape`, `TapedAnswer`, `TapeDiverged`, the split view names, `nothing_after_phase`, `something_happened`, `quiet_phases`, `hero_combatant_from_build_doc`. Worked examples: `examples/a_paused_question.py` (now building Merrick through `hero_combatant_from_build_doc`) and `examples/a_phase_written_down.py` (a hook counting steps with `something_happened`).
 - On the import surface: `GearEconomy` and `Doubling`, the types of `FightTerms.gear` and `FightTerms.doubling` (kirby-cost's own classes, re-exported from `kirby_combat` and `kirby_combat.ending`), so a consumer that may not import kirby-cost (kirby-campaign's log) names the same class.
 - **`SessionStatus`** (`session.combat_session`): a StrEnum of the engine's four session statuses (`setup`, `active`, `paused`, `ended`). `CombatSession.status` is that type; a stored plain string is read back as its member and any other value is refused by name. It compares equal to, and serializes as, the plain string, so stored logs and replay are unchanged. `to_dict` now writes any Enum as its plain value before treating it as a str or int. On the import surface, with `Reaction` (`loop.reactions`) and `OutOfTurnReason` (`loop.chooser`), the vocabularies a store CHECKs its columns from.
+
+### Known, not changed in 0.51.0
+- `run_encounter` still declares `max_turns=20`, `stalemate_after=40` and `on_unresolvable="raise"` as defaults (they predate this release; a defect by the no-defaults rule). The campaign service states every one.
+- `run_phase` stays on the import surface and reads no guards. A consumer that drives a real fight one Phase at a time must call `run_guarded_phase`; `run_phase` with a stored fight plays past its `max_turns`.
 
 ## 0.50.0 — 2026-12-18
 
