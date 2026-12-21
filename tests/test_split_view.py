@@ -33,7 +33,7 @@ from kirby_combat.framework import (
     split_view,
 )
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import capture_situation, validate_choice
+from kirby_combat.loop import FightGuards, capture_situation, validate_choice
 from kirby_combat.loop.chooser import complete_choice
 from kirby_combat.side import Side
 from tests.corpus import require_authored
@@ -68,7 +68,8 @@ def _opening():
                     side=Side.named("heroes"))
     bokor = replace(HeroCombatant.from_build(require_authored("Bokor"), id="bokor"),
                     side=Side.named("villains"))
-    situation = capture_situation(encounter_of(ravel, bokor), roller=RandomRoller(seed=10))
+    situation = capture_situation(encounter_of(ravel, bokor), roller=RandomRoller(seed=10),
+                                  guards=FightGuards(max_turns=20, stalemate_after=40))
     assert situation is not None and situation.opening
     [offer] = situation.menu
     return offer

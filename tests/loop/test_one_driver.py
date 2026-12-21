@@ -186,9 +186,14 @@ def test_the_turn_guard_ends_an_auto_stop_fight_at_the_turn_limit():
     result = run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
                            after_phase=hook, on_unresolvable="skip", max_turns=2)
     assert result.ending is Ending.TURN_LIMIT and result.winner is None
-    # The guard's conclusion is a step the hook hears, like any other end.
+    # The guard's conclusion is a step the hook hears, like any other end. It
+    # finishes the last Turn (its Post-Segment 12 and the advance) and plays
+    # nothing of the next: no acting order, no Phase (plan 3 Task 19a).
     last = hook.calls[-1][0]
-    assert last.actor_id is None and [e.kind for e in last.events] == ["SessionEnded"]
+    kinds = [e.kind for e in last.events]
+    assert last.actor_id is None and kinds[-1] == "SessionEnded", kinds
+    assert "SegmentAdvanced" in kinds
+    assert not {"ActingOrderResolved", "PhaseSpent"} & set(kinds), kinds
 
 
 def test_an_ask_fight_at_the_turn_guard_has_no_ending_yet():
@@ -198,7 +203,9 @@ def test_an_ask_fight_at_the_turn_guard_has_no_ending_yet():
                            on_unresolvable="skip", max_turns=2)
     assert result.complete is False and result.ending is None
     assert open_proposal(result.encounter.sessions[0]).ending == "turn_limit"
-    assert [e.kind for e in hook.calls[-1][0].events] == ["EndProposed"]
+    kinds = [e.kind for e in hook.calls[-1][0].events]
+    assert kinds[-1] == "EndProposed", kinds
+    assert not {"ActingOrderResolved", "PhaseSpent"} & set(kinds), kinds
 
 
 def test_an_ask_fight_decided_has_no_ending_until_the_gm_answers():
@@ -233,12 +240,15 @@ def test_the_turn_guard_does_not_split_a_decision_from_its_end():
 
     kirby-api's `/run` took the one more step for this (api44 review I6);
     the engine's own loop did not, and called such a fight a TURN_LIMIT with
-    no winner while its stop condition said it was won. Seed 4, one Turn,
-    was measured to land the decision on the Turn the guard trips."""
+    no winner while its stop condition said it was won. Seed 1, one Turn,
+    was measured to land the decision on the last allowed Turn (Turn 1,
+    Segment 12). (Seed 4, measured first, decided it in the first Phase of
+    Turn 2, which the guard played before plan 3 Task 19a and no longer
+    does.)"""
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=23, dice=12),
                        fighter("b", side=Side.named("y"), dex=18, dice=12))
     hook = Recorder()
-    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=4),
+    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=1),
                            after_phase=hook, on_unresolvable="skip", max_turns=1)
     session = result.encounter.sessions[0]
     assert verdict_of(session).over
@@ -256,7 +266,7 @@ def test_loop_terms_are_auto_stop():
 def test_an_ask_fight_decided_on_the_last_allowed_turn_puts_the_decision_to_the_gm():
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=23, dice=12),
                        fighter("b", side=Side.named("y"), dex=18, dice=12), terms=ASK)
-    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=4),
+    result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=1),
                            after_phase=nothing_after_phase, on_unresolvable="skip",
                            max_turns=1)
     session = result.encounter.sessions[0]

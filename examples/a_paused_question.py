@@ -38,9 +38,11 @@ from kirby_combat.ending import EndMode, FightTerms, StopKind, state_terms
 from kirby_combat.framework import split_view
 from kirby_combat.loop import (
     AnswerTape,
+    FightGuards,
     TapedAnswer,
     capture_question,
     capture_situation,
+    run_guarded_phase,
     run_phase,
 )
 from kirby_combat.loop.chooser import OutOfTurnReason
@@ -55,6 +57,8 @@ from kirby_combat.template import CombatTemplate
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING, end_mode=EndMode.AUTO_STOP,
                    gear=GearEconomy.POINTS, real_objects=False,
                    doubling=Doubling.STRENGTH)
+#: Its guards, stated too: the page and the replay are the guarded step's.
+GUARDS = FightGuards(max_turns=20, stalemate_after=40)
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
 
 
@@ -121,7 +125,7 @@ def main() -> None:
                           on_unresolvable="raise").encounter
 
     rule("1. The page before the Phase")
-    page = capture_situation(encounter, roller=RandomRoller(seed=4))
+    page = capture_situation(encounter, roller=RandomRoller(seed=4), guards=GUARDS)
     print(f"\n  {page.actor.id}'s Phase; Ana's Held Action question on the way was "
           f"passed with keep_holding.")
     print(f"  offers: {', '.join(o.action_id for o in page.menu[:4])}, ...")
@@ -131,21 +135,24 @@ def main() -> None:
     rule("2. Paused on Ana's Abort, then run again")
     tape = AnswerTape(Seat(answers_abort=False), replay=[])
     try:
-        run_phase(encounter, tape, roller=RandomRoller(seed=4), on_unresolvable="raise")
+        run_guarded_phase(encounter, tape, roller=RandomRoller(seed=4), guards=GUARDS,
+                          on_unresolvable="raise", campaign=None)
     except NotHere:
         pass
     assert len(encounter.sessions[0].event_log) == log, "a paused Phase wrote something"
     print(f"\n  on the tape: {[(a.combatant_id, a.action_id) for a in tape.answers]}")
-    question = capture_question(encounter, tape.answers, roller=RandomRoller(seed=4))
+    question = capture_question(encounter, tape.answers, roller=RandomRoller(seed=4),
+                                guards=GUARDS)
     print(f"  the live question: {question.actor.id}, "
           f"{question.out_of_turn.reason.value}: "
           f"{[o.action_id for o in question.menu]}")
     resumed = AnswerTape(Seat(answers_abort=False), replay=[
         *tape.answers, TapedAnswer("ana", OutOfTurnReason.ABORT, "no_abort")])
-    result = run_phase(encounter, resumed, roller=RandomRoller(seed=4),
-                       on_unresolvable="raise")
-    uninterrupted = run_phase(encounter, Seat(answers_abort=True),
-                              roller=RandomRoller(seed=4), on_unresolvable="raise")
+    result = run_guarded_phase(encounter, resumed, roller=RandomRoller(seed=4), guards=GUARDS,
+                               on_unresolvable="raise", campaign=None)
+    uninterrupted = run_guarded_phase(encounter, Seat(answers_abort=True),
+                                      roller=RandomRoller(seed=4), guards=GUARDS,
+                                      on_unresolvable="raise", campaign=None)
     assert resumed.unplayed == 0
     assert ([e.kind for e in result.events]
             == [e.kind for e in uninterrupted.events])
@@ -158,7 +165,7 @@ def main() -> None:
         print("  Set KIRBY_COST_HDT to a .hdt file to run this part. Skipped.")
         return
     page = capture_situation(_encounter(_merrick(), _man("bo", side=VILLAINS, dex=10)),
-                             roller=RandomRoller(seed=1))
+                             roller=RandomRoller(seed=1), guards=GUARDS)
     assert page.opening
     view = split_view(page.menu[0])
     print(f"\n  reserve {view.reserve}")

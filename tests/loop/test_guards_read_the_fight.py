@@ -147,14 +147,22 @@ def test_quiet_phases_counts_the_phases_since_anything_happened():
 
 
 def test_a_phase_that_hurt_somebody_resets_the_count():
-    result, _ = _in_one_call(_setters(), FirstLegalChooser(), roller=RandomRoller(seed=2),
-                             max_turns=1, stalemate_after=400)
-    session = result.encounter.sessions[0]
-    last_hurt = max(i for i, e in enumerate(session.event_log)
-                    if e.kind == "VitalsChanged" and (e.stun or e.body))
-    spent_after = sum(1 for e in session.event_log[last_hurt + 1:] if e.kind == "PhaseSpent")
-    # The first PhaseSpent after the hurt ends the Phase that hurt somebody: not quiet.
-    assert quiet_phases(session) == max(0, spent_after - 1)
+    """Read after each step: the step whose Phase hurt somebody leaves no quiet Phase on the
+    log's tail. (This read the count once, at the end of a one-Turn run, and counted the
+    PhaseSpent events after the hurt. Since plan 3 Task 19a the run stops at the end of its last
+    Turn, whose Post-Segment 12 Recovery is itself progress, so the end of the run no longer
+    shows the count the hurt left.)"""
+    after_hurt: list[int] = []
+
+    def hook(phase):
+        if phase.actor_id is not None and any(
+                e.kind == "VitalsChanged" and (e.stun or e.body) for e in phase.events):
+            after_hurt.append(quiet_phases(phase.session))
+
+    run_encounter(_setters(), FirstLegalChooser(), roller=RandomRoller(seed=2),
+                  after_phase=hook, on_unresolvable="skip", max_turns=1, stalemate_after=400)
+    assert after_hurt, "nobody was hurt"
+    assert all(count == 0 for count in after_hurt), after_hurt
 
 
 def test_an_ask_fight_whose_turn_limit_the_gm_declined_runs_on_past_it():

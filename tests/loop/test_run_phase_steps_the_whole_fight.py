@@ -208,8 +208,10 @@ def test_run_encounter_holds_no_advance_of_its_own():
 
     assert "run_segment" not in called
     assert "advance_segment" not in called
+    # The one door, with the fight's guards (`run_guarded_phase` is `run_phase`'s
+    # body with them, plan 3 Task 19a).
     assert any(
-        isinstance(node, ast.Call) and getattr(node.func, "id", "") == "run_phase"
+        isinstance(node, ast.Call) and getattr(node.func, "id", "") == "run_guarded_phase"
         for node in ast.walk(body)
     ), "and it does step the fight through the one door"
 

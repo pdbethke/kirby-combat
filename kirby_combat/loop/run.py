@@ -145,6 +145,36 @@ def pending_openings(session: "CombatSession") -> list[tuple[str, str]]:
     return out
 
 
+@dataclass(frozen=True)
+class FightGuards:
+    """A fight's two guards, stated by whoever made the fight (its terms).
+
+    ``max_turns`` is the last Turn the fight may play, by its own Turn
+    number; ``stalemate_after`` is how many quiet Phases on its log
+    (`progress.quiet_phases`) stalemate it. Guards, not rules: neither is
+    in the book, both stop a fight that would otherwise not stop.
+
+    ONE READING FOR EVERY DOOR (plan 3 Task 19a, finding F2). They were
+    read only inside `run_encounter`'s loop, so a fight stepped one Phase
+    at a time through `run_phase` (a player's fight) ignored both and
+    played Turn 4 of a three-Turn fight. `run_guarded_phase` is the step
+    with them, and `run_encounter` is a loop over it.
+
+    Both are required and must be positive: a guard of nought would end
+    every fight before its first Phase, which no caller means.
+    """
+
+    max_turns: int
+    stalemate_after: int
+
+    def __post_init__(self) -> None:
+        for name in ("max_turns", "stalemate_after"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"FightGuards.{name} must be a whole number of at least 1, "
+                                 f"got {value!r}")
+
+
 @dataclass
 class PhaseResult:
     """One combatant's Phase, and the fight it left behind.
@@ -173,6 +203,11 @@ class PhaseResult:
     #: Set when the chosen kind has no resolver and ``on_unresolvable="skip"``.
     skipped_kind: str | None = None
     notes: list[str] = field(default_factory=list)
+    #: The guard (`FightGuards`) that concluded the fight in this step:
+    #: ``Ending.STALEMATE`` or ``Ending.TURN_LIMIT``, the one that tripped,
+    #: even when the fight it stopped was concluded as decided. None for
+    #: every step a guard did not stop. ``notes`` then says what it read.
+    guard: "Ending | None" = None
 
     @property
     def session(self) -> "CombatSession":
@@ -470,6 +505,7 @@ def _with(encounter: "Encounter", session: "CombatSession") -> "Encounter":
 
 def _advance_to_an_actor(
     encounter: "Encounter", *, campaign, tie_roller, roller, template,
+    last_turn: int | None,
 ) -> tuple["Encounter", str | None]:
     """Find a Segment somebody can act in, advancing the clock to reach it.
 
@@ -499,8 +535,17 @@ def _advance_to_an_actor(
     in the session's log when it returns, and `run_phase` hands the whole
     tail of that log back. Nothing is collected here to be assembled into
     a second account of the same Phase.
+
+    ``last_turn`` is the turn guard's (`run_guarded_phase`; None when no
+    turn guard stands): once the advance has carried the fight past it ---
+    the Turn's Post-Segment 12 done, ``SegmentAdvanced`` written --- this
+    returns with ``actor_id=None`` before the next Turn's first Segment is
+    resolved, so nothing of a Turn the fight may not play happens (no
+    acting order, no Segment-start effects). The caller concludes it.
     """
     for _ in range(SEGMENTS_PER_TURN + 1):
+        if last_turn is not None and encounter.turn > last_turn:
+            return encounter, None
         session = encounter.sessions[0]
         if not session.timeline.acting_order:
             # NO SEGMENT WITHOUT EVERY OPENING STATED (6E1 p.402-404, spec
@@ -1082,6 +1127,12 @@ def run_phase(
 ) -> PhaseResult:
     """Step the WHOLE fight by one Phase --- the clock included.
 
+    WITHOUT THE FIGHT'S GUARDS. ``max_turns`` and ``stalemate_after`` are
+    not read here: a consumer that drives a fight with guards steps it
+    through `run_guarded_phase` (or runs it with `run_encounter`, a loop
+    over that), which is this step with them. Everything below holds for
+    both.
+
     THE ONE STEP DOOR. This used to take a session and stop dead at the
     end of a Segment: once the order was spent it returned
     ``actor_id=None`` for ever, and only ``Encounter.run_segment`` /
@@ -1134,6 +1185,59 @@ def run_phase(
     still filling --- 52 kinds are enumerable and 4 are resolvable today.
     A skip is never silent.
     """
+    return _step(encounter, chooser, roller=roller, on_unresolvable=on_unresolvable,
+                 campaign=campaign, guards=None)
+
+
+def run_guarded_phase(
+    encounter: "Encounter",
+    chooser: Chooser,
+    *,
+    roller,
+    guards: FightGuards,
+    on_unresolvable: str,
+    campaign: Any,
+) -> PhaseResult:
+    """`run_phase` with the fight's guards: the step a consumer that drives a
+    fight one Phase at a time takes, and the step `run_encounter` loops over.
+
+    THE GUARDS ARE READ OFF THE FIGHT, after the end of the fight is asked
+    (an ended fight, an open question to the GM and a decided fight are
+    answered first, as in `run_phase`) and before anything moves:
+    ``stalemate_after`` against the quiet Phases on its log, ``max_turns``
+    against its own Turn number. The turn guard is read AGAIN as the clock
+    moves to the next actor: the step that finishes the last allowed Turn
+    (its Post-Segment 12 included) stops the clock there, before the next
+    Turn's first Segment is resolved, and concludes the fight. So nothing
+    of a Turn past ``max_turns`` happens: no acting order, no Segment-start
+    effects, no Phase. (Read only before the step, the run played the first
+    Phase of the next Turn and stopped after it.)
+
+    When one trips, the fight is concluded by its terms with the guard's
+    `Ending` (an auto-stop fight ends; an ask fight puts it to the GM) and
+    the step answers with no actor: ``kind`` "ended" or "end_question",
+    ``guard`` the guard that tripped, ``events`` everything it wrote (the
+    clock's included). The turn guard does not split a decision from its
+    end: a fight already decided is concluded as decided. A guard the GM has
+    declined does not stop the fight again. Every argument is required (no
+    defaults); see `run_phase` for the rest.
+    """
+    if not isinstance(guards, FightGuards):
+        raise TypeError(f"guards must be FightGuards, got {type(guards).__name__}")
+    return _step(encounter, chooser, roller=roller, on_unresolvable=on_unresolvable,
+                 campaign=campaign, guards=guards)
+
+
+def _step(
+    encounter: "Encounter",
+    chooser: Chooser,
+    *,
+    roller,
+    on_unresolvable: str,
+    campaign: Any,
+    guards: FightGuards | None,
+) -> PhaseResult:
+    """`run_phase` (``guards`` None) and `run_guarded_phase`: one body."""
     _require_one_fight(encounter)
     if on_unresolvable not in ("raise", "skip"):
         raise ValueError(f"on_unresolvable must be 'raise' or 'skip', got {on_unresolvable!r}")
@@ -1173,6 +1277,12 @@ def run_phase(
     if ending is not None:
         return ending
 
+    # THE FIGHT'S GUARDS, BEFORE ANYTHING MOVES (`run_guarded_phase`).
+    if guards is not None:
+        stopped = _guard_stop(encounter, guards, log_before, stalemate=True)
+        if stopped is not None:
+            return stopped
+
     # THE OPENING SPLITS, BEFORE THE CLOCK MOVES (6E1 p.402-404; spec §5.2,
     # decision 7). One per call, so a seat that cannot answer now (a player:
     # kirby-ai's NoChoice, which kirby-api turns into a paused question)
@@ -1184,10 +1294,22 @@ def run_phase(
                              template=template, roller=roller,
                              log_before=log_before)
 
+    from kirby_combat.ending import Ending
+
     encounter, actor_id = _advance_to_an_actor(
         encounter, campaign=campaign, tie_roller=tie_roller, roller=roller,
         template=template,
+        last_turn=(guards.max_turns if guards is not None
+                   and _guard_stands(encounter.sessions[0], Ending.TURN_LIMIT) else None),
     )
+    # THE TURN GUARD AGAIN, NOW THE CLOCK HAS MOVED: the advance may have
+    # carried the fight to the end of its last Turn (it stops there, before
+    # the next Turn's first Segment is resolved). Concluded here, before
+    # anybody acts in a Turn the fight may not play.
+    if guards is not None:
+        stopped = _guard_stop(encounter, guards, log_before, stalemate=False)
+        if stopped is not None:
+            return stopped
     session = encounter.sessions[0]
     # THE LEADERS ARE NAMED BEFORE ANYBODY ACTS, and again if the clock's own
     # events (bleeding) downed one: `name_leaders` writes only what changed.
@@ -1720,14 +1842,11 @@ def run_encounter(
     ``after_phase`` is REQUIRED; a caller with nothing to do passes
     `nothing_after_phase`. It is called with a `PhaseResult`, exactly:
 
-      - once after every `run_phase` call the run makes: each Phase, each
-        opening split (``kind`` "opening_split", not counted in
-        ``phases``), and the call that finds the fight over (``actor_id``
-        None, ``kind`` "ended" or "end_question");
-      - once more when a guard (stalemate or turn limit) concludes the
-        fight, with the events that conclusion wrote (``actor_id`` None,
-        ``kind`` "ended" or "end_question"); not called for a conclusion
-        that wrote nothing.
+      - once after every `run_guarded_phase` call the run makes: each
+        Phase, each opening split (``kind`` "opening_split", not counted in
+        ``phases``), and the call that finds the fight over or concludes it
+        by a guard (``actor_id`` None, ``kind`` "ended" or "end_question";
+        ``guard`` set when a guard concluded it, with what that wrote).
 
     Each call comes after that step's events are in the log and before the
     next step begins, so the events handed to it, in order, are every event
@@ -1746,8 +1865,11 @@ def run_encounter(
     may play (its own Turn number), and ``stalemate_after`` is compared
     with the quiet Phases on its log (`progress.quiet_phases`). So a fight
     driven in many calls, each stopped from the caller's hook, ends exactly
-    where the same fight run in one call would. Once the GM has declined a
-    guard's ending, that guard no longer stops the run. When one trips, the fight is concluded by its terms with ``Ending.TURN_LIMIT`` /
+    where the same fight run in one call would, and a fight stepped one
+    Phase at a time through `run_guarded_phase` ends there too: this is a
+    loop over that step, so the guards have one reading. Once the GM has
+    declined a guard's ending, that guard no longer stops the run. When one
+    trips, the fight is concluded by its terms with ``Ending.TURN_LIMIT`` /
     ``Ending.STALEMATE``: an auto-stop fight ends; an ask fight puts it to
     the GM and returns ``complete=False`` awaiting the answer. The turn
     guard does not split a decision from its end: a fight its last allowed
@@ -1765,8 +1887,6 @@ def run_encounter(
     _require_one_fight(encounter)
     Roster(encounter.sessions[0]).validate(expected=expected_sides)
 
-    from kirby_combat.ending import Ending, ended, open_proposal
-
     check_fight_ready(encounter.sessions[0],  # before anything runs
                       template=encounter._resolve_template(campaign))
     skipped: dict[str, int] = {}
@@ -1779,7 +1899,10 @@ def run_encounter(
     # which is why `run_phase` stopped dead at the end of a Segment and a
     # consumer stepping by Phase could not finish a fight. All of that
     # lives in `run_phase` now; what is left here is what a DRIVER owns:
-    # how many Turns to allow, when to call a fight stalled, and who won.
+    # the loop, the counts and the result. The guards (how many Turns to
+    # allow, when to call a fight stalled) are the step's own
+    # (`run_guarded_phase`, plan 3 Task 19a), so a fight stepped one Phase
+    # at a time keeps them too.
     #
     # BOTH GUARDS READ THE FIGHT, NOT THIS CALL (plan 3 Task 13, rulings N1
     # and N2). A service drives one fight in many calls, stopping each from
@@ -1796,34 +1919,17 @@ def run_encounter(
     # and return, and a fight the GM wanted to go on could not be run. With
     # both guards declined, the caller's own budget (its hook) bounds a run.
     #
-    # THE GUARDS ARE CHECKED BEFORE EACH STEP, off the fight as it stands, so
-    # a caller that stopped a run from its hook and starts another meets the
+    # THE GUARDS ARE CHECKED IN EACH STEP, off the fight as it stands, so a
+    # caller that stopped a run from its hook and starts another meets the
     # same check at the same place the one long run would have. A fight
-    # already ended, or with its end put to the GM, is left to `run_phase`,
-    # which reports it (``actor_id`` None) as it always has.
+    # already ended, or with its end put to the GM, is reported by the step
+    # (``actor_id`` None) before any guard is read.
+    guards = FightGuards(max_turns=max_turns, stalemate_after=stalemate_after)
     while True:
-        session = encounter.sessions[0]
-        if ended(session) is None and open_proposal(session) is None:
-            # NOTHING HAPPENING TO ANYBODY. `max_turns` guards LENGTH and
-            # was the only guard there was, so a fight that had stopped
-            # progressing still ran to the end of it --- the O.K. Corral
-            # did 289 Phases of silence three separate ways in one
-            # afternoon. Progress is damage, movement, a status landing or
-            # a Presence effect; it is NOT "an action resolved", because
-            # Setting your aim for the two hundredth time resolves
-            # perfectly well. The predicate is public (`loop/progress.py`).
-            quiet = quiet_phases(session)
-            if quiet >= stalemate_after and _guard_stands(session, Ending.STALEMATE):
-                encounter, _ = _conclude_by_guard(encounter, Ending.STALEMATE, after_phase)
-                return _encounter_result(
-                    encounter, turns, phases, skipped,
-                    note=f"stalemate: nothing happened to anybody for {quiet} Phases")
-            if encounter.turn > max_turns and _guard_stands(session, Ending.TURN_LIMIT):
-                break
         start_turn = encounter.turn
 
-        phase = run_phase(
-            encounter, chooser, roller=roller,
+        phase = run_guarded_phase(
+            encounter, chooser, roller=roller, guards=guards,
             on_unresolvable=on_unresolvable, campaign=campaign,
         )
         encounter = phase.encounter
@@ -1831,8 +1937,11 @@ def run_encounter(
         after_phase(phase)
 
         if phase.actor_id is None:
-            # The end of the fight: ended, or a question to the GM.
-            return _encounter_result(encounter, turns, phases, skipped)
+            # The end of the fight: ended, or a question to the GM; by a
+            # guard, the note says which and what it read.
+            return _encounter_result(
+                encounter, turns, phases, skipped,
+                note=phase.notes[0] if phase.guard is not None and phase.notes else None)
         if phase.kind == OPENING_KIND:
             # An opening split is set-up, not a Phase (spec §5.2): not
             # counted, and not "nothing happened" for the stalemate guard.
@@ -1841,12 +1950,6 @@ def run_encounter(
         if phase.skipped_kind:
             skipped[phase.skipped_kind] = skipped.get(phase.skipped_kind, 0) + 1
         phases += 1
-
-    encounter, concluded = _conclude_by_guard(encounter, Ending.TURN_LIMIT, after_phase)
-    return _encounter_result(
-        encounter, turns, phases, skipped,
-        note=None if concluded is Ending.DECIDED
-        else f"reached the {max_turns}-Turn guard without a decision")
 
 
 def _guard_stands(session: CombatSession, ending: Ending) -> bool:
@@ -1857,41 +1960,58 @@ def _guard_stands(session: CombatSession, ending: Ending) -> bool:
     return (ending.value, None) not in declined_verdicts(session)
 
 
-def _conclude_by_guard(encounter: "Encounter", ending: "Ending",
-                       after_phase: Callable[[PhaseResult], None]
-                       ) -> "tuple[Encounter, Ending]":
-    """A guard tripped: conclude the fight by its terms, and report what
-    that wrote to ``after_phase`` as the run's last step. Returns the
-    encounter and the ending it was concluded with (ended, or put to the
-    GM).
+def _guard_stop(encounter: "Encounter", guards: FightGuards, log_before: int, *,
+                stalemate: bool) -> PhaseResult | None:
+    """The step that a tripped guard ends, or None to step on. The stalemate
+    guard is read only before the clock moves (``stalemate`` True): the
+    advance plays no Phase, so it cannot make a fight quieter. The turn guard
+    is read both times (`run_guarded_phase`)."""
+    from kirby_combat.ending import Ending
+
+    session = encounter.sessions[0]
+    if stalemate:
+        quiet = quiet_phases(session)
+        if quiet >= guards.stalemate_after and _guard_stands(session, Ending.STALEMATE):
+            return _conclude_by_guard(
+                encounter, Ending.STALEMATE, log_before,
+                note=f"stalemate: nothing happened to anybody for {quiet} Phases")
+    if encounter.turn > guards.max_turns and _guard_stands(session, Ending.TURN_LIMIT):
+        return _conclude_by_guard(
+            encounter, Ending.TURN_LIMIT, log_before,
+            note=f"reached the {guards.max_turns}-Turn guard without a decision")
+    return None
+
+
+def _conclude_by_guard(encounter: "Encounter", guard: "Ending", log_before: int, *,
+                       note: str) -> PhaseResult:
+    """A guard tripped: conclude the fight by its terms, and answer the step
+    with everything it wrote since ``log_before`` (the clock's included).
 
     THE TURN GUARD DOES NOT SPLIT A DECISION FROM ITS END. A Phase on the
-    last allowed Turn can decide the fight; `run_phase` would conclude it at
-    the start of the next step, which the guard never takes. It is
-    concluded here as `run_phase` concludes it (``Ending.DECIDED`` with the
-    verdict's winner, `_conclude_decided`), and as the guard's own ending
-    only when the GM has already declined that verdict. Before, such a
-    fight was called a turn limit nobody won."""
+    last allowed Turn can decide the fight, and the clock's own events
+    (bleeding) can decide it on the way to the next actor. It is concluded
+    here as `run_phase` concludes it (``Ending.DECIDED`` with the verdict's
+    winner, `_conclude_decided`), with no guard note, and as the guard's own
+    ending only when the GM has already declined that verdict."""
     from kirby_combat.ending import Ending, conclude, ended
 
     session = encounter.sessions[0]
-    log_before = len(session.event_log)
     after = session
-    if ending is Ending.TURN_LIMIT:
+    notes = [note]
+    if guard is Ending.TURN_LIMIT:
         decided = _conclude_decided(session)
         if decided is not None:
-            after, ending = decided, Ending.DECIDED
+            after, notes = decided, []
     if after is session:
-        after = conclude(session, ending, None)
+        after = conclude(session, guard, None)
     encounter = _with(encounter, after)
-    written = list(after.event_log[log_before:])
-    if written:
-        after_phase(PhaseResult(
-            encounter=encounter,
-            kind="ended" if ended(after) is not None else "end_question",
-            events=written,
-        ))
-    return encounter, ending
+    return PhaseResult(
+        encounter=encounter,
+        kind="ended" if ended(after) is not None else "end_question",
+        events=list(after.event_log[log_before:]),
+        notes=notes,
+        guard=guard,
+    )
 
 
 def _encounter_result(encounter: "Encounter", turns: int, phases: int,

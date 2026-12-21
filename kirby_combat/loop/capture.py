@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, Any
 
 from kirby_combat.loop import run as _run
 from kirby_combat.loop.chooser import OutOfTurnReason, PhaseSituation
+from kirby_combat.loop.run import FightGuards
 from kirby_combat.loop.tape import AnswerTape, TapedAnswer, TapeDiverged
 
 if TYPE_CHECKING:
@@ -91,7 +92,8 @@ class _QuestionCapture(_KeepsOrders):
         raise _Captured(situation)
 
 
-def capture_situation(encounter: Encounter, *, roller) -> PhaseSituation | None:
+def capture_situation(encounter: Encounter, *, roller,
+                      guards: FightGuards) -> PhaseSituation | None:
     """The actor's own page in the Phase `run_phase` would run next, without
     running it.
 
@@ -110,17 +112,21 @@ def capture_situation(encounter: Encounter, *, roller) -> PhaseSituation | None:
     ``roller`` is the step's dice: the same seed the next step will run with
     gives the page that step will present, because the acting order is rolled
     off the dice.
+
+    ``guards`` are the fight's (`FightGuards`): the page is the guarded
+    step's (`run_guarded_phase`), so a fight its guard ends offers nothing
+    (None), never a Phase in a Turn it may not play.
     """
     try:
-        _run.run_phase(encounter, _OwnPhaseCapture(), roller=roller,
-                       on_unresolvable="raise")
+        _run.run_guarded_phase(encounter, _OwnPhaseCapture(), roller=roller,
+                               guards=guards, on_unresolvable="raise", campaign=None)
     except _Captured as captured:
         return captured.situation
     return None
 
 
 def capture_question(encounter: Encounter, tape: Sequence[TapedAnswer], *,
-                     roller) -> PhaseSituation:
+                     roller, guards: FightGuards) -> PhaseSituation:
     """The situation of the question a paused Phase stopped on, as the engine
     builds it now, without answering it.
 
@@ -136,10 +142,14 @@ def capture_question(encounter: Encounter, tape: Sequence[TapedAnswer], *,
     way it is not the Phase that paused, and its menu is not the question's.
     Whether the question reached is the one the consumer stored is the
     consumer's check (`tape.question_of` reads the key).
+
+    ``guards`` are the fight's (`FightGuards`), as the answering step runs
+    with them (`run_guarded_phase`), so the replay is that step.
     """
     answering = AnswerTape(_QuestionCapture(), replay=tape)
     try:
-        _run.run_phase(encounter, answering, roller=roller, on_unresolvable="raise")
+        _run.run_guarded_phase(encounter, answering, roller=roller, guards=guards,
+                               on_unresolvable="raise", campaign=None)
     except _Captured as captured:
         return captured.situation
     raise TapeDiverged(

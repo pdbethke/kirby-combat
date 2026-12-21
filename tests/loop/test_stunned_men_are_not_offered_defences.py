@@ -83,8 +83,9 @@ def test_the_driver_asks_the_engine_whether_he_may_abort():
     from kirby_combat.loop import run
 
     # The menu is built by `_situation_for` since a man can be offered one
-    # outside his own Phase (a Held Action, 6E2 p.20); `run_phase` calls it.
+    # outside his own Phase (a Held Action, 6E2 p.20); the step calls it
+    # (`_step`, the body of `run_phase` and `run_guarded_phase`).
     source = inspect.getsource(run._situation_for)
-    assert "_situation_for(" in inspect.getsource(run.run_phase)
+    assert "_situation_for(" in inspect.getsource(run._step)
     assert "can_abort=" in source, "the driver does not answer the gate"
     assert "stunned_or_recovering_for" in inspect.getsource(run), source[:0]

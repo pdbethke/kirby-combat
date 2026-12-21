@@ -25,6 +25,7 @@ from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
 from kirby_combat.loop import (
     AnswerTape,
+    FightGuards,
     TapedAnswer,
     TapeDiverged,
     capture_question,
@@ -37,6 +38,9 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from tests.corpus import require_authored
 from tests.loop.conftest import encounter_of, fighter
+
+#: The fights here are short; their guards are stated, and far off.
+GUARDS = FightGuards(max_turns=20, stalemate_after=40)
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
 
@@ -100,7 +104,7 @@ def test_the_captured_page_is_the_one_the_next_phase_shows_its_seat():
     encounter = encounter_of(fighter("a", side=HEROES, dex=30),
                              fighter("b", side=VILLAINS, dex=10))
 
-    captured = capture_situation(encounter, roller=RandomRoller(seed=5))
+    captured = capture_situation(encounter, roller=RandomRoller(seed=5), guards=GUARDS)
 
     seat = Script()
     run_phase(encounter, seat, roller=RandomRoller(seed=5), on_unresolvable="raise")
@@ -114,7 +118,7 @@ def test_capture_writes_nothing():
     encounter = _held()
     before = _record(encounter)
 
-    capture_situation(encounter, roller=RandomRoller(seed=5))
+    capture_situation(encounter, roller=RandomRoller(seed=5), guards=GUARDS)
 
     assert _record(encounter) == before
 
@@ -126,7 +130,7 @@ def test_a_holders_question_on_the_way_is_passed_and_the_actor_is_captured():
     capture passes it with the engine's own ``keep_holding``."""
     encounter = _held()
 
-    captured = capture_situation(encounter, roller=RandomRoller(seed=4))
+    captured = capture_situation(encounter, roller=RandomRoller(seed=4), guards=GUARDS)
 
     assert captured is not None
     assert str(captured.actor.id) == "b"
@@ -147,7 +151,7 @@ def test_a_squad_leaders_orders_are_kept_standing_on_the_way():
         armed("b", bolt, side=HEROES, dex=29, squad="alpha"),
     )
 
-    captured = capture_situation(encounter, roller=RandomRoller(seed=2))
+    captured = capture_situation(encounter, roller=RandomRoller(seed=2), guards=GUARDS)
 
     assert captured is not None and str(captured.actor.id) == "l"
 
@@ -158,7 +162,7 @@ def test_the_opening_split_is_captured_as_a_one_offer_menu():
     set."""
     encounter = encounter_of(_hero("Ravel", HEROES), _hero("Bokor", VILLAINS))
 
-    captured = capture_situation(encounter, roller=RandomRoller(seed=10))
+    captured = capture_situation(encounter, roller=RandomRoller(seed=10), guards=GUARDS)
 
     assert captured is not None and captured.opening is True
     assert str(captured.actor.id) == "ravel"
@@ -173,7 +177,7 @@ def test_no_phase_to_offer_is_none():
     down = fighter("b", side=VILLAINS, dex=10, stun=-20)
     encounter = encounter_of(a, down)
 
-    assert capture_situation(encounter, roller=RandomRoller(seed=1)) is None
+    assert capture_situation(encounter, roller=RandomRoller(seed=1), guards=GUARDS) is None
 
 
 # --------------------------------------------------------------------------- capture_question
@@ -204,7 +208,8 @@ def test_the_question_a_phase_paused_on_is_captured_live():
     assert [(a.combatant_id, a.reason) for a in paused.answers] == [
         ("a", OutOfTurnReason.HELD_ACTION), ("b", None)]
 
-    situation = capture_question(encounter, paused.answers, roller=RandomRoller(seed=4))
+    situation = capture_question(encounter, paused.answers, roller=RandomRoller(seed=4),
+                                 guards=GUARDS)
 
     assert str(situation.actor.id) == "a"
     assert situation.out_of_turn.reason is OutOfTurnReason.ABORT
@@ -216,7 +221,8 @@ def test_a_question_with_nothing_on_the_tape_before_it_is_captured():
     encounter, paused = _paused_at_the_holders_question()
     assert paused.answers == []
 
-    situation = capture_question(encounter, paused.answers, roller=RandomRoller(seed=4))
+    situation = capture_question(encounter, paused.answers, roller=RandomRoller(seed=4),
+                                 guards=GUARDS)
 
     assert str(situation.actor.id) == "a"
     assert situation.out_of_turn.reason is OutOfTurnReason.HELD_ACTION
@@ -226,7 +232,7 @@ def test_capturing_a_question_writes_nothing():
     encounter, paused = _paused_at_the_abort()
     before = _record(encounter)
 
-    capture_question(encounter, paused.answers, roller=RandomRoller(seed=4))
+    capture_question(encounter, paused.answers, roller=RandomRoller(seed=4), guards=GUARDS)
 
     assert _record(encounter) == before
 
@@ -238,7 +244,7 @@ def test_a_replay_that_ends_without_asking_is_a_divergence():
     whole = [*paused.answers, TapedAnswer("a", OutOfTurnReason.ABORT, "no_abort")]
 
     with pytest.raises(TapeDiverged, match="without asking"):
-        capture_question(encounter, whole, roller=RandomRoller(seed=4))
+        capture_question(encounter, whole, roller=RandomRoller(seed=4), guards=GUARDS)
 
 
 def test_a_replay_asked_something_else_is_a_divergence():
@@ -246,7 +252,7 @@ def test_a_replay_asked_something_else_is_a_divergence():
     wrong = [TapedAnswer("b", None, "attack:a:b-eb")]
 
     with pytest.raises(TapeDiverged):
-        capture_question(encounter, wrong, roller=RandomRoller(seed=4))
+        capture_question(encounter, wrong, roller=RandomRoller(seed=4), guards=GUARDS)
 
 
 def test_a_question_paused_in_a_squad_leaders_phase_is_read():
@@ -266,7 +272,8 @@ def test_a_question_paused_in_a_squad_leaders_phase_is_read():
     with pytest.raises(Unanswered):
         run_phase(encounter, tape, roller=RandomRoller(seed=2), on_unresolvable="raise")
 
-    situation = capture_question(encounter, tape.answers, roller=RandomRoller(seed=2))
+    situation = capture_question(encounter, tape.answers, roller=RandomRoller(seed=2),
+                                 guards=GUARDS)
 
     assert str(situation.actor.id) == "her"
     assert situation.out_of_turn.reason is OutOfTurnReason.ABORT

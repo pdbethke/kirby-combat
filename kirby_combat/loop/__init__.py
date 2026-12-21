@@ -28,9 +28,9 @@ from kirby_combat.loop.registry import (
     ResolvedAction, UnresolvableAction, registered_kinds, resolve_chosen, resolves,
 )
 from kirby_combat.loop.run import (
-    EncounterResult, NoOpeningSplit, PhaseResult, TurnResult, check_fight_ready,
+    EncounterResult, FightGuards, NoOpeningSplit, PhaseResult, TurnResult, check_fight_ready,
     next_actor_id, nothing_after_phase, pending_openings, resolve_next_actor,
-    run_encounter, run_phase,
+    run_encounter, run_guarded_phase, run_phase,
 )
 from kirby_combat.loop.progress import quiet_phases, something_happened
 from kirby_combat.loop.tape import AnswerTape, TapeDiverged, TapedAnswer, question_of
@@ -49,6 +49,7 @@ __all__ = [
     "EncounterResult", "NoOpeningSplit", "PhaseResult", "StopCondition",
     "TurnResult", "pending_openings",
     "check_fight_ready", "next_actor_id", "resolve_next_actor", "run_encounter", "run_phase",
+    "FightGuards", "run_guarded_phase",
     "nothing_after_phase", "quiet_phases", "something_happened",
     "Roster", "Verdict", "LastSideStanding",
     "AmbiguousSides", "UnexpectedSide",

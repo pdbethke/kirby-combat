@@ -294,7 +294,7 @@ def test_no_segment_begins_with_an_opening_pending():
     template = enc._resolve_template(None)
     with pytest.raises(NoOpeningSplit):
         _advance_to_an_actor(enc, campaign=None, tie_roller=lambda: [3, 3, 3],
-                             roller=_roller(), template=template)
+                             roller=_roller(), template=template, last_turn=None)
 
 
 def test_open_with_states_the_split_for_a_test():

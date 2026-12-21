@@ -218,6 +218,32 @@ class PhaseSituation:
         return [a.action_id for a in self.menu]
 
     @property
+    def declarable_ids(self) -> list[str]:
+        """Every id a declaration may name as it stands, in menu order: each
+        offer that names no choice, and each answer the engine suggests for
+        one that does (a split's presets, `framework.split_view`).
+
+        ``action_ids`` lists the menu's offers, and an offer carrying a
+        choice is a door, not an answer: `validate_choice` refuses its bare
+        id and takes only a completion. A consumer that served ``action_ids``
+        as "what you may declare" served ids the engine refuses (plan 3 Task
+        19a, finding O4). A choice with no suggested answers (a Variable
+        Effect's characteristics, `adjustments.CharacteristicChoice`) has
+        none here: it is answered by completing its offer (`complete_choice`).
+        """
+        from kirby_combat.framework import split_view
+
+        out: list[str] = []
+        for offer in self.menu:
+            if offer.choice is None:
+                out.append(offer.action_id)
+                continue
+            view = split_view(offer)
+            if view is not None:
+                out.extend(preset.action_id for preset in view.presets)
+        return out
+
+    @property
     def ordered_menu(self) -> list[LegalAction]:
         """The same offers, with scenery at the bottom.
 
