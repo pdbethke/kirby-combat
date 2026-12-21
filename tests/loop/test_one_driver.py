@@ -241,10 +241,14 @@ def test_the_turn_guard_does_not_split_a_decision_from_its_end():
     kirby-api's `/run` took the one more step for this (api44 review I6);
     the engine's own loop did not, and called such a fight a TURN_LIMIT with
     no winner while its stop condition said it was won. Seed 1, one Turn,
-    was measured to land the decision on the last allowed Turn (Turn 1,
-    Segment 12). (Seed 4, measured first, decided it in the first Phase of
-    Turn 2, which the guard played before plan 3 Task 19a and no longer
-    does.)"""
+    was measured to land the decision in a Phase of the last allowed Turn
+    (Turn 1, Segment 12). Since plan 3 Task 19a the next step asks the end
+    of the fight before any guard is read, so this is the ordinary decided
+    path; a decision made by the last Turn's own end, which only the guard
+    concludes, is `test_a_decision_made_at_the_end_of_the_last_turn_is_
+    concluded_decided_by_the_guard`. (Seed 4, measured first, decided it in
+    the first Phase of Turn 2, which the guard played before Task 19a and
+    no longer does.)"""
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=23, dice=12),
                        fighter("b", side=Side.named("y"), dex=18, dice=12))
     hook = Recorder()
@@ -264,6 +268,9 @@ def test_loop_terms_are_auto_stop():
 
 
 def test_an_ask_fight_decided_on_the_last_allowed_turn_puts_the_decision_to_the_gm():
+    """The ask twin of the test above (the ordinary decided path: a Phase of
+    the last allowed Turn decides it, and the next step puts it to the GM
+    before any guard is read)."""
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=23, dice=12),
                        fighter("b", side=Side.named("y"), dex=18, dice=12), terms=ASK)
     result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=1),
@@ -274,3 +281,80 @@ def test_an_ask_fight_decided_on_the_last_allowed_turn_puts_the_decision_to_the_
     assert open_proposal(session).ending == "decided"
     assert open_proposal(session).winner == verdict_of(session).winner.id
     assert not any("guard" in n for n in result.notes), result.notes
+
+
+# ---- A decision the last Turn's own end makes (plan 3 Task 19a, fix round 1) --------------
+
+class _HaymakerInEleven:
+    """``a`` winds up a Haymaker in Segment 11 (it goes off at the very end of
+    Segment 12, 6E2 p.68); every other Phase, anybody's, is a Set or a Hold."""
+
+    name = "haymaker-in-eleven"
+
+    def give_orders(self, page):
+        from kirby_combat.squads import KEEP_ORDERS
+
+        return KEEP_ORDERS
+
+    def choose(self, sit):
+        if getattr(sit, "out_of_turn", None) is not None:
+            return next(o.action_id for o in sit.menu if o.kind in ("no_abort", "keep_holding",
+                                                                   "hold"))
+        if sit.actor.id == "a" and sit.session.timeline.segment == 11:
+            return next(o.action_id for o in sit.menu
+                        if o.action_id.startswith("haymaker:attack:b:"))
+        return next(o.action_id for o in sit.menu if o.kind in ("set", "hold"))
+
+
+class _Ones(RandomRoller):
+    """Every die shows 1: every Attack Roll hits (6E2 p.35); a Haymaker of
+    ``a``'s 8d6 Blast is 12d6, 12 STUN, 8 through ED 4."""
+
+    def roll_dice(self, n, sides):
+        return [1] * n
+
+
+def _the_last_blow_lands_on_the_wrap(terms):
+    """One allowed Turn, begun at Segment 10: ``a`` (SPD 12) begins the
+    Haymaker in Segment 11, ``b`` (STUN 1, SPD 4: his Phase is Segment 12)
+    is still on his feet when the last Phase of the Turn is spent, and the
+    blow goes off at the very end of Segment 12 (STUN 1 - 8 = -7), inside
+    the step that also wraps the Turn; the Post-Segment 12 Recovery (REC 6)
+    leaves him at -1, still out. Nothing but the guard can conclude it: the
+    next step would be in Turn 2, which the fight may not play."""
+    a = fighter("a", side=Side.named("x"), spd=12, dex=30)
+    b = fighter("b", side=Side.named("y"), spd=4, dex=10, stun=1, armed=False)
+    hook = Recorder()
+    result = run_encounter(encounter_of(a, b, segment=10, terms=terms), _HaymakerInEleven(),
+                           roller=_Ones(seed=1), after_phase=hook, on_unresolvable="raise",
+                           max_turns=1, stalemate_after=400)
+    last = hook.calls[-1][0]
+    kinds = [e.kind for e in last.events]
+    # The blow is in the concluding step itself, with the wrap, before the end.
+    assert last.actor_id is None and "SegmentAdvanced" in kinds, kinds
+    assert kinds.index("ActionResolved") < kinds.index("SegmentAdvanced"), kinds
+    return result, last
+
+
+def test_a_decision_made_at_the_end_of_the_last_turn_is_concluded_decided_by_the_guard():
+    """The turn guard does not split a decision from its end when the decision
+    is the last Turn's own (a Haymaker going off at the very end of Segment
+    12): the guard stops the fight, and concludes it DECIDED with its winner,
+    not TURN_LIMIT. ``guard`` still names the guard that stopped it."""
+    result, last = _the_last_blow_lands_on_the_wrap(LOOP_TERMS)
+    session = result.encounter.sessions[0]
+    assert last.guard is Ending.TURN_LIMIT
+    assert result.ending is Ending.DECIDED, result.notes
+    assert result.winner is not None and result.winner.id == Side.named("x").id
+    assert ended(session).winner == result.winner.id
+    assert last.events[-1].kind == "SessionEnded"
+    assert not any("guard" in n for n in result.notes), result.notes
+
+
+def test_an_ask_fight_decided_at_the_end_of_the_last_turn_puts_the_decision_to_the_gm():
+    result, last = _the_last_blow_lands_on_the_wrap(ASK)
+    session = result.encounter.sessions[0]
+    assert last.guard is Ending.TURN_LIMIT
+    assert result.ending is None
+    assert open_proposal(session).ending == "decided"
+    assert open_proposal(session).winner == Side.named("x").id
