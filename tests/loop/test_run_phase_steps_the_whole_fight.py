@@ -222,6 +222,7 @@ def test_the_two_paths_reach_the_same_fight():
     driven = run_encounter(
         _pair(), FirstLegalChooser(), roller=RandomRoller(seed=21),
         on_unresolvable="skip", max_turns=8, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
 
     roller = RandomRoller(seed=21)

@@ -1827,11 +1827,11 @@ def run_encounter(
     *,
     roller,
     after_phase: Callable[[PhaseResult], None],
-    max_turns: int = 20,
-    stalemate_after: int = 40,
-    on_unresolvable: str = "raise",
-    expected_sides=None,
-    campaign: Any = None,
+    max_turns: int,
+    stalemate_after: int,
+    on_unresolvable: str,
+    expected_sides,
+    campaign: Any,
 ) -> EncounterResult:
     """Drive a fight to its end, or to ``max_turns``.
 
@@ -1880,9 +1880,15 @@ def run_encounter(
 
     Sides are validated before the first Phase. Two labels differing only
     in case or spacing raise ``AmbiguousSides`` --- a typo that adds an
-    army changes who wins, and is otherwise invisible. Pass
-    ``expected_sides`` to also reject a side that was never declared,
-    which is the only thing that catches a real misspelling.
+    army changes who wins, and is otherwise invisible. ``expected_sides``,
+    when it names sides, also rejects a side that was never declared,
+    which is the only thing that catches a real misspelling; None states
+    that the roster is the declaration.
+
+    EVERY ARGUMENT IS STATED (final review I-3): no default, as in
+    `run_guarded_phase`, so a caller that forgets a guard is refused at
+    the call rather than handed a twenty-Turn fight it never chose.
+    ``campaign`` None states that the Encounter's own template rules.
     """
     _require_one_fight(encounter)
     Roster(encounter.sessions[0]).validate(expected=expected_sides)

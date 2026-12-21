@@ -398,7 +398,9 @@ def test_run_encounter_refuses_too():
                      _man("m", "a", equipment=[_pistol(None)]), _man("o", "b"))
     with pytest.raises(StrMinimumUnreadable, match="Pistol"):
         run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
-                      max_turns=1, after_phase=nothing_after_phase)
+                      max_turns=1, after_phase=nothing_after_phase,
+                      stalemate_after=40, on_unresolvable="raise",
+                      expected_sides=None, campaign=None)
 
 
 def test_the_same_build_in_a_points_fight_runs():

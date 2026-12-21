@@ -223,6 +223,7 @@ def _ran_the_whole_fight():
         _encounter(), CloseTheDistanceThenFight(),
         roller=RandomRoller(seed=FIGHT_SEED),
         max_turns=MAX_TURNS, on_unresolvable="skip", after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     assert result.complete, (
         f"the fight must actually finish for this to mean anything: "

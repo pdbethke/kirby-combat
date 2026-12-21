@@ -260,7 +260,8 @@ def main() -> None:
     result = run_encounter(
         Encounter(id="squad-takes-cover", turn=1, segment=12,
                   sessions=[session], template=RAW_HEROIC),
-        seat, roller=roller, on_unresolvable="skip", max_turns=3, after_phase=nothing_after_phase)
+        seat, roller=roller, on_unresolvable="skip", max_turns=3, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None)
     session = result.encounter.sessions[0]
 
     print("Leaders named:")

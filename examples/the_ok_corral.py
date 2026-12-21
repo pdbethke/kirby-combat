@@ -780,7 +780,8 @@ def main() -> None:
                   # template now raises instead.
                   template=RULES),
         seat,
-        roller=roller, on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase)
+        roller=roller, on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None)
 
     print(f"  decided: {result.complete}  winner: {result.winner}  "
           f"phases: {result.phases}")

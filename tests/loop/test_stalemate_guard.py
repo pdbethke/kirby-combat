@@ -54,7 +54,9 @@ def _fight(**kw):
         fighter("a", side=Side.named("x")), fighter("b", side=Side.named("y")),
     )
     return run_encounter(encounter, _AlwaysSets(), roller=RandomRoller(seed=3),
-                         on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase, **kw)
+                         on_unresolvable="skip", max_turns=40,
+                         after_phase=nothing_after_phase, **kw,
+                         stalemate_after=40, expected_sides=None, campaign=None)
 
 
 def test_a_fight_where_nothing_happens_stops_early():
@@ -92,5 +94,6 @@ def test_an_ordinary_fight_is_not_cut_short():
     )
     result = run_encounter(encounter, FirstLegalChooser(),
                            roller=RandomRoller(seed=3),
-                           on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase)
+                           on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase,
+                           stalemate_after=40, expected_sides=None, campaign=None)
     assert result.complete, result.notes

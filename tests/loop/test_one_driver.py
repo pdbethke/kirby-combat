@@ -72,7 +72,9 @@ class Recorder:
 def test_the_hook_is_a_required_argument():
     with pytest.raises(TypeError, match="after_phase"):
         run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
-                      max_turns=10)
+                      max_turns=10,
+                      stalemate_after=40, on_unresolvable="raise",
+                      expected_sides=None, campaign=None)
 
 
 def test_nothing_after_phase_is_a_named_no_op():
@@ -80,9 +82,10 @@ def test_nothing_after_phase_is_a_named_no_op():
     assert nothing_after_phase(None) is None
     quiet = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
                           after_phase=nothing_after_phase, on_unresolvable="skip",
-                          max_turns=10)
+                          max_turns=10, stalemate_after=40, expected_sides=None, campaign=None)
     heard = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
-                          after_phase=Recorder(), on_unresolvable="skip", max_turns=10)
+                          after_phase=Recorder(), on_unresolvable="skip", max_turns=10,
+                          stalemate_after=40, expected_sides=None, campaign=None)
     assert [e.kind for e in quiet.encounter.sessions[0].event_log] == [
         e.kind for e in heard.encounter.sessions[0].event_log]
 
@@ -90,7 +93,8 @@ def test_nothing_after_phase_is_a_named_no_op():
 def test_the_hook_sees_each_step_after_its_events_are_in_the_log():
     hook = Recorder()
     result = run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
-                           after_phase=hook, on_unresolvable="skip", max_turns=10)
+                           after_phase=hook, on_unresolvable="skip", max_turns=10,
+                           stalemate_after=40, expected_sides=None, campaign=None)
 
     assert result.complete and hook.calls
     for phase, _length, tail in hook.calls:
@@ -109,7 +113,8 @@ def test_every_event_the_run_writes_reaches_the_hook_once_in_order():
     start = len(enc.sessions[0].event_log)
     hook = Recorder()
     result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
-                           after_phase=hook, on_unresolvable="skip", max_turns=10)
+                           after_phase=hook, on_unresolvable="skip", max_turns=10,
+                           stalemate_after=40, expected_sides=None, campaign=None)
     handed = [e.id for phase, _l, _t in hook.calls for e in phase.events]
     assert handed == [e.id for e in result.encounter.sessions[0].event_log[start:]]
 
@@ -119,7 +124,8 @@ def test_the_hook_is_called_once_per_phase_the_run_counts():
     fight (no actor). An opening split is a step too."""
     hook = Recorder()
     result = run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
-                           after_phase=hook, on_unresolvable="skip", max_turns=10)
+                           after_phase=hook, on_unresolvable="skip", max_turns=10,
+                           stalemate_after=40, expected_sides=None, campaign=None)
     acted = [p for p, _l, _t in hook.calls
              if p.actor_id is not None and p.kind != OPENING_KIND]
     assert len(acted) == result.phases
@@ -143,7 +149,8 @@ def test_an_exception_from_the_hook_stops_the_run_and_comes_out_unchanged():
 
     with pytest.raises(Enough) as caught:
         run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
-                      after_phase=hook, on_unresolvable="skip", max_turns=10)
+                      after_phase=hook, on_unresolvable="skip", max_turns=10,
+                      stalemate_after=40, expected_sides=None, campaign=None)
     assert caught.value is raised
     assert caught.value.__cause__ is None and caught.value.__context__ is None
     assert len(calls) == 3, "no step after the one whose hook raised"
@@ -166,7 +173,8 @@ def test_a_caller_states_its_own_step_budget_by_stopping_from_the_hook():
 
     with pytest.raises(StepBudgetSpent):
         run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
-                      after_phase=store_and_count, on_unresolvable="skip", max_turns=10)
+                      after_phase=store_and_count, on_unresolvable="skip", max_turns=10,
+                      stalemate_after=40, expected_sides=None, campaign=None)
     assert len(stored) == budget
     # Where it stopped is what it stored: the fight can be picked up from there.
     assert ended(stored[-1].session) is None
@@ -177,14 +185,15 @@ def test_a_caller_states_its_own_step_budget_by_stopping_from_the_hook():
 def test_a_decided_fight_ends_decided():
     result = run_encounter(_duel(), FirstLegalChooser(), roller=RandomRoller(seed=7),
                            after_phase=nothing_after_phase, on_unresolvable="skip",
-                           max_turns=10)
+                           max_turns=10, stalemate_after=40, expected_sides=None, campaign=None)
     assert result.complete and result.ending is Ending.DECIDED
 
 
 def test_the_turn_guard_ends_an_auto_stop_fight_at_the_turn_limit():
     hook = Recorder()
     result = run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
-                           after_phase=hook, on_unresolvable="skip", max_turns=2)
+                           after_phase=hook, on_unresolvable="skip", max_turns=2,
+                           stalemate_after=40, expected_sides=None, campaign=None)
     assert result.ending is Ending.TURN_LIMIT and result.winner is None
     # The guard's conclusion is a step the hook hears, like any other end. It
     # finishes the last Turn (its Post-Segment 12 and the advance) and plays
@@ -200,7 +209,8 @@ def test_an_ask_fight_at_the_turn_guard_has_no_ending_yet():
     hook = Recorder()
     result = run_encounter(_harmless(terms=ASK), FirstLegalChooser(),
                            roller=RandomRoller(seed=2), after_phase=hook,
-                           on_unresolvable="skip", max_turns=2)
+                           on_unresolvable="skip", max_turns=2,
+                           stalemate_after=40, expected_sides=None, campaign=None)
     assert result.complete is False and result.ending is None
     assert open_proposal(result.encounter.sessions[0]).ending == "turn_limit"
     kinds = [e.kind for e in hook.calls[-1][0].events]
@@ -211,7 +221,8 @@ def test_an_ask_fight_at_the_turn_guard_has_no_ending_yet():
 def test_an_ask_fight_decided_has_no_ending_until_the_gm_answers():
     result = run_encounter(_duel(terms=ASK), FirstLegalChooser(),
                            roller=RandomRoller(seed=7), after_phase=nothing_after_phase,
-                           on_unresolvable="skip", max_turns=10)
+                           on_unresolvable="skip", max_turns=10,
+                           stalemate_after=40, expected_sides=None, campaign=None)
     assert result.complete is False and result.ending is None
     assert open_proposal(result.encounter.sessions[0]).ending == "decided"
 
@@ -221,7 +232,9 @@ def test_a_fight_the_gm_called_reports_called():
     called = call_fight(enc.sessions[0], gm_id="gm", reason="a test call")
     enc = dataclasses.replace(enc, sessions=[called])
     result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
-                           after_phase=nothing_after_phase, max_turns=10)
+                           after_phase=nothing_after_phase, max_turns=10,
+                           stalemate_after=40, on_unresolvable="raise",
+                           expected_sides=None, campaign=None)
     assert result.ending is Ending.CALLED and result.phases == 0
 
 
@@ -230,7 +243,7 @@ def test_a_stalemate_ends_as_a_stalemate():
 
     result = run_encounter(_duel(), _AlwaysSets(), roller=RandomRoller(seed=3),
                            after_phase=nothing_after_phase, on_unresolvable="skip",
-                           max_turns=40)
+                           max_turns=40, stalemate_after=40, expected_sides=None, campaign=None)
     assert result.ending is Ending.STALEMATE
 
 
@@ -253,7 +266,8 @@ def test_the_turn_guard_does_not_split_a_decision_from_its_end():
                        fighter("b", side=Side.named("y"), dex=18, dice=12))
     hook = Recorder()
     result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=1),
-                           after_phase=hook, on_unresolvable="skip", max_turns=1)
+                           after_phase=hook, on_unresolvable="skip", max_turns=1,
+                           stalemate_after=40, expected_sides=None, campaign=None)
     session = result.encounter.sessions[0]
     assert verdict_of(session).over
     assert result.ending is Ending.DECIDED
@@ -275,7 +289,7 @@ def test_an_ask_fight_decided_on_the_last_allowed_turn_puts_the_decision_to_the_
                        fighter("b", side=Side.named("y"), dex=18, dice=12), terms=ASK)
     result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=1),
                            after_phase=nothing_after_phase, on_unresolvable="skip",
-                           max_turns=1)
+                           max_turns=1, stalemate_after=40, expected_sides=None, campaign=None)
     session = result.encounter.sessions[0]
     assert result.ending is None
     assert open_proposal(session).ending == "decided"
@@ -327,7 +341,7 @@ def _the_last_blow_lands_on_the_wrap(terms):
     hook = Recorder()
     result = run_encounter(encounter_of(a, b, segment=10, terms=terms), _HaymakerInEleven(),
                            roller=_Ones(seed=1), after_phase=hook, on_unresolvable="raise",
-                           max_turns=1, stalemate_after=400)
+                           max_turns=1, stalemate_after=400, expected_sides=None, campaign=None)
     last = hook.calls[-1][0]
     kinds = [e.kind for e in last.events]
     # The blow is in the concluding step itself, with the wrap, before the end.

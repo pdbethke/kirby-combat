@@ -210,6 +210,7 @@ def _a_short_fight():
         Encounter(id="e", turn=1, segment=12, sessions=[session]),
         FirstLegalChooser(), roller=RandomRoller(seed=5),
         on_unresolvable="skip", max_turns=8, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     return result.encounter.sessions[0]
 

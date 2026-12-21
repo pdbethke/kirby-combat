@@ -332,7 +332,9 @@ def test_run_encounter_refuses_too():
                      _man("m", "a", equipment=[PISTOL]), _man("o", "b"))
     with pytest.raises(WeaponGroupMissing, match="Pistol"):
         run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
-                      max_turns=1, after_phase=nothing_after_phase)
+                      max_turns=1, after_phase=nothing_after_phase,
+                      stalemate_after=40, on_unresolvable="raise",
+                      expected_sides=None, campaign=None)
 
 
 def test_group_of_raises_when_unstated():
@@ -531,7 +533,9 @@ def test_a_snapshot_rebuilt_fighter_refuses_a_money_fight():
         run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
         run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
-                      max_turns=1, after_phase=nothing_after_phase)
+                      max_turns=1, after_phase=nothing_after_phase,
+                      stalemate_after=40, on_unresolvable="raise",
+                      expected_sides=None, campaign=None)
 
 
 def test_a_snapshot_rebuilt_fighter_in_a_points_fight_is_unchanged():

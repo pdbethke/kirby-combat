@@ -65,7 +65,8 @@ def _in_calls(encounter, chooser, *, roller, stop_after, **guards):
         try:
             return run_encounter(encounter, chooser, roller=roller,
                                  after_phase=_budget(steps, written, stop_after),
-                                 on_unresolvable="skip", **guards), written
+                                 on_unresolvable="skip", **guards,
+                                 expected_sides=None, campaign=None), written
         except _Stop:
             encounter = steps[-1].encounter
 
@@ -88,7 +89,7 @@ def _in_one_call(encounter, chooser, *, roller, **guards):
     written: list = []
     result = run_encounter(encounter, chooser, roller=roller,
                            after_phase=lambda phase: written.extend(phase.events),
-                           on_unresolvable="skip", **guards)
+                           on_unresolvable="skip", **guards, expected_sides=None, campaign=None)
     return result, written
 
 
@@ -118,7 +119,7 @@ def test_a_fight_already_past_its_turn_limit_runs_no_further():
     steps = []
     result = run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=2),
                            after_phase=steps.append, on_unresolvable="skip", max_turns=4,
-                           stalemate_after=400)
+                           stalemate_after=400, expected_sides=None, campaign=None)
     assert result.ending is Ending.TURN_LIMIT and result.phases == 0
     assert [p.actor_id for p in steps] == [None]
 
@@ -160,7 +161,8 @@ def test_a_phase_that_hurt_somebody_resets_the_count():
             after_hurt.append(quiet_phases(phase.session))
 
     run_encounter(_setters(), FirstLegalChooser(), roller=RandomRoller(seed=2),
-                  after_phase=hook, on_unresolvable="skip", max_turns=1, stalemate_after=400)
+                  after_phase=hook, on_unresolvable="skip", max_turns=1, stalemate_after=400,
+                  expected_sides=None, campaign=None)
     assert after_hurt, "nobody was hurt"
     assert all(count == 0 for count in after_hurt), after_hurt
 
@@ -185,7 +187,7 @@ def test_an_ask_fight_whose_turn_limit_the_gm_declined_runs_on_past_it():
     with pytest.raises(_Stop):
         run_encounter(enc, FirstLegalChooser(), roller=RandomRoller(seed=2),
                       after_phase=three_steps, on_unresolvable="skip", max_turns=1,
-                      stalemate_after=400)
+                      stalemate_after=400, expected_sides=None, campaign=None)
     assert all(p.actor_id is not None for p in steps)
     assert ended(steps[-1].session) is None
 

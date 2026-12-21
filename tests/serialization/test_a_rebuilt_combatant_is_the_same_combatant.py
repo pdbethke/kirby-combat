@@ -117,6 +117,7 @@ def _fight(combatants: list[HeroCombatant], opens_on: dict[str, str]):
         Encounter(id="e", turn=1, segment=12, sessions=[session]),
         FirstLegalChooser(), roller=RandomRoller(seed=FIGHT_SEED),
         on_unresolvable="skip", max_turns=MAX_TURNS, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     return result
 

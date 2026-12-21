@@ -122,7 +122,9 @@ def _fight(seed: int, with_power_lad: bool, make_chooser=None):
                   # only the session left the whole fight resolving under
                   # the default, so the heroic flags did nothing.
                   template=RULES),
-        chooser, roller=roller, on_unresolvable="skip", max_turns=40, after_phase=nothing_after_phase)
+        chooser, roller=roller, on_unresolvable="skip", max_turns=40,
+        after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None)
     return chooser, result
 
 

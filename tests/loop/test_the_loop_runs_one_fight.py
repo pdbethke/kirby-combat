@@ -48,7 +48,9 @@ def test_run_phase_refuses_rather_than_dropping_a_fight():
 def test_run_encounter_refuses_rather_than_dropping_a_fight():
     with pytest.raises(ValueError, match="one session"):
         run_encounter(_two_fights(), FirstLegalChooser(),
-                      roller=RandomRoller(seed=1), after_phase=nothing_after_phase)
+                      roller=RandomRoller(seed=1), after_phase=nothing_after_phase,
+                      max_turns=20, stalemate_after=40, on_unresolvable="raise",
+                      expected_sides=None, campaign=None)
 
 
 def test_one_fight_still_runs():

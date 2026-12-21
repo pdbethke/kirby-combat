@@ -237,6 +237,7 @@ def test_a_duel_reaches_a_decision():
     result = run_encounter(
         enc, FirstLegalChooser(), roller=RandomRoller(seed=7),
         on_unresolvable="skip", max_turns=10, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     assert result.complete
     assert result.winner in (Side.named("heroes"), Side.named("villains"))
@@ -251,6 +252,7 @@ def test_a_four_way_free_for_all_ends_with_one_fighter():
     result = run_encounter(
         enc, FirstLegalChooser(), roller=RandomRoller(seed=11),
         on_unresolvable="skip", max_turns=20, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     assert result.complete
     assert result.winner is None or result.winner.is_solo
@@ -264,7 +266,9 @@ def test_the_battle_of_four_armies():
     ]
     result = run_encounter(
         encounter_of(*roster), FirstLegalChooser(),
-        roller=RandomRoller(seed=5), on_unresolvable="skip", max_turns=25, after_phase=nothing_after_phase,
+        roller=RandomRoller(seed=5), on_unresolvable="skip", max_turns=25,
+        after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     if result.complete:
         assert result.winner is None or result.winner.name in ("red", "blue", "green", "gold")
@@ -285,6 +289,7 @@ def test_the_fights_own_terms_replace_last_side_standing():
                                       gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)),
         FirstLegalChooser(), roller=RandomRoller(seed=3),
         on_unresolvable="skip", max_turns=5, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     assert result.complete
     assert result.phases == 1, "one landed hit should end a first-blood fight"
@@ -295,6 +300,8 @@ def test_an_already_decided_fight_returns_before_any_phase():
     result = run_encounter(
         encounter_of(fighter("a", side=Side.named("x")), fighter("b", side=Side.named("y"), stun=0)),
         FirstLegalChooser(), roller=RandomRoller(seed=1), after_phase=nothing_after_phase,
+        max_turns=20, stalemate_after=40, on_unresolvable="raise",
+        expected_sides=None, campaign=None,
     )
     assert result.complete and result.winner == Side.named("x")
     assert result.phases == 0
@@ -307,6 +314,7 @@ def test_the_max_turns_guard_stops_rather_than_looping():
         encounter_of(fighter("a", side=Side.named("x"), dice=1), fighter("b", side=Side.named("y"), dice=1)),
         FirstLegalChooser(), roller=RandomRoller(seed=2),
         on_unresolvable="skip", max_turns=2, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     from kirby_combat.ending import Ending, ended
 
@@ -327,6 +335,7 @@ def test_an_ask_fight_puts_the_turn_limit_to_the_gm():
                                       gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)),
         FirstLegalChooser(), roller=RandomRoller(seed=2),
         on_unresolvable="skip", max_turns=2, after_phase=nothing_after_phase,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
     assert result.complete is False
     assert open_proposal(result.encounter.sessions[0]).ending == "turn_limit"
@@ -338,6 +347,7 @@ def test_a_fight_is_deterministic_for_a_seed():
             encounter_of(fighter("a", side=Side.named("x"), dex=23), fighter("b", side=Side.named("y"), dex=18)),
             FirstLegalChooser(), roller=RandomRoller(seed=99),
             on_unresolvable="skip", max_turns=10, after_phase=nothing_after_phase,
+            stalemate_after=40, expected_sides=None, campaign=None,
         )
     first, second = run(), run()
     assert (first.complete, first.winner, first.phases) == (

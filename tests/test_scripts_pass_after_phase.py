@@ -43,5 +43,19 @@ def test_every_run_encounter_call_passes_its_hook(path):
     assert missing == [], f"{path.name}: run_encounter called without after_phase"
 
 
+#: Every argument `run_encounter` takes with no default since final review
+#: I-3 (0.51.0, unreleased): a script that forgot one would die on its
+#: first use, as the hook's absence would.
+STATED = ("max_turns=", "stalemate_after=", "on_unresolvable=",
+          "expected_sides=", "campaign=")
+
+
+@pytest.mark.parametrize("path", list(_scripts()))
+def test_every_run_encounter_call_states_its_guards_and_terms(path):
+    missing = [(name, args) for args in _calls(path.read_text())
+               for name in STATED if name not in args]
+    assert missing == [], f"{path.name}: run_encounter called without {missing}"
+
+
 def test_the_scan_finds_the_scripts():
     assert any("telemetry" in p.id for p in _scripts())

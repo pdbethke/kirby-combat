@@ -69,7 +69,8 @@ def test_a_stepped_fight_ends_where_the_one_driver_ends_it():
     written: list = []
     result = run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
                            after_phase=lambda phase: written.extend(phase.events),
-                           on_unresolvable="skip", max_turns=2, stalemate_after=400)
+                           on_unresolvable="skip", max_turns=2, stalemate_after=400,
+                           expected_sides=None, campaign=None)
     assert result.ending is Ending.TURN_LIMIT
     assert _kinds([e for p in stepped for e in p.events]) == _kinds(written)
 
@@ -85,7 +86,7 @@ def test_the_one_driver_plays_no_phase_past_the_turn_limit():
 
     result = run_encounter(_harmless(), FirstLegalChooser(), roller=RandomRoller(seed=2),
                            after_phase=hook, on_unresolvable="skip", max_turns=2,
-                           stalemate_after=400)
+                           stalemate_after=400, expected_sides=None, campaign=None)
     assert result.ending is Ending.TURN_LIMIT
     assert turns and max(turns) == 2, turns
 
@@ -97,7 +98,8 @@ def test_a_stepped_fight_stalemates_where_the_one_driver_does():
     written: list = []
     result = run_encounter(_setters(), _AlwaysSets(), roller=RandomRoller(seed=3),
                            after_phase=lambda phase: written.extend(phase.events),
-                           on_unresolvable="skip", max_turns=40, stalemate_after=6)
+                           on_unresolvable="skip", max_turns=40, stalemate_after=6,
+                           expected_sides=None, campaign=None)
     assert result.ending is Ending.STALEMATE
     assert _kinds([e for p in stepped for e in p.events]) == _kinds(written)
 

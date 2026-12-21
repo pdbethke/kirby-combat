@@ -240,6 +240,7 @@ def main() -> None:
     result = run_encounter(
         encounter, chooser, roller=RandomRoller(seed=31),
         on_unresolvable="skip", max_turns=20, after_phase=watcher,
+        stalemate_after=40, expected_sides=None, campaign=None,
     )
 
     print("\nA FIGHT DRIVEN ONLY BY WHAT THE PAGE SAID")
