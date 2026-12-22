@@ -1273,11 +1273,20 @@ def end_if_due(
 
     Also answers an end the step finds rather than writes: a fight already ended (``kind``
     "ended", no events) or awaiting the GM's answer (``kind`` "end_question"), each with
-    ``guard`` None. A consumer that wants only the guards' ends reads ``guard``.
+    ``guard`` None.
+
+    STORE EVERY ANSWER THAT IS NOT None. Each one is what the next step would write without
+    asking anybody, and ``guard`` is only a label for what tripped: after a player's deciding
+    Phase the answer is the fight concluded as decided, with ``guard`` None, and a consumer that
+    stored only answers with ``guard`` set would leave that fight unconcluded until some later
+    step came along. Read ``guard`` to say WHY it ended, never to decide WHETHER to store it.
 
     ``roller`` is the dice of the step this stands in for, as in `capture_situation`: the
     advance to the end of the last Turn can roll (Segment-start effects, a Haymaker, the Post-
-    Segment 12 rage roll). Every argument is required.
+    Segment 12 rage roll). WHEN THE ANSWER IS None THE ROLLER HAS BEEN SPENT: the advance may
+    have rolled before the seat was asked and the run dropped. The real step must get a fresh
+    roller made from the same seed (or the consumer's own per-step derivation), never the
+    object handed here. Every argument is required.
     """
     if not isinstance(guards, FightGuards):
         raise TypeError(f"guards must be FightGuards, got {type(guards).__name__}")
