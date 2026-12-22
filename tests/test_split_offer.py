@@ -26,13 +26,14 @@ from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import enumerate_actions
 from kirby_combat.framework import StandingSplit
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_cost.services.power_builder import build_power_from_spec
 from kirby_dice import RandomRoller
 
 from tests.corpus import require_authored
+from tests.guards import OUT_OF_REACH
 
 FRAMEWORK = "1648348957819"            # Ravel's Multipower, refilled
 OFFER = f"reallocate_slots:{FRAMEWORK}:split"
@@ -287,16 +288,17 @@ def test_after_a_resplit_this_phase_there_is_no_offer():
     hero = _merrick()
     hero = replace(hero, state=replace(hero.state, statuses=set()))
     foe = fighter("foe", side=Side.named("villains"), dex=5)
-    first = run_phase(encounter_of(hero, foe), chooser,
-                      roller=RandomRoller(seed=1), on_unresolvable="raise")
+    first = run_guarded_phase(encounter_of(hero, foe), chooser,
+                              roller=RandomRoller(seed=1), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "reallocate"
     assert first.session.combatants["merrick"].state.slot_points[FRAMEWORK] == {
         "bolt": 0, "wind": 60, "wall": 0}
     again = Encounter(id="e", turn=first.session.timeline.turn,
                       segment=first.session.timeline.segment,
                       sessions=[first.session])
-    second = run_phase(again, chooser, roller=RandomRoller(seed=2),
-                       on_unresolvable="raise")
+    second = run_guarded_phase(again, chooser, roller=RandomRoller(seed=2),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == "merrick"
     assert "reallocate" in chooser.menus[0]
     assert "reallocate" not in chooser.menus[1]

@@ -26,7 +26,7 @@ from conftest import fighter                           # tests/loop/conftest.py
 from kirby_combat.encounter import Encounter
 from kirby_combat.framework import StandingSplit, reallocated_this_phase
 from kirby_combat.hero_view import SlotEffect, SlotStep
-from kirby_combat.loop import run_encounter, run_phase
+from kirby_combat.loop import run_encounter, run_guarded_phase
 from kirby_combat.loop import nothing_after_phase
 from kirby_combat.loop.chooser import FirstLegalChooser, InvalidChoice
 from kirby_combat.loop.run import NoOpeningSplit, _advance_to_an_actor, pending_openings
@@ -38,6 +38,7 @@ from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
 
 from tests.support.splits import open_with
+from tests.guards import OUT_OF_REACH
 
 
 def _rungs(top, every):
@@ -133,7 +134,8 @@ def test_the_first_phase_is_kerendors_opening():
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
     seat = _States({("merrick", "kmp"): "wall@45+wind@15"})
 
-    first = run_phase(enc, seat, roller=_roller())
+    first = run_guarded_phase(enc, seat, roller=_roller(),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     (situation,) = seat.seen
     assert situation.opening is True
@@ -157,8 +159,10 @@ def test_after_the_opening_segment_12_starts():
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
     seat = _States({("merrick", "kmp"): "wall@45+wind@15"})
 
-    first = run_phase(enc, seat, roller=_roller())
-    second = run_phase(first.encounter, seat, roller=_roller())
+    first = run_guarded_phase(enc, seat, roller=_roller(),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
+    second = run_guarded_phase(first.encounter, seat, roller=_roller(),
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     assert seat.seen[1].opening is False
     assert "ActingOrderResolved" in [e.kind for e in second.events]
@@ -178,12 +182,14 @@ def test_every_multipower_opens_in_roster_then_framework_order():
                     ("foe", "fmp"): "claws@30"})
 
     for expected in [("merrick", "kmp"), ("merrick", "kmp2"), ("foe", "fmp")]:
-        phase = run_phase(enc, seat, roller=_roller())
+        phase = run_guarded_phase(enc, seat, roller=_roller(),
+                                  guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
         enc = phase.encounter
         assert (phase.actor_id, phase.action_id.split(":")[1]) == expected
         assert "ActingOrderResolved" not in [e.kind for e in phase.events]
     assert pending_openings(enc.sessions[0]) == []
-    after = run_phase(enc, seat, roller=_roller())
+    after = run_guarded_phase(enc, seat, roller=_roller(),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert "ActingOrderResolved" in [e.kind for e in after.events]
 
 
@@ -195,13 +201,15 @@ def test_the_bare_opening_id_is_not_an_answer():
             return situation.menu[0].action_id
 
     with pytest.raises(InvalidChoice):
-        run_phase(enc, Bare(), roller=_roller())
+        run_guarded_phase(enc, Bare(), roller=_roller(),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_a_rule_break_is_refused_at_the_opening():
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
     with pytest.raises(InvalidChoice):
-        run_phase(enc, _States({("merrick", "kmp"): "wall@45+bolt@20"}), roller=_roller())
+        run_guarded_phase(enc, _States({("merrick", "kmp"): "wall@45+bolt@20"}), roller=_roller(),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_first_legal_does_not_choose_a_split_for_him():
@@ -209,7 +217,8 @@ def test_first_legal_does_not_choose_a_split_for_him():
     split, and says so rather than picking one."""
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
     with pytest.raises(InvalidChoice, match="split"):
-        run_phase(enc, FirstLegalChooser(), roller=_roller())
+        run_guarded_phase(enc, FirstLegalChooser(), roller=_roller(),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_a_seat_that_cannot_answer_now_stops_the_fight_where_it_is():
@@ -225,7 +234,8 @@ def test_a_seat_that_cannot_answer_now_stops_the_fight_where_it_is():
 
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
     with pytest.raises(NoChoice):
-        run_phase(enc, Human(), roller=_roller())
+        run_guarded_phase(enc, Human(), roller=_roller(),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert pending_openings(enc.sessions[0]) == [("merrick", "kmp")]
 
 
@@ -248,7 +258,8 @@ def test_the_standard_combat_set_is_shown_and_not_applied():
 
     seat = Looks()
     with pytest.raises(LookupError):
-        run_phase(enc, seat, roller=_roller())
+        run_guarded_phase(enc, seat, roller=_roller(),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     choice = seat.situation.menu[0].choice
     assert [p.name for p in choice.presets[:2]] == ["Combat", "Patrol"]
     assert choice.standard is not None and choice.standard.name == "Combat"
@@ -260,7 +271,8 @@ def test_the_standard_combat_set_is_shown_and_not_applied():
 def test_no_standard_set_means_none():
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
     seat = _States({("merrick", "kmp"): "bolt@60"})
-    run_phase(enc, seat, roller=_roller())
+    run_guarded_phase(enc, seat, roller=_roller(),
+                      guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert seat.seen[0].menu[0].choice.standard is None
 
 
@@ -268,7 +280,8 @@ def test_a_fixed_only_multipower_opens_on_the_same_shape():
     """Its presets are the whole sets the reserve can carry (6E1 p.402-403)."""
     enc = _encounter(_carrying("foe", "villains", _fixed_only()), fighter("hero", side=Side.named("heroes")))
     seat = _States({("foe", "fmp"): "legs@30"})
-    phase = run_phase(enc, seat, roller=_roller())
+    phase = run_guarded_phase(enc, seat, roller=_roller(),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     (offer,) = seat.seen[0].menu
     assert offer.action_id == "opening_split:fmp:split"
     assert [p.points for p in offer.choice.presets] == [
@@ -282,7 +295,8 @@ def test_nothing_on_is_a_split_he_may_state_at_the_opening():
     off", which is a legal split; only a RE-split to the split in force
     changes nothing."""
     enc = _encounter(_carrying("foe", "villains", _fixed_only()), fighter("hero", side=Side.named("heroes")))
-    phase = run_phase(enc, _States({("foe", "fmp"): ""}), roller=_roller())
+    phase = run_guarded_phase(enc, _States({("foe", "fmp"): ""}), roller=_roller(),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.session.combatants["foe"].state.slot_points["fmp"] == {
         "claws": 0, "legs": 0}
 
@@ -342,7 +356,8 @@ def test_an_ended_fight_poses_no_opening_and_emits_nothing():
     enc = _encounter(_carrying("merrick", "heroes", _magic()), fighter("foe", side=Side.named("villains")))
     enc = replace(enc, sessions=[call_fight(enc.sessions[0], gm_id="gm", reason="a test call")])
     seat = _States({("merrick", "kmp"): "bolt@60"})
-    out = run_phase(enc, seat, roller=_roller())
+    out = run_guarded_phase(enc, seat, roller=_roller(),
+                            guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert out.actor_id is None and out.events == []
     assert seat.seen == []
 
@@ -397,7 +412,8 @@ def _opening_situation(*standing):
 
     seat = Looks()
     with pytest.raises(LookupError):
-        run_phase(enc, seat, roller=_roller())
+        run_guarded_phase(enc, seat, roller=_roller(),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     return seat.situation
 
 
@@ -453,7 +469,8 @@ def test_the_opening_situation_carries_the_distances_and_reach_of_a_phase():
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     seat = _States({("merrick", "kmp"): "wall@45+wind@15"})
 
-    run_phase(enc, seat, roller=_roller())
+    run_guarded_phase(enc, seat, roller=_roller(),
+                      guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     (opening,) = seat.seen
     assert opening.opening is True

@@ -23,6 +23,7 @@ from kirby_combat.session import CombatSession
 from kirby_combat.template import CombatTemplate
 from kirby_combat.wounds import flinching, wounding_target, without_offence
 from kirby_dice import FakeRoller
+from tests.guards import OUT_OF_REACH
 
 BLAST = AttackPower(
     xmlid="ENERGYBLAST", name="Energy Blast", damage_dice=10, half_die=False,
@@ -95,7 +96,7 @@ def test_the_flinch_lasts_one_phase_of_his():
     """On the live path: the loop offers him no attack in his next Phase,
     and the Phase after he may shoot again."""
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop.run import run_phase
+    from kirby_combat.loop.run import run_guarded_phase
     from kirby_combat.squads import KEEP_ORDERS
     from fixtures.terms import terms_stated
 
@@ -121,8 +122,9 @@ def test_the_flinch_lasts_one_phase_of_his():
     for _ in range(40):
         if len(menus) >= 2:
             break
-        encounter = run_phase(encounter, _Watch(), roller=dice,
-                              on_unresolvable="skip").encounter
+        encounter = run_guarded_phase(encounter, _Watch(), roller=dice,
+                                      on_unresolvable="skip",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert len(menus) >= 2, menus
     assert "attack" not in menus[0] and "dodge" in menus[0], menus[0]
     assert "attack" in menus[1], menus[1]

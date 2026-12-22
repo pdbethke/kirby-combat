@@ -40,11 +40,12 @@ from kirby_combat import weapons as W
 from kirby_combat.actions.recording import _fold_session_cvs
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.models import AttackInput, AttackPower, DiceValues
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -386,7 +387,8 @@ def test_money_fight_with_an_unreadable_minimum_refuses_to_step():
     with pytest.raises(StrMinimumUnreadable, match="m.*Pistol|Pistol.*m"):
         check_str_minimums(session)
     with pytest.raises(StrMinimumUnreadable, match="Pistol"):
-        run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
+        run_guarded_phase(_encounter(session), _First(), roller=RandomRoller(seed=1),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_run_encounter_refuses_too():
@@ -406,7 +408,8 @@ def test_run_encounter_refuses_too():
 def test_the_same_build_in_a_points_fight_runs():
     session = _fight(POINTS_LAST_SIDE_STANDING_AUTO,
                      _man("m", "a", equipment=[_pistol("")]), _man("o", "b"))
-    run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
+    run_guarded_phase(_encounter(session), _First(), roller=RandomRoller(seed=1),
+                      guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_a_framework_slot_under_a_money_weapon_is_checked():

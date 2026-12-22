@@ -18,10 +18,11 @@ from __future__ import annotations
 
 from conftest import blast                                    # tests/loop/conftest.py
 from shaped import Dice, armed, encounter_on, scene_with      # tests/loop/shaped.py
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.chooser import OutOfTurnReason
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -55,8 +56,10 @@ class Seen:
 
 def test_his_own_phase_says_two_halves_then_one():
     chooser = Seen("half_move", "attack")
-    first = run_phase(_two_men(30.0), chooser, roller=Dice(face=3), on_unresolvable="raise")
-    run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(_two_men(30.0), chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
+    run_guarded_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     own = [(h, page) for who, reason, h, page in chooser.seen if who == "a" and reason is None]
     assert [h for h, _ in own] == [2, 1]
     assert "second half of your Phase" not in own[0][1]
@@ -66,7 +69,8 @@ def test_his_own_phase_says_two_halves_then_one():
 def test_an_abort_question_is_not_taken_out_of_a_phase():
     """b is asked whether he Aborts against a's attack: no halves to count."""
     chooser = Seen("attack")
-    run_phase(_two_men(8.0), chooser, roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(_two_men(8.0), chooser, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     abort = [h for who, reason, h, _ in chooser.seen if reason is OutOfTurnReason.ABORT]
     assert abort == [None]
 
@@ -74,11 +78,15 @@ def test_an_abort_question_is_not_taken_out_of_a_phase():
 def test_a_held_half_says_one_half():
     """6E2 p.20: a Half Phase Action, then Hold the other half."""
     chooser = Seen("half_move", "hold")
-    first = run_phase(_two_men(30.0), chooser, roller=Dice(face=3), on_unresolvable="raise")
-    second = run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(_two_men(30.0), chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
+    second = run_guarded_phase(first.encounter, chooser, roller=Dice(face=3),
+                               on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert second.kind == "hold"
     asked = Seen()
-    run_phase(second.encounter, asked, roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(second.encounter, asked, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     held = [(h, page) for who, reason, h, page in asked.seen
             if who == "a" and reason is OutOfTurnReason.HELD_ACTION]
     assert held and held[0][0] == 1
@@ -87,9 +95,11 @@ def test_a_held_half_says_one_half():
 
 def test_a_whole_held_phase_says_two():
     chooser = Seen("hold")
-    first = run_phase(_two_men(30.0), chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(_two_men(30.0), chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     asked = Seen()
-    run_phase(first.encounter, asked, roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(first.encounter, asked, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     held = [h for who, reason, h, _ in asked.seen
             if who == "a" and reason is OutOfTurnReason.HELD_ACTION]
     assert held == [2]

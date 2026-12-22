@@ -42,10 +42,11 @@ from __future__ import annotations
 import pytest
 
 from conftest import fighter, session_of            # tests/loop/conftest.py
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.pre_attacks.presence_effects import PresenceEffects, can_act
 from kirby_combat.session.effects import presence_state
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 
 def _frozen(session, combatant_id, tier="awed"):
@@ -95,9 +96,9 @@ def test_the_loop_does_not_hand_him_a_phase():
     )
     notes = []
     for _ in range(4):
-        result = run_phase(
+        result = run_guarded_phase(
             encounter, FirstLegalChooser(), on_unresolvable="skip",
-            roller=RandomRoller(seed=3),
+            roller=RandomRoller(seed=3), guards=OUT_OF_REACH, campaign=None,
         )
         encounter = result.encounter
         notes += result.notes

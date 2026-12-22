@@ -16,7 +16,7 @@ from kirby_dice import RandomRoller
 from shaped import armed, encounter_on, scene_with, shaped_blast
 
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.scene.scene import Position, Wall
 from kirby_combat.session.apply import apply_event
@@ -28,6 +28,7 @@ from kirby_combat.squads import (
     TeamTask, leader_of, name_leaders, order_fit, orders_for, orders_page,
     record_orders, validate_orders,
 )
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -125,7 +126,8 @@ def _all_focus(page):
 
 def test_leader_is_asked_before_his_pick():
     seat = _Leader(_all_focus)
-    phase = run_phase(_encounter(_PLACES), seat, roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(_encounter(_PLACES), seat, roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id == "l"
     assert seat.calls[:2] == [("give_orders", "l"), ("choose", "l")]
     page = seat.pages[0]
@@ -137,8 +139,9 @@ def test_leader_is_asked_before_his_pick():
 
 
 def test_orders_cost_no_time():
-    phase = run_phase(_encounter(_PLACES), _Leader(_all_focus),
-                      roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(_encounter(_PLACES), _Leader(_all_focus),
+                              roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     kinds = [e.kind for e in phase.events]
     # He still acts in that same Phase: the order comes first, then his shot.
     assert phase.actor_id == "l" and phase.kind == "attack"
@@ -148,13 +151,16 @@ def test_orders_cost_no_time():
     assert given.teams == [{"member_ids": ["l", "b", "c"], "task": "focus_fire",
                             "target_id": "her", "radius_m": None, "position": None}]
     # The attack, not the order, spent his Phase: the next Phase is not his.
-    assert run_phase(phase.encounter, _Leader(KEEP_ORDERS),
-                     roller=RandomRoller(seed=3)).actor_id != "l"
+    after = run_guarded_phase(phase.encounter, _Leader(KEEP_ORDERS),
+                              roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
+    assert after.actor_id != "l"
 
 
 def test_keep_orders_records_nothing():
-    phase = run_phase(_encounter(_PLACES), _Leader(KEEP_ORDERS),
-                      roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(_encounter(_PLACES), _Leader(KEEP_ORDERS),
+                              roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id == "l" and phase.kind == "attack"
     assert _given(phase.session) == []
     assert orders_for(phase.session, "b") is None
@@ -170,12 +176,14 @@ def test_the_next_page_shows_the_orders_standing():
 
 def test_chooser_without_give_orders_raises_naming_the_protocol():
     with pytest.raises(TypeError, match="OrdersChooser"):
-        run_phase(_encounter(_PLACES), _NoOrders(), roller=RandomRoller(seed=3))
+        run_guarded_phase(_encounter(_PLACES), _NoOrders(), roller=RandomRoller(seed=3),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_a_squadless_fight_never_asks_for_orders():
-    phase = run_phase(_encounter(_PLACES, squad=None), _NoOrders(),
-                      roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(_encounter(_PLACES, squad=None), _NoOrders(),
+                              roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id == "l"
 
 
@@ -185,10 +193,12 @@ def test_a_follower_is_not_asked():
     # b is seated first (DEX 30) and leads on the last tie; l (DEX 29) acts
     # after him and is never asked.
     seat = _Leader(_all_focus)
-    phase = run_phase(s, seat, roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(s, seat, roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id == "b"            # DEX 30, seated first, leads
     assert seat.calls[0] == ("give_orders", "b")
-    phase = run_phase(phase.encounter, seat, roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(phase.encounter, seat, roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id == "l"
     assert ("give_orders", "l") not in seat.calls
 
@@ -282,7 +292,8 @@ def test_keep_orders_is_always_valid():
 def test_invalid_orders_from_the_loop_raise():
     bad = _Leader(_orders(_team(["l"], TeamTask.HOLD)))
     with pytest.raises(InvalidOrders):
-        run_phase(_encounter(_PLACES), bad, roller=RandomRoller(seed=3))
+        run_guarded_phase(_encounter(_PLACES), bad, roller=RandomRoller(seed=3),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 # ── Reading them ───────────────────────────────────────────────────────────
@@ -474,12 +485,14 @@ def test_a_leader_who_hesitates_is_asked_once_when_his_phase_comes_back():
     enc = Encounter(id=enc.id, turn=enc.turn, segment=enc.segment,
                     template=enc.template, sessions=[session])
     seat = _Leader(_all_focus)
-    first = run_phase(enc, seat, roller=RandomRoller(seed=3))
+    first = run_guarded_phase(enc, seat, roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert first.actor_id == "l" and "PresenceYielded" in [e.kind for e in first.events]
     assert ("give_orders", "l") not in seat.calls
     step, actors = first, []
     for _ in range(4):
-        step = run_phase(step.encounter, seat, roller=RandomRoller(seed=3))
+        step = run_guarded_phase(step.encounter, seat, roller=RandomRoller(seed=3),
+                                 guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
         actors.append(step.actor_id)
         if step.actor_id == "l":
             break

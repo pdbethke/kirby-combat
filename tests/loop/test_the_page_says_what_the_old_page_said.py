@@ -29,7 +29,7 @@ from corpus import require_authored
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import LegalAction
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.mental.continuing import roll_breakouts
 from kirby_combat.models import AttackPower
@@ -48,6 +48,7 @@ from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.template import CombatTemplate, PageKnowledge
 from kirby_dice import RandomRoller
 from tests.support.splits import open_on
+from tests.guards import OUT_OF_REACH
 
 # A SHEET page: these tests are about the numbers a page can carry of an
 # enemy, which the named (judged) templates deliberately do not show.
@@ -88,8 +89,9 @@ def _page(session: CombatSession, actor_id: str) -> _Reads:
     """Run the Phase of ``actor_id`` (the fastest man, so the first to act)
     and return what his chooser read."""
     reader = _Reads()
-    result = run_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
-                       reader, roller=RandomRoller(seed=21))
+    result = run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
+                               reader, roller=RandomRoller(seed=21),
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert result.actor_id == actor_id, result.actor_id
     return reader
 

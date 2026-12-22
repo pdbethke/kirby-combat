@@ -28,6 +28,7 @@ from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session.parity import divergence
 from kirby_combat.sight import roll_perception
+from tests.guards import OUT_OF_REACH
 
 
 @pytest.fixture(autouse=True)
@@ -111,7 +112,7 @@ def test_the_same_seed_gives_the_same_fight():
     from shaped import Picks
 
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop.run import run_phase
+    from kirby_combat.loop.run import run_guarded_phase
 
     def fight():
         session = terms_stated(an_invisible_fighter_session(True))
@@ -120,7 +121,8 @@ def test_the_same_seed_gives_the_same_fight():
         picks = Picks(lambda a, s: a.kind == "attack" and a.target_id == "bob")
         roller = RandomRoller(seed=11)
         for _ in range(8):
-            out = run_phase(encounter, picks, roller=roller, on_unresolvable="raise")
+            out = run_guarded_phase(encounter, picks, roller=roller, on_unresolvable="raise",
+                                    guards=OUT_OF_REACH, campaign=None)
             encounter = out.encounter
         return out.session
 

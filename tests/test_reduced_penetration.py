@@ -28,6 +28,7 @@ from kirby_combat.resolution.damage_taken import damage_taken
 from kirby_combat.resolution.hit_location import LocationEffect
 from kirby_combat.resolution.knockback import compute_knockback
 from kirby_combat.resolution.reduced_penetration import dice_to_roll, packets_of
+from tests.guards import OUT_OF_REACH
 from tests.templates import PLAIN
 
 
@@ -191,7 +192,7 @@ def test_offered_resolved_folded_and_replayed():
     from kirby_dice import RandomRoller
 
     import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.loop.run import _situation_for
     from kirby_combat.serialization import from_dict, to_dict
     from kirby_combat.session.parity import divergence
@@ -226,8 +227,8 @@ def test_offered_resolved_folded_and_replayed():
         offer = next(a for a in _situation_for(session, "ravel").menu
                      if a.kind == "attack")
         assert offer._attack_view.reduced_penetration is True
-        step = run_phase(encounter, _Shoots(), roller=RandomRoller(seed=seed),
-                         on_unresolvable="raise")
+        step = run_guarded_phase(encounter, _Shoots(), roller=RandomRoller(seed=seed),
+                                 on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
         assert step.actor_id == "ravel" and step.kind == "attack"
         (row,) = [e for e in step.events if e.kind == "ActionResolved"
                   and (e.result_payload or {}).get("target_id") == "bokor"]
@@ -262,7 +263,7 @@ def test_a_split_that_needs_more_dice_draws_them():
     from kirby_dice import RandomRoller
 
     import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.session.parity import divergence
     from kirby_combat.side import Side
     from kirby_combat.squads import KEEP_ORDERS
@@ -286,8 +287,9 @@ def test_a_split_that_needs_more_dice_draws_them():
             return next(a.action_id for a in situation.menu if a.kind == "attack")
 
     for seed in range(1, 40):
-        step = run_phase(encounter_of(shooter, victim, seed=seed), _Shoots(),
-                         roller=RandomRoller(seed=seed), on_unresolvable="raise")
+        step = run_guarded_phase(encounter_of(shooter, victim, seed=seed), _Shoots(),
+                                 roller=RandomRoller(seed=seed), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         (row,) = [e for e in step.events if e.kind == "ActionResolved"
                   and (e.result_payload or {}).get("target_id") == "bokor"]
         if row.result_payload["hit"]:
@@ -332,7 +334,7 @@ def test_a_half_die_bite_is_two_pips_and_rolls_nothing():
     from kirby_dice import RandomRoller
 
     import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.resolution.reduced_penetration import whole_dice_rolled
     from kirby_combat.session.parity import divergence
     from kirby_combat.side import Side
@@ -362,8 +364,9 @@ def test_a_half_die_bite_is_two_pips_and_rolls_nothing():
             return next(a.action_id for a in situation.menu if a.kind == "attack")
 
     for seed in range(1, 40):
-        step = run_phase(encounter_of(shooter, victim, seed=seed), _Shoots(),
-                         roller=RandomRoller(seed=seed), on_unresolvable="raise")
+        step = run_guarded_phase(encounter_of(shooter, victim, seed=seed), _Shoots(),
+                                 roller=RandomRoller(seed=seed), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         (row,) = [e for e in step.events if e.kind == "ActionResolved"
                   and (e.result_payload or {}).get("target_id") == "bokor"]
         if row.result_payload["hit"]:
@@ -433,7 +436,7 @@ def test_a_pushed_dc_goes_in_before_the_split():
     from kirby_dice import RandomRoller
 
     import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.session.parity import divergence
     from kirby_combat.side import Side
     from kirby_combat.squads import KEEP_ORDERS
@@ -457,8 +460,9 @@ def test_a_pushed_dc_goes_in_before_the_split():
             return next(a.action_id for a in situation.menu if a.kind == "push")
 
     for seed in range(1, 60):
-        step = run_phase(encounter_of(shooter, victim, seed=seed), _Pushes(),
-                         roller=RandomRoller(seed=seed), on_unresolvable="raise")
+        step = run_guarded_phase(encounter_of(shooter, victim, seed=seed), _Pushes(),
+                                 roller=RandomRoller(seed=seed), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         (row,) = [e for e in step.events if e.kind == "ActionResolved"
                   and (e.result_payload or {}).get("target_id") == "bokor"]
         if row.result_payload["hit"]:

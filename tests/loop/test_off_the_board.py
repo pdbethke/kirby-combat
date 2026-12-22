@@ -49,7 +49,7 @@ from kirby_world.scene import (
 
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import Roster, run_phase
+from kirby_combat.loop import Roster, run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.models import MovementCapability
 from kirby_combat.off_board import way_back
@@ -59,6 +59,7 @@ from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.statuses import PRONE, statuses_for
 from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 HIT = [1, 1, 1]
@@ -239,7 +240,8 @@ def _knocked_off_in_segment_12():
     # Two DEX tie-breaks, then his read of the fight (6E1 p.91, `fight_reading`).
     roller = FakeRoller([TIE, TIE, TIE] + list(KNOCKED_20M))
     enc = enc.run_segment(roller=lambda: roller.roll_dice(3, 6))
-    phase = run_phase(enc, _BlastHim(), roller=roller, on_unresolvable="raise")
+    phase = run_guarded_phase(enc, _BlastHim(), roller=roller, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert phase.actor_id == "a"
     return phase
 
@@ -264,7 +266,8 @@ def test_his_phases_bring_him_back_and_then_he_fights():
     roller = FakeRoller([TIE] * 16)   # tie-breaks and each Phase's read of the fight
 
     # Segment 12: he gets up (a Half Phase) and runs the other half, 6m.
-    phase = run_phase(phase.encounter, _BlastHim(), roller=roller)
+    phase = run_guarded_phase(phase.encounter, _BlastHim(), roller=roller,
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id == "t"
     s = phase.session
     assert PRONE not in statuses_for(s, "t")
@@ -275,7 +278,8 @@ def test_his_phases_bring_him_back_and_then_he_fights():
     # Turn 2, Segment 3: `a` acts first (DEX 20) and has nobody to shoot,
     # then `t` runs the last metre --- a Half Move --- and is back.
     while phase.actor_id != "t" or Roster(phase.session).is_off_board("t"):
-        phase = run_phase(phase.encounter, _ThenAnything(), roller=roller)
+        phase = run_guarded_phase(phase.encounter, _ThenAnything(), roller=roller,
+                                  guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     s = phase.session
     assert (s.timeline.turn, s.timeline.segment) == (2, 3)
     assert _where(s) == (25.0, 10.0, 0.0)
@@ -294,7 +298,8 @@ def test_his_phases_bring_him_back_and_then_he_fights():
             _SeeTheMenu.menu = situation.menu
             return next(x.action_id for x in situation.menu if x.kind == "dodge")
 
-    phase = run_phase(phase.encounter, _SeeTheMenu(), roller=roller)
+    phase = run_guarded_phase(phase.encounter, _SeeTheMenu(), roller=roller,
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id == "t"
     assert any(x.kind == "attack" and x.target_id == "a" for x in _SeeTheMenu.menu)
 
@@ -307,7 +312,8 @@ def test_the_trip_back_costs_end():
     roller = FakeRoller([TIE] * 16)   # tie-breaks and each Phase's read of the fight
     spent = []
     while True:
-        phase = run_phase(phase.encounter, _ThenAnything(), roller=roller)
+        phase = run_guarded_phase(phase.encounter, _ThenAnything(), roller=roller,
+                                  guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
         if phase.actor_id == "t":
             spent += [(e.end, e.reason) for e in phase.events
                       if e.kind == "VitalsChanged" and e.combatant_id == "t"
@@ -348,7 +354,8 @@ def test_somebody_standing_where_he_crossed_does_not_get_him_on_top_of_him():
 
     roller = FakeRoller([TIE] * 16)   # tie-breaks and each Phase's read of the fight
     while True:
-        phase = run_phase(phase.encounter, _AStandsStill(), roller=roller)
+        phase = run_guarded_phase(phase.encounter, _AStandsStill(), roller=roller,
+                                  guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
         if phase.actor_id == "t" and not Roster(phase.session).is_off_board("t"):
             break
     s = phase.session

@@ -35,12 +35,13 @@ from kirby_combat.kept_up import (
     kept_up_at_segment_end,
     maintain_kept_up,
 )
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import ActionResolved, SlotsAllocated, make_author_engine
 from kirby_combat.side import Side
 from kirby_combat.upkeep import UpkeepEnd
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 POSITIONS = {"caster": (0, 0, 0), "mark": (20, 0, 0)}
@@ -91,8 +92,8 @@ def _then(*steps):
 
 def _until(enc, chooser, who="caster", *, roller=None):
     for _ in range(40):
-        r = run_phase(enc, chooser, roller=roller or Dice(face=3),
-                      on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=roller or Dice(face=3),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
         enc = r.encounter
         if r.actor_id == who:
             return enc, r

@@ -13,11 +13,12 @@ from __future__ import annotations
 from kirby_dice import RandomRoller
 
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.models import DefenseItem
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.synthetic import synthetic_combatant
+from tests.guards import OUT_OF_REACH
 from tests.loop.conftest import blast, encounter_of
 
 _ED = 3
@@ -55,8 +56,9 @@ def _played(kind: str):
             return next(a.action_id for a in situation.menu if a.kind == kind)
 
     for seed in range(1, 60):
-        step = run_phase(encounter_of(*_men(), seed=seed), _Picks(),
-                         roller=RandomRoller(seed=seed), on_unresolvable="raise")
+        step = run_guarded_phase(encounter_of(*_men(), seed=seed), _Picks(),
+                                 roller=RandomRoller(seed=seed), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         assert step.kind == kind
         (row,) = [e for e in step.events if e.kind == "ActionResolved"
                   and (e.result_payload or {}).get("target_id") == "b"]

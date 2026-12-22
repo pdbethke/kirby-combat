@@ -35,7 +35,7 @@ import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat import weapons as W
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session import parity
@@ -43,6 +43,7 @@ from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -301,8 +302,9 @@ def test_offered_resolved_folded():
     for _ in range(12):
         if chooser.played:
             break
-        encounter = run_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert chooser.played, "the holder was never offered the held pistol"
     after = encounter.sessions[0]
     declared = {e.id for e in after.event_log

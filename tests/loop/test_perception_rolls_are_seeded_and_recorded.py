@@ -21,6 +21,7 @@ from kirby_combat import perception
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session.parity import divergence
 from kirby_combat.sight import Sight, roll_perception
+from tests.guards import OUT_OF_REACH
 
 
 @pytest.fixture(autouse=True)
@@ -111,7 +112,7 @@ def test_the_loop_rolls_it_before_his_menu():
     from shaped import Picks
 
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop.run import run_phase
+    from kirby_combat.loop.run import run_guarded_phase
 
     session = terms_stated(an_invisible_fighter_session(True))
     picks = Picks(lambda a, s: a.kind == "dodge")
@@ -119,8 +120,8 @@ def test_the_loop_rolls_it_before_his_menu():
                           sessions=[session])
     seen = []
     while not seen:
-        out = run_phase(encounter, picks, roller=RandomRoller(seed=7),
-                        on_unresolvable="raise")
+        out = run_guarded_phase(encounter, picks, roller=RandomRoller(seed=7),
+                                on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
         encounter = out.encounter
         seen = [e for e in out.session.event_log if e.kind == "PerceptionRolled"]
         assert out.actor_id is not None

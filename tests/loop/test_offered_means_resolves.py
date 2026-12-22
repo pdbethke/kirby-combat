@@ -19,10 +19,11 @@ from conftest import fighter                             # tests/loop/conftest.p
 from shaped import TEMPLATE, Dice, Picks, encounter_on, scene_with
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -67,8 +68,9 @@ def test_a_force_wall_is_raised_when_it_is_offered():
     enc = _on_map(_caster("FORCEWALL", 6), fighter("mark", side=HEROES),
                   positions={"caster": (0, 0, 0), "mark": (20, 0, 0)})
     assert "force_wall" in _kinds(enc)
-    result = run_phase(enc, Picks(lambda a, _s: a.kind == "force_wall"),
-                       roller=Dice(face=3), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks(lambda a, _s: a.kind == "force_wall"),
+                               roller=Dice(face=3), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "force_wall"
     raised = [e for e in result.encounter.sessions[0].event_log
               if e.kind == "BarrierRaised"]
@@ -166,8 +168,9 @@ def _effect_fight(xmlid: str, levels: int):
 
 
 def _run(enc, kind, face):
-    return run_phase(enc, Picks(lambda a, _s: a.kind == kind),
-                     roller=Dice(face=face), on_unresolvable="raise")
+    return run_guarded_phase(enc, Picks(lambda a, _s: a.kind == kind),
+                             roller=Dice(face=face), on_unresolvable="raise",
+                             guards=OUT_OF_REACH, campaign=None)
 
 
 def test_a_flash_that_misses_blinds_nobody():

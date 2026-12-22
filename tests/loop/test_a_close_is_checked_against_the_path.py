@@ -26,7 +26,7 @@ from fixtures.terms import terms_stated
 from conftest import fighter                        # tests/loop/conftest.py
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import enumerate_actions
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.loop.run import distances_from
 from kirby_combat.scene.scene import (
@@ -37,6 +37,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -114,6 +115,7 @@ def test_the_loop_offers_the_movement_he_owns():
             seen.extend(m.action_id for m in situation.menu)
             return "dodge"
 
-    run_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]), _Look(),
-              roller=RandomRoller(seed=4))
+    run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]), _Look(),
+                      roller=RandomRoller(seed=4),
+                      guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert "move:flight:b" in seen

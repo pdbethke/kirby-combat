@@ -21,7 +21,7 @@ import pytest
 from conftest import blast                       # tests/loop/conftest.py
 from fixtures.synthetic_hero import synthetic_combatant
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.rage import (
     Circumstance, DEFENSIVE_KINDS, classify, rage_complications_of, rage_state,
 )
@@ -35,6 +35,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 class Dice:
@@ -153,7 +154,8 @@ def test_berserk_in_combat_goes_and_attacks_the_nearest_friend_or_foe():
     enc = _encounter(_man("henchman", "v"), brute, _man("hero", "h"))
     chooser = Picks("dodge", "attack")
     # The brute (DEX 30) acts first. A roll of 3 (all ones) is under 11-.
-    result = run_phase(enc, chooser, roller=Dice(1), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "brute"
     [go] = _rolls(result.session, "brute")
     assert (go.roll_kind, go.succeeded, go.target_id) == ("go", True, "henchman")
@@ -168,7 +170,8 @@ def test_he_rolls_every_phase_until_he_goes():
     brute = _man("brute", "v", dex=30, complications=[_enraged("in combat", go="8-")])
     enc = _encounter(brute, _man("hero", "h"))
     chooser = Picks("dodge")
-    result = run_phase(enc, chooser, roller=Dice(6), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(6), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     [go] = _rolls(result.session, "brute")
     assert not go.succeeded
     assert not rage_state(result.session, "brute").raging
@@ -181,7 +184,8 @@ def test_an_insult_rage_does_not_go_off_when_he_is_shot():
     enc = _encounter(brute, _man("hero", "h"))
     session = _wounded(enc.sessions[0], "brute", by="hero")
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    result = run_phase(enc, Picks("attack"), roller=Dice(1), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks("attack"), roller=Dice(1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert _rolls(result.session, "brute") == []
 
 
@@ -205,7 +209,8 @@ def test_a_wound_enrages_him_at_the_man_who_did_it():
     session = _wounded(enc.sessions[0], "brute", by="shooter")
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     chooser = Picks("attack")
-    result = run_phase(enc, chooser, roller=Dice(1), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     [go] = _rolls(result.session, "brute")
     assert (go.succeeded, go.target_id, go.reason) == (True, "shooter", "takes_body")
     assert {a.target_id for a in chooser.menus[-1][1] if a.target_id} == {"shooter"}
@@ -229,7 +234,8 @@ def test_he_rolls_to_recover_when_his_target_is_down():
     enc = _encounter(brute, _man("down", "h", stun=0), _man("hero", "h"))
     enc = Encounter(id="e", turn=1, segment=12,
                     sessions=[_raging(enc.sessions[0], "brute", "down")])
-    result = run_phase(enc, Picks("dodge"), roller=Dice(1), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks("dodge"), roller=Dice(1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     recover = [e for e in _rolls(result.session, "brute") if e.roll_kind == "recover"]
     assert [(e.reason, e.succeeded) for e in recover] == [("target_down", True)]
     assert not rage_state(result.session, "brute").raging
@@ -243,7 +249,8 @@ def test_failing_it_he_turns_on_the_next_of_his_targets_side():
     enc = Encounter(id="e", turn=1, segment=12,
                     sessions=[_raging(enc.sessions[0], "brute", "down")])
     chooser = Picks("attack")
-    result = run_phase(enc, chooser, roller=Dice(6), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(6), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert rage_state(result.session, "brute").target_id == "hero"
     assert "RageTargeted" in [e.kind for e in result.events]
     assert {a.target_id for a in chooser.menus[-1][1] if a.target_id} == {"hero"}
@@ -255,7 +262,8 @@ def test_out_of_end_he_rolls_to_recover():
     enc = _encounter(brute, _man("hero", "h"))
     enc = Encounter(id="e", turn=1, segment=12,
                     sessions=[_raging(enc.sessions[0], "brute", "hero")])
-    result = run_phase(enc, Picks("attack"), roller=Dice(6), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks("attack"), roller=Dice(6), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     recover = [e for e in _rolls(result.session, "brute") if e.roll_kind == "recover"]
     assert [(e.reason, e.succeeded) for e in recover] == [("out_of_end", False)]
 
@@ -266,7 +274,8 @@ def test_he_does_not_roll_to_recover_every_phase():
     enc = _encounter(brute, _man("hero", "h"))
     enc = Encounter(id="e", turn=1, segment=12,
                     sessions=[_raging(enc.sessions[0], "brute", "hero")])
-    result = run_phase(enc, Picks("attack"), roller=Dice(6), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks("attack"), roller=Dice(6), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert [e.roll_kind for e in _rolls(result.session, "brute")] == ["go"]
 
 
@@ -278,7 +287,8 @@ def test_post_segment_12_gives_him_a_free_attempt():
                     sessions=[_raging(enc.sessions[0], "brute", "hero")])
     chooser = Picks("attack")
     for _ in range(3):                      # brute, hero, then into Turn 2
-        result = run_phase(enc, chooser, roller=Dice(6), on_unresolvable="raise")
+        result = run_guarded_phase(enc, chooser, roller=Dice(6), on_unresolvable="raise",
+                                   guards=OUT_OF_REACH, campaign=None)
         enc = result.encounter
     log = enc.sessions[0].event_log
     free = [i for i, e in enumerate(log) if e.kind == "RageRolled"

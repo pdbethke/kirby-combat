@@ -60,6 +60,7 @@ from kirby_combat.template import CombatTemplate
 
 from tests.corpus import require_authored, require_authored_doc
 from tests.support.splits import open_on
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -286,7 +287,7 @@ def test_ravels_joint_lock_is_offered_and_resolves_through_run_phase():
     DC 2) through the loop's own step door, refusing on anything it
     cannot execute. This is the exact shape that 500'd on /run."""
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
 
     # Her Multipower opens on a stated slot (6E1 p.402-404); not the point.
     session = open_on(_session(_ravel()), "ravel", "String Storm")
@@ -307,8 +308,9 @@ def test_ravels_joint_lock_is_offered_and_resolves_through_run_phase():
                           segment=session.timeline.segment, sessions=[session])
     # Step until it is Ravel's Phase; anyone else's Phase is spent Dodging.
     for _ in range(24):
-        result = run_phase(encounter, _PicksFor("ravel", _Picks()),
-                           roller=_AlwaysLow(seed=1), on_unresolvable="raise")
+        result = run_guarded_phase(encounter, _PicksFor("ravel", _Picks()),
+                                   roller=_AlwaysLow(seed=1), on_unresolvable="raise",
+                                   guards=OUT_OF_REACH, campaign=None)
         encounter = result.encounter
         if result.actor_id == "ravel":
             break

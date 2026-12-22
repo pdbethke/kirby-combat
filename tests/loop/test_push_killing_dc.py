@@ -11,13 +11,14 @@ from __future__ import annotations
 from kirby_dice import RandomRoller
 
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.models import AttackPower
 from kirby_combat.resolution.damage_taken import pushed_power
 from kirby_combat.session.parity import divergence
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.synthetic import synthetic_combatant
+from tests.guards import OUT_OF_REACH
 from tests.loop.conftest import blast, encounter_of
 
 
@@ -74,8 +75,9 @@ def _pushed_hit(power: AttackPower, offered: list[str]):
             return offer.action_id
 
     for seed in range(1, 60):
-        step = run_phase(encounter_of(shooter, target, seed=seed), _Pushes(),
-                         roller=RandomRoller(seed=seed), on_unresolvable="raise")
+        step = run_guarded_phase(encounter_of(shooter, target, seed=seed), _Pushes(),
+                                 roller=RandomRoller(seed=seed), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         assert step.kind == "push"
         (row,) = [e for e in step.events if e.kind == "ActionResolved"
                   and (e.result_payload or {}).get("target_id") == "b"]

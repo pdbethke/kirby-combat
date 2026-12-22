@@ -43,7 +43,7 @@ from dataclasses import replace
 from kirby_dice import RandomRoller
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import FightGuards, run_guarded_phase
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
@@ -57,6 +57,9 @@ from kirby_cost.engine.damage import Doubling
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
                    gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
+#: The fight's guards (`run_guarded_phase`, the one step door): far past the two Turns this
+#: example plays, so neither guard decides anything here.
+GUARDS = FightGuards(max_turns=20, stalemate_after=40)
 
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
@@ -184,7 +187,8 @@ def _haymaker_fight(script):
         dice_roller=RandomRoller(seed=1)).start(), TERMS)
     enc, events = Encounter(id="e", turn=1, segment=12, sessions=[session]), []
     while (enc.turn, enc.segment) <= (2, 7):
-        r = run_phase(enc, script, roller=RandomRoller(seed=5), on_unresolvable="raise")
+        r = run_guarded_phase(enc, script, roller=RandomRoller(seed=5), guards=GUARDS,
+                              on_unresolvable="raise", campaign=None)
         events += r.events
         enc = r.encounter
     seg, timed = None, []

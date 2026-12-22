@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.models import AttackPower, FrameworkView, SlotView
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.combat_session import CombatSession
@@ -33,6 +33,7 @@ from kirby_combat.synthetic import _SyntheticCombatant, synthetic_combatant
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
 from tests.support.splits import open_with
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -160,8 +161,9 @@ class _Records:
 
 def _psis_menu(session):
     chooser = _Records()
-    result = run_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
-                       chooser, roller=RandomRoller(seed=21), on_unresolvable="raise")
+    result = run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
+                               chooser, roller=RandomRoller(seed=21), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "psi"
     return chooser.menu
 

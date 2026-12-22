@@ -19,13 +19,14 @@ import pytest
 from conftest import fighter                      # tests/loop/conftest.py
 from kirby_combat.brief import Brief
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_dice import RandomRoller
 from kirby_combat.template import PageKnowledge
 from tests.templates import PLAIN
+from tests.guards import OUT_OF_REACH
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
 SHEET = PLAIN
@@ -65,8 +66,9 @@ def _session(*cast, template, seed=7):
 
 def _play(session, actor_id=None) -> _Reads:
     reader = _Reads(actor_id)
-    run_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
-              reader, roller=RandomRoller(seed=7), on_unresolvable="raise")
+    run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
+                      reader, roller=RandomRoller(seed=7), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     return reader
 
 
@@ -122,9 +124,10 @@ def test_no_offer_on_a_judged_page_gives_away_his_dcv():
     print "OCV 9 vs DCV 5 -- needs 15- on 3d6", which is his DCV twice."""
     def full(template):
         r = _Reads("hero")
-        run_phase(Encounter(id="e", turn=1, segment=12,
+        run_guarded_phase(Encounter(id="e", turn=1, segment=12,
                             sessions=[_small(template)]),
-                  r, roller=RandomRoller(seed=7), on_unresolvable="raise")
+                          r, roller=RandomRoller(seed=7), on_unresolvable="raise",
+                          guards=OUT_OF_REACH, campaign=None)
         return r.full
 
     assert "OCV 9 vs DCV 5 \u2014 needs 15- on 3d6" in full(SHEET)
@@ -231,9 +234,10 @@ def test_offer_summary_is_the_text_a_fighters_page_shows():
     page, the sheet text on a sheet page (what kirby-ai labels options with)."""
     def attack_offer(template):
         sit = _Capture()
-        run_phase(Encounter(id="e", turn=1, segment=12,
+        run_guarded_phase(Encounter(id="e", turn=1, segment=12,
                             sessions=[_small(template)]),
-                  sit, roller=RandomRoller(seed=7), on_unresolvable="raise")
+                          sit, roller=RandomRoller(seed=7), on_unresolvable="raise",
+                          guards=OUT_OF_REACH, campaign=None)
         return sit.brief, sit.menu
 
     jb, jmenu = attack_offer(JUDGED)

@@ -14,9 +14,10 @@ from shaped import (                                    # tests/loop/shaped.py
 )
 from kirby_combat.actions.velocity_maneuvers import damage_dice
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -58,7 +59,8 @@ def test_a_move_by_is_offered_and_lands_through_run_phase():
     his own PD."""
     enc = _fight()
     chooser = Picks(lambda a, _s: a.kind == "move_by")
-    result = run_phase(enc, chooser, roller=Dice(face=4), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(face=4), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "move_by"
     s = result.session
     assert _vitals(s, "b") == (40 - 8, 12)

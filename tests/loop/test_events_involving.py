@@ -9,8 +9,9 @@ from __future__ import annotations
 from shaped import Dice, Picks, armed, encounter_on, scene_with, shaped_blast
 
 from kirby_combat import events_involving
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -21,8 +22,10 @@ def _fight():
         armed("shooter", shaped_blast("blast", 8), side=VILLAINS, dex=30),
         armed("mark", None, side=HEROES),
         armed("bystander", None, side=HEROES, dex=5))
-    result = run_phase(enc, Picks(lambda a, _s: a.kind == "attack" and a.target_id == "mark"),
-                       roller=Dice(face=2), on_unresolvable="raise")
+    result = run_guarded_phase(enc,
+                               Picks(lambda a, _s: a.kind == "attack" and a.target_id == "mark"),
+                               roller=Dice(face=2), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     return result.encounter.sessions[0]
 
 

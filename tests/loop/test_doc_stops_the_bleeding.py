@@ -33,6 +33,7 @@ from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.template import RAW_HEROIC
 from kirby_combat.vitals import apply_vitals_delta
 from kirby_dice import FakeRoller, RandomRoller
+from tests.guards import OUT_OF_REACH
 
 LAW = Side.named("law")
 COW = Side.named("cow")
@@ -159,8 +160,9 @@ def test_the_driver_tells_enumeration_who_is_on_his_side():
 
     run.enumerate_actions = spy
     try:
-        run.run_phase(encounter, _First(),
-                      roller=RandomRoller(seed=2), on_unresolvable="skip")
+        run.run_guarded_phase(encounter, _First(),
+                              roller=RandomRoller(seed=2), on_unresolvable="skip",
+                              guards=OUT_OF_REACH, campaign=None)
     finally:
         run.enumerate_actions = original
 
@@ -244,8 +246,9 @@ def test_the_driver_tells_enumeration_who_is_already_stable():
     try:
         dice = RandomRoller(seed=2)
         for _ in range(12):                 # until Doc has had a Phase
-            encounter = run.run_phase(encounter, _Idle(), roller=dice,
-                                      on_unresolvable="skip").encounter
+            encounter = run.run_guarded_phase(encounter, _Idle(), roller=dice,
+                                              on_unresolvable="skip",
+                                              guards=OUT_OF_REACH, campaign=None).encounter
             if any(a == "doc" for a, _ in handed):
                 break
     finally:

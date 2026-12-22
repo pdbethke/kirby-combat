@@ -16,12 +16,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 from conftest import blast, encounter_of, fighter  # tests/loop/conftest.py
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.chooser import OutOfTurnReason
 from kirby_combat.loop.reactions import IncomingAttack
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
 
@@ -53,8 +54,8 @@ def _asked(attack_power, *, kind="attack"):
     a.attacks[:] = [attack_power]
     d = fighter("d", side=VILLAINS, dex=10)
     chooser = Recorder(kind)
-    run_phase(encounter_of(a, d), chooser, roller=RandomRoller(seed=3),
-              on_unresolvable="raise")
+    run_guarded_phase(encounter_of(a, d), chooser, roller=RandomRoller(seed=3),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     aborts = [o for o in chooser.out_of_turn if o.reason is OutOfTurnReason.ABORT]
     assert aborts, "the defender was never asked whether he Aborts"
     return aborts[0]
@@ -98,8 +99,8 @@ def test_a_hand_to_hand_attack_says_so_and_is_the_one_block_is_offered_against()
                 shown.append(situation)
             return super().choose(situation)
 
-    run_phase(encounter_of(a, d), Watch(), roller=RandomRoller(seed=3),
-              on_unresolvable="raise")
+    run_guarded_phase(encounter_of(a, d), Watch(), roller=RandomRoller(seed=3),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     abort = next(s for s in shown
                  if s.out_of_turn.reason is OutOfTurnReason.ABORT)
     assert abort.out_of_turn.attack.hand_to_hand is True
@@ -123,8 +124,8 @@ def test_a_held_action_question_carries_no_attack():
                 seen.append(situation.out_of_turn)
             return situation.menu[0].action_id
 
-    run_phase(_holding_encounter(), Watch(), roller=Ones(seed=1),
-              on_unresolvable="raise")
+    run_guarded_phase(_holding_encounter(), Watch(), roller=Ones(seed=1),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     held = [o for o in seen if o.reason is OutOfTurnReason.HELD_ACTION]
     assert held, "nobody was asked about a Held Action"
     assert all(o.attack is None and o.incoming is None for o in held)
@@ -150,8 +151,8 @@ def test_the_abort_offers_name_the_attacker_not_his_id():
                 shown.append(situation)
             return super().choose(situation)
 
-    run_phase(encounter_of(a, d), Watch(), roller=RandomRoller(seed=3),
-              on_unresolvable="raise")
+    run_guarded_phase(encounter_of(a, d), Watch(), roller=RandomRoller(seed=3),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     abort = next(s for s in shown if s.out_of_turn.reason is OutOfTurnReason.ABORT)
     summaries = {o.kind: o.summary for o in abort.menu}
     assert "Grumel" in summaries["no_abort"] and "a-id" not in summaries["no_abort"]

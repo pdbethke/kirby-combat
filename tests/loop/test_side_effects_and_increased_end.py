@@ -17,11 +17,12 @@ from shaped import (                                    # tests/loop/shaped.py
     Dice, Picks, armed, encounter_on, payloads, scene_with, shaped_blast,
 )
 from kirby_combat.endurance import end_cost
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.power_modifiers import (
     IncreasedEnd, SideEffectSeverity, SideEffectsSpec,
 )
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -50,8 +51,8 @@ def test_a_failed_activation_turns_the_power_on_its_owner():
     quarter of 20) = 3d6 Normal, no defenses: 3d6 of 5s = 15 STUN, 3 BODY."""
     power = shaped_blast("a-bolt", 4, activation_roll=11, active_points=20,
                          side_effects=_effects())
-    result = run_phase(_fight(power), Picks(_attack), roller=Dice(face=5),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_fight(power), Picks(_attack), roller=Dice(face=5),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     s = result.session
     side = payloads(s, kind="side_effect")
     assert len(side) == 1
@@ -64,8 +65,8 @@ def test_a_failed_activation_turns_the_power_on_its_owner():
 def test_a_made_activation_costs_him_nothing():
     power = shaped_blast("a-bolt", 4, activation_roll=11, active_points=20,
                          side_effects=_effects())
-    result = run_phase(_fight(power), Picks(_attack), roller=Dice(face=3),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_fight(power), Picks(_attack), roller=Dice(face=3),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert payloads(result.session, kind="side_effect") == []
 
 
@@ -74,8 +75,8 @@ def test_an_always_side_effect_lands_on_every_use_sized_to_the_power():
     8d6 every time it is used, hit or miss."""
     power = shaped_blast("a-bolt", 4, active_points=80,
                          side_effects=_effects(SideEffectSeverity.MAJOR, always=True))
-    result = run_phase(_fight(power), Picks(_attack), roller=Dice(face=2),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_fight(power), Picks(_attack), roller=Dice(face=2),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     side = payloads(result.session, kind="side_effect")
     assert [p["dice"] for p in side] == [8]
     assert side[0]["on_failure"] is False
@@ -96,8 +97,9 @@ def test_the_attacker_pays_it_in_a_fight():
     from kirby_combat.template import RAW_HEROIC as heroic
     tripled = shaped_blast("a-bolt", 4, active_points=20,
                            increased_end=IncreasedEnd(multiplier=3, unbuilt=()))
-    result = run_phase(_fight(tripled, template=heroic), Picks(_attack),
-                       roller=Dice(face=3), on_unresolvable="raise")
+    result = run_guarded_phase(_fight(tripled, template=heroic), Picks(_attack),
+                               roller=Dice(face=3), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     spends = [e.end for e in result.session.event_log
               if e.kind == "VitalsChanged" and e.combatant_id == "a"
               and e.reason == "end_spent"]
@@ -110,7 +112,8 @@ def test_a_circumstantial_increase_is_not_offered():
     odd = shaped_blast("a-bolt", 4, increased_end=IncreasedEnd(
         multiplier=2, unbuilt=("Increased Endurance Cost only in certain circumstances",)))
     chooser = Picks(lambda a, _s: False)
-    run_phase(_fight(odd), chooser, roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(_fight(odd), chooser, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert not [a for a in chooser.menus[0]
                 if getattr(a, "_attack_view", None) is not None
                 and a._attack_view.source_id == "a-bolt"]
@@ -127,8 +130,8 @@ def test_an_environment_only_side_effect_happens_and_hurts_nobody():
                          side_effects=_effects(always=True, environment_only=True))
     enc = _fight(power)
     chooser = Picks(_attack)
-    result = run_phase(enc, chooser, roller=Dice(face=2),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(face=2),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "attack"
     side = payloads(result.session, kind="side_effect")
     assert len(side) == 1 and side[0]["on_environment"] is True

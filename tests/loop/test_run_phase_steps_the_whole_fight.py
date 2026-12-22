@@ -21,13 +21,14 @@ import pytest
 
 from conftest import encounter_of, fighter        # tests/loop/conftest.py
 
-from kirby_combat.loop import FirstLegalChooser, run_encounter, run_phase
+from kirby_combat.loop import FirstLegalChooser, run_encounter, run_guarded_phase
 
 from kirby_combat.loop import nothing_after_phase
 from kirby_combat.roster import Verdict
 from kirby_combat.side import Side
 from kirby_dice import RandomRoller
 from kirby_cost.engine.damage import Doubling
+from tests.guards import OUT_OF_REACH
 
 RUN_PY = pathlib.Path(__file__).resolve().parent.parent.parent / (
     "kirby_combat/loop/run.py")
@@ -61,8 +62,9 @@ def test_it_resolves_the_order_when_the_fight_is_carrying_none():
     encounter = _pair()
     assert encounter.sessions[0].timeline.acting_order == []
 
-    phase = run_phase(encounter, FirstLegalChooser(),
-                      roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(encounter, FirstLegalChooser(),
+                              roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     assert phase.actor_id == "a"
     assert phase.session.timeline.acting_order
@@ -75,7 +77,8 @@ def test_it_does_not_resolve_a_second_order_over_one_already_standing():
     roller = RandomRoller(seed=3)
     encounter = _pair().run_segment(roller=lambda: roller.roll_dice(3, 6))
 
-    phase = run_phase(encounter, FirstLegalChooser(), roller=roller)
+    phase = run_guarded_phase(encounter, FirstLegalChooser(), roller=roller,
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     assert [e.kind for e in phase.session.event_log].count(
         "ActingOrderResolved") == 1
@@ -89,7 +92,8 @@ def test_a_spent_segment_is_advanced_rather_than_refused():
 
     seen = []
     for _ in range(3):
-        phase = run_phase(encounter, FirstLegalChooser(), roller=roller)
+        phase = run_guarded_phase(encounter, FirstLegalChooser(), roller=roller,
+                                  guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
         assert phase.actor_id is not None
         seen.append((phase.encounter.turn, phase.encounter.segment))
         encounter = phase.encounter
@@ -108,8 +112,8 @@ def test_the_turn_wrap_and_its_free_recovery_fire_through_this_door():
     encounter = _pair()
 
     for _ in range(40):
-        phase = run_phase(encounter, FirstLegalChooser(), roller=roller,
-                          on_unresolvable="skip")
+        phase = run_guarded_phase(encounter, FirstLegalChooser(), roller=roller,
+                                  on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None)
         if phase.actor_id is None:
             break
         encounter = phase.encounter
@@ -131,14 +135,16 @@ def test_a_decided_fight_ends_and_then_emits_nothing():
         fighter("down", side=Side.named("y"), dex=10, stun=0),
     )
 
-    phase = run_phase(encounter, FirstLegalChooser(),
-                      roller=RandomRoller(seed=3))
+    phase = run_guarded_phase(encounter, FirstLegalChooser(),
+                              roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert phase.actor_id is None and phase.kind == "ended"
     assert [e.kind for e in phase.events] == ["SessionEnded"]
 
     before = len(phase.session.event_log)
-    again = run_phase(phase.encounter, FirstLegalChooser(),
-                      roller=RandomRoller(seed=3))
+    again = run_guarded_phase(phase.encounter, FirstLegalChooser(),
+                              roller=RandomRoller(seed=3),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert again.actor_id is None and again.events == []
     assert len(again.session.event_log) == before, (
         "an ended fight must not be advanced a Segment by being asked "
@@ -181,8 +187,9 @@ def test_a_fight_nobody_can_act_in_says_so_rather_than_spinning():
     ])
 
     with pytest.raises(ValueError, match="whole"):
-        run_phase(encounter, FirstLegalChooser(),
-                  roller=RandomRoller(seed=3))
+        run_guarded_phase(encounter, FirstLegalChooser(),
+                          roller=RandomRoller(seed=3),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 # ---------------------------------------------------------------------------
@@ -228,8 +235,8 @@ def test_the_two_paths_reach_the_same_fight():
     roller = RandomRoller(seed=21)
     encounter = _pair()
     for _ in range(8 * 12 * 12):
-        phase = run_phase(encounter, FirstLegalChooser(), roller=roller,
-                          on_unresolvable="skip")
+        phase = run_guarded_phase(encounter, FirstLegalChooser(), roller=roller,
+                                  on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None)
         encounter = phase.encounter
         if phase.actor_id is None:
             break
@@ -268,8 +275,8 @@ def test_every_step_hands_back_exactly_what_it_wrote():
 
     for _ in range(30):
         before = len(encounter.sessions[0].event_log)
-        phase = run_phase(encounter, FirstLegalChooser(), roller=roller,
-                          on_unresolvable="skip")
+        phase = run_guarded_phase(encounter, FirstLegalChooser(), roller=roller,
+                                  on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None)
         if phase.actor_id is None:
             break
         assert phase.events == phase.session.event_log[before:], (
@@ -306,8 +313,8 @@ def test_a_consumer_can_replay_only_what_it_was_handed():
     persisted = list(start.event_log)
 
     for _ in range(30):
-        phase = run_phase(encounter, FirstLegalChooser(), roller=roller,
-                          on_unresolvable="skip")
+        phase = run_guarded_phase(encounter, FirstLegalChooser(), roller=roller,
+                                  on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None)
         if phase.actor_id is None:
             break
         persisted.extend(phase.events)

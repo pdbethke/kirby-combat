@@ -45,7 +45,7 @@ from kirby_combat.actions.maneuver_effects import (
 )
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import UnresolvableAction, resolve_chosen
 from kirby_combat.loop.run import _situation_for, pending_openings
 from kirby_combat.scene.scene import (
@@ -62,6 +62,7 @@ from kirby_combat.template import CombatTemplate
 
 from tests.corpus import require_authored, require_authored_doc
 from tests.support.splits import open_on
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -333,8 +334,9 @@ def _play(session, chooser: _Script, *, roller, phases: int) -> CombatSession:
     for _ in range(phases):
         if not any(chooser.picks.values()):
             break
-        encounter = run_phase(encounter, chooser, roller=roller,
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=roller,
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert not any(chooser.picks.values()), f"unplayed picks: {chooser.picks}"
     return encounter.sessions[0]
 

@@ -32,10 +32,11 @@ import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat.actions.grab import Grab
 from kirby_combat.actions.reactive.block import Block
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session.parity import divergence
+from tests.guards import OUT_OF_REACH
 
 MELEE = replace(TEMPLATE, use_firing_into_melee=True)
 
@@ -168,8 +169,9 @@ def test_a_standing_block_stops_a_grab():
 def test_he_may_abort_to_block_a_grab():
     session = _fight()
     chooser = Script(own={"a": ("grab", "d")}, react={"d": "block"})
-    result = run_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
-                       chooser, roller=Dice(face=1), on_unresolvable="raise")
+    result = run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
+                               chooser, roller=Dice(face=1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     aborts = [(e.combatant_id, e.to_action) for e in result.events
               if e.kind == "AbortDeclared"]
     assert aborts == [("d", "block")]

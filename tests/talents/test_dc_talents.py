@@ -29,6 +29,7 @@ from kirby_combat.talents.dc_talents import (
     dc_talent_notes, deadly_blow_against, state_deadly_blow,
 )
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -502,7 +503,7 @@ def test_what_the_words_leave_open_is_reported(name, part):
 
 def test_a_fight_run_and_replayed_agrees():
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.session import parity
     from tests.test_weapon_reach import _Script
 
@@ -514,7 +515,8 @@ def test_a_fight_run_and_replayed_agrees():
     for _ in range(12):
         if chooser.played:
             break
-        enc = run_phase(enc, chooser, roller=_Ones(seed=1), on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=_Ones(seed=1), on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     after = enc.sessions[0]
     rows = [e.result_payload for e in after.event_log if e.kind == "ActionResolved"
             and e.result_payload.get("target_id") == "robot"

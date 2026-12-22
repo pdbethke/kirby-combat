@@ -20,10 +20,11 @@ from dataclasses import replace
 from conftest import fighter, session_of  # tests/loop/conftest.py
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import FirstLegalChooser, run_encounter, run_phase
+from kirby_combat.loop import FirstLegalChooser, run_encounter, run_guarded_phase
 from kirby_combat.loop import nothing_after_phase
 from kirby_combat.side import Side
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 def _two_fights() -> Encounter:
@@ -41,8 +42,9 @@ def _two_fights() -> Encounter:
 
 def test_run_phase_refuses_rather_than_dropping_a_fight():
     with pytest.raises(ValueError, match="one session"):
-        run_phase(_two_fights(), FirstLegalChooser(),
-                  roller=RandomRoller(seed=1))
+        run_guarded_phase(_two_fights(), FirstLegalChooser(),
+                          roller=RandomRoller(seed=1),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_run_encounter_refuses_rather_than_dropping_a_fight():
@@ -58,6 +60,7 @@ def test_one_fight_still_runs():
         fighter("a", side=Side.named("blue")),
         fighter("b", side=Side.named("red")),
     )])
-    phase = run_phase(encounter, FirstLegalChooser(),
-                      roller=RandomRoller(seed=1))
+    phase = run_guarded_phase(encounter, FirstLegalChooser(),
+                              roller=RandomRoller(seed=1),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert len(phase.encounter.sessions) == 1

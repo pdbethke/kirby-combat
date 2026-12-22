@@ -35,7 +35,7 @@ from kirby_combat.actions.recording import _fold_session_cvs
 from kirby_combat.cv_modifiers import apply_cv_factor, effective_dcv_for
 from kirby_combat.encounter import Encounter
 from kirby_combat.ending import state_terms
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.models import AttackInput, DiceValues
 from kirby_combat.session.apply import apply_event
@@ -49,6 +49,7 @@ from kirby_combat.session.parity import divergence
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
 
@@ -303,8 +304,9 @@ def _fired_ocv(result) -> int:
 
 def test_brace_offered_resolved_folded_and_replayed():
     chooser = _BracesThenShoots()
-    first = run_phase(_encounter(_session(20)), chooser,
-                      roller=RandomRoller(seed=3), on_unresolvable="raise")
+    first = run_guarded_phase(_encounter(_session(20)), chooser,
+                              roller=RandomRoller(seed=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.actor_id == "ravel" and first.kind == BRACE
     assert [e.kind for e in first.events if e.kind == "Braced"] == ["Braced"]
     assert not [e for e in first.events if e.kind == "PhaseSpent"], (
@@ -312,14 +314,15 @@ def test_brace_offered_resolved_folded_and_replayed():
     assert braced(first.session, "ravel")
     assert divergence(first.session) == []
 
-    second = run_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
-                       on_unresolvable="raise")
+    second = run_guarded_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == "ravel" and second.kind == "attack"
     assert BRACE not in chooser.menus[-1][1]
     # Folded: the shot he actually fired carried the braced Range Modifier
     # (-4 -> -2 at 20m, 6E2 p.38), against the same shot fired unbraced.
-    control = run_phase(_encounter(_session(20)), _ShootsOnly(),
-                        roller=RandomRoller(seed=4), on_unresolvable="raise")
+    control = run_guarded_phase(_encounter(_session(20)), _ShootsOnly(),
+                                roller=RandomRoller(seed=4), on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None)
     assert control.actor_id == "ravel" and control.kind == "attack"
     assert _fired_ocv(second) - _fired_ocv(control) == 2
     assert braced(second.session, "ravel"), "it holds past his attack"
@@ -345,10 +348,11 @@ def test_a_move_in_the_loop_writes_brace_lost():
             return situation.menu[0].action_id
 
     chooser = _BracesThenMoves()
-    first = run_phase(_encounter(_session(20)), chooser,
-                      roller=RandomRoller(seed=3), on_unresolvable="raise")
-    second = run_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
-                       on_unresolvable="raise")
+    first = run_guarded_phase(_encounter(_session(20)), chooser,
+                              roller=RandomRoller(seed=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
+    second = run_guarded_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == "ravel" and second.kind in ("half_move", "move")
     assert [(e.combatant_id, e.cause) for e in second.events
             if e.kind == "BraceLost"] == [("ravel", "moved")]
@@ -444,15 +448,15 @@ def test_a_stun_ends_the_brace_past_his_recovery_in_the_loop():
     from kirby_combat.statuses import stunned_or_recovering_for
 
     chooser = _BracesOnceThenDodges()
-    r = run_phase(_encounter(_session(20)), chooser, roller=RandomRoller(seed=3),
-                  on_unresolvable="raise")
+    r = run_guarded_phase(_encounter(_session(20)), chooser, roller=RandomRoller(seed=3),
+                          on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert r.kind == BRACE and braced(r.session, "ravel")
     enc = Encounter(id="e", turn=r.encounter.turn, segment=r.encounter.segment,
                     sessions=[_stun(r.session)])
     seen_recovered = False
     for _ in range(8):                      # past Segment 3 (recovery) and 6
-        r = run_phase(enc, chooser, roller=RandomRoller(seed=5),
-                      on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=RandomRoller(seed=5),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
         enc = r.encounter
         seen_recovered |= not stunned_or_recovering_for(r.session, "ravel")
         assert not braced(r.session, "ravel")

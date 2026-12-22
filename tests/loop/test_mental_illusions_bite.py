@@ -24,11 +24,12 @@ from test_mental_combat_bites import (
 from kirby_combat.cv_modifiers import effective_dcv_for
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import enumerate_actions
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.mental.continuing import effects_on, roll_breakouts
 from kirby_combat.mental.mental_illusion import ILLUSIONS, illusion_named
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 def _illusionist(levels: int = 12, active_cost: int = 60):
@@ -54,8 +55,9 @@ def _illusion(name: str, *, extra=(), effect: int = 6, levels: int = 12,
 def _marks_phase(session, roll):
     session = roll_breakouts(session, "mark", _Dice(roll, effect=2))
     chooser = _Records()
-    result = run_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
-                       chooser, roller=RandomRoller(seed=21))
+    result = run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
+                               chooser, roller=RandomRoller(seed=21),
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert result.actor_id == "mark"
     return result, chooser.menu
 

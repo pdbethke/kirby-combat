@@ -32,7 +32,7 @@ from kirby_combat.action_time import ActionTime, time_of
 from kirby_combat.coordination import multiple_attacker_dcv_delta
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
@@ -41,6 +41,7 @@ from kirby_combat.template import (
     CINEMATIC_SUPERHEROIC, RAW_HEROIC, RAW_SUPERHEROIC, CombatTemplate,
 )
 from kirby_dice import FakeRoller, RandomRoller
+from tests.guards import OUT_OF_REACH
 
 GANG = CombatTemplate.by_name("6e-superheroic-cinematic-gang")
 
@@ -113,14 +114,16 @@ def test_a_man_who_joins_makes_the_attack_he_joined_with():
     session = _session(horde=2)
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     seat = JoinsThenShoots()
-    first = run_phase(enc, seat, roller=RandomRoller(seed=3), on_unresolvable="raise")
+    first = run_guarded_phase(enc, seat, roller=RandomRoller(seed=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "coordinate"
     assert not [e for e in first.events if e.kind == "PhaseSpent"]
 
     again = Encounter(id="e", turn=first.session.timeline.turn,
                       segment=first.session.timeline.segment,
                       sessions=[first.session])
-    second = run_phase(again, seat, roller=RandomRoller(seed=4), on_unresolvable="raise")
+    second = run_guarded_phase(again, seat, roller=RandomRoller(seed=4), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == first.actor_id
     assert second.kind == "attack"
     # And he is not asked to join twice for one strike.

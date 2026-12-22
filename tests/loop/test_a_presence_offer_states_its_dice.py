@@ -8,11 +8,13 @@ The offer now reads `pre_attacks.landing.presence_dice`, the resolver's own.
 """
 from __future__ import annotations
 
-from conftest import blast                                     # tests/loop/conftest.py
-from shaped import Dice, armed, encounter_on, scene_with      # tests/loop/shaped.py
-from kirby_combat.loop import run_phase
+from conftest import blast  # tests/loop/conftest.py
+from shaped import Dice, armed, encounter_on, scene_with  # tests/loop/shaped.py
+
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -44,7 +46,8 @@ def _menus(phases: int):
                        armed("c", None, side=HEROES, dex=10, pre=40))
     seat = _Shouts()
     while len(seat.menus) < phases:
-        enc = run_phase(enc, seat, roller=Dice(face=1), on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, seat, roller=Dice(face=1), on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     return seat.menus
 
 

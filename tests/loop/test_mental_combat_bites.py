@@ -26,7 +26,7 @@ import pytest
 
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import LegalAction, enumerate_actions
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.mental.attack_roll import mental_attack_roll, mind_scan_omcv_modifier
 from kirby_combat.mental.continuing import (
@@ -44,6 +44,7 @@ from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -190,7 +191,8 @@ def _marks_phase(session, roll: tuple[int, int, int]):
     session = roll_breakouts(session, "mark", _Dice(roll))
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     chooser = _Records()
-    result = run_phase(enc, chooser, roller=RandomRoller(seed=21))
+    result = run_guarded_phase(enc, chooser, roller=RandomRoller(seed=21),
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert result.actor_id == "mark"
     return result, chooser.menu
 
@@ -274,7 +276,8 @@ def test_run_phase_makes_the_breakout_roll_itself():
     """At the top of his first Phase, before he acts, at +0 --- and only one."""
     session = _controlled("withdraw")
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    result = run_phase(enc, _Records(), roller=RandomRoller(seed=21))
+    result = run_guarded_phase(enc, _Records(), roller=RandomRoller(seed=21),
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     rolled = [e for e in result.events if e.kind == "BreakoutRolled"]
     assert result.actor_id == "mark"
     assert [(e.target_id, e.bonus) for e in rolled] == [("mark", 0)]

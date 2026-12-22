@@ -8,11 +8,12 @@ import pytest
 
 from shaped import Dice, armed, encounter_on, payloads, scene_with, shaped_blast, Picks
 
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.models import DeadlyBlow
 from kirby_combat.power_modifiers import DamageOverTimeSpec
 from kirby_combat.side import Side
 from kirby_combat.talents.dc_talents import state_deadly_blow
+from tests.guards import OUT_OF_REACH
 
 
 @pytest.mark.parametrize("one_defense", [False, True])
@@ -44,7 +45,8 @@ def test_every_dose_carries_what_the_blow_landed_with(one_defense, against, late
 
     chooser, roller = Picks(once), Dice(1)
     for _ in range(6):
-        enc = run_phase(enc, chooser, roller=roller, on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=roller, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
         if struck and not turned:
             turned.append(enc)
             enc = replace(enc, sessions=[

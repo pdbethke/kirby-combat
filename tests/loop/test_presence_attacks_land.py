@@ -24,7 +24,7 @@ from conftest import blast                       # tests/loop/conftest.py
 from fixtures.synthetic_hero import synthetic_combatant
 from kirby_combat.encounter import Encounter
 from kirby_combat.loop.registry import resolve_chosen
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.action_time import FULL_PHASE_KINDS
 from kirby_combat.pre_attacks.landing import pre_defense_of
 from kirby_combat.pre_attacks.presence_effects import PresenceEffects, can_act
@@ -34,6 +34,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 class Sixes:
@@ -103,8 +104,8 @@ def test_a_chosen_presence_attack_is_applied_to_its_target():
     against PRE 10, which is PRE+56 --- overwhelmed. On origin/main nothing
     was applied and Virgil could act."""
     enc = _encounter(_man("tom", "a", pre=60, dex=30), _man("virgil", "b", pre=10))
-    result = run_phase(enc, Picks("presence_attack"), roller=Sixes(),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks("presence_attack"), roller=Sixes(),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "presence_attack"
     assert result.result.effective_dice == 11, "PRE/5 dice, -1d6 in combat"
     applied = [e for e in result.events if e.kind == "PresenceApplied"]
@@ -119,8 +120,8 @@ def test_a_group_presence_attack_lands_on_every_enemy():
         _man("tom", "a", pre=60, dex=30),
         _man("virgil", "b", pre=10), _man("wyatt", "b", pre=40),
     )
-    result = run_phase(enc, Picks("presence_attack_group"), roller=Sixes(),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks("presence_attack_group"), roller=Sixes(),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "presence_attack_group"
     tiers = {e.target_id: e.tier for e in result.events if e.kind == "PresenceApplied"}
     # One roll, 66, judged against each PRE (6E2 p.135): +56 and +26.
@@ -164,13 +165,14 @@ def test_a_presence_attack_does_not_spend_the_phase():
     """6E2 p.23: "Make a Presence Attack --- No Time". Then he acts."""
     enc = _encounter(_man("tom", "a", pre=20, dex=30), _man("virgil", "b", pre=30))
     chooser = Picks("presence_attack", "attack")
-    first = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise")
+    first = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "presence_attack"
     assert not [e for e in first.events
                 if e.kind == "PhaseSpent" and e.combatant_id == "tom"]
 
-    second = run_phase(first.encounter, chooser, roller=Ones(),
-                       on_unresolvable="raise")
+    second = run_guarded_phase(first.encounter, chooser, roller=Ones(),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == "tom", "the same Phase came back to him"
     assert second.kind == "attack"
     shown = chooser.menus[-1][1]
@@ -197,7 +199,8 @@ def test_an_impressed_man_lets_the_attacker_act_first():
     chooser = Picks("attack")
     order = []
     for _ in range(3):
-        result = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise")
+        result = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                                   guards=OUT_OF_REACH, campaign=None)
         enc = result.encounter
         order.append((result.actor_id, result.kind))
     assert order[0] == ("virgil", None), order
@@ -209,7 +212,8 @@ def test_an_impressed_man_lets_the_attacker_act_first():
 def test_without_the_hesitation_he_goes_first():
     """The control: no shout, DEX order."""
     enc = _encounter(_man("tom", "a", dex=10), _man("virgil", "b", dex=30))
-    result = run_phase(enc, Picks("attack"), roller=Ones(), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks("attack"), roller=Ones(), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert (result.actor_id, result.kind) == ("virgil", "attack")
 
 
@@ -219,7 +223,8 @@ def test_a_very_impressed_man_takes_only_a_half_phase_action():
                       "very_impressed")
     chooser = Picks("attack")
     for _ in range(4):
-        result = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise")
+        result = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                                   guards=OUT_OF_REACH, campaign=None)
         enc = result.encounter
     first = next({a.kind for a in menu} for actor, menu in chooser.menus
                  if actor == "virgil")
@@ -232,7 +237,8 @@ def test_the_half_phase_limit_lasts_one_phase():
                       "very_impressed")
     chooser = Picks("attack")
     for _ in range(12):
-        result = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise")
+        result = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                                   guards=OUT_OF_REACH, campaign=None)
         enc = result.encounter
     virgil_menus = [{a.kind for a in m} for actor, m in chooser.menus if actor == "virgil"]
     assert len(virgil_menus) >= 2

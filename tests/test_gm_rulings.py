@@ -42,6 +42,7 @@ from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.template import CombatTemplate
 from tests.corpus import require_authored
+from tests.guards import OUT_OF_REACH
 
 BOKOR_MULTIPOWER = "1674532452187"   # "Vodou Powers - gris gris bag powders"
 SCORPION = "1674684810701"           # Scorpion Pepper powder, Flash, 37
@@ -229,7 +230,7 @@ def test_rulings_are_fixed_once_the_fight_has_moved():
     other than SessionStarted / RulingsStated closes the window; here the
     first Phase's own rows, from the loop."""
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop import FirstLegalChooser, run_phase
+    from kirby_combat.loop import FirstLegalChooser, run_guarded_phase
 
     s = _session()
     ravel = s.combatants["ravel"]
@@ -240,8 +241,10 @@ def test_rulings_are_fixed_once_the_fight_has_moved():
     s = replace(s, combatants={**s.combatants, "ravel": replace(
         ravel, state=replace(ravel.state, slot_points=split))})
     s = _ruled(s, ravel=_body(BodyFact.NO_SKIN))
-    moved = run_phase(Encounter(id="e", turn=1, segment=12, sessions=[s]), FirstLegalChooser(),
-                      roller=RandomRoller(seed=1)).session
+    moved = run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[s]),
+                              FirstLegalChooser(),
+                              roller=RandomRoller(seed=1),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None).session
     late = [e.kind for e in moved.event_log
             if e.kind not in ("SessionStarted", "RulingsStated", "FightTermsStated")]
     assert late, "the Phase must have put rows on the log"

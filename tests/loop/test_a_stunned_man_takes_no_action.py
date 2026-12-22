@@ -15,12 +15,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 from conftest import encounter_of, fighter          # tests/loop/conftest.py
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import ActionResolved, make_author_engine
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 class _Dodges:
@@ -43,7 +44,8 @@ def _stun(encounter, who: str):
 
 
 def _phase(encounter):
-    return run_phase(encounter, _Dodges(), roller=RandomRoller(seed=8))
+    return run_guarded_phase(encounter, _Dodges(), roller=RandomRoller(seed=8),
+                             guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def _spent(result):

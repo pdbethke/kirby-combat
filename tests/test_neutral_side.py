@@ -11,6 +11,7 @@ from kirby_combat.session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.template import RAW_HEROIC
 from kirby_dice import FakeRoller
+from tests.guards import OUT_OF_REACH
 
 LAW, COW = Side.named("law"), Side.named("cow")
 HORSES = Side.named("horses", neutral=True)
@@ -48,7 +49,7 @@ def test_a_neutral_body_is_asked_nothing_until_it_spooks():
     chooser; a horse that bolted is asked, and offered only breaking off."""
     from fixtures.terms import terms_stated
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop.run import run_phase
+    from kirby_combat.loop.run import run_guarded_phase
     from kirby_combat.squads import KEEP_ORDERS
 
     asked: list = []
@@ -69,7 +70,8 @@ def test_a_neutral_body_is_asked_nothing_until_it_spooks():
         def roll_dice(self, count, sides):
             return [3] * count
 
-    result = run_phase(encounter, _Watch(), roller=_Threes(), on_unresolvable="skip")
+    result = run_guarded_phase(encounter, _Watch(), roller=_Threes(), on_unresolvable="skip",
+                               guards=OUT_OF_REACH, campaign=None)
     spent = [e for e in result.encounter.sessions[0].event_log
              if e.kind == "PhaseSpent" and e.combatant_id == "horse"]
     assert "horse" not in asked

@@ -19,7 +19,7 @@ from tests.corpus import require_template
 
 from kirby_combat.actions.grab import Grab
 from kirby_combat.charges import spent_charges
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.self_destruct import (
     capture_is_imminent, judge_the_squad, squad_casualty_fraction,
@@ -28,6 +28,7 @@ from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import VitalsChanged, make_author_engine
 from kirby_combat.session.involvement import events_involving
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 _PLACES = {"mark": (0, 0, 0), "bot": (1, 0, 0), "b": (20, 6, 0), "c": (20, -6, 0)}
@@ -123,9 +124,10 @@ def test_a_man_with_no_self_only_power_is_offered_nothing():
 def test_a_used_up_charge_is_not_offered_again():
     enc = _cast()
     s = _grabbed(enc.sessions[0])
-    result = run_phase(enc.__class__(**{**enc.__dict__, "sessions": [s]}),
-                       Picks(lambda a, _s: a.kind == "self_destruct"),
-                       roller=Dice(face=1), on_unresolvable="raise")
+    result = run_guarded_phase(enc.__class__(**{**enc.__dict__, "sessions": [s]}),
+                               Picks(lambda a, _s: a.kind == "self_destruct"),
+                               roller=Dice(face=1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "self_destruct"
     after = result.encounter.sessions[0]
     assert spent_charges(after, "bot") == {"sd": 1}
@@ -194,7 +196,8 @@ def test_the_roll_is_made_at_the_top_of_his_own_phase():
     s = _knock_out(_knock_out(enc.sessions[0], "b"), "c")
     enc = enc.__class__(**{**enc.__dict__, "sessions": [s]})
     pick = Picks(lambda a, _s: a.kind == "self_destruct")
-    result = run_phase(enc, pick, roller=Dice(face=1), on_unresolvable="raise")
+    result = run_guarded_phase(enc, pick, roller=Dice(face=1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "bot"
     assert any(a.kind == "self_destruct" for a in pick.menus[0])
     rolled = [e for e in result.encounter.sessions[0].event_log
@@ -218,9 +221,10 @@ def test_the_blast_hurts_only_him():
     s = _grabbed(enc.sessions[0])
     before = {c.id: (c.state.current_stun, c.state.current_body)
               for c in s.combatants.values()}
-    result = run_phase(enc.__class__(**{**enc.__dict__, "sessions": [s]}),
-                       Picks(lambda a, _s: a.kind == "self_destruct"),
-                       roller=Dice(face=3), on_unresolvable="raise")
+    result = run_guarded_phase(enc.__class__(**{**enc.__dict__, "sessions": [s]}),
+                               Picks(lambda a, _s: a.kind == "self_destruct"),
+                               roller=Dice(face=3), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     after = result.encounter.sessions[0]
     now = {c.id: (c.state.current_stun, c.state.current_body)
            for c in after.combatants.values()}
@@ -302,9 +306,10 @@ def _blast_him(dice_face, *, stun=40, bomb_dice=8):
     s = _grabbed(enc.sessions[0])
     if bomb_dice != 8:
         s.combatants["bot"].attacks[0].damage_dice = bomb_dice
-    result = run_phase(enc.__class__(**{**enc.__dict__, "sessions": [s]}),
-                       Picks(lambda a, _s: a.kind == "self_destruct"),
-                       roller=Dice(face=dice_face), on_unresolvable="raise")
+    result = run_guarded_phase(enc.__class__(**{**enc.__dict__, "sessions": [s]}),
+                               Picks(lambda a, _s: a.kind == "self_destruct"),
+                               roller=Dice(face=dice_face), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     return result.encounter.sessions[0]
 
 

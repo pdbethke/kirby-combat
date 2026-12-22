@@ -31,7 +31,7 @@ from kirby_world.scene import (
 
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import LegalAction, enumerate_actions
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.models import AttackPower
 from kirby_combat.session.combat_session import CombatSession
@@ -40,6 +40,7 @@ from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.statuses import FELL, PRONE, statuses_for
 from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -295,10 +296,11 @@ def test_knockback_runs_through_run_phase():
             return next(x.action_id for x in situation.menu
                         if x.kind == "attack" and x.target_id == "t")
 
-    phase = run_phase(enc, TakeTheBlast(), roller=roller, on_unresolvable="raise")
+    phase = run_guarded_phase(enc, TakeTheBlast(), roller=roller, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     if phase.actor_id != "a":
-        phase = run_phase(phase.encounter, TakeTheBlast(), roller=roller,
-                          on_unresolvable="raise")
+        phase = run_guarded_phase(phase.encounter, TakeTheBlast(), roller=roller,
+                                  on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     s = phase.session
     assert _where(s) == (32.0, 10.0, 0.0)
     assert PRONE in s.statuses["t"], "the Phase's status row says he is down"

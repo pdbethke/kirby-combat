@@ -15,6 +15,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import Squad, leader_of, leader_rule, name_leaders, squads_of
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.synthetic import synthetic_combatant
+from tests.guards import OUT_OF_REACH
 
 RED, BLUE = Side.named("red"), Side.named("blue")
 
@@ -157,7 +158,7 @@ def test_through_the_loop_the_leader_falls_and_the_next_is_named_in_that_step():
     from kirby_dice import RandomRoller
 
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.template import RAW_SUPERHEROIC
 
     killer = synthetic_combatant(id="k", name="k", ocv=30, spd=4, dex=40, side=BLUE,
@@ -181,8 +182,9 @@ def test_through_the_loop_the_leader_falls_and_the_next_is_named_in_that_step():
 
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     r = RandomRoller(seed=3)
-    phase = run_phase(enc.run_segment(roller=lambda: r.roll_dice(3, 6)), _Shoot(),
-                      roller=RandomRoller(seed=3), on_unresolvable="raise")
+    phase = run_guarded_phase(enc.run_segment(roller=lambda: r.roll_dice(3, 6)), _Shoot(),
+                              roller=RandomRoller(seed=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     s = phase.session
     kinds = [(e.kind, getattr(e, "combatant_id", None)) for e in s.event_log]
     assert [e.reason for e in _namings(s)] == ["fight began", "l went down"], kinds

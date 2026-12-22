@@ -21,13 +21,14 @@ from shaped import (                                    # tests/loop/shaped.py
 from kirby_combat.attack_shapes import offer_is_buildable
 from kirby_combat.charges import spent_charges
 from kirby_combat.endurance import end_cost
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.power_modifiers import (
     AreaShape, AreaSpec, AreaTargeting, AutofireSpec, unbuilt_reasons,
 )
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 #: END is counted (the superheroic default does not, 6E1 p.130's option).
@@ -141,8 +142,9 @@ def test_a_burst_knocks_back_once_from_its_largest_hit():
 def test_a_burst_resolves_through_run_phase():
     """Seam: offered, chosen, resolved under raise."""
     enc = _fight(_gun())
-    result = run_phase(enc, Picks(lambda a, _s: a.kind == "autofire"),
-                       roller=Dice(face=2), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks(lambda a, _s: a.kind == "autofire"),
+                               roller=Dice(face=2), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "autofire"
     assert payloads(result.session, autofire_use=True)
 
@@ -178,8 +180,9 @@ def test_a_spray_reaches_only_as_far_as_its_shots():
 def test_a_spray_resolves_through_run_phase():
     enc = _fight(_gun(), {"a": (0, 0, 0), "b": (6, 0, 0), "c": (8, 0, 0)},
                  targets=("b", "c"))
-    result = run_phase(enc, Picks(lambda a, _s: a.kind == "autofire_spray"),
-                       roller=Dice(face=2), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks(lambda a, _s: a.kind == "autofire_spray"),
+                               roller=Dice(face=2), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.kind == "autofire_spray"
 
 

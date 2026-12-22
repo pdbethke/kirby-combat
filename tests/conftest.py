@@ -58,7 +58,8 @@ def brick():
 
 # ---------------------------------------------------------------------------
 # REPLAY PARITY SWEEP (two-databases spec §6 R1). `--replay-parity=<file>`
-# checks, after EVERY `run_phase` any test makes, that the fight rebuilt from
+# checks, after EVERY `run_guarded_phase` any test makes (each `run_encounter` step
+# and each capture included), that the fight rebuilt from
 # its own log is the fight that ran (`kirby_combat.session.parity`), and
 # writes each divergence to <file> as JSON lines. Off unless asked for: it
 # rebuilds the whole fight every Phase.
@@ -69,7 +70,7 @@ _PARITY: dict = {"path": None, "test": None, "exempt": False, "found": 0}
 
 def pytest_addoption(parser):
     parser.addoption("--replay-parity", default=None, metavar="FILE",
-                     help="record replay-parity divergences after every run_phase")
+                     help="record replay-parity divergences after every run_guarded_phase")
 
 
 def pytest_configure(config):
@@ -90,11 +91,13 @@ def pytest_configure(config):
 
     _PARITY["path"] = path
     open(path, "w").close()
-    original = run_mod.run_phase
+    # THE ONE STEP DOOR (plan 3b item 6): every step a test takes, and every step
+    # `run_encounter` and the captures take, is `run_guarded_phase`.
+    original = run_mod.run_guarded_phase
 
     import functools
 
-    @functools.wraps(original)  # so `inspect.getsource(run_phase)` still reads the engine's
+    @functools.wraps(original)  # so `inspect.getsource(run_guarded_phase)` still reads the engine's
     def checked(encounter, chooser, **kw):
         result = original(encounter, chooser, **kw)
         if _PARITY["exempt"]:
@@ -115,9 +118,9 @@ def pytest_configure(config):
                 }, default=str) + "\n")
         return result
 
-    run_mod.run_phase = checked
-    kirby_combat.loop.run_phase = checked
-    kirby_combat.run_phase = checked
+    run_mod.run_guarded_phase = checked
+    kirby_combat.loop.run_guarded_phase = checked
+    kirby_combat.run_guarded_phase = checked
 
 
 @pytest.hookimpl(tryfirst=True)

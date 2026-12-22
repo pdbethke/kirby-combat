@@ -23,10 +23,11 @@ import pytest
 
 from shaped import TEMPLATE, Picks, armed, encounter_on, payloads, scene_with, shaped_blast
 
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.power_modifiers import DamageOverTimeSpec
 from kirby_combat.session.parity import divergence
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 LOCATIONS = replace(TEMPLATE, use_hit_locations=True)
 
@@ -79,7 +80,8 @@ def _doses(power, dice, **his):
                        template=LOCATIONS)
     chooser = _attacks_once()
     for _ in range(6):
-        enc = run_phase(enc, chooser, roller=dice, on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     s = enc.sessions[0]
     assert divergence(s) == []
     doses = payloads(s, lingering_mode="damage_over_time")
@@ -145,7 +147,8 @@ def test_without_hit_locations_a_dose_has_no_location():
     # the same dice as the Killing case above
     chooser, dice = _attacks_once(), _ByCount(singles=[1, 1, 1, 1, 3, 1, 2, 1])
     for _ in range(6):
-        enc = run_phase(enc, chooser, roller=dice, on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     doses = payloads(enc.sessions[0], lingering_mode="damage_over_time")
     assert [d["location"] for d in doses] == [None] * 3
     assert [d["body_dealt"] for d in doses] == [0, 2, 2]
@@ -194,7 +197,8 @@ def test_reduced_penetration_into_a_half_body_location_truncates_per_packet():
     chooser = _attacks_once()
     dice = _ToTheArm(singles=[1] * 4, pairs=[[1, 1]] * 4)
     for _ in range(6):
-        enc = run_phase(enc, chooser, roller=dice, on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     s = enc.sessions[0]
     assert divergence(s) == []
     doses = payloads(s, lingering_mode="damage_over_time")

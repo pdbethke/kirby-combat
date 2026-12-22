@@ -25,12 +25,13 @@ from fixtures.terms import terms_stated
 from kirby_dice import RandomRoller
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import ActionResolved, make_author_engine
 from kirby_combat.session.parity import divergence
 from kirby_combat.sight import Sight, rolled_perception
 from kirby_combat.squads import KEEP_ORDERS
+from tests.guards import OUT_OF_REACH
 
 SEED = 7
 
@@ -59,7 +60,8 @@ def _stun(encounter, who):
 def _until(encounter, roller, who, reason=None):
     """Run Phases until ``who`` spends one (with ``reason``, if named)."""
     for _ in range(40):
-        out = run_phase(encounter, _Dodges(), roller=roller, on_unresolvable="raise")
+        out = run_guarded_phase(encounter, _Dodges(), roller=roller, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None)
         encounter = out.encounter
         spent = [e.reason for e in out.events
                  if e.kind == "PhaseSpent" and e.combatant_id == who]
@@ -92,7 +94,8 @@ def test_the_roll_still_holds_until_then():
     stunned = _stun(out.encounter, "bob")
     # Others act between his Phases; his roll still holds (re-review NEW-1).
     for _ in range(3):
-        nxt = run_phase(stunned, _Dodges(), roller=roller, on_unresolvable="raise")
+        nxt = run_guarded_phase(stunned, _Dodges(), roller=roller, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None)
         if any(e.kind == "PhaseSpent" and e.combatant_id == "bob" for e in nxt.events):
             break
         assert "alice" in rolled_perception(nxt.session, "bob")

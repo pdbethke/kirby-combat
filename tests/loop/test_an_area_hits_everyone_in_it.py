@@ -18,10 +18,11 @@ from shaped import (                                    # tests/loop/shaped.py
 )
 from kirby_combat.attack_shapes import offer_is_buildable
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.power_modifiers import AreaShape, AreaSpec, AreaTargeting
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 POSITIONS = {"a": (0, 0, 0), "b": (8, 0, 0), "c": (11, 0, 0),
@@ -67,8 +68,8 @@ def test_everyone_in_the_area_takes_the_one_damage_roll_through_run_phase():
     attacker himself, 8m from it --- at 8m he would be in his own blast)."""
     enc, _ = _fight(area())
     chooser = Picks(lambda a, _s: a.kind == "attack" and a.target_id == "b")
-    result = run_phase(enc, chooser, roller=Dice(face=3),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(face=3),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     s = result.session
     assert result.actor_id == "a" and result.kind == "attack"
     for who in ("b", "c", "e"):
@@ -195,7 +196,8 @@ def test_an_area_the_engine_cannot_resolve_is_not_offered():
     spec = area(shape=AreaShape.ANY, unbuilt=("Area Of Effect (Any Area)",))
     enc, power = _fight(spec)
     chooser = Picks(lambda a, _s: False)
-    run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     offered = [a for a in chooser.menus[0]
                if getattr(a, "_attack_view", None) is not None
                and a._attack_view.source_id == "a-storm"]

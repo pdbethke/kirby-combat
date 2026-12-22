@@ -11,13 +11,14 @@ from conftest import encounter_of, fighter, session_of  # tests/loop/conftest.py
 from kirby_combat.loop import (
     FirstLegalChooser, InvalidChoice, PhaseSituation, Roster, TacticChooser,
     UnresolvableAction, Verdict, next_actor_id, registered_kinds,
-    run_encounter, run_phase, nothing_after_phase,
+    run_encounter, run_guarded_phase, nothing_after_phase,
 )
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
 from kirby_cost.engine.damage import Doubling
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -68,11 +69,11 @@ def test_run_phase_resolves_the_order_itself_when_there_is_none():
     signal is gone: `run_phase` resolves the Segment's order (6E2
     p.16-19) when the fight is carrying none, so ONE door steps a fight
     from any state it can be rehydrated in."""
-    result = run_phase(
+    result = run_guarded_phase(
         encounter_of(fighter("a", side=Side.named("x"), dex=25),
                      fighter("b", side=Side.named("y"), dex=10)),
         FirstLegalChooser(), roller=RandomRoller(seed=1),
-        on_unresolvable="skip",
+        on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None,
     )
     assert result.actor_id == "a"
     assert [e.kind for e in result.session.event_log].count(
@@ -84,7 +85,8 @@ def test_run_phase_spends_one_slot_and_deals_damage():
     roller = RandomRoller(seed=3)
 
     before = enc.sessions[0].combatants["b"].state.current_stun
-    result = run_phase(enc, FirstLegalChooser(), roller=roller)
+    result = run_guarded_phase(enc, FirstLegalChooser(), roller=roller,
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     assert result.actor_id == "a", "highest DEX acts first (6E2 p.19)"
     assert result.acted
@@ -97,15 +99,18 @@ def test_a_spent_slot_is_not_offered_again():
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=25), fighter("b", side=Side.named("y"), dex=10))
     roller = RandomRoller(seed=3)
 
-    first = run_phase(enc, FirstLegalChooser(), roller=roller)
-    second = run_phase(first.encounter, FirstLegalChooser(), roller=roller)
+    first = run_guarded_phase(enc, FirstLegalChooser(), roller=roller,
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
+    second = run_guarded_phase(first.encounter, FirstLegalChooser(), roller=roller,
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert (first.actor_id, second.actor_id) == ("a", "b")
 
     # AND THE FIGHT GOES ON. This used to assert `actor_id is None` ---
     # "both slots are spent", the signal a caller had to act on by
     # advancing the Segment itself. `run_phase` advances now, so the
     # third call is a Phase in a LATER Segment rather than a refusal.
-    third = run_phase(second.encounter, FirstLegalChooser(), roller=roller)
+    third = run_guarded_phase(second.encounter, FirstLegalChooser(), roller=roller,
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert third.actor_id is not None
     assert third.encounter.segment != second.encounter.segment
 
@@ -127,10 +132,12 @@ def test_a_downed_combatant_is_skipped_not_asked():
     enc = enc.run_segment(roller=lambda: roller.roll_dice(3, 6))
 
     assert next_actor_id(enc.sessions[0]) == "a"
-    first = run_phase(enc, FirstLegalChooser(), roller=roller)
+    first = run_guarded_phase(enc, FirstLegalChooser(), roller=roller,
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert first.actor_id == "a"
 
-    second = run_phase(first.encounter, FirstLegalChooser(), roller=roller)
+    second = run_guarded_phase(first.encounter, FirstLegalChooser(), roller=roller,
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     assert second.actor_id == "c", "the downed man was passed over"
     spent = [(e.combatant_id, e.reason) for e in second.events
@@ -155,7 +162,8 @@ def test_a_choice_outside_the_menu_raises_at_the_seat():
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=25), fighter("b", side=Side.named("y")))
 
     with pytest.raises(InvalidChoice, match="not offered"):
-        run_phase(enc, Liar(), roller=RandomRoller(seed=3))
+        run_guarded_phase(enc, Liar(), roller=RandomRoller(seed=3),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_the_chooser_sees_enemies_by_side_not_by_id():
@@ -173,7 +181,8 @@ def test_the_chooser_sees_enemies_by_side_not_by_id():
         fighter("a1", side=Side.named("pack"), dex=25), fighter("a2", side=Side.named("pack"), dex=24),
         fighter("b", side=Side.named("loner"), dex=10),
     )
-    run_phase(enc, Spy(), roller=RandomRoller(seed=3))
+    run_guarded_phase(enc, Spy(), roller=RandomRoller(seed=3),
+                      guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
     situation = seen[0]
     assert [c.id for c in situation.enemies] == ["b"]
@@ -186,7 +195,8 @@ def test_the_tactic_chooser_picks_something_legal():
     something from the menu it was given, whatever the tactics said."""
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=25), fighter("b", side=Side.named("y")))
 
-    result = run_phase(enc, TacticChooser(), roller=RandomRoller(seed=3))
+    result = run_guarded_phase(enc, TacticChooser(), roller=RandomRoller(seed=3),
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert result.acted
 
 
@@ -212,9 +222,9 @@ def test_skip_records_the_kind_rather_than_hiding_it():
 
     enc = encounter_of(fighter("a", side=Side.named("x"), dex=25), fighter("b", side=Side.named("y")))
 
-    result = run_phase(
+    result = run_guarded_phase(
         enc, InventsAKind(), roller=RandomRoller(seed=3),
-        on_unresolvable="skip",
+        on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None,
     )
     assert result.skipped_kind == "somersault"
     assert result.acted is False
@@ -223,9 +233,10 @@ def test_skip_records_the_kind_rather_than_hiding_it():
 
 def test_an_unknown_policy_is_rejected():
     with pytest.raises(ValueError, match="on_unresolvable"):
-        run_phase(
+        run_guarded_phase(
             encounter_of(fighter("a")), FirstLegalChooser(),
             roller=RandomRoller(seed=1), on_unresolvable="ignore",
+                          guards=OUT_OF_REACH, campaign=None,
         )
 
 

@@ -37,7 +37,7 @@ import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat import weapons as W
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session import parity
@@ -45,6 +45,7 @@ from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import RAW_HEROIC, CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 #: Hit Locations on (6E2 p.108) and off.
 HEROIC = RAW_HEROIC
@@ -238,8 +239,8 @@ def test_missing_statement_refuses_to_start():
     encounter = Encounter(id="e", turn=session.timeline.turn,
                           segment=session.timeline.segment, sessions=[session])
     with pytest.raises(ArmorCoverageMissing, match="Test Vest"):
-        run_phase(encounter, _Script("gun", lambda a: True), roller=FakeRoller([]),
-                  on_unresolvable="raise")
+        run_guarded_phase(encounter, _Script("gun", lambda a: True), roller=FakeRoller([]),
+                          on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
 
     check_armor_coverage(_fight(MONEY_LAST_SIDE_STANDING_AUTO, SUPERHEROIC), template=SUPERHEROIC)
 
@@ -362,8 +363,9 @@ def test_replay_folds_same_coverage_dice():
         if chooser.played:
             break
         roller = _Scripted(_dice(CHEST, armor=[(4, 4, 3)]))
-        encounter = run_phase(encounter, chooser, roller=roller,
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=roller,
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert chooser.played, "the pistol shot was never offered"
     after = encounter.sessions[0]
     row = _row(after)
@@ -605,8 +607,9 @@ def _acid_fight(armor_roll, monkeypatch):
                  and (e.result_payload or {}).get("lingering_id")]
         if len(doses) == 3:
             break
-        encounter = run_phase(encounter, _Script("nobody", lambda a: False),
-                              roller=later, on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, _Script("nobody", lambda a: False),
+                                      roller=later, on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     monkeypatch.undo()
     return encounter.sessions[0]
 
@@ -699,8 +702,9 @@ def _constant_fight(armor_roll, monkeypatch):
     for _ in range(24):
         if _doses(encounter.sessions[0]):
             break
-        encounter = run_phase(encounter, _Script("nobody", lambda a: False),
-                              roller=_Sixes(), on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, _Script("nobody", lambda a: False),
+                                      roller=_Sixes(), on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     monkeypatch.undo()
     return encounter.sessions[0]
 

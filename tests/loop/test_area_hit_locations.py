@@ -13,9 +13,10 @@ from __future__ import annotations
 from dataclasses import replace
 
 from shaped import TEMPLATE, Picks, armed, encounter_on, payloads, scene_with, shaped_blast
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.power_modifiers import AreaShape, AreaSpec, AreaTargeting
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 POSITIONS = {"a": (0, 0, 0), "b": (8, 0, 0), "c": (11, 0, 0), "e": (9, 1, 0)}
@@ -48,8 +49,9 @@ def test_each_victim_rolls_his_own_location():
               armed("b", None, side=HEROES, dcv=0), armed("c", None, side=HEROES, dcv=0),
               armed("e", None, side=VILLAINS)]
     enc = encounter_on(scene_with(POSITIONS), *people, template=rules)
-    result = run_phase(enc, Picks(lambda a, _s: a.kind == "attack" and a.target_id == "b"),
-                       roller=_Turning(), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks(lambda a, _s: a.kind == "attack" and a.target_id == "b"),
+                               roller=_Turning(), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     rows = [p for p in payloads(result.session)
             if "hit" in p and not p.get("area_use") and p.get("target_id") in ("b", "c", "e")]
     hit = [p for p in rows if p["hit"]]

@@ -20,12 +20,13 @@ from fixtures.synthetic_hero import synthetic_combatant
 from kirby_dice import RandomRoller
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.models import AttackPower
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 
 class Ones:
@@ -78,7 +79,8 @@ def _shot(*, pd: int, rpd: int):
         dice_roller=RandomRoller(seed=1),
     ).start())
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    result = run_phase(enc, Shoots(), roller=Ones(), on_unresolvable="raise")
+    result = run_guarded_phase(enc, Shoots(), roller=Ones(), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "dravik" and result.kind == "attack"
     vitals = [e for e in result.events if e.kind == "VitalsChanged"
               and e.combatant_id == "harlow"]

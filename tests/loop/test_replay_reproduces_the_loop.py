@@ -23,12 +23,13 @@ from conftest import fighter  # tests/loop/conftest.py
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import is_down
 from kirby_combat.loop import (
-    FirstLegalChooser, next_actor_id, resolve_next_actor, run_phase,
+    FirstLegalChooser, next_actor_id, resolve_next_actor, run_guarded_phase,
 )
 from kirby_combat.session import CombatSession, apply_event
 from kirby_combat.side import Side
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -80,9 +81,10 @@ def _ran_a_segment_and_a_phase() -> CombatSession:
     # "same inputs" claim stays stateable. `run_phase` would resolve one
     # itself if the session were carrying none; it leaves this one alone.
     encounter = encounter.run_segment(roller=lambda: tie_roller.roll_dice(3, 6))
-    phase = run_phase(
+    phase = run_guarded_phase(
         encounter, FirstLegalChooser(),
         roller=RandomRoller(seed=PHASE_SEED),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None,
     )
     assert phase.actor_id is not None, "the fight must actually have acted"
     return phase.session
@@ -134,13 +136,15 @@ def test_the_next_phase_runs_the_same_on_both():
     original = _ran_a_segment_and_a_phase()
     rebuilt = _rebuilt_from(original)
 
-    from_original = run_phase(
+    from_original = run_guarded_phase(
         _encounter_for(original), FirstLegalChooser(),
         roller=RandomRoller(seed=NEXT_PHASE_SEED),
+                                      guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None,
     )
-    from_rebuilt = run_phase(
+    from_rebuilt = run_guarded_phase(
         _encounter_for(rebuilt), FirstLegalChooser(),
         roller=RandomRoller(seed=NEXT_PHASE_SEED),
+                                     guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None,
     )
 
     assert from_rebuilt.actor_id == from_original.actor_id
@@ -217,9 +221,10 @@ def test_the_skip_rides_out_on_the_phase_result():
     """A consumer persists what a `PhaseResult` hands it, and no more."""
     original = _knocked_out(_ran_a_segment_and_a_phase(), "b")
 
-    phase = run_phase(
+    phase = run_guarded_phase(
         _encounter_for(original), FirstLegalChooser(),
         roller=RandomRoller(seed=NEXT_PHASE_SEED),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None,
     )
 
     assert phase.actor_id == "c"

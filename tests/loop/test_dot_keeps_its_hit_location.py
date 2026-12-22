@@ -15,11 +15,12 @@ from dataclasses import replace
 from kirby_dice import RandomRoller
 from shaped import TEMPLATE, Picks, armed, encounter_on, payloads, scene_with, shaped_blast
 
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.power_modifiers import DamageOverTimeSpec
 from kirby_combat.resolution.hit_location import location_for_roll
 from kirby_combat.session.parity import divergence
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 LOCATIONS = replace(TEMPLATE, use_hit_locations=True)
 
@@ -49,7 +50,8 @@ def _run(seed):
                        template=LOCATIONS)
     chooser, dice = _attacks_once(), RandomRoller(seed=seed)
     for _ in range(12):
-        enc = run_phase(enc, chooser, roller=dice, on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     return enc.sessions[0]
 
 

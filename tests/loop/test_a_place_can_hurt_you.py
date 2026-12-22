@@ -11,10 +11,12 @@ defense), then -1 BODY a Phase.
 """
 from __future__ import annotations
 
-from shaped import Dice, Picks, armed, encounter_on, scene_with  # tests/loop/shaped.py
-from kirby_combat.loop import run_phase
-from kirby_combat.side import Side
 from kirby_world.construct import Construct, ConstructEffect
+from shaped import Dice, Picks, armed, encounter_on, scene_with  # tests/loop/shaped.py
+
+from kirby_combat.loop import run_guarded_phase
+from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 SQUARE = [(4.0, -2.0), (8.0, -2.0), (8.0, 2.0), (4.0, 2.0)]
@@ -43,7 +45,8 @@ def _fight(zone, *, end=40, stun=40):
 def _step(enc, n, dice):
     chooser = Picks(lambda a, _s: False)
     for _ in range(n):
-        enc = run_phase(enc, chooser, roller=dice, on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     return enc
 
 

@@ -22,13 +22,14 @@ import pytest
 from conftest import encounter_of, fighter          # tests/loop/conftest.py
 from kirby_combat.hero_view import HeroCombatant
 from kirby_combat.identity import CHANGE_IDENTITY, CHANGE_IDENTITY_INSTANT
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.serialization import from_dict, to_dict
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_dice import RandomRoller
 from tests.corpus import require_authored
 from tests.support.splits import Opens
+from tests.guards import OUT_OF_REACH
 
 STRING_STORM = "String Storm"
 
@@ -78,7 +79,8 @@ def _until_ravel_acts(encounter, chooser, roller):
     Alternate Identity) into the fight, and `run_phase` then asks him for
     its opening split first (6E1 p.402-404); that is not a Phase."""
     while True:
-        r = run_phase(encounter, chooser, roller=roller, on_unresolvable="raise")
+        r = run_guarded_phase(encounter, chooser, roller=roller, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         encounter = r.encounter
         if r.actor_id == "ravel" and r.kind != "opening_split":
             return r
@@ -201,11 +203,11 @@ def test_with_instant_change_the_change_takes_no_time_and_he_fires_in_the_same_p
 
     # The SAME Phase comes back to him, after the opening of the Multipower
     # the change brought: no second change, String Storm on it.
-    opening = run_phase(first.encounter, seat, roller=roller,
-                        on_unresolvable="raise")
+    opening = run_guarded_phase(first.encounter, seat, roller=roller,
+                                on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert (opening.actor_id, opening.kind) == ("ravel", "opening_split")
-    again = run_phase(opening.encounter, seat, roller=roller,
-                      on_unresolvable="raise")
+    again = run_guarded_phase(opening.encounter, seat, roller=roller,
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert again.actor_id == "ravel"
     assert not [a for a in chooser.menus[-1]
                 if a.kind in (CHANGE_IDENTITY, CHANGE_IDENTITY_INSTANT)]

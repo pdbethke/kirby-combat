@@ -37,6 +37,7 @@ from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.statuses import DEAD, statuses_for
 from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.template import RAW_HEROIC, RAW_SUPERHEROIC, CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 COUNTING = dataclasses.replace(RAW_SUPERHEROIC, minor_hit_counting=True)
 STUNNED_IS_DEAD = dataclasses.replace(RAW_SUPERHEROIC, minor_stunned_is_dead=True)
@@ -131,7 +132,7 @@ def test_through_the_loop_a_one_hit_wonder_falls_and_stays_down():
     from kirby_dice import RandomRoller
 
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop import Roster, run_phase
+    from kirby_combat.loop import Roster, run_guarded_phase
 
     hero = synthetic_combatant(id="h", name="h", ocv=12, spd=4, dex=30, side=Side.named("a"),
                                attacks=[blast("h-eb", dice=1)])
@@ -153,8 +154,9 @@ def test_through_the_loop_a_one_hit_wonder_falls_and_stays_down():
 
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
     r = RandomRoller(seed=3)
-    phase = run_phase(enc.run_segment(roller=lambda: r.roll_dice(3, 6)), _Shoot(),
-                      roller=RandomRoller(seed=3), on_unresolvable="raise")
+    phase = run_guarded_phase(enc.run_segment(roller=lambda: r.roll_dice(3, 6)), _Shoot(),
+                              roller=RandomRoller(seed=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     s = phase.session
     hit = [e for e in s.event_log if e.kind == "ActionResolved"
            and (e.result_payload or {}).get("hit") is True]

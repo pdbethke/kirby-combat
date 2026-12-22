@@ -48,7 +48,7 @@ class Recorder:
     """Wraps a chooser and writes down everything it was offered.
 
     THE MENU IS ONLY VISIBLE HERE. `enumerate_actions` is called deep in
-    `run_phase` and its result goes straight into the `PhaseSituation`;
+    `run_guarded_phase` and its result goes straight into the `PhaseSituation`;
     spying on the function gets the opening menu of one fight, spying on
     the CHOOSER gets every menu of every Phase, which is the number that
     can honestly be set beside the choices.

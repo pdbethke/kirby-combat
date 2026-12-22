@@ -23,6 +23,7 @@ from kirby_combat.money_gear import (
     money_source_of,
     str_minimum_deltas,
 )
+from tests.guards import OUT_OF_REACH
 
 @pytest.fixture(autouse=True)
 def _template_needed():
@@ -148,15 +149,16 @@ def test_offered_resolved_folded():
     from kirby_dice import RandomRoller
     from test_str_minimum import _encounter
 
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.session.parity import divergence
 
     def fired(hands):
         session = groups_stated(_session(
             hands, strength=20, equipment=[_gun(HALF)],
             skills=wf_group("SMALLARMS")), {"Pistol": "HANDGUNS"})
-        step = run_phase(_encounter(session), _ShootsOnce(),
-                         roller=RandomRoller(seed=1), on_unresolvable="raise")
+        step = run_guarded_phase(_encounter(session), _ShootsOnce(),
+                                 roller=RandomRoller(seed=1), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         assert (step.kind, step.actor_id) == ("attack", "m")
         after = step.encounter.sessions[0]
         declared = {e.id for e in after.event_log

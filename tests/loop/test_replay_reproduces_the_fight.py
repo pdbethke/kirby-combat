@@ -27,7 +27,7 @@ from kirby_combat.ending import ended
 from conftest import fighter  # tests/loop/conftest.py
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import FirstLegalChooser, next_actor_id, run_phase
+from kirby_combat.loop import FirstLegalChooser, next_actor_id, run_guarded_phase
 from kirby_combat.loop.run import run_encounter
 from kirby_combat.loop import nothing_after_phase
 from kirby_combat.roster import LastSideStanding, Roster
@@ -42,6 +42,7 @@ from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.statuses import statuses_for
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -332,8 +333,8 @@ def _ran_it_and_wrote_down_what_it_saw():
     observed: dict[int, tuple] = {}
 
     for _ in range(MAX_TURNS * 12 * 12):
-        phase = run_phase(encounter, chooser, roller=roller,
-                          on_unresolvable="skip")
+        phase = run_guarded_phase(encounter, chooser, roller=roller,
+                                  on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None)
         if phase.actor_id is None:
             break
         encounter = phase.encounter
@@ -470,8 +471,9 @@ def _stepped_one_phase_at_a_time():
             segment=session.timeline.segment, sessions=[session],
         )
 
-        phase = run_phase(
+        phase = run_guarded_phase(
             encounter, chooser, roller=roller, on_unresolvable="skip",
+                                  guards=OUT_OF_REACH, campaign=None,
         )
         rows = list(phase.session.event_log)
         if phase.actor_id is None:

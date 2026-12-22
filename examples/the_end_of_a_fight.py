@@ -13,6 +13,10 @@ engine ends it on its own or asks the GM first.
      on, and the same verdict is not asked again; later the GM calls it.
   3. Replay. Everything above is in the log, so a fight rebuilt from it ends
      the same way.
+  4. AT THE LIMIT. A fight its guards end: after the last Phase its last
+     Turn allows, `end_if_due` writes the end the next guarded step would
+     write before anybody's Phase. A consumer stepping a player's fight asks
+     it after each declared Phase, because the player has no next step.
 
 Before 2026-11-24 `SessionEnded` existed and nothing emitted it: no fight's
 log recorded its end, so a replay could not show it and a campaign had
@@ -25,6 +29,7 @@ Exercises:
   - ended — the event that ended it, or None
   - open_proposal / answer_end — the question to the GM, and the answer
   - call_fight — the GM ends it now
+  - end_if_due — the end at a fight's limit, after the Phase that reached it
 """
 from __future__ import annotations
 
@@ -38,7 +43,7 @@ from kirby_combat.ending import (
     EndMode, FightTerms, StopKind, answer_end, call_fight, ended,
     doubling_ruling, gear_economy, open_proposal, terms_of,
 )
-from kirby_combat.loop import FirstLegalChooser, run_phase
+from kirby_combat.loop import FightGuards, FirstLegalChooser, end_if_due, run_guarded_phase
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
@@ -47,6 +52,11 @@ from kirby_cost.engine.damage import Doubling
 
 GM = "the-gm"
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
+
+
+#: The fight's own guards (its terms): the last Turn it may play, and how many quiet Phases
+#: stalemate it. Every step states them (`run_guarded_phase`, the one step door).
+GUARDS = FightGuards(max_turns=20, stalemate_after=40)
 
 
 def _roster():
@@ -58,8 +68,8 @@ def _step_to_the_end(enc, *, limit: int = 400):
     ends or stops on a question."""
     roller = RandomRoller(seed=3)
     for _ in range(limit):
-        phase = run_phase(enc, FirstLegalChooser(), roller=roller,
-                          on_unresolvable="skip")
+        phase = run_guarded_phase(enc, FirstLegalChooser(), roller=roller, guards=GUARDS,
+                                  on_unresolvable="skip", campaign=None)
         enc = phase.encounter
         if phase.kind in ("ended", "end_question"):
             return enc, phase.kind
@@ -94,8 +104,9 @@ def main() -> None:
 
     declined = answer_end(enc.sessions[0], accept=False, gm_id=GM)
     print("     The GM says no: reinforcements are on their way.")
-    again = run_phase(replace(enc, sessions=[declined]), FirstLegalChooser(),
-                      roller=RandomRoller(seed=4), on_unresolvable="skip")
+    again = run_guarded_phase(replace(enc, sessions=[declined]), FirstLegalChooser(),
+                              roller=RandomRoller(seed=4), guards=GUARDS,
+                              on_unresolvable="skip", campaign=None)
     print(f"     The fight carries on (next: {again.kind or 'a Phase'}); "
           "the same verdict is not asked again.")
     assert again.kind != "end_question"
@@ -118,6 +129,21 @@ def main() -> None:
           f"{first.kind}): status {rebuilt.status}, ended by "
           f"{ended(rebuilt).ending}.")
     assert ended(rebuilt) == ended(done) and terms_of(rebuilt) == terms_of(done)
+
+    # ── 4. At the limit ────────────────────────────────────────────────
+    one_turn = FightGuards(max_turns=1, stalemate_after=40)
+    enc = _encounter(_roster(), seed=3, terms=terms)
+    for i in range(40):
+        due = end_if_due(enc, roller=RandomRoller(seed=50 + i), guards=one_turn, campaign=None)
+        if due is not None:
+            break
+        enc = run_guarded_phase(enc, FirstLegalChooser(), roller=RandomRoller(seed=50 + i),
+                                guards=one_turn, on_unresolvable="skip", campaign=None).encounter
+    end = ended(due.session)
+    print(f"\n  4. After the last Phase of a one-Turn fight, the end is due: "
+          f"{end.ending.upper()} ({due.notes[0]}), "
+          f"{len(due.events)} rows, the Turn's wrap among them.")
+    assert due.guard is not None and end.ending == "turn_limit"
 
 
 if __name__ == "__main__":

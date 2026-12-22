@@ -15,11 +15,12 @@ from dataclasses import replace
 from conftest import encounter_of, fighter          # tests/loop/conftest.py
 from kirby_combat.actions.flash import Flash
 from kirby_combat.brief import Brief
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import PageKnowledge
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
 
@@ -58,8 +59,8 @@ def _duel():
 
 def _abort_page(encounter) -> str:
     chooser = _Reads()
-    run_phase(encounter, chooser, roller=RandomRoller(seed=3),
-              on_unresolvable="raise")
+    run_guarded_phase(encounter, chooser, roller=RandomRoller(seed=3),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     pages = [p for who, why, p in chooser.pages if who == "d" and why == "abort"]
     assert pages, "the defender was never asked"
     return pages[0]
@@ -85,9 +86,11 @@ def test_the_abort_page_says_when_he_cannot_perceive_the_attacker():
 def test_the_held_action_page_says_what_he_is_holding_for():
     chooser = _Reads(hold=True)
     roller = RandomRoller(seed=3)
-    first = run_phase(_duel(), chooser, roller=roller, on_unresolvable="raise")
+    first = run_guarded_phase(_duel(), chooser, roller=roller, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "hold"
-    run_phase(first.encounter, chooser, roller=roller, on_unresolvable="raise")
+    run_guarded_phase(first.encounter, chooser, roller=roller, on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     pages = [p for who, why, p in chooser.pages if who == "a" and why == "held_action"]
     assert pages, "the holder was never asked"
     assert ("OUT OF TURN: this is not your Phase. d's Phase is about to start "
@@ -108,5 +111,6 @@ def test_an_ordinary_phase_says_nothing_of_the_kind():
             return next(a for a in situation.menu if a.kind == "dodge").action_id
 
     own = _Own()
-    run_phase(_duel(), own, roller=RandomRoller(seed=3), on_unresolvable="raise")
+    run_guarded_phase(_duel(), own, roller=RandomRoller(seed=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert "OUT OF TURN" not in own.page

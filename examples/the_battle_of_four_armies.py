@@ -29,7 +29,7 @@ plus the events that produced it. A web service persists and broadcasts those
 events and decides nothing -- it extrudes the loop rather than owning it.
 
 Exercises:
-  - run_encounter / run_phase / next_actor_id
+  - run_encounter / run_guarded_phase / next_actor_id
   - FirstLegalChooser, TacticChooser, and a hand-written chooser
   - side_of / standing_sides / last_side_standing, with four armies
   - a fight's own terms: first blood instead of last side standing
@@ -44,7 +44,8 @@ import dataclasses
 from kirby_combat.encounter import Encounter
 from kirby_combat.loop import (
     FirstLegalChooser, PhaseSituation, Roster, TacticChooser,
-    next_actor_id, registered_kinds, run_encounter, run_phase, nothing_after_phase,
+    next_actor_id, registered_kinds, run_encounter, run_guarded_phase, nothing_after_phase,
+    FightGuards,
 )
 from kirby_combat.side import Side
 from kirby_combat.hero_view import HeroCombatant, HeroCombatState
@@ -256,10 +257,12 @@ def main() -> None:
 
     # ---- One Phase at a time: what a networked session actually steps ----
     #
-    # `run_encounter` is a convenience over `run_phase`. A web service does
-    # not want a fight run to completion in one call -- it wants to step one
-    # Phase, broadcast what happened, and wait. That is `run_phase`, and it
-    # is the same function `run_encounter` calls in its own inner loop.
+    # `run_encounter` is a convenience over `run_guarded_phase`. A web service
+    # does not want a fight run to completion in one call -- it wants to step
+    # one Phase, broadcast what happened, and wait. That is `run_guarded_phase`,
+    # the same function `run_encounter` calls in its own inner loop, with the
+    # fight's own guards (the last Turn it may play, the quiet Phases that
+    # stalemate it) stated on every step.
     print("\n  Stepping a fight one Phase at a time:")
     encounter = _encounter(
         [_soldier("Vanguard", Side.named("north"), 24),
@@ -267,7 +270,7 @@ def main() -> None:
     )
     stepper = RandomRoller(seed=13)
 
-    # `run_phase` takes the Encounter, because it owns the clock as well
+    # `run_guarded_phase` takes the Encounter, because it owns the clock as well
     # as the Phase: it resolves the Segment's acting order when the fight
     # is carrying none, and advances the Segment (and the Turn, and the
     # free Post-Segment 12 Recovery with it) when the order is spent. So
@@ -275,9 +278,10 @@ def main() -> None:
     # and neither does a web service. `actor_id is None` means the fight
     # is decided, and nothing more is emitted.
     for _ in range(40):
-        phase = run_phase(
+        phase = run_guarded_phase(
             encounter, FirstLegalChooser(),
-            roller=stepper, on_unresolvable="skip",
+            roller=stepper, guards=FightGuards(max_turns=20, stalemate_after=40),
+            on_unresolvable="skip", campaign=None,
         )
         if phase.actor_id is None:
             print("    (the fight is decided)")
@@ -286,7 +290,7 @@ def main() -> None:
         encounter = phase.encounter
         # A QUESTION, NOT A MOVE: `next_actor_id` reports who is up next
         # in this Segment's order and writes nothing. It answers None once
-        # the order is spent -- the next `run_phase` advances the clock.
+        # the order is spent -- the next step advances the clock.
         up_next = next_actor_id(phase.session)
         dealt = getattr(phase.result, "stun_dealt", None)
         print(

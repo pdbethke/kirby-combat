@@ -23,11 +23,12 @@ from fixtures.synthetic_hero import synthetic_combatant
 from kirby_dice import RandomRoller
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 
 class Ones:
@@ -87,7 +88,8 @@ def _presence_results(encounter, actor_id="tom"):
 
 def _run(enc, chooser, phases):
     for _ in range(phases):
-        enc = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     return enc
 
 
@@ -105,7 +107,8 @@ def test_the_repeat_is_counted_per_target():
     single shout, Wyatt did not."""
     enc = _encounter(_man("tom", "a", pre=30, dex=30),
                      _man("virgil", "b", pre=15), _man("wyatt", "b", pre=15))
-    enc = run_phase(enc, Shouts(), roller=Ones(), on_unresolvable="raise").encounter
+    enc = run_guarded_phase(enc, Shouts(), roller=Ones(), on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None).encounter
     first = _presence_results(enc)
     assert len(first) == 1 and first[0]["dice"] == 5
     enc = _run(enc, Shouts(), 1)                     # spends the Phase

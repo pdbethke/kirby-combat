@@ -25,6 +25,7 @@ from kirby_combat.roster import Roster
 from kirby_combat.session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.template import RAW_HEROIC
+from tests.guards import OUT_OF_REACH
 
 US, THEM = Side.named("us"), Side.named("them")
 #: Every characteristic at its base (PRE 10, BODY 10, STUN 20...): a build
@@ -122,7 +123,7 @@ def test_through_the_loop_a_surrendered_man_spends_his_phase_on_nothing(monkeypa
     """Seam: `run_phase` rolls the check at the top of his Phase."""
     import kirby_combat.nerve as nerve
     from kirby_combat.encounter import Encounter
-    from kirby_combat.loop.run import run_phase
+    from kirby_combat.loop.run import run_guarded_phase
     from kirby_combat.squads import KEEP_ORDERS
 
     monkeypatch.setattr(nerve, "can_flee", lambda session, cid: False)
@@ -146,7 +147,8 @@ def test_through_the_loop_a_surrendered_man_spends_his_phase_on_nothing(monkeypa
 
     dice = _Sixes()
     for _ in range(12):
-        encounter = run_phase(encounter, _Any(), roller=dice, on_unresolvable="skip").encounter
+        encounter = run_guarded_phase(encounter, _Any(), roller=dice, on_unresolvable="skip",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
         s = encounter.sessions[0]
         if any(e.kind == "PhaseSpent" and e.combatant_id == "m" for e in s.event_log):
             break

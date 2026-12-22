@@ -25,7 +25,7 @@ from shaped import (
 )
 
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.models import DiceValues
 from kirby_combat.power_modifiers import AreaShape, AreaSpec, AreaTargeting
@@ -33,6 +33,7 @@ from kirby_combat.resolution.damage_taken import damage_taken
 from kirby_combat.resolution.reduced_by_range import reduced_by_range_dc_loss
 from kirby_combat.session.parity import divergence
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -156,7 +157,8 @@ def test_offered_resolved_folded_and_replayed():
         armed("a", power, side=VILLAINS, dex=30),
         armed("b", None, side=HEROES))
     chooser = Picks(lambda a, _s: a.kind == "attack" and a.target_id == "b")
-    step = run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise")
+    step = run_guarded_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise",
+                             guards=OUT_OF_REACH, campaign=None)
     assert any(a.kind == "attack" and a.target_id == "b" for a in chooser.menus[0])
     (row,) = payloads(step.session, target_id="b")
     assert row["hit"] is True
@@ -272,7 +274,8 @@ def test_with_no_map_the_shot_is_not_offered_and_the_phase_runs():
     enc = encounter_on(None, armed("a", rbr, side=VILLAINS, dex=30, also=[plain]),
                        armed("b", None, side=HEROES))
     chooser = Picks(lambda a, _s: a.kind == "attack" and a.target_id == "b")
-    step = run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="skip")
+    step = run_guarded_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="skip",
+                             guards=OUT_OF_REACH, campaign=None)
     assert _rbr_offers_at(chooser.menus, "b") == []
     assert any(a.kind == "attack" and a._attack_view is plain
                for a in chooser.menus[0])
@@ -287,7 +290,8 @@ def test_a_target_off_the_map_is_not_offered_the_shot():
                        armed("a", rbr, side=VILLAINS, dex=30),
                        armed("b", None, side=HEROES), armed("c", None, side=HEROES))
     chooser = Picks(lambda a, _s: False)
-    run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise")
+    run_guarded_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert _rbr_offers_at(chooser.menus[:1], "b") == []
     assert _rbr_offers_at(chooser.menus[:1], "c") != []
 
@@ -311,7 +315,8 @@ def test_a_lingering_reduced_by_range_power_is_refused_at_the_start(lingers):
                        armed("b", None, side=HEROES))
     chooser = Picks(lambda a, _s: a.kind == "attack")
     with pytest.raises(ReducedByRangeLingers, match=r"'a'.*beam"):
-        run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise")
+        run_guarded_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise",
+                          guards=OUT_OF_REACH, campaign=None)
     assert chooser.menus == []
 
 

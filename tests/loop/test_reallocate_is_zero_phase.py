@@ -12,10 +12,11 @@ from __future__ import annotations
 
 from conftest import encounter_of, fighter      # tests/loop/conftest.py
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 def _framework():
@@ -73,8 +74,8 @@ def _fight():
 
 def test_a_reallocation_leaves_the_phase_his():
     chooser = Reallocates()
-    first = run_phase(_fight(), chooser, roller=RandomRoller(seed=1),
-                      on_unresolvable="raise")
+    first = run_guarded_phase(_fight(), chooser, roller=RandomRoller(seed=1),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
 
     assert first.kind == "reallocate"
     assert not [e for e in first.events if e.kind == "PhaseSpent"]
@@ -83,13 +84,13 @@ def test_a_reallocation_leaves_the_phase_his():
 
 def test_the_same_phase_comes_back_without_the_offer_and_he_acts():
     chooser = Reallocates()
-    first = run_phase(_fight(), chooser, roller=RandomRoller(seed=1),
-                      on_unresolvable="raise")
+    first = run_guarded_phase(_fight(), chooser, roller=RandomRoller(seed=1),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     again = Encounter(id="e", turn=first.session.timeline.turn,
                       segment=first.session.timeline.segment,
                       sessions=[first.session])
-    second = run_phase(again, chooser, roller=RandomRoller(seed=2),
-                       on_unresolvable="raise")
+    second = run_guarded_phase(again, chooser, roller=RandomRoller(seed=2),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
 
     assert second.actor_id == "lad"
     assert "reallocate" in chooser.menus[0]

@@ -26,11 +26,12 @@ from kirby_combat.ending import (
     call_fight, ended, state_terms, terms_of,
 )
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import FirstLegalChooser, Roster, run_phase
+from kirby_combat.loop import FirstLegalChooser, Roster, run_guarded_phase
 from kirby_combat.session.rewind import rewind_to_sequence
 from kirby_combat.side import Side
 from kirby_dice import RandomRoller
 from kirby_cost.engine.damage import Doubling
+from tests.guards import OUT_OF_REACH
 
 X, Y = Side.named("x"), Side.named("y")
 GM = "gm-1"
@@ -69,8 +70,8 @@ def _open(mode: EndMode, stop: StopKind = StopKind.LAST_SIDE_STANDING) -> Encoun
 
 
 def _step(enc: Encounter):
-    return run_phase(enc, FirstLegalChooser(), roller=RandomRoller(seed=3),
-                     on_unresolvable="skip")
+    return run_guarded_phase(enc, FirstLegalChooser(), roller=RandomRoller(seed=3),
+                             on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None)
 
 
 def _kinds(session) -> list[str]:

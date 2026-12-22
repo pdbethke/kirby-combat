@@ -19,7 +19,7 @@ import pytest
 
 from conftest import fighter, session_of  # tests/loop/conftest.py
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import FirstLegalChooser, run_phase
+from kirby_combat.loop import FirstLegalChooser, run_guarded_phase
 from kirby_combat.loop.run import distances_from
 from kirby_combat.scene.scene import (
     AmbientConditions, Position, Scene, SceneBounds,
@@ -29,6 +29,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -78,7 +79,8 @@ def _menu_kinds(scene: Scene | None, *, apart: float = 20.0) -> set[str]:
             seen.append({a.kind for a in situation.menu})
             return situation.menu[0].action_id
 
-    run_phase(enc, Spy(), roller=roller, on_unresolvable="skip")
+    run_guarded_phase(enc, Spy(), roller=roller, on_unresolvable="skip",
+                      guards=OUT_OF_REACH, campaign=None)
     return seen[0]
 
 
@@ -210,8 +212,9 @@ def test_a_phase_resolves_with_a_scene_present():
     roller = RandomRoller(seed=3)
     enc = enc.run_segment(roller=lambda: roller.roll_dice(3, 6))
 
-    result = run_phase(
+    result = run_guarded_phase(
         enc, FirstLegalChooser(), roller=roller, on_unresolvable="skip",
+                               guards=OUT_OF_REACH, campaign=None,
     )
     assert result.actor_id == "aurora"
     assert result.action_id is not None

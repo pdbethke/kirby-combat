@@ -28,7 +28,7 @@ from shaped import (                                    # tests/loop/shaped.py
     TEMPLATE, Dice, Picks, armed, encounter_on, payloads, scene_with,
     shaped_blast,
 )
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.power_modifiers import (
     AreaShape, AreaSpec, AreaTargeting, DamageOverTimeSpec, unbuilt_reasons,
 )
@@ -38,6 +38,7 @@ from kirby_combat.standing_areas import (
     RAISE_DAMAGE_SHIELD, Dose, StandingEnd, active_standing_areas,
     standing_areas,
 )
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 POSITIONS = {"a": (0, 0, 0), "b": (8, 0, 0), "c": (20, 0, 0)}
@@ -92,7 +93,8 @@ def _chooser(*, a_attacks="b", c_moves=False, a_fires=1):
 def _run(enc, chooser, n, dice):
     results = []
     for _ in range(n):
-        r = run_phase(enc, chooser, roller=dice, on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         results.append(r)
         enc = r.encounter
     return enc, results
@@ -101,7 +103,8 @@ def _run(enc, chooser, n, dice):
 def _until(enc, chooser, dice, who, *, skip=0):
     """Run Phases until ``who`` has had one more (after ``skip`` of his)."""
     for _ in range(40):
-        r = run_phase(enc, chooser, roller=dice, on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         enc = r.encounter
         if r.actor_id == who:
             if skip == 0:
@@ -146,7 +149,8 @@ def test_a_constant_area_is_offered_now():
     power = shaped_blast("a-storm", 4, area=area(), constant=True)
     assert unbuilt_reasons(power) == []
     chooser = _chooser()
-    run_phase(_fight(power), chooser, roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(_fight(power), chooser, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert any(a.kind == "attack" and a.target_id == "b" for a in chooser.menus[0])
 
 
@@ -395,7 +399,8 @@ def test_a_damage_over_time_zone_does_nothing_on_the_use_then_doses_on_its_clock
     assert _stun(enc, "b") == 40
     # Run to Turn 2 Segment 9: past the zone's six Segments.
     for _ in range(20):
-        r = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         enc = r.encounter
         t = enc.sessions[0].timeline
         if (t.turn, t.segment) >= (2, 9):
@@ -417,7 +422,8 @@ def test_a_damage_over_time_zone_holds_back_its_stun_from_recovery():
     enc = _fight(power)
     chooser = _chooser()
     for _ in range(40):
-        r = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         enc = r.encounter
         if enc.sessions[0].timeline.turn >= 3:
             break

@@ -16,11 +16,12 @@ from shaped import Dice, armed, encounter_on, scene_with, shaped_blast  # tests/
 from test_autofire_bursts import COUNTED, _gun
 from test_offered_means_resolves import _effect_fight
 
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.chooser import OutOfTurnReason
 from kirby_combat.loop.reactions import REACTABLE_KINDS
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -60,7 +61,8 @@ def test_the_target_is_asked_and_his_abort_is_taken(kind):
         enc, target = _effect_fight(kind.upper(), 4), "mark"
     chooser = TakeKindDodgeWhenAsked(kind)
 
-    result = run_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Dice(face=2), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
 
     assert result.kind == kind
     asked = [(who, attack) for who, reason, attack in chooser.asked
@@ -80,8 +82,8 @@ def test_the_dodge_reaches_the_burst():
     from shaped import payloads
 
     enc, _ = _autofire_fight(False)
-    result = run_phase(enc, TakeKindDodgeWhenAsked("autofire"), roller=Dice(face=2),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, TakeKindDodgeWhenAsked("autofire"), roller=Dice(face=2),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     shots = [p for p in payloads(result.session) if p.get("target_id") == "b"
              and "target_dcv" in p]
     assert shots and all(p["target_dcv"] == 5 + 3 for p in shots)

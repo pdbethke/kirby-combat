@@ -23,12 +23,13 @@ from shaped import (                                    # tests/loop/shaped.py
 )
 from kirby_combat.actions.area_attack import aimed_area
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.reactions import (
     Reaction, area_defenders, dive_destination, reaction_menu,
 )
 from kirby_combat.power_modifiers import AreaShape, AreaSpec, AreaTargeting
 from kirby_combat.side import Side
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -171,8 +172,8 @@ def test_successful_dive_moves_him_prone_out_of_the_area():
     from kirby_combat.statuses import PRONE, statuses_for
 
     enc, _ = _fight(4.0, SMALL)
-    result = run_phase(enc, Picks(_b_dives), roller=Dice(face=2),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks(_b_dives), roller=Dice(face=2),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     s = result.session
     assert result.actor_id == "a" and result.kind == "attack"
     [dive] = _dived(s, "b")
@@ -209,9 +210,9 @@ def test_failed_dive_leaves_him_in_the_air_dcv_unchanged():
     # (`resolve_acting_order`), then the attacker's read of the fight (6E1
     # p.91, `fight_reading`); the sixth roll is the dive's DEX Roll.
     ties = [[3, 3, 3]] * 4
-    result = run_phase(enc, Picks(_b_dives),
-                       roller=Dice(face=3, queue=ties + [[3, 3, 3], [6, 6, 6]]),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks(_b_dives),
+                               roller=Dice(face=3, queue=ties + [[3, 3, 3], [6, 6, 6]]),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     s = result.session
     [dive] = _dived(s, "b")
     assert not dive.success and dive.roll == 18 and dive.destination is None
@@ -231,15 +232,15 @@ def test_failed_dive_leaves_him_in_the_air_dcv_unchanged():
                               rolled_with_punch=False) == before - 1
 
     # c's Phase comes first, and he is still in the air through it.
-    step = run_phase(result.encounter, Picks(_b_dives), roller=Dice(face=3),
-                     on_unresolvable="raise")
+    step = run_guarded_phase(result.encounter, Picks(_b_dives), roller=Dice(face=3),
+                             on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert step.actor_id == "c"
     assert IN_THE_AIR in statuses_for(step.session, "b")
     # Then d's, and then his own, the one he gave up: he lands.
     while not [e for e in step.events
                if e.kind == "PhaseSpent" and e.combatant_id == "b"]:
-        step = run_phase(step.encounter, Picks(_b_dives), roller=Dice(face=3),
-                         on_unresolvable="raise")
+        step = run_guarded_phase(step.encounter, Picks(_b_dives), roller=Dice(face=3),
+                                 on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     after = step.session
     have = statuses_for(after, "b")
     assert PRONE in have and IN_THE_AIR not in have
@@ -249,14 +250,14 @@ def test_failed_dive_leaves_him_in_the_air_dcv_unchanged():
 
 def test_dive_is_an_abort():
     enc, _ = _fight(4.0, SMALL)
-    result = run_phase(enc, Picks(_b_dives), roller=Dice(face=1),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, Picks(_b_dives), roller=Dice(face=1),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     aborts = [e for e in result.session.event_log
               if e.kind == "AbortDeclared" and e.combatant_id == "b"]
     assert [e.to_action for e in aborts] == ["dive_for_cover"]
     # His next Phase is forfeited: the loop spends it for him.
-    nxt = run_phase(result.encounter, Picks(_b_dives), roller=Dice(face=1),
-                    on_unresolvable="raise")
+    nxt = run_guarded_phase(result.encounter, Picks(_b_dives), roller=Dice(face=1),
+                            on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     spent = [e for e in nxt.events
              if e.kind == "PhaseSpent" and e.combatant_id == "b"]
     assert [e.reason for e in spent] == ["aborted"]

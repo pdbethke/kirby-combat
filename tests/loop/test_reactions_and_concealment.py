@@ -14,7 +14,7 @@ from conftest import blast, encounter_of, fighter  # tests/loop/conftest.py
 from kirby_combat.actions.images import Images
 from kirby_combat.concealment import HIDE_BROKEN, hidden_from
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import ActionResolved, make_author_combatant
@@ -22,6 +22,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
@@ -112,8 +113,8 @@ def _duel(attacker=None, defender=None, *, melee=False):
 
 def test_the_target_is_asked_and_his_dodge_meets_the_shot():
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
-    result = run_phase(_duel(), chooser, roller=RandomRoller(seed=3),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_duel(), chooser, roller=RandomRoller(seed=3),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
 
     assert ("d", "abort") in chooser.asked
     aborts = [e for e in result.events if e.kind == "AbortDeclared"]
@@ -126,10 +127,10 @@ def test_the_target_is_asked_and_his_dodge_meets_the_shot():
 def test_the_abort_costs_him_the_phase_he_had_not_yet_used():
     """6E2 p.22: attacked in Segment 5 before his DEX came up, the dodger would have lost his Segment 5 Action instead."""
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
-    first = run_phase(_duel(), chooser, roller=RandomRoller(seed=3),
-                      on_unresolvable="raise")
-    second = run_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
-                       on_unresolvable="raise")
+    first = run_guarded_phase(_duel(), chooser, roller=RandomRoller(seed=3),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
+    second = run_guarded_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     spent = [e for e in second.events if e.kind == "PhaseSpent"
              and e.combatant_id == "d"]
     assert spent and spent[0].reason == "aborted"
@@ -137,8 +138,8 @@ def test_the_abort_costs_him_the_phase_he_had_not_yet_used():
 
 def test_declining_keeps_his_phase_and_his_dcv():
     chooser = Script(own={"a": ("attack", "d")})
-    result = run_phase(_duel(), chooser, roller=RandomRoller(seed=3),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_duel(), chooser, roller=RandomRoller(seed=3),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert not [e for e in result.events if e.kind == "AbortDeclared"]
     assert _attacks_on(result.events, "d")[-1].result_payload["target_dcv"] == 5
 
@@ -157,8 +158,9 @@ def test_no_block_is_offered_against_a_bullet():
                 seen["kinds"] = {o.kind for o in situation.menu}
             return super().choose(situation)
 
-    run_phase(_duel(), Peek(own={"a": ("attack", "d")}),
-              roller=RandomRoller(seed=3), on_unresolvable="raise")
+    run_guarded_phase(_duel(), Peek(own={"a": ("attack", "d")}),
+                      roller=RandomRoller(seed=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert seen["kinds"] == {"no_abort", "dodge"}
 
 
@@ -181,8 +183,8 @@ def test_a_stunned_man_is_not_asked():
                         "stun_dealt": 0, "body_dealt": 0,
                         "status_changes": ["Stunned"], "segment": 12}))
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
-    run_phase(replace(enc, sessions=[s]), chooser, roller=RandomRoller(seed=3),
-              on_unresolvable="raise")
+    run_guarded_phase(replace(enc, sessions=[s]), chooser, roller=RandomRoller(seed=3),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert ("d", "abort") not in chooser.asked
 
 
@@ -191,11 +193,11 @@ def test_a_stunned_man_is_not_asked():
 def test_a_martial_dodge_is_worth_five():
     d = _martial(fighter("d", side=VILLAINS, dex=40), MARTIAL_DODGE)
     chooser = Script(own={"d": ("dodge", None), "a": ("attack", "d")})
-    first = run_phase(_duel(defender=d), chooser, roller=RandomRoller(seed=3),
-                      on_unresolvable="raise")
+    first = run_guarded_phase(_duel(defender=d), chooser, roller=RandomRoller(seed=3),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert first.actor_id == "d"
-    second = run_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
-                       on_unresolvable="raise")
+    second = run_guarded_phase(first.encounter, chooser, roller=RandomRoller(seed=4),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert _attacks_on(second.events, "d")[-1].result_payload["target_dcv"] == 5 + 5
 
 
@@ -203,8 +205,8 @@ def test_a_martial_dodge_is_worth_five():
 
 def test_a_block_stops_the_punch():
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "block"})
-    result = run_phase(_duel(melee=True), chooser, roller=Ones(seed=1),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_duel(melee=True), chooser, roller=Ones(seed=1),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     blocks = _resolved(result.events, kind="block")
     assert blocks and blocks[0].result_payload["success"] is True
     blow = _attacks_on(result.events, "d")[-1].result_payload
@@ -223,8 +225,8 @@ def test_a_missed_block_lets_the_attack_roll_and_ends_the_blocking():
         pd=4, ed=4, max_stun=40, max_body=12, max_end=40, side=HEROES,
         attacks=[blast("a-fist", dice=6, range_m=0)])
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "block"})
-    result = run_phase(_duel(attacker=brute), chooser, roller=Ones(seed=1),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_duel(attacker=brute), chooser, roller=Ones(seed=1),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     blocks = _resolved(result.events, kind="block")
     assert [b.result_payload["success"] for b in blocks] == [False]
     blow = _attacks_on(result.events, "d")[-1].result_payload
@@ -261,12 +263,12 @@ def test_a_block_on_his_own_phase_is_rolled_when_the_blow_comes():
     """The `block` offer declares; nothing is rolled until an attack arrives."""
     chooser = Script(own={"d": ("block", "a"), "a": ("attack", "d")})
     d = fighter("d", side=VILLAINS, dex=40)
-    first = run_phase(_duel(defender=d, melee=True), chooser, roller=Ones(seed=1),
-                      on_unresolvable="raise")
+    first = run_guarded_phase(_duel(defender=d, melee=True), chooser, roller=Ones(seed=1),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert first.actor_id == "d"
     assert not _resolved(first.events, kind="block")
-    second = run_phase(first.encounter, chooser, roller=Ones(seed=1),
-                       on_unresolvable="raise")
+    second = run_guarded_phase(first.encounter, chooser, roller=Ones(seed=1),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert _resolved(second.events, kind="block")[0].result_payload["success"] is True
     assert _attacks_on(second.events, "d")[-1].result_payload["stun_dealt"] == 0
 
@@ -277,16 +279,16 @@ def _holding_encounter():
     h = fighter("h", side=HEROES, dex=30)
     x = fighter("x", side=VILLAINS, dex=10)
     chooser = Script(own={"h": ("hold", None)})
-    first = run_phase(encounter_of(h, x), chooser, roller=Ones(seed=1),
-                      on_unresolvable="raise")
+    first = run_guarded_phase(encounter_of(h, x), chooser, roller=Ones(seed=1),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert first.actor_id == "h" and first.kind == "hold"
     return first.encounter
 
 
 def test_a_held_action_is_used_before_the_next_mans_phase():
     chooser = Script(held={"h": ("attack", "x")}, own={"x": ("set", None)})
-    result = run_phase(_holding_encounter(), chooser, roller=Ones(seed=1),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(_holding_encounter(), chooser, roller=Ones(seed=1),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "x"
     released = [e for e in result.events if e.kind == "HeldActionReleased"]
     shot = _attacks_on(result.events, "x")
@@ -302,7 +304,8 @@ def test_a_held_action_lapses_when_his_next_phase_segment_begins():
     chooser = Script()
     lapsed = []
     for _ in range(6):
-        result = run_phase(enc, chooser, roller=Ones(seed=1), on_unresolvable="raise")
+        result = run_guarded_phase(enc, chooser, roller=Ones(seed=1), on_unresolvable="raise",
+                                   guards=OUT_OF_REACH, campaign=None)
         enc = result.encounter
         lapsed += [e for e in result.events if e.kind == "HeldActionReleased"
                    and e.trigger_observed == "phase_expired"]
@@ -322,8 +325,9 @@ def test_attacking_out_of_hiding_gives_him_away():
         timestamp=s.event_log[-1].timestamp, author=make_author_combatant("a"),
         declaration_event_id="", result_payload={"kind": "hide", "unseen_by": ["d"]}))
     assert hidden_from(s, "d") == {"a"}
-    result = run_phase(replace(enc, sessions=[s]), Script(own={"a": ("attack", "d")}),
-                       roller=RandomRoller(seed=3), on_unresolvable="raise")
+    result = run_guarded_phase(replace(enc, sessions=[s]), Script(own={"a": ("attack", "d")}),
+                               roller=RandomRoller(seed=3), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert _resolved(result.events, kind=HIDE_BROKEN)
     assert hidden_from(result.session, "d") == set()
 
@@ -335,8 +339,9 @@ def test_setting_does_not_give_him_away():
         id="hide", session_id=s.id, sequence=len(s.event_log) + 1,
         timestamp=s.event_log[-1].timestamp, author=make_author_combatant("a"),
         declaration_event_id="", result_payload={"kind": "hide", "unseen_by": ["d"]}))
-    result = run_phase(replace(enc, sessions=[s]), Script(own={"a": ("set", "d")}),
-                       roller=RandomRoller(seed=3), on_unresolvable="raise")
+    result = run_guarded_phase(replace(enc, sessions=[s]), Script(own={"a": ("set", "d")}),
+                               roller=RandomRoller(seed=3), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert hidden_from(result.session, "d") == {"a"}
 
 
@@ -350,8 +355,8 @@ def test_an_image_draws_the_shot_and_the_shooter_sees_through_it():
                              sense_groups=["SIGHTGROUP"], roller=Ones(seed=1))
     assert placed.hit
     chooser = Script(own={"o": ("attack", placed.image_id)})
-    result = run_phase(replace(enc, sessions=[s]), chooser, roller=Ones(seed=1),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(replace(enc, sessions=[s]), chooser, roller=Ones(seed=1),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     shot = _resolved(result.events, into_the_void=True)
     assert shot and shot[0].result_payload["target_id"] == placed.image_id
     assert result.session.combatants["c"].current_stun == 40
@@ -396,8 +401,9 @@ def _three_with_a_holder():
     h = fighter("h", side=HEROES, dex=30)
     x = fighter("x", side=VILLAINS, dex=10)
     y = fighter("y", side=VILLAINS, dex=5)
-    first = run_phase(encounter_of(h, x, y), Script(own={"h": ("hold", None)}),
-                      roller=Ones(seed=1), on_unresolvable="raise")
+    first = run_guarded_phase(encounter_of(h, x, y), Script(own={"h": ("hold", None)}),
+                              roller=Ones(seed=1), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "hold"
     return first.encounter
 
@@ -408,8 +414,9 @@ def test_a_raging_man_is_not_asked_to_abort():
     enc = _duel()
     s = _rage(enc.sessions[0], "d", "a")
     chooser = Script(own={"a": ("attack", "d")}, react={"d": "dodge"})
-    result = run_phase(replace(enc, sessions=[s]), chooser,
-                       roller=RandomRoller(seed=3), on_unresolvable="raise")
+    result = run_guarded_phase(replace(enc, sessions=[s]), chooser,
+                               roller=RandomRoller(seed=3), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert ("d", "abort") not in chooser.asked
     assert not [e for e in result.events if e.kind == "AbortDeclared"]
 
@@ -418,8 +425,8 @@ def test_a_raging_holder_is_offered_only_his_target_and_no_defence():
     enc = _three_with_a_holder()
     s = _rage(enc.sessions[0], "h", "y")
     chooser = HeldPeek()
-    run_phase(replace(enc, sessions=[s]), chooser, roller=Ones(seed=1),
-              on_unresolvable="raise")
+    run_guarded_phase(replace(enc, sessions=[s]), chooser, roller=Ones(seed=1),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     menu = chooser.held_menus[0]
     kinds = {a.kind for a in menu}
     assert not kinds & {"dodge", "block"}, kinds
@@ -435,8 +442,8 @@ def test_a_very_impressed_holder_has_only_half_phase_actions():
     s, _ = PresenceEffects.apply(enc.sessions[0], target_id="h", attacker_id="x",
                                  tier="very_impressed")
     chooser = HeldPeek()
-    run_phase(replace(enc, sessions=[s]), chooser, roller=Ones(seed=1),
-              on_unresolvable="raise")
+    run_guarded_phase(replace(enc, sessions=[s]), chooser, roller=Ones(seed=1),
+                      on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     kinds = {a.kind for a in chooser.held_menus[0]}
     assert "attack" in kinds
     assert not kinds & FULL_PHASE_KINDS, kinds
@@ -451,7 +458,8 @@ def test_a_presence_attack_from_a_hold_does_not_use_it():
 
     enc = _three_with_a_holder()
     chooser = HeldPeek(held={"h": ("presence_attack", "x")})
-    result = run_phase(enc, chooser, roller=Ones(seed=1), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Ones(seed=1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert [e for e in result.events if e.kind == "ActionDeclared"
             and e.combatant_id == "h" and e.action_type in PRESENCE_KINDS]
     assert not [e for e in result.events if e.kind == "HeldActionReleased"]
@@ -459,8 +467,8 @@ def test_a_presence_attack_from_a_hold_does_not_use_it():
 
     # Asked again before the next man: no second free Presence Attack.
     chooser.held = {}
-    again = run_phase(result.encounter, chooser, roller=Ones(seed=1),
-                      on_unresolvable="raise")
+    again = run_guarded_phase(result.encounter, chooser, roller=Ones(seed=1),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert not {a.kind for a in chooser.held_menus[-1]} & PRESENCE_KINDS
 
     # His own next Phase (Turn 2, Segment 3) offers it again.
@@ -476,7 +484,8 @@ def test_a_presence_attack_from_a_hold_does_not_use_it():
             return super().choose(situation)
 
     for _ in range(8):
-        step = run_phase(enc, Own(), roller=Ones(seed=1), on_unresolvable="raise")
+        step = run_guarded_phase(enc, Own(), roller=Ones(seed=1), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         enc = step.encounter
         if own_menus:
             break
@@ -492,7 +501,8 @@ def test_a_holder_who_is_attacked_aborts_with_his_hold_to_dodge():
 
     enc = _three_with_a_holder()
     chooser = Script(own={"x": ("attack", "h")}, react={"h": "dodge"})
-    result = run_phase(enc, chooser, roller=Ones(seed=1), on_unresolvable="raise")
+    result = run_guarded_phase(enc, chooser, roller=Ones(seed=1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert ("h", "held_action") in chooser.asked
     assert ("h", "abort") in chooser.asked
     assert [e for e in result.events if e.kind == "AbortDeclared"

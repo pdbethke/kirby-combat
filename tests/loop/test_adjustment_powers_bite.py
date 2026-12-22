@@ -30,7 +30,7 @@ from kirby_dice import FakeRoller, RandomRoller
 
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import enumerate_actions
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.models import AttackPower
 from kirby_combat.session.apply import apply_event
@@ -39,6 +39,7 @@ from kirby_combat.session.events import VitalsChanged, make_author_engine
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
@@ -331,8 +332,8 @@ def test_run_phase_resolves_a_drain_and_the_next_phase_feels_it():
     drainer.hero.powers.append(_Power("DRAIN", 6, "DEX", ranged=True))
     session = _session(drainer, fighter("chiron", side=HEROES, dex=20))
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    result = run_phase(enc, _Picks("drain"), roller=RandomRoller(seed=5),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, _Picks("drain"), roller=RandomRoller(seed=5),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "drainer" and result.kind == "drain"
     after = result.encounter.sessions[0].combatants["chiron"]
     payload = result.result

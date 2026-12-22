@@ -42,13 +42,14 @@ from kirby_combat.actions.reach import (
 )
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant, weapon_reach_m
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.run import _situation_for
 from kirby_combat.session import parity
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -444,8 +445,9 @@ def test_offered_resolved_folded_and_replayed():
     for _ in range(12):
         if chooser.played:
             break
-        encounter = run_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert chooser.played, "the pole was never offered at 3m"
     after = encounter.sessions[0]
     declared = {e.id for e in after.event_log
@@ -600,8 +602,9 @@ def test_pole_maneuver_offered_resolved_folded_and_replayed():
     for _ in range(12):
         if chooser.played:
             break
-        encounter = run_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert chooser.played, "the pole maneuver was never offered at 3m"
     after = encounter.sessions[0]
     declared = {e.id for e in after.event_log
@@ -672,8 +675,9 @@ def test_pole_fmove_charge_stops_where_the_pole_reaches():
     for _ in range(12):
         if chooser.played:
             break
-        encounter = run_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert chooser.played
     after = encounter.sessions[0]
     rows = [e.result_payload for e in after.event_log

@@ -19,7 +19,7 @@ from shaped import Dice, armed, encounter_on, scene_with      # tests/loop/shape
 from conftest import blast                                    # tests/loop/conftest.py
 from kirby_combat.action_time import KIND_TIMES
 from kirby_combat.actions.entangle import Entangle, Transparency
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import registered_kinds
 from kirby_combat.power_modifiers import ConcentrationDCV, ConcentrationSpec
 from kirby_combat.session.apply import apply_event
@@ -30,6 +30,7 @@ from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.statuses import FELL
 from kirby_combat.side import Side
 from kirby_combat.statuses import PRONE, statuses_for  # noqa: F401
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -102,10 +103,13 @@ def test_standing_up_is_a_half_phase_and_he_can_still_attack():
     Action (a Recovery, 6E2 p.23)."""
     enc = _knocked_down(_two_men(), "a")
     chooser = Wants("stand_up", "attack")
-    first = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "stand_up" and PRONE not in statuses_for(first.session, "a")
     assert _spent(first.session, "a") == []
-    second = run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    second = run_guarded_phase(first.encounter, chooser, roller=Dice(face=3),
+                               on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == "a" and second.kind == "attack"
     kinds = {a.kind for a in chooser.menus[1][1]}
     assert "recover" not in kinds and "stand_up" not in kinds
@@ -117,11 +121,14 @@ def test_a_half_move_then_the_blow_he_chooses():
     now stands."""
     scene_enc = _two_men(distance=6.0)
     chooser = Wants("half_move", "strike")
-    first = run_phase(scene_enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(scene_enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "half_move" and _spent(first.session, "a") == []
     moved = first.session.scene.combatant_positions["a"]
     assert 0 < moved.x <= 6.0
-    second = run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    second = run_guarded_phase(first.encounter, chooser, roller=Dice(face=3),
+                               on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == "a" and second.kind == "strike"
     second_kinds = {a.kind for a in chooser.menus[1][1]}
     assert not second_kinds & {"move", "move_strike", "recover", "set"}
@@ -130,14 +137,18 @@ def test_a_half_move_then_the_blow_he_chooses():
 def test_two_half_moves_and_the_phase_is_gone():
     chooser = Wants("half_move", "half_move")
     enc = _two_men(distance=30.0)
-    first = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
-    second = run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
+    second = run_guarded_phase(first.encounter, chooser, roller=Dice(face=3),
+                               on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert second.actor_id == "a" and len(_spent(second.session, "a")) == 1
 
 
 def test_an_attack_ends_the_phase():
     chooser = Wants("attack")
-    out = run_phase(_two_men(), chooser, roller=Dice(face=3), on_unresolvable="raise")
+    out = run_guarded_phase(_two_men(), chooser, roller=Dice(face=3), on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None)
     assert len(_spent(out.session, "a")) == 1
 
 
@@ -151,7 +162,8 @@ def test_a_very_impressed_man_gets_one_half_phase():
                 tier="very_impressed", segments=12)
     enc = _knocked_down(enc, "a")
     chooser = Wants("stand_up")
-    out = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    out = run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None)
     assert out.kind == "stand_up" and len(_spent(out.session, "a")) == 1
 
 
@@ -160,8 +172,11 @@ def test_a_held_half_phase_is_used_as_one():
     Action."""
     enc = _two_men(distance=30.0)
     chooser = Wants("half_move", "hold")
-    first = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
-    second = run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
+    second = run_guarded_phase(first.encounter, chooser, roller=Dice(face=3),
+                               on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert second.kind == "hold"
 
     seen = []
@@ -175,7 +190,8 @@ def test_a_held_half_phase_is_used_as_one():
                 seen.append({a.kind for a in situation.menu})
             return situation.menu[0].action_id
 
-    run_phase(second.encounter, Holder(), roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(second.encounter, Holder(), roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert seen and not seen[0] & {"move", "recover", "set", "move_strike"}
     assert "half_move" in seen[0]
 
@@ -198,11 +214,13 @@ def test_casual_str_takes_no_time_once_a_segment():
     offer is gone."""
     enc = _entangled(_two_men(), body=8)
     chooser = Wants(lambda a: a.action_id == "escape:str_casual", "escape_str")
-    first = run_phase(enc, chooser, roller=Dice(face=1), on_unresolvable="raise")
+    first = run_guarded_phase(enc, chooser, roller=Dice(face=1), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert first.kind == "escape_str" and _spent(first.session, "a") == []
     ids = {a.action_id for a in chooser.menus[0][1]}
     assert "escape:str_casual" in ids
-    run_phase(first.encounter, chooser, roller=Dice(face=1), on_unresolvable="raise")
+    run_guarded_phase(first.encounter, chooser, roller=Dice(face=1), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert "escape:str_casual" not in {a.action_id for a in chooser.menus[1][1]}
 
 
@@ -217,12 +235,14 @@ def test_the_break_out_tiers(face, body, spent, left):
 
     enc = _entangled(_two_men(), body=body)
     chooser = Wants(lambda a: a.action_id == "escape:str_full")
-    out = run_phase(enc, chooser, roller=Dice(face=face), on_unresolvable="raise")
+    out = run_guarded_phase(enc, chooser, roller=Dice(face=face), on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None)
     assert len(_spent(out.session, "a")) == spent
     if left is not None:
         assert halves_left(out.session, "a") == left
         nxt = Wants(lambda a: True)
-        run_phase(out.encounter, nxt, roller=Dice(face=3), on_unresolvable="raise")
+        run_guarded_phase(out.encounter, nxt, roller=Dice(face=3), on_unresolvable="raise",
+                          guards=OUT_OF_REACH, campaign=None)
         assert nxt.menus[0][0] == "a"
         assert ("set" in {a.kind for a in nxt.menus[0][1]}) is (left == 2)
 
@@ -235,8 +255,9 @@ def test_escaping_costs_the_end_of_the_str_used():
     enc = encounter_on(scene, armed("a", blast("a-eb", 4), side=VILLAINS, dex=30, str_=20),
                        armed("b", None, side=HEROES, dex=10), template=RAW_HEROIC)
     enc = _entangled(enc, body=20)
-    out = run_phase(enc, Wants(lambda a: a.action_id == "escape:str_full"),
-                    roller=Dice(face=1), on_unresolvable="raise")
+    out = run_guarded_phase(enc, Wants(lambda a: a.action_id == "escape:str_full"),
+                            roller=Dice(face=1), on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None)
     spends = [e.end for e in out.session.event_log
               if e.kind == "VitalsChanged" and e.combatant_id == "a" and e.reason == "end_spent"]
     assert spends == [-2]
@@ -270,7 +291,8 @@ def test_a_friend_can_shoot_the_entangle_off_him():
                           both_take_damage=False)
     enc = replace(enc, sessions=[s])
     chooser = Wants("attack_entangle")
-    out = run_phase(enc, chooser, roller=Dice(face=5), on_unresolvable="raise")
+    out = run_guarded_phase(enc, chooser, roller=Dice(face=5), on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None)
     assert out.kind == "attack_entangle"
     assert Entangle.held(out.session, "c", mental_paralysis=False) is None
     assert out.session.combatants["c"].state.current_stun == 40
@@ -309,7 +331,9 @@ def test_a_mental_paralysis_shields_his_mind():
         enc.sessions[0], attacker_id="a", target_id="b", entangle_body=3,
         entangle_md=5, transparency=Transparency.ALL)
     enc = replace(enc, sessions=[s])
-    out = run_phase(enc, Wants("mental_blast"), roller=Dice(face=5), on_unresolvable="raise")
+    out = run_guarded_phase(enc, Wants("mental_blast"), roller=Dice(face=5),
+                            on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None)
     assert out.session.combatants["b"].state.current_stun == 40 - (30 - 3 - 5)
 
 
@@ -326,12 +350,12 @@ def test_concentration_halves_his_dcv_until_his_next_phase():
     from kirby_combat.cv_modifiers import effective_dcv_for
 
     enc = _two_men(_concentrating_blast(), dcv=6)
-    out = run_phase(enc, Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
-                    on_unresolvable="raise")
+    out = run_guarded_phase(enc, Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
+                            on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert effective_dcv_for(out.session, "a") == 3
-    zero = run_phase(_two_men(_concentrating_blast(ConcentrationDCV.ZERO), dcv=6),
-                     Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
-                     on_unresolvable="raise")
+    zero = run_guarded_phase(_two_men(_concentrating_blast(ConcentrationDCV.ZERO), dcv=6),
+                             Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
+                             on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert effective_dcv_for(zero.session, "a") == 0
 
 
@@ -341,8 +365,8 @@ def test_a_concentrating_man_cannot_abort():
     from kirby_combat.loop.reactions import may_abort
 
     enc = _two_men(_concentrating_blast(), b_power=blast("b-eb", 4))
-    out = run_phase(enc, Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
-                    on_unresolvable="raise")
+    out = run_guarded_phase(enc, Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
+                            on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert not may_abort(out.session, "a", out.session.combatants["b"])
 
 
@@ -350,11 +374,11 @@ def test_damage_breaks_concentration():
     from kirby_combat.concentration import concentrating
 
     enc = _two_men(_concentrating_blast(), b_power=blast("b-eb", 4))
-    out = run_phase(enc, Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
-                    on_unresolvable="raise")
+    out = run_guarded_phase(enc, Wants("attack"), roller=Dice(face=3, queue=[[6, 6, 6]]),
+                            on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert concentrating(out.session, "a") is not None
-    hit = run_phase(out.encounter, Wants("attack"), roller=Dice(face=3, queue=[[1, 1, 1]]),
-                    on_unresolvable="raise")
+    hit = run_guarded_phase(out.encounter, Wants("attack"), roller=Dice(face=3, queue=[[1, 1, 1]]),
+                            on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert hit.actor_id == "b"
     assert concentrating(hit.session, "a") is None
 
@@ -363,8 +387,10 @@ def test_no_concentration_after_a_half_move():
     """He may move no more than 2m a Phase (6E1 p.372)."""
     chooser = Wants("half_move", lambda a: True)
     enc = _two_men(_concentrating_blast(), distance=10.0)
-    first = run_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise")
-    run_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise")
+    first = run_guarded_phase(enc, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
+    run_guarded_phase(first.encounter, chooser, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     assert not [a for a in chooser.menus[1][1]
                 if getattr(a._attack_view, "source_id", None) == "a-focus"]
 
@@ -407,8 +433,8 @@ def test_a_friend_can_snap_him_out_of_it():
                        armed("c", None, side=VILLAINS, dex=5),
                        armed("b", None, side=HEROES, dex=10))
     enc = _raging(enc, "c", "b")
-    out = run_phase(enc, Wants("snap_out_of_rage"), roller=Dice(face=1),
-                    on_unresolvable="raise")
+    out = run_guarded_phase(enc, Wants("snap_out_of_rage"), roller=Dice(face=1),
+                            on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert out.kind == "snap_out_of_rage"
     assert not rage_state(out.session, "c").raging
     rolls = [e for e in out.session.event_log if e.kind == "RageRolled" and e.reason == "snapped_out"]
@@ -427,7 +453,8 @@ def test_a_prone_target_is_easier_to_hit():
         enc = _two_men(ocv=8)
         if prone:
             enc = _knocked_down(enc, "b")
-        out = run_phase(enc, Wants("attack"), roller=Dice(face=5), on_unresolvable="raise")
+        out = run_guarded_phase(enc, Wants("attack"), roller=Dice(face=5), on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None)
         return out.session.combatants["b"].state.current_stun < 40
     assert not landed(False)
     assert landed(True)

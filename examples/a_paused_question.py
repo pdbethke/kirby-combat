@@ -43,7 +43,6 @@ from kirby_combat.loop import (
     capture_question,
     capture_situation,
     run_guarded_phase,
-    run_phase,
 )
 from kirby_combat.loop.chooser import OutOfTurnReason
 from kirby_combat.models import AttackPower
@@ -120,9 +119,9 @@ class Seat:
 
 def main() -> None:
     ana, bo = _man("ana", side=HEROES, dex=30), _man("bo", side=VILLAINS, dex=10)
-    encounter = run_phase(_encounter(ana, bo), Seat(answers_abort=True),
-                          roller=RandomRoller(seed=3),
-                          on_unresolvable="raise").encounter
+    encounter = run_guarded_phase(_encounter(ana, bo), Seat(answers_abort=True),
+                                  roller=RandomRoller(seed=3), guards=GUARDS,
+                                  on_unresolvable="raise", campaign=None).encounter
 
     rule("1. The page before the Phase")
     page = capture_situation(encounter, roller=RandomRoller(seed=4), guards=GUARDS)

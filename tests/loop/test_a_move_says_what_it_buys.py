@@ -13,9 +13,10 @@ from __future__ import annotations
 
 from conftest import blast                                     # tests/loop/conftest.py
 from shaped import Dice, armed, encounter_on, scene_with      # tests/loop/shaped.py
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -40,7 +41,8 @@ def _menu(distance: float, running: int = 24):
                        armed("a", blast("a-eb", 4), side=VILLAINS, dex=30, running=running),
                        armed("b", None, side=HEROES, dex=10))
     seat = _Menu()
-    run_phase(enc, seat, roller=Dice(face=3), on_unresolvable="raise")
+    run_guarded_phase(enc, seat, roller=Dice(face=3), on_unresolvable="raise",
+                      guards=OUT_OF_REACH, campaign=None)
     return seat.menu
 
 

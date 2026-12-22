@@ -34,13 +34,14 @@ from kirby_combat import weapons as W
 from kirby_combat.actions.recording import _fold_session_cvs
 from kirby_combat.encounter import Encounter
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.models import AttackInput, DiceValues
 from kirby_combat.session import parity
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -321,7 +322,8 @@ def test_a_missing_group_refuses_run_phase():
     with pytest.raises(WeaponGroupMissing, match="'m'.*Pistol|Pistol.*'m'"):
         check_weapon_groups(session)
     with pytest.raises(WeaponGroupMissing, match="Pistol"):
-        run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
+        run_guarded_phase(_encounter(session), _First(), roller=RandomRoller(seed=1),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_run_encounter_refuses_too():
@@ -390,8 +392,9 @@ def _shot_ocv(skills):
     for _ in range(12):
         if chooser.played:
             break
-        encounter = run_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=_AlwaysLow(seed=1),
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     assert chooser.played, "the pistol was never offered"
     after = encounter.sessions[0]
     declared = {e.id for e in after.event_log
@@ -445,7 +448,8 @@ def test_binoculars_need_no_group_and_the_fight_runs():
                      groups={"m": {"Pistol": "HANDGUNS"}})
     assert [s.name for s in W.money_attack_sources(session.combatants["m"])] == ["Pistol"]
     check_fight_ready(session, template=session.template)
-    run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
+    run_guarded_phase(_encounter(session), _First(), roller=RandomRoller(seed=1),
+                      guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
 
 
 def test_a_group_for_binoculars_is_refused():
@@ -530,7 +534,8 @@ def test_a_snapshot_rebuilt_fighter_refuses_a_money_fight():
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
         check_fight_ready(session, template=session.template)
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
-        run_phase(_encounter(session), _First(), roller=RandomRoller(seed=1))
+        run_guarded_phase(_encounter(session), _First(), roller=RandomRoller(seed=1),
+                          guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     with pytest.raises(MoneyRulesNeedTheBuild, match="'o'"):
         run_encounter(_encounter(session), _First(), roller=RandomRoller(seed=1),
                       max_turns=1, after_phase=nothing_after_phase,

@@ -31,11 +31,12 @@ from kirby_dice import RandomRoller
 
 from kirby_combat.actions.reactive.dodge import Dodge
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 
 class Ones:
@@ -102,10 +103,11 @@ def _harlow_rows(session):
 
 def test_a_shout_then_a_dodge_uses_this_phase_and_keeps_the_next():
     enc, chooser = _fight(), GorgonPlays()
-    shout = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise")
+    shout = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
     assert shout.kind == "presence_attack"
-    dodge = run_phase(shout.encounter, chooser, roller=Ones(),
-                      on_unresolvable="raise")
+    dodge = run_guarded_phase(shout.encounter, chooser, roller=Ones(),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert (dodge.actor_id, dodge.kind) == ("harlow", "dodge")
     session = dodge.session
     aborts = [e for e in session.event_log if e.kind == "AbortDeclared"]
@@ -117,7 +119,8 @@ def test_a_shout_then_a_dodge_uses_this_phase_and_keeps_the_next():
 
     enc = dodge.encounter
     for _ in range(8):
-        enc = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     rows = [(e.kind, getattr(e, "action_type", None) or getattr(e, "reason", None),
              e.turn if hasattr(e, "turn") else None,
              e.segment if hasattr(e, "segment") else None)
@@ -135,7 +138,8 @@ def test_only_the_man_being_attacked_is_asked_to_abort():
     it only when Harlow's attack is coming at him."""
     enc, chooser = _fight(), GorgonPlays()
     for _ in range(10):
-        enc = run_phase(enc, chooser, roller=Ones(), on_unresolvable="raise").encounter
+        enc = run_guarded_phase(enc, chooser, roller=Ones(), on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None).encounter
     asked = [q for q in chooser.out_of_turn if q[1] == "abort"]
     assert asked, "Harlow attacked, so Dravik was asked"
     assert all(who == "dravik" and at == "dravik" for who, _, at in asked), asked

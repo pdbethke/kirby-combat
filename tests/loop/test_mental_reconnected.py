@@ -23,7 +23,7 @@ import pytest
 
 from conftest import encounter_of, fighter  # tests/loop/conftest.py
 from kirby_combat.enumeration import LegalAction
-from kirby_combat.loop import PhaseSituation, registered_kinds, run_phase
+from kirby_combat.loop import PhaseSituation, registered_kinds
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.models import AttackPower
 from kirby_combat.side import Side

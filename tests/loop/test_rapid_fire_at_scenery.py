@@ -17,7 +17,7 @@ from fixtures.terms import terms_stated
 from conftest import fighter                      # tests/loop/conftest.py
 from kirby_combat.constructs import constructs_in, damage_taken
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.scene.scene import (
     AmbientConditions, Position, Scene, SceneBounds, Surface, Wall,
 )
@@ -26,6 +26,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 def _shed(body=30, def_value=2):
@@ -72,9 +73,9 @@ class _RapidFireTheShed:
 def test_rapid_fire_offered_at_a_wall_resolves_and_the_wall_keeps_the_damage():
     for seed in range(8):
         chooser = _RapidFireTheShed()
-        result = run_phase(_encounter(seed), chooser,
-                           roller=RandomRoller(seed=seed),
-                           on_unresolvable="raise")
+        result = run_guarded_phase(_encounter(seed), chooser,
+                                   roller=RandomRoller(seed=seed),
+                                   on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
         assert chooser.offered, "the shed should be offered as a Rapid Fire target"
         session = result.encounter.sessions[0]
         resolved = [e for e in session.event_log

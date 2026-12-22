@@ -21,13 +21,14 @@ from dataclasses import replace
 from conftest import fighter  # tests/loop/conftest.py
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import FirstLegalChooser, run_phase
+from kirby_combat.loop import FirstLegalChooser, run_guarded_phase
 from kirby_combat.serialization.from_dict import from_dict
 from kirby_combat.serialization.to_dict import to_dict
 from kirby_combat.session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 #: Saved early enough that nobody is down yet, so the fight has somewhere
@@ -53,9 +54,9 @@ def _fight() -> Encounter:
 def _step(encounter: Encounter, phases: int, seed: int) -> Encounter:
     roller = RandomRoller(seed=seed)
     for _ in range(phases):
-        phase = run_phase(
+        phase = run_guarded_phase(
             encounter, FirstLegalChooser(), roller=roller,
-            on_unresolvable="skip",
+            on_unresolvable="skip", guards=OUT_OF_REACH, campaign=None,
         )
         encounter = phase.encounter
     return encounter

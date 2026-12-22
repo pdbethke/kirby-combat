@@ -24,13 +24,14 @@ from kirby_dice import FakeRoller, RandomRoller
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import enumerate_actions
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from tests.support.splits import open_on
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 FORCE_FIELD = "1727273798229"
@@ -119,8 +120,8 @@ def test_he_turns_it_back_on_at_his_next_phase():
     dispelled = open_on(dispelled, "lad", "Rending and Tearing")
     assert dispelled.combatants["lad"].combat_stats().rpd < 25
     enc = Encounter(id="e", turn=1, segment=12, sessions=[dispelled])
-    result = run_phase(enc, _Dodges(), roller=RandomRoller(seed=4),
-                       on_unresolvable="raise")
+    result = run_guarded_phase(enc, _Dodges(), roller=RandomRoller(seed=4),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "lad"
     back = result.encounter.sessions[0]
     assert back.combatants["lad"].combat_stats().rpd == 25

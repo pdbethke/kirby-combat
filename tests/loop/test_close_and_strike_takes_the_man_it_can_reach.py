@@ -25,7 +25,7 @@ from kirby_dice import RandomRoller
 import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
 from kirby_combat.encounter import Encounter
 from kirby_combat.ending import state_terms
-from kirby_combat.loop import TacticChooser, run_phase
+from kirby_combat.loop import TacticChooser, run_guarded_phase
 from kirby_combat.models import AttackPower
 from kirby_combat.scene.scene import AmbientConditions, Position, Scene, SceneBounds
 from kirby_combat.session.combat_session import CombatSession
@@ -34,6 +34,7 @@ from kirby_combat.side import Side
 from kirby_combat.tactics.base import Situation
 from kirby_combat.tactics.library import all_tactics
 from kirby_combat.template import CombatTemplate
+from tests.guards import OUT_OF_REACH
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
 
@@ -85,9 +86,10 @@ def test_offered_resolved_folded_and_replayed():
     within a half move, not the Presence Attack the fallback would take."""
     session = _session()
     chooser = TacticChooser()
-    result = run_phase(Encounter(id="e", turn=session.timeline.turn,
+    result = run_guarded_phase(Encounter(id="e", turn=session.timeline.turn,
                                  segment=session.timeline.segment, sessions=[session]),
-                       chooser, roller=RandomRoller(seed=3), on_unresolvable="raise")
+                               chooser, roller=RandomRoller(seed=3), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
     assert result.actor_id == "ravel"
     pick = next(p for p in chooser.picks if p.actor_id == "ravel")
     assert (pick.tactic, pick.fell_back) == ("close_and_strike", False), pick

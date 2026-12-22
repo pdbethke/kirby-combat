@@ -26,11 +26,12 @@ from test_mental_combat_bites import (
 from kirby_combat.actions.entangle import Entangle
 from kirby_combat.cv_modifiers import effective_dcv_for
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.loop.registry import resolve_chosen
 from kirby_combat.session.effects import entangle_state
 from kirby_dice import RandomRoller
 from kirby_combat.actions.entangle import Transparency
+from tests.guards import OUT_OF_REACH
 
 
 def _paralyst(levels: int = 4):
@@ -55,8 +56,9 @@ def _paralysed(*, levels: int = 4, effect: int = 4, md: int = 5, ego: int = 10,
 
 def _menu_of_mark(session):
     chooser = _Records()
-    result = run_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
-                       chooser, roller=RandomRoller(seed=21))
+    result = run_guarded_phase(Encounter(id="e", turn=1, segment=12, sessions=[session]),
+                               chooser, roller=RandomRoller(seed=21),
+                               guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     assert result.actor_id == "mark"
     return chooser.menu
 

@@ -30,7 +30,7 @@ from kirby_combat.loop import (
     TapeDiverged,
     capture_question,
     capture_situation,
-    run_phase,
+    run_guarded_phase,
 )
 from kirby_combat.loop.chooser import OutOfTurnReason
 from kirby_combat.session.state_view import state_view
@@ -88,8 +88,9 @@ def _held(seed: int = 3):
     engine asks ``a`` first whether he uses his Held Action (6E2 p.20)."""
     a = fighter("a", side=HEROES, dex=30)
     b = fighter("b", side=VILLAINS, dex=10)
-    first = run_phase(encounter_of(a, b), Script({("a", None): "hold"}),
-                      roller=RandomRoller(seed=seed), on_unresolvable="raise")
+    first = run_guarded_phase(encounter_of(a, b), Script({("a", None): "hold"}),
+                              roller=RandomRoller(seed=seed), on_unresolvable="raise",
+                              guards=GUARDS, campaign=None)
     assert first.actor_id == "a" and first.kind == "hold"
     return first.encounter
 
@@ -107,7 +108,8 @@ def test_the_captured_page_is_the_one_the_next_phase_shows_its_seat():
     captured = capture_situation(encounter, roller=RandomRoller(seed=5), guards=GUARDS)
 
     seat = Script()
-    run_phase(encounter, seat, roller=RandomRoller(seed=5), on_unresolvable="raise")
+    run_guarded_phase(encounter, seat, roller=RandomRoller(seed=5), on_unresolvable="raise",
+                      guards=GUARDS, campaign=None)
     assert captured is not None
     assert str(captured.actor.id) == "a" == seat.asked[0][0]
     assert captured.out_of_turn is None
@@ -187,7 +189,8 @@ def _paused_at_the_holders_question():
     encounter = _held()
     tape = AnswerTape(Script(pause={("a", OutOfTurnReason.HELD_ACTION)}), replay=[])
     with pytest.raises(Unanswered):
-        run_phase(encounter, tape, roller=RandomRoller(seed=4), on_unresolvable="raise")
+        run_guarded_phase(encounter, tape, roller=RandomRoller(seed=4), on_unresolvable="raise",
+                          guards=GUARDS, campaign=None)
     return encounter, tape
 
 
@@ -199,7 +202,8 @@ def _paused_at_the_abort():
                               ("b", None): "attack"},
                              pause={("a", OutOfTurnReason.ABORT)}), replay=[])
     with pytest.raises(Unanswered):
-        run_phase(encounter, tape, roller=RandomRoller(seed=4), on_unresolvable="raise")
+        run_guarded_phase(encounter, tape, roller=RandomRoller(seed=4), on_unresolvable="raise",
+                          guards=GUARDS, campaign=None)
     return encounter, tape
 
 
@@ -270,7 +274,8 @@ def test_a_question_paused_in_a_squad_leaders_phase_is_read():
     tape = AnswerTape(Script({("l", None): "attack"},
                              pause={("her", OutOfTurnReason.ABORT)}), replay=[])
     with pytest.raises(Unanswered):
-        run_phase(encounter, tape, roller=RandomRoller(seed=2), on_unresolvable="raise")
+        run_guarded_phase(encounter, tape, roller=RandomRoller(seed=2), on_unresolvable="raise",
+                          guards=GUARDS, campaign=None)
 
     situation = capture_question(encounter, tape.answers, roller=RandomRoller(seed=2),
                                  guards=GUARDS)

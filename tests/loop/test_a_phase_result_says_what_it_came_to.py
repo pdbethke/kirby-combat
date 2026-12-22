@@ -13,10 +13,11 @@ from dataclasses import replace
 from kirby_dice import RandomRoller
 
 from kirby_combat.hero_view import HeroCombatant
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from tests.corpus import require_authored
+from tests.guards import OUT_OF_REACH
 from tests.loop.conftest import encounter_of, fighter
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
@@ -51,8 +52,8 @@ def _ravel_one_shots_bokor():
     encounter = encounter_of(_hero("Ravel", HEROES), _hero("Bokor", VILLAINS))
     steps = []
     for i in range(4):
-        result = run_phase(encounter, Seat(), roller=RandomRoller(seed=10 + i),
-                           on_unresolvable="raise")
+        result = run_guarded_phase(encounter, Seat(), roller=RandomRoller(seed=10 + i),
+                                   on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
         steps.append(result)
         encounter = result.encounter
     return steps
@@ -86,8 +87,8 @@ def test_another_mans_spend_is_not_the_actors():
     say) is not the actor's own spend."""
     a = fighter("a", side=HEROES, dex=30)
     b = fighter("b", side=VILLAINS, dex=10)
-    first = run_phase(encounter_of(a, b), Seat(), roller=RandomRoller(seed=3),
-                      on_unresolvable="raise")
+    first = run_guarded_phase(encounter_of(a, b), Seat(), roller=RandomRoller(seed=3),
+                              on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
     assert first.actor_id == "a" and first.phase_spent is True
     relabelled = replace(first, actor_id="b")
     assert relabelled.phase_spent is False
@@ -124,9 +125,10 @@ def test_a_half_phase_action_leaves_the_phase_his_and_the_second_half_spends_it(
                              armed("b", bolt, side=VILLAINS, dex=10))
     seat = HalfMoveThenShoot()
 
-    first = run_phase(encounter, seat, roller=RandomRoller(seed=5), on_unresolvable="raise")
-    second = run_phase(first.encounter, seat, roller=RandomRoller(seed=6),
-                       on_unresolvable="raise")
+    first = run_guarded_phase(encounter, seat, roller=RandomRoller(seed=5), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
+    second = run_guarded_phase(first.encounter, seat, roller=RandomRoller(seed=6),
+                               on_unresolvable="raise", guards=OUT_OF_REACH, campaign=None)
 
     assert first.actor_id == "a" and first.kind == "half_move"
     assert any(e.kind == "PhaseTimeUsed" for e in first.events)

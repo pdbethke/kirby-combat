@@ -1,7 +1,7 @@
 """The dodger Aborts to Dodge — 6E2 p.22, reproduced.
 
 This is a conformance check that happens to be readable: the rulebook's own
-worked examples are restated below, the engine's turn loop (`run_phase`) is
+worked examples are restated below, the engine's turn loop (`run_guarded_phase`) is
 driven through them, and every Segment the book names is ASSERTED against
 what the engine did. If the engine ever stops agreeing with the book, this
 script exits non-zero and `tests/test_examples.py` fails with it.
@@ -41,7 +41,7 @@ from kirby_cost.builder import GearEconomy
 from kirby_dice import RandomRoller
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import FightGuards, run_guarded_phase
 from kirby_combat.models import AttackPower
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.side import Side
@@ -56,6 +56,10 @@ from kirby_cost.engine.damage import Doubling
 TERMS = FightTerms(stop=StopKind.LAST_SIDE_STANDING,
                    end_mode=EndMode.AUTO_STOP,
                    gear=GearEconomy.POINTS, real_objects=False, doubling=Doubling.STRENGTH)
+#: The fight's guards (`run_guarded_phase`, the one step door): far past the few Turns a
+#: worked example plays, so neither guard decides anything here.
+GUARDS = FightGuards(max_turns=20, stalemate_after=40)
+
 
 
 HEROES, VILLAINS = Side.named("heroes"), Side.named("villains")
@@ -110,7 +114,7 @@ class Script:
 
     def choose(self, situation):
         actor = situation.actor.id
-        # The live session's clock: `run_phase` advances the Segment itself.
+        # The live session's clock: `run_guarded_phase` advances the Segment itself.
         seg = situation.session.timeline.segment
         oot = getattr(situation, "out_of_turn", None)
         if oot is None:
@@ -150,7 +154,8 @@ def _fight(a, b, *, own, react, until: tuple[int, int]):
     events = []
     roller = RandomRoller(seed=11)
     while (ref[0].turn, ref[0].segment) <= until:
-        result = run_phase(ref[0], script, roller=roller, on_unresolvable="raise")
+        result = run_guarded_phase(ref[0], script, roller=roller, guards=GUARDS,
+                                   on_unresolvable="raise", campaign=None)
         events.extend(result.events)
         ref[0] = result.encounter
     return script, events

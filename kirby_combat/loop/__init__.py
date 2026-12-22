@@ -30,8 +30,13 @@ from kirby_combat.loop.registry import (
 from kirby_combat.loop.run import (
     EncounterResult, FightGuards, NoOpeningSplit, PhaseResult, TurnResult, check_fight_ready,
     next_actor_id, nothing_after_phase, pending_openings, resolve_next_actor,
-    run_encounter, run_guarded_phase, run_phase,
+    run_encounter, run_guarded_phase, end_if_due,
 )
+# NOT THE IMPORT SURFACE (0.51.0, plan 3b item 6). `run_phase`, the step without the fight's
+# guards, left `kirby_combat.__all__` and this `__all__`: `run_guarded_phase` is the one step
+# door. It stays importable here only because consumers' tests still reach it (kirby-ai, the
+# campaign service), and goes once they have moved.
+from kirby_combat.loop.run import run_phase  # noqa: F401
 from kirby_combat.loop.progress import quiet_phases, something_happened
 from kirby_combat.loop.tape import AnswerTape, TapeDiverged, TapedAnswer, question_of
 from kirby_combat.loop.capture import capture_question, capture_situation
@@ -48,8 +53,8 @@ __all__ = [
     "resolve_chosen", "resolves",
     "EncounterResult", "NoOpeningSplit", "PhaseResult", "StopCondition",
     "TurnResult", "pending_openings",
-    "check_fight_ready", "next_actor_id", "resolve_next_actor", "run_encounter", "run_phase",
-    "FightGuards", "run_guarded_phase",
+    "check_fight_ready", "next_actor_id", "resolve_next_actor", "run_encounter",
+    "FightGuards", "run_guarded_phase", "end_if_due",
     "nothing_after_phase", "quiet_phases", "something_happened",
     "Roster", "Verdict", "LastSideStanding",
     "AmbiguousSides", "UnexpectedSide",

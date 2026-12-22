@@ -16,7 +16,7 @@ import pathlib
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DRIVES = ("run_encounter(", "run_phase(")
+DRIVES = ("run_encounter(", "run_guarded_phase(")
 #: Stating them, or handing them to a builder that does (`terms=`).
 STATES = ("state_terms(", "terms_stated(", "terms=")
 

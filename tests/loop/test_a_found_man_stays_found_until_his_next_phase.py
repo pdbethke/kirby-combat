@@ -24,8 +24,9 @@ from kirby_dice import RandomRoller
 
 from kirby_combat.encounter import Encounter
 from kirby_combat.enumeration import _MOVEMENT_ACTION_KINDS
-from kirby_combat.loop.run import run_phase
+from kirby_combat.loop.run import run_guarded_phase
 from kirby_combat.session.parity import divergence
+from tests.guards import OUT_OF_REACH
 
 SEED = 7
 
@@ -69,7 +70,8 @@ def _fight(opening: str, phases: int = 6):
                           sessions=[session])
     roller = RandomRoller(seed=SEED)
     for _ in range(phases):
-        out = run_phase(encounter, seat, roller=roller, on_unresolvable="raise")
+        out = run_guarded_phase(encounter, seat, roller=roller, on_unresolvable="raise",
+                                guards=OUT_OF_REACH, campaign=None)
         encounter = out.encounter
     return out.session, seat
 

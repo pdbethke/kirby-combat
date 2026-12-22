@@ -29,10 +29,11 @@ from test_reactions_and_concealment import Script  # tests/loop/
 from kirby_combat.constructs import damage_by_object
 from kirby_combat.cv_modifiers import effective_dcv_for
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.statuses import FELL, PRONE, STUNNED, statuses_for
 from kirby_combat.synthetic import synthetic_combatant
+from tests.guards import OUT_OF_REACH
 
 
 # ---------------------------------------------------------------------------
@@ -226,11 +227,13 @@ def _blow_on(events):
 def test_rolling_with_the_punch_halves_what_he_takes():
     """He rolls OCV-2 against the attacker's OCV and makes it on a 3: he takes
     half the STUN and BODY after defenses, and gives up his next Phase."""
-    rolled = run_phase(_punch_duel(), Script(own={"a": ("attack", "d")},
+    rolled = run_guarded_phase(_punch_duel(), Script(own={"a": ("attack", "d")},
                                              react={"d": "roll_with_punch"}),
-                       roller=Ones(seed=1), on_unresolvable="raise")
-    took = run_phase(_punch_duel(), Script(own={"a": ("attack", "d")}),
-                     roller=Ones(seed=1), on_unresolvable="raise")
+                               roller=Ones(seed=1), on_unresolvable="raise",
+                               guards=OUT_OF_REACH, campaign=None)
+    took = run_guarded_phase(_punch_duel(), Script(own={"a": ("attack", "d")}),
+                             roller=Ones(seed=1), on_unresolvable="raise",
+                             guards=OUT_OF_REACH, campaign=None)
     with_it, without = _blow_on(rolled.events), _blow_on(took.events)
     assert with_it["rolled_with_punch"]["success"]
     assert with_it["stun_dealt"] == max(without["stun_dealt"] // 2,
@@ -244,9 +247,10 @@ def test_rolling_with_the_punch_costs_nothing_when_the_blow_misses():
     """RULING: the choice is made before the roll, and is conditional --
     p.88 lets him decide after the blow lands. Every die a six: the blow
     misses, and no Abort is declared."""
-    out = run_phase(_punch_duel(), Script(own={"a": ("attack", "d")},
+    out = run_guarded_phase(_punch_duel(), Script(own={"a": ("attack", "d")},
                                           react={"d": "roll_with_punch"}),
-                    roller=Sixes(seed=1), on_unresolvable="raise")
+                            roller=Sixes(seed=1), on_unresolvable="raise",
+                            guards=OUT_OF_REACH, campaign=None)
     assert not _blow_on(out.events)["hit"]
     assert not [e for e in out.events if e.kind == "AbortDeclared"]
 

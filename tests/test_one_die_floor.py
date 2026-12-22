@@ -21,6 +21,7 @@ from kirby_combat.resolution.reduced_penetration import (
     dice_to_roll,
     whole_dice_rolled,
 )
+from tests.guards import OUT_OF_REACH
 from tests.templates import PLAIN
 
 
@@ -103,7 +104,7 @@ def _shoot(nip: AttackPower):
     from kirby_dice import RandomRoller
 
     import kirby_combat.loop.resolvers  # noqa: F401 -- registers the kinds
-    from kirby_combat.loop import run_phase
+    from kirby_combat.loop import run_guarded_phase
     from kirby_combat.side import Side
     from kirby_combat.squads import KEEP_ORDERS
     from tests.loop.conftest import encounter_of, fighter
@@ -124,8 +125,9 @@ def _shoot(nip: AttackPower):
             return next(a.action_id for a in situation.menu if a.kind == "attack")
 
     for seed in range(1, 40):
-        step = run_phase(encounter_of(shooter, victim, seed=seed), _Shoots(),
-                         roller=RandomRoller(seed=seed), on_unresolvable="raise")
+        step = run_guarded_phase(encounter_of(shooter, victim, seed=seed), _Shoots(),
+                                 roller=RandomRoller(seed=seed), on_unresolvable="raise",
+                                 guards=OUT_OF_REACH, campaign=None)
         (row,) = [e for e in step.events if e.kind == "ActionResolved"
                   and (e.result_payload or {}).get("target_id") == "bokor"]
         if row.result_payload["hit"]:

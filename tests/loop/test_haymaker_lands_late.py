@@ -13,9 +13,10 @@ from __future__ import annotations
 from conftest import encounter_of, fighter  # tests/loop/conftest.py
 from kirby_dice import RandomRoller
 
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
+from tests.guards import OUT_OF_REACH
 
 X, Y = Side.named("x"), Side.named("y")
 
@@ -59,7 +60,8 @@ def _run(script, *, a_spd=6, until=(2, 4)):
     b = fighter("b", side=Y, spd=4, dex=10, armed=False)    # Phases 3, 6, 9, 12
     enc, events = encounter_of(a, b), []
     while (enc.turn, enc.segment) <= until:
-        r = run_phase(enc, script, roller=Ones(seed=1), on_unresolvable="raise")
+        r = run_guarded_phase(enc, script, roller=Ones(seed=1), on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         events += r.events
         enc = r.encounter
     return events

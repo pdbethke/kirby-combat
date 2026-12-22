@@ -25,12 +25,13 @@ from shaped import (                                    # tests/loop/shaped.py
     Dice, Picks, armed, encounter_on, payloads, scene_with, shaped_blast,
 )
 from kirby_combat.lingering import LingeringEnd, active_lingering
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.power_modifiers import DamageOverTimeSpec
 from kirby_combat.session.apply import apply_event
 from kirby_combat.session.events import ActionResolved, make_author_engine
 from kirby_combat.side import Side
 from kirby_world.scene import Position, Wall
+from tests.guards import OUT_OF_REACH
 
 VILLAINS, HEROES = Side.named("villains"), Side.named("heroes")
 
@@ -57,7 +58,8 @@ def _attacks_once():
 def _phases(enc, chooser, n, dice):
     results = []
     for _ in range(n):
-        r = run_phase(enc, chooser, roller=dice, on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         results.append(r)
         enc = r.encounter
     return enc, results
@@ -68,7 +70,8 @@ def _to_as_next_phase(enc, chooser, dice):
     may Abort to a Dodge out of turn on the way, 6E2 p.22, which costs him
     his own next Phase --- so "the third Phase" is not a fixed index.)"""
     for _ in range(12):
-        r = run_phase(enc, chooser, roller=dice, on_unresolvable="raise")
+        r = run_guarded_phase(enc, chooser, roller=dice, on_unresolvable="raise",
+                              guards=OUT_OF_REACH, campaign=None)
         enc = r.encounter
         if r.actor_id == "a":
             return enc, r

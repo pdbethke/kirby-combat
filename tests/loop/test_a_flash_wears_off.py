@@ -16,10 +16,11 @@ from dataclasses import replace
 
 from conftest import encounter_of, fighter          # tests/loop/conftest.py
 from kirby_combat.actions.flash import Flash
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 class _Records:
@@ -59,8 +60,9 @@ def _attacks(menu) -> list[str]:
 def _run(encounter, chooser, phases: int):
     roller = RandomRoller(seed=8)
     for _ in range(phases):
-        encounter = run_phase(encounter, chooser, roller=roller,
-                              on_unresolvable="raise").encounter
+        encounter = run_guarded_phase(encounter, chooser, roller=roller,
+                                      on_unresolvable="raise",
+                                      guards=OUT_OF_REACH, campaign=None).encounter
     return encounter
 
 

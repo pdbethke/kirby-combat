@@ -12,7 +12,7 @@ import uuid
 from datetime import datetime, timezone
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import FirstLegalChooser, run_phase
+from kirby_combat.loop import FirstLegalChooser, run_guarded_phase
 from kirby_combat.models import StatBlockCombatant
 from kirby_combat.scene import (
     AmbientConditions, Position, Scene, SceneBounds, Surface,
@@ -24,6 +24,7 @@ from kirby_combat.side import Side
 from kirby_combat.synthetic import synthetic_combatant
 from kirby_combat.template import RAW_SUPERHEROIC
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 
 def a_fighter(id_: str) -> StatBlockCombatant:
@@ -114,8 +115,9 @@ def a_fight_that_has_happened() -> CombatSession:
             ).start())
         ],
     )
-    return run_phase(
+    return run_guarded_phase(
         encounter, FirstLegalChooser(), roller=RandomRoller(seed=7),
+                             guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None,
     ).session
 
 

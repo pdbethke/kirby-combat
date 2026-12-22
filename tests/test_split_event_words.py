@@ -11,13 +11,14 @@ from fixtures.terms import terms_stated
 from dataclasses import replace
 
 from kirby_combat.encounter import Encounter
-from kirby_combat.loop import run_phase
+from kirby_combat.loop import run_guarded_phase
 from kirby_combat.side import Side
 from kirby_combat.session.combat_session import CombatSession
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
 
 from tests.test_split_offer import _merrick, fighter
+from tests.guards import OUT_OF_REACH
 
 
 class _Answers:
@@ -38,7 +39,8 @@ def _opening(tail):
         scene=None, template=CombatTemplate.default_6e_superheroic(),
         dice_roller=RandomRoller(seed=7)).start())
     enc = Encounter(id="e", turn=1, segment=12, sessions=[session])
-    phase = run_phase(enc, _Answers(tail), roller=RandomRoller(seed=7))
+    phase = run_guarded_phase(enc, _Answers(tail), roller=RandomRoller(seed=7),
+                              guards=OUT_OF_REACH, on_unresolvable="raise", campaign=None)
     (alloc,) = [e for e in phase.events if e.kind == "SlotsAllocated"]
     return phase, alloc
 

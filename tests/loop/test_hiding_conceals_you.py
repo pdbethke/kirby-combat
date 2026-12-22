@@ -33,6 +33,7 @@ from kirby_combat.side import Side
 from kirby_combat.squads import KEEP_ORDERS
 from kirby_combat.template import CombatTemplate
 from kirby_dice import RandomRoller
+from tests.guards import OUT_OF_REACH
 
 TEMPLATE = CombatTemplate.default_6e_superheroic()
 
@@ -138,9 +139,10 @@ def test_the_driver_tells_enumeration_who_cannot_be_seen(hidden_session):
         # Until he is ASKED: a Phase of his spent recovering from a Stun
         # (6E2 p.105) enumerates nothing and proves nothing.
         for _ in range(16):
-            result = run.run_phase(encounter, _First(),
-                                   roller=RandomRoller(seed=5),
-                                   on_unresolvable="skip")
+            result = run.run_guarded_phase(encounter, _First(),
+                                           roller=RandomRoller(seed=5),
+                                           on_unresolvable="skip",
+                                           guards=OUT_OF_REACH, campaign=None)
             encounter = result.encounter
             if result.actor_id is None or asked:
                 break
