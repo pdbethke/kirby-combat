@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from kirby_combat.statuses import HOLDING
+
 if TYPE_CHECKING:
     from kirby_combat.session.combat_session import CombatSession
 
@@ -97,14 +99,31 @@ def quiet_phases(session: CombatSession) -> int:
     return count + int(in_phase)
 
 
+#: Status ids a `StatusEffectsChanged` may move without anything having happened to anybody:
+#: a Held Action's own. Holding is the holder's declaration and its lapse is the clock: 6E2
+#: p.20 keeps a Held Action until the Segment of his next Phase begins, loses it as that
+#: Segment begins (a Post-Segment 12 between them changes nothing, and that period takes no
+#: time, 6E2 p.16), and says Holding does not by itself change his Combat Value. The book
+#: gives the stalemate guard no definition of "nothing happened" (the guard is the engine's
+#: own, not a rule); this is that definition's reading of a hold, the same reading
+#: `PROGRESS_EVENTS` already gives an `ActionResolved` for holding. Counted, the row reset the
+#: quiet count whenever a hold changed between two status checks (at the Segments both men
+#: share, so around every Turn's end, or every Phase for two men of one SPD), and a fight of
+#: nothing but holds never stalemated (plan 3b item 8). A row that moves any other id (a Stun
+#: that cost him the hold, 6E2 p.105) is still progress.
+HOLD_ONLY_STATUSES = frozenset({HOLDING})
+
+
 def _moves(event) -> bool:
     """Does this one event mean something happened to somebody?"""
     kind = getattr(event, "kind", "")
+    if kind == "StatusEffectsChanged":
+        return bool((event.added | event.removed) - HOLD_ONLY_STATUSES)
     if kind in PROGRESS_EVENTS:
         return True
     fields = PROGRESS_IF_NONZERO.get(kind)
     return bool(fields and any(int(getattr(event, f, 0) or 0) for f in fields))
 
 
-__all__ = ["NO_PHASE_TO_USE", "PROGRESS_EVENTS", "PROGRESS_IF_NONZERO", "quiet_phases",
-           "something_happened"]
+__all__ = ["HOLD_ONLY_STATUSES", "NO_PHASE_TO_USE", "PROGRESS_EVENTS", "PROGRESS_IF_NONZERO",
+           "quiet_phases", "something_happened"]
