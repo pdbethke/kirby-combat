@@ -149,6 +149,42 @@ def threatens_a_man(kind: str) -> bool:
         "non-threat kinds; classify it in kirby_combat/defences.py")
 
 
+#: Threats that could take a man out of the fight: damage to STUN or BODY,
+#: a hold that keeps him from acting (Grab, Entangle, a mental one), a mind
+#: turned (Mind Control, Mental Illusions) or his own abilities taken
+#: (Drain). RULING (Peter, 2026-12-25: "only attacks that could actually stop
+#: the enemy count" as the alternative to killing him) for the grouping.
+_STOPPING_KINDS = frozenset({
+    "mental_blast", "mind_control", "mental_entangle", "mental_illusion",
+    "attack", "strike", "maneuver", "throw_object", "move_strike", "reposition_strike",
+    "rapid_fire", "multiple_attack", "sweep", "autofire", "autofire_spray",
+    "entangle", "attack_entangle", "haymaker", "grab", "throw", "move_by",
+    "move_through", "spread", "drain",
+})
+#: Threats that act on him and leave him in the fight: a Presence Attack, a
+#: Flash, Darkness, reading or finding his mind, a Dispel, and the maneuvers
+#: that move, floor or disarm him.
+_UNSTOPPING_KINDS = (PRESENCE_KINDS | FLASH_KINDS | DARKNESS_KINDS | frozenset({
+    "telepathy", "mind_scan", "dispel", "trip", "disarm", "push", "reposition_push",
+}))
+
+
+def could_stop_a_man(kind: str) -> bool:
+    """Whether an offer of ``kind`` could take a man out of the fight.
+
+    False for a non-threat and for a threat that leaves him in it. Raises
+    ValueError for a kind nobody classified, as `threatens_a_man` does."""
+    if not threatens_a_man(kind):
+        return False
+    if kind in _STOPPING_KINDS:
+        return True
+    if kind in _UNSTOPPING_KINDS:
+        return False
+    raise ValueError(
+        f"could_stop_a_man: {kind!r} is a threat in neither the stopping nor the "
+        "unstopping kinds; classify it in kirby_combat/defences.py")
+
+
 def is_hth(kind: str, view: Any) -> bool:
     """Is this offer hand-to-hand (so a Block answers it, 6E2 p.57)? By its
     kind, else by its view: a power with no range is a melee one."""

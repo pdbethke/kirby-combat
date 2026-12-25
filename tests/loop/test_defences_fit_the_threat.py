@@ -182,3 +182,36 @@ def test_mind_scan_and_telepathy_are_mental_threats(kind):
     (`loop.resolvers`), so they are threats on the mental row."""
     assert threatens_a_man(kind)
     assert answers_to(_view(), kind=kind) == {Defence.DISTANCE}
+
+
+# ── which threats could stop a man (Peter, 2026-12-25) ────────────────────
+
+def test_every_threat_kind_says_whether_it_could_stop_a_man():
+    """Each threat is in exactly one set, so a new kind fails here until someone decides."""
+    from kirby_combat.defences import _STOPPING_KINDS, _UNSTOPPING_KINDS
+
+    assert not (_STOPPING_KINDS & _UNSTOPPING_KINDS)
+    assert _STOPPING_KINDS | _UNSTOPPING_KINDS == _THREAT_KINDS
+
+
+@pytest.mark.parametrize("kind", ["attack", "strike", "grab", "entangle", "mental_blast",
+                                  "mind_control", "drain"])
+def test_what_could_stop_a_man(kind):
+    from kirby_combat.defences import could_stop_a_man
+
+    assert could_stop_a_man(kind)
+
+
+@pytest.mark.parametrize("kind", ["presence_attack", "presence_attack_group", "flash",
+                                  "darkness_zone", "telepathy", "mind_scan", "disarm", "move"])
+def test_what_could_not_stop_a_man(kind):
+    from kirby_combat.defences import could_stop_a_man
+
+    assert not could_stop_a_man(kind)
+
+
+def test_could_stop_a_man_refuses_an_unclassified_kind():
+    from kirby_combat.defences import could_stop_a_man
+
+    with pytest.raises(ValueError, match="nobody_classified"):
+        could_stop_a_man("nobody_classified")
