@@ -21,7 +21,7 @@ citations on every behavioral commit.
 
 ## Status
 
-Working, and tested: 5353 passed, 1 skipped, 3 xfailed at 0.51.0 (`4b5e0f59`, with the template and `--replay-parity`). It is a **library**: no server, no I/O, no
+Working, and tested: 5390 passed, 1 skipped, 3 xfailed at 0.51.0 (with the template and `--replay-parity`). It is a **library**: no server, no I/O, no
 API layer. The virtual tabletop consumes it as a dependency, never the other
 way round — nothing here reaches back up.
 
@@ -121,7 +121,7 @@ print(result.hit, result.margin)   # True 1  — a hit, by 1
 `CombatSession` sits on top when you want a timeline, an event log and
 rewind rather than one-shot resolution — see `examples/rooftop_brawl.py`.
 
-## Driving a stored fight a Phase at a time (0.51.0, unreleased)
+## Driving a stored fight a Phase at a time (0.51.0)
 
 A service that keeps a fight in rows and runs it one request at a time takes these, all on the import surface
 (kirby-api lift plan 3 moved them here from kirby-api's fight harness):

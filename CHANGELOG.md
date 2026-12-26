@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.51.0 — unreleased (built 2026-12-19 to 2026-12-22, kirby-api lift plans 3 and 3b, branch `lift/3-fights`)
+## 0.51.0 — 2026-12-25
 
 **What kirby-api's fight harness had to invent now lives in the engine, and there is one fight driver.** kirby-api lift plan 3 (fights), Tasks 2 and 3. A service steps a fight one Phase at a time, pauses on a player's question, resumes it with the same dice, and drives a whole run, all through the engine.
 
