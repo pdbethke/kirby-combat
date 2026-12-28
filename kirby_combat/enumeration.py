@@ -3272,9 +3272,13 @@ def enumerate_actions(
                 (ap.xmlid or "").upper() in {"HANDTOHANDATTACK", "HA"}
                 for ap in melee_attacks):
             try:
-                _close_with.append(actor.str_strike_view())
+                bare = actor.str_strike_view()
             except Exception:
-                pass
+                bare = None
+            # A man with no attack to use already has his bare hands AS his
+            # attack (`attack_powers` above), and one choice is offered once.
+            if bare is not None and _src_id(bare) not in {_src_id(ap) for ap in melee_attacks}:
+                _close_with.append(bare)
 
         def _close_to_reach(mode: str, actor_pos: Any, enemy_pos: Any,
                             half_m: float, reach: float) -> Any:
