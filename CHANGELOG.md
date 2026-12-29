@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.51.1 — unreleased
+## 0.51.1 — 2026-12-29
 
 ### Fixed
 - **A menu names each choice once.** A man with no attack to use has his bare hands as his attack, and the close-and-strike offers added them a second time: two offers with one `action_id`, which stopped a person's page from working. Same choices, same resolution; the repeat is gone.
