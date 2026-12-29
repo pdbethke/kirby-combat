@@ -6755,6 +6755,65 @@
       "title": "TruceOffered",
       "type": "object"
     },
+    "TruceWithdrawn": {
+      "additionalProperties": false,
+      "properties": {
+        "__format__": {
+          "const": 1,
+          "type": "integer"
+        },
+        "__type__": {
+          "const": "TruceWithdrawn",
+          "enum": [
+            "TruceWithdrawn"
+          ],
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/EventAuthor"
+        },
+        "combatant_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "TruceWithdrawn",
+          "enum": [
+            "TruceWithdrawn"
+          ],
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "to_side_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "__type__",
+        "__format__",
+        "id",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "author",
+        "kind",
+        "combatant_id",
+        "to_side_id"
+      ],
+      "title": "TruceWithdrawn",
+      "type": "object"
+    },
     "VitalsChanged": {
       "additionalProperties": false,
       "properties": {
@@ -7145,7 +7204,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kirby-combat:schema:events:0.51.1",
+  "$id": "urn:kirby-combat:schema:events:0.52.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "oneOf": [
     {
@@ -7380,6 +7439,9 @@
       "$ref": "#/$defs/TruceOffered"
     },
     {
+      "$ref": "#/$defs/TruceWithdrawn"
+    },
+    {
       "$ref": "#/$defs/VitalsChanged"
     },
     {
@@ -7390,5 +7452,5 @@
     }
   ],
   "title": "CombatEvent",
-  "x-kirby-combat-version": "0.51.1"
+  "x-kirby-combat-version": "0.52.0"
 }

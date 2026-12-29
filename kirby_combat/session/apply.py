@@ -492,6 +492,7 @@ def apply_event(session: CombatSession, event: CombatEvent) -> CombatSession:
         "NerveRolled",
         # A truce called and answered: folded by `kirby_combat/truce.py`.
         "TruceOffered", "TruceAccepted", "TruceBroken",
+        "TruceWithdrawn",
         "FightRead",
         # A perception roll, replayed by `kirby_combat/sight.py`.
         "PerceptionRolled",

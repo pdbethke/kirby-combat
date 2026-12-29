@@ -208,3 +208,83 @@ def test_doctrine_never_breaks_a_truce():
     assert any(a.target_id == "billy" for a in situation.menu), "betrayal is on his menu"
     picked = TacticChooser().choose(situation)
     assert ":billy" not in picked, picked
+
+
+# ---- Attacking takes your own offer back (Peter, 2026-12-29: "attacking
+# cancels truce"). PowerLad called a truce, fought on for eight Turns, and
+# Ravel then accepted the offer that was still standing ----
+
+def _step(session, who, action_id):
+    """One real Phase: ``who`` takes ``action_id`` through the loop's own door."""
+    from dataclasses import replace
+
+    from kirby_combat.encounter import Encounter
+    from kirby_combat.loop import FightGuards, run_guarded_phase
+    from kirby_dice import RandomRoller
+
+    class Picks:
+        def choose(self, situation):
+            if situation.actor.id == who and action_id in {a.action_id for a in situation.menu}:
+                return action_id
+            return next(a.action_id for a in situation.menu
+                        if a.kind in ("dodge", "no_reaction", "keep_holding"))
+
+    enc = Encounter(id="e", turn=1, segment=12, sessions=[replace(session)])
+    for _ in range(12):
+        done = run_guarded_phase(enc, Picks(), roller=RandomRoller(seed=3),
+                                 guards=FightGuards(max_turns=20, stalemate_after=40),
+                                 on_unresolvable="raise", campaign=None)
+        enc = done.encounter
+        if done.actor_id == who:
+            return enc.sessions[0]
+    raise AssertionError(f"{who} never acted")
+
+
+def _shot(session, who, at):
+    return next(a for a in _menu(session, who) if a.kind == "attack" and a.target_id == at)
+
+
+def _ids(session, who):
+    return {a.action_id for a in truce_offers(session, session.combatants[who])}
+
+
+def test_attacking_a_side_takes_back_his_own_open_offer_to_it():
+    session = _say(_fight(), "wyatt", OFFER, COW)
+    session = _step(session, "wyatt", _shot(session, "wyatt", "billy").action_id)
+    kinds = [e.kind for e in session.event_log]
+    assert kinds.index("TruceWithdrawn") < kinds.index("ActionDeclared"), (
+        "before the attack resolves, as a broken truce ends")
+    for cowboy in ("billy", "frank"):
+        assert f"{ACCEPT}:{LAW.id}" not in _ids(session, cowboy), "nothing left to accept"
+    assert f"{OFFER}:{COW.id}" in _ids(session, "wyatt"), "he may call another"
+
+
+def test_attacking_somebody_else_leaves_his_offer_standing():
+    session = _say(_fight(), "wyatt", OFFER, COW)
+    session = _step(session, "wyatt", _shot(session, "wyatt", "drago").action_id)
+    assert f"{ACCEPT}:{LAW.id}" in _ids(session, "billy")
+
+
+def test_each_caller_takes_back_only_his_own_offer():
+    session = _say(_say(_fight(), "wyatt", OFFER, COW), "virgil", OFFER, COW)
+    session = _step(session, "wyatt", _shot(session, "wyatt", "billy").action_id)
+    session = _say(session, "billy", ACCEPT, LAW)
+    assert "virgil" not in _enemies(session, "billy"), "Virgil's offer stood"
+    assert "wyatt" in _enemies(session, "billy"), "Wyatt took his back"
+
+
+def test_an_accepted_truce_is_untouched_by_a_shot_at_a_man_who_never_took_it():
+    """The 2026-11-30 ruling: Frank did not accept, so he is still an enemy,
+    and shooting him breaks nothing with Billy, who did."""
+    session = _say(_say(_fight(), "wyatt", OFFER, COW), "billy", ACCEPT, LAW)
+    session = _step(session, "wyatt", _shot(session, "wyatt", "frank").action_id)
+    assert not {"TruceWithdrawn", "TruceBroken"} & {e.kind for e in session.event_log}
+    assert "billy" not in _enemies(session, "wyatt")
+
+
+def test_the_caller_is_told_an_attack_takes_his_offer_back():
+    from kirby_combat.truce import truce_lines
+
+    session = _say(_fight(), "wyatt", OFFER, COW)
+    mine = truce_lines(session, session.combatants["wyatt"])
+    assert any("takes your offer back" in line for line in mine), mine

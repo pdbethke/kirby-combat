@@ -832,6 +832,19 @@ class TruceBroken(BaseEvent):
 
 
 @dataclass
+class TruceWithdrawn(BaseEvent):
+    """A man attacked a side he had called a truce to, and nobody on it had
+    accepted yet: his own offer is taken back (`kirby_combat.truce`).
+
+    Peter's ruling, 2026-12-29: attacking cancels the truce he offered.
+    ``to_side_id`` is the side he had called it to.
+    """
+    kind: Literal["TruceWithdrawn"] = field(default="TruceWithdrawn", init=False)
+    combatant_id: str = ""
+    to_side_id: str = ""
+
+
+@dataclass
 class NerveRolled(BaseEvent):
     """A man's PRE Roll to stand when his side is breaking (`kirby_combat.nerve`).
 
@@ -1610,6 +1623,7 @@ CombatEvent = (
     | TruceOffered
     | TruceAccepted
     | TruceBroken
+    | TruceWithdrawn
     | SelfDestructRolled
     | FightRead
     | PerceptionRolled

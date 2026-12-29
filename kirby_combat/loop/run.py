@@ -1651,11 +1651,12 @@ def _step(
 
     action = validate_choice(chooser.choose(situation), menu)
     # A SHOT AT A TRUCE PARTNER ends the truce before anything else happens
-    # (`truce.break_if_betrayal`; ruling 2026-11-30), so the man shot at is
-    # an enemy again for his Abort, the attack, and everything after.
-    from kirby_combat.truce import break_if_betrayal
+    # (`truce.end_if_attacking`; ruling 2026-11-30), so the man shot at is
+    # an enemy again for his Abort, the attack, and everything after. A shot at
+    # a side he only called a truce to takes his offer back (2026-12-29).
+    from kirby_combat.truce import end_if_attacking
 
-    session = break_if_betrayal(session, actor, action)
+    session = end_if_attacking(session, actor, action)
 
     # THE TARGET MAY ABORT, NOW: when an attacker says he is attacking the man,
     # before any dice are rolled (6E2 p.22). His own chooser decides; the Dodge
@@ -1853,9 +1854,9 @@ def _resolve_out_of_turn(
     if is_down(holder):
         return session, f"{holder_id} went down before his Held Action"
     # A Held shot at a truce partner breaks the truce too (`truce`).
-    from kirby_combat.truce import break_if_betrayal
+    from kirby_combat.truce import end_if_attacking
 
-    session = break_if_betrayal(session, holder, action)
+    session = end_if_attacking(session, holder, action)
     try:
         resolved = resolve_chosen(
             session, holder, action, template=template, roller=roller,

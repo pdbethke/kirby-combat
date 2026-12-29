@@ -17,8 +17,8 @@ that are not neutral).
   nothing, is still Billy's enemy, and Frank, who said nothing, is still
   Wyatt's.
 
-State is folded from the log (`TruceOffered`, `TruceAccepted`), never kept
-on a combatant, so a replay lands on the same truce.
+State is folded from the log (`TruceOffered`, `TruceAccepted`, `TruceBroken`,
+`TruceWithdrawn`), never kept on a combatant, so a replay lands on the same truce.
 
 BREAKING IT (ruling, 2026-11-30): a man in a truce is still offered an
 attack on a partner, like any other attack and labelled as what it breaks
@@ -26,6 +26,13 @@ attack on a partner, like any other attack and labelled as what it breaks
 before the attack resolves (`break_if_betrayal`), so the man he shoots is an
 enemy again for everything downstream. Partners stay off `Roster.enemies_of`
 until then: a truce nobody has broken is a truce.
+
+TAKING IT BACK (ruling, 2026-12-29: "attacking cancels truce"): a man who
+attacks a side he has called a truce to, while nobody on it has accepted,
+takes his own offer back before the attack resolves (`withdraw_if_attacking`).
+Another man's offer to that side stands, and he may call it again later. Once
+somebody has accepted there is a truce, and the ruling above governs it: a
+shot at a man who never accepted breaks nothing with the one who did.
 
 NOT BUILT: hearing. A lot is within earshot (`pre_attacks.violence` makes
 the same simplification and says so).
@@ -55,16 +62,25 @@ def members(session: CombatSession) -> dict[frozenset[str], frozenset[str]]:
     out: dict[frozenset[str], set[str]] = {}
     for event in session.event_log:
         kind = getattr(event, "kind", "")
-        if kind not in ("TruceOffered", "TruceAccepted", "TruceBroken"):
+        if kind not in ("TruceOffered", "TruceAccepted", "TruceBroken",
+                        "TruceWithdrawn"):
             continue
         man = session.combatants.get(event.combatant_id)
         if man is None:
             continue
-        other = event.to_side_id if kind == "TruceOffered" else event.with_side_id
+        other = (event.to_side_id if kind in ("TruceOffered", "TruceWithdrawn")
+                 else event.with_side_id)
         pair = _pair(Side.of(man).id, other)
         if kind == "TruceBroken":
             # The whole truce, for everyone in it (ruling 2026-11-30).
             out.pop(pair, None)
+            continue
+        if kind == "TruceWithdrawn":
+            # Only his own offer; a pair with nobody left in it is no truce.
+            inside = out.get(pair, set())
+            inside.discard(man.id)
+            if not inside:
+                out.pop(pair, None)
             continue
         out.setdefault(pair, set()).add(man.id)
     return {k: frozenset(v) for k, v in out.items()}
@@ -77,6 +93,19 @@ def at_truce(session: CombatSession, a: Any, b: Any) -> bool:
         return False
     inside = members(session).get(_pair(side_a, side_b), frozenset())
     return a.id in inside and b.id in inside
+
+
+def open_offers_by(session: CombatSession, actor: Any) -> frozenset[str]:
+    """The ids of the sides he has called a truce to that nobody on has
+    accepted (nor called back to his)."""
+    mine = Side.of(actor).id
+    out = set()
+    for pair, inside in members(session).items():
+        if actor.id not in inside or mine not in pair:
+            continue
+        if all(Side.of(session.combatants[m]).id == mine for m in inside):
+            out |= pair - {mine}
+    return frozenset(out)
 
 
 def truce_partners_of(session: CombatSession, actor: Any) -> list:
@@ -199,6 +228,12 @@ def truce_lines(session: CombatSession, actor: Any) -> list[str]:
             traitor = session.combatants[event.combatant_id]
             out.append(f"{name(traitor)} ({Side.of(traitor).name}) broke a truce "
                        f"by attacking a partner.")
+    called = open_offers_by(session, actor)
+    waiting = sorted({Side.of(c).name for c in session.combatants.values()
+                      if Side.of(c).id in called})
+    if waiting:
+        out.append(f"You called a truce to {', '.join(waiting)}; nobody has accepted yet. "
+                   f"Attacking any of them takes your offer back.")
     mine = Side.of(actor).id
     for pair, inside in sorted(members(session).items(), key=lambda kv: sorted(kv[0])):
         if mine not in pair or actor.id in inside:
@@ -246,3 +281,25 @@ def break_if_betrayal(session: CombatSession, actor: Any, action: Any) -> Combat
             or not threatens_a_man(action.kind)):
         return session
     return _say(session, actor.id, TruceBroken, with_side_id=Side.of(target).id)
+
+
+def withdraw_if_attacking(session: CombatSession, actor: Any, action: Any) -> CombatSession:
+    """His own open offer is taken back, on the log, if ``action`` threatens a
+    man of the side he called it to. The same session back when it does not."""
+    from kirby_combat.defences import threatens_a_man
+    from kirby_combat.session.events import TruceWithdrawn
+
+    target = session.combatants.get(getattr(action, "target_id", None) or "")
+    # The offer first, as in `break_if_betrayal`: a kind nobody has classified
+    # reaches the loop's own policy unless there is an offer to take back.
+    if (target is None or Side.of(target).id not in open_offers_by(session, actor)
+            or not threatens_a_man(action.kind)):
+        return session
+    return _say(session, actor.id, TruceWithdrawn, to_side_id=Side.of(target).id)
+
+
+def end_if_attacking(session: CombatSession, actor: Any, action: Any) -> CombatSession:
+    """What an attack does to his truces, before it resolves: breaks the one he
+    is in with its target, or takes back the one he only offered."""
+    session = break_if_betrayal(session, actor, action)
+    return withdraw_if_attacking(session, actor, action)

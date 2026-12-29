@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.0 — unreleased
+
+### Added
+- **Attacking takes your own truce offer back** (ruling, 2026-12-29). A fighter who has called a truce to a side and then attacks anyone on it, before anybody there has accepted, withdraws that offer: `TruceWithdrawn` (`combatant_id`, `to_side_id`) goes on the log before the attack resolves. Until now the offer stood, so a fighter could call a truce, fight on for eight Turns, and still have it accepted. Only his own offer goes, and he may call it again. An accepted truce is unchanged. The caller's page says so.
+
 ## 0.51.1 — 2026-12-29
 
 ### Fixed
