@@ -63,7 +63,9 @@ def test_the_landing_is_held_to_his_reach(monkeypatch):
     from kirby_combat import reach
 
     def far(mode, here, there, budget_m, scene, **kw):
-        return MovementOutcome(reachable=True, landing=Position(0, 0, 0), fall=None)
+        return MovementOutcome(reachable=True, landing=Position(0, 0, 0), fall=None,
+                               via=(), metres_used=0.0,
+                               under_way=False)
 
     monkeypatch.setattr(reach, "_place_reach", far)
     assert not _ask(_floor(hero=(0, 0, 0), goon=(10, 0, 0)), "flight", 30.0)
@@ -75,28 +77,3 @@ def test_the_landing_is_held_to_his_reach(monkeypatch):
 def test_no_geometry_raises_rather_than_guessing(scene):
     with pytest.raises(NoGeometry):
         _ask(scene, "running", 12.0)
-
-
-def test_the_move_by_gate_is_its_running_case(monkeypatch):
-    """`charge_connects` asks `closes_on` (one copy of the question); its
-    own fail-open contract for a scene with no positions stays its own."""
-    from kirby_combat import reach
-    from kirby_combat.actions.martial_offers import charge_connects
-
-    asked = []
-
-    def spy(scene, mover_id, target_id, **kw):
-        asked.append((mover_id, target_id, kw["mode"], kw["budget_m"], kw["reach_m"]))
-        return False
-
-    monkeypatch.setattr(reach, "closes_on", spy)
-
-    class _Actor:
-        id = "hero"
-
-    scene = _floor(hero=(0, 0, 0), goon=(3, 0, 0))
-    assert charge_connects(_Actor(), "goon", scene=scene, budget_m=12.0,
-                           reach_m=1.0) is False
-    assert asked == [("hero", "goon", "running", 12.0, 1.0)]
-    assert charge_connects(_Actor(), "goon", scene=_floor(hero=(0, 0, 0)),
-                           budget_m=12.0, reach_m=1.0) is True

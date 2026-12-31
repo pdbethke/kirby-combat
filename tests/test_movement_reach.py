@@ -92,8 +92,9 @@ def test_teleport_to_rooftop_ok():
 
 def test_flight_reaches_elevation_in_range():
     scene = _arena()
+    # Over the 8m wall: 8 up (16m used), 13 across, 2 down (1m): 30.
     out = movement_reach("flight", A_GROUND, ROOF_POINT_z6,
-                         distance_m=20, scene=scene)
+                         distance_m=30, scene=scene)
     assert out.reachable is True
     assert out.fall is None
 

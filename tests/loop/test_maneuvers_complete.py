@@ -172,8 +172,8 @@ def _doc_with(name: str, maneuvers: list[dict], *, runs: bool,
         doc["powers"] = [p for p in doc["powers"] if p.get("xmlid") != "STRETCHING"]
     if runs:
         # Ravel buys her Running down to nothing (-12m) and floats; FMove
-        # charges on Running (`velocity_maneuvers`' ruling), so this student
-        # kept her legs.
+        # charges by either; this student kept her legs, for the running
+        # charge.
         for c in doc["characteristics"]:
             if c.get("xmlid") == "RUNNING":
                 c["levels"] = 0
@@ -831,11 +831,14 @@ def test_passing_disarm_takes_the_weapon_on_the_way_past():
 def test_no_fmove_where_the_charge_cannot_end_in_contact():
     session = _session(_charger(), _mark(), mark_at=Position(40.0, 10.0, 0.0))
     assert not _offers(session, "Passing Strike")
-    # And a woman who floats and does not run charges nowhere.
+    # A woman who floats and does not run charges by Flight (6E2 p.70: any
+    # movement but Teleportation), and by nothing else. This asserted that she
+    # charged nowhere until 2026-12-31.
     legless = _built(_doc_with("Ravel", NEWLY_BUILT, runs=False, stretches=False),
                      "ravel", "a")
-    assert not _offers(_session(legless, _mark(), mark_at=Position(16.0, 10.0, 0.0)),
-                       "Passing Strike")
+    offers = _offers(_session(legless, _mark(), mark_at=Position(16.0, 10.0, 0.0)),
+                     "Passing Strike")
+    assert {a.mode for a in offers} == {"flight"}
 
 
 # ===========================================================================

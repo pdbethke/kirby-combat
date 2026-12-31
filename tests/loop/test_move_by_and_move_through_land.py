@@ -31,7 +31,8 @@ def _fight(b_at=(10, 0, 0), **b_stats):
 
 def _offer(kind):
     return LegalAction(action_id=f"{kind}:b", kind=kind, target_id="b",
-                       power_xmlid=kind.upper(), power_name=kind, summary="")
+                       power_xmlid=kind.upper(), power_name=kind, summary="",
+                       mode="running")
 
 
 def _sixes(n):

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.53.0 — unreleased
+
+**Flight and charges by the book.** Spec `2026-12-31-flight-and-player-movement-design.md`, stage 1. Needs kirby-world 0.2.6.
+
+### Breaking
+- **A `move_by`, `move_through` or FMove maneuver offer names its movement** (`LegalAction.mode`). One with `mode=None` is refused with `UnresolvableAction`. Running keeps its ids (`move_by:<enemy>`); another movement is `move_by:<mode>:<enemy>`, and `…:by:<mode>` on a maneuver.
+- **`martial_offers.maneuver_offers` takes a required `movement`**; `martial_offers.charge_connects` is gone (`actions/charge.py`).
+
+### Fixed
+- **A flier no longer passes through walls and floors**, climbs at double cost and dives further (kirby-world 0.2.6). A flight that turns writes one `MovementResolved` for each leg, and is charged END for the metres it uses (6E2 p.25). A flier behind a wall too tall to clear in one Phase is still offered the move over it.
+- **A charge is made by any movement but Teleportation** (6E2 p.70): Running, Flight, Swimming or Leaping. Only Running counted, so 60m of Flight charged at 12m.
+- **A charge hits at the velocity its run-up buys**, 5m for each metre moved up to his Combat Movement (6E2 p.25; 6E1 p.156's example), plus what a dive adds. It always hit at his full rate. The offer quotes the dice and velocity the blow rolls.
+- **A flier who is Stunned or knocked out falls** (6E2 p.106), and takes the fall's damage. He hung in the air. His row is an `ActionResolved` of kind `fell_from_the_air`.
+
+### Added
+- A Move By or Move Through row, and an FMove's movement rows, name the `mode`.
+
 ## 0.52.0 — unreleased
 
 ### Added

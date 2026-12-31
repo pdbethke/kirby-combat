@@ -1278,16 +1278,6 @@ def _decoy_position(session: "CombatSession", actor):
 # ---------------------------------------------------------------------------
 
 
-def _velocity_mps(actor) -> float:
-    """The actor's velocity at impact: a full Move, in metres per Phase.
-
-    6E2 p.16 makes a Segment one second, and a full Move covers the
-    character's full RUNNING in a Phase, so metres-per-Phase is the figure a
-    Move-By or Move-Through wants. Read from the build rather than assumed.
-    """
-    return float(actor.hero.characteristic_value("RUNNING") or 0)
-
-
 @resolves("move_by")
 def _resolve_move_by(
     session: "CombatSession", actor, action: LegalAction, *,

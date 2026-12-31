@@ -73,10 +73,9 @@ def closes_on(
     THE ONE COPY of the question. The place says where the move lands
     (`movement_reach`, refused for a Stunned mover when ``session`` is
     given) and the landing is held to his reach (`within_reach`, 6E2 p.54):
-    a move that arrives but stops out of reach does not close. The Move By /
-    Move Through gate (`martial_offers.charge_connects`, 6E2 p.70) is its
-    Running case, the page's "reaches him this Phase" its other modes, and a
-    seat weighing a Multipower split asks it of a slot's movement.
+    a move that arrives but stops out of reach does not close. The page's
+    "reaches him this Phase" asks it of every mode, and a seat weighing a
+    Multipower split asks it of a slot's movement.
 
     NO GEOMETRY IS NOT AN ANSWER: a missing Scene or a mover or enemy not on
     it raises `NoGeometry`. A caller with its own contract for that case

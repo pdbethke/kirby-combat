@@ -76,11 +76,16 @@ def commit_move(
     positions = getattr(scene, "combatant_positions", None)
     if positions is None:
         return session
-    return _record_move(session, combatant_id, positions.get(combatant_id),
-                        outcome)
+    # LEG BY LEG. A flight over a wall turns, and one row from end to end would
+    # tell a replay he went through it (and a zone he flew over, that he did not).
+    at = positions.get(combatant_id)
+    for point in (*outcome.via, outcome.landing):
+        session = _record_move(session, combatant_id, at, point, outcome)
+        at = point
+    return session
 
 
-def _record_move(session, combatant_id, start, outcome):
+def _record_move(session, combatant_id, start, landing, outcome):
     """Put the move in the log, so a replay can draw it.
 
     `MovementResolved` is defined, exported, in the event union, handled by
@@ -106,7 +111,6 @@ def _record_move(session, combatant_id, start, outcome):
     import uuid
     from datetime import datetime, timezone
 
-    landing = outcome.landing
     if start is not None and (start.x, start.y, start.z, start.facing) == (
             landing.x, landing.y, landing.z, landing.facing):
         return session
@@ -220,7 +224,8 @@ def landing_of(
     # man's space is moved back along the path to its edge, and the move
     # is asked again to there, so walls, ground and falls are judged for
     # where he really stops.
-    clear = _short_of_the_crowd(session, combatant_id, start, outcome.landing)
+    last_turn = outcome.via[-1] if outcome.via else start
+    clear = _short_of_the_crowd(session, combatant_id, last_turn, outcome.landing)
     if clear is not outcome.landing:
         outcome = movement_reach(
             mode=mode, from_pos=start, to_pos=clear,
@@ -248,8 +253,9 @@ def move_toward(
 
     AND HE PAYS FOR IT (6E1 p.156). Every move a fighter chooses comes
     through here, and none of them cost END: the engine charged a Push's
-    extra and nothing else. The metres he actually covered, to the landing
-    `movement_reach` gave (a fall after it is gravity's, not his), are
+    extra and nothing else. The metres the move used, to the landing
+    `movement_reach` gave (double for a climb in Flight, 6E2 p.25; a fall
+    after it is gravity's, not his), are
     charged at his mode's share of a full move, where ``template`` counts
     END (`endurance.pay_for_movement`).
     """
@@ -257,13 +263,11 @@ def move_toward(
                          mode=mode, distance_m=distance_m)
     if outcome is None:
         return session, None
-    start = position_of(session.scene, combatant_id)
     from kirby_combat.endurance import pay_for_movement
-    from kirby_world.geometry import distance_3d
 
     session = commit_move(session, combatant_id, outcome)
     session = pay_for_movement(
         session, combatant_id, mode=mode,
-        used_m=distance_3d(start, outcome.landing), template=template, roller=roller
+        used_m=outcome.metres_used, template=template, roller=roller
     )
     return session, outcome

@@ -36,9 +36,10 @@ is refused at resolution exactly as enumeration refuses to offer it: he
 does not run and does not swing. This is the driver's
 `_velocity_charge_refusal`, kept.
 
-RULINGS, labelled: velocity is his full combat Running, the speed he can
-reach (6E2 p.70: he need not use his whole Full Move to do damage for his full
-velocity); a Move Through that hits stops where it hit (6E2 p.71's third
+THE RUN-UP, how fast he is going when he hits and by which of his movements,
+is `actions/charge.py`, shared with the menu and the FMove maneuvers.
+
+RULINGS, labelled: a Move Through that hits stops where it hit (6E2 p.71's third
 follow-through option, halt where he struck the target); and the recoil
 fraction rounds down. A Move Through's attacker takes half only when the blow
 did Knockback or knocked the man down (Knockback's knocked-down result, or
@@ -64,8 +65,6 @@ MOVE_THROUGH_RECOIL_NO_KNOCKBACK = 1.0
 MOVE_BY_OCV = -2
 MOVE_BY_DCV = -2
 MOVE_THROUGH_DCV = -3
-#: Tolerance on "within reach" after a clamped move, in metres.
-_REACH_EPS = 1e-6
 
 
 def damage_dice(*, strength: int, velocity_mps: float, through: bool) -> tuple[int, bool]:
@@ -79,59 +78,46 @@ def damage_dice(*, strength: int, velocity_mps: float, through: bool) -> tuple[i
     return full + math.floor(max(0.0, velocity_mps) / 10.0), half
 
 
-def _point_beyond(here, there, total_m: float):
-    """The point ``total_m`` from ``here`` along the line through ``there``."""
-    from kirby_world.scene import Position
-
-    dx, dy = there.x - here.x, there.y - here.y
-    length = math.hypot(dx, dy)
-    if length == 0.0:
-        return there
-    k = total_m / length
-    return Position(here.x + dx * k, here.y + dy * k, there.z)
-
-
 def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
                               template, roller, through: bool) -> "ResolvedAction":
+    from kirby_combat.actions.charge import CannotCharge, carry_on, plan_charge
     from kirby_combat.actions.martial_arts import MANEUVER_DCV_DELTA
     from kirby_combat.actions.recording import resolve_attack_in_session
     from kirby_combat.loop.registry import ResolvedAction, UnresolvableAction, _events_since
     from kirby_combat.attack_dice import attack_dice
     from kirby_combat.loop.resolvers import (
-        _move_capacity, _reach_of, _recorded, _stop_at_reach,
+        _move_capacity, _reach_of, _recorded,
     )
     from kirby_combat.models import AttackInput, AttackPower
     from kirby_combat.placement import move_toward
-    from kirby_world.geometry import distance_3d
     from kirby_world.occupancy import position_of
 
     start_session = session
     target_id = action.target_id
     if not target_id or target_id not in session.combatants:
         raise UnresolvableAction(action.kind, action.action_id)
-    velocity = _move_capacity(actor, "running")
+    if action.mode is None:
+        raise UnresolvableAction(action.kind, action.action_id)
     name = "Move Through" if through else "Move By"
 
-    # THE CHARGE. To within reach of him, on the real map, with his Full Move.
+    # THE CHARGE. To within reach of him, on the real map.
     scene = session.scene
-    here = position_of(scene, actor.id) if scene is not None else None
     there = position_of(scene, target_id) if scene is not None else None
-    moved_m = 0.0
-    if here is not None and there is not None:
-        reach = _reach_of(actor, action)
-        contact = _stop_at_reach(here, there, reach)
-        charged, outcome = move_toward(session, actor.id, contact,
-                                       mode="running", distance_m=velocity,
-                                       template=template, roller=roller)
-        if outcome is None or not outcome.reachable or distance_3d(
-                outcome.landing, there) > reach + _REACH_EPS:
-            return _recorded(session, actor, action, None, {
-                "kind": action.kind, "target_id": target_id, "hit": False,
-                "out_of_reach": True, "stun_dealt": 0, "body_dealt": 0,
-                "note": f"the {name} cannot end in contact from here",
-            })
-        session = charged
-        moved_m = distance_3d(here, outcome.landing)
+    try:
+        charge = plan_charge(scene, actor, target_id, mode=action.mode,
+                             combat_m=_move_capacity(actor, action.mode),
+                             reach_m=_reach_of(actor, action))
+    except CannotCharge as why:
+        return _recorded(session, actor, action, None, {
+            "kind": action.kind, "target_id": target_id, "hit": False,
+            "out_of_reach": True, "stun_dealt": 0, "body_dealt": 0,
+            "note": f"no {name}: {why}",
+        })
+    velocity = charge.velocity_m
+    if charge.contact is not None:
+        session, _ = move_toward(session, actor.id, charge.contact, mode=charge.mode,
+                                 distance_m=_move_capacity(actor, charge.mode),
+                                 template=template, roller=roller)
 
     # THE BLOW.
     stats = actor.combat_stats()
@@ -162,6 +148,7 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
         session, attack, template, action_type="strike", roller=roller,
         payload_extras=lambda _r: {
             "maneuver": action.kind, "velocity_mps": velocity,
+            "mode": charge.mode,
             MANEUVER_DCV_DELTA: dcv,
         },
     )
@@ -191,14 +178,8 @@ def resolve_velocity_maneuver(session, actor, action: "LegalAction", *,
 
     # THE FOLLOW-THROUGH. A Move By ends at the end of his path, hit or
     # miss; a Move Through that missed runs on through where the man stood.
-    if here is not None and there is not None and (not through or not result.hit):
-        left = max(0.0, velocity - moved_m)
-        if left > 0.0:
-            now_at = position_of(session.scene, actor.id)
-            beyond = _point_beyond(now_at, there, left)
-            session, _ = move_toward(session, actor.id, beyond,
-                                     mode="running", distance_m=left,
-                                     template=template, roller=roller)
+    if not through or not result.hit:
+        session = carry_on(session, actor.id, charge, there, template=template, roller=roller)
     return ResolvedAction(
         session=session, kind=action.kind, action_id=action.action_id,
         result=result, events=_events_since(start_session, session),

@@ -1702,7 +1702,7 @@ def enumerate_actions(
     actions.extend(maneuver_offers(
         actor, maneuvers=maneuvers, enemies=alive_enemies,
         gate_at=_gate_at, friendly=_friendly, strength=int(s.str_),
-        scene=scene, held_target_ids=held_target_ids or frozenset(),
+        scene=scene, movement=movement, held_target_ids=held_target_ids or frozenset(),
         block_follow_ups=block_follow_ups or frozenset(), weapons=weapons,
         own_attacks=attack_powers, doubling=_ruling_for(actor),
     ))
@@ -3070,96 +3070,35 @@ def enumerate_actions(
     actions.extend(pick_up_clip_offers(
         actor, scene=scene, weapons=weapons, reach_m=reach_m,
         half_move_m=half_move_m))
-    # PR-33: Move-By + Move-Through — velocity-based maneuvers per
-    # 6E2 p70. Both require a scene (positions must exist) and at
-    # least minimal RUNNING. Move-By is half-phase, Move-Through
-    # full-phase; the picker chooses based on damage-vs-self-risk
-    # tradeoff. Damage scales with velocity, so high-RUNNING
-    # combatants make these their bread and butter.
+    # Move By and Move Through (6E2 p.70), one offer for each movement that
+    # carries him into contact. The run-up, its velocity and whether it
+    # connects are `actions/charge.py`'s, the same plan the resolver carries
+    # out, so the dice quoted are the dice rolled. The summary LEADS with what
+    # lands: a small model takes the first number it reads as the trade.
     if has_scene and s.str_ >= 5:
-        try:
-            running_m = actor.hero.characteristic_value("RUNNING")
-        except Exception:
-            running_m = 12.0
-        if running_m and running_m >= 6.0:
-            # Pre-compute the damage envelope so the summary can LEAD
-            # with what the picker cares about (DCs landed) instead of
-            # the cost (-OCV / -DCV / self-damage). Magnum-class
-            # models take the first numeric they see as the salient
-            # tradeoff; burying damage behind penalties biases them
-            # away from these maneuvers.
-            mb_str_dc = (s.str_ // 2) // 5
-            mb_vel_dc = int(running_m // 10)
-            mb_total = mb_str_dc + mb_vel_dc
-            mt_str_dc = s.str_ // 5
-            mt_vel_dc = int(running_m // 6)
-            mt_total = mt_str_dc + mt_vel_dc
-            mt_ocv_pen = int(running_m // 10)
-            # 6E2 p54 + p70: a velocity maneuver is a CONTACT attack — the
-            # damage comes from running into someone. So the offer is gated
-            # not on where the enemy is now (the actor is meant to be far
-            # away and charge) but on whether the charge can actually END in
-            # contact: run ``movement_reach`` toward them with this
-            # maneuver's own movement budget and ask the engine whether the
-            # landing is within reach. Without this the offer was
-            # unconditional and the resolver teleported the attacker to the
-            # target's x/y with z untouched — 34 STUN delivered from a
-            # rooftop to a street six metres below.
-            #
-            # This gate got MORE load-bearing as a side effect of correcting
-            # base reach to 1m: direct strikes are refused more often, so an
-            # unconditional velocity maneuver is picked more.
-            #
-            # Budgets follow the maneuvers' own phase costs, as the resolver
-            # states them: Move-Through is full-phase and spends the whole
-            # running allowance; Move-By is half-phase and spends half.
-            # No scene geometry (legacy ``has_scene`` without positions) ⇒
-            # nothing to judge ⇒ ungated, as everywhere else.
-            def _charge_connects(enemy_id: str, budget_m: float) -> bool:
-                # `martial_offers.charge_connects`: the Running case of
-                # `reach.closes_on`, with the menu's no-geometry contract.
-                from kirby_combat.actions.martial_offers import charge_connects
+        from kirby_combat.actions.charge import charges_at
+        from kirby_combat.actions.velocity_maneuvers import damage_dice
 
-                try:
-                    return charge_connects(actor, enemy_id, scene=scene,
-                                           budget_m=budget_m, reach_m=reach_m)
-                except Exception:  # noqa: BLE001
-                    # A scene this enumerator cannot walk is a scene it cannot
-                    # judge, so it does not gate — the same fail-open contract
-                    # every other gate here follows, and the resolution-side
-                    # check still fires. (Several suites pass a stub scene
-                    # object that carries only the fields THEY need.)
-                    return True
-
-            for enemy in alive_enemies:
-                # A FULL MOVE for both. 6E2 p.70: a Move By is a Full Move that
-                # carries him past the target (the flyer covers his whole 30m);
-                # it is a Half Phase of TIME, not a Half Move of distance.
-                if _charge_connects(enemy.id, running_m):
+        for enemy in alive_enemies:
+            for charge in charges_at(scene, actor, enemy.id, movement=movement,
+                                     reach_m=reach_m):
+                by = "" if charge.mode == "running" else f"{charge.mode}:"
+                for kind, name, label, through, costs in (
+                    ("move_by", MOVE_BY_NAME, "Move-By", False,
+                     "-2 OCV / -2 DCV, 1/3 self-damage"),
+                    ("move_through", MOVE_THROUGH_NAME, "Move-Through", True,
+                     f"-{int(charge.velocity_m // 10)} OCV / -3 DCV, 1/2 self-damage "
+                     f"(all of it if he does not go flying)"),
+                ):
+                    full, half = damage_dice(strength=int(s.str_),
+                                             velocity_mps=charge.velocity_m, through=through)
                     actions.append(LegalAction(
-                        action_id=f"move_by:{enemy.id}",
-                        kind="move_by",
-                        target_id=enemy.id,
-                        power_xmlid="MOVE_BY", power_name=MOVE_BY_NAME,
+                        action_id=f"{kind}:{by}{enemy.id}", kind=kind, target_id=enemy.id,
+                        power_xmlid=kind.upper(), power_name=name, mode=charge.mode,
                         summary=(
-                            f"Move-By {_friendly(enemy)}: "
-                            f"{mb_total}d6N normal damage "
-                            f"(STR/2 + vel/10, half-phase). "
-                            f"Cost: -2 OCV / -2 DCV, 1/3 self-damage."
-                        ),
-                    ))
-                if _charge_connects(enemy.id, running_m):
-                    actions.append(LegalAction(
-                        action_id=f"move_through:{enemy.id}",
-                        kind="move_through",
-                        target_id=enemy.id,
-                        power_xmlid="MOVE_THROUGH", power_name=MOVE_THROUGH_NAME,
-                        summary=(
-                            f"Move-Through {_friendly(enemy)}: "
-                            f"{mt_total}d6N normal damage "
-                            f"(STR + vel/6, full-phase, BIG hit). "
-                            f"Cost: -{mt_ocv_pen} OCV / -3 DCV, "
-                            f"1/2 self-damage."
+                            f"{label} {_friendly(enemy)}: {full}{'½' if half else ''}d6 "
+                            f"normal damage, by {charge.mode} at {charge.velocity_m:g}m of "
+                            f"velocity (6E2 p.70). Cost: {costs}."
                         ),
                     ))
     # WOUNDED IS A RUNG, AND THE RUNG LIVES IN ONE PLACE. This kept its
@@ -3352,7 +3291,9 @@ def enumerate_actions(
 
                 closer = (_xyz_dist(actor_pos, enemy_pos)
                           - max(_xyz_dist(repos.landing, enemy_pos), PERSONAL_SPACE_M))
-                if closer >= _SAME_SPACE_M:
+                # OR UNDER WAY: a climb up a wall in his path brings him no
+                # nearer in a straight line, and it is the way over it.
+                if closer >= _SAME_SPACE_M or repos.under_way:
                     aid = (
                         f"move:{enemy.id}" if is_running
                         else f"move:{mode}:{enemy.id}"

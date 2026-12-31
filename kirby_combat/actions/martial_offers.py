@@ -44,24 +44,6 @@ def _legal_action(**kw):
     return LegalAction(**kw)
 
 
-def charge_connects(actor, enemy_id: str, *, scene, budget_m: float, reach_m: float) -> bool:
-    """Can a charge on ``budget_m`` of Running END within ``reach_m`` of him?
-
-    The `move_by` offer's own gate (`enumeration.py`, 6E2 p.54 + p.70): the
-    Running case of `reach.closes_on`, the one copy of the question. No
-    geometry to judge means no gate, the contract every scene gate in
-    enumeration follows --- checked here, because `closes_on` itself never
-    answers without geometry.
-    """
-    from kirby_combat import reach
-
-    positions = (getattr(scene, "combatant_positions", None) or {}) if scene is not None else {}
-    if positions.get(actor.id) is None or positions.get(enemy_id) is None:
-        return True
-    return reach.closes_on(scene, actor.id, enemy_id, mode="running",
-                           budget_m=budget_m, reach_m=reach_m, session=None)
-
-
 def _wielded_by(actor, *, own_attacks: list, weapons) -> list:
     """His own hand-to-hand weapon attacks that are in his hand now."""
     if weapons is None:
@@ -78,7 +60,7 @@ def _wielded_by(actor, *, own_attacks: list, weapons) -> list:
 def maneuver_offers(
     actor, *, maneuvers: list, enemies: list,
     gate_at: Callable[[str, float], str],
-    friendly: Callable[[Any], str], strength: int, scene, held_target_ids: frozenset[str],
+    friendly: Callable[[Any], str], strength: int, scene, movement, held_target_ids: frozenset[str],
     block_follow_ups: frozenset[str], weapons, own_attacks: list, doubling,
 ) -> list:
     """Every ``maneuver`` offer (see the module docstring).
@@ -89,12 +71,12 @@ def maneuver_offers(
     p.54), with a weapon the weapon's (6E2 p.99, p.201; 6E1 p.284), the
     same figure the resolution rolls at.
     """
+    from kirby_combat.actions.charge import charges_at
     from kirby_combat.actions.reach import maneuver_reach_m
     from kirby_combat.grips import hand_to_take
     from kirby_combat.hero_view import WeaponUse
 
     out: list = []
-    running_m = float(actor.hero.characteristic_value("RUNNING") or 0)
     wielded = _wielded_by(actor, own_attacks=own_attacks, weapons=weapons)
     for mv in maneuvers:
         if not getattr(mv, "is_attack", False) or getattr(mv, "category_is_ranged", False):
@@ -136,14 +118,17 @@ def maneuver_offers(
             for with_ap, form_does in forms:
                 reach = maneuver_reach_m(actor, with_ap)
                 if effect.fmove:
-                    if not charge_connects(actor, enemy.id, scene=scene,
-                                           budget_m=running_m, reach_m=reach):
-                        continue
-                elif gate_at(enemy.id, reach) != "direct":
+                    in_reach.extend(
+                        (with_ap, f"{form_does}; a charge by {c.mode} at "
+                                  f"{c.velocity_m:g}m of velocity", c.mode)
+                        for c in charges_at(scene, actor, enemy.id,
+                                            movement=movement, reach_m=reach))
+                    continue
+                if gate_at(enemy.id, reach) != "direct":
                     # A maneuver at the end of a Half Move is not offered:
                     # `move_strike` does not compose with one.
                     continue
-                in_reach.append((with_ap, form_does))
+                in_reach.append((with_ap, form_does, None))
             if not in_reach:
                 continue
             targets: list = [None]
@@ -160,10 +145,13 @@ def maneuver_offers(
                     targets = [t for t in targets
                                if hand_to_take(free, t.hands) is not None]
             for weapon in targets:
-                for with_ap, form_does in in_reach:
+                for with_ap, form_does, mode in in_reach:
                     suffix = f":{weapon.owner_id}:{weapon.weapon_id}" if weapon else ""
                     if with_ap is not None:
                         suffix += f":with:{with_ap.source_id}"
+                    # Running keeps the bare id, as `move` and `move_strike` do.
+                    if mode is not None and mode != "running":
+                        suffix += f":by:{mode}"
                     what = f" — his {weapon.name}" if weapon else ""
                     out.append(_legal_action(
                         action_id=f"maneuver:{enemy.id}:{mv.maneuver_id}{suffix}",
@@ -172,7 +160,7 @@ def maneuver_offers(
                         summary=(f"{name} vs {friendly(enemy)}{what} "
                                  f"(OCV {mv.ocv:+d}/DCV {mv.dcv:+d} until your next "
                                  f"phase; {form_does})"),
-                        _maneuver_view=mv, _weapon=weapon, _wielded=with_ap,
+                        _maneuver_view=mv, _weapon=weapon, _wielded=with_ap, mode=mode,
                     ))
     return out
 

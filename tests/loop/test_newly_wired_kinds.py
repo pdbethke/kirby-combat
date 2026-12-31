@@ -69,6 +69,8 @@ def _action(kind: str, *, target: str | None = "mark", power=None,
         power_name=getattr(power, "name", None),
         summary=f"{kind} {target or ''}".strip(),
         _attack_view=power,
+        # A charge says what it is made by (`actions/charge.py`).
+        mode="running" if kind in ("move_by", "move_through") else None,
     )
 
 
@@ -250,15 +252,6 @@ def test_throw_refuses_a_man_nobody_is_holding():
         _resolve(_action("throw"))
     _, resolved = _resolve(_action("throw_object"))
     assert resolved.result is not None
-
-
-def test_move_by_reads_velocity_from_the_build():
-    """Velocity is the actor's RUNNING, not a constant -- a slower
-    character hits for less."""
-    from kirby_combat.loop.resolvers import _velocity_mps
-
-    fast = fighter("fast", side=Side.named("a"), dex=20)
-    assert _velocity_mps(fast) == 12.0, "6E1 p.41 base Running"
 
 
 def test_rapid_fire_fires_the_number_of_shots_THE_OFFER_PROMISED():

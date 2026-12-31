@@ -416,10 +416,10 @@ class _Flight:
 def test_each_enemy_says_how_far_how_high_and_what_movement_reaches_him():
     hero, goon = _two()
     hero.hero.powers.append(_Flight())
-    page = _page(_fight(hero, goon, scene=_floor(hero=(0, 0, 0), goon=(15, 0, 8))), "hero").page
+    page = _page(_fight(hero, goon, scene=_floor(hero=(0, 0, 0), goon=(12, 0, 5))), "hero").page
     section = page.split("Reaching them:\n", 1)[1]
-    line = next(l for l in section.splitlines() if l.strip().startswith("goon: 17.0m"))
-    assert "8m above you" in line
+    line = next(l for l in section.splitlines() if l.strip().startswith("goon: 13.0m"))
+    assert "5m above you" in line
     assert "Running does not close, Flight (20m) reaches him this Phase" in line
 
 
@@ -434,14 +434,16 @@ def test_a_mode_that_arrives_out_of_reach_is_not_said_to_reach_him(monkeypatch):
     def flight_lands_short(mode, here, there, budget_m, scene, **kw):
         if mode != "flight":
             return real(mode, here, there, budget_m, scene, **kw)
-        return MovementOutcome(reachable=True, landing=here, fall=None)
+        return MovementOutcome(reachable=True, landing=here, fall=None,
+                               via=(), metres_used=0.0,
+                               under_way=False)
 
     monkeypatch.setattr(reach, "_place_reach", flight_lands_short)
     hero, goon = _two()
     hero.hero.powers.append(_Flight())
-    page = _page(_fight(hero, goon, scene=_floor(hero=(0, 0, 0), goon=(15, 0, 8))), "hero").page
+    page = _page(_fight(hero, goon, scene=_floor(hero=(0, 0, 0), goon=(12, 0, 5))), "hero").page
     section = page.split("Reaching them:\n", 1)[1]
-    line = next(l for l in section.splitlines() if l.strip().startswith("goon: 17.0m"))
+    line = next(l for l in section.splitlines() if l.strip().startswith("goon: 13.0m"))
     assert "none of your movement brings you within reach" in line
 
 

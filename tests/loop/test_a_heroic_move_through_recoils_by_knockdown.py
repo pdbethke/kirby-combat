@@ -39,7 +39,8 @@ def _fight(str_):
 
 def _through(session, dice):
     offer = LegalAction(action_id="move_through:b", kind="move_through", target_id="b",
-                        power_xmlid="MOVE_THROUGH", power_name="move_through", summary="")
+                        power_xmlid="MOVE_THROUGH", power_name="move_through", summary="",
+                        mode="running")
     return resolve_chosen(session, session.combatants["a"], offer, template=RULES,
                           roller=dice).session
 

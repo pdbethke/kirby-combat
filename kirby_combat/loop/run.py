@@ -1426,6 +1426,11 @@ def _step(
             session, held_after, notes, template=template, roller=roller,
             on_unresolvable=on_unresolvable,
         )
+        # A FLIER STUNNED OR KNOCKED OUT FALLS (6E2 p.106), before the zones
+        # are asked who came into them, so he can land in one.
+        from kirby_combat.out_of_the_air import drop_the_helpless
+
+        session = drop_the_helpless(session, template=template, roller=roller)
         # WHO WALKED INTO A ZONE THIS PHASE, and whether he Recovered and so
         # kept no Constant power up (6E1 p.127, p.330; 6E2 p.129). Here,
         # because every exit of his Phase comes through here.
