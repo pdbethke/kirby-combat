@@ -96,7 +96,7 @@ def test_climb_difficulty_follows_from_height():
         if w.height_m <= 1.5:
             assert w.climb_difficulty == 0, "waist-high cover is vaulted"
         elif w.height_m > 7.0:
-            assert w.climb_difficulty == -3, "a storey of sheer wall is not"
+            assert w.climb_difficulty == 3, "a storey of sheer wall is not"
 
 
 # ---- Start positions ----
