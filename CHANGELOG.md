@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.53.0 — unreleased
+## 0.53.0 — 2026-12-31
 
 **Flight and charges by the book.** Spec `2026-12-31-flight-and-player-movement-design.md`, stage 1. Needs kirby-world 0.2.6.
 
@@ -17,7 +17,7 @@
 ### Added
 - A Move By or Move Through row, and an FMove's movement rows, name the `mode`.
 
-## 0.52.0 — unreleased
+## 0.52.0 — 2026-12-31 (published in 0.53.0)
 
 ### Added
 - **Attacking takes your own truce offer back** (ruling, 2026-12-29). A fighter who has called a truce to a side and then attacks anyone on it, before anybody there has accepted, withdraws that offer: `TruceWithdrawn` (`combatant_id`, `to_side_id`) goes on the log before the attack resolves. Until now the offer stood, so a fighter could call a truce, fight on for eight Turns, and still have it accepted. Only his own offer goes, and he may call it again. An accepted truce is unchanged. The caller's page says so.
