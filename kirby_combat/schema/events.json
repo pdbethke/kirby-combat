@@ -7204,7 +7204,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kirby-combat:schema:events:0.52.0",
+  "$id": "urn:kirby-combat:schema:events:0.53.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "oneOf": [
     {
